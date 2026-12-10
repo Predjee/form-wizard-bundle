@@ -18,11 +18,11 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
  * discount line has negative amounts. The tax decision is stored with the line, or absent when the price had no VAT
  * category, so a later rate change never alters it.
  *
- * @api
+ * @internal
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_order_lines')]
-final class OrderLine
+final class OrderLine implements OrderLineInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]

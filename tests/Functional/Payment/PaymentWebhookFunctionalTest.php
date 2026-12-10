@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tests\Functional\Payment;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
@@ -108,7 +109,7 @@ final class PaymentWebhookFunctionalTest extends FunctionalTestCase
         return $submission;
     }
 
-    private function payment(Submission $submission): SubmissionPayment
+    private function payment(Submission $submission): SubmissionPaymentInterface
     {
         $payment = $this->payments()->latestOf($submission);
         self::assertNotNull($payment);

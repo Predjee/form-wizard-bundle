@@ -10,7 +10,7 @@ per form on the payment tab.
 |-------------|------|
 | `Payment\Application\AsPaymentProvider` | Attribute that registers the provider under its alias (tag `AsPaymentProvider::TAG`). |
 | `Payment\Application\PaymentProviderInterface` | The contract: start an attempt, fetch its status. |
-| `Payment\Domain\Model\SubmissionPayment` | The attempt: amount, currency, submission, provider reference. |
+| `Payment\Domain\Model\SubmissionPaymentInterface` | The attempt: amount, currency, submission, provider reference. |
 | `Payment\Domain\Model\PaymentStatus` | The status you map the provider's status to. |
 | `Submission\Application\Security\ReturnUrlServiceInterface` | Signs the URL the visitor returns to. |
 
@@ -35,7 +35,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Yiggle\Hive\Payment\Application\AsPaymentProvider;
 use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
-use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Submission\Application\Security\ReturnUrlServiceInterface;
 
 #[AsPaymentProvider(self::ALIAS)]
@@ -55,7 +55,7 @@ final readonly class AcmePayProvider implements PaymentProviderInterface
         return true;
     }
 
-    public function startPayment(SubmissionPayment $payment): ?string
+    public function startPayment(SubmissionPaymentInterface $payment): ?string
     {
         $submission = $payment->getSubmission();
         $returnUrl = $submission->getReturnUrl();
@@ -118,7 +118,7 @@ Implement `RefundingPaymentProviderInterface` as well to let editors refund from
 offers no refund for your provider's payments and points the editor to your dashboard instead.
 
 ```php
-public function refund(SubmissionPayment $payment, Money $amount, string $idempotencyKey): ProviderRefund
+public function refund(SubmissionPaymentInterface $payment, Money $amount, string $idempotencyKey): ProviderRefund
 {
     $response = $this->acme->request('POST', '/payments/' . $payment->getProviderReference() . '/refunds', [
         'headers' => ['Idempotency-Key' => $idempotencyKey],
@@ -132,7 +132,7 @@ public function refund(SubmissionPayment $payment, Money $amount, string $idempo
     });
 }
 
-public function fetchRefundStatus(SubmissionPayment $payment, string $refundReference): RefundStatus
+public function fetchRefundStatus(SubmissionPaymentInterface $payment, string $refundReference): RefundStatus
 {
     // Same mapping, for the refund the provider calls back about.
 }
@@ -146,7 +146,7 @@ public function fetchRefundStatus(SubmissionPayment $payment, string $refundRefe
 
 ## What the bundle guarantees
 
-- Every attempt is a new `SubmissionPayment`; a retry never overwrites an earlier one.
+- Every attempt is a new payment attempt; a retry never overwrites an earlier one.
 - Status changes follow `PaymentStatus::canTransitionTo()`: a completed attempt only moves to refunded, a refunded
   one never moves. Repeated webhooks and returns complete a submission once and send its mails once.
 - A webhook for another provider's attempt answers 404 before any API call; an unknown reference answers 200 and is

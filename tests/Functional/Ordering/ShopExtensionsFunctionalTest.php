@@ -13,7 +13,8 @@ use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Ordering\Application\OrderLine\SourceLine;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
-use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
@@ -117,9 +118,9 @@ final class ShopExtensionsFunctionalTest extends FunctionalTestCase
     /**
      * @return list<array{string, ?string, int, int, int, ?TaxCategory, ?string, ?string}>
      */
-    private function lines(Order $order): array
+    private function lines(OrderInterface $order): array
     {
-        return array_map(static fn (OrderLine $line): array => [
+        return array_map(static fn (OrderLineInterface $line): array => [
             $line->getLabel(),
             $line->getDescription(),
             $line->getQuantity(),
@@ -145,7 +146,7 @@ final class ShopExtensionsFunctionalTest extends FunctionalTestCase
         $this->client->request('POST', $form->getUri(), $values);
     }
 
-    private function orderOf(Submission $submission): Order
+    private function orderOf(Submission $submission): OrderInterface
     {
         $orders = self::getContainer()->get(OrderRepositoryInterface::class);
         self::assertInstanceOf(OrderRepositoryInterface::class, $orders);

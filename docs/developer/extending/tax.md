@@ -44,7 +44,7 @@ and margin schemes are not covered; replace the resolver for those.
 A customer country that is not a two-letter code, or an EU country without a rate for the category, falls back to the
 seller's rate and logs a warning. Order lines placed before 0.6 have no supply kind (`TaxDecision::$supplyKind` is null). A seller country without a rate logs an error and charges 0%.
 
-The decision is stored on the order line (`OrderLine::getTaxDecision()`), so a later rate change never alters an order.
+The decision is stored on the order line (`OrderLineInterface::getTaxDecision()`), so a later rate change never alters an order.
 The rounding is the same for every decision: per line, half up to whole cents.
 
 ## Where the rates come from
@@ -88,7 +88,7 @@ it first.
 The customer side of the question comes from the form: the *Payment* tab answers (`PaymentSettings::getBuyers()`,
 `getSalesRegion()`) and the answers to the fields with a role (`Form\Domain\FieldType\FieldRole`). A form for consumers
 never asks as a business, a form for the own country never with another country, and a country outside the EU counts
-as the seller's country. Only visible answers count. The order keeps the result as `Order::getCustomer()`, a
+as the seller's country. Only visible answers count. The order keeps the result as `OrderInterface::getCustomer()`, a
 `Tax\Domain\Model\CustomerTaxProfile` with the country, whether the customer buys as a business, the company name
 and the VAT number.
 

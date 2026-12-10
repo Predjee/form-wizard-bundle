@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\Application\Order;
 
-use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 
 /**
  * @internal
@@ -16,7 +16,7 @@ interface OrdersOfSubmissionsInterface
      *
      * @param list<string> $submissionUuids
      *
-     * @return array<string, Order> keyed by submission uuid; submissions without an order are left out
+     * @return array<string, OrderInterface> keyed by submission uuid; submissions without an order are left out
      */
     public function ordersOf(array $submissionUuids): array;
 }

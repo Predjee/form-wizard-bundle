@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Ordering\Application\Export;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Invoice;
+use Yiggle\Hive\Ordering\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceType;
 use Yiggle\Hive\Ordering\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Export\SubmissionExportColumnsInterface;
@@ -56,7 +57,7 @@ final readonly class InvoiceNumberExportColumns implements SubmissionExportColum
     }
 
     /**
-     * @param list<Invoice> $documents
+     * @param list<InvoiceInterface> $documents
      */
     private static function numbers(array $documents, InvoiceType $type): string
     {

@@ -8,6 +8,7 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Yiggle\Hive\Ordering\Application\Order\OrdersOfSubmissionsInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -24,13 +25,13 @@ final class OrderRepository extends ServiceEntityRepository implements OrderRepo
     }
 
     #[\Override]
-    public function add(Order $order): void
+    public function add(OrderInterface $order): void
     {
         $this->getEntityManager()->persist($order);
     }
 
     #[\Override]
-    public function findBySubmission(SubmissionInterface $submission): ?Order
+    public function findBySubmission(SubmissionInterface $submission): ?OrderInterface
     {
         return $this->findOneBy([
             'submission' => $submission->getUuid(),
@@ -44,7 +45,7 @@ final class OrderRepository extends ServiceEntityRepository implements OrderRepo
             return [];
         }
 
-        /** @var list<Order> $orders */
+        /** @var list<OrderInterface> $orders */
         $orders = $this->createQueryBuilder('o')
             ->addSelect('l')
             ->leftJoin('o.lines', 'l')

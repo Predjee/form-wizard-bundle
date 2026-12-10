@@ -7,8 +7,9 @@ namespace Yiggle\Hive\Ordering\Infrastructure\Doctrine;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query;
-use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
+use Yiggle\Hive\Ordering\Domain\Model\RefundInterface;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Ordering\Domain\Repository\RefundRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -24,9 +25,9 @@ final readonly class RefundRepository implements RefundRepositoryInterface
     }
 
     #[\Override]
-    public function forOrder(Order $order): array
+    public function forOrder(OrderInterface $order): array
     {
-        /** @var list<Refund> $refunds */
+        /** @var list<RefundInterface> $refunds */
         $refunds = $this->em->createQueryBuilder()
             ->select('refund')
             ->from(Refund::class, 'refund')
@@ -60,9 +61,9 @@ final readonly class RefundRepository implements RefundRepositoryInterface
     }
 
     #[\Override]
-    public function reserve(Order $order, string $idempotencyKey, \Closure $create): Refund
+    public function reserve(OrderInterface $order, string $idempotencyKey, \Closure $create): RefundInterface
     {
-        return $this->em->wrapInTransaction(function () use ($order, $idempotencyKey, $create): Refund {
+        return $this->em->wrapInTransaction(function () use ($order, $idempotencyKey, $create): RefundInterface {
             // The order row lock makes a second request wait until the first has stored its refund.
             $this->em->lock($order, LockMode::PESSIMISTIC_WRITE);
             $earlier = $this->forOrder($order);
@@ -81,7 +82,7 @@ final readonly class RefundRepository implements RefundRepositoryInterface
     }
 
     #[\Override]
-    public function save(Refund $refund): void
+    public function save(RefundInterface $refund): void
     {
         $this->em->persist($refund);
         $this->em->flush();

@@ -11,6 +11,7 @@ use Yiggle\Hive\Ordering\Application\Admin\OrderingActivityLogInterface;
 use Yiggle\Hive\Ordering\Application\Refund\OrderRefunds;
 use Yiggle\Hive\Ordering\Application\Refund\RefundNotPossible;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
+use Yiggle\Hive\Ordering\Domain\Model\RefundInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\RefundRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
@@ -36,7 +37,7 @@ final readonly class RefundOrderMessageHandler
     /**
      * @throws RefundNotPossible
      */
-    public function __invoke(RefundOrderMessage $message): Refund
+    public function __invoke(RefundOrderMessage $message): RefundInterface
     {
         $submission = $this->submissions->findByUuid($message->submissionUuid);
         $order = $submission === null ? null : $this->orders->findBySubmission($submission);
@@ -45,7 +46,7 @@ final readonly class RefundOrderMessageHandler
         }
 
         // A retry after the provider could not be reached sends the same refund: that is still the first time it is made.
-        $repeated = array_filter($this->refunds->forOrder($order), static fn (Refund $refund): bool => $refund->getIdempotencyKey() === $message->idempotencyKey
+        $repeated = array_filter($this->refunds->forOrder($order), static fn (RefundInterface $refund): bool => $refund->getIdempotencyKey() === $message->idempotencyKey
             && ($refund->getProviderReference() !== null || $refund->getStatus()->isFinal())) !== [];
         $refund = $this->orderRefunds->refund($order, $message->quantities, $message->idempotencyKey, $message->releasePlaces);
         if (! $repeated) {

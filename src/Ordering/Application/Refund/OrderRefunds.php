@@ -10,14 +10,17 @@ use Psr\Log\NullLogger;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Ordering\Domain\Event\OrderRefundedEvent;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
+use Yiggle\Hive\Ordering\Domain\Model\RefundInterface;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Ordering\Domain\Repository\RefundRepositoryInterface;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Application\RefundingPaymentProviderInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
 
 /**
@@ -45,7 +48,7 @@ final readonly class OrderRefunds
      * Whether money of the order can be sent back from the admin: it is paid, something is left and its payment
      * provider can refund.
      */
-    public function canRefund(Order $order): bool
+    public function canRefund(OrderInterface $order): bool
     {
         $payment = $this->paidPayment($order);
 
@@ -62,7 +65,7 @@ final readonly class OrderRefunds
      *
      * @throws RefundNotPossible
      */
-    public function preview(Order $order, ?array $selection): RefundPlan
+    public function preview(OrderInterface $order, ?array $selection): RefundPlan
     {
         return RefundCalculator::plan($order, $this->refunds->forOrder($order), $selection);
     }
@@ -72,7 +75,7 @@ final readonly class OrderRefunds
      *
      * @throws RefundNotPossible
      */
-    public function refund(Order $order, ?array $selection, string $idempotencyKey, bool $releasePlaces = false): Refund
+    public function refund(OrderInterface $order, ?array $selection, string $idempotencyKey, bool $releasePlaces = false): RefundInterface
     {
         if ($idempotencyKey === '' || \strlen($idempotencyKey) > self::MAX_KEY_LENGTH || str_starts_with($idempotencyKey, Refund::PROVIDER_KEY_PREFIX)) {
             throw new \InvalidArgumentException('A refund needs an idempotency key of at most 64 characters.');
@@ -91,7 +94,7 @@ final readonly class OrderRefunds
     /**
      * Asks the provider about the order's pending refunds, and sends again the ones it never received.
      */
-    public function sync(Order $order): void
+    public function sync(OrderInterface $order): void
     {
         foreach ($this->refunds->forOrder($order) as $refund) {
             if ($refund->getStatus()->isFinal()) {
@@ -120,7 +123,7 @@ final readonly class OrderRefunds
     /**
      * Records a full refund made at the payment provider itself, for whatever the admin did not refund already.
      */
-    public function recordProviderRefund(Order $order, SubmissionPayment $payment): ?Refund
+    public function recordProviderRefund(OrderInterface $order, SubmissionPaymentInterface $payment): ?RefundInterface
     {
         $this->sync($order);
         if (RefundCalculator::leftCents($order, $this->refunds->forOrder($order)) <= 0 || ! $order->getState()->hasRefundableMoney()) {
@@ -135,14 +138,14 @@ final readonly class OrderRefunds
     }
 
     /**
-     * @param list<Refund>         $earlier
+     * @param list<RefundInterface>         $earlier
      * @param array<int, int>|null $selection
      */
-    private function newRefund(Order $order, SubmissionPayment $payment, array $earlier, ?array $selection, string $key, bool $releasePlaces = false): Refund
+    private function newRefund(OrderInterface $order, SubmissionPaymentInterface $payment, array $earlier, ?array $selection, string $key, bool $releasePlaces = false): Refund
     {
         $plan = RefundCalculator::plan($order, $earlier, $selection);
 
-        return new Refund($order, $payment, \count($earlier) + 1, $key, $plan->amount->cents, $plan->lines, $this->clock->now(), $releasePlaces);
+        return new Refund(Order::of($order), SubmissionPayment::of($payment), \count($earlier) + 1, $key, $plan->amount->cents, $plan->lines, $this->clock->now(), $releasePlaces);
     }
 
     /**
@@ -151,7 +154,7 @@ final readonly class OrderRefunds
      *
      * @throws RefundNotPossible
      */
-    private function send(Refund $refund, RefundingPaymentProviderInterface $provider): void
+    private function send(RefundInterface $refund, RefundingPaymentProviderInterface $provider): void
     {
         try {
             $answer = $provider->refund($refund->getPayment(), $refund->getAmount(), $refund->getIdempotencyKey());
@@ -167,7 +170,7 @@ final readonly class OrderRefunds
         $this->settle($refund, $answer->status, $answer->reference);
     }
 
-    private function settle(Refund $refund, RefundStatus $status, ?string $reference): void
+    private function settle(RefundInterface $refund, RefundStatus $status, ?string $reference): void
     {
         $order = $refund->getOrder();
         // Read before the refund changes: reading refunds refreshes them from the database.
@@ -191,7 +194,7 @@ final readonly class OrderRefunds
         }
     }
 
-    private function refundedCents(Order $order, Refund $except): int
+    private function refundedCents(OrderInterface $order, RefundInterface $except): int
     {
         $cents = 0;
         foreach ($this->refunds->forOrder($order) as $refund) {
@@ -203,7 +206,7 @@ final readonly class OrderRefunds
         return $cents;
     }
 
-    private function paidPayment(Order $order): ?SubmissionPayment
+    private function paidPayment(OrderInterface $order): ?SubmissionPaymentInterface
     {
         $paid = null;
         foreach ($this->payments->paymentsOf($order->getSubmission()) as $payment) {
@@ -215,7 +218,7 @@ final readonly class OrderRefunds
         return $paid;
     }
 
-    private function refundingProvider(SubmissionPayment $payment): ?RefundingPaymentProviderInterface
+    private function refundingProvider(SubmissionPaymentInterface $payment): ?RefundingPaymentProviderInterface
     {
         try {
             $provider = $this->providers->get($payment->getProvider());

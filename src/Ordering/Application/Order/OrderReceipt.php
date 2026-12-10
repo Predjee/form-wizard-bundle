@@ -7,8 +7,8 @@ namespace Yiggle\Hive\Ordering\Application\Order;
 use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\Hive\Form\Domain\Vat\VatPart;
-use Yiggle\Hive\Ordering\Domain\Model\Order;
-use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
 
 /**
@@ -18,7 +18,7 @@ use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
  */
 final class OrderReceipt
 {
-    public static function of(Order $order): Receipt
+    public static function of(OrderInterface $order): Receipt
     {
         $positions = [];
         foreach ($order->getLines() as $line) {
@@ -34,7 +34,7 @@ final class OrderReceipt
     }
 
     /**
-     * @param non-empty-list<OrderLine> $lines
+     * @param non-empty-list<OrderLineInterface> $lines
      */
     private static function receiptLine(array $lines): ReceiptLine
     {
@@ -50,7 +50,7 @@ final class OrderReceipt
 
         return new ReceiptLine(
             label: $first->getLabel(),
-            amountCents: array_sum(array_map(static fn (OrderLine $line): int => $line->getGrossCents(), $lines)),
+            amountCents: array_sum(array_map(static fn (OrderLineInterface $line): int => $line->getGrossCents(), $lines)),
             description: $first->getDescription(),
             groupKey: $first->getGroupKey(),
             groupTitle: $first->getGroupTitle(),

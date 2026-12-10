@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\Application\Refund;
 
-use Yiggle\Hive\Ordering\Domain\Model\Order;
-use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
+use Yiggle\Hive\Ordering\Domain\Model\RefundInterface;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Shared\Domain\Money\Money;
 
@@ -26,12 +27,12 @@ use Yiggle\Hive\Shared\Domain\Money\Money;
 final class RefundCalculator
 {
     /**
-     * @param list<Refund>          $earlier   the order's earlier refunds; failed ones are ignored
+     * @param list<RefundInterface>          $earlier   the order's earlier refunds; failed ones are ignored
      * @param array<int, int>|null  $selection quantity per order line id; null refunds everything that is left
      *
      * @throws RefundNotPossible
      */
-    public static function plan(Order $order, array $earlier, ?array $selection): RefundPlan
+    public static function plan(OrderInterface $order, array $earlier, ?array $selection): RefundPlan
     {
         if (! $order->getState()->hasRefundableMoney()) {
             throw RefundNotPossible::because(RefundNotPossible::NOT_PAID);
@@ -55,7 +56,7 @@ final class RefundCalculator
         if ($completes) {
             $last = array_key_last($lines);
             $lines[$last]['grossCents'] += $left - array_sum(array_column($lines, 'grossCents'));
-            $tax = array_sum(array_map(static fn (OrderLine $line): int => $line->getTaxCents(), $order->getLines()));
+            $tax = array_sum(array_map(static fn (OrderLineInterface $line): int => $line->getTaxCents(), $order->getLines()));
             $lines[$last]['taxCents'] += $tax - self::earlierSum($earlier, 'taxCents') - array_sum(array_column($lines, 'taxCents'));
         }
 
@@ -70,9 +71,9 @@ final class RefundCalculator
     /**
      * What is left to refund of the order, counting pending refunds as gone.
      *
-     * @param list<Refund> $earlier
+     * @param list<RefundInterface> $earlier
      */
-    public static function leftCents(Order $order, array $earlier): int
+    public static function leftCents(OrderInterface $order, array $earlier): int
     {
         return $order->getTotal()->cents - self::earlierSum($earlier, 'grossCents');
     }
@@ -80,7 +81,7 @@ final class RefundCalculator
     /**
      * The quantity per order line id the refunds take, failed ones left out.
      *
-     * @param list<Refund> $earlier
+     * @param list<RefundInterface> $earlier
      *
      * @return array<int, int>
      */
@@ -100,7 +101,7 @@ final class RefundCalculator
      * The selected quantities as refund lines, at cumulative shares of what was paid.
      *
      * @param array<int, int> $selection
-     * @param array<int, array{id: int, line: OrderLine, grossCents: int, taxCents: int}> $items
+     * @param array<int, array{id: int, line: OrderLineInterface, grossCents: int, taxCents: int}> $items
      * @param array<int, int> $refunded the quantity refunded so far per line id; gains this refund's quantities
      *
      * @return list<array{line: int, quantity: int, grossCents: int, taxCents: int}>
@@ -133,9 +134,9 @@ final class RefundCalculator
     /**
      * The order's items by id, with what the customer paid for each after the discount, gross and VAT.
      *
-     * @return array<int, array{id: int, line: OrderLine, grossCents: int, taxCents: int}>
+     * @return array<int, array{id: int, line: OrderLineInterface, grossCents: int, taxCents: int}>
      */
-    private static function items(Order $order): array
+    private static function items(OrderInterface $order): array
     {
         $lines = [];
         foreach ($order->getLines() as $line) {
@@ -163,11 +164,11 @@ final class RefundCalculator
      * The discount lines spread over the items the way OrderLineFactory spread them: in proportion to the items
      * under the same tax decision, the last taking the rest. Amounts are negative.
      *
-     * @param array<int, OrderLine> $items
+     * @param array<int, OrderLineInterface> $items
      *
      * @return array<int, array{grossCents: int, taxCents: int}>
      */
-    private static function discountShares(Order $order, array $items): array
+    private static function discountShares(OrderInterface $order, array $items): array
     {
         $shares = [];
         foreach ($order->getLines() as $discount) {
@@ -175,8 +176,8 @@ final class RefundCalculator
                 continue;
             }
             $key = $discount->getTaxDecision()?->key();
-            $atRate = array_filter($items, static fn (OrderLine $item): bool => $item->getTaxDecision()?->key() === $key);
-            $base = array_sum(array_map(static fn (OrderLine $item): int => $item->getGrossCents(), $atRate));
+            $atRate = array_filter($items, static fn (OrderLineInterface $item): bool => $item->getTaxDecision()?->key() === $key);
+            $base = array_sum(array_map(static fn (OrderLineInterface $item): int => $item->getGrossCents(), $atRate));
             if ($base <= 0) {
                 continue;
             }
@@ -209,7 +210,7 @@ final class RefundCalculator
     }
 
     /**
-     * @param list<Refund>                $earlier
+     * @param list<RefundInterface>                $earlier
      * @param 'grossCents'|'taxCents'     $amount
      */
     private static function earlierSum(array $earlier, string $amount): int
@@ -223,13 +224,13 @@ final class RefundCalculator
     }
 
     /**
-     * @param list<Refund> $refunds
+     * @param list<RefundInterface> $refunds
      *
-     * @return list<Refund>
+     * @return list<RefundInterface>
      */
     private static function counted(array $refunds): array
     {
-        return array_values(array_filter($refunds, static fn (Refund $refund): bool => $refund->getStatus() !== RefundStatus::Failed));
+        return array_values(array_filter($refunds, static fn (RefundInterface $refund): bool => $refund->getStatus() !== RefundStatus::Failed));
     }
 
     private static function share(int $cents, int $units, int $of): int

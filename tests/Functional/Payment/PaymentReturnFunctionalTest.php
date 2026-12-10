@@ -15,6 +15,7 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
@@ -198,7 +199,7 @@ final class PaymentReturnFunctionalTest extends FunctionalTestCase
         self::assertSame([$submission->getUuid()], $provider->startedSubmissions);
         $this->em->clear();
         $stored = $this->em->getRepository(Submission::class)->find($submission->getUuid());
-        self::assertSame([PaymentStatus::Expired, PaymentStatus::Failed], array_map(static fn (SubmissionPayment $payment): PaymentStatus => $payment->getStatus(), $stored === null ? [] : $this->payments()->paymentsOf($stored)));
+        self::assertSame([PaymentStatus::Expired, PaymentStatus::Failed], array_map(static fn (SubmissionPaymentInterface $payment): PaymentStatus => $payment->getStatus(), $stored === null ? [] : $this->payments()->paymentsOf($stored)));
         self::assertSame(1, $this->em->getRepository(Submission::class)->count([]));
     }
 

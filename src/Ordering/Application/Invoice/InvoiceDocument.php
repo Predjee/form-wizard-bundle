@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Ordering\Application\Invoice;
 
 use Symfony\Component\Intl\Countries;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Ordering\Domain\Model\Invoice;
+use Yiggle\Hive\Ordering\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceType;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
@@ -32,7 +32,7 @@ final readonly class InvoiceDocument
     /**
      * @return array<string, mixed>
      */
-    public function of(Invoice $invoice, string $locale): array
+    public function of(InvoiceInterface $invoice, string $locale): array
     {
         $format = fn (int $cents): string => $this->money->format($cents, $invoice->getCurrency(), $locale);
         $seller = $invoice->getSeller();
@@ -70,7 +70,7 @@ final readonly class InvoiceDocument
         ];
     }
 
-    public function filename(Invoice $invoice, string $extension): string
+    public function filename(InvoiceInterface $invoice, string $extension): string
     {
         $prefix = $invoice->getType() === InvoiceType::CreditNote ? 'credit-note' : 'invoice';
 

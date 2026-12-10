@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\Domain\Event;
 
-use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 
 /**
  * A completed payment paid the order. Dispatched synchronously once per order, after the state is stored.
@@ -14,7 +14,7 @@ use Yiggle\Hive\Ordering\Domain\Model\Order;
 final readonly class OrderPaidEvent
 {
     public function __construct(
-        public Order $order,
+        public OrderInterface $order,
     ) {
     }
 }

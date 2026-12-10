@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\Application\Invoice;
 
-use Yiggle\Hive\Ordering\Domain\Model\Invoice;
+use Yiggle\Hive\Ordering\Domain\Model\InvoiceInterface;
 
 /**
  * Turns an issued invoice or credit note into a file. The bundle renders HTML from an overridable Twig template, and
@@ -15,5 +15,5 @@ use Yiggle\Hive\Ordering\Domain\Model\Invoice;
  */
 interface InvoiceRendererInterface
 {
-    public function render(Invoice $invoice, string $locale): RenderedInvoice;
+    public function render(InvoiceInterface $invoice, string $locale): RenderedInvoice;
 }

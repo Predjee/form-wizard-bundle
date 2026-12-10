@@ -11,12 +11,12 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 /**
  * One payment attempt for a submission. A retry or a new attempt is a new row; refunds update the row.
  *
- * @api
+ * @internal
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_submission_payment')]
 #[ORM\Index(name: 'hive_submission_payment_reference_idx', columns: ['provider_reference'])]
-final class SubmissionPayment
+final class SubmissionPayment implements SubmissionPaymentInterface
 {
     #[ORM\Id]
     #[ORM\Column(name: 'id', type: 'string', length: 36)]
@@ -60,6 +60,14 @@ final class SubmissionPayment
         $this->id = $id ?? Uuid::v7()->toRfc4122();
         $this->currency = strtoupper($currency);
         $this->createdAt = new \DateTimeImmutable();
+    }
+
+    /**
+     * The bundle's SubmissionPayment behind the interface it hands out; only the bundle implements the interface.
+     */
+    public static function of(SubmissionPaymentInterface $submissionPayment): self
+    {
+        return $submissionPayment instanceof self ? $submissionPayment : throw new \LogicException(\sprintf('Expected a %s, got %s.', self::class, $submissionPayment::class));
     }
 
     public function getId(): string

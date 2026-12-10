@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Payment\Application\Privacy;
 
-use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Privacy\PersonalDataSectionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -42,7 +42,7 @@ final readonly class PaymentPersonalDataSection implements PersonalDataSectionIn
     #[\Override]
     public function export(SubmissionInterface $submission): array
     {
-        return array_map(static fn (SubmissionPayment $payment): array => [
+        return array_map(static fn (SubmissionPaymentInterface $payment): array => [
             'provider' => $payment->getProvider(),
             'reference' => $payment->getProviderReference(),
             'status' => $payment->getStatus()->value,

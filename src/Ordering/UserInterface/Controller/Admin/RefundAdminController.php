@@ -24,7 +24,7 @@ use Yiggle\Hive\Ordering\Application\Refund\OrderRefunds;
 use Yiggle\Hive\Ordering\Application\Refund\RefundableLines;
 use Yiggle\Hive\Ordering\Application\Refund\RefundNotPossible;
 use Yiggle\Hive\Ordering\Domain\Model\Invoice;
-use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Ordering\Domain\Repository\InvoiceRepositoryInterface;
@@ -160,7 +160,7 @@ final class RefundAdminController extends AbstractController
     /**
      * The order behind the submission, for an editor who may refund on its form.
      */
-    private function refundableOrder(string $uuid): Order
+    private function refundableOrder(string $uuid): OrderInterface
     {
         $submission = $this->submissions->findByUuid($uuid) ?? throw new NotFoundHttpException();
         $formUuid = $submission->getForm()->getUuid();
@@ -204,7 +204,7 @@ final class RefundAdminController extends AbstractController
      *
      * @throws RefundNotPossible
      */
-    private function selection(Order $order, ?array $quantities): ?array
+    private function selection(OrderInterface $order, ?array $quantities): ?array
     {
         return $quantities === null ? null : $this->lines->selection($order, $quantities);
     }

@@ -12,7 +12,7 @@ use Yiggle\Hive\Ordering\Application\Refund\RefundNotPossible;
 use Yiggle\Hive\Ordering\Domain\Event\OrderRefundedEvent;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
-use Yiggle\Hive\Ordering\Domain\Model\Refund;
+use Yiggle\Hive\Ordering\Domain\Model\RefundInterface;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
@@ -68,7 +68,7 @@ final class OrderRefundsTest extends TestCase
         self::assertSame(PaymentStatus::Refunded, $this->payment->getStatus());
         self::assertFalse($refunds->canRefund($this->order));
         self::assertSame([[900, 'dialog-1'], [1900, 'dialog-2']], $this->provider->refunds);
-        self::assertSame([$first, $rest], array_map(static fn (OrderRefundedEvent $event): ?Refund => $event->refund, $this->events));
+        self::assertSame([$first, $rest], array_map(static fn (OrderRefundedEvent $event): ?RefundInterface => $event->refund, $this->events));
     }
 
     public function testTheSameDialogRefundsOnce(): void

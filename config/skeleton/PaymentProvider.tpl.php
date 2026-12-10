@@ -7,7 +7,7 @@ namespace <?= $namespace ?>;
 use Yiggle\Hive\Payment\Application\AsPaymentProvider;
 use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
-use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 
 #[AsPaymentProvider(self::ALIAS)]
 final class <?= $class_name ?> implements PaymentProviderInterface
@@ -24,7 +24,7 @@ final class <?= $class_name ?> implements PaymentProviderInterface
      * $payment->recordCheckout(): the webhook looks the payment up by that reference.
      * $payment->getSubmission() gives the submission, for a description or metadata.
      */
-    public function startPayment(SubmissionPayment $payment): ?string
+    public function startPayment(SubmissionPaymentInterface $payment): ?string
     {
         $amountInCents = $payment->getAmountCents();
         $currency = $payment->getCurrency();

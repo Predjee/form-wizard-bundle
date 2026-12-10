@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Payment\Domain\Event;
 
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
-use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -24,7 +24,7 @@ final readonly class PaymentFailedEvent
         /**
          * The failed attempt; null when starting failed before an attempt was created (e.g. no places left).
          */
-        public ?SubmissionPayment $payment = null,
+        public ?SubmissionPaymentInterface $payment = null,
     ) {
     }
 }

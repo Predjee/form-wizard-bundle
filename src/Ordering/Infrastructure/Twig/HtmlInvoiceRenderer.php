@@ -8,7 +8,7 @@ use Twig\Environment;
 use Yiggle\Hive\Ordering\Application\Invoice\InvoiceDocument;
 use Yiggle\Hive\Ordering\Application\Invoice\InvoiceRendererInterface;
 use Yiggle\Hive\Ordering\Application\Invoice\RenderedInvoice;
-use Yiggle\Hive\Ordering\Domain\Model\Invoice;
+use Yiggle\Hive\Ordering\Domain\Model\InvoiceInterface;
 
 /**
  * The invoice as a standalone HTML page from `@YiggleHive/ordering/invoice/invoice.html.twig`, which a host
@@ -27,7 +27,7 @@ final readonly class HtmlInvoiceRenderer implements InvoiceRendererInterface
     }
 
     #[\Override]
-    public function render(Invoice $invoice, string $locale): RenderedInvoice
+    public function render(InvoiceInterface $invoice, string $locale): RenderedInvoice
     {
         return new RenderedInvoice(
             $this->twig->render(self::TEMPLATE, [

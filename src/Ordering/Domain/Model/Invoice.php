@@ -14,40 +14,19 @@ use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
  * and scheme, summed from the stored order lines, so it never changes after it is issued, not even when the order,
  * the shop settings or the order's submission change or go away.
  *
- * @phpstan-type Seller array{
- *     companyName: ?string,
- *     address: ?string,
- *     postalCode: ?string,
- *     city: ?string,
- *     country: string,
- *     vatNumber: ?string,
- *     chamberOfCommerceNumber: ?string,
- *     iban: ?string,
- *     email: ?string,
- *     chargesVat: bool,
- * }
- * @phpstan-type Customer array{country: ?string, business: bool, companyName: ?string, vatNumber: ?string}
- * @phpstan-type Tax array{category: string, ratePpm: int, jurisdiction: string, scheme: string, supplyKind?: string|null}
- * @phpstan-type Line array{
- *     kind: string,
- *     label: string,
- *     quantity: int,
- *     unitPriceCents: int,
- *     unitPriceIncludesTax: bool,
- *     netCents: int,
- *     taxCents: int,
- *     grossCents: int,
- *     tax: ?Tax,
- * }
- * @phpstan-type TaxRow array{ratePpm: int, scheme: string, jurisdiction: string, netCents: int, taxCents: int, grossCents: int}
+ * @phpstan-import-type Seller from InvoiceInterface
+ * @phpstan-import-type Customer from InvoiceInterface
+ * @phpstan-import-type Tax from InvoiceInterface
+ * @phpstan-import-type Line from InvoiceInterface
+ * @phpstan-import-type TaxRow from InvoiceInterface
  *
- * @api
+ * @internal
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_invoices')]
 #[ORM\UniqueConstraint(name: 'hive_invoices_number', columns: ['number'])]
 #[ORM\UniqueConstraint(name: 'hive_invoices_order_issue', columns: ['order_id', 'issue_key'])]
-final class Invoice
+final class Invoice implements InvoiceInterface
 {
     public const string SERIES = 'default';
 
@@ -99,6 +78,14 @@ final class Invoice
         private ?string $creditedInvoiceNumber = null,
     ) {
         $this->id = Uuid::v7()->toRfc4122();
+    }
+
+    /**
+     * The bundle's Invoice behind the interface it hands out; only the bundle implements the interface.
+     */
+    public static function of(InvoiceInterface $invoice): self
+    {
+        return $invoice instanceof self ? $invoice : throw new \LogicException(\sprintf('Expected a %s, got %s.', self::class, $invoice::class));
     }
 
     /**

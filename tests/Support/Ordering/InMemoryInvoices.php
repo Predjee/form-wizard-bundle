@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Support\Ordering;
 
-use Yiggle\Hive\Ordering\Domain\Model\Invoice;
-use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\InvoiceInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\InvoiceRepositoryInterface;
 
 final class InMemoryInvoices implements InvoiceRepositoryInterface
 {
     /**
-     * @var list<Invoice>
+     * @var list<InvoiceInterface>
      */
     public array $issued = [];
 
@@ -21,7 +21,7 @@ final class InMemoryInvoices implements InvoiceRepositoryInterface
     private array $sequences = [];
 
     #[\Override]
-    public function find(string $id): ?Invoice
+    public function find(string $id): ?InvoiceInterface
     {
         foreach ($this->issued as $invoice) {
             if ($invoice->getId() === $id) {
@@ -33,13 +33,13 @@ final class InMemoryInvoices implements InvoiceRepositoryInterface
     }
 
     #[\Override]
-    public function forOrder(Order $order): array
+    public function forOrder(OrderInterface $order): array
     {
-        return array_values(array_filter($this->issued, static fn (Invoice $invoice): bool => $invoice->getOrder() === $order));
+        return array_values(array_filter($this->issued, static fn (InvoiceInterface $invoice): bool => $invoice->getOrder() === $order));
     }
 
     #[\Override]
-    public function findByIssueKey(Order $order, string $issueKey): ?Invoice
+    public function findByIssueKey(OrderInterface $order, string $issueKey): ?InvoiceInterface
     {
         foreach ($this->forOrder($order) as $invoice) {
             if ($invoice->getIssueKey() === $issueKey) {
@@ -67,11 +67,11 @@ final class InMemoryInvoices implements InvoiceRepositoryInterface
     #[\Override]
     public function existForForm(string $formUuid): bool
     {
-        return array_any($this->issued, fn (\Yiggle\Hive\Ordering\Domain\Model\Invoice $invoice): bool => $invoice->getOrder()?->getSubmission()->getForm()->getUuid() === $formUuid);
+        return array_any($this->issued, fn (InvoiceInterface $invoice): bool => $invoice->getOrder()?->getSubmission()->getForm()->getUuid() === $formUuid);
     }
 
     #[\Override]
-    public function issueNumbered(string $series, int $year, \Closure $create): Invoice
+    public function issueNumbered(string $series, int $year, \Closure $create): InvoiceInterface
     {
         $key = $series . '|' . $year;
         $next = ($this->sequences[$key] ?? 0) + 1;

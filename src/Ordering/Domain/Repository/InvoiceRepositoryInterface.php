@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\Domain\Repository;
 
-use Yiggle\Hive\Ordering\Domain\Model\Invoice;
-use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\InvoiceInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 
 /**
  * Issued invoices and credit notes.
@@ -14,18 +14,18 @@ use Yiggle\Hive\Ordering\Domain\Model\Order;
  */
 interface InvoiceRepositoryInterface
 {
-    public function find(string $id): ?Invoice;
+    public function find(string $id): ?InvoiceInterface;
 
     /**
-     * @return list<Invoice> oldest first
+     * @return list<InvoiceInterface> oldest first
      */
-    public function forOrder(Order $order): array;
+    public function forOrder(OrderInterface $order): array;
 
-    public function findByIssueKey(Order $order, string $issueKey): ?Invoice;
+    public function findByIssueKey(OrderInterface $order, string $issueKey): ?InvoiceInterface;
 
     /**
      * @param list<string> $submissionUuids
-     * @return array<string, list<Invoice>> per submission uuid, oldest first; submissions without one are left out
+     * @return array<string, list<InvoiceInterface>> per submission uuid, oldest first; submissions without one are left out
      */
     public function forSubmissions(array $submissionUuids): array;
 
@@ -35,7 +35,7 @@ interface InvoiceRepositoryInterface
      * Takes the next number of a series and stores the document `$create` builds with it, in one transaction: a
      * failure gives the number back, so numbers never repeat or skip.
      *
-     * @param \Closure(int): Invoice $create receives the sequence number
+     * @param \Closure(int): InvoiceInterface $create receives the sequence number
      */
-    public function issueNumbered(string $series, int $year, \Closure $create): Invoice;
+    public function issueNumbered(string $series, int $year, \Closure $create): InvoiceInterface;
 }

@@ -14,15 +14,15 @@ use Yiggle\Hive\Shared\Domain\Money\Money;
  * the bundle from the stored order lines when the refund is asked for, and never change; only the provider's status
  * follows. The idempotency key ties a repeated request to the refund it already made.
  *
- * @phpstan-type RefundLine array{line: int, quantity: int, grossCents: int, taxCents: int}
+ * @phpstan-import-type RefundLine from RefundInterface
  *
- * @api
+ * @internal
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_refunds')]
 #[ORM\UniqueConstraint(name: 'hive_refunds_order_key', columns: ['order_id', 'idempotency_key'])]
 #[ORM\UniqueConstraint(name: 'hive_refunds_order_sequence', columns: ['order_id', 'sequence'])]
-final class Refund
+final class Refund implements RefundInterface
 {
     /**
      * The idempotency key prefix of a refund made at the payment provider itself, outside the admin.
@@ -83,6 +83,14 @@ final class Refund
         }
         $this->id = Uuid::v7()->toRfc4122();
         $this->currency = $order->getCurrency();
+    }
+
+    /**
+     * The bundle's Refund behind the interface it hands out; only the bundle implements the interface.
+     */
+    public static function of(RefundInterface $refund): self
+    {
+        return $refund instanceof self ? $refund : throw new \LogicException(\sprintf('Expected a %s, got %s.', self::class, $refund::class));
     }
 
     public function getId(): string

@@ -13,10 +13,10 @@ use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\Hive\Ordering\Application\Order\OrderReceipt;
 use Yiggle\Hive\Ordering\Application\Refund\OrderRefunds;
 use Yiggle\Hive\Ordering\Application\Refund\RefundableLines;
-use Yiggle\Hive\Ordering\Domain\Model\Order;
-use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
-use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
@@ -48,7 +48,7 @@ final readonly class PaymentMoneySection
     ) {
     }
 
-    public function of(Order $order, ?SubmissionPayment $payment, int $refundedCents, string $locale): SubmissionDetailSection
+    public function of(OrderInterface $order, ?SubmissionPaymentInterface $payment, int $refundedCents, string $locale): SubmissionDetailSection
     {
         $receipt = OrderReceipt::of($order);
         $currency = $order->getCurrency();
@@ -58,7 +58,7 @@ final readonly class PaymentMoneySection
             $rows[$row['position']] = $row;
         }
         // OrderReceipt builds one receipt line per position, in position order.
-        $positions = array_values(array_unique(array_map(static fn (OrderLine $line): int => $line->getPosition(), $order->getLines())));
+        $positions = array_values(array_unique(array_map(static fn (OrderLineInterface $line): int => $line->getPosition(), $order->getLines())));
         sort($positions);
 
         [$lines, $discounts] = $this->lines($receipt, $rows, $positions, $format, $locale);
@@ -150,12 +150,12 @@ final readonly class PaymentMoneySection
     /**
      * @param array<int, RefundRow> $rows
      */
-    private function hasMoneyLeft(Order $order, array $rows): bool
+    private function hasMoneyLeft(OrderInterface $order, array $rows): bool
     {
         return $order->getState()->hasRefundableMoney() && array_any($rows, static fn (array $row): bool => $row['left'] > 0);
     }
 
-    private function canRefund(Order $order): bool
+    private function canRefund(OrderInterface $order): bool
     {
         return $this->orderRefunds?->canRefund($order) ?? false;
     }
@@ -163,7 +163,7 @@ final readonly class PaymentMoneySection
     /**
      * The same checks as the refund endpoints, so the action is only offered to an editor it would work for.
      */
-    private function mayRefund(Order $order): bool
+    private function mayRefund(OrderInterface $order): bool
     {
         $formUuid = $order->getSubmission()->getForm()->getUuid();
 

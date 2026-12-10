@@ -9,13 +9,13 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Ordering\Application\Refund\OrderRefunds;
 use Yiggle\Hive\Ordering\Application\Refund\RefundableLines;
-use Yiggle\Hive\Ordering\Domain\Model\Invoice;
+use Yiggle\Hive\Ordering\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
-use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Submission\Application\Admin\NoticeTone;
@@ -78,7 +78,7 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
             $sections[] = $this->moneySection->of($order, $payment, $refunds['refunded'] ?? 0, $locale);
             $documents = $this->invoices?->forOrder($order) ?? [];
             if ($documents !== []) {
-                $sections[] = SubmissionDetailSection::documents(array_map(fn (Invoice $invoice): array => [
+                $sections[] = SubmissionDetailSection::documents(array_map(fn (InvoiceInterface $invoice): array => [
                     'label' => $this->trans('document.' . $invoice->getType()->value, [
                         '%number%' => $invoice->getNumber(),
                         '%date%' => \IntlDateFormatter::formatObject($invoice->getIssuedAt(), [\IntlDateFormatter::MEDIUM, \IntlDateFormatter::NONE], $locale),
@@ -119,7 +119,7 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
         return $events;
     }
 
-    private function paymentNotice(SubmissionInterface $submission, SubmissionPayment $payment, string $locale): ?SubmissionDetailSection
+    private function paymentNotice(SubmissionInterface $submission, SubmissionPaymentInterface $payment, string $locale): ?SubmissionDetailSection
     {
         return match ($payment->getStatus()) {
             PaymentStatus::Open, PaymentStatus::Pending => $this->awaitingPaymentNotice($submission, $locale),

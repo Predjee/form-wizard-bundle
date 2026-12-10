@@ -9,7 +9,7 @@ use Dompdf\Options;
 use Yiggle\Hive\Ordering\Application\Invoice\InvoiceDocument;
 use Yiggle\Hive\Ordering\Application\Invoice\InvoiceRendererInterface;
 use Yiggle\Hive\Ordering\Application\Invoice\RenderedInvoice;
-use Yiggle\Hive\Ordering\Domain\Model\Invoice;
+use Yiggle\Hive\Ordering\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Ordering\Infrastructure\Twig\HtmlInvoiceRenderer;
 
 /**
@@ -31,7 +31,7 @@ final readonly class PdfInvoiceRenderer implements InvoiceRendererInterface
     }
 
     #[\Override]
-    public function render(Invoice $invoice, string $locale): RenderedInvoice
+    public function render(InvoiceInterface $invoice, string $locale): RenderedInvoice
     {
         // Customer data ends up in the HTML: no remote fetches, no embedded PHP, no files outside the font cache.
         $options = new Options();

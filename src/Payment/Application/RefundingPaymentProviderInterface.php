@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Payment\Application;
 
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
-use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Shared\Domain\Money\Money;
 
 /**
@@ -22,10 +22,10 @@ interface RefundingPaymentProviderInterface
      *
      * @throws \RuntimeException when the provider cannot be reached or refuses the refund
      */
-    public function refund(SubmissionPayment $payment, Money $amount, string $idempotencyKey): ProviderRefund;
+    public function refund(SubmissionPaymentInterface $payment, Money $amount, string $idempotencyKey): ProviderRefund;
 
     /**
      * @throws \RuntimeException when the provider cannot be reached
      */
-    public function fetchRefundStatus(SubmissionPayment $payment, string $refundReference): RefundStatus;
+    public function fetchRefundStatus(SubmissionPaymentInterface $payment, string $refundReference): RefundStatus;
 }

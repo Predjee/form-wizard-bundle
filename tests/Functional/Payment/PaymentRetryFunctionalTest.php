@@ -18,6 +18,7 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
@@ -133,7 +134,7 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
         self::assertNotNull($stored->getCompletedAt());
         self::assertSame(
             [['transaction-original', PaymentStatus::Failed], ['transaction-1', PaymentStatus::Completed]],
-            array_map(static fn (SubmissionPayment $payment): array => [$payment->getProviderReference(), $payment->getStatus()], $this->payments()->paymentsOf($stored)),
+            array_map(static fn (SubmissionPaymentInterface $payment): array => [$payment->getProviderReference(), $payment->getStatus()], $this->payments()->paymentsOf($stored)),
         );
     }
 

@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Tests\Support\Payment;
 
 use Yiggle\Hive\Payment\Application\Export\LatestPaymentStatusesInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
-use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -15,19 +15,19 @@ final class InMemorySubmissionPayments implements SubmissionPaymentRepositoryInt
     /**
      * Payments listed here lose the claim, as if a concurrent request changed their status first.
      *
-     * @var list<SubmissionPayment>
+     * @var list<SubmissionPaymentInterface>
      */
     public array $claimedElsewhere = [];
 
     /**
-     * @var list<SubmissionPayment>
+     * @var list<SubmissionPaymentInterface>
      */
     private array $payments = [];
 
     /**
      * Shorthand for tests: stores the attempts in the given order and returns the repository.
      */
-    public static function with(SubmissionPayment ...$payments): self
+    public static function with(SubmissionPaymentInterface ...$payments): self
     {
         $repository = new self();
         foreach ($payments as $payment) {
@@ -38,7 +38,7 @@ final class InMemorySubmissionPayments implements SubmissionPaymentRepositoryInt
     }
 
     #[\Override]
-    public function add(SubmissionPayment $payment): void
+    public function add(SubmissionPaymentInterface $payment): void
     {
         if (! \in_array($payment, $this->payments, true)) {
             $this->payments[] = $payment;
@@ -48,11 +48,11 @@ final class InMemorySubmissionPayments implements SubmissionPaymentRepositoryInt
     #[\Override]
     public function paymentsOf(SubmissionInterface $submission): array
     {
-        return array_values(array_filter($this->payments, static fn (SubmissionPayment $payment): bool => $payment->getSubmission() === $submission));
+        return array_values(array_filter($this->payments, static fn (SubmissionPaymentInterface $payment): bool => $payment->getSubmission() === $submission));
     }
 
     #[\Override]
-    public function latestOf(SubmissionInterface $submission): ?SubmissionPayment
+    public function latestOf(SubmissionInterface $submission): ?SubmissionPaymentInterface
     {
         $payments = $this->paymentsOf($submission);
 
@@ -74,13 +74,13 @@ final class InMemorySubmissionPayments implements SubmissionPaymentRepositoryInt
     }
 
     #[\Override]
-    public function findByProviderReference(string $providerReference): ?SubmissionPayment
+    public function findByProviderReference(string $providerReference): ?SubmissionPaymentInterface
     {
-        return array_find($this->payments, static fn (SubmissionPayment $payment): bool => $payment->getProviderReference() === $providerReference);
+        return array_find($this->payments, static fn (SubmissionPaymentInterface $payment): bool => $payment->getProviderReference() === $providerReference);
     }
 
     #[\Override]
-    public function claimTransition(SubmissionPayment $payment, PaymentStatus $from, PaymentStatus $to): bool
+    public function claimTransition(SubmissionPaymentInterface $payment, PaymentStatus $from, PaymentStatus $to): bool
     {
         return $payment->getStatus() === $from && ! \in_array($payment, $this->claimedElsewhere, true);
     }
@@ -88,7 +88,7 @@ final class InMemorySubmissionPayments implements SubmissionPaymentRepositoryInt
     #[\Override]
     public function countOpen(\DateTimeImmutable $createdAfter, \DateTimeImmutable $createdBefore): int
     {
-        return \count(array_filter($this->payments, static fn (SubmissionPayment $payment): bool => \in_array($payment->getStatus(), [PaymentStatus::Open, PaymentStatus::Pending], true)
+        return \count(array_filter($this->payments, static fn (SubmissionPaymentInterface $payment): bool => \in_array($payment->getStatus(), [PaymentStatus::Open, PaymentStatus::Pending], true)
             && $payment->getProviderReference() !== null
             && $payment->getCreatedAt() >= $createdAfter
             && $payment->getCreatedAt() < $createdBefore));

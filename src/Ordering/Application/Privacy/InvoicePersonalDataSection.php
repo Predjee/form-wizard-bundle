@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\Application\Privacy;
 
-use Yiggle\Hive\Ordering\Domain\Model\Invoice;
+use Yiggle\Hive\Ordering\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Privacy\PersonalDataSectionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -37,7 +37,7 @@ final readonly class InvoicePersonalDataSection implements PersonalDataSectionIn
     public function summarize(SubmissionInterface $submission): string
     {
         return implode(', ', array_map(
-            static fn (Invoice $invoice): string => $invoice->getNumber(),
+            static fn (InvoiceInterface $invoice): string => $invoice->getNumber(),
             $this->invoicesOf($submission),
         ));
     }
@@ -45,7 +45,7 @@ final readonly class InvoicePersonalDataSection implements PersonalDataSectionIn
     #[\Override]
     public function export(SubmissionInterface $submission): array
     {
-        return array_map(static fn (Invoice $invoice): array => [
+        return array_map(static fn (InvoiceInterface $invoice): array => [
             'type' => $invoice->getType()->value,
             'number' => $invoice->getNumber(),
             'issuedAt' => $invoice->getIssuedAt()->format(\DATE_ATOM),
@@ -59,7 +59,7 @@ final readonly class InvoicePersonalDataSection implements PersonalDataSectionIn
     }
 
     /**
-     * @return list<Invoice>
+     * @return list<InvoiceInterface>
      */
     private function invoicesOf(SubmissionInterface $submission): array
     {

@@ -8,7 +8,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Yiggle\Hive\Ordering\Application\Invoice\InvoiceLinkGeneratorInterface;
-use Yiggle\Hive\Ordering\Domain\Model\Invoice;
+use Yiggle\Hive\Ordering\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Submission\Application\Security\UrlOrigin;
 
 /**
@@ -29,7 +29,7 @@ final readonly class InvoiceLinkGenerator implements InvoiceLinkGeneratorInterfa
     }
 
     #[\Override]
-    public function generate(Invoice $invoice): ?string
+    public function generate(InvoiceInterface $invoice): ?string
     {
         $order = $invoice->getOrder();
         $origin = $order === null ? null : UrlOrigin::of($order->getSubmission()->getReturnUrl());

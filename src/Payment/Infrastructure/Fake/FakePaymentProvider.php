@@ -12,7 +12,7 @@ use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
 use Yiggle\Hive\Payment\Application\ProviderRefund;
 use Yiggle\Hive\Payment\Application\RefundingPaymentProviderInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
-use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Shared\Domain\Money\Money;
 
 /**
@@ -46,7 +46,7 @@ final readonly class FakePaymentProvider implements PaymentProviderInterface, Re
     }
 
     #[\Override]
-    public function startPayment(SubmissionPayment $payment): ?string
+    public function startPayment(SubmissionPaymentInterface $payment): ?string
     {
         if ($payment->getAmountCents() <= 0) {
             return null;
@@ -76,7 +76,7 @@ final readonly class FakePaymentProvider implements PaymentProviderInterface, Re
      * The reference follows from the idempotency key, so a retried refund is the same refund.
      */
     #[\Override]
-    public function refund(SubmissionPayment $payment, Money $amount, string $idempotencyKey): ProviderRefund
+    public function refund(SubmissionPaymentInterface $payment, Money $amount, string $idempotencyKey): ProviderRefund
     {
         if ($payment->getProviderReference() === null || $amount->cents <= 0 || $amount->cents > $payment->getAmountCents()) {
             throw new \RuntimeException('The fake provider refuses this refund.');
@@ -86,7 +86,7 @@ final readonly class FakePaymentProvider implements PaymentProviderInterface, Re
     }
 
     #[\Override]
-    public function fetchRefundStatus(SubmissionPayment $payment, string $refundReference): RefundStatus
+    public function fetchRefundStatus(SubmissionPaymentInterface $payment, string $refundReference): RefundStatus
     {
         return RefundStatus::Refunded;
     }

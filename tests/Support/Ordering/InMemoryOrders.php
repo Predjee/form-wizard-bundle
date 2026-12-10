@@ -4,25 +4,25 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Support\Ordering;
 
-use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 final class InMemoryOrders implements OrderRepositoryInterface
 {
     /**
-     * @var array<string, Order>
+     * @var array<string, OrderInterface>
      */
     private array $orders = [];
 
     #[\Override]
-    public function add(Order $order): void
+    public function add(OrderInterface $order): void
     {
         $this->orders[$order->getSubmission()->getUuid()] = $order;
     }
 
     #[\Override]
-    public function findBySubmission(SubmissionInterface $submission): ?Order
+    public function findBySubmission(SubmissionInterface $submission): ?OrderInterface
     {
         return $this->orders[$submission->getUuid()] ?? null;
     }
@@ -32,7 +32,7 @@ final class InMemoryOrders implements OrderRepositoryInterface
     {
         return \count(array_filter(
             $this->orders,
-            static fn (Order $order): bool => $order->getSubmission()->getForm()->getUuid() === $formUuid,
+            static fn (OrderInterface $order): bool => $order->getSubmission()->getForm()->getUuid() === $formUuid,
         ));
     }
 }

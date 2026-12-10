@@ -10,6 +10,7 @@ use Yiggle\Hive\Ordering\Application\Admin\Inbox\RefundedSubmissionsInterface;
 use Yiggle\Hive\Payment\Application\Export\LatestPaymentStatusesInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -26,7 +27,7 @@ final class SubmissionPaymentRepository extends ServiceEntityRepository implemen
     }
 
     #[\Override]
-    public function add(SubmissionPayment $payment): void
+    public function add(SubmissionPaymentInterface $payment): void
     {
         $this->getEntityManager()->persist($payment);
     }
@@ -34,7 +35,7 @@ final class SubmissionPaymentRepository extends ServiceEntityRepository implemen
     #[\Override]
     public function paymentsOf(SubmissionInterface $submission): array
     {
-        /** @var list<SubmissionPayment> $stored */
+        /** @var list<SubmissionPaymentInterface> $stored */
         $stored = $this->createQueryBuilder('p')
             ->andWhere('p.submission = :submission')
             ->setParameter('submission', $submission->getUuid())
@@ -49,12 +50,12 @@ final class SubmissionPaymentRepository extends ServiceEntityRepository implemen
             static fn (object $entity): bool => $entity instanceof SubmissionPayment && $entity->getSubmission() === $submission,
         ));
 
-        /** @var list<SubmissionPayment> $pending */
+        /** @var list<SubmissionPaymentInterface> $pending */
         return [...$stored, ...$pending];
     }
 
     #[\Override]
-    public function latestOf(SubmissionInterface $submission): ?SubmissionPayment
+    public function latestOf(SubmissionInterface $submission): ?SubmissionPaymentInterface
     {
         $payments = $this->paymentsOf($submission);
 
@@ -104,7 +105,7 @@ final class SubmissionPaymentRepository extends ServiceEntityRepository implemen
     }
 
     #[\Override]
-    public function findByProviderReference(string $providerReference): ?SubmissionPayment
+    public function findByProviderReference(string $providerReference): ?SubmissionPaymentInterface
     {
         return $this->findOneBy([
             'providerReference' => $providerReference,
@@ -112,7 +113,7 @@ final class SubmissionPaymentRepository extends ServiceEntityRepository implemen
     }
 
     #[\Override]
-    public function claimTransition(SubmissionPayment $payment, PaymentStatus $from, PaymentStatus $to): bool
+    public function claimTransition(SubmissionPaymentInterface $payment, PaymentStatus $from, PaymentStatus $to): bool
     {
         $changed = $this->createQueryBuilder('p')
             ->update()

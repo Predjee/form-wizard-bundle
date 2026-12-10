@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\Domain\Repository;
 
-use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
+use Yiggle\Hive\Ordering\Domain\Model\RefundInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -14,9 +15,9 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 interface RefundRepositoryInterface
 {
     /**
-     * @return list<Refund> oldest first
+     * @return list<RefundInterface> oldest first
      */
-    public function forOrder(Order $order): array;
+    public function forOrder(OrderInterface $order): array;
 
     public function hasRefunded(SubmissionInterface $submission): bool;
 
@@ -24,12 +25,12 @@ interface RefundRepositoryInterface
      * Returns the order's refund with this idempotency key, or stores the one `$create` builds. Both run while the
      * order is locked, so two requests at the same moment never refund the same money twice.
      *
-     * @param \Closure(list<Refund>): Refund $create receives the order's earlier refunds, oldest first
+     * @param \Closure(list<RefundInterface>): Refund $create receives the order's earlier refunds, oldest first
      */
-    public function reserve(Order $order, string $idempotencyKey, \Closure $create): Refund;
+    public function reserve(OrderInterface $order, string $idempotencyKey, \Closure $create): RefundInterface;
 
     /**
      * Stores the refund's new status together with the order's state.
      */
-    public function save(Refund $refund): void;
+    public function save(RefundInterface $refund): void;
 }

@@ -14,8 +14,8 @@ use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\Hive\Notification\Application\Mail\Composition\SubmissionMailComposer;
 use Yiggle\Hive\Notification\Application\Webhook\Payload\WebhookPayloadBuilder;
-use Yiggle\Hive\Ordering\Domain\Model\Order;
-use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
@@ -111,7 +111,7 @@ final class StoredOrderLinesFunctionalTest extends FunctionalTestCase
         ]);
         $order = $this->orderOf($this->onlySubmission());
         self::assertSame('EUR', $order->getCurrency());
-        self::assertSame([['Meal', 'Fish', 'fish', 1800]], array_map(static fn (OrderLine $line): array => [$line->getLabel(), $line->getDescription(), $line->getSourceOption(), $line->getGrossCents()], $order->getLines()));
+        self::assertSame([['Meal', 'Fish', 'fish', 1800]], array_map(static fn (OrderLineInterface $line): array => [$line->getLabel(), $line->getDescription(), $line->getSourceOption(), $line->getGrossCents()], $order->getLines()));
     }
 
     /**
@@ -150,7 +150,7 @@ final class StoredOrderLinesFunctionalTest extends FunctionalTestCase
         $this->em->flush();
     }
 
-    private function orderOf(Submission $submission): Order
+    private function orderOf(Submission $submission): OrderInterface
     {
         $orders = self::getContainer()->get(OrderRepositoryInterface::class);
         self::assertInstanceOf(OrderRepositoryInterface::class, $orders);

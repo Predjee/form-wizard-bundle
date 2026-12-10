@@ -9,8 +9,8 @@ use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
-use Yiggle\Hive\Ordering\Domain\Model\Order;
-use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
@@ -46,7 +46,7 @@ final class OptionSourceFunctionalTest extends FunctionalTestCase
         $submission = $this->onlySubmission();
         $order = $this->orderOf($submission);
         self::assertSame(2500, $submission->getTotalAmountCents());
-        self::assertSame([['Session', 'Morning <b>session</b>', 'morning', 1, 2500, TaxCategory::Reduced]], array_map(static fn (OrderLine $line): array => [
+        self::assertSame([['Session', 'Morning <b>session</b>', 'morning', 1, 2500, TaxCategory::Reduced]], array_map(static fn (OrderLineInterface $line): array => [
             $line->getLabel(),
             $line->getDescription(),
             $line->getSourceOption(),
@@ -131,7 +131,7 @@ final class OptionSourceFunctionalTest extends FunctionalTestCase
         $this->client->request('POST', $form->getUri(), $values);
     }
 
-    private function orderOf(Submission $submission): Order
+    private function orderOf(Submission $submission): OrderInterface
     {
         $orders = self::getContainer()->get(OrderRepositoryInterface::class);
         self::assertInstanceOf(OrderRepositoryInterface::class, $orders);

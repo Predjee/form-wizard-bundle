@@ -12,7 +12,8 @@ use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
-use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
@@ -172,9 +173,9 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
     /**
      * @return list<array{string|null, int|null, string|null, int, int}>
      */
-    private static function taxes(Order $order): array
+    private static function taxes(OrderInterface $order): array
     {
-        return array_map(static function (OrderLine $line): array {
+        return array_map(static function (OrderLineInterface $line): array {
             $tax = $line->getTaxDecision();
 
             return [$tax?->scheme->value, $tax?->ratePpm, $tax?->jurisdiction->code(), $line->getGrossCents(), $line->getTaxCents()];
@@ -217,7 +218,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
         return $registry;
     }
 
-    private function onlyOrder(): Order
+    private function onlyOrder(): OrderInterface
     {
         $this->em->clear();
         $submissions = $this->em->getRepository(Submission::class)->findAll();

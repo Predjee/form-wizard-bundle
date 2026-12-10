@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Tests\Support\Kernel\Payment;
 
 use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
-use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 
 final class TestPaymentProvider implements PaymentProviderInterface
 {
@@ -26,7 +26,7 @@ final class TestPaymentProvider implements PaymentProviderInterface
         return true;
     }
 
-    public function startPayment(SubmissionPayment $payment): string
+    public function startPayment(SubmissionPaymentInterface $payment): string
     {
         $this->startedSubmissions[] = $payment->getSubmission()->getUuid();
         if ($this->failStart) {

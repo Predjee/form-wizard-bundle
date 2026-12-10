@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Ordering\Application\Order;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
 
 /**
@@ -52,7 +53,7 @@ final class OrderLineFactory
         $kind = $line->isDiscount() ? OrderLineKind::Discount : OrderLineKind::Item;
         $single = \count($pieces) === 1;
 
-        return array_map(static fn (array $piece): OrderLine => new OrderLine(
+        return array_map(static fn (array $piece): OrderLineInterface => new OrderLine(
             position: $position,
             kind: $kind,
             label: $line->label,
@@ -82,7 +83,7 @@ final class OrderLineFactory
      */
     private static function shareDiscounts(array $lines): void
     {
-        $items = array_values(array_filter($lines, static fn (OrderLine $line): bool => $line->getKind() === OrderLineKind::Item));
+        $items = array_values(array_filter($lines, static fn (OrderLineInterface $line): bool => $line->getKind() === OrderLineKind::Item));
         $shares = array_fill(0, \count($items), 0);
 
         foreach ($lines as $discount) {
@@ -90,8 +91,8 @@ final class OrderLineFactory
                 continue;
             }
             $rate = $discount->getTaxDecision()?->key() ?? self::NO_RATE;
-            $atRate = array_filter($items, static fn (OrderLine $item): bool => ($item->getTaxDecision()?->key() ?? self::NO_RATE) === $rate);
-            $base = array_sum(array_map(static fn (OrderLine $item): int => $item->getGrossCents(), $atRate));
+            $atRate = array_filter($items, static fn (OrderLineInterface $item): bool => ($item->getTaxDecision()?->key() ?? self::NO_RATE) === $rate);
+            $base = array_sum(array_map(static fn (OrderLineInterface $item): int => $item->getGrossCents(), $atRate));
             if ($base <= 0) {
                 continue;
             }

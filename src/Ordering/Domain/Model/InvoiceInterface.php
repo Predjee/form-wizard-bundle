@@ -1,0 +1,94 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Ordering\Domain\Model;
+
+/**
+ * An invoice or credit note as hosts read it. Its changes are the bundle's own and
+ * `@internal`; only the bundle implements this interface, so a minor release may add methods.
+ *
+ * @phpstan-type Seller array{
+ *     companyName: ?string,
+ *     address: ?string,
+ *     postalCode: ?string,
+ *     city: ?string,
+ *     country: string,
+ *     vatNumber: ?string,
+ *     chamberOfCommerceNumber: ?string,
+ *     iban: ?string,
+ *     email: ?string,
+ *     chargesVat: bool,
+ * }
+ * @phpstan-type Customer array{country: ?string, business: bool, companyName: ?string, vatNumber: ?string}
+ * @phpstan-type Tax array{category: string, ratePpm: int, jurisdiction: string, scheme: string, supplyKind?: string|null}
+ * @phpstan-type Line array{
+ *     kind: string,
+ *     label: string,
+ *     quantity: int,
+ *     unitPriceCents: int,
+ *     unitPriceIncludesTax: bool,
+ *     netCents: int,
+ *     taxCents: int,
+ *     grossCents: int,
+ *     tax: ?Tax,
+ * }
+ * @phpstan-type TaxRow array{ratePpm: int, scheme: string, jurisdiction: string, netCents: int, taxCents: int, grossCents: int}
+ *
+ * @api
+ * @use-only
+ */
+interface InvoiceInterface
+{
+    public function getId(): string;
+
+    public function getType(): InvoiceType;
+
+    public function getNumber(): string;
+
+    /**
+     * Null once the order (with its submission) is deleted; the invoice itself stays.
+     */
+    public function getOrder(): ?OrderInterface;
+
+    public function getIssueKey(): string;
+
+    public function getIssuedAt(): \DateTimeImmutable;
+
+    public function getCurrency(): string;
+
+    public function getNetCents(): int;
+
+    public function getTaxCents(): int;
+
+    public function getTotalCents(): int;
+
+    /**
+     * @return Seller
+     */
+    public function getSeller(): array;
+
+    /**
+     * @return Customer
+     */
+    public function getCustomer(): array;
+
+    /**
+     * @return list<Line>
+     */
+    public function getLines(): array;
+
+    /**
+     * VAT per rate, scheme and country, summed from the lines.
+     *
+     * @return list<TaxRow>
+     */
+    public function getTaxBreakdown(): array;
+
+    /**
+     * Whether the invoice must say that the customer accounts for the VAT.
+     */
+    public function isReverseCharged(): bool;
+
+    public function getCreditedInvoiceNumber(): ?string;
+}

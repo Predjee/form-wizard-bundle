@@ -9,6 +9,7 @@ use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
 use Yiggle\Hive\Ordering\Application\Invoice\InvoiceLinkGeneratorInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Invoice;
+use Yiggle\Hive\Ordering\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceType;
 use Yiggle\Hive\Ordering\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
@@ -41,7 +42,7 @@ final readonly class InvoiceMailContextProvider implements MailContextProviderIn
         }
         $invoice = $statusMail ? null : $this->invoices->findByIssueKey($order, Invoice::INVOICE_KEY);
         $creditNotes = $statusMail
-            ? array_filter($this->invoices->forOrder($order), static fn (Invoice $document): bool => $document->getType() === InvoiceType::CreditNote)
+            ? array_filter($this->invoices->forOrder($order), static fn (InvoiceInterface $document): bool => $document->getType() === InvoiceType::CreditNote)
             : [];
         $creditNote = $creditNotes === [] ? null : end($creditNotes);
 

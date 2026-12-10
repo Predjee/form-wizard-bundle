@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Support\Ordering;
 
-use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
+use Yiggle\Hive\Ordering\Domain\Model\RefundInterface;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Ordering\Domain\Repository\RefundRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -18,7 +19,7 @@ final class InMemoryRefunds implements RefundRepositoryInterface
     public array $refunds = [];
 
     #[\Override]
-    public function forOrder(Order $order): array
+    public function forOrder(OrderInterface $order): array
     {
         return array_values(array_filter($this->refunds, static fn (Refund $refund): bool => $refund->getOrder() === $order));
     }
@@ -30,7 +31,7 @@ final class InMemoryRefunds implements RefundRepositoryInterface
     }
 
     #[\Override]
-    public function reserve(Order $order, string $idempotencyKey, \Closure $create): Refund
+    public function reserve(OrderInterface $order, string $idempotencyKey, \Closure $create): RefundInterface
     {
         $earlier = $this->forOrder($order);
         foreach ($earlier as $refund) {
@@ -46,7 +47,7 @@ final class InMemoryRefunds implements RefundRepositoryInterface
     }
 
     #[\Override]
-    public function save(Refund $refund): void
+    public function save(RefundInterface $refund): void
     {
     }
 }

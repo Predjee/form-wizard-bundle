@@ -11,10 +11,13 @@ use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsSummaries;
 use Yiggle\Hive\Ordering\Domain\Event\CreditNoteIssuedEvent;
 use Yiggle\Hive\Ordering\Domain\Event\InvoiceIssuedEvent;
 use Yiggle\Hive\Ordering\Domain\Model\Invoice;
+use Yiggle\Hive\Ordering\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
+use Yiggle\Hive\Ordering\Domain\Model\RefundInterface;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
@@ -38,10 +41,10 @@ final readonly class InvoiceIssuer
     }
 
     /**
-     * @return Invoice|null null when the order is not paid, its form sends no invoice or the business details are
+     * @return InvoiceInterface|null null when the order is not paid, its form sends no invoice or the business details are
      *                      incomplete
      */
-    public function invoice(Order $order): ?Invoice
+    public function invoice(OrderInterface $order): ?InvoiceInterface
     {
         if ($order->getState() !== OrderState::Paid) {
             return null;
@@ -58,7 +61,7 @@ final readonly class InvoiceIssuer
             return $existing;
         }
 
-        $invoice = $this->numbered($shop, static fn (string $number, \DateTimeImmutable $at): Invoice => Invoice::forOrder($order, $shop, $number, $at));
+        $invoice = $this->numbered($shop, static fn (string $number, \DateTimeImmutable $at): InvoiceInterface => Invoice::forOrder(Order::of($order), $shop, $number, $at));
         $this->events->dispatch(new InvoiceIssuedEvent($invoice));
 
         return $invoice;
@@ -67,9 +70,9 @@ final readonly class InvoiceIssuer
     /**
      * Credits the whole invoice, or only the refund's lines when the refund sent back part of the order.
      *
-     * @return Invoice|null null when the order has no invoice to credit or the business details are incomplete
+     * @return InvoiceInterface|null null when the order has no invoice to credit or the business details are incomplete
      */
-    public function creditNote(Order $order, string $refundKey, ?Refund $refund = null): ?Invoice
+    public function creditNote(OrderInterface $order, string $refundKey, ?RefundInterface $refund = null): ?InvoiceInterface
     {
         if ($refundKey === Invoice::INVOICE_KEY) {
             throw new \InvalidArgumentException('A refund key cannot be the invoice key.');
@@ -88,9 +91,9 @@ final readonly class InvoiceIssuer
         }
 
         $whole = $refund === null || $refund->getAmountCents() === $order->getTotal()->cents;
-        $creditNote = $this->numbered($shop, static fn (string $number, \DateTimeImmutable $at): Invoice => $whole
-            ? Invoice::creditNoteFor($invoice, $shop, $number, $refundKey, $at)
-            : Invoice::creditNoteForRefund($invoice, $refund, $shop, $number, $refundKey, $at));
+        $creditNote = $this->numbered($shop, static fn (string $number, \DateTimeImmutable $at): InvoiceInterface => $whole
+            ? Invoice::creditNoteFor(Invoice::of($invoice), $shop, $number, $refundKey, $at)
+            : Invoice::creditNoteForRefund(Invoice::of($invoice), Refund::of($refund), $shop, $number, $refundKey, $at));
         $this->events->dispatch(new CreditNoteIssuedEvent($creditNote));
 
         return $creditNote;
@@ -106,14 +109,14 @@ final readonly class InvoiceIssuer
     /**
      * Invoices and credit notes share one series, so no two documents ever carry the same number.
      *
-     * @param \Closure(string, \DateTimeImmutable): Invoice $create
+     * @param \Closure(string, \DateTimeImmutable): InvoiceInterface $create
      */
-    private function numbered(ShopSettings $shop, \Closure $create): Invoice
+    private function numbered(ShopSettings $shop, \Closure $create): InvoiceInterface
     {
         $at = $this->clock->now();
         $format = $shop->getInvoiceNumberFormat();
         $year = $format->withYear ? (int) $at->format('Y') : 0;
 
-        return $this->invoices->issueNumbered(Invoice::SERIES, $year, static fn (int $sequence): Invoice => $create($format->format($sequence, $at), $at));
+        return $this->invoices->issueNumbered(Invoice::SERIES, $year, static fn (int $sequence): InvoiceInterface => $create($format->format($sequence, $at), $at));
     }
 }

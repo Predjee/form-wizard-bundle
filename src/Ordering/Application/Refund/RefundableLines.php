@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\Application\Refund;
 
-use Yiggle\Hive\Ordering\Domain\Model\Order;
-use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
+use Yiggle\Hive\Ordering\Domain\Model\RefundInterface;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Ordering\Domain\Repository\RefundRepositoryInterface;
 
@@ -37,15 +38,15 @@ final readonly class RefundableLines
     /**
      * @return list<RefundRow> in receipt order
      */
-    public function rows(Order $order): array
+    public function rows(OrderInterface $order): array
     {
         $refunds = $this->refunds->forOrder($order);
         $counted = RefundCalculator::refundedQuantities($refunds);
-        $done = RefundCalculator::refundedQuantities(array_values(array_filter($refunds, static fn (Refund $refund): bool => $refund->getStatus() === RefundStatus::Refunded)));
+        $done = RefundCalculator::refundedQuantities(array_values(array_filter($refunds, static fn (RefundInterface $refund): bool => $refund->getStatus() === RefundStatus::Refunded)));
 
         $rows = [];
         foreach ($this->itemsByPosition($order) as $position => $lines) {
-            $ids = array_values(array_filter(array_map(static fn (OrderLine $line): ?int => $line->getId(), $lines), \is_int(...)));
+            $ids = array_values(array_filter(array_map(static fn (OrderLineInterface $line): ?int => $line->getId(), $lines), \is_int(...)));
             $quantity = $lines[0]->getQuantity();
             // The lines of one position are refunded together, so any of them tells how many units are gone.
             $gone = max(0, ...array_map(static fn (int $id): int => $counted[$id] ?? 0, $ids));
@@ -69,7 +70,7 @@ final readonly class RefundableLines
      *
      * @return array{refunded: int, pending: int}
      */
-    public function amounts(Order $order): array
+    public function amounts(OrderInterface $order): array
     {
         $amounts = [
             'refunded' => 0,
@@ -95,7 +96,7 @@ final readonly class RefundableLines
      *
      * @throws RefundNotPossible when a position is not an item of the order
      */
-    public function selection(Order $order, array $perPosition): array
+    public function selection(OrderInterface $order, array $perPosition): array
     {
         $items = $this->itemsByPosition($order);
         $selection = [];
@@ -111,9 +112,9 @@ final readonly class RefundableLines
     }
 
     /**
-     * @return array<int, non-empty-list<OrderLine>>
+     * @return array<int, non-empty-list<OrderLineInterface>>
      */
-    private function itemsByPosition(Order $order): array
+    private function itemsByPosition(OrderInterface $order): array
     {
         $positions = [];
         foreach ($order->getLines() as $line) {
@@ -126,7 +127,7 @@ final readonly class RefundableLines
         return $positions;
     }
 
-    private static function label(OrderLine $line): string
+    private static function label(OrderLineInterface $line): string
     {
         return trim(($line->getItemTitle() !== null ? $line->getItemTitle() . ' – ' : '') . $line->getLabel() . ($line->getDescription() !== null ? ': ' . $line->getDescription() : ''));
     }

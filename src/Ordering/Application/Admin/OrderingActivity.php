@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\Application\Admin;
 
-use Yiggle\Hive\Ordering\Domain\Model\Refund;
+use Yiggle\Hive\Ordering\Domain\Model\RefundInterface;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Tax\Domain\Model\TaxRateEntry;
 use Yiggle\Hive\Tax\Domain\Model\TaxRatePercentage;
@@ -35,7 +35,7 @@ final readonly class OrderingActivity
     /**
      * Logged on the submission, titled with its form, like the other changes to a submission.
      */
-    public static function refunded(Refund $refund): self
+    public static function refunded(RefundInterface $refund): self
     {
         $submission = $refund->getOrder()->getSubmission();
 

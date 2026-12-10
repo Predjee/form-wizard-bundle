@@ -17,11 +17,11 @@ use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
  * The money side of one placed submission: the lines the customer agreed to, stored once and never
  * recalculated. The order follows the payment; the submission's own status stays independent.
  *
- * @api
+ * @internal
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_orders')]
-final class Order
+final class Order implements OrderInterface
 {
     #[ORM\Id]
     #[ORM\Column(name: 'id', type: 'string', length: 36)]
@@ -84,6 +84,14 @@ final class Order
         if ($this->totalCents < 0) {
             throw new \InvalidArgumentException('An order total cannot be negative.');
         }
+    }
+
+    /**
+     * The bundle's Order behind the interface it hands out; only the bundle implements the interface.
+     */
+    public static function of(OrderInterface $order): self
+    {
+        return $order instanceof self ? $order : throw new \LogicException(\sprintf('Expected a %s, got %s.', self::class, $order::class));
     }
 
     public function getId(): string

@@ -18,6 +18,7 @@ use Yiggle\Hive\Payment\Domain\Event\PaymentInitiatedEvent;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
@@ -67,7 +68,7 @@ final readonly class PaymentInitiator implements PaymentInitiatorInterface
             $provider = $this->providers->get($alias);
 
             // The place is reserved before the payment starts, outside the lock so the provider call never holds it.
-            $reserve = fn (): SubmissionPayment => $this->reserve($wizard, $submission, $alias);
+            $reserve = fn (): SubmissionPaymentInterface => $this->reserve($wizard, $submission, $alias);
             $payment = $this->capacity?->guard($wizard, $submission->getData(), $reserve, $submission->getUuid()) ?? $reserve();
 
             $paymentUrl = $provider->startPayment($payment);
@@ -100,7 +101,7 @@ final readonly class PaymentInitiator implements PaymentInitiatorInterface
         return $paymentUrl;
     }
 
-    private function reserve(FormInterface $wizard, SubmissionInterface $submission, string $alias): SubmissionPayment
+    private function reserve(FormInterface $wizard, SubmissionInterface $submission, string $alias): SubmissionPaymentInterface
     {
         $this->discountHolds?->renew($submission->getData());
         $payment = new SubmissionPayment($submission, $submission->getTotalAmountCents() ?? 0, $submission->getCurrency(), $alias);

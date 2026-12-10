@@ -23,7 +23,7 @@ use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
 use Yiggle\Hive\Payment\Application\ProviderRefund;
 use Yiggle\Hive\Payment\Application\RefundingPaymentProviderInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
-use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Shared\Application\Check\Misconfiguration;
 use Yiggle\Hive\Shared\Domain\Money\Money as Amount;
 use Yiggle\Hive\Submission\Application\Security\ReturnUrlServiceInterface;
@@ -62,7 +62,7 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
     }
 
     #[\Override]
-    public function startPayment(SubmissionPayment $payment): ?string
+    public function startPayment(SubmissionPaymentInterface $payment): ?string
     {
         if (! $this->isEnabled()) {
             return null;
@@ -137,7 +137,7 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
     }
 
     #[\Override]
-    public function refund(SubmissionPayment $payment, Amount $amount, string $idempotencyKey): ProviderRefund
+    public function refund(SubmissionPaymentInterface $payment, Amount $amount, string $idempotencyKey): ProviderRefund
     {
         $paymentId = $payment->getProviderReference() ?? throw new \RuntimeException('The payment has no Mollie payment id.');
         if ($amount->currency !== $payment->getCurrency()) {
@@ -161,7 +161,7 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
     }
 
     #[\Override]
-    public function fetchRefundStatus(SubmissionPayment $payment, string $refundReference): RefundStatus
+    public function fetchRefundStatus(SubmissionPaymentInterface $payment, string $refundReference): RefundStatus
     {
         $paymentId = $payment->getProviderReference() ?? throw new \RuntimeException('The payment has no Mollie payment id.');
 

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\Domain\Event;
 
-use Yiggle\Hive\Ordering\Domain\Model\Order;
-use Yiggle\Hive\Ordering\Domain\Model\Refund;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+use Yiggle\Hive\Ordering\Domain\Model\RefundInterface;
 
 /**
  * Money of the order went back to the customer: all of it or part of it. Dispatched synchronously once per refund,
@@ -16,9 +16,9 @@ use Yiggle\Hive\Ordering\Domain\Model\Refund;
 final readonly class OrderRefundedEvent
 {
     public function __construct(
-        public Order $order,
+        public OrderInterface $order,
         public string $refundKey,
-        public ?Refund $refund = null,
+        public ?RefundInterface $refund = null,
     ) {
     }
 }

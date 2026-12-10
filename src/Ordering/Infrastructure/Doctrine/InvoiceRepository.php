@@ -6,7 +6,8 @@ namespace Yiggle\Hive\Ordering\Infrastructure\Doctrine;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Invoice;
-use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\InvoiceInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\InvoiceRepositoryInterface;
 
 /**
@@ -20,15 +21,15 @@ final readonly class InvoiceRepository implements InvoiceRepositoryInterface
     }
 
     #[\Override]
-    public function find(string $id): ?Invoice
+    public function find(string $id): ?InvoiceInterface
     {
         return $this->em->find(Invoice::class, $id);
     }
 
     #[\Override]
-    public function forOrder(Order $order): array
+    public function forOrder(OrderInterface $order): array
     {
-        /** @var list<Invoice> $invoices */
+        /** @var list<InvoiceInterface> $invoices */
         $invoices = $this->em->getRepository(Invoice::class)->findBy([
             'order' => $order->getId(),
         ], [
@@ -40,7 +41,7 @@ final readonly class InvoiceRepository implements InvoiceRepositoryInterface
     }
 
     #[\Override]
-    public function findByIssueKey(Order $order, string $issueKey): ?Invoice
+    public function findByIssueKey(OrderInterface $order, string $issueKey): ?InvoiceInterface
     {
         return $this->em->getRepository(Invoice::class)->findOneBy([
             'order' => $order->getId(),
@@ -55,7 +56,7 @@ final readonly class InvoiceRepository implements InvoiceRepositoryInterface
             return [];
         }
 
-        /** @var list<array{0: Invoice, submissionUuid: string}> $rows */
+        /** @var list<array{0: InvoiceInterface, submissionUuid: string}> $rows */
         $rows = $this->em->createQueryBuilder()
             ->select('invoice', 'IDENTITY(o.submission) AS submissionUuid')
             ->from(Invoice::class, 'invoice')
@@ -93,12 +94,12 @@ final readonly class InvoiceRepository implements InvoiceRepositoryInterface
     }
 
     #[\Override]
-    public function issueNumbered(string $series, int $year, \Closure $create): Invoice
+    public function issueNumbered(string $series, int $year, \Closure $create): InvoiceInterface
     {
         $sequence = new InvoiceNumberSequence($this->em->getConnection());
         $sequence->prepare($series, $year);
 
-        return $this->em->wrapInTransaction(function () use ($sequence, $series, $year, $create): Invoice {
+        return $this->em->wrapInTransaction(function () use ($sequence, $series, $year, $create): InvoiceInterface {
             $invoice = $create($sequence->next($series, $year));
             $this->em->persist($invoice);
             $this->em->flush();

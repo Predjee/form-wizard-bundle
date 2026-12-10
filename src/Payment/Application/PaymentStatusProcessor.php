@@ -17,7 +17,7 @@ use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Payment\Application\Mail\PaymentMailTypes;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
-use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
@@ -109,7 +109,7 @@ final readonly class PaymentStatusProcessor
         return $this->processByTransactionId($payment->getProvider(), $transactionId);
     }
 
-    private function apply(SubmissionPayment $payment, PaymentStatus $oldStatus, PaymentStatus $newStatus): void
+    private function apply(SubmissionPaymentInterface $payment, PaymentStatus $oldStatus, PaymentStatus $newStatus): void
     {
         $submission = $payment->getSubmission();
         // A cancelled submission stays cancelled, even when an old attempt is paid after all.
@@ -155,7 +155,7 @@ final readonly class PaymentStatusProcessor
         }
     }
 
-    private function syncRefunds(SubmissionPayment $payment): void
+    private function syncRefunds(SubmissionPaymentInterface $payment): void
     {
         if ($this->refunds === null || $payment->getStatus() !== PaymentStatus::Completed) {
             return;

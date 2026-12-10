@@ -9,7 +9,7 @@ use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
 use Yiggle\Hive\Payment\Application\ProviderRefund;
 use Yiggle\Hive\Payment\Application\RefundingPaymentProviderInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
-use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Shared\Domain\Money\Money;
 
 /**
@@ -33,7 +33,7 @@ final class RecordingRefundProvider implements PaymentProviderInterface, Refundi
         return true;
     }
 
-    public function startPayment(SubmissionPayment $payment): ?string
+    public function startPayment(SubmissionPaymentInterface $payment): ?string
     {
         return null;
     }
@@ -43,7 +43,7 @@ final class RecordingRefundProvider implements PaymentProviderInterface, Refundi
         return PaymentStatus::Completed;
     }
 
-    public function refund(SubmissionPayment $payment, Money $amount, string $idempotencyKey): ProviderRefund
+    public function refund(SubmissionPaymentInterface $payment, Money $amount, string $idempotencyKey): ProviderRefund
     {
         if ($this->unreachable) {
             throw new \RuntimeException('The provider cannot be reached.');
@@ -53,7 +53,7 @@ final class RecordingRefundProvider implements PaymentProviderInterface, Refundi
         return new ProviderRefund('re_' . \count($this->refunds), $this->answer);
     }
 
-    public function fetchRefundStatus(SubmissionPayment $payment, string $refundReference): RefundStatus
+    public function fetchRefundStatus(SubmissionPaymentInterface $payment, string $refundReference): RefundStatus
     {
         return $this->later;
     }

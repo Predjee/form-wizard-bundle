@@ -242,7 +242,8 @@ prefix names a class that does not exist, and those messages are then sent durin
 |-------------------------------------|---------------------------|
 | `Commerce\Infrastructure\Symfony\AsPaymentProvider`, `Commerce\Application\Payment\PaymentProviderInterface` | `Payment\Application\…` |
 | `Commerce\Domain\Event\WizardPayment*Event` | `Payment\Domain\Event\Payment*Event` |
-| `Commerce\Domain\Model\PaymentMode`, `PaymentSettings`, `PaymentStatus`, `SubmissionPayment` | `Payment\Domain\Model\…` |
+| `Commerce\Domain\Model\PaymentMode`, `PaymentSettings`, `PaymentStatus` | `Payment\Domain\Model\…` |
+| `Commerce\Domain\Model\SubmissionPayment` | `Payment\Domain\Model\SubmissionPaymentInterface` |
 | `Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface`, `SubmissionPaymentRepositoryInterface` | `Payment\Domain\Repository\…` |
 | `Mail\Application\Message\SendStatusMail`, `Port\SubmissionMailerInterface`, `Type\LifecycleMailTypeProviderInterface` | `Notification\Application\Mail\…` |
 | `Webhook\Application\Message\SendWebhook` | `Notification\Application\Webhook\Message\SendWebhook` |
@@ -377,8 +378,10 @@ The bundle now needs `doctrine/orm` 3.4 and, on DoctrineBundle 2, version 2.19; 
 or in data of your own; tests that built submissions create them with `new Submission($form)` and the `@internal`
 methods, at your own risk of change.
 
-**Payment providers.** Store the provider's reference with `$payment->recordCheckout($reference, $checkoutUrl)`;
-`setProviderReference()` and `setReturnUrl()` are gone.
+**Payment providers.** Type the attempt as `SubmissionPaymentInterface` in `startPayment()`, `refund()` and
+`fetchRefundStatus()`, and store the provider's reference with `$payment->recordCheckout($reference, $checkoutUrl)`;
+`setProviderReference()` and `setReturnUrl()` are gone. Orders, order lines, refunds and invoices reach hosts as
+`OrderInterface`, `OrderLineInterface`, `RefundInterface` and `InvoiceInterface` (in events and repositories).
 
 `FormInterface` is for reading in the same way: its setters (`setTitle()`, `setPublished()`, `setEnabled()`,
 `setKind()`, …) are gone; the form editor and the settings sections change a form.
@@ -669,14 +672,14 @@ should count only rows with a `sent_at`. The queue now sends the two mails one b
 service; `SubmissionMailerInterface::sendSubmissionMails()` still sends both and stays
 `@api`, but decorating it no longer affects the queued mails.
 
-**Orders (Commerce).** A submission with a price now places an `Order` whose `OrderLine`s keep what the customer
+**Orders (Commerce).** A submission with a price now places an order whose lines keep what the customer
 saw, so a later price change or a deleted option no longer changes receipts, mails, exports or webhook payloads.
 `OrderRepositoryInterface` (use only), `OrderPlacedEvent`, `OrderPaidEvent` and `Money` are new `@api` types. Choice
 fields with several priced options selected now show one receipt line per option instead of one line with the
 labels joined; the total is unchanged. A custom price field can offer the same with
 `ItemizedPriceFieldTypeHandlerInterface`.
 
-**Refunds (Commerce).** `RefundingPaymentProviderInterface`, `ProviderRefund`, `Refund` and `RefundStatus` are new
+**Refunds (Commerce).** `RefundingPaymentProviderInterface`, `ProviderRefund`, `RefundInterface` and `RefundStatus` are new
 `@api` types; a custom provider implements the interface to offer refunds from the admin. `OrderState` has two new
 cases, `PartiallyRefunded` and `Refunded`: a `match` over it needs them. `OrderRefundedEvent` is now dispatched for
 every refund, also a partial one, and has a third property `refund`; a listener that assumed a full refund checks
@@ -690,7 +693,7 @@ used `vat.rate.value` now use `vat.rate.percentage` and `vat.rate.exempt`. Webho
 `"exempt"`) and add `category`, `jurisdiction` and `scheme` to each `vat` row. `TaxRateResolverInterface`,
 `SellerTaxProfileInterface`, `TaxQuestion`, `TaxCategory`, `TaxDecision`, `TaxJurisdiction` and `TaxScheme` are new
 `@api` types (a decision holds its rate in parts per million and a jurisdiction, ADR 029), and
-`OrderLine::getTaxDecision()` reads what an order line stores; see
+`OrderLineInterface::getTaxDecision()` reads what an order line stores; see
 [Tax rates and decisions](docs/developer/extending/tax.md).
 
 **Removing submissions.** `SubmissionRepositoryInterface::remove()` only registers the removal, like the
@@ -932,7 +935,7 @@ are gone: listen to `WizardSubmissionCompletedEvent` or configure a webhook. Sen
 - `FieldValueMapperInterface` and `WizardMountResolverInterface` are gone; mapping answers and resolving the wizard
   mount are internal.
 - The receipt model is internal now.
-- `WizardPaymentInitiatedEvent` and `WizardPaymentFailedEvent` carry the `SubmissionPayment`.
+- `WizardPaymentInitiatedEvent` and `WizardPaymentFailedEvent` carry the payment attempt.
 - `EntityManager::getRepository()` for the bundle entities returns Doctrine's default repository; inject the
   repository interfaces instead.
 
