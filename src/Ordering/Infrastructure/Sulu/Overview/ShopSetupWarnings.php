@@ -54,7 +54,7 @@ final readonly class ShopSetupWarnings implements FormOverviewWarningsInterface
 
     private function warning(ShopSetupIssue $issue): OverviewWarning
     {
-        $section = $issue->type === ShopSetupIssue::MISSING_DETAILS ? ShopSettingsSummaries::BUSINESS : ShopSettingsSummaries::VAT;
+        $section = $issue->type === ShopSetupIssue::MISSING_DETAILS ? ShopSettingsSummaries::BUSINESS : ShopSettingsSummaries::TAX;
         $parameters = match ($issue->type) {
             ShopSetupIssue::MISSING_DETAILS => [
                 'count' => \count($issue->settings),

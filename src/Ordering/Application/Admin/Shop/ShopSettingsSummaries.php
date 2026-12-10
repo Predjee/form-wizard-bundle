@@ -18,11 +18,11 @@ final readonly class ShopSettingsSummaries
 {
     public const string BUSINESS = 'business';
 
-    public const string VAT = 'vat';
+    public const string TAX = 'tax';
 
     public const string INVOICES = 'invoices';
 
-    public const array SECTIONS = [self::BUSINESS, self::VAT, self::INVOICES];
+    public const array SECTIONS = [self::BUSINESS, self::TAX, self::INVOICES];
 
     private const string KEY = 'yiggle_hive.commerce.shop_settings.';
 
@@ -44,7 +44,7 @@ final readonly class ShopSettingsSummaries
                 'company' => $settings->getCompanyName() ?? '',
                 'city' => $settings->getCity() ?? '',
             ]),
-            self::VAT => new SettingsSummary(self::KEY . 'vat.summary', [
+            self::TAX => new SettingsSummary(self::KEY . 'tax.summary', [
                 'charges' => $settings->chargesVat() ? 'yes' : 'no',
                 'country' => \Locale::getDisplayRegion('-' . $settings->getCountry(), $locale),
             ]),

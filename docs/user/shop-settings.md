@@ -36,17 +36,19 @@ other country charges their own rates: every customer pays the rate of your coun
 they live, and you enter those rates yourself under *VAT rates*. Rules for selling across borders outside the EU,
 such as US sales tax per state or GST in Australia, need an extension for that country.
 
-## VAT
+## Tax
 
-The switch **You charge VAT** is on by default; turn it off when you use a small-business scheme (such as the
-Dutch *kleineondernemersregeling*) or are an exempt organisation. Without VAT, every price is sold without VAT,
+The switch **You charge tax** is on by default; turn it off when you use a small-business scheme (such as the
+Dutch *kleineondernemersregeling*) or are an exempt organisation. Without tax, every price is sold without tax,
 whatever its price field says; you do not need to change your forms.
 
-Until the shop settings are saved for the first time, the bundle sells as a Dutch seller who charges VAT.
+Until the shop settings are saved for the first time, the bundle sells as a Dutch seller who charges VAT. The
+questions below about the EU threshold, registrations outside the EU and checking VAT numbers only show for a seller
+in an EU member state, once the country is saved.
 
-### VAT rates
+### Tax rates
 
-While you charge VAT, the section lists the VAT rates of your country: per rate type (*Standard rate*, *Reduced rate*
+While you charge tax, the section lists the tax rates of your country: per rate type (*Standard rate*, *Reduced rate*
 and *Second reduced rate*, each only once it has a rate) the rate in force, and under it any change still to come
 (*Becomes 22% on 1 Jul 2027*). Official changes arrive with Yiggle Hive updates, so a change in the law usually applies
 without you doing anything. *Set by you* marks a rate an administrator added.
@@ -70,7 +72,7 @@ a rate, its prices carry no tax and the form's overview says so.
 
 ### Selling across EU borders
 
-Once a form sells products you send or something digital, the VAT section asks: *Did you sell more than €10,000 in
+Once a form sells products you send or something digital, the *Tax* section asks a seller in the EU: *Did you sell more than €10,000 in
 products you send or digital services to consumers in other EU countries, this calendar year or last, or are you
 registered for OSS?* Count without VAT and over all EU countries together; the threshold only applies when your
 business is established in one EU country. Below it you charge your own VAT to every EU consumer; from the sale that
@@ -81,7 +83,7 @@ such a form reminds you. A change is listed on the *Activity* tab and reported t
 
 ### Selling something digital outside the EU
 
-Once a form sells something digital to customers in other countries, the VAT section also asks *Countries outside the
+Once a form sells something digital to customers in other countries, the *Tax* section also asks a seller in the EU *Countries outside the
 EU where you are registered for VAT*: the United Kingdom, Norway or Switzerland. These countries tax digital services
 to their consumers themselves: the United Kingdom from your first sale, Norway from NOK 50,000 a year, Switzerland from
 CHF 100,000 a year of turnover worldwide. Choose a country only once you are registered there. A customer who gives

@@ -295,7 +295,7 @@ final class ShopSettingsTaxRatesFunctionalTest extends FunctionalTestCase
         self::assertSame('shop_settings', $warnings[0]['tab']);
         self::assertSame('business', $warnings[0]['section']);
         self::assertSame(7, $warnings[0]['parameters']['count']);
-        self::assertSame('vat', $warnings[1]['section']);
+        self::assertSame('tax', $warnings[1]['section']);
         self::assertSame([
             'category' => 'standard',
             'rate' => '20',

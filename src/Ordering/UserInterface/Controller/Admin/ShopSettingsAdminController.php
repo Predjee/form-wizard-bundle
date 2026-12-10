@@ -36,6 +36,7 @@ use Yiggle\Hive\Tax\Application\Admin\Message\RemoveTaxRateMessage;
 use Yiggle\Hive\Tax\Application\Admin\SellerTaxRateSchedule;
 use Yiggle\Hive\Tax\Application\Admin\TaxRateNotFound;
 use Yiggle\Hive\Tax\Application\Official\ShopTaxRateFindings;
+use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
 
 /**
  * @internal The shop settings in the Sulu admin, one record with the fixed id `shop`, and the VAT rates of the
@@ -53,6 +54,7 @@ final class ShopSettingsAdminController extends AbstractController
         private readonly ShopSettingsSummaries $summaries,
         private readonly SellerTaxRateSchedule $taxRates,
         private readonly ShopTaxRateFindings $findings,
+        private readonly TaxQuoter $taxes,
         private readonly SecurityCheckerInterface $securityChecker,
         private readonly TranslatorInterface $translator,
         #[Autowire(service: 'sulu_message_bus')]
@@ -181,6 +183,7 @@ final class ShopSettingsAdminController extends AbstractController
             'id' => OrderingActivity::SHOP_SETTINGS_ID,
             ...$this->mapper->read($settings),
             'invoicesInUse' => $this->paymentSettings->anySendsInvoices(),
+            'taxRegime' => $this->taxes->regimeAlias(),
             'sellsAcrossBorders' => $this->paymentSettings->anySellsAcrossBorders(),
             'sellsWhereRegisteredOutsideEu' => $this->paymentSettings->anySellsWhereRegisteredOutsideEu(),
             FormSettingsSections::SUMMARIES_KEY => array_map(

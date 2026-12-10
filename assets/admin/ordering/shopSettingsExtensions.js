@@ -8,7 +8,7 @@ const KEY = 'yiggle_hive.commerce.shop_settings.';
 const CHARGED = 'charged';
 const filled = (value) => typeof value === 'string' ? value.trim() !== '' : value !== null && value !== undefined;
 
-/** Business details an invoice needs that are empty; a VAT number only while VAT is charged. */
+/** Business details an invoice needs that are empty; a tax number only while tax is charged. */
 export function missingDetails(data) {
   const required = ['companyName', 'address', 'postalCode', 'city', 'iban', 'invoiceEmail'];
   if (data.vatStatus === CHARGED) {
@@ -26,15 +26,15 @@ export function businessSummary(data) {
 }
 
 /** The country's name only comes from the server, so it is kept while the country is unchanged. */
-export function vatSummary(data, server) {
+export function taxSummary(data, server) {
   return {
-    key: `${KEY}vat.summary`,
+    key: `${KEY}tax.summary`,
     parameters: { ...(server?.parameters ?? {}), charges: data.vatStatus === CHARGED ? 'yes' : 'no' },
   };
 }
 
-/** A form sells goods sent or something digital while the EU threshold question is still open. */
-export const needsThresholdAnswer = (data) => data.vatStatus === CHARGED && data.sellsAcrossBorders === true
+/** Under EU VAT, a form sells goods sent or something digital while the EU threshold question is still open. */
+export const needsThresholdAnswer = (data) => data.vatStatus === CHARGED && data.taxRegime === 'eu_vat' && data.sellsAcrossBorders === true
   && (data.euThreshold === null || data.euThreshold === undefined);
 
 export function invoicesSummary(data, server, year = new Date().getFullYear()) {
@@ -83,6 +83,6 @@ const notes = (data, now, section, saved) => {
 
 export const SHOP_SETTINGS_EXTENSIONS = {
   business: { summary: businessSummary, attention: (data) => data.invoicesInUse === true && missingDetails(data).length > 0, notes },
-  vat: { summary: vatSummary, attention: needsThresholdAnswer, notes },
+  tax: { summary: taxSummary, attention: needsThresholdAnswer, notes },
   invoices: { summary: invoicesSummary },
 };

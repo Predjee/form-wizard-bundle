@@ -139,6 +139,19 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
         self::assertFalse($seller->chargesTax());
     }
 
+    public function testTheDocumentNamesTheTaxRegimeTheEuQuestionsFollow(): void
+    {
+        $this->send('GET', self::URI);
+        self::assertSame('eu_vat', $this->json()['taxRegime']);
+
+        $this->send('PUT', self::URI, [
+            'country' => 'AU',
+            'vatNumber' => '51 824 753 556',
+        ]);
+        self::assertResponseIsSuccessful();
+        self::assertSame('own_rates', $this->json()['taxRegime']);
+    }
+
     public function testTheInvoiceNumberPreviewFollowsTheFormat(): void
     {
         $this->send('PUT', self::URI, [
@@ -235,7 +248,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
         $this->send('GET', self::URI);
 
         self::assertResponseIsSuccessful();
-        self::assertSame(['business', 'vat', 'invoices'], $this->json()['_readOnly']);
+        self::assertSame(['business', 'tax', 'invoices'], $this->json()['_readOnly']);
     }
 
     public function testEveryChangeIsLoggedWithItsOldAndNewValue(): void

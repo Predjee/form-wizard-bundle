@@ -6,7 +6,7 @@ import {
   changeNotes,
   invoicesSummary,
   missingDetails,
-  vatSummary,
+  taxSummary,
 } from '../../assets/admin/ordering/shopSettingsExtensions.js';
 
 const complete = {
@@ -23,8 +23,8 @@ test('missing details follow ShopSettingsSummaries, the VAT number only while VA
   assert.equal(SHOP_SETTINGS_EXTENSIONS.business.attention({ ...complete, iban: '', invoicesInUse: false }), false);
 });
 
-test('the VAT sentence keeps the country name from the server', () => {
-  assert.deepEqual(vatSummary({ vatStatus: 'not_charged' }, { parameters: { charges: 'yes', country: 'Netherlands' } }).parameters, {
+test('the tax sentence keeps the country name from the server', () => {
+  assert.deepEqual(taxSummary({ vatStatus: 'not_charged' }, { parameters: { charges: 'yes', country: 'Netherlands' } }).parameters, {
     charges: 'no', country: 'Netherlands',
   });
 });
@@ -65,10 +65,11 @@ test('notes stay in the section that holds the setting', () => {
 });
 
 test('the EU threshold needs an answer only while VAT is charged and a form sells across borders', () => {
-  const { attention } = SHOP_SETTINGS_EXTENSIONS.vat;
+  const { attention } = SHOP_SETTINGS_EXTENSIONS.tax;
 
-  assert.equal(attention({ vatStatus: 'charged', sellsAcrossBorders: true, euThreshold: null }), true);
-  assert.equal(attention({ vatStatus: 'charged', sellsAcrossBorders: true, euThreshold: 'below' }), false);
-  assert.equal(attention({ vatStatus: 'charged', sellsAcrossBorders: false, euThreshold: null }), false);
-  assert.equal(attention({ vatStatus: 'not_charged', sellsAcrossBorders: true, euThreshold: null }), false);
+  assert.equal(attention({ vatStatus: 'charged', taxRegime: 'eu_vat', sellsAcrossBorders: true, euThreshold: null }), true);
+  assert.equal(attention({ vatStatus: 'charged', taxRegime: 'eu_vat', sellsAcrossBorders: true, euThreshold: 'below' }), false);
+  assert.equal(attention({ vatStatus: 'charged', taxRegime: 'eu_vat', sellsAcrossBorders: false, euThreshold: null }), false);
+  assert.equal(attention({ vatStatus: 'charged', taxRegime: 'own_rates', sellsAcrossBorders: true, euThreshold: null }), false);
+  assert.equal(attention({ vatStatus: 'not_charged', taxRegime: 'eu_vat', sellsAcrossBorders: true, euThreshold: null }), false);
 });

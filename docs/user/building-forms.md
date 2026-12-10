@@ -276,7 +276,7 @@ With prices the tab asks **How do visitors pay?**:
 
 Every price field has a **VAT rate**: *Standard rate (21%)*, *Reduced rate (9%)*, *Zero rate (0%)* or *No VAT*, and
 *Prices are entered excluding VAT*. *Second reduced rate* is offered once your country or your shop settings give it a
-rate (see [Shop settings](shop-settings.md#vat-rates)). You pick the rate type, not the percentage: the percentages shown are the current rates of the seller's country, and the bundle
+rate (see [Shop settings](shop-settings.md#tax-rates)). You pick the rate type, not the percentage: the percentages shown are the current rates of the seller's country, and the bundle
 applies the rate in force on the day of the order. When a rate changes by law, existing price fields follow it on that
 date without editing them; orders placed earlier keep the VAT they were placed with.
 
@@ -307,7 +307,7 @@ the VAT.
   digital and an online event carry your VAT, unless you are registered for VAT in the customer's country, which then
   charges its own VAT on something digital. A seller outside the EU charges their own rate to every customer. A live event
   people follow online is an online event; a recording they watch later is something digital. The EU threshold is a question
-  in the [Shop settings](shop-settings.md#vat), asked once a form sells products you send or something digital.
+  in the [Shop settings](shop-settings.md#tax), asked once a form sells products you send or something digital.
 - **Who buys?** *Consumers only* (the default), *Consumers and businesses* or *Businesses only*. With businesses, add a
   text field *Used for* the *Tax number* where it can change the tax (in the EU: a service, products you send, something
   digital), and one for the *Company name* if you need it. Where a tax number changes nothing, a note says so; ask it
