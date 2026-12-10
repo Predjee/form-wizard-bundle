@@ -14,7 +14,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 final readonly class ScheduledTaxRate
 {
     public function __construct(
-        public int $rateBasisPoints,
+        public int $ratePpm,
         public \DateTimeImmutable $since,
         public string $source,
         public bool $setByAdministrator = false,
@@ -22,8 +22,11 @@ final readonly class ScheduledTaxRate
     ) {
     }
 
-    public function ratePpm(): int
+    /**
+     * The rate in basis points, as official EU sources publish it; they never have more than two decimals.
+     */
+    public function basisPoints(): int
     {
-        return $this->rateBasisPoints * (TaxDecision::PPM_PER_PERCENT / 100);
+        return intdiv($this->ratePpm, TaxDecision::PPM_PER_PERCENT / 100);
     }
 }

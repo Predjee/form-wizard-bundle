@@ -1,19 +1,20 @@
 // Pure logic behind the VAT rates of the shop settings, mirroring TaxRatePercentage and the date rule of
 // AddTaxRateMessageHandler so the admin refuses what the server refuses.
 
-const MAX_BASIS_POINTS = 10000;
+const PPM_PER_PERCENT = 10000;
+const MAX_PPM = 100 * PPM_PER_PERCENT;
 
-/** "21", "5.5" or "5,5" as basis points, or `null` for anything but 0 to 100% with at most two decimals. */
-export function toBasisPoints(percentage) {
+/** "21", "5.5" or "8,875" in parts per million, or `null` for anything but 0 to 100% with at most four decimals. */
+export function toPpm(percentage) {
   const text = typeof percentage === 'number' && Number.isInteger(percentage) ? String(percentage) : percentage;
-  const match = typeof text === 'string' ? /^(\d{1,3})(?:[.,](\d{1,2}))?$/.exec(text.trim()) : null;
+  const match = typeof text === 'string' ? /^(\d{1,3})(?:[.,](\d{1,4}))?$/.exec(text.trim()) : null;
   if (match === null) {
     return null;
   }
 
-  const basisPoints = Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'));
+  const ppm = Number(match[1]) * PPM_PER_PERCENT + Number((match[2] ?? '').padEnd(4, '0'));
 
-  return basisPoints <= MAX_BASIS_POINTS ? basisPoints : null;
+  return ppm <= MAX_PPM ? ppm : null;
 }
 
 /** A local date as `YYYY-MM-DD`, the format of the server and of `<input type="date">`. */

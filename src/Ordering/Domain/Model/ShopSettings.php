@@ -7,8 +7,8 @@ namespace Yiggle\Hive\Ordering\Domain\Model;
 use Doctrine\ORM\Mapping as ORM;
 use Yiggle\Hive\Ordering\Domain\Shop\Iban;
 use Yiggle\Hive\Ordering\Domain\Shop\InvoiceNumberFormat;
+use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Tax\Domain\Model\NonEuVatCountry;
-use Yiggle\Hive\Tax\Domain\Model\VatNumber;
 
 /**
  * Who sells: business details, VAT status and the invoice number format, one record per installation.
@@ -41,6 +41,9 @@ final class ShopSettings
 
     #[ORM\Column(name: 'country', type: 'string', length: 2)]
     private string $country = self::DEFAULT_COUNTRY;
+
+    #[ORM\Column(name: 'subdivision', type: 'string', length: 3, nullable: true)]
+    private ?string $subdivision = null;
 
     #[ORM\Column(name: 'vat_number', type: 'string', length: 20, nullable: true)]
     private ?string $vatNumber = null;
@@ -130,16 +133,31 @@ final class ShopSettings
     }
 
     /**
-     * The country and the VAT number change together: a number belongs to the state that issued it.
+     * The country with, where its taxes differ per state or province, the ISO 3166-2 subdivision.
      */
-    public function changeCountry(string $country, ?VatNumber $vatNumber): void
+    public function getJurisdiction(): TaxJurisdiction
     {
-        if (! \in_array($country, VatNumber::countries(), true)) {
-            throw new \InvalidArgumentException(\sprintf('"%s" is not an EU member state.', $country));
+        return $this->subdivision === null
+            ? TaxJurisdiction::country($this->country)
+            : TaxJurisdiction::subdivision($this->country, $this->subdivision);
+    }
+
+    /**
+     * Where the seller is established and their tax number change together: a number belongs to the state that issued
+     * it. The caller checks the number's format for that state.
+     */
+    public function changeCountry(TaxJurisdiction $home, ?string $taxNumber): void
+    {
+        if ($home->locality !== null) {
+            throw new \InvalidArgumentException('A seller is established in a country or one of its subdivisions.');
+        }
+        if ($taxNumber !== null && ($taxNumber === '' || \strlen($taxNumber) > 20)) {
+            throw new \InvalidArgumentException('A tax number holds 1 to 20 characters.');
         }
 
-        $this->country = $country;
-        $this->vatNumber = $vatNumber?->value;
+        $this->country = $home->country;
+        $this->subdivision = $home->subdivision;
+        $this->vatNumber = $taxNumber;
     }
 
     public function getVatNumber(): ?string
@@ -292,6 +310,7 @@ final class ShopSettings
             'postalCode' => $this->postalCode,
             'city' => $this->city,
             'country' => $this->country,
+            'subdivision' => $this->subdivision,
             'vatNumber' => $this->vatNumber,
             'chamberOfCommerceNumber' => $this->chamberOfCommerceNumber,
             'iban' => $this->iban,

@@ -88,7 +88,7 @@ final readonly class OrderingActivity
             '%s %s %s%% from %s',
             $entry->getCountry(),
             $entry->getCategory()->value,
-            TaxRatePercentage::fromBasisPoints($entry->getRateBasisPoints()),
+            TaxRatePercentage::fromPpm($entry->getRatePpm()),
             $entry->getValidFrom()->format('Y-m-d'),
         );
     }

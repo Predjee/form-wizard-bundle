@@ -41,7 +41,7 @@ final readonly class ShopTaxRateFindings
         if (! $this->seller->chargesTax()) {
             return [];
         }
-        $country = $this->seller->getCountry();
+        $country = $this->seller->getJurisdiction()->country;
         $abroad = $this->shop->find()?->isAboveEuThreshold() ?? false;
         $this->rates->reset();
         $today = $this->clock->now()->setTime(0, 0);
@@ -84,7 +84,7 @@ final readonly class ShopTaxRateFindings
 
     private function settled(TaxRateFinding $finding, \DateTimeImmutable $today): bool
     {
-        $charged = $this->rates->rateFor($finding->getCountry(), $finding->getCategory(), max($finding->getAppliesOn(), $today))?->rateBasisPoints;
+        $charged = $this->rates->rateFor($finding->getCountry(), $finding->getCategory(), max($finding->getAppliesOn(), $today))?->basisPoints();
 
         return match ($finding->getKind()) {
             TaxRateFindingKind::StandardDiffers, TaxRateFindingKind::ReducedNotOfficial => \in_array($charged, $finding->getOfficialRates(), true),

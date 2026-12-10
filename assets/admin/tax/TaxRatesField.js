@@ -3,7 +3,7 @@ import { observer } from 'mobx-react';
 import { Button, DatePicker, Input, SingleSelect } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
 import { Badge, ConsequenceDialog, buttonAttributes, color, fontSize, radius, space } from '../shared/ui';
-import { isoDate, isValidStartDate, rateFromFinding, ratesOf, suggestedRate, toBasisPoints } from './taxRates';
+import { isoDate, isValidStartDate, rateFromFinding, ratesOf, suggestedRate, toPpm } from './taxRates';
 
 const h = React.createElement;
 const KEY = 'yiggle_hive.commerce.shop_settings.tax_rates.';
@@ -153,7 +153,7 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
     if (adding) {
       return;
     }
-    if (toBasisPoints(draft.rate) === null) {
+    if (toPpm(draft.rate) === null) {
       setError({ property: 'rate', message: t('invalid_rate') });
       rateInput.current?.focus();
       return;

@@ -64,7 +64,7 @@ final readonly class OfficialRateComparison
                 continue;
             }
             $values = array_values(array_unique(array_map(static fn (OfficialTaxRate $rate): int => $rate->rateBasisPoints, $applying)));
-            $shop = $this->rates->rateFor($country, TaxCategory::Standard, $day)?->rateBasisPoints;
+            $shop = $this->rates->rateFor($country, TaxCategory::Standard, $day)?->basisPoints();
             if (\count($values) > 1) {
                 $findings[] = new TaxRateFinding($country, TaxCategory::Standard, TaxRateFindingKind::StandardAmbiguous, $day, self::sorted($values), $shop, $today);
             } elseif ($values[0] !== $shop) {
@@ -89,7 +89,7 @@ final readonly class OfficialRateComparison
         $findings = [];
         foreach ([TaxCategory::Reduced, TaxCategory::SecondReduced] as $category) {
             foreach ($this->days($reduced, $today, $category, $country) as $day) {
-                $shop = $this->rates->rateFor($country, $category, $day)?->rateBasisPoints;
+                $shop = $this->rates->rateFor($country, $category, $day)?->basisPoints();
                 $values = array_values(array_unique(array_map(static fn (OfficialTaxRate $rate): int => $rate->rateBasisPoints, self::latestOn($reduced, $day))));
                 if ($shop !== null && $values !== [] && ! \in_array($shop, $values, true)) {
                     $findings[] = new TaxRateFinding($country, $category, TaxRateFindingKind::ReducedNotOfficial, $day, self::sorted($values), $shop, $today);

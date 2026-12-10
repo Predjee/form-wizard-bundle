@@ -24,9 +24,9 @@ final readonly class StoredSellerTaxProfile implements SellerTaxProfileInterface
     }
 
     #[\Override]
-    public function getCountry(): string
+    public function getJurisdiction(): TaxJurisdiction
     {
-        return $this->settings->find()?->getCountry() ?? $this->fallback->getCountry();
+        return $this->settings->find()?->getJurisdiction() ?? $this->fallback->getJurisdiction();
     }
 
     #[\Override]

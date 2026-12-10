@@ -1,28 +1,28 @@
 {
-  "_comment": "Tax decision matrix; 'profileCases' start from the Payment tab answers and the role fields of a form sold by an NL seller charging VAT; with 'vies' set the shop checks VAT numbers and the EU VAT register answers registered, not_registered or down (ADR 019, ADR 021). Rates in basis points. 'administratorRates' are entries as an administrator adds them in the shop settings; every case runs with them, so dates before 2027 show the bundled rates. Every case names what is sold ('supplyKind') and whether the seller is above the EU threshold of EUR 10,000 or registered for OSS ('sellerAboveEuThreshold'), which decide whose VAT applies abroad (ADR 027).",
+  "_comment": "Tax decision matrix; 'profileCases' start from the Payment tab answers and the role fields of a form sold by an NL seller charging VAT; with 'vies' set the shop checks VAT numbers and the EU VAT register answers registered, not_registered or down (ADR 019, ADR 021). Expected rates in parts per million. 'administratorRates' are entries as an administrator adds them in the shop settings; every case runs with them, so dates before 2027 show the bundled rates. Every case names what is sold ('supplyKind') and whether the seller is above the EU threshold of EUR 10,000 or registered for OSS ('sellerAboveEuThreshold'), which decide whose VAT applies abroad (ADR 027).",
   "administratorRates": [
     {
       "country": "NL",
       "category": "standard",
-      "rate": 2200,
+      "ratePpm": 220000,
       "validFrom": "2027-01-01"
     },
     {
       "country": "AT",
       "category": "reduced",
-      "rate": 1400,
+      "ratePpm": 140000,
       "validFrom": "2000-01-01"
     },
     {
       "country": "NL",
       "category": "reduced_2",
-      "rate": 500,
+      "ratePpm": 50000,
       "validFrom": "2027-01-01"
     },
     {
       "country": "BE",
       "category": "standard",
-      "rate": 2150,
+      "ratePpm": 215000,
       "validFrom": "2027-06-01"
     }
   ],

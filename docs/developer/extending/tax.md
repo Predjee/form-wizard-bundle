@@ -10,7 +10,7 @@
 | `Tax\Application\Regime\TaxTransaction` | One sale: the seller's jurisdiction and registrations, the customer, the date and the `TaxLine`s. |
 | `Tax\Application\Regime\TaxLine` | One price: key, category, what is sold, amount in cents, with or without tax. |
 | `Tax\Application\Regime\TaxQuote` | The regime's answer: a `TaxDecision` per line key. |
-| `Tax\Application\SellerTaxProfileInterface` | The seller's country, whether they charge tax, and where else they are registered for tax. |
+| `Tax\Application\SellerTaxProfileInterface` | The seller's jurisdiction (a country, optionally a subdivision), whether they charge tax, and where else they are registered for tax. |
 | `Shared\Domain\Tax\TaxCategory` | `standard`, `reduced`, `reduced_2`, `zero`, `exempt`: what an editor picks on a price field. |
 | `Shared\Domain\Tax\SupplyKind` | `admission`, `virtual_event`, `service`, `goods_sent`, `goods_collected`, `digital`: what is sold, which decides whose VAT applies abroad. |
 | `Shared\Domain\Tax\TaxDecision` | The outcome, stored on every order line: category, rate in parts per million (`ratePpm`, 210000 is 21%), jurisdiction, scheme, what was sold. |
@@ -26,8 +26,10 @@ to a customer abroad ([ADR 027](../../adr/027-vat-follows-the-place-of-supply.md
 While the receipt is calculated, every taxed price becomes a `TaxLine` and the whole sale one `TaxTransaction`:
 
 1. A seller who does not charge tax, or an `exempt` price: `exempt`, 0%, in every country.
-2. The other lines go to the regime of the seller's country, in one call. The bundle ships the EU VAT regime
-   (`eu_vat`), which supports sellers in an EU member state and decides each line as follows.
+2. The other lines go to the regime of the seller's country, in one call. The bundle ships two: the EU VAT regime
+   (`eu_vat`) for a seller in an EU member state, which decides each line as follows, and `own_rates` for every
+   other country, which charges the seller's own rate for the category to every customer (`origin`, in the seller's
+   jurisdiction) and knows no cross-border rules. A missing own rate logs an error and charges 0%.
 3. A customer in the seller's country, or no customer country: `origin`, the seller's rate.
 4. Otherwise by supply kind:
 
@@ -57,7 +59,8 @@ The rounding is the same for every decision: per line, half up to whole cents.
 - **Bundled rates** in `config/tax/rates.php`: every EU member state, each category with the date it applies from, kept
   current by bundle releases. `reduced` is a country's higher reduced rate, `reduced_2` its lower one.
   `config/tax/rates-outside-eu.php` holds the United Kingdom, Norway and Switzerland in the same shape.
-- **Administrator rates** in `hive_tax_rates`: a rate with a start date from today on, added in the shop settings. They
+- **Administrator rates** in `hive_tax_rates`, in parts per million (`rate_ppm`), for the seller's country anywhere:
+  a rate with a start date from today on, added in the shop settings. They
   are never changed, and once in force never deleted; a correction is a new entry. An entry that has not started yet
   may be removed.
 
@@ -76,7 +79,8 @@ when the source cannot be read. What a source returns is only compared and shown
 ## Adding a tax regime
 
 Implement `TaxRegimeInterface` and mark the class with `#[AsTaxRegime('alias')]`. The bundle asks the regimes, highest
-priority first, whether they support the seller's jurisdiction; the first that does quotes every sale. Return a
+priority first, whether they support the seller's jurisdiction; the first that does quotes every sale. `own_rates`
+supports every country at the lowest priority, so a regime for a country replaces it there without further setup. Return a
 decision for every line key of the transaction: a missing one stops the calculation with an error, never a price
 without tax.
 

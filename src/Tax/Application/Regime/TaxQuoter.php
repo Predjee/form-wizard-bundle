@@ -8,7 +8,6 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
-use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 use Yiggle\Hive\Tax\Application\DefaultSellerTaxProfile;
 use Yiggle\Hive\Tax\Application\SellerTaxProfileInterface;
@@ -34,7 +33,7 @@ final readonly class TaxQuoter
      */
     public function quote(CustomerTaxProfile $customer, array $lines): TaxQuote
     {
-        $seller = TaxJurisdiction::country($this->seller->getCountry());
+        $seller = $this->seller->getJurisdiction();
         $exempt = [];
         $taxable = [];
         foreach ($lines as $line) {

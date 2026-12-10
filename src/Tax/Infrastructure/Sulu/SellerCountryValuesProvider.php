@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tax\Infrastructure\Sulu;
 
+use Symfony\Component\Intl\Countries;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Tax\Domain\Model\VatNumber;
 
 /**
- * The EU member states a seller can be based in, by name in the admin's language and in alphabetical order.
+ * Every country a seller can be based in, by name in the admin's language and in alphabetical order.
  *
  * @internal
  */
@@ -24,6 +24,6 @@ final readonly class SellerCountryValuesProvider
      */
     public function getValues(): array
     {
-        return CountryChoices::byName(VatNumber::countries(), $this->translator->getLocale());
+        return CountryChoices::byName(array_values(Countries::getCountryCodes()), $this->translator->getLocale());
     }
 }

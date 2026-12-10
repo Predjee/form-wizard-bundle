@@ -21,14 +21,20 @@ the toolbar; *Undo changes* goes back to what was saved. With *View* only, the p
 | Setting | What to enter |
 |---------|---------------|
 | Company or organisation name, street and number, postal code, city | As they should appear on an invoice |
-| Country | The EU member state you sell from. Its VAT rates apply to what you sell |
-| VAT number | With the country code, for example `NL123456789B01`. It must match the format of the chosen country |
+| Country | The country you sell from, anywhere in the world. Its tax rules apply to what you sell |
+| State or province | Only where taxes differ per state or province: its code, for example `CA` for California or `ON` for Ontario |
+| Tax number | As it goes on your invoices. In the EU your VAT number with the country code, for example `NL123456789B01`, which must match the format of the chosen country; elsewhere your tax number as your tax office writes it |
 | Chamber of commerce number | Optional |
 | Bank account (IBAN) | Checked for typing errors before it is saved; shown in groups of four |
 | E-mail address for invoices | Shown on invoices, and where changes to the settings below are reported |
 | Payment term in days | 0 to 365, 14 by default |
 
-The summary tells you how many details an invoice still lacks. A VAT number only counts while you charge VAT.
+The summary tells you how many details an invoice still lacks. A tax number only counts while you charge tax.
+
+**Which tax rules apply.** A seller in an EU member state follows the EU VAT rules described below. A seller in any
+other country charges their own rates: every customer pays the rate of your country for what they buy, wherever
+they live, and you enter those rates yourself under *VAT rates*. Rules for selling across borders outside the EU,
+such as US sales tax per state or GST in Australia, need an extension for that country.
 
 ## VAT
 
@@ -48,7 +54,7 @@ without you doing anything. *Set by you* marks a rate an administrator added.
 Add a rate yourself to follow a change before an update, to correct a rate, or to use a rate type your business
 charges that the list does not show, such as a second reduced rate. Choose **+ Add rate**, then the **Rate type**; the
 rate in force for that type is filled in, or the field stays empty for a type without one. Type the rate (0 to 100%,
-up to two decimals, for example `9` or `5.5`) and the first day it applies (today unless you change it), then choose
+up to four decimals, for example `9`, `5.5` or `8.875`) and the first day it applies (today unless you change it), then choose
 **Add rate**; **Cancel** closes the form. Your rate applies from that day; on a day where an official rate and yours start together, yours wins. A
 rate type you add is offered on price fields from its start date. *Zero rate* needs no rate and is always offered.
 
@@ -58,6 +64,9 @@ they were calculated with, so no change of rate alters what a customer already p
 you enter.
 
 The rates follow the country as it is saved: after choosing another country, save the shop settings to see its rates.
+The bundle ships the official rates of the EU member states, the United Kingdom, Norway and Switzerland; a seller in
+another country starts with an empty list and adds a rate for every rate type their prices use. Until a rate type has
+a rate, its prices carry no tax and the form's overview says so.
 
 ### Selling across EU borders
 

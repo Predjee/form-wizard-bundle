@@ -46,6 +46,28 @@ final class ShopSettingsDataMapperTest extends TestCase
         self::assertSame(['CH', 'GB'], $read['vatRegistrations']);
     }
 
+    public function testASellerOutsideTheEuKeepsTheirStateAndTaxNumberAsWritten(): void
+    {
+        $settings = new ShopSettings();
+        $mapper = new ShopSettingsDataMapper();
+
+        $mapper->apply($settings, [
+            'country' => 'US',
+            'subdivision' => 'ca',
+            'vatNumber' => '12-3456789',
+        ]);
+
+        self::assertSame('US-CA', $settings->getJurisdiction()->code());
+        self::assertSame('12-3456789', $mapper->read($settings)['vatNumber']);
+
+        $mapper->apply($settings, [
+            'country' => 'NL',
+            'subdivision' => null,
+            'vatNumber' => null,
+        ]);
+        self::assertSame('NL', $settings->getJurisdiction()->code());
+    }
+
     public function testNoVatRegistrationsOutsideTheEuIsAnEmptyList(): void
     {
         $settings = new ShopSettings();
@@ -88,9 +110,17 @@ final class ShopSettingsDataMapperTest extends TestCase
      */
     public static function refused(): iterable
     {
-        yield 'a country without VAT numbers' => [[
-            'country' => 'US',
+        yield 'a country that does not exist' => [[
+            'country' => 'XX',
         ], 'country'];
+        yield 'a subdivision that is no code' => [[
+            'country' => 'US',
+            'subdivision' => 'C-A',
+        ], 'subdivision'];
+        yield 'a tax number with other signs' => [[
+            'country' => 'US',
+            'vatNumber' => '12-345<b>',
+        ], 'vatNumber'];
         yield 'a VAT number of another country' => [[
             'country' => 'NL',
             'vatNumber' => 'BE0123456749',

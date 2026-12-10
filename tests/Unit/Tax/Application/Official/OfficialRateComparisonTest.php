@@ -62,7 +62,7 @@ final class OfficialRateComparisonTest extends TestCase
         $findings = $this->compare([
             self::standard(2100, '1996-01-01'),
             self::standard(2200, '2028-01-01'),
-        ], [new TaxRateEntry('BE', TaxCategory::Standard, 2200, new \DateTimeImmutable('2028-01-01'))]);
+        ], [new TaxRateEntry('BE', TaxCategory::Standard, 220000, new \DateTimeImmutable('2028-01-01'))]);
 
         self::assertSame([], $findings);
     }

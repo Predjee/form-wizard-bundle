@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Tax\Application;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 
 /**
- * Who sells: the country whose rates apply at home, whether the seller charges tax at all (a small-business scheme or
+ * Who sells: the jurisdiction whose rates apply at home, whether the seller charges tax at all (a small-business scheme or
  * an exempt organisation does not) and where else they are registered for tax.
  *
  * @api
@@ -15,9 +15,9 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 interface SellerTaxProfileInterface
 {
     /**
-     * ISO 3166 alpha-2 code.
+     * The country, and where its taxes differ per state or province the subdivision, the seller is established in.
      */
-    public function getCountry(): string;
+    public function getJurisdiction(): TaxJurisdiction;
 
     public function chargesTax(): bool;
 

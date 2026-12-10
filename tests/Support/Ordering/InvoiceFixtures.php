@@ -15,7 +15,6 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
-use Yiggle\Hive\Tax\Domain\Model\VatNumber;
 
 /**
  * Shop settings with every detail an invoice needs, and orders with lines at known rates.
@@ -28,7 +27,7 @@ final class InvoiceFixtures
         $settings->changeAddress('Yiggle B.V.', 'Damrak 1', '1012 LG', 'Amsterdam');
         $settings->changeIban(Iban::tryFrom('NL91ABNA0417164300'));
         $settings->changeInvoiceEmail('invoices@example.org');
-        $settings->changeCountry('NL', VatNumber::tryFrom('NL123456789B01', 'NL'));
+        $settings->changeCountry(TaxJurisdiction::country('NL'), 'NL123456789B01');
 
         return $settings;
     }

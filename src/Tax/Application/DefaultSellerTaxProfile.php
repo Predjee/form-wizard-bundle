@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tax\Application;
 
+use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
+
 /**
  * A Dutch seller charging VAT: what every form calculated with before the shop settings existed.
  *
@@ -12,9 +14,9 @@ namespace Yiggle\Hive\Tax\Application;
 final readonly class DefaultSellerTaxProfile implements SellerTaxProfileInterface
 {
     #[\Override]
-    public function getCountry(): string
+    public function getJurisdiction(): TaxJurisdiction
     {
-        return 'NL';
+        return TaxJurisdiction::country('NL');
     }
 
     #[\Override]

@@ -7,8 +7,8 @@ namespace Yiggle\Hive\Ordering\Application\Admin\Shop;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
- * One thing in the shop settings an administrator should look at: missing business details, a bundled
- * rate they override, a bundled rate change coming soon, VAT numbers of EU businesses checked for their format only,
+ * One thing in the shop settings an administrator should look at: missing business details, a category without a
+ * rate, a bundled rate they override, a bundled rate change coming soon, VAT numbers of EU businesses checked for their format only,
  * or differences with the official rates.
  *
  * @internal
@@ -16,6 +16,8 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 final readonly class ShopSetupIssue
 {
     public const string MISSING_DETAILS = 'missing_details';
+
+    public const string RATE_MISSING = 'rate_missing';
 
     public const string RATE_OVERRIDDEN = 'rate_overridden';
 
@@ -54,6 +56,11 @@ final readonly class ShopSetupIssue
     /**
      * The administrator's rate applies where the bundled rate in force says otherwise.
      */
+    public static function rateMissing(TaxCategory $category): self
+    {
+        return new self(self::RATE_MISSING, category: $category);
+    }
+
     public static function rateOverridden(TaxCategory $category, string $yours, string $bundled): self
     {
         return new self(self::RATE_OVERRIDDEN, category: $category, rate: $yours, otherRate: $bundled);

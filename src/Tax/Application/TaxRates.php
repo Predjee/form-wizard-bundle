@@ -96,14 +96,14 @@ final class TaxRates implements ResetInterface
             foreach ($countries as $country => $categories) {
                 foreach ($categories as $category => $rates) {
                     foreach ($rates as $rate) {
-                        $schedules[$country . '|' . $category][] = new ScheduledTaxRate($rate['rate'], new \DateTimeImmutable($rate['since']), $source);
+                        $schedules[$country . '|' . $category][] = new ScheduledTaxRate($rate['rate'] * 100, new \DateTimeImmutable($rate['since']), $source);
                     }
                 }
             }
         }
         foreach ($this->entries?->findAll() ?? [] as $entry) {
             $schedules[$entry->getCountry() . '|' . $entry->getCategory()->value][] = new ScheduledTaxRate(
-                $entry->getRateBasisPoints(),
+                $entry->getRatePpm(),
                 $entry->getValidFrom(),
                 self::ADMINISTRATOR_SOURCE,
                 true,

@@ -42,6 +42,8 @@ final readonly class ShopSettingsForm implements AdminFormInterface
         $business->singleSelect('country', self::LABEL . 'business.country')->colspan(6)->required()
             ->help(self::LABEL . 'business.country_info')
             ->choicesFrom(SellerCountryValuesProvider::class);
+        $business->text('subdivision', self::LABEL . 'business.subdivision')->colspan(6)
+            ->help(self::LABEL . 'business.subdivision_info');
         $business->text('vatNumber', self::LABEL . 'business.vat_number')->colspan(6)
             ->help(self::LABEL . 'business.vat_number_info');
         $business->text('chamberOfCommerceNumber', self::LABEL . 'business.chamber_of_commerce_number')->colspan(6);

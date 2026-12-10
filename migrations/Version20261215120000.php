@@ -299,7 +299,7 @@ final class Version20261215120000 extends AbstractMigration
                     Types::STRING, [
                         'length' => 20,
                     ]],
-                'rate_basis_points' => [Types::INTEGER, []],
+                'rate_ppm' => [Types::INTEGER, []],
                 'valid_from' => [Types::DATE_IMMUTABLE, []],
                 'created_by' => [
                     Types::INTEGER, [
@@ -344,6 +344,11 @@ final class Version20261215120000 extends AbstractMigration
                 'country' => [
                     Types::STRING, [
                         'length' => 2,
+                    ]],
+                'subdivision' => [
+                    Types::STRING, [
+                        'length' => 3,
+                        'notnull' => false,
                     ]],
                 'vat_number' => [
                     Types::STRING, [
@@ -852,12 +857,13 @@ final class Version20261215120000 extends AbstractMigration
     {
         if ($schema->hasTable('hive_forms')) {
             // A database that ran an earlier 0.6 build only needs the steps added since: payment modes, supply kinds,
-            // the findings of the official rate check, VAT registrations outside the EU, neutral tax decisions and the
-            // form class without its Wizard prefix.
+            // the findings of the official rate check, VAT registrations outside the EU, neutral tax decisions, the
+            // form class without its Wizard prefix, administrators' tax rates in parts per million and the seller's
+            // subdivision.
             $movedModes = $this->paymentModes('hive_form_payment_settings');
             $movedFormClass = $this->moveFormClasses();
             $withSupplyKinds = $this->supplyKinds($schema, 'hive_');
-            $complete = $this->withoutEnabledColumn($this->formDefinitions($this->neutralTaxDecisions($this->vatRegistrationsOutsideEu($this->taxRateFindings($withSupplyKinds, 'hive_'), 'hive_'), 'hive_'), 'hive_'), 'hive_');
+            $complete = $this->sellerSubdivision($this->taxRatesInPpm($this->withoutEnabledColumn($this->formDefinitions($this->neutralTaxDecisions($this->vatRegistrationsOutsideEu($this->taxRateFindings($withSupplyKinds, 'hive_'), 'hive_'), 'hive_'), 'hive_'), 'hive_'), 'hive_'));
             $this->skipIf(! $movedModes && ! $movedFormClass && $complete === $schema, 'The database is already on 0.6.');
 
             return;
@@ -1204,6 +1210,43 @@ final class Version20261215120000 extends AbstractMigration
         }
 
         return $this->migrateTo($withNeutral, MigrationSchema::withoutColumns($withNeutral, $prefix . 'order_lines', ['tax_rate_basis_points', 'tax_country']));
+    }
+
+    /**
+     * A seller of an earlier 0.6 build was established in an EU country as a whole.
+     */
+    private function sellerSubdivision(Schema $schema): Schema
+    {
+        if ($schema->getTable('hive_shop_settings')->hasColumn('subdivision')) {
+            return $schema;
+        }
+
+        return $this->migrateTo($schema, MigrationSchema::withColumns($schema, 'hive_shop_settings', [
+            'subdivision' => [
+                Types::STRING, [
+                    'length' => 3,
+                    'notnull' => false,
+                ]],
+        ]));
+    }
+
+    /**
+     * Administrators' rates of an earlier 0.6 build were stored in basis points.
+     *
+     * @param 'fw_'|'hive_' $prefix
+     */
+    private function taxRatesInPpm(Schema $schema, string $prefix): Schema
+    {
+        if (! $schema->getTable($prefix . 'tax_rates')->hasColumn('rate_basis_points')) {
+            return $schema;
+        }
+
+        $withPpm = $this->migrateTo($schema, MigrationSchema::withColumns($schema, $prefix . 'tax_rates', [
+            'rate_ppm' => [Types::INTEGER, []],
+        ]));
+        $this->addSql(\sprintf('UPDATE %stax_rates SET rate_ppm = rate_basis_points * 100', $prefix));
+
+        return $this->migrateTo($withPpm, MigrationSchema::withoutColumns($withPpm, $prefix . 'tax_rates', ['rate_basis_points']));
     }
 
     /**

@@ -50,7 +50,7 @@ use Yiggle\Hive\Tests\Support\Tax\InMemoryTaxRateEntries;
  *
  * @phpstan-type TaxCase array{case: string, seller: string, sellerChargesVat: bool, customer: ?string, business: bool, validVatNumber: bool, supplyKind: string, sellerAboveEuThreshold: bool, sellerRegisteredOutsideEu?: list<string>, category: string, date: string, expect: array{scheme: string, ratePpm: int, jurisdiction: string}}
  * @phpstan-type ProfileCase array{case: string, buyers: string, salesRegion: string, supplyKind: string, sellerAboveEuThreshold: bool, sellerRegisteredOutsideEu?: list<string>, vies?: 'registered'|'not_registered'|'down', answers: array{country: ?string, companyName: ?string, vatNumber: ?string}, category: string, date: string, expect: array{scheme: string, ratePpm: int, jurisdiction: string}}
- * @phpstan-type Matrix array{administratorRates: list<array{country: string, category: string, rate: int, validFrom: string}>, cases: list<TaxCase>, profileCases: list<ProfileCase>}
+ * @phpstan-type Matrix array{administratorRates: list<array{country: string, category: string, ratePpm: int, validFrom: string}>, cases: list<TaxCase>, profileCases: list<ProfileCase>}
  */
 final class TaxDecisionMatrixTest extends TestCase
 {
@@ -235,7 +235,7 @@ final class TaxDecisionMatrixTest extends TestCase
     private static function rules(): EuVatRules
     {
         $entries = array_map(
-            static fn (array $rate): TaxRateEntry => new TaxRateEntry($rate['country'], TaxCategory::from($rate['category']), $rate['rate'], new \DateTimeImmutable($rate['validFrom'])),
+            static fn (array $rate): TaxRateEntry => new TaxRateEntry($rate['country'], TaxCategory::from($rate['category']), $rate['ratePpm'], new \DateTimeImmutable($rate['validFrom'])),
             self::matrix()['administratorRates'],
         );
 

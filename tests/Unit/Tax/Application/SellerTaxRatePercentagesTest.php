@@ -45,7 +45,7 @@ final class SellerTaxRatePercentagesTest extends TestCase
 
     public function testARateTypeAddedFromTodayIsOffered(): void
     {
-        $entry = new TaxRateEntry('NL', TaxCategory::SecondReduced, 500, new \DateTimeImmutable(self::TODAY));
+        $entry = new TaxRateEntry('NL', TaxCategory::SecondReduced, 50000, new \DateTimeImmutable(self::TODAY));
 
         self::assertSame([
             'standard' => '21',
@@ -57,14 +57,14 @@ final class SellerTaxRatePercentagesTest extends TestCase
 
     public function testARateTypeStartingLaterIsNotOfferedYet(): void
     {
-        $entry = new TaxRateEntry('NL', TaxCategory::SecondReduced, 500, new \DateTimeImmutable('2027-04-01'));
+        $entry = new TaxRateEntry('NL', TaxCategory::SecondReduced, 50000, new \DateTimeImmutable('2027-04-01'));
 
         self::assertArrayNotHasKey('reduced_2', $this->percentages([$entry])->current());
     }
 
     public function testEveryRateTypeCanBeAddedWithTheRateInForceAsSuggestion(): void
     {
-        $entry = new TaxRateEntry('NL', TaxCategory::Reduced, 950, new \DateTimeImmutable(self::TODAY));
+        $entry = new TaxRateEntry('NL', TaxCategory::Reduced, 95000, new \DateTimeImmutable(self::TODAY));
         $schedule = new SellerTaxRateSchedule($this->rates([$entry]), new MockClock(self::TODAY . ' 10:00'));
 
         self::assertSame([

@@ -135,7 +135,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
 
         $seller = self::getContainer()->get(SellerTaxProfileInterface::class);
         self::assertInstanceOf(SellerTaxProfileInterface::class, $seller);
-        self::assertSame('BE', $seller->getCountry());
+        self::assertSame('BE', $seller->getJurisdiction()->code());
         self::assertFalse($seller->chargesTax());
     }
 
@@ -184,8 +184,8 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
             'country' => 'NL',
             'vatNumber' => 'DE123456789',
         ], 'vatNumber'];
-        yield 'country outside the EU' => [[
-            'country' => 'US',
+        yield 'country that does not exist' => [[
+            'country' => 'ZZ',
         ], 'country'];
         yield 'invoice address that is not one' => [[
             'invoiceEmail' => 'invoices',

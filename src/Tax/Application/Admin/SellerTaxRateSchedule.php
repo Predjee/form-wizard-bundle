@@ -44,7 +44,7 @@ final readonly class SellerTaxRateSchedule
             'category' => $category->value,
             'suggestion' => ($rate = $this->rates->rateFor($country, $category, $today)) === null
                 ? null
-                : TaxRatePercentage::fromBasisPoints($rate->rateBasisPoints),
+                : TaxRatePercentage::fromPpm($rate->ratePpm),
         ], self::CATEGORIES);
     }
 
@@ -106,7 +106,7 @@ final readonly class SellerTaxRateSchedule
     {
         return [
             'id' => $rate->entryId,
-            'rate' => TaxRatePercentage::fromBasisPoints($rate->rateBasisPoints),
+            'rate' => TaxRatePercentage::fromPpm($rate->ratePpm),
             'since' => $rate->since->format('Y-m-d'),
             'setByYou' => $rate->setByAdministrator,
             'removable' => $upcoming && $rate->setByAdministrator && $rate->entryId !== null,

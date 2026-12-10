@@ -27,12 +27,12 @@ final readonly class SellerTaxRatePercentages implements TaxRatePercentagesInter
     #[\Override]
     public function current(): array
     {
-        $country = $this->seller->getCountry();
+        $country = $this->seller->getJurisdiction()->country;
         $percentages = [];
         foreach ([TaxCategory::Standard, TaxCategory::Reduced, TaxCategory::SecondReduced] as $category) {
             $rate = $this->rates->rateFor($country, $category, $this->clock->now());
             if ($rate !== null) {
-                $percentages[$category->value] = new TaxDecision($category, $rate->ratePpm(), TaxJurisdiction::country($country), TaxScheme::Origin)->getPercentage();
+                $percentages[$category->value] = new TaxDecision($category, $rate->ratePpm, TaxJurisdiction::country($country), TaxScheme::Origin)->getPercentage();
             }
         }
         $percentages[TaxCategory::Zero->value] = '0';

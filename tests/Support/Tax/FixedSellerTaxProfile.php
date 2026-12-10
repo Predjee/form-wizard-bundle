@@ -20,9 +20,9 @@ final readonly class FixedSellerTaxProfile implements SellerTaxProfileInterface
     }
 
     #[\Override]
-    public function getCountry(): string
+    public function getJurisdiction(): TaxJurisdiction
     {
-        return $this->country;
+        return TaxJurisdiction::fromCode($this->country);
     }
 
     #[\Override]

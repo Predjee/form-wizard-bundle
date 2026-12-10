@@ -71,7 +71,7 @@ final class OfficialTaxRateCheckFunctionalTest extends FunctionalTestCase
         self::assertSame([], $this->json()['findings']);
         $entry = $this->em->getRepository(TaxRateEntry::class)->findOneBy([]);
         self::assertInstanceOf(TaxRateEntry::class, $entry);
-        self::assertSame([TaxCategory::Standard, 2200, $next->format('Y-m-d')], [$entry->getCategory(), $entry->getRateBasisPoints(), $entry->getValidFrom()->format('Y-m-d')]);
+        self::assertSame([TaxCategory::Standard, 220000, $next->format('Y-m-d')], [$entry->getCategory(), $entry->getRatePpm(), $entry->getValidFrom()->format('Y-m-d')]);
         self::assertSame(SignalStatus::Ok, $this->signal()->status);
         self::assertSame([], $this->setupIssues());
     }

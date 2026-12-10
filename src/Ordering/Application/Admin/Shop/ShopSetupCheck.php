@@ -11,6 +11,7 @@ use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Shared\Domain\Country\EuMemberStates;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Tax\Application\Admin\SellerTaxRateSchedule;
@@ -22,9 +23,9 @@ use Yiggle\Hive\Tax\Domain\Model\TaxRatePercentage;
 
 /**
  * What the shop settings still need or an administrator should know: business details an invoice lacks
- * (only for a form paid online that sends invoices), and for a seller charging VAT on prices that carry it: a bundled rate the
- * administrator overrides, a bundled rate change within {@see self::NOTICE_DAYS} days, and for a form that sells to
- * businesses in other EU countries, VAT numbers that are not checked in the EU VAT register.
+ * (only for a form paid online that sends invoices), and for a seller charging tax on prices that carry it: a category
+ * without a rate in the seller's country, a bundled rate the administrator overrides, a bundled rate change within {@see self::NOTICE_DAYS} days, and for a form that sells to
+ * businesses in other EU countries from a seller in the EU, VAT numbers that are not checked in the EU VAT register.
  *
  * @internal
  */
@@ -56,10 +57,11 @@ final readonly class ShopSetupCheck
         if (! $settings->chargesVat() || $categories === []) {
             return $issues;
         }
-        if ($form !== null && self::sellsToEuBusinesses($form) && ! $settings->checksVatNumbers()) {
+        $inEu = EuMemberStates::contains($settings->getCountry());
+        if ($inEu && $form !== null && self::sellsToEuBusinesses($form) && ! $settings->checksVatNumbers()) {
             $issues[] = ShopSetupIssue::vatNumbersUnchecked();
         }
-        if ($form !== null && \in_array($form->getSupplyKind(), SupplyKind::followingTheThreshold(), true) && ! $settings->hasAnsweredEuThreshold()) {
+        if ($inEu && $form !== null && \in_array($form->getSupplyKind(), SupplyKind::followingTheThreshold(), true) && ! $settings->hasAnsweredEuThreshold()) {
             $issues[] = ShopSetupIssue::euThresholdUnanswered();
         }
 
@@ -69,7 +71,7 @@ final readonly class ShopSetupCheck
             if ($categories !== null && ! \in_array($category, $categories, true)) {
                 continue;
             }
-            array_push($issues, ...$this->rateIssues($settings->getCountry(), $category, $today));
+            array_push($issues, ...$this->rateIssues($settings->getCountry(), $category, $today, $categories !== null));
         }
         $differences = \count($this->officialRates?->open() ?? []);
         if ($differences > 0) {
@@ -80,9 +82,11 @@ final readonly class ShopSetupCheck
     }
 
     /**
+     * A missing rate only counts for a category a form's prices use: not every country has every category.
+     *
      * @return list<ShopSetupIssue>
      */
-    private function rateIssues(string $country, TaxCategory $category, \DateTimeImmutable $today): array
+    private function rateIssues(string $country, TaxCategory $category, \DateTimeImmutable $today, bool $usedByForm): array
     {
         $schedule = $this->rates->schedule($country, $category);
         $applying = SellerTaxRateSchedule::applying($schedule);
@@ -97,15 +101,19 @@ final readonly class ShopSetupCheck
             return $found;
         };
 
-        $issues = [];
         $current = $rateOn($today);
+        if ($current === null && $usedByForm) {
+            return [ShopSetupIssue::rateMissing($category)];
+        }
+
+        $issues = [];
         $bundledToday = null;
         foreach ($schedule as $rate) {
             if (! $rate->setByAdministrator && $rate->since <= $today) {
                 $bundledToday = $rate;
             }
         }
-        if ($current?->setByAdministrator === true && $bundledToday !== null && $bundledToday->rateBasisPoints !== $current->rateBasisPoints) {
+        if ($current?->setByAdministrator === true && $bundledToday !== null && $bundledToday->ratePpm !== $current->ratePpm) {
             $issues[] = ShopSetupIssue::rateOverridden($category, self::percentage($current), self::percentage($bundledToday));
         }
 
@@ -115,9 +123,9 @@ final readonly class ShopSetupCheck
                 continue;
             }
             $then = $rateOn($bundled->since);
-            if ($then !== null && $then->setByAdministrator && $then->rateBasisPoints !== $bundled->rateBasisPoints) {
+            if ($then !== null && $then->setByAdministrator && $then->ratePpm !== $bundled->ratePpm) {
                 $issues[] = ShopSetupIssue::rateChangeOverridden($category, self::percentage($then), self::percentage($bundled), $bundled->since);
-            } elseif ($bundled->since <= $noticeUntil && $current !== null && $current->rateBasisPoints !== $bundled->rateBasisPoints) {
+            } elseif ($bundled->since <= $noticeUntil && $current !== null && $current->ratePpm !== $bundled->ratePpm) {
                 $issues[] = ShopSetupIssue::rateChangeComing($category, self::percentage($current), self::percentage($bundled), $bundled->since);
             }
         }
@@ -134,6 +142,6 @@ final readonly class ShopSetupCheck
 
     private static function percentage(ScheduledTaxRate $rate): string
     {
-        return TaxRatePercentage::fromBasisPoints($rate->rateBasisPoints);
+        return TaxRatePercentage::fromPpm($rate->ratePpm);
     }
 }

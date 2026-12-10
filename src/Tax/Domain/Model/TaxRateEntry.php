@@ -31,8 +31,8 @@ final class TaxRateEntry
         private string $country,
         #[ORM\Column(name: 'category', type: 'string', length: 20, enumType: TaxCategory::class)]
         private TaxCategory $category,
-        #[ORM\Column(name: 'rate_basis_points', type: 'integer')]
-        private int $rateBasisPoints,
+        #[ORM\Column(name: 'rate_ppm', type: 'integer')]
+        private int $ratePpm,
         #[ORM\Column(name: 'valid_from', type: 'date_immutable')]
         private \DateTimeImmutable $validFrom,
         #[ORM\Column(name: 'created_by', type: 'integer', nullable: true)]
@@ -40,10 +40,10 @@ final class TaxRateEntry
         ?\DateTimeImmutable $createdAt = null,
     ) {
         if (preg_match('/^[A-Z]{2}$/', $country) !== 1) {
-            throw new \InvalidArgumentException('A VAT country is a two-letter ISO 3166 code.');
+            throw new \InvalidArgumentException('A tax country is a two-letter ISO 3166 code.');
         }
-        if ($rateBasisPoints < 0 || $rateBasisPoints > 10000) {
-            throw new \InvalidArgumentException('A VAT rate lies between 0 and 100%.');
+        if ($ratePpm < 0 || $ratePpm > 1000000) {
+            throw new \InvalidArgumentException('A tax rate lies between 0 and 100%.');
         }
         if (\in_array($category, [TaxCategory::Zero, TaxCategory::Exempt], true)) {
             throw new \InvalidArgumentException('Zero and exempt have no rate to set.');
@@ -67,9 +67,9 @@ final class TaxRateEntry
         return $this->category;
     }
 
-    public function getRateBasisPoints(): int
+    public function getRatePpm(): int
     {
-        return $this->rateBasisPoints;
+        return $this->ratePpm;
     }
 
     public function getValidFrom(): \DateTimeImmutable

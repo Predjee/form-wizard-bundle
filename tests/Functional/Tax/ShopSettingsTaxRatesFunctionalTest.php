@@ -17,7 +17,12 @@ use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Activity\ShopSettingsModifiedActivityEvent;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
+use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
+use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
+use Yiggle\Hive\Tax\Application\Regime\TaxLine;
+use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
+use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
 use Yiggle\Hive\Tax\Domain\Model\TaxRateEntry;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
@@ -86,6 +91,32 @@ final class ShopSettingsTaxRatesFunctionalTest extends FunctionalTestCase
         self::assertSame(TaxCategory::SecondReduced, $this->entries()[0]->getCategory());
     }
 
+    public function testASellerOutsideTheEuChargesTheirOwnRatesWithoutEuRules(): void
+    {
+        $this->send('PUT', self::SETTINGS, [
+            'country' => 'US',
+            'subdivision' => 'NY',
+            'vatNumber' => '12-3456789',
+        ]);
+        self::assertResponseIsSuccessful();
+
+        $this->send('POST', self::URI, [
+            'category' => 'standard',
+            'rate' => '8.875',
+            'validFrom' => $this->day('today'),
+        ]);
+        self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
+        self::assertSame('8.875', $this->json()['categories'][0]['current']['rate']);
+
+        $quoter = self::getContainer()->get(TaxQuoter::class);
+        self::assertInstanceOf(TaxQuoter::class, $quoter);
+        $decision = $quoter->quote(new CustomerTaxProfile('DE', true), [
+            new TaxLine('ticket', TaxCategory::Standard, SupplyKind::Digital, 10000, false),
+        ])->decisionFor('ticket');
+
+        self::assertSame([88750, 'US-NY', TaxScheme::Origin], [$decision->ratePpm, $decision->jurisdiction->code(), $decision->scheme]);
+    }
+
     public function testANewRateFromADateIsStoredLoggedAndAlerted(): void
     {
         $this->send('PUT', self::SETTINGS, [
@@ -108,7 +139,7 @@ final class ShopSettingsTaxRatesFunctionalTest extends FunctionalTestCase
         self::assertTrue($reduced['upcoming'][0]['removable']);
 
         $entry = $this->entries()[0];
-        self::assertSame(950, $entry->getRateBasisPoints());
+        self::assertSame(95000, $entry->getRatePpm());
         self::assertSame('NL', $entry->getCountry());
 
         self::assertSame([
@@ -156,8 +187,8 @@ final class ShopSettingsTaxRatesFunctionalTest extends FunctionalTestCase
         yield 'negative' => [[
             'rate' => '-1',
         ], 'rate'];
-        yield 'three decimals' => [[
-            'rate' => '5.555',
+        yield 'five decimals' => [[
+            'rate' => '5.55555',
         ], 'rate'];
         yield 'no number' => [[
             'rate' => 'twenty',

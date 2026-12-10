@@ -15,6 +15,11 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 final readonly class TaxRegimeRegistry
 {
     /**
+     * Below every regime a host or bundle registers: the regime that supports any seller.
+     */
+    public const int FALLBACK_PRIORITY = -1000;
+
+    /**
      * @param iterable<TaxRegimeInterface> $regimes
      */
     public function __construct(

@@ -97,7 +97,7 @@ final readonly class EuVatRules
 
         $rate = $this->rates->rateFor($country, $question->category, $question->date);
         if ($rate !== null) {
-            return $this->decision($question, $rate->ratePpm(), $country, $scheme);
+            return $this->decision($question, $rate->ratePpm, $country, $scheme);
         }
         if ($scheme !== TaxScheme::Origin) {
             return null;

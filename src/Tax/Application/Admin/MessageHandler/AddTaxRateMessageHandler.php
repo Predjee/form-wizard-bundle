@@ -49,7 +49,7 @@ final readonly class AddTaxRateMessageHandler
     {
         $country = $this->country($message->data['country'] ?? null);
         $category = $this->category($message->data['category'] ?? null);
-        $rate = TaxRatePercentage::toBasisPoints($message->data['rate'] ?? null)
+        $rate = TaxRatePercentage::toPpm($message->data['rate'] ?? null)
             ?? throw InvalidShopSettings::for('rate', self::ERROR . 'tax_rate');
         $validFrom = $this->validFrom($message->data['validFrom'] ?? null);
 
@@ -65,14 +65,16 @@ final readonly class AddTaxRateMessageHandler
     }
 
     /**
-     * The seller's country, or another member state when a rate there is taken over from the official rate check.
+     * The seller's country, or for a seller in the EU another member state when a rate there is taken over from the
+     * official rate check.
      */
     private function country(mixed $value): string
     {
-        if ($value === null || $value === '') {
-            return $this->seller->getCountry();
+        $home = $this->seller->getJurisdiction()->country;
+        if ($value === null || $value === '' || $value === $home) {
+            return $home;
         }
-        if (! \is_string($value) || ! EuMemberStates::contains($value)) {
+        if (! \is_string($value) || ! EuMemberStates::contains($value) || ! EuMemberStates::contains($home)) {
             throw InvalidShopSettings::for('country', self::ERROR . 'country');
         }
 

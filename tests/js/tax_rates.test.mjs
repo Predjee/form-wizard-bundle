@@ -1,20 +1,21 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isValidStartDate, isoDate, rateFromFinding, ratesOf, suggestedRate, toBasisPoints } from '../../assets/admin/tax/taxRates.js';
+import { isValidStartDate, isoDate, rateFromFinding, ratesOf, suggestedRate, toPpm } from '../../assets/admin/tax/taxRates.js';
 
 // Same cases as TaxRatePercentageTest, so the admin refuses what the server refuses.
-test('a percentage becomes basis points without floats', () => {
-  assert.equal(toBasisPoints('21'), 2100);
-  assert.equal(toBasisPoints('5.5'), 550);
-  assert.equal(toBasisPoints('5,55'), 555);
-  assert.equal(toBasisPoints(' 0 '), 0);
-  assert.equal(toBasisPoints('100'), 10000);
-  assert.equal(toBasisPoints(9), 900);
+test('a percentage becomes parts per million without floats', () => {
+  assert.equal(toPpm('21'), 210000);
+  assert.equal(toPpm('5.5'), 55000);
+  assert.equal(toPpm('5,55'), 55500);
+  assert.equal(toPpm('8.875'), 88750);
+  assert.equal(toPpm(' 0 '), 0);
+  assert.equal(toPpm('100'), 1000000);
+  assert.equal(toPpm(9), 90000);
 });
 
 test('a rate outside 0 to 100% or with more decimals is refused', () => {
-  for (const value of ['100.01', '101', '-1', '5.555', 'abc', '', '1e2', null, 9.5]) {
-    assert.equal(toBasisPoints(value), null, String(value));
+  for (const value of ['100.01', '101', '-1', '5.55555', 'abc', '', '1e2', null, 9.5]) {
+    assert.equal(toPpm(value), null, String(value));
   }
 });
 

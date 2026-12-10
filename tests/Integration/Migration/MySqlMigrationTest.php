@@ -170,6 +170,7 @@ final class MySqlMigrationTest extends TestCase
         // The build before the threshold question stored "below" for every shop.
         $this->connection->executeStatement('ALTER TABLE hive_shop_settings MODIFY above_eu_threshold TINYINT(1) DEFAULT 0 NOT NULL');
         $this->connection->executeStatement('ALTER TABLE hive_shop_settings DROP COLUMN vat_registrations_outside_eu');
+        $this->connection->executeStatement('ALTER TABLE hive_shop_settings DROP COLUMN subdivision');
         // The build before neutral tax names stored a rate in basis points, a country and EU schemes.
         $this->connection->executeStatement('ALTER TABLE hive_order_lines CHANGE tax_rate_ppm tax_rate_basis_points INT DEFAULT NULL, CHANGE tax_jurisdiction tax_country VARCHAR(2) DEFAULT NULL');
         $orderLines = $this->connection->fetchAllAssociative('SELECT id, tax_rate_basis_points, tax_country, tax_scheme FROM hive_order_lines ORDER BY id');
@@ -184,6 +185,15 @@ final class MySqlMigrationTest extends TestCase
             'updated_at' => '2026-12-01 10:00:00',
         ]);
         $this->connection->executeStatement('DROP TABLE hive_tax_rate_findings');
+        // The build before own rates worldwide stored administrators' rates in basis points.
+        $this->connection->executeStatement('ALTER TABLE hive_tax_rates CHANGE rate_ppm rate_basis_points INT NOT NULL');
+        $this->connection->insert('hive_tax_rates', [
+            'country' => 'NL',
+            'category' => 'standard',
+            'rate_basis_points' => 2150,
+            'valid_from' => '2027-01-01',
+            'created_at' => '2026-12-01 10:00:00',
+        ]);
         $tables = MigrationDatabase::bundleTables($this->connection);
         $before = MigrationDatabase::rows($this->connection, $tables);
 
@@ -198,6 +208,8 @@ final class MySqlMigrationTest extends TestCase
         self::assertSame(['admission'], array_values(array_unique(array_column($after['hive_form_payment_settings'], 'supply_kind'))));
         self::assertSame([null], array_column($after['hive_shop_settings'], 'above_eu_threshold'), 'An unanswered threshold is asked again.');
         self::assertSame([null], array_column($after['hive_shop_settings'], 'vat_registrations_outside_eu'), 'An existing shop is registered nowhere outside the EU.');
+        self::assertSame([215000], array_map(intval(...), array_column($after['hive_tax_rates'], 'rate_ppm')));
+        self::assertSame([null], array_column($after['hive_shop_settings'], 'subdivision'), 'An existing seller is established in a whole country.');
         self::assertSame(
             array_map(static fn (array $line): array => [
                 'id' => $line['id'],
@@ -212,7 +224,7 @@ final class MySqlMigrationTest extends TestCase
                 'tax_scheme' => $line['tax_scheme'],
             ], $this->connection->fetchAllAssociative('SELECT id, tax_rate_ppm, tax_jurisdiction, tax_scheme FROM hive_order_lines ORDER BY id')),
         );
-        unset($before['hive_form_payment_settings'], $after['hive_form_payment_settings'], $before['hive_shop_settings'], $after['hive_shop_settings'], $before['hive_order_lines'], $after['hive_order_lines']);
+        unset($before['hive_tax_rates'], $after['hive_tax_rates'], $before['hive_form_payment_settings'], $after['hive_form_payment_settings'], $before['hive_shop_settings'], $after['hive_shop_settings'], $before['hive_order_lines'], $after['hive_order_lines']);
         self::assertSame($before, $after);
         self::assertSame([], $this->schemaDiff());
     }

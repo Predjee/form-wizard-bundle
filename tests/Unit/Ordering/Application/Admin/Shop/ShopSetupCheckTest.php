@@ -17,11 +17,11 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
+use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Tax\Application\Admin\SellerTaxRateSchedule;
 use Yiggle\Hive\Tax\Application\TaxRates;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 use Yiggle\Hive\Tax\Domain\Model\TaxRateEntry;
-use Yiggle\Hive\Tax\Domain\Model\VatNumber;
 use Yiggle\Hive\Tests\Support\Tax\InMemoryTaxRateEntries;
 
 /**
@@ -93,28 +93,28 @@ final class ShopSetupCheckTest extends TestCase
 
     public function testOnlyTheKindsOfVatAFormUsesAnnounceRateChanges(): void
     {
-        $issues = $this->check([new TaxRateEntry('NL', TaxCategory::Reduced, 800, new \DateTimeImmutable('2027-01-01'))], $this->complete())->issues(null, [TaxCategory::Reduced]);
+        $issues = $this->check([new TaxRateEntry('NL', TaxCategory::Reduced, 80000, new \DateTimeImmutable('2027-01-01'))], $this->complete())->issues(null, [TaxCategory::Reduced]);
 
         self::assertEquals([ShopSetupIssue::rateOverridden(TaxCategory::Reduced, '8', '9')], $issues);
     }
 
     public function testAnOwnRateInForceThatDiffersFromTheOfficialOneIsNamed(): void
     {
-        $issues = $this->check([new TaxRateEntry('NL', TaxCategory::Reduced, 800, new \DateTimeImmutable('2027-01-01'))], $this->complete())->issues();
+        $issues = $this->check([new TaxRateEntry('NL', TaxCategory::Reduced, 80000, new \DateTimeImmutable('2027-01-01'))], $this->complete())->issues();
 
         self::assertContainsEquals(ShopSetupIssue::rateOverridden(TaxCategory::Reduced, '8', '9'), $issues);
     }
 
     public function testAnOwnRateThatReplacesABundledChangeIsNamedInsteadOfTheChange(): void
     {
-        $issues = $this->check([new TaxRateEntry('NL', TaxCategory::Standard, 2150, new \DateTimeImmutable('2027-04-01'))], $this->complete())->issues();
+        $issues = $this->check([new TaxRateEntry('NL', TaxCategory::Standard, 215000, new \DateTimeImmutable('2027-04-01'))], $this->complete())->issues();
 
         self::assertEquals([ShopSetupIssue::rateChangeOverridden(TaxCategory::Standard, '21.5', '22', new \DateTimeImmutable('2027-04-01'))], $issues);
     }
 
     public function testAnOwnRateEqualToTheBundledChangeIsNoIssueButTheChangeIsStillAnnounced(): void
     {
-        $issues = $this->check([new TaxRateEntry('NL', TaxCategory::Standard, 2200, new \DateTimeImmutable('2027-04-01'))], $this->complete())->issues();
+        $issues = $this->check([new TaxRateEntry('NL', TaxCategory::Standard, 220000, new \DateTimeImmutable('2027-04-01'))], $this->complete())->issues();
 
         self::assertEquals([ShopSetupIssue::rateChangeComing(TaxCategory::Standard, '21', '22', new \DateTimeImmutable('2027-04-01'))], $issues);
     }
@@ -124,14 +124,14 @@ final class ShopSetupCheckTest extends TestCase
         $settings = $this->complete();
         $settings->changeVatStatus(false);
 
-        self::assertSame([], $this->check([new TaxRateEntry('NL', TaxCategory::Reduced, 800, new \DateTimeImmutable('2027-01-01'))], $settings)->issues());
+        self::assertSame([], $this->check([new TaxRateEntry('NL', TaxCategory::Reduced, 80000, new \DateTimeImmutable('2027-01-01'))], $settings)->issues());
     }
 
     public function testTheScreenShowsTheRateInForceAndTheChangesToCome(): void
     {
         $entries = new InMemoryTaxRateEntries([
-            new TaxRateEntry('NL', TaxCategory::Standard, 2150, new \DateTimeImmutable('2027-04-01')),
-            new TaxRateEntry('NL', TaxCategory::Reduced, 800, new \DateTimeImmutable('2027-01-01')),
+            new TaxRateEntry('NL', TaxCategory::Standard, 215000, new \DateTimeImmutable('2027-04-01')),
+            new TaxRateEntry('NL', TaxCategory::Reduced, 80000, new \DateTimeImmutable('2027-01-01')),
         ]);
         $schedule = new SellerTaxRateSchedule(new TaxRates($entries, self::BUNDLED), new MockClock(self::TODAY));
 
@@ -222,7 +222,7 @@ final class ShopSetupCheckTest extends TestCase
         $settings->changeAddress('Yiggle B.V.', 'Damrak 1', '1012 LG', 'Amsterdam');
         $settings->changeIban(Iban::tryFrom('NL91ABNA0417164300'));
         $settings->changeInvoiceEmail('invoices@example.org');
-        $settings->changeCountry('NL', VatNumber::tryFrom('NL123456789B01', 'NL'));
+        $settings->changeCountry(TaxJurisdiction::country('NL'), 'NL123456789B01');
 
         return $settings;
     }

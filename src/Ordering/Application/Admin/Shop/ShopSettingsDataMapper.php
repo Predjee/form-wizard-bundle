@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\Application\Admin\Shop;
 
+use Symfony\Component\Intl\Countries;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Shop\Iban;
 use Yiggle\Hive\Ordering\Domain\Shop\InvoiceNumberFormat;
+use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Tax\Domain\Model\NonEuVatCountry;
 use Yiggle\Hive\Tax\Domain\Model\VatNumber;
 
@@ -54,6 +56,7 @@ final readonly class ShopSettingsDataMapper
             'postalCode' => $settings->getPostalCode(),
             'city' => $settings->getCity(),
             'country' => $settings->getCountry(),
+            'subdivision' => $settings->getJurisdiction()->subdivision,
             'vatNumber' => $settings->getVatNumber(),
             'chamberOfCommerceNumber' => $settings->getChamberOfCommerceNumber(),
             'iban' => $settings->getIban()?->formatted(),
@@ -74,7 +77,7 @@ final readonly class ShopSettingsDataMapper
     }
 
     /**
-     * Who sells: address, country with VAT number, chamber of commerce number and IBAN.
+     * Who sells: address, country and subdivision with tax number, chamber of commerce number and IBAN.
      *
      * @param array<string, mixed> $data
      */
@@ -87,16 +90,7 @@ final readonly class ShopSettingsDataMapper
             self::textOr($data, 'city', 80, $settings->getCity()),
         );
 
-        $country = \array_key_exists('country', $data) ? self::string($data, 'country') : $settings->getCountry();
-        if (! \in_array($country, VatNumber::countries(), true)) {
-            throw InvalidShopSettings::for('country', self::ERROR . 'country');
-        }
-        $vatNumber = \array_key_exists('vatNumber', $data) ? self::text($data, 'vatNumber', 20) : $settings->getVatNumber();
-        $validVatNumber = $vatNumber === null ? null : VatNumber::tryFrom($vatNumber, $country);
-        if ($vatNumber !== null && $validVatNumber === null) {
-            throw InvalidShopSettings::for('vatNumber', self::ERROR . 'vat_number');
-        }
-        $settings->changeCountry($country, $validVatNumber);
+        $settings->changeCountry($home = self::home($settings, $data), self::taxNumber($settings, $data, $home->country));
 
         if (\array_key_exists('chamberOfCommerceNumber', $data)) {
             $number = self::text($data, 'chamberOfCommerceNumber', 20);
@@ -114,6 +108,50 @@ final readonly class ShopSettingsDataMapper
             }
             $settings->changeIban($validIban);
         }
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private static function home(ShopSettings $settings, array $data): TaxJurisdiction
+    {
+        $country = \array_key_exists('country', $data) ? self::string($data, 'country') : $settings->getCountry();
+        if (preg_match('/^[A-Z]{2}$/D', $country) !== 1 || ! Countries::exists($country)) {
+            throw InvalidShopSettings::for('country', self::ERROR . 'country');
+        }
+        $subdivision = \array_key_exists('subdivision', $data)
+            ? self::text($data, 'subdivision', 3)
+            : $settings->getJurisdiction()->subdivision;
+        if ($subdivision === null) {
+            return TaxJurisdiction::country($country);
+        }
+
+        try {
+            return TaxJurisdiction::subdivision($country, strtoupper($subdivision));
+        } catch (\InvalidArgumentException) {
+            throw InvalidShopSettings::for('subdivision', self::ERROR . 'subdivision');
+        }
+    }
+
+    /**
+     * An EU VAT number in the format of the state that issued it; elsewhere any number as the tax office writes it.
+     *
+     * @param array<string, mixed> $data
+     */
+    private static function taxNumber(ShopSettings $settings, array $data, string $country): ?string
+    {
+        $number = \array_key_exists('vatNumber', $data) ? self::text($data, 'vatNumber', 20) : $settings->getVatNumber();
+        if ($number === null) {
+            return null;
+        }
+        if (\in_array($country, VatNumber::countries(), true)) {
+            return (VatNumber::tryFrom($number, $country) ?? throw InvalidShopSettings::for('vatNumber', self::ERROR . 'vat_number'))->value;
+        }
+        if (preg_match('/^[A-Za-z0-9][A-Za-z0-9 .\/-]*$/D', $number) !== 1) {
+            throw InvalidShopSettings::for('vatNumber', self::ERROR . 'tax_number');
+        }
+
+        return $number;
     }
 
     /**
