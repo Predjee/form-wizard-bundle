@@ -16,6 +16,7 @@ use Yiggle\Hive\Commerce\Domain\Model\OrderLine;
 use Yiggle\Hive\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
@@ -60,34 +61,15 @@ final readonly class PaymentMoneySection
         $positions = array_values(array_unique(array_map(static fn (OrderLine $line): int => $line->getPosition(), $order->getLines())));
         sort($positions);
 
-        $lines = [];
-        $discounts = [];
-        foreach ($receipt->getLines() as $index => $line) {
-            if ($line->isDiscount()) {
-                $discounts[] = [
-                    'label' => $this->lineLabel($line),
-                    'amount' => $format($line->amountCents),
-                ];
-                continue;
-            }
-            $lines[] = [
-                'label' => $this->lineLabel($line),
-                'quantity' => $line->quantity,
-                'unitPrice' => $line->quantity > 1 ? $format($line->unitPriceCents()) : null,
-                'amount' => $format($line->amountCents),
-                'refunded' => $this->refundedText($rows[$positions[$index] ?? -1] ?? null, $locale),
-            ];
-        }
-
+        [$lines, $discounts] = $this->lines($receipt, $rows, $positions, $format, $locale);
         $vat = [];
-        $reverseCharged = false;
         foreach ($receipt->getVatBreakdown() as $row) {
-            $reverseCharged = $reverseCharged || $row['rate']->scheme === TaxScheme::ReverseCharge;
             $vat[] = [
                 'label' => $this->vatLabel($row['rate'], $locale),
                 'amount' => $format($row['vat']),
             ];
         }
+        $reverseCharged = array_any($receipt->getVatBreakdown(), static fn (array $row): bool => $row['rate']->scheme === TaxScheme::ReverseCharge);
 
         $section = SubmissionDetailSection::money([
             'status' => $payment?->getStatus()->value,
@@ -113,6 +95,39 @@ final readonly class PaymentMoneySection
             ],
             dialog: PaymentSubmissionDetailContributor::REFUND_DIALOG,
         )) : $section;
+    }
+
+    /**
+     * The bought lines with what is refunded of each, and the discounts apart.
+     *
+     * @param array<int, RefundRow> $rows refund rows by order line position
+     * @param list<int> $positions the order line position of each receipt line
+     * @param \Closure(int): string $format
+     *
+     * @return array{list<array{label: string, quantity: int, unitPrice: string|null, amount: string, refunded: string|null}>, list<array{label: string, amount: string}>}
+     */
+    private function lines(WizardReceiptInterface $receipt, array $rows, array $positions, \Closure $format, string $locale): array
+    {
+        $lines = [];
+        $discounts = [];
+        foreach ($receipt->getLines() as $index => $line) {
+            if ($line->isDiscount()) {
+                $discounts[] = [
+                    'label' => $this->lineLabel($line),
+                    'amount' => $format($line->amountCents),
+                ];
+                continue;
+            }
+            $lines[] = [
+                'label' => $this->lineLabel($line),
+                'quantity' => $line->quantity,
+                'unitPrice' => $line->quantity > 1 ? $format($line->unitPriceCents()) : null,
+                'amount' => $format($line->amountCents),
+                'refunded' => $this->refundedText($rows[$positions[$index] ?? -1] ?? null, $locale),
+            ];
+        }
+
+        return [$lines, $discounts];
     }
 
     /**
