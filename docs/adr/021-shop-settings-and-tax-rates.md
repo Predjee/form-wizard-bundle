@@ -4,7 +4,7 @@
 
 Accepted (2026-12-04). Amends [ADR 019](019-order-in-core-shop-in-bridge-product-in-pim.md) on tax rates, tax
 categories and business details. Amended (2026-12-09): a weekly check against the official rates, see
-[Amendment](#amendment-checking-the-official-rates).
+[Amendment](#amendment-checking-the-official-rates). Amended by [ADR 029](029-tax-regimes-around-a-neutral-core.md): its rules are those of the EU VAT regime, around a neutral core.
 
 ## Context
 

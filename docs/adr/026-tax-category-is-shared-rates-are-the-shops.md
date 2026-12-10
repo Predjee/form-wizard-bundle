@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-09). Amends [ADR 021](021-shop-settings-and-tax-rates.md), points 2 and 4.
+Accepted (2026-12-09). Amends [ADR 021](021-shop-settings-and-tax-rates.md), points 2 and 4. Amended by [ADR 029](029-tax-regimes-around-a-neutral-core.md): its rules are those of the EU VAT regime, around a neutral core.
 
 ## Context
 

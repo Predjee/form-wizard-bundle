@@ -4,7 +4,7 @@
 
 Accepted (2026-12-10). Extends [ADR 027](027-vat-follows-the-place-of-supply.md), which told instead of taxed outside
 the EU. Reviewed by the maintainers against the public guidance of the three tax administrations named below, not by
-a tax adviser.
+a tax adviser. Amended by [ADR 029](029-tax-regimes-around-a-neutral-core.md): its rules are those of the EU VAT regime, around a neutral core.
 
 ## Context
 

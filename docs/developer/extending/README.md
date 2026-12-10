@@ -22,7 +22,7 @@ extending a class that is not `Base*` or `Abstract*`, is unsupported and may bre
 | Store and edit own data on forms or submissions | [Own data](own-data.md) | `objects.*.model`, autoconfigured interfaces |
 | React to a submission or payment | [Events](events.md) | `#[AsEventListener]` |
 | Hold a submission until an approval or check | [Completion gates](completion-gates.md) | Service alias |
-| Change how VAT is decided, or sell from another country | [Tax rates and decisions](tax.md) | Service alias or decoration |
+| Change how tax is decided, or sell from another country | [Tax rates and decisions](tax.md), [Writing a tax regime](tax-regime.md) | `#[AsTaxRegime('alias')]` |
 | Count stock kept elsewhere, with places held while a payment is open | [Availability and reservations](availability.md) | Autoconfigured interface |
 | Send mails for own lifecycle states, or own mail designs | [Mails](mails.md) | Autoconfigured interface, `mail.templates` |
 | Include own data in privacy exports | [Personal data](personal-data.md) | Autoconfigured interface |

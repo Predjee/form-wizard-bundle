@@ -8,6 +8,18 @@ Accepted (2026-12-10). Amends [ADR 021](021-shop-settings-and-tax-rates.md),
 [ADR 028](028-vat-where-the-seller-is-registered-outside-the-eu.md): their rules stay, as the rules of the EU VAT
 regime.
 
+Amended (2026-12-10) while building it:
+
+- The regimes live in the `Tax` context (`Tax\Application\Regime`), which the Commerce split created; the EU regime
+  and its VIES adapter sit in `EuVat` namespaces that deptrac closes to everything else.
+- Point 2: `TaxRegimeInterface` also reads a customer's tax id (`checkTaxId()`) and says whether one can change the tax
+  (`taxIdChangesTax()`). Recording a paid quote and quoting only at payment are left to optional interfaces that
+  arrive with the first regime backed by an external service; until then a regime records in a listener on
+  `OrderPaidEvent`. Settings per regime stored as JSON wait for a second regime with settings: the EU questions stay
+  typed shop settings, shown only for a seller under `eu_vat`.
+- Point 8: the price field keys `vatRate` and `pricesExcludeVat` are renamed and the old keys no longer read
+  ([ADR 030](030-target-architecture-before-1-0.md)): the migration converts stored forms.
+
 ## Context
 
 Yiggle Hive is an open-source Sulu bundle. Sulu sites run in every country, so a seller can be anywhere. The tax

@@ -1,6 +1,6 @@
 # Tax rates and decisions
 
-> **Who is this for:** developers whose shop needs other VAT rules than the bundle's.
+> **Who is this for:** developers whose shop needs other tax rules than the bundle's.
 > **What you will know:** how the bundle decides tax on a sale, where the rates come from, and how to add a tax regime.
 
 | `@api` type | Role |
@@ -81,6 +81,9 @@ standard and reduced rate of the asked member states as `OfficialTaxRate`s, and 
 when the source cannot be read. What a source returns is only compared and shown; it is never charged.
 
 ## Adding a tax regime
+
+A full guide with a regime for another country and notes on external tax services is in
+[Writing a tax regime](tax-regime.md).
 
 Implement `TaxRegimeInterface` and mark the class with `#[AsTaxRegime('alias')]`. The bundle asks the regimes, highest
 priority first, whether they support the seller's jurisdiction; the first that does quotes every sale. `own_rates`
