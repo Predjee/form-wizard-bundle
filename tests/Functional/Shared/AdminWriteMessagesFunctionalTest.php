@@ -10,7 +10,7 @@ use League\Flysystem\FilesystemOperator;
 use Sulu\Bundle\ActivityBundle\Domain\Event\DomainEvent;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Yiggle\Hive\Commerce\Domain\Model\DiscountCode;
+use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
 use Yiggle\Hive\Form\Domain\Model\WizardForm;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;

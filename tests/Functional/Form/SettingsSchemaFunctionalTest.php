@@ -7,14 +7,14 @@ namespace Yiggle\Hive\Tests\Functional\Form;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
+use Yiggle\Hive\Notification\Application\Webhook\Admin\WebhookAdminKeys;
+use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
-use Yiggle\Hive\Webhook\Application\Admin\WebhookAdminKeys;
 
 /**
  * The schema the settings document renders from: no setting the resource accepts may be missing, and
@@ -95,7 +95,7 @@ final class SettingsSchemaFunctionalTest extends FunctionalTestCase
 
     public function testTheShopSettingsListEverySettingTheResourceHolds(): void
     {
-        $schema = $this->schema(CommerceAdminKeys::FORM_SHOP_SETTINGS);
+        $schema = $this->schema(OrderingAdminKeys::FORM_SHOP_SETTINGS);
 
         $this->client->request('GET', '/admin/api/hive/shop-settings/shop');
         self::assertResponseIsSuccessful();
@@ -111,7 +111,7 @@ final class SettingsSchemaFunctionalTest extends FunctionalTestCase
 
     public function testChoicesFromAServiceAreResolved(): void
     {
-        $country = self::field($this->schema(CommerceAdminKeys::FORM_SHOP_SETTINGS), 'country');
+        $country = self::field($this->schema(OrderingAdminKeys::FORM_SHOP_SETTINGS), 'country');
 
         self::assertIsArray($country['options']['values']);
         self::assertNotSame([], $country['options']['values']);

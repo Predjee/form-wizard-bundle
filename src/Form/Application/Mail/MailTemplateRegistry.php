@@ -13,9 +13,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  */
 final readonly class MailTemplateRegistry
 {
-    public const string DEFAULT_HTML = '@YiggleHive/mail/emails/wizard_mail.html.twig';
+    public const string DEFAULT_HTML = '@YiggleHive/notification/mail/wizard_mail.html.twig';
 
-    public const string DEFAULT_TEXT = '@YiggleHive/mail/emails/wizard_mail.txt.twig';
+    public const string DEFAULT_TEXT = '@YiggleHive/notification/mail/wizard_mail.txt.twig';
 
     /**
      * @param array<string, array{label: string, html: string, text: string|null}> $templates

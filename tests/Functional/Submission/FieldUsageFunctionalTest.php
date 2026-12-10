@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Submission;
 
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\Hive\Commerce\Domain\Model\Order;
-use Yiggle\Hive\Commerce\Domain\Model\OrderLine;
-use Yiggle\Hive\Commerce\Domain\Model\OrderLineKind;
 use Yiggle\Hive\Form\Domain\Model\WizardForm;
 use Yiggle\Hive\Form\Domain\Webhook\Webhook;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
+use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 

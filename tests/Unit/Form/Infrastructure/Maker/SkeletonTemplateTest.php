@@ -6,10 +6,10 @@ namespace Yiggle\Hive\Tests\Unit\Form\Infrastructure\Maker;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Constraints\NotBlank;
-use Yiggle\Hive\Commerce\Application\Payment\AsPaymentProvider;
-use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderInterface;
 use Yiggle\Hive\Form\Domain\FieldType\AsWizardFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeHandlerInterface;
+use Yiggle\Hive\Payment\Application\AsPaymentProvider;
+use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
 
 /**
  * The makers only pass variables to these templates; what can break is the generated code drifting away

@@ -6,7 +6,6 @@ namespace Yiggle\Hive\Tests\Unit\Submission\Application\Export;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
@@ -16,13 +15,14 @@ use Yiggle\Hive\Form\Domain\Model\WizardStep;
 use Yiggle\Hive\Form\Domain\Model\WizardStepField;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\Hive\Form\Domain\Receipt\WizardReceipt;
+use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
-use Yiggle\Hive\Tests\Support\Commerce\InMemoryFormPaymentSettings;
-use Yiggle\Hive\Tests\Support\Commerce\PaymentProfiles;
+use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
 
 /**
  * Every row of a repeatable group becomes a row of the export, with the other answers repeated on it and the price

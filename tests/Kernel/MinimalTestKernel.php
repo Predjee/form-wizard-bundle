@@ -132,17 +132,11 @@ class MinimalTestKernel extends Kernel
                         'dir' => dirname(__DIR__, 2) . '/src/Submission/Domain/Model',
                         'prefix' => 'Yiggle\Hive\Submission\Domain\Model',
                     ],
-                    'YiggleHiveBundleMail' => [
+                    'YiggleHiveBundleNotification' => [
                         'is_bundle' => false,
                         'type' => 'attribute',
-                        'dir' => dirname(__DIR__, 2) . '/src/Mail/Domain/Model',
-                        'prefix' => 'Yiggle\Hive\Mail\Domain\Model',
-                    ],
-                    'YiggleHiveBundleWebhook' => [
-                        'is_bundle' => false,
-                        'type' => 'attribute',
-                        'dir' => dirname(__DIR__, 2) . '/src/Webhook/Domain/Model',
-                        'prefix' => 'Yiggle\Hive\Webhook\Domain\Model',
+                        'dir' => dirname(__DIR__, 2) . '/src/Notification/Domain/Model',
+                        'prefix' => 'Yiggle\Hive\Notification\Domain\Model',
                     ],
                 ],
             ],
@@ -158,12 +152,12 @@ class MinimalTestKernel extends Kernel
     {
         $routes->import(dirname(__DIR__) . '/config/routes.yaml');
         if ($this->commerceEnabled()) {
-            $routes->import(dirname(__DIR__, 2) . '/src/Commerce/UserInterface/Controller/Admin/DiscountAdminController.php', 'attribute');
-            $routes->import(dirname(__DIR__, 2) . '/src/Commerce/UserInterface/Controller/Admin/DiscountCodeAdminController.php', 'attribute');
-            $routes->import(dirname(__DIR__, 2) . '/src/Commerce/UserInterface/Controller/Admin/DiscountCodeSeriesAdminController.php', 'attribute');
-            $routes->import(dirname(__DIR__, 2) . '/src/Commerce/UserInterface/Controller/Admin/ShopSettingsAdminController.php', 'attribute');
-            $routes->import(dirname(__DIR__, 2) . '/src/Commerce/UserInterface/Controller/Admin/InvoiceAdminController.php', 'attribute');
-            $routes->import(dirname(__DIR__, 2) . '/src/Commerce/UserInterface/Controller/Admin/RefundAdminController.php', 'attribute');
+            $routes->import(dirname(__DIR__, 2) . '/src/Discount/UserInterface/Controller/Admin/DiscountAdminController.php', 'attribute');
+            $routes->import(dirname(__DIR__, 2) . '/src/Discount/UserInterface/Controller/Admin/DiscountCodeAdminController.php', 'attribute');
+            $routes->import(dirname(__DIR__, 2) . '/src/Discount/UserInterface/Controller/Admin/DiscountCodeSeriesAdminController.php', 'attribute');
+            $routes->import(dirname(__DIR__, 2) . '/src/Ordering/UserInterface/Controller/Admin/ShopSettingsAdminController.php', 'attribute');
+            $routes->import(dirname(__DIR__, 2) . '/src/Ordering/UserInterface/Controller/Admin/InvoiceAdminController.php', 'attribute');
+            $routes->import(dirname(__DIR__, 2) . '/src/Ordering/UserInterface/Controller/Admin/RefundAdminController.php', 'attribute');
         }
     }
 }

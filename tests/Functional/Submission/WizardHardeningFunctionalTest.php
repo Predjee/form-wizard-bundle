@@ -88,7 +88,7 @@ final class WizardHardeningFunctionalTest extends FunctionalTestCase
         $wizard->setMailSettings($wizard->getMailSettings()->withMailTextCustomer(self::EDITOR_HTML));
         $twig = self::getContainer()->get('twig');
         self::assertInstanceOf(Environment::class, $twig);
-        $html = $twig->render('@YiggleHive/mail/emails/wizard_mail.html.twig', [
+        $html = $twig->render('@YiggleHive/notification/mail/wizard_mail.html.twig', [
             'wizard' => $wizard,
             'introText' => $admin ? $wizard->getMailSettings()->getMailTextAdmin() : $wizard->getMailSettings()->getMailTextCustomer(),
             'fields' => [[

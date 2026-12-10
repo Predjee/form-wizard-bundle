@@ -20,7 +20,7 @@ use Yiggle\Hive\Form\Domain\Receipt\WizardReceipt;
 use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\Hive\Tests\Support\Mail\BuildsSubmissionMailer;
+use Yiggle\Hive\Tests\Support\Notification\BuildsSubmissionMailer;
 use Yiggle\Hive\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
 use Yiggle\Hive\Upload\Application\Storage\WizardFileStorageInterface;
 use Yiggle\Hive\Upload\Domain\Model\FileReference;

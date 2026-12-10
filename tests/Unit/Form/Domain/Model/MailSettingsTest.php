@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Unit\Form\Domain\Model;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\Hive\Commerce\Domain\Mail\StatusMailType;
 use Yiggle\Hive\Form\Domain\Mail\MailBranding;
 use Yiggle\Hive\Form\Domain\Mail\StatusMail;
 use Yiggle\Hive\Form\Domain\Model\MailSettings;
+use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 
 final class MailSettingsTest extends TestCase
 {

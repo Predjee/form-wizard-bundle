@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Form;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
-use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
-use Yiggle\Hive\Commerce\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Domain\Model\WizardField;
 use Yiggle\Hive\Form\Domain\Model\WizardForm;
 use Yiggle\Hive\Form\Domain\Model\WizardStep;
 use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
+use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
@@ -122,7 +122,7 @@ final class FormOverviewFunctionalTest extends FunctionalTestCase
         self::assertSame('payment', $warning[0]['tab']);
         self::assertSame('commerce.payment', $warning[0]['section']);
 
-        $this->securityChecker()->deny(CommerceAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW);
+        $this->securityChecker()->deny(PaymentAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW);
         $overview = $this->overview($id);
         self::assertNotContains(self::WARNING . 'no_provider', array_column($overview['warnings'], 'key'));
         self::assertArrayNotHasKey('commerce.payment_texts', $overview['summaries']['payment'] ?? []);

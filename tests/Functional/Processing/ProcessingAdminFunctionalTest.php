@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Processing;
 
-use Yiggle\Hive\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Mail\Domain\Model\SentMail;
+use Yiggle\Hive\Notification\Domain\Model\SentMail;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Submission\Domain\Model\BaseWizardSubmission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;

@@ -4,36 +4,38 @@ declare(strict_types=1);
 
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
-use Yiggle\Hive\Commerce\Application\Admin\CommerceActivityLogInterface;
-use Yiggle\Hive\Commerce\Application\Payment\AsPaymentProvider;
-use Yiggle\Hive\Commerce\Application\Tax\VatNumberRegistryInterface;
-use Yiggle\Hive\Commerce\Infrastructure\Sulu\Activity\SuluCommerceActivityLog;
-use Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata\ShopSettingsForm;
-use Yiggle\Hive\Commerce\Infrastructure\Sulu\NonEuVatCountryValuesProvider;
-use Yiggle\Hive\Commerce\Infrastructure\Sulu\Overview\PaymentWarnings;
-use Yiggle\Hive\Commerce\Infrastructure\Sulu\Overview\ShopSetupWarnings;
-use Yiggle\Hive\Commerce\Infrastructure\Sulu\PaymentProviderValuesProvider;
-use Yiggle\Hive\Commerce\Infrastructure\Sulu\PaymentSubmissionDetailContributor;
-use Yiggle\Hive\Commerce\Infrastructure\Sulu\SellerCountryValuesProvider;
-use Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings\CustomerTaxSection;
-use Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings\DiscountCodesSection;
-use Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings\InvoiceSection;
-use Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings\PaymentMailsSection;
-use Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings\PaymentSection;
-use Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings\PaymentTextsSection;
-use Yiggle\Hive\Commerce\UserInterface\Controller\Admin\DiscountAdminController;
-use Yiggle\Hive\Commerce\UserInterface\Controller\Admin\DiscountCodeAdminController;
-use Yiggle\Hive\Commerce\UserInterface\Controller\Admin\DiscountCodeSeriesAdminController;
-use Yiggle\Hive\Commerce\UserInterface\Controller\Admin\DiscountFormAccess;
-use Yiggle\Hive\Commerce\UserInterface\Controller\Admin\InvoiceAdminController;
-use Yiggle\Hive\Commerce\UserInterface\Controller\Admin\RefundAdminController;
-use Yiggle\Hive\Commerce\UserInterface\Controller\Admin\ShopSettingsAdminController;
+use Yiggle\Hive\Discount\Application\Admin\DiscountActivityLogInterface;
+use Yiggle\Hive\Discount\Infrastructure\Sulu\Activity\SuluDiscountActivityLog;
+use Yiggle\Hive\Discount\Infrastructure\Sulu\Settings\DiscountCodesSection;
+use Yiggle\Hive\Discount\UserInterface\Controller\Admin\DiscountAdminController;
+use Yiggle\Hive\Discount\UserInterface\Controller\Admin\DiscountCodeAdminController;
+use Yiggle\Hive\Discount\UserInterface\Controller\Admin\DiscountCodeSeriesAdminController;
+use Yiggle\Hive\Discount\UserInterface\Controller\Admin\DiscountFormAccess;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\Hive\Ordering\Application\Admin\OrderingActivityLogInterface;
+use Yiggle\Hive\Ordering\Infrastructure\Sulu\Activity\SuluOrderingActivityLog;
+use Yiggle\Hive\Ordering\Infrastructure\Sulu\Metadata\ShopSettingsForm;
+use Yiggle\Hive\Ordering\Infrastructure\Sulu\Overview\ShopSetupWarnings;
+use Yiggle\Hive\Ordering\Infrastructure\Sulu\Settings\InvoiceSection;
+use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\InvoiceAdminController;
+use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\RefundAdminController;
+use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\ShopSettingsAdminController;
+use Yiggle\Hive\Payment\Application\AsPaymentProvider;
+use Yiggle\Hive\Payment\Infrastructure\Sulu\Overview\PaymentWarnings;
+use Yiggle\Hive\Payment\Infrastructure\Sulu\PaymentProviderValuesProvider;
+use Yiggle\Hive\Payment\Infrastructure\Sulu\PaymentSubmissionDetailContributor;
+use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentMailsSection;
+use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentSection;
+use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentTextsSection;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailContributorInterface;
-use Yiggle\Hive\Tests\Support\Commerce\FakeVatNumberRegistry;
+use Yiggle\Hive\Tax\Application\VatNumberRegistryInterface;
+use Yiggle\Hive\Tax\Infrastructure\Sulu\NonEuVatCountryValuesProvider;
+use Yiggle\Hive\Tax\Infrastructure\Sulu\SellerCountryValuesProvider;
+use Yiggle\Hive\Tax\Infrastructure\Sulu\Settings\CustomerTaxSection;
 use Yiggle\Hive\Tests\Support\Kernel\Payment\TestPaymentProvider;
+use Yiggle\Hive\Tests\Support\Tax\FakeVatNumberRegistry;
 
 return static function (ContainerConfigurator $container): void {
     $services = $container->services();
@@ -72,13 +74,17 @@ return static function (ContainerConfigurator $container): void {
     $services->set(PaymentSubmissionDetailContributor::class)
         ->tag(SubmissionDetailContributorInterface::TAG);
 
-    $services->load(
-        'Yiggle\\Hive\\Commerce\\Application\\Admin\\MessageHandler\\',
-        '../../src/Commerce/Application/Admin/MessageHandler/'
-    );
+    foreach (['Discount', 'Tax', 'Ordering'] as $context) {
+        $services->load(
+            'Yiggle\\Hive\\' . $context . '\\Application\\Admin\\MessageHandler\\',
+            '../../src/' . $context . '/Application/Admin/MessageHandler/'
+        );
+    }
 
-    $services->set(SuluCommerceActivityLog::class);
-    $services->alias(CommerceActivityLogInterface::class, SuluCommerceActivityLog::class);
+    $services->set(SuluOrderingActivityLog::class);
+    $services->alias(OrderingActivityLogInterface::class, SuluOrderingActivityLog::class);
+    $services->set(SuluDiscountActivityLog::class);
+    $services->alias(DiscountActivityLogInterface::class, SuluDiscountActivityLog::class);
 
     $services->set(DiscountFormAccess::class);
     $services->set(DiscountAdminController::class)

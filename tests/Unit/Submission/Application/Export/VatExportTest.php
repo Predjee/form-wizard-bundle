@@ -6,18 +6,18 @@ namespace Yiggle\Hive\Tests\Unit\Submission\Application\Export;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
-use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
+use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
-use Yiggle\Hive\Tests\Support\Commerce\InMemoryFormPaymentSettings;
-use Yiggle\Hive\Tests\Support\Commerce\PaymentProfiles;
-use Yiggle\Hive\Tests\Support\Commerce\VatFormFixture;
+use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
+use Yiggle\Hive\Tests\Support\Tax\VatFormFixture;
 
 final class VatExportTest extends TestCase
 {

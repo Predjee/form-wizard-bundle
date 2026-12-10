@@ -1,0 +1,100 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Ordering\Infrastructure\Sulu\Metadata;
+
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
+use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
+use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsDataMapper;
+use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsSummaries;
+use Yiggle\Hive\Ordering\Domain\Shop\InvoiceNumberFormat;
+use Yiggle\Hive\Tax\Infrastructure\Sulu\NonEuVatCountryValuesProvider;
+use Yiggle\Hive\Tax\Infrastructure\Sulu\SellerCountryValuesProvider;
+
+/**
+ * The shop settings: business details, VAT status with the rates and invoice numbers, each a section with
+ * its summary on the settings document.
+ *
+ * @internal
+ */
+final readonly class ShopSettingsForm implements AdminFormInterface
+{
+    private const string LABEL = 'yiggle_hive.commerce.shop_settings.';
+
+    #[\Override]
+    public static function key(): string
+    {
+        return OrderingAdminKeys::FORM_SHOP_SETTINGS;
+    }
+
+    #[\Override]
+    public function build(AdminFormBuilder $form): void
+    {
+        $business = $form->section(ShopSettingsSummaries::BUSINESS)
+            ->title(self::LABEL . 'business.title')
+            ->help(self::LABEL . 'business.info');
+        $business->text('companyName', self::LABEL . 'business.company_name')->colspan(12);
+        $business->text('address', self::LABEL . 'business.address')->colspan(12);
+        $business->text('postalCode', self::LABEL . 'business.postal_code')->colspan(4);
+        $business->text('city', self::LABEL . 'business.city')->colspan(8);
+        $business->singleSelect('country', self::LABEL . 'business.country')->colspan(6)->required()
+            ->help(self::LABEL . 'business.country_info')
+            ->choicesFrom(SellerCountryValuesProvider::class);
+        $business->text('vatNumber', self::LABEL . 'business.vat_number')->colspan(6)
+            ->help(self::LABEL . 'business.vat_number_info');
+        $business->text('chamberOfCommerceNumber', self::LABEL . 'business.chamber_of_commerce_number')->colspan(6);
+        $business->text('iban', self::LABEL . 'business.iban')->colspan(6)
+            ->help(self::LABEL . 'business.iban_info');
+        $business->email('invoiceEmail', self::LABEL . 'business.invoice_email')->colspan(6)
+            ->help(self::LABEL . 'business.invoice_email_info');
+        $business->number('paymentTermDays', self::LABEL . 'business.payment_term')->colspan(6)
+            ->param('min', 0)
+            ->param('max', 365);
+
+        $vat = $form->section(ShopSettingsSummaries::VAT)
+            ->title(self::LABEL . 'vat.title')
+            ->help(self::LABEL . 'vat.info');
+        // Drawn as a switch; the rates sit right below it while it is on.
+        $vat->singleSelect('vatStatus', self::LABEL . 'vat.charges')->required()
+            ->help(self::LABEL . 'vat.charges_info')
+            ->defaultValue(ShopSettingsDataMapper::VAT_CHARGED)
+            ->param('display', 'switch')
+            ->param('on_value', ShopSettingsDataMapper::VAT_CHARGED)
+            ->param('off_value', ShopSettingsDataMapper::VAT_NOT_CHARGED)
+            ->choices([
+                ShopSettingsDataMapper::VAT_CHARGED => self::LABEL . 'vat.charged',
+                ShopSettingsDataMapper::VAT_NOT_CHARGED => self::LABEL . 'vat.not_charged',
+            ]);
+        $vat->field('taxRates', 'hive_tax_rates')
+            ->visibleIf(\sprintf('vatStatus == "%s"', ShopSettingsDataMapper::VAT_CHARGED));
+        $vat->singleSelect('euThreshold', self::LABEL . 'vat.eu_threshold')
+            ->help(self::LABEL . 'vat.eu_threshold_info')
+            ->param('display', 'cards')
+            ->visibleIf(\sprintf('vatStatus == "%s" && sellsAcrossBorders == true', ShopSettingsDataMapper::VAT_CHARGED))
+            ->choices([
+                ShopSettingsDataMapper::BELOW_THRESHOLD => self::LABEL . 'vat.eu_threshold_below',
+                ShopSettingsDataMapper::ABOVE_THRESHOLD => self::LABEL . 'vat.eu_threshold_above',
+            ]);
+        $vat->select('vatRegistrations', self::LABEL . 'vat.registrations_outside_eu')
+            ->help(self::LABEL . 'vat.registrations_outside_eu_info')
+            ->visibleIf(\sprintf('vatStatus == "%s" && sellsWhereRegisteredOutsideEu == true', ShopSettingsDataMapper::VAT_CHARGED))
+            ->choicesFrom(NonEuVatCountryValuesProvider::class);
+        $vat->checkbox('checkVatNumbers', self::LABEL . 'vat.check_vat_numbers')
+            ->help(self::LABEL . 'vat.check_vat_numbers_info')
+            ->visibleIf(\sprintf('vatStatus == "%s"', ShopSettingsDataMapper::VAT_CHARGED));
+
+        $invoices = $form->section(ShopSettingsSummaries::INVOICES)
+            ->title(self::LABEL . 'invoices.title')
+            ->help(self::LABEL . 'invoices.info');
+        $invoices->text('invoicePrefix', self::LABEL . 'invoices.prefix')->colspan(4)
+            ->help(self::LABEL . 'invoices.prefix_info');
+        $invoices->checkbox('invoiceNumberWithYear', self::LABEL . 'invoices.with_year')->colspan(4)
+            ->param('default_value', true);
+        $invoices->number('invoiceNumberDigits', self::LABEL . 'invoices.digits')->colspan(4)->required()
+            ->param('min', InvoiceNumberFormat::MIN_DIGITS)
+            ->param('max', InvoiceNumberFormat::MAX_DIGITS);
+        $invoices->field('invoiceNumberPreview', 'fw_invoice_number_preview');
+    }
+}

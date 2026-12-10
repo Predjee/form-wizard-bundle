@@ -14,13 +14,14 @@ This page names internal classes so you can find your way in `src/`. Extensions 
 | Step | `WizardStep` | One page of the wizard, grouping fields. |
 | Field | `WizardField` | One input or content block. Its type is a field type handler, looked up by key. |
 | Submission | `WizardSubmissionInterface` | What one visitor sent, with its `SubmissionStatus`. |
-| Payment | `SubmissionPayment` | One payment attempt for a submission, with its `PaymentStatus`. Commerce only. |
+| Payment | `SubmissionPayment` | One payment attempt for a submission, with its `PaymentStatus`. Only with commerce on. |
 
 ## Context map
 
-`src/` holds eight bounded contexts, each a vertical slice with up to four layers (`Domain`, `Application`,
+`src/` holds eleven bounded contexts, each a vertical slice with up to four layers (`Domain`, `Application`,
 `Infrastructure`, `UserInterface`). A context may use another context's `Domain` and `Application` layers only.
-`deptrac.php` enforces both rules ([ADR 007](../adr/007-bounded-contexts-as-vertical-slices.md)).
+`deptrac.php` enforces both rules ([ADR 007](../adr/007-bounded-contexts-as-vertical-slices.md),
+[ADR 031](../adr/031-contexts-after-the-commerce-split.md)).
 
 ```mermaid
 flowchart LR
@@ -28,44 +29,48 @@ flowchart LR
         Form
         Submission
         Upload
-        Mail
-        Webhook
+        Notification
         Processing
     end
-    subgraph Optional
-        Commerce
+    subgraph Money["Money (yiggle_hive.commerce)"]
+        Pricing
+        Discount
+        Tax
+        Payment
+        Ordering
     end
     Upload --> Form
     Submission --> Form
     Submission --> Upload
-    Mail --> Submission
-    Mail --> Upload
-    Webhook --> Submission
-    Processing --> Mail
-    Processing --> Webhook
-    Commerce --> Submission
-    Commerce --> Mail
-    Commerce --> Webhook
-    Commerce --> Processing
+    Notification --> Submission
+    Notification --> Upload
+    Processing --> Notification
+    Money --> Core
 ```
 
-Every context also uses `Shared`, and the arrows into `Form` from `Mail`, `Webhook` and `Processing` are left out.
-No core context depends on `Commerce`: where core code needs a price or a payment, it asks an `Application` port
-that Commerce implements and that has a neutral default without it ([ADR 009](../adr/009-forms-core-commerce-optional.md)).
+Every context also uses `Shared`, and the arrows into `Form` from `Notification` and `Processing` are left out. No
+core context depends on a money context: where core code needs a price or a payment, it asks an `Application` port
+that a money context implements and that has a neutral default without it
+([ADR 009](../adr/009-forms-core-commerce-optional.md)). The money contexts use each other where deptrac lists it;
+those cycles are known debt ([ADR 031](../adr/031-contexts-after-the-commerce-split.md)).
 
 | Context | Owns |
 |---------|------|
-| `Shared` | Model replacement, compiler passes, setup checks, migration helpers. |
+| `Shared` | Model replacement, compiler passes, setup checks, migration helpers, money and the neutral tax core. |
 | `Form` | The form definition: steps, fields, field types, conditions, mail and webhook settings, the form admin. |
 | `Submission` | The website wizard, completion, the submissions admin, export, retention and privacy. |
 | `Upload` | Files sent through file fields, and their storage. |
-| `Mail` | Confirmation, notification and lifecycle mails. |
-| `Webhook` | Outgoing webhooks and their attempts. |
+| `Notification` | Confirmation, notification and lifecycle mails (`…\Mail\…`), outgoing webhooks and their attempts (`…\Webhook\…`). |
 | `Processing` | Monitoring the asynchronous work after completion. |
-| `Commerce` | Prices, discount codes, VAT and payments. |
+| `Pricing` | What a form costs: price lines, the receipt and the order summary. |
+| `Discount` | Discount codes and series. |
+| `Tax` | Tax rates, the official rate check, VAT numbers and the tax decisions around the neutral core. |
+| `Payment` | Payment attempts, payment providers and the payment tab of a form. |
+| `Ordering` | Orders and their lines, invoices, refunds and the shop settings. |
 
 `YiggleHiveBundle` is the only composition root: it loads `config/definition.php`, then
-`config/services/<context>.php` per context with Commerce last, so Commerce can replace core aliases.
+`config/services/<context>.php` per context with the money contexts last, so they can replace core aliases. Each
+money context registers nothing while `yiggle_hive.commerce.enabled` is false.
 
 The names from before the rename to Yiggle Hive live in one place, `Shared\Infrastructure\Compat\FormWizardNames`
 ([ADR 023](../adr/023-one-package-with-catalog-and-shop.md)). Composer loads it first; it adds the old names of a class
@@ -160,7 +165,7 @@ stateDiagram-v2
 
 A submission with a non-empty receipt places an *order* ([ADR 019](../adr/019-order-in-core-shop-in-bridge-product-in-pim.md)).
 `WizardSubmissionCreator` hands the receipt to `StoredReceiptsInterface` before it flushes, so the submission and its
-order are written together. Core binds `NoStoredReceipts`, which stores nothing; Commerce binds `OrderBook`, which
+order are written together. Core binds `NoStoredReceipts`, which stores nothing; Ordering binds `OrderBook`, which
 turns the receipt into `Order` and `OrderLine` rows without recalculating anything. Lines are written once and never
 updated. A discount becomes a line per VAT rate; lines sharing a position are one receipt line again when read.
 
@@ -199,7 +204,7 @@ and scheme. A unique key on (order, issue key) keeps a repeated webhook from iss
 `hive_invoice_sequences`: `InvoiceNumberSequence` raises the row of the series and year inside the transaction that
 stores the document, so the row lock serialises parallel payments and a rollback gives the number back.
 `InvoiceRendererInterface` (`@api`) renders a document: `HtmlInvoiceRenderer` from the overridable template
-`@YiggleHive/commerce/invoice/invoice.html.twig`, and `PdfInvoiceRenderer` (dompdf with remote resources, PHP
+`@YiggleHive/ordering/invoice/invoice.html.twig`, and `PdfInvoiceRenderer` (dompdf with remote resources, PHP
 and JavaScript off) when `dompdf/dompdf` is installed. Customers open it through a signed link bound to invoice and
 order (`fw_wizard_invoice`, 30 days); editors through `hive_invoice_download` with per-form access.
 
@@ -237,7 +242,7 @@ Invalid input throws `InvalidWizardDefinition`, which the controller turns into 
 ## Data model
 
 The bundle owns its tables and ships their migrations ([ADR 012](../adr/012-bundle-owned-migrations.md)). The
-Commerce tables also exist when Commerce is off, so switching it on needs no migration.
+The money tables also exist when commerce is off, so switching it on needs no migration.
 
 ```mermaid
 erDiagram
@@ -246,9 +251,9 @@ erDiagram
     hive_step_fields ||--|| hive_fields : configures
     hive_forms ||--o{ hive_submission : receives
     hive_submission ||--o{ hive_sent_notifications : "mail log"
-    hive_forms ||--o| hive_form_payment_settings : "Commerce"
-    hive_submission ||--o{ hive_submission_payment : "Commerce attempts"
-    hive_submission ||--o| hive_orders : "Commerce order"
+    hive_forms ||--o| hive_form_payment_settings : "Payment"
+    hive_submission ||--o{ hive_submission_payment : "Payment attempts"
+    hive_submission ||--o| hive_orders : "Ordering"
     hive_orders ||--|{ hive_order_lines : contains
     hive_submission ||..o{ hive_webhook_attempts : "by submission_uuid"
 ```
@@ -260,9 +265,9 @@ erDiagram
 | `hive_submission` | Answers (`data`, JSON), status, total and currency, editor note and timestamps. Replaceable entity. |
 | `hive_sent_notifications` | One row per mail type per submission, which keeps mails idempotent: claimed before sending (`claimed_at`), `sent_at` set after. |
 | `hive_webhook_attempts` | The delivery log of every webhook attempt; references form and submission by UUID, without foreign keys. |
-| `hive_orders`, `hive_order_lines` | Commerce: the order of a submission with prices (state, currency, total) and its lines as the customer saw them: quantity, unit price, discount share, net, VAT, gross, the tax decision (category, rate, country, scheme) and where the price came from (field uuid, sub-field path, option value or discount code). Never recalculated. |
-| `hive_tax_rates` | Commerce: VAT rates administrators added per country and category with a start date (ADR 021). Only added, never changed. |
-| `hive_form_payment_settings`, `hive_submission_payment`, `hive_discount_codes`, `hive_discount_code_series` | Commerce: price settings per form, payment attempts, discount codes (which list their forms in JSON) and series of generated single-use codes, whose codes read their settings from the series. |
+| `hive_orders`, `hive_order_lines` | Ordering: the order of a submission with prices (state, currency, total) and its lines as the customer saw them: quantity, unit price, discount share, net, VAT, gross, the tax decision (category, rate, country, scheme) and where the price came from (field uuid, sub-field path, option value or discount code). Never recalculated. |
+| `hive_tax_rates` | Tax: VAT rates administrators added per country and category with a start date (ADR 021). Only added, never changed. |
+| `hive_form_payment_settings`, `hive_submission_payment`, `hive_discount_codes`, `hive_discount_code_series` | Payment and Discount: price settings per form, payment attempts, discount codes (which list their forms in JSON) and series of generated single-use codes, whose codes read their settings from the series. |
 
 Frontend assets follow the same contexts ([ADR 013](../adr/013-frontend-assets-per-context.md)). Admin settings
 screens are task-based tabs on Sulu form metadata and share the UI parts in `assets/admin/shared/ui/` with the builder

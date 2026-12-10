@@ -5,13 +5,13 @@
 
 | `@api` type | Role |
 |-------------|------|
-| `Mail\Application\Type\LifecycleMailTypeProviderInterface` | Contributes lifecycle mail types (autoconfigured). |
+| `Notification\Application\Mail\Type\LifecycleMailTypeProviderInterface` | Contributes lifecycle mail types (autoconfigured). |
 | `Form\Domain\Mail\LifecycleMailTypeInterface` | One mail type: its key and whether it is delayed. |
-| `Mail\Application\Port\SubmissionMailerInterface` | Sends the confirmation and notification mails of a submission. |
+| `Notification\Application\Mail\Port\SubmissionMailerInterface` | Sends the confirmation and notification mails of a submission. |
 
 ## Lifecycle mails
 
-Status mails come from `Mail\Application\Type\LifecycleMailTypeProviderInterface` (autoconfigured). Each provider yields `Form\Domain\Mail\LifecycleMailTypeInterface` objects with `key()` and `isDelayed()`, and decides with `appliesToSubmission($type, $submission)` whether one of its mails still fits when it is about to be sent. The commerce module registers `payment_failed`, `payment_reminder` and `payment_refunded` (sent once per refund); implement a provider to add mails for your own lifecycle states.
+Status mails come from `Notification\Application\Mail\Type\LifecycleMailTypeProviderInterface` (autoconfigured). Each provider yields `Form\Domain\Mail\LifecycleMailTypeInterface` objects with `key()` and `isDelayed()`, and decides with `appliesToSubmission($type, $submission)` whether one of its mails still fits when it is about to be sent. The commerce module registers `payment_failed`, `payment_reminder` and `payment_refunded` (sent once per refund); implement a provider to add mails for your own lifecycle states.
 
 ```php
 // src/FormWizard/ApprovalMails.php
@@ -22,7 +22,7 @@ declare(strict_types=1);
 namespace App\FormWizard;
 
 use Yiggle\Hive\Form\Domain\Mail\LifecycleMailTypeInterface;
-use Yiggle\Hive\Mail\Application\Type\LifecycleMailTypeProviderInterface;
+use Yiggle\Hive\Notification\Application\Mail\Type\LifecycleMailTypeProviderInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 

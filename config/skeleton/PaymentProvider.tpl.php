@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace <?= $namespace ?>;
 
-use Yiggle\Hive\Commerce\Domain\Model\SubmissionPayment;
-use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderInterface;
-use Yiggle\Hive\Commerce\Domain\Model\PaymentStatus;
-use Yiggle\Hive\Commerce\Application\Payment\AsPaymentProvider;
+use Yiggle\Hive\Payment\Application\AsPaymentProvider;
+use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
+use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 
 #[AsPaymentProvider(self::ALIAS)]
 final class <?= $class_name ?> implements PaymentProviderInterface

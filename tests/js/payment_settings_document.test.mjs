@@ -11,7 +11,7 @@ import {
   missingRoles,
   paymentMailsSummary,
   paymentTextsSummary,
-} from '../../assets/admin/commerce/settings/paymentSettingsExtensions.js';
+} from '../../assets/admin/payment/paymentSettingsExtensions.js';
 
 const payment = { key: 'commerce.payment', fields: [{ name: 'paymentProvider', options: { values: [{ name: 'mollie', title: 'Mollie' }] } }] };
 

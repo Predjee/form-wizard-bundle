@@ -8,10 +8,10 @@ per form on the payment tab.
 
 | `@api` type | Role |
 |-------------|------|
-| `Commerce\Application\Payment\AsPaymentProvider` | Attribute that registers the provider under its alias (tag `AsPaymentProvider::TAG`). |
-| `Commerce\Application\Payment\PaymentProviderInterface` | The contract: start an attempt, fetch its status. |
-| `Commerce\Domain\Model\SubmissionPayment` | The attempt: amount, currency, submission, provider reference. |
-| `Commerce\Domain\Model\PaymentStatus` | The status you map the provider's status to. |
+| `Payment\Application\AsPaymentProvider` | Attribute that registers the provider under its alias (tag `AsPaymentProvider::TAG`). |
+| `Payment\Application\PaymentProviderInterface` | The contract: start an attempt, fetch its status. |
+| `Payment\Domain\Model\SubmissionPayment` | The attempt: amount, currency, submission, provider reference. |
+| `Payment\Domain\Model\PaymentStatus` | The status you map the provider's status to. |
 | `Submission\Application\Security\ReturnUrlServiceInterface` | Signs the URL the visitor returns to. |
 
 ## 1. Generate the provider
@@ -32,10 +32,10 @@ namespace App\FormWizard;
 
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
-use Yiggle\Hive\Commerce\Application\Payment\AsPaymentProvider;
-use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderInterface;
-use Yiggle\Hive\Commerce\Domain\Model\PaymentStatus;
-use Yiggle\Hive\Commerce\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Payment\Application\AsPaymentProvider;
+use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
+use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Submission\Application\Security\ReturnUrlServiceInterface;
 
 #[AsPaymentProvider(self::ALIAS)]

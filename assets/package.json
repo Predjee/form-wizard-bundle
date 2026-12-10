@@ -17,7 +17,7 @@
         "enabled": true
       },
       "receipt-trigger": {
-        "main": "controllers/commerce/receipt_trigger_controller.js",
+        "main": "controllers/pricing/receipt_trigger_controller.js",
         "fetch": "lazy",
         "enabled": true
       },

@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Ordering\Application\Order;
+
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Form\Domain\Receipt\WizardReceipt;
+use Yiggle\Hive\Form\Domain\Vat\VatPart;
+use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
+
+/**
+ * The receipt an order was placed with, rebuilt from its stored lines: lines sharing a position are one receipt line.
+ *
+ * @internal
+ */
+final class OrderReceipt
+{
+    public static function of(Order $order): WizardReceipt
+    {
+        $positions = [];
+        foreach ($order->getLines() as $line) {
+            $positions[$line->getPosition()][] = $line;
+        }
+        ksort($positions);
+
+        return new WizardReceipt(
+            array_values(array_map(self::receiptLine(...), $positions)),
+            $order->getTotal()->cents,
+            $order->getCurrency(),
+        );
+    }
+
+    /**
+     * @param non-empty-list<OrderLine> $lines
+     */
+    private static function receiptLine(array $lines): ReceiptLine
+    {
+        $first = $lines[0];
+        $vatParts = [];
+        foreach ($lines as $line) {
+            $tax = $line->getTaxDecision();
+            if ($tax !== null) {
+                $vatParts[] = new VatPart($tax, $line->getGrossCents(), $line->getTaxCents());
+            }
+        }
+        $discount = $first->getKind() === OrderLineKind::Discount;
+
+        return new ReceiptLine(
+            label: $first->getLabel(),
+            amountCents: array_sum(array_map(static fn (OrderLine $line): int => $line->getGrossCents(), $lines)),
+            description: $first->getDescription(),
+            groupKey: $first->getGroupKey(),
+            groupTitle: $first->getGroupTitle(),
+            itemTitle: $first->getItemTitle(),
+            vatParts: $vatParts,
+            quantity: $discount ? 1 : $first->getQuantity(),
+            unitCents: $discount ? null : $first->getUnitPriceCents(),
+            unitIncludesVat: $first->isUnitPriceIncludingTax(),
+            sourceField: $first->getSourceField(),
+            sourceKey: $first->getSourceKey(),
+            sourceOption: $discount ? null : $first->getSourceOption(),
+            discountCode: $discount ? $first->getSourceOption() : null,
+            itemReference: $first->getItemReference(),
+        );
+    }
+}

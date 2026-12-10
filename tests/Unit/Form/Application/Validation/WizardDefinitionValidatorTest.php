@@ -6,10 +6,6 @@ namespace Yiggle\Hive\Tests\Unit\Form\Application\Validation;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
-use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderInterface;
-use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderRegistryInterface;
-use Yiggle\Hive\Commerce\Application\Validation\PaymentDefinitionCheck;
-use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
 use Yiggle\Hive\Form\Application\Validation\WizardDefinitionValidator;
 use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
@@ -23,9 +19,13 @@ use Yiggle\Hive\Form\Domain\Model\WizardField;
 use Yiggle\Hive\Form\Domain\Model\WizardForm;
 use Yiggle\Hive\Form\Domain\Model\WizardStep;
 use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
+use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
+use Yiggle\Hive\Payment\Application\Validation\PaymentDefinitionCheck;
+use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\CountryFieldTypeHandler;
-use Yiggle\Hive\Tests\Support\Commerce\InMemoryFormPaymentSettings;
-use Yiggle\Hive\Tests\Support\Commerce\PaymentProfiles;
+use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
 
 final class WizardDefinitionValidatorTest extends TestCase
 {

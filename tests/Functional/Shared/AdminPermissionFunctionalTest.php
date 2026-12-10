@@ -7,13 +7,14 @@ namespace Yiggle\Hive\Tests\Functional\Shared;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\Hive\Notification\Application\Webhook\Admin\WebhookAdminKeys;
+use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
+use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Processing\Application\Admin\ProcessingAdminKeys;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
-use Yiggle\Hive\Webhook\Application\Admin\WebhookAdminKeys;
 
 final class AdminPermissionFunctionalTest extends FunctionalTestCase
 {
@@ -116,79 +117,79 @@ final class AdminPermissionFunctionalTest extends FunctionalTestCase
         yield 'code series require payment view' => [
             'GET',
             '/admin/api/hive/discount-code-series',
-            CommerceAdminKeys::SECURITY_CONTEXT,
+            PaymentAdminKeys::SECURITY_CONTEXT,
             PermissionTypes::VIEW,
         ];
         yield 'a code series requires payment view' => [
             'GET',
             '/admin/api/hive/discount-code-series/series-id',
-            CommerceAdminKeys::SECURITY_CONTEXT,
+            PaymentAdminKeys::SECURITY_CONTEXT,
             PermissionTypes::VIEW,
         ];
         yield 'downloading the codes of a series requires payment view' => [
             'GET',
             '/admin/api/hive/discount-code-series/series-id/download',
-            CommerceAdminKeys::SECURITY_CONTEXT,
+            PaymentAdminKeys::SECURITY_CONTEXT,
             PermissionTypes::VIEW,
         ];
         yield 'creating a code series requires payment edit' => [
             'POST',
             '/admin/api/hive/discount-code-series',
-            CommerceAdminKeys::SECURITY_CONTEXT,
+            PaymentAdminKeys::SECURITY_CONTEXT,
             PermissionTypes::EDIT,
         ];
         yield 'changing a code series requires payment edit' => [
             'PUT',
             '/admin/api/hive/discount-code-series/series-id',
-            CommerceAdminKeys::SECURITY_CONTEXT,
+            PaymentAdminKeys::SECURITY_CONTEXT,
             PermissionTypes::EDIT,
         ];
         yield 'deleting a code series requires payment edit' => [
             'DELETE',
             '/admin/api/hive/discount-code-series/series-id',
-            CommerceAdminKeys::SECURITY_CONTEXT,
+            PaymentAdminKeys::SECURITY_CONTEXT,
             PermissionTypes::EDIT,
         ];
         yield 'discount codes require payment view' => [
             'GET',
             '/admin/api/hive/discount-codes',
-            CommerceAdminKeys::SECURITY_CONTEXT,
+            PaymentAdminKeys::SECURITY_CONTEXT,
             PermissionTypes::VIEW,
         ];
         yield 'a discount code requires payment view' => [
             'GET',
             '/admin/api/hive/discount-codes/code-id',
-            CommerceAdminKeys::SECURITY_CONTEXT,
+            PaymentAdminKeys::SECURITY_CONTEXT,
             PermissionTypes::VIEW,
         ];
         yield 'adding a discount code requires payment edit' => [
             'POST',
             '/admin/api/hive/discount-codes',
-            CommerceAdminKeys::SECURITY_CONTEXT,
+            PaymentAdminKeys::SECURITY_CONTEXT,
             PermissionTypes::EDIT,
         ];
         yield 'changing a discount code requires payment edit' => [
             'PUT',
             '/admin/api/hive/discount-codes/code-id',
-            CommerceAdminKeys::SECURITY_CONTEXT,
+            PaymentAdminKeys::SECURITY_CONTEXT,
             PermissionTypes::EDIT,
         ];
         yield 'removing a discount code requires payment edit' => [
             'DELETE',
             '/admin/api/hive/discount-codes/code-id',
-            CommerceAdminKeys::SECURITY_CONTEXT,
+            PaymentAdminKeys::SECURITY_CONTEXT,
             PermissionTypes::EDIT,
         ];
         yield 'shop settings require their own view' => [
             'GET',
             '/admin/api/hive/shop-settings/shop',
-            CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT,
+            OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT,
             PermissionTypes::VIEW,
         ];
         yield 'saving shop settings requires their own edit' => [
             'PUT',
             '/admin/api/hive/shop-settings/shop',
-            CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT,
+            OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT,
             PermissionTypes::EDIT,
         ];
         yield 'submission export requires export permission' => [

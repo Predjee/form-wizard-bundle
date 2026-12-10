@@ -16,8 +16,8 @@ current request (or payment webhook), while the stored state stays. Use them to 
 |-------|------|---------|
 | `Submission\Domain\Event\WizardSubmissionCreatedEvent` | Once per submission, right after it is stored, before mails, webhooks and payment | `form`, `submission`, `payload` (answers as entered) |
 | `Submission\Domain\Event\WizardSubmissionCompletedEvent` | Once per submission, when it reaches `completed`: when stored if nothing holds it, else when its payment completes | `wizard`, `submission` |
-| `Commerce\Domain\Event\WizardPaymentInitiatedEvent` | Per payment attempt, retries included, before the redirect to the provider | `form`, `submission`, `paymentUrl`, `payment` |
-| `Commerce\Domain\Event\WizardPaymentFailedEvent` | When starting an attempt fails; the error is rethrown after the listeners | `wizard`, `submission`, `error`, `payment` (or `null`) |
+| `Payment\Domain\Event\WizardPaymentInitiatedEvent` | Per payment attempt, retries included, before the redirect to the provider | `form`, `submission`, `paymentUrl`, `payment` |
+| `Payment\Domain\Event\WizardPaymentFailedEvent` | When starting an attempt fails; the error is rethrown after the listeners | `wizard`, `submission`, `error`, `payment` (or `null`) |
 
 ## Messages
 
@@ -27,8 +27,8 @@ internal ([ADR 010](../adr/010-asynchronous-submission-processing.md)).
 | Message | Transport | Handled |
 |---------|-----------|---------|
 | `Submission\Application\Message\ProcessSubmission` | Async: route to `processing.queue_transport` | Confirmation and notification mails of a completed submission. |
-| `Mail\Application\Message\SendStatusMail` | Async | One lifecycle mail, also delayed reminders. |
-| `Webhook\Application\Message\SendWebhook` | Async | One webhook delivery. |
+| `Notification\Application\Mail\Message\SendStatusMail` | Async | One lifecycle mail, also delayed reminders. |
+| `Notification\Application\Webhook\Message\SendWebhook` | Async | One webhook delivery. |
 | `Submission\Application\Message\CompleteWizard` | Sync: never route it | Stores the finished wizard; the request needs its result. |
 
 ```yaml
@@ -37,8 +37,8 @@ framework:
     messenger:
         routing:
             Yiggle\Hive\Submission\Application\Message\ProcessSubmission: async
-            Yiggle\Hive\Mail\Application\Message\SendStatusMail: async
-            Yiggle\Hive\Webhook\Application\Message\SendWebhook: async
+            Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail: async
+            Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook: async
 ```
 
 The admin writes through its own messages on `sulu_message_bus`; they are internal, see
@@ -55,9 +55,9 @@ Inject these by interface. They are the supported way to read and act on forms a
 | `Submission\Domain\Repository\WizardSubmissionRepositoryInterface` | Load and save submissions, for example to complete one your gate held. |
 | `Form\Domain\Model\WizardFormFactoryInterface`, `Submission\Domain\Model\WizardSubmissionFactoryInterface` | Create a form or submission of the configured class. |
 | `Form\Domain\Condition\ConditionEvaluatorInterface` | Ask which fields and options are visible for a set of answers. |
-| `Mail\Application\Port\SubmissionMailerInterface` | Send a submission's mails again, or test mails to an address. |
+| `Notification\Application\Mail\Port\SubmissionMailerInterface` | Send a submission's mails again, or test mails to an address. |
 | `Submission\Application\Security\ReturnUrlServiceInterface` | Validate and sign return URLs, for example in a payment provider. |
-| `Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface`, `Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface` | Read payment attempts and price settings. Commerce only. |
+| `Payment\Domain\Repository\SubmissionPaymentRepositoryInterface`, `Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface` | Read payment attempts and price settings. Commerce only. |
 
 Replaceable by alias: `Submission\Application\Completion\CompletionGateInterface`
 ([Completion gates](extending/completion-gates.md)), `Submission\Application\Security\CaptchaVerifierInterface`

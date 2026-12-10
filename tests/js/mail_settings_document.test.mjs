@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { adminMailSummary, customerMailSummary, fieldLabel, MAIL_SETTINGS_EXTENSIONS } from '../../assets/admin/mail/settings/mailSettingsExtensions.js';
+import { adminMailSummary, customerMailSummary, fieldLabel, MAIL_SETTINGS_EXTENSIONS } from '../../assets/admin/notification/mail/settings/mailSettingsExtensions.js';
 
 // The parameters mirror AdminMailSection and CustomerMailSection::summary().
 const steps = [{ fields: [{ name: 'name', label: 'Name' }, { name: 'email', label: ' Your email ' }] }, { fields: [{ name: 'work', label: '' }] }];

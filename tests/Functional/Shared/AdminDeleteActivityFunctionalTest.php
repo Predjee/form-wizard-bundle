@@ -6,12 +6,13 @@ namespace Yiggle\Hive\Tests\Functional\Shared;
 
 use Sulu\Bundle\ActivityBundle\Domain\Event\DomainEvent;
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
-use Yiggle\Hive\Commerce\Domain\Model\DiscountCode;
-use Yiggle\Hive\Commerce\Domain\Model\DiscountCodeSeries;
-use Yiggle\Hive\Commerce\Domain\Model\DiscountType;
-use Yiggle\Hive\Commerce\Infrastructure\Sulu\Activity\DiscountCodeRemovedActivityEvent;
-use Yiggle\Hive\Commerce\Infrastructure\Sulu\Activity\DiscountCodeSeriesRemovedActivityEvent;
+use Yiggle\Hive\Discount\Application\Admin\DiscountAdminKeys;
+use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
+use Yiggle\Hive\Discount\Domain\Model\DiscountCodeSeries;
+use Yiggle\Hive\Discount\Domain\Model\DiscountType;
+use Yiggle\Hive\Discount\Infrastructure\Sulu\Activity\DiscountCodeRemovedActivityEvent;
+use Yiggle\Hive\Discount\Infrastructure\Sulu\Activity\DiscountCodeSeriesRemovedActivityEvent;
+use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Processing\Application\Admin\ProcessingAdminKeys;
 use Yiggle\Hive\Processing\Application\Queue\MessageQueueInterface;
 use Yiggle\Hive\Processing\Infrastructure\Sulu\Activity\FailedMessageRemovedActivityEvent;
@@ -44,10 +45,10 @@ final class AdminDeleteActivityFunctionalTest extends FunctionalTestCase
         $activity = $this->onlyActivity();
         self::assertInstanceOf(DiscountCodeRemovedActivityEvent::class, $activity);
         self::assertSame('removed', $activity->getEventType());
-        self::assertSame(CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_CODES, $activity->getResourceKey());
+        self::assertSame(DiscountAdminKeys::RESOURCE_KEY_DISCOUNT_CODES, $activity->getResourceKey());
         self::assertSame($code->getUuid(), $activity->getResourceId());
         self::assertSame('SUMMER', $activity->getResourceTitle());
-        self::assertSame(CommerceAdminKeys::SECURITY_CONTEXT, $activity->getResourceSecurityContext());
+        self::assertSame(PaymentAdminKeys::SECURITY_CONTEXT, $activity->getResourceSecurityContext());
     }
 
     public function testDeletingADiscountCodeSeriesIsLoggedOnce(): void
@@ -63,10 +64,10 @@ final class AdminDeleteActivityFunctionalTest extends FunctionalTestCase
         self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
         $activity = $this->onlyActivity();
         self::assertInstanceOf(DiscountCodeSeriesRemovedActivityEvent::class, $activity);
-        self::assertSame(CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_SERIES, $activity->getResourceKey());
+        self::assertSame(DiscountAdminKeys::RESOURCE_KEY_DISCOUNT_SERIES, $activity->getResourceKey());
         self::assertSame($series->getUuid(), $activity->getResourceId());
         self::assertSame('Members', $activity->getResourceTitle());
-        self::assertSame(CommerceAdminKeys::SECURITY_CONTEXT, $activity->getResourceSecurityContext());
+        self::assertSame(PaymentAdminKeys::SECURITY_CONTEXT, $activity->getResourceSecurityContext());
     }
 
     public function testDeletingAFailedMessageIsLogged(): void

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Fixtures\Extension;
 
-use Yiggle\Hive\Commerce\Application\OrderLine\AsOrderLineSource;
-use Yiggle\Hive\Commerce\Application\OrderLine\OrderLineSourceInterface;
-use Yiggle\Hive\Commerce\Application\OrderLine\SourceLine;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Ordering\Application\OrderLine\AsOrderLineSource;
+use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceInterface;
+use Yiggle\Hive\Ordering\Application\OrderLine\SourceLine;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**

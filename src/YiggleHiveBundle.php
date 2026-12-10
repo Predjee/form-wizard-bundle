@@ -11,9 +11,6 @@ use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
-use Yiggle\Hive\Commerce\Application\OrderLine\AsOrderLineSource;
-use Yiggle\Hive\Commerce\Application\Payment\AsPaymentProvider;
-use Yiggle\Hive\Commerce\Infrastructure\Symfony\OrderLineSourceKindsPass;
 use Yiggle\Hive\Form\Application\Kind\AsFormKind;
 use Yiggle\Hive\Form\Application\OptionSource\AsOptionSource;
 use Yiggle\Hive\Form\Domain\FieldType\AsWizardFieldType;
@@ -24,6 +21,9 @@ use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\Hive\Form\Infrastructure\Doctrine\WizardFormRepository;
 use Yiggle\Hive\Form\Infrastructure\Symfony\DependencyInjection\Compiler\AdminMetadataKeysPass;
 use Yiggle\Hive\Form\Infrastructure\Symfony\DependencyInjection\Compiler\SettingsSectionKeysPass;
+use Yiggle\Hive\Ordering\Application\OrderLine\AsOrderLineSource;
+use Yiggle\Hive\Ordering\Infrastructure\Symfony\OrderLineSourceKindsPass;
+use Yiggle\Hive\Payment\Application\AsPaymentProvider;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Infrastructure\Compat\FormWizardNames;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\ReplacedModelMetadataListener;
@@ -70,9 +70,9 @@ final class YiggleHiveBundle extends AbstractBundle
     ];
 
     /**
-     * Load order matters: Commerce replaces aliases the core contexts register.
+     * Load order matters: the money contexts replace aliases the core contexts register.
      */
-    private const array CONTEXTS = ['shared', 'form', 'submission', 'mail', 'webhook', 'upload', 'processing', 'commerce'];
+    private const array CONTEXTS = ['shared', 'form', 'submission', 'notification', 'upload', 'processing', 'pricing', 'discount', 'tax', 'payment', 'ordering'];
 
     protected string $extensionAlias = 'yiggle_hive';
 

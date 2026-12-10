@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isValidStartDate, isoDate, rateFromFinding, ratesOf, suggestedRate, toBasisPoints } from '../../assets/admin/commerce/taxRates.js';
+import { isValidStartDate, isoDate, rateFromFinding, ratesOf, suggestedRate, toBasisPoints } from '../../assets/admin/tax/taxRates.js';
 
 // Same cases as TaxRatePercentageTest, so the admin refuses what the server refuses.
 test('a percentage becomes basis points without floats', () => {

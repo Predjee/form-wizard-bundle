@@ -6,8 +6,8 @@ namespace Yiggle\Hive\Processing\Infrastructure\Doctrine;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
-use Yiggle\Hive\Mail\Application\MessageHandler\SendStatusMailHandler;
-use Yiggle\Hive\Mail\Domain\Model\SentMail;
+use Yiggle\Hive\Notification\Application\Mail\MessageHandler\SendStatusMailHandler;
+use Yiggle\Hive\Notification\Domain\Model\SentMail;
 use Yiggle\Hive\Processing\Application\Query\ProcessingQueryInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;

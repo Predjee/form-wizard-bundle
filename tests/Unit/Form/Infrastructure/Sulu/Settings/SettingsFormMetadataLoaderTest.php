@@ -23,10 +23,10 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormPrivacySection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormRegisteringSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsFormMetadataLoader;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
+use Yiggle\Hive\Notification\Infrastructure\Webhook\Sulu\Settings\WebhooksSection;
 use Yiggle\Hive\Tests\Fixtures\Extension\CostCenterSection;
 use Yiggle\Hive\Tests\Support\Form\FixedSettingsAccess;
-use Yiggle\Hive\Tests\Support\Webhook\InMemoryWebhookAttempts;
-use Yiggle\Hive\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
+use Yiggle\Hive\Tests\Support\Notification\InMemoryWebhookAttempts;
 
 final class SettingsFormMetadataLoaderTest extends TestCase
 {

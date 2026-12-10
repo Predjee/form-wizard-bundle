@@ -81,8 +81,8 @@ security contexts and admin API paths are renamed (see [Yiggle Hive](#05-to-06-y
   decorator of that method no longer changes them ([PHP API](#05-to-06-php-api)).
 - The bundle stylesheet moved into cascade layers, so host CSS outside a layer now always wins
   ([stylesheet](#05-to-06-stylesheet)).
-- The success page shows the cost overview with `commerce/order_summary/_order_summary.html.twig` instead of
-  `submission/wizard/_summary_details.html.twig`, and `commerce/wizard/_receipt.html.twig` now only includes that
+- The success page shows the cost overview with `pricing/order_summary/_order_summary.html.twig` instead of
+  `submission/wizard/_summary_details.html.twig`, and `pricing/wizard/_receipt.html.twig` now only includes that
   summary. An override of either partial no longer changes the success page or the receipt; move it into a block of
   the order summary ([order summary](docs/developer/extending/templates.md#order-summary)). Overrides of
   `_sidebar.html.twig`, `_receipt_mobile.html.twig` or the receipt stream should pass `wizard` on to `_receipt.html.twig`,
@@ -97,6 +97,8 @@ security contexts and admin API paths are renamed (see [Yiggle Hive](#05-to-06-y
 - A place held for an open payment is given back as soon as that payment fails, expires or is cancelled, instead of
   after `capacity.reservation_minutes`. Starting the payment again checks for a free place first
   ([availability](docs/developer/extending/availability.md)).
+- The `Commerce`, `Mail` and `Webhook` namespaces are gone: their types live in `Pricing`, `Discount`, `Tax`,
+  `Payment`, `Ordering` and `Notification`, and their templates moved with them ([contexts](#05-to-06-contexts)).
 - The admin view `yiggle_hive.root` is no longer a tab container but forwards to the forms list
   `yiggle_hive.forms_list`, which has no parent. A view that used `yiggle_hive.root` as its parent to add a
   tab next to the forms list no longer shows; give it a menu item of its own instead.
@@ -227,6 +229,55 @@ type declaration may not, so let Rector find them all. Template overrides in the
 `@YiggleFormWizard` namespace keep working too. The bundle's migrations keep their namespace
 `Yiggle\FormWizardBundle\Migrations` for good, so `doctrine_migration_versions` needs no change; new migrations use
 `Yiggle\Hive\Migrations`.
+
+## 0.5 to 0.6: contexts
+
+The commerce module is split into the contexts it was made of, and the mail and webhook contexts are one context
+`Notification` ([ADR 031](docs/adr/031-contexts-after-the-commerce-split.md)). The `yiggle_hive.commerce` switch,
+the configuration keys, service parameters, security contexts, translation keys, Stimulus identifiers, tables and
+routes keep their names.
+
+**PHP.** Rename the namespaces in your `use` statements; Rector's `hive-rename` set (see [Yiggle Hive](#05-to-06-yiggle-hive))
+does it for every type a 0.5 host could use, and those 0.5 names stay aliases until 2.0.
+In `framework.messenger.routing`, the mail and webhook messages are now
+`Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail` and
+`Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook`: only swapping the `Yiggle\FormWizardBundle\`
+prefix names a class that does not exist, and those messages are then sent during the request.
+
+| 0.5 (`Yiggle\FormWizardBundle\…`) | 0.6 (`Yiggle\Hive\…`) |
+|-------------------------------------|---------------------------|
+| `Commerce\Infrastructure\Symfony\AsPaymentProvider`, `Commerce\Application\Payment\PaymentProviderInterface` | `Payment\Application\…` |
+| `Commerce\Domain\Event\WizardPayment*Event` | `Payment\Domain\Event\…` |
+| `Commerce\Domain\Model\PaymentMode`, `PaymentSettings`, `PaymentStatus`, `SubmissionPayment` | `Payment\Domain\Model\…` |
+| `Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface`, `SubmissionPaymentRepositoryInterface` | `Payment\Domain\Repository\…` |
+| `Mail\Application\Message\SendStatusMail`, `Port\SubmissionMailerInterface`, `Type\LifecycleMailTypeProviderInterface` | `Notification\Application\Mail\…` |
+| `Webhook\Application\Message\SendWebhook` | `Notification\Application\Webhook\Message\SendWebhook` |
+
+The `@api` types that are new in 0.6 live here: orders, order lines, invoices, refunds and their events in
+`Ordering` (`#[AsOrderLineSource]` in `Ordering\Application\OrderLine`), refunding providers in
+`Payment\Application`, the order summary notices in `Pricing\Application\OrderSummary`, and the tax rate resolver,
+seller tax profile, official rate source and VAT number check in `Tax`.
+
+
+**Templates.** Move overrides in `templates/bundles/YiggleHiveBundle/` (or the old `YiggleFormWizardBundle/`) and
+templates that include or extend these with `@YiggleHive/…`:
+
+| 0.5 | 0.6 |
+|-----|-----|
+| `commerce/order_summary/_order_summary.html.twig` | `pricing/order_summary/_order_summary.html.twig` |
+| `commerce/wizard/_receipt.html.twig`, `_receipt_mobile.html.twig` | `pricing/wizard/…` |
+| `commerce/streams/receipt/update.stream.html.twig` | `pricing/streams/receipt/update.stream.html.twig` |
+| `commerce/wizard/_payment_result.html.twig` | `payment/wizard/_payment_result.html.twig` |
+| `commerce/payment/fake.html.twig`, `retry.html.twig` | `payment/…` |
+| `commerce/invoice/invoice.html.twig` | `ordering/invoice/invoice.html.twig` |
+| `mail/emails/wizard_mail.html.twig`, `wizard_mail.txt.twig`, `_vat_label.html.twig` | `notification/mail/…` |
+
+An override left at the old path is ignored, without an error. Mail templates you registered under
+`yiggle_hive.mail.templates` keep working; only an `extends` or `include` of the bundle's mail template needs the new
+path.
+
+**Sulu admin.** Rebuild the admin (`bin/adminconsole sulu:admin:update-build`); the admin package registers the same
+fields and views from the new folders.
 
 ## 0.5 to 0.6: stylesheet
 
@@ -466,7 +517,7 @@ protected against overwriting someone else's changes.
   |-----|-----|
   | `Form\Application\FieldType\AsWizardFieldType` | `Form\Domain\FieldType\AsWizardFieldType` |
   | `Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler` | `Form\Domain\FieldType\AbstractWizardFieldTypeHandler` |
-  | `Commerce\Infrastructure\Symfony\AsPaymentProvider` | `Commerce\Application\Payment\AsPaymentProvider` |
+  | `Commerce\Infrastructure\Symfony\AsPaymentProvider` | `Payment\Application\AsPaymentProvider` |
 
 - *Now `@internal`.* Steps, fields, step fields (`Form\Domain\Model`), the mail settings with their status mails and
   branding, the availability settings and the completion messages are edited in the admin only. The
@@ -867,7 +918,7 @@ These tables compare v0.4.2 with 0.5.0. Look up a name you use in your own code,
 | `Infrastructure\FieldType\Handler\TextFieldTypeHandler` | `Submission\UserInterface\FieldType\Handler\TextFieldTypeHandler` |
 | `Infrastructure\FieldType\WizardFieldTypeRegistry` | `Form\Application\FieldType\WizardFieldTypeRegistry` |
 | `Infrastructure\Notification\EmailNotifier` | `Mail\Infrastructure\Symfony\SubmissionMailer` (inject `SubmissionMailerInterface`) |
-| `Infrastructure\Payment\Attribute\AsPaymentProvider` | `Commerce\Infrastructure\Symfony\AsPaymentProvider` (0.6: `Commerce\Application\Payment\AsPaymentProvider`) |
+| `Infrastructure\Payment\Attribute\AsPaymentProvider` | `Commerce\Infrastructure\Symfony\AsPaymentProvider` (0.6: `Payment\Application\AsPaymentProvider`) |
 | `Infrastructure\Payment\Mollie\MollieClientFactory` | `Commerce\Infrastructure\Mollie\MollieClientFactory` |
 | `Infrastructure\Payment\Provider\MollieProvider` | `Commerce\Infrastructure\Mollie\MollieProvider` |
 | `Infrastructure\Persistence\Doctrine\Repository\WizardFieldRepository` | removed: load fields through `Form\Domain\Repository\WizardFormRepositoryInterface` |

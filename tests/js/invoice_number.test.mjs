@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { invoiceNumber } from '../../assets/admin/commerce/invoiceNumber.js';
+import { invoiceNumber } from '../../assets/admin/ordering/invoiceNumber.js';
 
 // Same cases as InvoiceNumberFormatTest, so the preview shows what the server stores.
 test('the number is the prefix, the year and the padded running number', () => {

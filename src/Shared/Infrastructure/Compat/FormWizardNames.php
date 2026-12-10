@@ -60,10 +60,23 @@ final class FormWizardNames
      */
     public const array MOVED = [
         'Yiggle\\FormWizardBundle\\YiggleFormWizardBundle' => 'Yiggle\\Hive\\YiggleHiveBundle',
-        // The 0.5 and v0.4.2 names of types that moved before the rename.
+        // The 0.5 and v0.4.2 names of types that live in another context or namespace now.
         'Yiggle\\FormWizardBundle\\Message\\ProcessSubmission' => 'Yiggle\\Hive\\Submission\\Application\\Message\\ProcessSubmission',
         'Yiggle\\FormWizardBundle\\Form\\Application\\FieldType\\AsWizardFieldType' => 'Yiggle\\Hive\\Form\\Domain\\FieldType\\AsWizardFieldType',
-        'Yiggle\\FormWizardBundle\\Commerce\\Infrastructure\\Symfony\\AsPaymentProvider' => 'Yiggle\\Hive\\Commerce\\Application\\Payment\\AsPaymentProvider',
+        'Yiggle\\FormWizardBundle\\Commerce\\Infrastructure\\Symfony\\AsPaymentProvider' => 'Yiggle\\Hive\\Payment\\Application\\AsPaymentProvider',
+        'Yiggle\\FormWizardBundle\\Commerce\\Application\\Payment\\PaymentProviderInterface' => 'Yiggle\\Hive\\Payment\\Application\\PaymentProviderInterface',
+        'Yiggle\\FormWizardBundle\\Commerce\\Domain\\Event\\WizardPaymentFailedEvent' => 'Yiggle\\Hive\\Payment\\Domain\\Event\\WizardPaymentFailedEvent',
+        'Yiggle\\FormWizardBundle\\Commerce\\Domain\\Event\\WizardPaymentInitiatedEvent' => 'Yiggle\\Hive\\Payment\\Domain\\Event\\WizardPaymentInitiatedEvent',
+        'Yiggle\\FormWizardBundle\\Commerce\\Domain\\Model\\PaymentMode' => 'Yiggle\\Hive\\Payment\\Domain\\Model\\PaymentMode',
+        'Yiggle\\FormWizardBundle\\Commerce\\Domain\\Model\\PaymentSettings' => 'Yiggle\\Hive\\Payment\\Domain\\Model\\PaymentSettings',
+        'Yiggle\\FormWizardBundle\\Commerce\\Domain\\Model\\PaymentStatus' => 'Yiggle\\Hive\\Payment\\Domain\\Model\\PaymentStatus',
+        'Yiggle\\FormWizardBundle\\Commerce\\Domain\\Model\\SubmissionPayment' => 'Yiggle\\Hive\\Payment\\Domain\\Model\\SubmissionPayment',
+        'Yiggle\\FormWizardBundle\\Commerce\\Domain\\Repository\\FormPaymentSettingsRepositoryInterface' => 'Yiggle\\Hive\\Payment\\Domain\\Repository\\FormPaymentSettingsRepositoryInterface',
+        'Yiggle\\FormWizardBundle\\Commerce\\Domain\\Repository\\SubmissionPaymentRepositoryInterface' => 'Yiggle\\Hive\\Payment\\Domain\\Repository\\SubmissionPaymentRepositoryInterface',
+        'Yiggle\\FormWizardBundle\\Mail\\Application\\Message\\SendStatusMail' => 'Yiggle\\Hive\\Notification\\Application\\Mail\\Message\\SendStatusMail',
+        'Yiggle\\FormWizardBundle\\Mail\\Application\\Port\\SubmissionMailerInterface' => 'Yiggle\\Hive\\Notification\\Application\\Mail\\Port\\SubmissionMailerInterface',
+        'Yiggle\\FormWizardBundle\\Mail\\Application\\Type\\LifecycleMailTypeProviderInterface' => 'Yiggle\\Hive\\Notification\\Application\\Mail\\Type\\LifecycleMailTypeProviderInterface',
+        'Yiggle\\FormWizardBundle\\Webhook\\Application\\Message\\SendWebhook' => 'Yiggle\\Hive\\Notification\\Application\\Webhook\\Message\\SendWebhook',
         'Yiggle\\FormWizardBundle\\Submission\\UserInterface\\FieldType\\AbstractWizardFieldTypeHandler' => 'Yiggle\\Hive\\Form\\Domain\\FieldType\\AbstractWizardFieldTypeHandler',
     ];
 

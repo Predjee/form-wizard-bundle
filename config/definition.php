@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
-use Yiggle\Hive\Mail\Application\Branding\MailBrandingResolver;
+use Yiggle\Hive\Notification\Application\Mail\Branding\MailBrandingResolver;
 use Yiggle\Hive\YiggleHiveBundle;
 
 /*

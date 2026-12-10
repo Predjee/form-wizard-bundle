@@ -1,0 +1,128 @@
+{#-
+    The order summary: the receipt step, the payment retry page and the success page render this.
+    Variables: receipt (WizardReceiptInterface), locale (the form's, null for the request's), notices
+    (list of OrderSummaryNotice), compact (no title and no total, for the mobile bar that shows the total itself),
+    showTitle (false when the page has its own heading).
+    Override one block by extending '@!YiggleHive/pricing/order_summary/_order_summary.html.twig'.
+-#}
+{% trans_default_domain 'yiggle_hive' %}
+{% set currency = receipt.currency %}
+{% set locale = locale|default(null) %}
+{% set compact = compact|default(false) %}
+{% set notices = notices|default([]) %}
+{% set showTitle = showTitle ?? true %}
+{% set lines = receipt.ungroupedLines|filter(line => not line.discount) %}
+{% set discountLines = receipt.lines|filter(line => line.discount) %}
+
+{% macro line(line, currency, locale) %}
+    <li class="{{ yw_class('receipt_line') }}">
+        <span>
+            {{- line.label -}}
+            {%- if line.description %} <small class="{{ yw_class('receipt_line_description') }}">{{ line.description }}</small>{% endif -%}
+        </span>
+        <span>{{ (line.amountCents / 100)|format_currency(currency, {}, locale) }}</span>
+    </li>
+{% endmacro %}
+
+<div class="{{ yw_class('receipt') }} {{ yw_class('order_summary') }}">
+    {% block order_summary_title %}
+        {% if showTitle and not compact %}
+            <div class="{{ yw_class('receipt_title') }}">{{ 'yiggle_hive.form.receipt.title'|trans }}</div>
+        {% endif %}
+    {% endblock %}
+
+    {% block order_summary_notices %}
+        {% if notices is not empty %}
+            <div class="{{ yw_class('order_summary_notices') }}">
+                {% for notice in notices %}
+                    {% set kind = notice.kind.value %}
+                    {% set key = kind == 'sold_out' and notice.subject is not null ? 'sold_out_named' : kind %}
+                    <p class="{{ yw_class(notice.kind.blocking ? 'order_summary_notice_blocking' : 'order_summary_notice') }}"
+                        {%- if kind == 'sold_out' %} tabindex="-1" data-yw-error-summary
+                        {%- elseif notice.kind.blocking %} role="alert"
+                        {%- else %} role="status"{% endif %}>
+                        {{- ('yiggle_hive.form.order_summary.notice.' ~ key)|trans({'%item%': notice.subject ?? ''}) -}}
+                    </p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endblock %}
+
+    {% block order_summary_lines %}
+        {% if receipt.isEmpty() %}
+            <p class="{{ yw_class('receipt_empty') }}">{{ 'yiggle_hive.form.receipt.empty'|trans }}</p>
+        {% else %}
+            {% if lines is not empty %}
+                <ul class="{{ yw_class('receipt_lines') }}">
+                    {% for line in lines %}{{ _self.line(line, currency, locale) }}{% endfor %}
+                </ul>
+            {% endif %}
+
+            {% for group in receipt.groupedLines %}
+                <div class="{{ yw_class('receipt_group') }}">
+                    <div class="{{ yw_class('receipt_group_title') }}">{{ group.title }}</div>
+                    {% for item in group.items %}
+                        <div class="{{ yw_class('receipt_item_title') }}">{{ item.title }}</div>
+                        <ul class="{{ yw_class('receipt_lines') }}">
+                            {% for line in item.lines %}{{ _self.line(line, currency, locale) }}{% endfor %}
+                        </ul>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endblock %}
+
+    {% block order_summary_discount %}
+        {% if discountLines is not empty %}
+            <ul class="{{ yw_class('receipt_lines') }} {{ yw_class('order_summary_discount') }}">
+                {% for line in discountLines %}{{ _self.line(line, currency, locale) }}{% endfor %}
+            </ul>
+        {% endif %}
+    {% endblock %}
+
+    {% if receipt.hasVat and not receipt.isEmpty() %}
+        <dl class="{{ yw_class('receipt_vat') }}">
+            {% block order_summary_subtotal %}
+                <div class="{{ yw_class('receipt_line') }}">
+                    <dt>{{ 'yiggle_hive.form.receipt.subtotal'|trans }}</dt>
+                    <dd>{{ (receipt.subtotalCents / 100)|format_currency(currency, {}, locale) }}</dd>
+                </div>
+            {% endblock %}
+
+            {% block order_summary_tax_lines %}
+                {% for vat in receipt.vatBreakdown %}
+                    {% set scheme = vat.rate.scheme.value %}
+                    <div class="{{ yw_class('receipt_line') }}">
+                        <dt>
+                            {%- if scheme == 'reverse_charge' -%}
+                                {{ 'yiggle_hive.form.order_summary.vat_reverse_charge'|trans }}
+                            {%- elseif vat.rate.exempt -%}
+                                {{ 'yiggle_hive.form.receipt.vat_exempt'|trans }}
+                            {%- elseif vat.rate.scheme.namesJurisdiction -%}
+                                {{ 'yiggle_hive.form.order_summary.vat_rate_country'|trans({'%rate%': vat.rate.percentage, '%country%': vat.rate.jurisdiction.country|country_name(locale)}) }}
+                            {%- else -%}
+                                {{ 'yiggle_hive.form.receipt.vat_rate'|trans({'%rate%': vat.rate.percentage}) }}
+                            {%- endif -%}
+                        </dt>
+                        <dd>{{ (vat.vat / 100)|format_currency(currency, {}, locale) }}</dd>
+                    </div>
+                {% endfor %}
+            {% endblock %}
+        </dl>
+
+        {% block order_summary_reverse_charge %}
+            {% if receipt.vatBreakdown|filter(vat => vat.rate.scheme.value == 'reverse_charge') is not empty %}
+                <p class="{{ yw_class('order_summary_note') }}">{{ 'yiggle_hive.form.order_summary.reverse_charge_note'|trans }}</p>
+            {% endif %}
+        {% endblock %}
+    {% endif %}
+
+    {% block order_summary_total %}
+        {% if not compact %}
+            <div class="{{ yw_class('receipt_total') }}">
+                <span>{{ 'yiggle_hive.form.receipt.total'|trans }}</span>
+                <span class="{{ yw_class('receipt_total_value') }}">{{ (receipt.totalCents / 100)|format_currency(currency, {}, locale) }}</span>
+            </div>
+        {% endif %}
+    {% endblock %}
+</div>

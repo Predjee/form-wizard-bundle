@@ -62,8 +62,8 @@ yiggle_hive:
 ```
 
 To change the default template for the whole site, override it the standard Symfony way: copy
-`templates/mail/emails/wizard_mail.html.twig` (and `wizard_mail.txt.twig`) from the bundle to
-`templates/bundles/YiggleHiveBundle/mail/emails/`. A template receives `wizard`, `branding` (`brandColor`,
+`templates/notification/mail/wizard_mail.html.twig` (and `wizard_mail.txt.twig`) from the bundle to
+`templates/bundles/YiggleHiveBundle/notification/mail/`. A template receives `wizard`, `branding` (`brandColor`,
 `logoUrl`, `footerText`), `senderName`, `introText`, `introPlain`, `fields`, `showData`, `receipt`, `currency` and
 `reference`; with payments also `paymentStatus` and `paymentUrl` (use `|default(null)`, they are absent otherwise).
 

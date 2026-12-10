@@ -51,14 +51,17 @@ use Yiggle\Hive\Form\UserInterface\Admin\List\FormList;
 use Yiggle\Hive\Form\UserInterface\Controller\Admin\FormOverviewAdminController;
 use Yiggle\Hive\Form\UserInterface\Controller\Admin\SettingsSchemaAdminController;
 use Yiggle\Hive\Form\UserInterface\Controller\Admin\WizardFormAdminController;
-use Yiggle\Hive\Mail\Application\Port\AdminMailRecipientInterface;
-use Yiggle\Hive\Mail\Infrastructure\Sulu\Admin\EmailFieldProvider;
-use Yiggle\Hive\Mail\Infrastructure\Sulu\Settings\AdminMailSection;
-use Yiggle\Hive\Mail\Infrastructure\Sulu\Settings\CustomerMailSection;
-use Yiggle\Hive\Mail\Infrastructure\Sulu\Settings\MailBrandingSection;
-use Yiggle\Hive\Mail\Infrastructure\Sulu\Settings\MailSenderSection;
-use Yiggle\Hive\Mail\UserInterface\Controller\Admin\ConfirmationResendAdminController;
-use Yiggle\Hive\Mail\UserInterface\Controller\Admin\WizardTestMailController;
+use Yiggle\Hive\Notification\Application\Mail\Port\AdminMailRecipientInterface;
+use Yiggle\Hive\Notification\Application\Webhook\Delivery\WebhookSender;
+use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Admin\EmailFieldProvider;
+use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\AdminMailSection;
+use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\CustomerMailSection;
+use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailBrandingSection;
+use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailSenderSection;
+use Yiggle\Hive\Notification\Infrastructure\Webhook\Sulu\Settings\WebhooksSection;
+use Yiggle\Hive\Notification\UserInterface\Mail\Controller\Admin\ConfirmationResendAdminController;
+use Yiggle\Hive\Notification\UserInterface\Mail\Controller\Admin\WizardTestMailController;
+use Yiggle\Hive\Notification\UserInterface\Webhook\Controller\Admin\WebhookIntegrationsAdminController;
 use Yiggle\Hive\Processing\Application\Admin\ProcessingActivityLogInterface;
 use Yiggle\Hive\Processing\Application\Monitoring\ProcessingOverviewBuilder;
 use Yiggle\Hive\Processing\Infrastructure\Sulu\Activity\SuluProcessingActivityLog;
@@ -84,7 +87,7 @@ use Yiggle\Hive\Tests\Support\Kernel\Admin\StaticValuesProvider;
 use Yiggle\Hive\Tests\Support\Kernel\Controller\TestCachedPageController;
 use Yiggle\Hive\Tests\Support\Kernel\Controller\TestWizardController;
 use Yiggle\Hive\Tests\Support\Kernel\Controller\UnavailableListServices;
-use Yiggle\Hive\Tests\Support\Kernel\Mail\TestAdminMailRecipient;
+use Yiggle\Hive\Tests\Support\Kernel\Notification\TestAdminMailRecipient;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestAccessDeniedListener;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestFormAccess;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
@@ -93,9 +96,6 @@ use Yiggle\Hive\Tests\Support\Shared\QueryCounter;
 use Yiggle\Hive\Tests\Support\Shared\RecordingCacheManager;
 use Yiggle\Hive\Tests\Support\Shared\RecordingDomainEventCollector;
 use Yiggle\Hive\Tests\Support\Submission\RecordingAvailability;
-use Yiggle\Hive\Webhook\Application\Delivery\WebhookSender;
-use Yiggle\Hive\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
-use Yiggle\Hive\Webhook\UserInterface\Controller\Admin\WebhookIntegrationsAdminController;
 
 return static function (ContainerConfigurator $container): void {
     $services = $container->services();
@@ -278,8 +278,8 @@ return static function (ContainerConfigurator $container): void {
     $services->set(WebhookIntegrationsAdminController::class)
         ->tag('controller.service_arguments');
     $services->load(
-        'Yiggle\\Hive\\Webhook\\Application\\Admin\\MessageHandler\\',
-        '../../src/Webhook/Application/Admin/MessageHandler/'
+        'Yiggle\\Hive\\Notification\\Application\\Webhook\\Admin\\MessageHandler\\',
+        '../../src/Notification/Application/Webhook/Admin/MessageHandler/'
     );
 
     // Webhook posts never leave the test process; tests queue the receiver's answers on this client.

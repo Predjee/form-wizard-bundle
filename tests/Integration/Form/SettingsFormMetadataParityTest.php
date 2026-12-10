@@ -12,10 +12,7 @@ use Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata\PropertyMetadataMapperRegist
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Translation\IdentityTranslator;
 use Symfony\Component\Validator\Validation;
-use Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings\DiscountCodesSection;
-use Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings\PaymentMailsSection;
-use Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings\PaymentSection;
-use Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings\PaymentTextsSection;
+use Yiggle\Hive\Discount\Infrastructure\Sulu\Settings\DiscountCodesSection;
 use Yiggle\Hive\Form\Application\Admin\AdminConditionParser;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
@@ -31,16 +28,19 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormPrivacySection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormRegisteringSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsFormMetadataLoader;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
-use Yiggle\Hive\Mail\Infrastructure\Sulu\Settings\AdminMailSection;
-use Yiggle\Hive\Mail\Infrastructure\Sulu\Settings\CustomerMailSection;
-use Yiggle\Hive\Mail\Infrastructure\Sulu\Settings\MailBrandingSection;
-use Yiggle\Hive\Mail\Infrastructure\Sulu\Settings\MailSenderSection;
-use Yiggle\Hive\Tests\Support\Commerce\InMemoryFormPaymentSettings;
-use Yiggle\Hive\Tests\Support\Commerce\PaymentProfiles;
+use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\AdminMailSection;
+use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\CustomerMailSection;
+use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailBrandingSection;
+use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailSenderSection;
+use Yiggle\Hive\Notification\Infrastructure\Webhook\Sulu\Settings\WebhooksSection;
+use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentMailsSection;
+use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentSection;
+use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentTextsSection;
 use Yiggle\Hive\Tests\Support\Form\FixedSettingsAccess;
 use Yiggle\Hive\Tests\Support\Form\FormMetadataSnapshot;
-use Yiggle\Hive\Tests\Support\Webhook\InMemoryWebhookAttempts;
-use Yiggle\Hive\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
+use Yiggle\Hive\Tests\Support\Notification\InMemoryWebhookAttempts;
+use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
 
 /**
  * The settings tabs built from sections match the XML they replaced (fixtures captured from

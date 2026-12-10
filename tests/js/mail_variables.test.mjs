@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { insertAt, mailVariables } from '../../assets/admin/mail/mailVariables.js';
+import { insertAt, mailVariables } from '../../assets/admin/notification/mail/mailVariables.js';
 
 const labels = { step: 'Step', general: { reference: 'Reference', date: 'Date', total: 'Total', payment_status: 'Status', form: 'Form' } };
 

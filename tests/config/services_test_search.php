@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Sulu\Bundle\ActivityBundle\Application\Collector\DomainEventCollectorInterface;
-use Yiggle\Hive\Commerce\Domain\Event\CreditNoteIssuedEvent;
-use Yiggle\Hive\Commerce\Domain\Event\InvoiceIssuedEvent;
-use Yiggle\Hive\Commerce\Infrastructure\Sulu\Search\AdminInvoiceIndexListener;
-use Yiggle\Hive\Commerce\Infrastructure\Sulu\Search\AdminInvoiceReindexProvider;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\WizardFormCreatedActivityEvent;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\WizardFormModifiedActivityEvent;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\WizardFormRemovedActivityEvent;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\WizardFormRestoredActivityEvent;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Search\AdminFormIndexListener;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Search\AdminFormReindexProvider;
+use Yiggle\Hive\Ordering\Domain\Event\CreditNoteIssuedEvent;
+use Yiggle\Hive\Ordering\Domain\Event\InvoiceIssuedEvent;
+use Yiggle\Hive\Ordering\Infrastructure\Sulu\Search\AdminInvoiceIndexListener;
+use Yiggle\Hive\Ordering\Infrastructure\Sulu\Search\AdminInvoiceReindexProvider;
 use Yiggle\Hive\Tests\Support\Shared\FlushDispatchingDomainEventCollector;
 
 /*

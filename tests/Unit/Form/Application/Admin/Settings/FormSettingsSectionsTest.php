@@ -12,11 +12,11 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsAccessDenied;
 use Yiggle\Hive\Form\Domain\Model\WizardForm;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAfterSendingSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormPrivacySection;
-use Yiggle\Hive\Mail\Infrastructure\Sulu\Settings\MailSenderSection;
+use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailSenderSection;
+use Yiggle\Hive\Notification\Infrastructure\Webhook\Sulu\Settings\WebhooksSection;
 use Yiggle\Hive\Tests\Support\Form\FixedSettingsAccess;
 use Yiggle\Hive\Tests\Support\Form\RecordingSettingsSection;
-use Yiggle\Hive\Tests\Support\Webhook\InMemoryWebhookAttempts;
-use Yiggle\Hive\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
+use Yiggle\Hive\Tests\Support\Notification\InMemoryWebhookAttempts;
 
 final class FormSettingsSectionsTest extends TestCase
 {

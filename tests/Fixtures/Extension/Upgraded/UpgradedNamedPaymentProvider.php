@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Fixtures\Extension\Upgraded;
 
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\AsPaymentProvider;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\AsPaymentProvider;
 
 /**
  * A host payment provider written against the names from before the rename to Yiggle Hive.

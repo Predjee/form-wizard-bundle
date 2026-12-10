@@ -9,14 +9,14 @@ use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
-use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderRegistryInterface;
-use Yiggle\Hive\Commerce\Infrastructure\Console\PaymentProvidersDebugSection;
 use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\WizardField;
 use Yiggle\Hive\Form\Domain\Model\WizardForm;
 use Yiggle\Hive\Form\Domain\Model\WizardStep;
 use Yiggle\Hive\Form\Domain\Model\WizardStepField;
 use Yiggle\Hive\Form\Infrastructure\Console\DebugFormWizardCommand;
+use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
+use Yiggle\Hive\Payment\Infrastructure\Console\PaymentProvidersDebugSection;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 final class FormWizardCommandsFunctionalTest extends FunctionalTestCase

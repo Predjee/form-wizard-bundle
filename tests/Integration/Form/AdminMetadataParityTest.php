@@ -11,7 +11,7 @@ use Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata\PropertyMetadataMapperRegist
 use Sulu\Component\Rest\ListBuilder\Doctrine\FieldDescriptor\DoctrineFieldDescriptor;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Translation\IdentityTranslator;
-use Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata\DiscountCodeForm;
+use Yiggle\Hive\Discount\Infrastructure\Sulu\Metadata\DiscountCodeForm;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface;
 use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;

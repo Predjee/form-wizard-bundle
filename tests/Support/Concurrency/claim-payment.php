@@ -6,9 +6,9 @@ declare(strict_types=1);
 // start moment, claims the open payment as completed. Prints "claimed" or "refused".
 
 use Doctrine\Persistence\ManagerRegistry;
-use Yiggle\Hive\Commerce\Domain\Model\PaymentStatus;
-use Yiggle\Hive\Commerce\Domain\Model\SubmissionPayment;
-use Yiggle\Hive\Commerce\Infrastructure\Doctrine\SubmissionPaymentRepository;
+use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Payment\Infrastructure\Doctrine\SubmissionPaymentRepository;
 use Yiggle\Hive\Tests\Kernel\MySqlTestKernel;
 
 require __DIR__ . '/../../../vendor/autoload.php';

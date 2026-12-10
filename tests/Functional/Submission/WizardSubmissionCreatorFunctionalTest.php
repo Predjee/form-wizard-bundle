@@ -10,7 +10,7 @@ use Yiggle\Hive\Submission\Application\Flow\WizardSubmissionCreator;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
-use Yiggle\Hive\Tests\Support\Commerce\PaymentLookup;
+use Yiggle\Hive\Tests\Support\Payment\PaymentLookup;
 
 final class WizardSubmissionCreatorFunctionalTest extends FunctionalTestCase
 {

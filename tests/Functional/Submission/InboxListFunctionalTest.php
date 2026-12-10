@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Submission;
 
-use Yiggle\Hive\Commerce\Domain\Model\PaymentStatus;
-use Yiggle\Hive\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\Model\WizardField;
 use Yiggle\Hive\Form\Domain\Model\WizardForm;
 use Yiggle\Hive\Form\Domain\Model\WizardStep;
 use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Submission\Domain\Model\BaseWizardSubmission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;

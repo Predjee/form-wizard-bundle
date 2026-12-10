@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Support\Kernel\Payment;
 
-use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderInterface;
-use Yiggle\Hive\Commerce\Domain\Model\PaymentStatus;
-use Yiggle\Hive\Commerce\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
+use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 
 final class TestPaymentProvider implements PaymentProviderInterface
 {

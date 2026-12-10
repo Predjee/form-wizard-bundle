@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { eventsOf, eventsWithWhen, maskSecret, newWebhook, outcomeOf, refundedOf, savedAsShown, savedIndex, whenOf, withRefunded } from '../../assets/admin/webhook/webhookRows.js';
+import { eventsOf, eventsWithWhen, maskSecret, newWebhook, outcomeOf, refundedOf, savedAsShown, savedIndex, whenOf, withRefunded } from '../../assets/admin/notification/webhook/webhookRows.js';
 
 test('the "when" choice round-trips the stored events', () => {
   for (const events of [['submission.created'], ['submission.completed'], ['submission.created', 'submission.completed']]) {

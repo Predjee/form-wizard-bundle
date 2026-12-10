@@ -34,13 +34,13 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 | `submission/wizard/_error_summary.html.twig` | List of the step's errors after a failed validation, each linked to its field |
 | `submission/wizard/_fields.html.twig` | Field grid of the current step |
 | `submission/wizard/_actions.html.twig` | Back / next / finish / reset buttons |
-| `submission/wizard/_sidebar.html.twig`; `commerce/wizard/_receipt.html.twig`, `_receipt_mobile.html.twig` | Receipt of a form in progress (sidebar, mobile `<details>` and streams); renders the order summary |
-| `commerce/order_summary/_order_summary.html.twig` | Order summary, see [Order summary](#order-summary) |
-| `submission/wizard/_success.html.twig`, `_summary_details.html.twig`; `commerce/wizard/_payment_result.html.twig` | End states |
+| `submission/wizard/_sidebar.html.twig`; `pricing/wizard/_receipt.html.twig`, `_receipt_mobile.html.twig` | Receipt of a form in progress (sidebar, mobile `<details>` and streams); renders the order summary |
+| `pricing/order_summary/_order_summary.html.twig` | Order summary, see [Order summary](#order-summary) |
+| `submission/wizard/_success.html.twig`, `_summary_details.html.twig`; `payment/wizard/_payment_result.html.twig` | End states |
 | `submission/form/wizard_theme.html.twig` | Form theme; blocks `form_row`, `form_label`, `form_label_content`, `form_widget_simple`, `textarea_widget`, `choice_widget_collapsed`, `form_help`, `form_errors`, `choice_row`, `choice_widget_expanded`, `checkbox_row`, `wizard_repeatable_group_row`, `yw_repeatable_row`, `wizard_content_block_row`, `wizard_file_upload_row`, `yw_width`, `yw_describedby`, `yw_condition_row_attributes` |
-| `commerce/payment/retry.html.twig` | Pay-again page, extends `theme.page_template` |
+| `payment/retry.html.twig` | Pay-again page, extends `theme.page_template` |
 | `shared/pages/_standalone.html.twig` | Page used when no `theme.page_template` is set; blocks `title`, `stylesheets`, `body` |
-| `mail/emails/wizard_mail.html.twig`, `.txt.twig` | Mail, see [Mails](mails.md) |
+| `notification/mail/wizard_mail.html.twig`, `.txt.twig` | Mail, see [Mails](mails.md) |
 
 The templates, the form-theme blocks and the Twig functions on this page, the [JavaScript contract](#javascript-contract-keep-these-when-you-override)
 and the hook classes are an extension point under the backward compatibility promise
@@ -62,7 +62,7 @@ and `on…` handlers out of your overrides and use a Stimulus controller instead
 
 ## Order summary
 
-`commerce/order_summary/_order_summary.html.twig` renders what an order costs on the receipt step, the payment retry
+`pricing/order_summary/_order_summary.html.twig` renders what an order costs on the receipt step, the payment retry
 page and the success page. It takes `receipt`, `locale` (the form's, from `form_wizard_locale(wizard)`), `notices` (a
 list of `OrderSummaryNotice`) `compact` (no title and no total, for the mobile bar) and `showTitle` (false when the page has its own heading). Everything is rendered on the
 server, so it works without JavaScript; Turbo Streams replace it when an answer changes the price.
@@ -70,8 +70,8 @@ server, so it works without JavaScript; Turbo Streams replace it when an answer 
 To change one part, override the template and extend the original:
 
 ```twig
-{# templates/bundles/YiggleHiveBundle/commerce/order_summary/_order_summary.html.twig #}
-{% extends '@!YiggleHive/commerce/order_summary/_order_summary.html.twig' %}
+{# templates/bundles/YiggleHiveBundle/pricing/order_summary/_order_summary.html.twig #}
+{% extends '@!YiggleHive/pricing/order_summary/_order_summary.html.twig' %}
 
 {% block order_summary_reverse_charge %}
     <p class="{{ yw_class('order_summary_note') }}">Reverse charge, article 196 VAT Directive.</p>

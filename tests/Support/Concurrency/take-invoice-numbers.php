@@ -7,7 +7,7 @@ declare(strict_types=1);
 // back. Prints "done".
 
 use Doctrine\DBAL\Connection;
-use Yiggle\Hive\Commerce\Infrastructure\Doctrine\InvoiceNumberSequence;
+use Yiggle\Hive\Ordering\Infrastructure\Doctrine\InvoiceNumberSequence;
 use Yiggle\Hive\Tests\Kernel\MySqlTestKernel;
 
 require __DIR__ . '/../../../vendor/autoload.php';

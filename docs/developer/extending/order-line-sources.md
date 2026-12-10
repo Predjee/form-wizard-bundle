@@ -10,9 +10,9 @@ summary, mails, invoices, refunds, the export and webhooks see them as normal or
 
 | `@api` type | Role |
 |-------------|------|
-| `Commerce\Application\OrderLine\OrderLineSourceInterface` | Implement it for your source. |
-| `Commerce\Application\OrderLine\AsOrderLineSource` | Registers the class under a key for one kind: `#[AsOrderLineSource('cart', kind: 'checkout')]`. |
-| `Commerce\Application\OrderLine\SourceLine` | One line: label, quantity, unit price in cents, tax category, item reference, description, currency, supply kind. |
+| `Ordering\Application\OrderLine\OrderLineSourceInterface` | Implement it for your source. |
+| `Ordering\Application\OrderLine\AsOrderLineSource` | Registers the class under a key for one kind: `#[AsOrderLineSource('cart', kind: 'checkout')]`. |
+| `Ordering\Application\OrderLine\SourceLine` | One line: label, quantity, unit price in cents, tax category, item reference, description, currency, supply kind. |
 | `Form\Domain\Model\WizardFormInterface` | The form the order is for. |
 | `Shared\Domain\Tax\TaxCategory` | The line's VAT category; `null` means the line carries no VAT. |
 | `Shared\Domain\Tax\SupplyKind` | What the line sells, which decides whose VAT applies abroad ([tax](tax.md)): a shipped product is `GoodsSent`, a download `Digital`; `null` uses the form's. |
@@ -20,9 +20,9 @@ summary, mails, invoices, refunds, the export and webhooks see them as normal or
 `bin/console make:wizard-order-line-source` writes a skeleton.
 
 ```php
-use Yiggle\Hive\Commerce\Application\OrderLine\AsOrderLineSource;
-use Yiggle\Hive\Commerce\Application\OrderLine\OrderLineSourceInterface;
-use Yiggle\Hive\Commerce\Application\OrderLine\SourceLine;
+use Yiggle\Hive\Ordering\Application\OrderLine\AsOrderLineSource;
+use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceInterface;
+use Yiggle\Hive\Ordering\Application\OrderLine\SourceLine;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 

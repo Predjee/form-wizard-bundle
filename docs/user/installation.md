@@ -165,8 +165,8 @@ framework:
             failed: 'doctrine://default?queue_name=failed'
         routing:
             'Yiggle\Hive\Submission\Application\Message\ProcessSubmission': async
-            'Yiggle\Hive\Mail\Application\Message\SendStatusMail': async
-            'Yiggle\Hive\Webhook\Application\Message\SendWebhook': async
+            'Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail': async
+            'Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook': async
 ```
 
 Without this routing everything is handled during the request: a slow mail server or webhook receiver then slows down

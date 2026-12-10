@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Integration\Shared;
 
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use Yiggle\Hive\Commerce\Application\Payment\AsPaymentProvider;
-use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractWizardFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AsWizardFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
+use Yiggle\Hive\Payment\Application\AsPaymentProvider;
+use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Tests\Fixtures\Extension\Legacy\LegacyNamedFieldTypeHandler;
 use Yiggle\Hive\Tests\Fixtures\Extension\Legacy\LegacyNamedPaymentProvider;
 use Yiggle\Hive\Tests\Kernel\LegacyNamesTestKernel;

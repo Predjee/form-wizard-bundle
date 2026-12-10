@@ -15,18 +15,22 @@ use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
-use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
-use Yiggle\Hive\Commerce\Infrastructure\Sulu\Admin\CommerceAdmin;
+use Yiggle\Hive\Discount\Application\Admin\DiscountAdminKeys;
+use Yiggle\Hive\Discount\Infrastructure\Sulu\Admin\DiscountAdmin;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\FormAdmin;
+use Yiggle\Hive\Notification\Application\Webhook\Admin\WebhookAdminKeys;
+use Yiggle\Hive\Notification\Infrastructure\Webhook\Sulu\Admin\WebhookAdmin;
+use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
+use Yiggle\Hive\Ordering\Infrastructure\Sulu\Admin\OrderingAdmin;
+use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
+use Yiggle\Hive\Payment\Infrastructure\Sulu\Admin\PaymentAdmin;
 use Yiggle\Hive\Processing\Application\Admin\ProcessingAdminKeys;
 use Yiggle\Hive\Processing\Infrastructure\Sulu\Admin\ProcessingAdmin;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Admin\SubmissionAdmin;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
-use Yiggle\Hive\Webhook\Application\Admin\WebhookAdminKeys;
-use Yiggle\Hive\Webhook\Infrastructure\Sulu\Admin\WebhookAdmin;
 
 /**
  * The Sulu admins of all contexts together, run in Sulu's order (descending priority).
@@ -40,7 +44,7 @@ final class ContextAdminsTest extends TestCase
         self::assertNotNull($parent);
         self::assertNull($parent->getView());
         self::assertSame(
-            [FormAdminKeys::LIST_VIEW, CommerceAdminKeys::DISCOUNT_LIST_VIEW, CommerceAdminKeys::SHOP_SETTINGS_VIEW, ProcessingAdminKeys::VIEW],
+            [FormAdminKeys::LIST_VIEW, DiscountAdminKeys::DISCOUNT_LIST_VIEW, OrderingAdminKeys::SHOP_SETTINGS_VIEW, ProcessingAdminKeys::VIEW],
             array_map(static fn (NavigationItem $child): ?string => $child->getView(), $parent->getChildren()),
         );
     }
@@ -56,11 +60,11 @@ final class ContextAdminsTest extends TestCase
             FormAdminKeys::EDIT_VIEW . '.submissions',
             WebhookAdminKeys::INTEGRATIONS_VIEW,
             WebhookAdminKeys::LEGACY_LOG_VIEW,
-            CommerceAdminKeys::PAYMENT_VIEW,
+            PaymentAdminKeys::PAYMENT_VIEW,
         ] as $view) {
             self::assertContains($view, $childViews);
         }
-        self::assertNotContains(CommerceAdminKeys::DISCOUNT_EDIT_VIEW . '.details', $childViews);
+        self::assertNotContains(DiscountAdminKeys::DISCOUNT_EDIT_VIEW . '.details', $childViews);
     }
 
     public function testDiscountCodesAreAMenuItemThatStaysActiveOnCodesAndSeries(): void
@@ -69,26 +73,26 @@ final class ContextAdminsTest extends TestCase
 
         self::assertNotNull($parent);
         $codes = $parent->getChildren()[1];
-        self::assertSame(CommerceAdminKeys::NAVIGATION_DISCOUNT_CODES, $codes->getName());
-        self::assertSame(CommerceAdminKeys::DISCOUNT_LIST_VIEW, $codes->getView());
-        foreach ([CommerceAdminKeys::DISCOUNT_EDIT_VIEW . '.details', CommerceAdminKeys::SERIES_EDIT_VIEW . '.codes'] as $view) {
+        self::assertSame(DiscountAdminKeys::NAVIGATION_DISCOUNT_CODES, $codes->getName());
+        self::assertSame(DiscountAdminKeys::DISCOUNT_LIST_VIEW, $codes->getView());
+        foreach ([DiscountAdminKeys::DISCOUNT_EDIT_VIEW . '.details', DiscountAdminKeys::SERIES_EDIT_VIEW . '.codes'] as $view) {
             self::assertContains($view, $codes->getChildViews());
         }
 
         $views = $this->views();
-        self::assertNull($views[CommerceAdminKeys::DISCOUNT_LIST_VIEW]->getParent());
+        self::assertNull($views[DiscountAdminKeys::DISCOUNT_LIST_VIEW]->getParent());
         self::assertNull($views[FormAdminKeys::LIST_VIEW]->getParent());
-        self::assertSame(CommerceAdminKeys::DISCOUNT_LIST_VIEW, $views[CommerceAdminKeys::LEGACY_DISCOUNT_LIST_VIEW]->getOption('view'));
+        self::assertSame(DiscountAdminKeys::DISCOUNT_LIST_VIEW, $views[DiscountAdminKeys::LEGACY_DISCOUNT_LIST_VIEW]->getOption('view'));
         self::assertSame(FormAdminKeys::LIST_VIEW, $views[FormAdminKeys::ROOT_VIEW]->getOption('view'));
     }
 
     public function testDiscountCodesAreHiddenFromTheMenuWithoutThePaymentPermission(): void
     {
-        $parent = $this->navigation($this->denying(CommerceAdminKeys::SECURITY_CONTEXT));
+        $parent = $this->navigation($this->denying(PaymentAdminKeys::SECURITY_CONTEXT));
 
         self::assertNotNull($parent);
         self::assertNotContains(
-            CommerceAdminKeys::DISCOUNT_LIST_VIEW,
+            DiscountAdminKeys::DISCOUNT_LIST_VIEW,
             array_map(static fn (NavigationItem $child): ?string => $child->getView(), $parent->getChildren()),
         );
     }
@@ -99,29 +103,29 @@ final class ContextAdminsTest extends TestCase
 
         self::assertNotNull($parent);
         self::assertSame(
-            [FormAdminKeys::LIST_VIEW, CommerceAdminKeys::DISCOUNT_LIST_VIEW, CommerceAdminKeys::SHOP_SETTINGS_VIEW],
+            [FormAdminKeys::LIST_VIEW, DiscountAdminKeys::DISCOUNT_LIST_VIEW, OrderingAdminKeys::SHOP_SETTINGS_VIEW],
             array_map(static fn (NavigationItem $child): ?string => $child->getView(), $parent->getChildren()),
         );
     }
 
     public function testShopSettingsAreHiddenWithoutTheirPermission(): void
     {
-        $parent = $this->navigation($this->denying(CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT));
+        $parent = $this->navigation($this->denying(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT));
 
         self::assertNotNull($parent);
         self::assertNotContains(
-            CommerceAdminKeys::SHOP_SETTINGS_VIEW,
+            OrderingAdminKeys::SHOP_SETTINGS_VIEW,
             array_map(static fn (NavigationItem $child): ?string => $child->getView(), $parent->getChildren()),
         );
     }
 
     public function testShopSettingsAreASettingsDocumentThatOnlySavesWithEdit(): void
     {
-        $details = CommerceAdminKeys::SHOP_SETTINGS_VIEW . '.details';
+        $details = OrderingAdminKeys::SHOP_SETTINGS_VIEW . '.details';
 
         self::assertSame(FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $this->views()[$details]->getType());
         self::assertSame(['sulu_admin.save'], $this->toolbarActions($this->views()[$details]));
-        self::assertSame([], $this->toolbarActions($this->views($this->denying(CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::EDIT))[$details]));
+        self::assertSame([], $this->toolbarActions($this->views($this->denying(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::EDIT))[$details]));
     }
 
     public function testDiscountDetailsAreSettingsDocumentsAndAddViewsOpenTheEditView(): void
@@ -129,27 +133,27 @@ final class ContextAdminsTest extends TestCase
         $views = $this->views();
 
         foreach ([
-            CommerceAdminKeys::DISCOUNT_ADD_VIEW => CommerceAdminKeys::DISCOUNT_EDIT_VIEW,
-            CommerceAdminKeys::SERIES_ADD_VIEW => CommerceAdminKeys::SERIES_EDIT_VIEW,
+            DiscountAdminKeys::DISCOUNT_ADD_VIEW => DiscountAdminKeys::DISCOUNT_EDIT_VIEW,
+            DiscountAdminKeys::SERIES_ADD_VIEW => DiscountAdminKeys::SERIES_EDIT_VIEW,
         ] as $add => $edit) {
             self::assertSame(FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $views[$add . '.details']->getType());
             self::assertSame($edit, $views[$add . '.details']->getOption('editView'));
             self::assertSame(FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $views[$edit . '.details']->getType());
         }
         self::assertSame(
-            ['sulu_admin.save', 'sulu_admin.delete', CommerceAdminKeys::DOWNLOAD_CODES_ACTION],
-            $this->toolbarActions($views[CommerceAdminKeys::SERIES_EDIT_VIEW . '.details']),
+            ['sulu_admin.save', 'sulu_admin.delete', DiscountAdminKeys::DOWNLOAD_CODES_ACTION],
+            $this->toolbarActions($views[DiscountAdminKeys::SERIES_EDIT_VIEW . '.details']),
         );
-        self::assertSame(FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $views[CommerceAdminKeys::SERIES_CODE_EDIT_VIEW . '.details']->getType());
+        self::assertSame(FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $views[DiscountAdminKeys::SERIES_CODE_EDIT_VIEW . '.details']->getType());
     }
 
     public function testShopSettingsDoNotNeedThePaymentPermission(): void
     {
-        $parent = $this->navigation($this->denying(CommerceAdminKeys::SECURITY_CONTEXT));
+        $parent = $this->navigation($this->denying(PaymentAdminKeys::SECURITY_CONTEXT));
 
         self::assertNotNull($parent);
         self::assertContains(
-            CommerceAdminKeys::SHOP_SETTINGS_VIEW,
+            OrderingAdminKeys::SHOP_SETTINGS_VIEW,
             array_map(static fn (NavigationItem $child): ?string => $child->getView(), $parent->getChildren()),
         );
     }
@@ -174,7 +178,7 @@ final class ContextAdminsTest extends TestCase
             FormAdminKeys::EDIT_VIEW . '.steps',
             FormAdminKeys::EDIT_VIEW . '.details',
             FormAdminKeys::EDIT_VIEW . '.email',
-            CommerceAdminKeys::PAYMENT_VIEW,
+            PaymentAdminKeys::PAYMENT_VIEW,
             FormAdminKeys::EDIT_VIEW . '.submissions',
             FormAdminKeys::EDIT_VIEW . '.permissions',
         ], $this->tabsInSuluOrder($views, FormAdminKeys::EDIT_VIEW));
@@ -216,7 +220,7 @@ final class ContextAdminsTest extends TestCase
 
     public function testThePaymentTabEditsTheFormResourceThroughItsOwnMetadata(): void
     {
-        $payment = $this->views()[CommerceAdminKeys::PAYMENT_VIEW];
+        $payment = $this->views()[PaymentAdminKeys::PAYMENT_VIEW];
 
         self::assertSame(FormAdminKeys::RESOURCE_KEY, $payment->getOption('resourceKey'));
         self::assertSame('hive_form_payment', $payment->getOption('formKey'));
@@ -226,17 +230,17 @@ final class ContextAdminsTest extends TestCase
 
     public function testPaymentIsHiddenWithoutItsViewPermission(): void
     {
-        $views = $this->views($this->denying(CommerceAdminKeys::SECURITY_CONTEXT));
-        self::assertArrayNotHasKey(CommerceAdminKeys::PAYMENT_VIEW, $views);
-        self::assertArrayNotHasKey(CommerceAdminKeys::DISCOUNT_LIST_VIEW, $views);
+        $views = $this->views($this->denying(PaymentAdminKeys::SECURITY_CONTEXT));
+        self::assertArrayNotHasKey(PaymentAdminKeys::PAYMENT_VIEW, $views);
+        self::assertArrayNotHasKey(DiscountAdminKeys::DISCOUNT_LIST_VIEW, $views);
     }
 
     public function testWithoutPaymentEditTheCodesAreReadOnly(): void
     {
-        $views = $this->views($this->denying(CommerceAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT));
-        self::assertArrayNotHasKey(CommerceAdminKeys::PAYMENT_VIEW, $views);
-        self::assertSame([], $this->toolbarActions($views[CommerceAdminKeys::DISCOUNT_LIST_VIEW]));
-        self::assertSame([], $this->toolbarActions($views[CommerceAdminKeys::DISCOUNT_EDIT_VIEW . '.details']));
+        $views = $this->views($this->denying(PaymentAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT));
+        self::assertArrayNotHasKey(PaymentAdminKeys::PAYMENT_VIEW, $views);
+        self::assertSame([], $this->toolbarActions($views[DiscountAdminKeys::DISCOUNT_LIST_VIEW]));
+        self::assertSame([], $this->toolbarActions($views[DiscountAdminKeys::DISCOUNT_EDIT_VIEW . '.details']));
     }
 
     public function testTheInboxOffersOnlyWhatThePermissionsAllow(): void
@@ -276,8 +280,8 @@ final class ContextAdminsTest extends TestCase
 
         $views = $this->views($security);
 
-        self::assertArrayHasKey(CommerceAdminKeys::DISCOUNT_LIST_VIEW, $views);
-        self::assertArrayNotHasKey(CommerceAdminKeys::PAYMENT_VIEW, $views);
+        self::assertArrayHasKey(DiscountAdminKeys::DISCOUNT_LIST_VIEW, $views);
+        self::assertArrayNotHasKey(PaymentAdminKeys::PAYMENT_VIEW, $views);
     }
 
     public function testANewFormAsksOnlyForTheTitleAndThenOpensTheEditView(): void
@@ -300,8 +304,8 @@ final class ContextAdminsTest extends TestCase
             SubmissionAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT, PermissionTypes::DELETE],
             SubmissionAdminKeys::EXPORT_SECURITY_CONTEXT => [PermissionTypes::VIEW],
             WebhookAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
-            CommerceAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
-            CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
+            PaymentAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
+            OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
             ProcessingAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT, PermissionTypes::DELETE],
         ], $contexts['Sulu']['Yiggle Hive']);
     }
@@ -324,7 +328,9 @@ final class ContextAdminsTest extends TestCase
         $views ??= $this->createStub(ViewBuilderFactoryInterface::class);
         $admins = [
             new ProcessingAdmin($views, $security),
-            new CommerceAdmin($views, $security),
+            new PaymentAdmin($views, $security),
+            new DiscountAdmin($views, $security),
+            new OrderingAdmin($views, $security),
             new WebhookAdmin($views, $security),
             new SubmissionAdmin($views, $security),
             new FormAdmin($views, $security),

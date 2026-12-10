@@ -29,7 +29,7 @@ const PAGE = `<!doctype html>
 
 const FIXTURE = `import React, { useState } from 'react';
 import ReactDOM from 'react-dom';
-import RefundDialog from '/admin/commerce/refund/RefundDialog.js';
+import RefundDialog from '/admin/ordering/refund/RefundDialog.js';
 
 const h = React.createElement;
 window.fwDone = [];

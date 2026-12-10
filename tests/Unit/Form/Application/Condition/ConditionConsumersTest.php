@@ -10,10 +10,6 @@ use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
-use Yiggle\Hive\Commerce\Application\Pricing\PriceCalculator;
-use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
-use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\Hive\Form\Application\FieldType\WizardFieldTypeRegistry;
@@ -25,6 +21,10 @@ use Yiggle\Hive\Form\Domain\Model\WizardField;
 use Yiggle\Hive\Form\Domain\Model\WizardForm;
 use Yiggle\Hive\Form\Domain\Model\WizardStep;
 use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Payment\Application\WizardPaymentInitiatorInterface;
+use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
+use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Pricing\Application\PriceCalculator;
 use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Application\Flow\WizardFlowData;
@@ -35,10 +35,10 @@ use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\WizardSubmissionFactory;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\CheckboxWithPriceFieldTypeHandler;
-use Yiggle\Hive\Tests\Support\Commerce\BuildsPaymentCompletionGate;
-use Yiggle\Hive\Tests\Support\Commerce\InMemoryFormPaymentSettings;
-use Yiggle\Hive\Tests\Support\Commerce\PaymentProfiles;
-use Yiggle\Hive\Tests\Support\Mail\BuildsSubmissionMailer;
+use Yiggle\Hive\Tests\Support\Notification\BuildsSubmissionMailer;
+use Yiggle\Hive\Tests\Support\Payment\BuildsPaymentCompletionGate;
+use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
 
 final class ConditionConsumersTest extends TestCase
 {

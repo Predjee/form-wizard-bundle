@@ -9,7 +9,8 @@ use Psr\Container\ContainerInterface;
 use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Messenger\Transport\Receiver\MessageCountAwareInterface;
-use Yiggle\Hive\Mail\Application\Message\SendStatusMail;
+use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
+use Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook;
 use Yiggle\Hive\Processing\Application\Monitoring\ProcessingHealth;
 use Yiggle\Hive\Processing\Application\Queue\MessageQueueInterface;
 use Yiggle\Hive\Processing\Application\Queue\WorkerHeartbeatInterface;
@@ -17,7 +18,6 @@ use Yiggle\Hive\Shared\Application\Check\CheckResult;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
-use Yiggle\Hive\Webhook\Application\Message\SendWebhook;
 
 /**
  * The bundle messages are routed to the queue transport, both transports exist and can be read, and a consumer

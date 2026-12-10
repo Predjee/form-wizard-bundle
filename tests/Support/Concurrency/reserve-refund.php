@@ -6,12 +6,12 @@ declare(strict_types=1);
 // of the order under the given idempotency key. Prints "created", "existing" or "refused".
 
 use Doctrine\ORM\EntityManagerInterface;
-use Yiggle\Hive\Commerce\Application\Refund\RefundCalculator;
-use Yiggle\Hive\Commerce\Application\Refund\RefundNotPossible;
-use Yiggle\Hive\Commerce\Domain\Model\Order;
-use Yiggle\Hive\Commerce\Domain\Model\Refund;
-use Yiggle\Hive\Commerce\Domain\Model\SubmissionPayment;
-use Yiggle\Hive\Commerce\Infrastructure\Doctrine\RefundRepository;
+use Yiggle\Hive\Ordering\Application\Refund\RefundCalculator;
+use Yiggle\Hive\Ordering\Application\Refund\RefundNotPossible;
+use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\Refund;
+use Yiggle\Hive\Ordering\Infrastructure\Doctrine\RefundRepository;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Tests\Kernel\MySqlTestKernel;
 
 require __DIR__ . '/../../../vendor/autoload.php';

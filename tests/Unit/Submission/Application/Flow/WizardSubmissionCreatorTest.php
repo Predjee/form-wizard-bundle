@@ -6,12 +6,12 @@ namespace Yiggle\Hive\Tests\Unit\Submission\Application\Flow;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
-use Yiggle\Hive\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
-use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
-use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\WizardReceipt;
+use Yiggle\Hive\Payment\Application\WizardPaymentInitiatorInterface;
+use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
+use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Submission\Application\Flow\WizardFlowData;
 use Yiggle\Hive\Submission\Application\Flow\WizardSubmissionCreator;
 use Yiggle\Hive\Submission\Domain\Event\WizardSubmissionCreatedEvent;
@@ -19,8 +19,8 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionFactoryInterface;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
-use Yiggle\Hive\Tests\Support\Commerce\BuildsPaymentCompletionGate;
-use Yiggle\Hive\Tests\Support\Commerce\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Payment\BuildsPaymentCompletionGate;
+use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 
 final class WizardSubmissionCreatorTest extends TestCase
 {

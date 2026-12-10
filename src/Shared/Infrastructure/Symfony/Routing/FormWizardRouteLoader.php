@@ -24,8 +24,8 @@ final class FormWizardRouteLoader extends Loader
         'admin' => [
             '@YiggleHiveBundle/src/Form/UserInterface/Controller/Admin/',
             '@YiggleHiveBundle/src/Submission/UserInterface/Controller/Admin/',
-            '@YiggleHiveBundle/src/Mail/UserInterface/Controller/Admin/',
-            '@YiggleHiveBundle/src/Webhook/UserInterface/Controller/Admin/',
+            '@YiggleHiveBundle/src/Notification/UserInterface/Mail/Controller/Admin/',
+            '@YiggleHiveBundle/src/Notification/UserInterface/Webhook/Controller/Admin/',
             '@YiggleHiveBundle/src/Processing/UserInterface/Controller/Admin/',
         ],
     ];
@@ -34,7 +34,7 @@ final class FormWizardRouteLoader extends Loader
      * @param array<string, list<string>> $moduleDirectories route set => controller directories
      */
     public function __construct(
-        #[Autowire(param: 'yiggle_hive.routing.module_directories')]
+        #[Autowire(param: ModuleRoutes::PARAMETER)]
         private readonly array $moduleDirectories,
         #[Autowire(param: 'kernel.environment')]
         ?string $env = null,

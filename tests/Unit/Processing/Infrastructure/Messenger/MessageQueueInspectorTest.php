@@ -10,7 +10,7 @@ use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Stamp\ErrorDetailsStamp;
 use Symfony\Component\Messenger\Stamp\RedeliveryStamp;
 use Symfony\Component\Messenger\Stamp\TransportMessageIdStamp;
-use Yiggle\Hive\Mail\Application\Message\SendStatusMail;
+use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
 use Yiggle\Hive\Processing\Infrastructure\Messenger\MessageQueueInspector;
 use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
 use Yiggle\Hive\Tests\Support\Processing\FakeReceiver;

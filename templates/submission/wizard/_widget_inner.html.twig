@@ -2,7 +2,7 @@
 
 <div class="{{ yw_class('shell') }}">
     {% if completionStatus|default(null) in ['open', 'pending', 'cancelled', 'failed', 'expired', 'refunded'] %}
-        {% include '@YiggleHive/commerce/wizard/_payment_result.html.twig' with { wizard: wizard, completionStatus: completionStatus, retryToken: retryToken } only %}
+        {% include '@YiggleHive/payment/wizard/_payment_result.html.twig' with { wizard: wizard, completionStatus: completionStatus, retryToken: retryToken } only %}
     {% elseif unavailable|default(null) %}
         {% include '@YiggleHive/submission/wizard/_unavailable.html.twig' with { wizard: wizard, reason: unavailable } only %}
     {% elseif isCompleted %}

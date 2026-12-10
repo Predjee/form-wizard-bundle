@@ -7,7 +7,7 @@ import {
   invoicesSummary,
   missingDetails,
   vatSummary,
-} from '../../assets/admin/commerce/settings/shopSettingsExtensions.js';
+} from '../../assets/admin/ordering/shopSettingsExtensions.js';
 
 const complete = {
   companyName: 'Yiggle', address: 'Damrak 1', postalCode: '1012 LG', city: 'Amsterdam',

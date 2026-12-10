@@ -5,9 +5,9 @@
 
 | `@api` type | Role |
 |-------------|------|
-| `Commerce\Application\Tax\TaxRateResolverInterface` | Decides the VAT on one price. Implement it to replace the rules. |
-| `Commerce\Application\Tax\TaxQuestion` | What the decision depends on: category, what is sold, seller country, VAT status and EU threshold, customer country and type, date. |
-| `Commerce\Application\Tax\SellerTaxProfileInterface` | The seller's country, whether they charge VAT, and whether they are above the EU threshold. |
+| `Tax\Application\TaxRateResolverInterface` | Decides the VAT on one price. Implement it to replace the rules. |
+| `Tax\Application\TaxQuestion` | What the decision depends on: category, what is sold, seller country, VAT status and EU threshold, customer country and type, date. |
+| `Tax\Application\SellerTaxProfileInterface` | The seller's country, whether they charge VAT, and whether they are above the EU threshold. |
 | `Shared\Domain\Tax\TaxCategory` | `standard`, `reduced`, `reduced_2`, `zero`, `exempt`: what an editor picks on a price field. |
 | `Shared\Domain\Tax\SupplyKind` | `admission`, `virtual_event`, `service`, `goods_sent`, `goods_collected`, `digital`: what is sold, which decides whose VAT applies abroad. |
 | `Shared\Domain\Tax\TaxDecision` | The outcome, stored on every order line: category, rate in parts per million (`ratePpm`, 210000 is 21%), jurisdiction, scheme, what was sold. |
@@ -63,7 +63,7 @@ developer who needs other rates or rules replaces the resolver.
 ## Another source for the official rates
 
 The weekly check (`commerce.tax_rate_check.enabled`) reads the official rates through
-`Commerce\Application\Tax\Official\OfficialTaxRateSourceInterface`. The bundle's implementation asks the European
+`Tax\Application\Official\OfficialTaxRateSourceInterface`. The bundle's implementation asks the European
 Commission's Taxes in Europe Database. Alias the interface to your own service to read another source; return every
 standard and reduced rate of the asked member states as `OfficialTaxRate`s, and throw `OfficialTaxRatesUnavailable`
 when the source cannot be read. What a source returns is only compared and shown; it is never charged.
@@ -76,7 +76,7 @@ decorate it to change one case and ask the inner resolver for the rest:
 ```yaml
 # config/services.yaml
 App\Tax\MyTaxRateResolver:
-    decorates: Yiggle\Hive\Commerce\Application\Tax\TaxRateResolverInterface
+    decorates: Yiggle\Hive\Tax\Application\TaxRateResolverInterface
     arguments: ['@.inner']
 ```
 
@@ -89,7 +89,7 @@ The customer side of the question comes from the form: the *Payment* tab answers
 `getSalesRegion()`) and the answers to the fields with a role (`Form\Domain\FieldType\FieldRole`). A form for consumers
 never asks as a business, a form for the own country never with another country, and a country outside the EU counts
 as the seller's country. Only visible answers count. The order keeps the result as `Order::getCustomer()`, a
-`Commerce\Domain\Model\CustomerTaxProfile` with the country, whether the customer buys as a business, the company name
+`Tax\Domain\Model\CustomerTaxProfile` with the country, whether the customer buys as a business, the company name
 and the VAT number.
 
 A VAT number counts only in the format of the state that issued it and only for a customer of that state. When the
@@ -106,5 +106,5 @@ reverse charged.
 interface to your own service only when the seller follows from something else, such as the webspace:
 
 ```yaml
-Yiggle\Hive\Commerce\Application\Tax\SellerTaxProfileInterface: '@App\Tax\BelgianSeller'
+Yiggle\Hive\Tax\Application\SellerTaxProfileInterface: '@App\Tax\BelgianSeller'
 ```

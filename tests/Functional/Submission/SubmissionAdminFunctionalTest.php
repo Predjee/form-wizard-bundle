@@ -9,7 +9,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardField;
 use Yiggle\Hive\Form\Domain\Model\WizardForm;
 use Yiggle\Hive\Form\Domain\Model\WizardStep;
 use Yiggle\Hive\Form\Domain\Model\WizardStepField;
-use Yiggle\Hive\Mail\Domain\Model\SentMail;
+use Yiggle\Hive\Notification\Domain\Model\SentMail;
 use Yiggle\Hive\Submission\Domain\Model\BaseWizardSubmission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;

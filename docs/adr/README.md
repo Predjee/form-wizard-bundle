@@ -41,6 +41,7 @@ reopen settled questions without new arguments.
 | [028](028-vat-where-the-seller-is-registered-outside-the-eu.md) | Charge VAT outside the EU only where the seller says they are registered, for digital services | Accepted | `Shared`, `Commerce` |
 | [029](029-tax-regimes-around-a-neutral-core.md) | Model tax as regimes around a neutral core, with EU VAT as one regime | Proposed | `Shared`, `Commerce`, `Form`, `Mail`, `Webhook` |
 | [030](030-target-architecture-before-1-0.md) | Settle the target architecture before 1.0, and land every host-visible break in 0.6 | Accepted | all |
+| [031](031-contexts-after-the-commerce-split.md) | Split Commerce into Pricing, Discount, Tax, Payment and Ordering, and merge Mail and Webhook into Notification | Accepted | `Pricing`, `Discount`, `Tax`, `Payment`, `Ordering`, `Notification`, `Shared` |
 
 ## Status legend
 

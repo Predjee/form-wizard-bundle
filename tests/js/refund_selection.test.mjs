@@ -11,7 +11,7 @@ import {
   refundableLines,
   selectedQuantities,
   withQuantity,
-} from '../../assets/admin/commerce/refund/refundSelection.js';
+} from '../../assets/admin/ordering/refund/refundSelection.js';
 
 const options = {
   lines: [

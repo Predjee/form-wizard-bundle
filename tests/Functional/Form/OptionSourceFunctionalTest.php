@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Form;
 
-use Yiggle\Hive\Commerce\Domain\Model\FormPaymentSettings;
-use Yiggle\Hive\Commerce\Domain\Model\Order;
-use Yiggle\Hive\Commerce\Domain\Model\OrderLine;
-use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
-use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
-use Yiggle\Hive\Commerce\Domain\Model\ShopSettings;
-use Yiggle\Hive\Commerce\Domain\Repository\OrderRepositoryInterface;
-use Yiggle\Hive\Commerce\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\Model\WizardField;
 use Yiggle\Hive\Form\Domain\Model\WizardForm;
 use Yiggle\Hive\Form\Domain\Model\WizardStep;
 use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
+use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
+use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
+use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
+use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
+use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Fixtures\Extension\WorkshopOptionSource;

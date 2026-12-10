@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Submission;
 
-use Yiggle\Hive\Commerce\Domain\Model\FormPaymentSettings;
-use Yiggle\Hive\Commerce\Domain\Model\Order;
-use Yiggle\Hive\Commerce\Domain\Model\OrderLine;
-use Yiggle\Hive\Commerce\Domain\Model\OrderLineKind;
-use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
-use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
-use Yiggle\Hive\Commerce\Domain\Model\PaymentStatus;
-use Yiggle\Hive\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Form\Domain\Model\WizardField;
 use Yiggle\Hive\Form\Domain\Model\WizardForm;
 use Yiggle\Hive\Form\Domain\Model\WizardStep;
 use Yiggle\Hive\Form\Domain\Model\WizardStepField;
-use Yiggle\Hive\Mail\Domain\Model\SentMail;
+use Yiggle\Hive\Notification\Domain\Model\SentMail;
+use Yiggle\Hive\Ordering\Domain\Model\Order;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
+use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
+use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
+use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
+use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;

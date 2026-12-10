@@ -32,40 +32,63 @@ return static function (DeptracConfig $config): void {
     /** Layers another context may use. */
     $publicLayers = ['Domain', 'Application'];
 
-    $core = ['Shared', 'Form', 'Submission', 'Upload', 'Mail', 'Webhook', 'Processing'];
+    $core = ['Shared', 'Form', 'Submission', 'Upload', 'Notification', 'Processing'];
+    $money = ['Pricing', 'Discount', 'Tax', 'Payment', 'Ordering'];
 
-    /** Context => contexts it may use besides itself. */
+    /**
+     * Context => contexts it may use besides itself. No core context lists a money context: the core never uses money.
+     * Money contexts use the core and, where listed, each other; the cycles among them are known debt.
+     */
     $contextRules = [
         'Shared' => [],
         'Form' => ['Shared'],
         'Submission' => ['Form', 'Upload', 'Shared'],
         'Upload' => ['Form', 'Shared'],
-        'Mail' => ['Submission', 'Form', 'Upload', 'Shared'],
-        'Webhook' => ['Submission', 'Form', 'Upload', 'Shared'],
-        // Reads every core context; Commerce adds its signals through tagged providers.
-        'Processing' => $core,
-        'Commerce' => $core,
+        'Notification' => ['Submission', 'Form', 'Upload', 'Shared'],
+        // Reads every core context; money contexts add their signals through tagged providers.
+        'Processing' => ['Shared', 'Form', 'Submission', 'Upload', 'Notification'],
+        'Pricing' => [...$core, 'Discount', 'Tax', 'Payment', 'Ordering'],
+        'Discount' => [...$core, 'Payment'],
+        'Tax' => [...$core, 'Payment', 'Ordering'],
+        'Payment' => [...$core, 'Discount', 'Tax', 'Ordering'],
+        'Ordering' => [...$core, 'Tax', 'Payment'],
     ];
 
     /**
-     * Context => [layer => [other context, its non-public layer]] allowed on top of the rules above (ADR 007):
-     * Commerce extends the website wizard, so its UI builds on Submission's form types and flow services.
+     * Context => [layer => [other context, its non-public layer]] allowed on top of the rules above. Money contexts
+     * extend the website wizard, so their UI builds on Submission's form types and flow services; their admin
+     * settings sections share the payment tab's visibility conditions.
      */
     $extraAccesses = [
-        'Commerce' => [
+        'Pricing' => [
+            'UserInterface' => [['Submission', 'UserInterface'], ['Discount', 'UserInterface']],
+        ],
+        'Discount' => [
+            'Infrastructure' => [['Payment', 'Infrastructure']],
+            'UserInterface' => [['Submission', 'UserInterface']],
+        ],
+        'Tax' => [
+            'Infrastructure' => [['Payment', 'Infrastructure']],
+            'UserInterface' => [['Submission', 'UserInterface']],
+        ],
+        'Payment' => [
+            'UserInterface' => [['Submission', 'UserInterface']],
+        ],
+        'Ordering' => [
+            'Infrastructure' => [['Payment', 'Infrastructure'], ['Tax', 'Infrastructure']],
             'UserInterface' => [['Submission', 'UserInterface']],
         ],
     ];
 
     $layers = [];
-    foreach ([...$core, 'Commerce'] as $context) {
+    foreach ([...$core, ...$money] as $context) {
         foreach (array_keys($layerRules) as $layer) {
             $layers[$context][$layer] = Layer::withName($context . $layer)
                 ->collectors($regex($ns . $context . '\\' . $layer . '\\'));
         }
     }
 
-    // The bundle class is the composition root: it only wires and may use everything, including Commerce.
+    // The bundle class is the composition root: it only wires and may use everything, including the money contexts.
     $bundle = Layer::withName('Bundle')->collectors($regex($ns . 'YiggleHiveBundle$'));
 
     // Vendor code the Domain may use; framework code the Application may not use; everything else.

@@ -1,0 +1,17 @@
+{% set locale = form_wizard_locale(wizard) %}
+<turbo-stream action="update" target="wizard-receipt-container">
+    <template>
+        {% include '@YiggleHive/pricing/wizard/_receipt.html.twig' with { receipt: receipt, wizard: wizard } only %}
+    </template>
+</turbo-stream>
+<turbo-stream action="update" target="wizard-receipt-container-mobile">
+    <template>{{ (receipt.totalCents / 100)|format_currency(receipt.currency, {}, locale) }}</template>
+</turbo-stream>
+<turbo-stream action="update" target="wizard-receipt-mobile-body">
+    <template>
+        {% include '@YiggleHive/pricing/wizard/_receipt.html.twig' with { receipt: receipt, wizard: wizard, compact: true } only %}
+    </template>
+</turbo-stream>
+<turbo-stream action="update" target="wizard-receipt-announcer">
+    <template>{{ 'yiggle_hive.form.receipt.total'|trans({}, 'yiggle_hive') }}: {{ (receipt.totalCents / 100)|format_currency(receipt.currency, {}, locale) }}</template>
+</turbo-stream>
