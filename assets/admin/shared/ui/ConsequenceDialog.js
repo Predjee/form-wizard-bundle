@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
 import { confirmLabel, createConfirmation, nextFocusIndex, Phase } from './consequenceDialogState';
 import { formatMoney } from './money';
-import { color, fontSize, radius, space } from './tokens';
+import { color, fontSize, radius, shadow, space } from './tokens';
 
 const h = React.createElement;
 
@@ -32,7 +32,7 @@ const styles = {
     borderRadius: radius.control,
     background: color.surface,
     color: color.text,
-    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.2)',
+    boxShadow: shadow.dialog,
     outline: 'none',
   },
   title: { margin: `0 0 ${space.m}px`, fontSize: fontSize.title, fontWeight: 700 },

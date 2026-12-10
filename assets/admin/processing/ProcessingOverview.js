@@ -5,7 +5,7 @@ import { Icon, Loader } from 'sulu-admin-bundle/components';
 import { withToolbar } from 'sulu-admin-bundle/containers';
 import { userStore } from 'sulu-admin-bundle/stores';
 import { translate } from 'sulu-admin-bundle/utils';
-import { color, visuallyHidden } from '../shared/ui/tokens';
+import { color, shadow, visuallyHidden } from '../shared/ui/tokens';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.processing.${key}`, parameters);
@@ -47,7 +47,7 @@ const styles = {
     background: color.surface,
     border: `1px solid ${color.border}`,
     borderTop: `4px solid ${tone.color}`,
-    boxShadow: '0 1px 2px rgba(0, 0, 0, 0.04)',
+    boxShadow: shadow.card,
   }),
   cardHeader: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   cardLabel: { fontSize: 13, fontWeight: 600, color: color.muted, textTransform: 'uppercase', letterSpacing: '0.03em' },

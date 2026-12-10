@@ -5,7 +5,7 @@ import { color, radius, space } from '../ui/tokens';
 export const SETTINGS_CSS = `
 .yh-doc { display: grid; grid-template-columns: 260px minmax(0, 760px); gap: 40px; align-items: start; padding: ${space.xl}px 0; color: ${color.text}; font-size: 15px; line-height: 1.5; }
 .yh-doc--single { grid-template-columns: minmax(0, 1060px); }
-.yh-doc :focus-visible { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px ${color.accentInk}; }
+.yh-doc :focus-visible { outline: none; box-shadow: 0 0 0 2px ${color.surface}, 0 0 0 4px ${color.accentInk}; }
 .yh-index { position: sticky; top: ${space.l}px; }
 .yh-index ol { list-style: none; margin: 0; padding: 0; border-left: 2px solid ${color.border}; }
 .yh-index a { display: block; padding: 10px 14px 10px 16px; margin-left: -2px; border-left: 2px solid transparent; color: ${color.text}; text-decoration: none; }
@@ -34,7 +34,7 @@ export const SETTINGS_CSS = `
 .yh-switch-row__text { cursor: pointer; }
 .yh-switch-row__text .yh-hint { margin-top: 0; }
 .yh-switch { flex: none; position: relative; width: 42px; height: 24px; margin-top: 1px; padding: 0; border: 0; border-radius: 999px; background: ${color.controlOff}; cursor: pointer; }
-.yh-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .15s ease; }
+.yh-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: ${color.surface}; transition: transform .15s ease; }
 .yh-switch[aria-checked="true"] { background: ${color.accentInk}; }
 .yh-switch[aria-checked="true"]::after { transform: translateX(18px); }
 .yh-switch:disabled { cursor: not-allowed; opacity: .55; }
@@ -45,7 +45,7 @@ export const SETTINGS_CSS = `
 .yh-choice strong { display: block; }
 .yh-choice span { color: ${color.muted}; font-size: 14px; }
 .yh-choice:has(input:checked) { border-color: ${color.accentInk}; background: ${color.accentWash}; }
-.yh-choice:has(input:focus-visible) { box-shadow: 0 0 0 2px #fff, 0 0 0 4px ${color.accentInk}; }
+.yh-choice:has(input:focus-visible) { box-shadow: 0 0 0 2px ${color.surface}, 0 0 0 4px ${color.accentInk}; }
 .yh-note { display: flex; gap: 10px; margin-top: ${space.l}px; padding: ${space.m}px 14px; border-radius: ${radius.control}px; font-size: 14.5px; }
 .yh-note--info { background: ${color.accentWash}; color: ${color.infoText}; }
 .yh-note--attention { border: 1px solid ${color.warningBorder}; background: ${color.warningSurface}; color: ${color.warningText}; }

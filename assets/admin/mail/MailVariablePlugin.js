@@ -1,5 +1,6 @@
 import { Command, Plugin } from '@ckeditor/ckeditor5-core';
 import { Widget, toWidget, viewToModelPositionOutsideModelElement } from '@ckeditor/ckeditor5-widget';
+import { color, radius, space } from '../shared/ui/tokens';
 
 const ATTRIBUTE = 'data-fw-variable';
 const labels = new Map();
@@ -24,8 +25,8 @@ function addStyles() {
   }
   stylesAdded = true;
   const style = document.createElement('style');
-  style.textContent = '.ck-content .fw-variable-chip{display:inline-block;padding:0 8px;margin:0 1px;border:1px solid #52b6ca;border-radius:10px;background:#eaf6f9;color:#1d6f80;font-size:.9em;line-height:1.5;white-space:nowrap}'
-    + '.ck-content .fw-variable-chip.ck-widget_selected{outline:2px solid #52b6ca}';
+  style.textContent = `.ck-content .fw-variable-chip{display:inline-block;padding:0 ${space.s}px;margin:0 1px;border:1px solid ${color.accent};border-radius:${radius.pill}px;background:${color.accentWash};color:${color.infoText};font-size:.9em;line-height:1.5;white-space:nowrap}`
+    + `.ck-content .fw-variable-chip.ck-widget_selected{outline:2px solid ${color.accent}}`;
   document.head.appendChild(style);
 }
 

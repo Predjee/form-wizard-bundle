@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Button, Dialog, Form, Input, Loader, MultiSelect, SingleSelect } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
 import { VALUE_INPUT } from '../form/conditionSources';
+import { color, fontSize, space } from '../shared/ui/tokens';
 
 const h = React.createElement;
 const t = (key) => translate(`yiggle_hive.submission.export.${key}`);
@@ -12,8 +13,8 @@ const styles = {
   ruleField: { flex: '1 1 calc(100% - 56px)', minWidth: 0 },
   ruleRemove: { flex: '0 0 auto' },
   rulePart: { flex: '1 1 200px', minWidth: 0 },
-  hint: { color: '#666', fontSize: 12, margin: '4px 0 0' },
-  error: { color: '#c0392b', fontSize: 12, margin: '0 0 12px' },
+  hint: { color: color.muted, fontSize: fontSize.small, margin: `${space.xs}px 0 0` },
+  error: { color: color.error, fontSize: fontSize.small, margin: `0 0 ${space.m}px` },
 };
 
 // Long labels (e.g. a full question) would stretch the dropdown beyond the screen.

@@ -4,6 +4,7 @@ import { Checkbox, Dialog, Input, SingleSelect } from 'sulu-admin-bundle/compone
 import { translate } from 'sulu-admin-bundle/utils';
 import { earlierSources, sourceKey } from '../form/conditionSources';
 import { isSatisfied } from '../shared/condition_rules.js';
+import { color, fontSize, space } from '../shared/ui/tokens';
 
 const h = React.createElement;
 const t = (key) => translate(`yiggle_hive.mail.preview.${key}`);
@@ -12,13 +13,13 @@ const tc = (key) => translate(`yiggle_hive.form.condition.${key}`);
 const YES_NO_TYPES = ['checkbox', 'checkbox_with_price', 'consent'];
 
 const styles = {
-  intro: { margin: '0 0 16px', color: '#666' },
-  grid: { display: 'grid', gridTemplateColumns: 'minmax(140px, 40%) 1fr', gap: '8px 16px', alignItems: 'center', marginBottom: 24 },
-  heading: { fontSize: 13, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#666', margin: '16px 0 8px' },
-  list: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 },
-  item: (active) => ({ display: 'flex', gap: 8, alignItems: 'baseline', color: active ? '#222' : '#999' }),
-  mark: (active) => ({ flex: '0 0 16px', fontWeight: 700, color: active ? '#4caf50' : '#999' }),
-  empty: { color: '#666', margin: 0 },
+  intro: { margin: `0 0 ${space.l}px`, color: color.muted },
+  grid: { display: 'grid', gridTemplateColumns: 'minmax(140px, 40%) 1fr', gap: `${space.s}px ${space.l}px`, alignItems: 'center', marginBottom: space.xl },
+  heading: { fontSize: fontSize.small, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: color.muted, margin: `${space.l}px 0 ${space.s}px` },
+  list: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: space.xs },
+  item: (active) => ({ display: 'flex', gap: space.s, alignItems: 'baseline', color: active ? color.text : color.muted }),
+  mark: (active) => ({ flex: `0 0 ${space.l}px`, fontWeight: 700, color: active ? color.successText : color.muted }),
+  empty: { color: color.muted, margin: 0 },
 };
 
 const strip = (html) => {
