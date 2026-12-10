@@ -15,7 +15,7 @@ use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Application\Admin\FormListColumns;
-use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Check\Misconfiguration;
 
@@ -27,16 +27,11 @@ use Yiggle\Hive\Shared\Application\Check\Misconfiguration;
  */
 final readonly class FormList
 {
-    /**
-     * @param class-string<FormInterface> $formClass
-     */
     public function __construct(
         #[Autowire(service: 'yiggle_hive.admin.lists')]
         private FieldDescriptorFactoryInterface $fieldDescriptorFactory,
         private DoctrineListBuilderFactoryInterface $listBuilderFactory,
         private RestHelperInterface $restHelper,
-        #[Autowire(param: 'yiggle_hive.model.form.class')]
-        private string $formClass,
         private FormAccessInterface $formAccess,
         private FormRepositoryInterface $forms,
         private FormListColumns $columns,
@@ -56,7 +51,7 @@ final readonly class FormList
         if (! $id instanceof DoctrineFieldDescriptorInterface) {
             throw Misconfiguration::missingListMetadata(FormAdminKeys::LIST_KEY);
         }
-        $listBuilder = $this->listBuilderFactory->create($this->formClass);
+        $listBuilder = $this->listBuilderFactory->create(Form::class);
         $listBuilder->setIdField($id);
         // Trashed forms stay in the table until the trash item is removed.
         $listBuilder->where($fieldDescriptors['trashedAt'], null);

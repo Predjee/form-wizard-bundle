@@ -15,8 +15,6 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Submission\Application\Flow\SubmissionCreator;
 use Yiggle\Hive\Submission\Application\Flow\SubmissionFlowData;
 use Yiggle\Hive\Submission\Domain\Event\SubmissionCreatedEvent;
-use Yiggle\Hive\Submission\Domain\Model\SubmissionFactoryInterface;
-use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Tests\Support\Payment\BuildsPaymentCompletionGate;
@@ -34,11 +32,6 @@ final class SubmissionCreatorTest extends TestCase
 
         $repo = $this->createMock(SubmissionRepositoryInterface::class);
 
-        $submission = $this->createMock(SubmissionInterface::class);
-
-        $factory = $this->createStub(SubmissionFactoryInterface::class);
-        $factory->method('createNew')->willReturn($submission);
-
         $bus = $this->createMock(EventDispatcherInterface::class);
 
         $wizard = $this->createStub(FormInterface::class);
@@ -51,13 +44,7 @@ final class SubmissionCreatorTest extends TestCase
             ],
         ];
 
-        $submission->expects(self::once())->method('setForm')->with($wizard);
-        $submission->expects(self::once())->method('setData')->with($data->steps);
-        $submission->expects(self::once())->method('setTotalAmountCents')->with(0);
-        $submission->expects(self::once())->method('setCurrency')->with('EUR');
-        $submission->expects(self::once())->method('setStatus')->with(SubmissionStatus::Completed);
-
-        $repo->expects(self::once())->method('save')->with($submission);
+        $repo->expects(self::once())->method('save');
 
         $bus->expects(self::once())
             ->method('dispatch')
@@ -69,7 +56,6 @@ final class SubmissionCreatorTest extends TestCase
         $creator = new SubmissionCreator(
             priceCalculator: $priceCalculator,
             submissions: $repo,
-            factory: $factory,
             eventDispatcher: $bus,
             conditionEvaluator: $this->createConfiguredStub(\Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface::class, [
                 'visibleFields' => new \Yiggle\Hive\Form\Domain\Condition\VisibilityMap([
@@ -83,7 +69,12 @@ final class SubmissionCreatorTest extends TestCase
 
         $result = $creator->create($wizard, $data, 'EUR');
 
-        self::assertSame($submission, $result['submission']);
+        $submission = $result['submission'];
+        self::assertSame($wizard, $submission->getForm());
+        self::assertSame($data->steps, $submission->getData());
+        self::assertSame(0, $submission->getTotalAmountCents());
+        self::assertSame('EUR', $submission->getCurrency());
+        self::assertSame(SubmissionStatus::Completed, $submission->getStatus());
         self::assertFalse($result['held']);
     }
 
@@ -94,11 +85,6 @@ final class SubmissionCreatorTest extends TestCase
             ->willReturn(new Receipt(lines: [], totalInCents: 500));
 
         $repo = $this->createMock(SubmissionRepositoryInterface::class);
-
-        $submission = $this->createMock(SubmissionInterface::class);
-
-        $factory = $this->createStub(SubmissionFactoryInterface::class);
-        $factory->method('createNew')->willReturn($submission);
 
         $bus = $this->createStub(EventDispatcherInterface::class);
 
@@ -113,16 +99,11 @@ final class SubmissionCreatorTest extends TestCase
             ],
         ];
 
-        $submission->expects(self::once())->method('setTotalAmountCents')->with(500);
-        $submission->method('getTotalAmountCents')->willReturn(500);
-        $submission->expects(self::once())->method('setStatus')->with(SubmissionStatus::AwaitingPayment);
-
-        $repo->expects(self::once())->method('save')->with($submission);
+        $repo->expects(self::once())->method('save');
 
         $creator = new SubmissionCreator(
             priceCalculator: $priceCalculator,
             submissions: $repo,
-            factory: $factory,
             eventDispatcher: $bus,
             conditionEvaluator: $this->createConfiguredStub(\Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface::class, [
                 'visibleFields' => new \Yiggle\Hive\Form\Domain\Condition\VisibilityMap([
@@ -136,7 +117,8 @@ final class SubmissionCreatorTest extends TestCase
 
         $result = $creator->create($wizard, $data, 'EUR');
 
-        self::assertSame($submission, $result['submission']);
+        self::assertSame(500, $result['submission']->getTotalAmountCents());
+        self::assertSame(SubmissionStatus::AwaitingPayment, $result['submission']->getStatus());
         self::assertTrue($result['held']);
     }
 }

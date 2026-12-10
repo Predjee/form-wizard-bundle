@@ -81,21 +81,14 @@ final class SubmissionCsvExporterTest extends TestCase
 
         $exporter = new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($priceCalculator), $fieldValueMapper, $translator, new \Yiggle\Hive\Form\Application\Condition\ConditionEvaluator(), new \Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])));
 
-        $field = $this->createConfiguredStub(Field::class, [
-            'getName' => 'first_name',
-            'getLabel' => 'First name',
-            'getType' => 'text',
-            'getConfig' => [],
-        ]);
+        $field = new Field();
+        $field->setName('first_name');
+        $field->setLabel('First name');
+        $field->setType('text');
+        $field->setConfig([]);
 
-        $stepField = $this->createConfiguredStub(StepField::class, [
-            'getField' => $field,
-        ]);
-
-        $step = $this->createConfiguredStub(Step::class, [
-            'getUuid' => 'step-1',
-            'getStepFields' => [$stepField],
-        ]);
+        $step = new Step('step-1');
+        $step->addStepField(new StepField($step, $field));
 
         $wizard = $this->createConfiguredStub(FormInterface::class, [
             'getSteps' => [$step],
@@ -153,28 +146,21 @@ final class SubmissionCsvExporterTest extends TestCase
 
         $fieldValueMapper = new FieldValueMapper();
 
-        $field = $this->createConfiguredStub(Field::class, [
-            'getName' => 'participants',
-            'getLabel' => 'Participants',
-            'getType' => 'wizard_repeatable_group',
-            'getConfig' => [
-                'rowFields' => [
-                    [
-                        'name' => 'name',
-                        'label' => 'Name',
-                    ],
+        $field = new Field();
+        $field->setName('participants');
+        $field->setLabel('Participants');
+        $field->setType('wizard_repeatable_group');
+        $field->setConfig([
+            'rowFields' => [
+                [
+                    'name' => 'name',
+                    'label' => 'Name',
                 ],
             ],
         ]);
 
-        $stepField = $this->createConfiguredStub(StepField::class, [
-            'getField' => $field,
-        ]);
-
-        $step = $this->createConfiguredStub(Step::class, [
-            'getUuid' => 'step-1',
-            'getStepFields' => [$stepField],
-        ]);
+        $step = new Step('step-1');
+        $step->addStepField(new StepField($step, $field));
 
         $wizard = $this->createConfiguredStub(FormInterface::class, [
             'getSteps' => [$step],

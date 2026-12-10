@@ -22,7 +22,7 @@ use Yiggle\Hive\Shared\Domain\Money\Money;
 #[ORM\Table(name: 'hive_refunds')]
 #[ORM\UniqueConstraint(name: 'hive_refunds_order_key', columns: ['order_id', 'idempotency_key'])]
 #[ORM\UniqueConstraint(name: 'hive_refunds_order_sequence', columns: ['order_id', 'sequence'])]
-class Refund
+final class Refund
 {
     /**
      * The idempotency key prefix of a refund made at the payment provider itself, outside the admin.

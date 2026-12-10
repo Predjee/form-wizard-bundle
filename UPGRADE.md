@@ -286,13 +286,14 @@ does. In `Yiggle\Hive\…`:
 
 | 0.5 | 0.6 |
 |-----|-----|
-| `Form\Domain\Model\WizardFormInterface`, `BaseWizardForm`, `WizardFormFactoryInterface`, `WizardRenderVariant` | `Form\Domain\Model\FormInterface`, `BaseForm`, `FormFactoryInterface`, `RenderVariant` |
-| `Form\Domain\Repository\WizardFormRepositoryInterface`, `Form\Infrastructure\Doctrine\WizardFormRepository` | `FormRepositoryInterface`, `FormRepository` |
+| `Form\Domain\Model\WizardFormInterface`, `WizardRenderVariant` | `Form\Domain\Model\FormInterface`, `RenderVariant` |
+| `BaseWizardForm`, `WizardFormFactoryInterface`, `BaseWizardSubmission`, `WizardSubmissionFactoryInterface`, `Form\Infrastructure\Doctrine\WizardFormRepository`, `Submission\Infrastructure\Doctrine\WizardSubmissionRepository` | gone, see [final entities](#05-to-06-final-entities) |
+| `Form\Domain\Repository\WizardFormRepositoryInterface` | `FormRepositoryInterface` |
 | `Form\Domain\FieldType\WizardFieldTypeHandlerInterface`, `#[AsWizardFieldType]`, `AbstractWizardFieldTypeHandler` | `FieldTypeHandlerInterface`, `#[AsFieldType]`, `AbstractFieldTypeHandler` |
 | `Form\Application\Validation\InvalidWizardDefinition` | `InvalidFormDefinition` |
 | `Form\Application\Admin\WizardFormListColumnInterface` | `FormListColumnInterface` |
-| `Submission\Domain\Model\WizardSubmissionInterface`, `BaseWizardSubmission`, `WizardSubmissionFactoryInterface` | `SubmissionInterface`, `BaseSubmission`, `SubmissionFactoryInterface` |
-| `Submission\Domain\Repository\WizardSubmissionRepositoryInterface`, `Submission\Infrastructure\Doctrine\WizardSubmissionRepository` | `SubmissionRepositoryInterface`, `SubmissionRepository` |
+| `Submission\Domain\Model\WizardSubmissionInterface` | `SubmissionInterface` |
+| `Submission\Domain\Repository\WizardSubmissionRepositoryInterface` | `SubmissionRepositoryInterface` |
 | `Submission\Domain\Event\WizardSubmissionCreatedEvent`, `WizardSubmissionCompletedEvent` | `SubmissionCreatedEvent`, `SubmissionCompletedEvent` |
 | `Submission\Application\Message\CompleteWizard` | `CompleteSubmission` |
 | `Submission\Application\Provider\WizardFormProviderInterface` | `FormProviderInterface` |
@@ -358,6 +359,28 @@ change only where they used a removed interface:
 
 A handler that implements `FieldTypeHandlerInterface` directly also adds `takesAnswers()`, `getAdminIcon()` and
 `getAdminCategory()`.
+
+## 0.5 to 0.6: final entities
+
+The bundle's entities are `final` and `@internal`
+([ADR 030](docs/adr/030-target-architecture-before-1-0.md)); a host no longer replaces the form or submission
+model. The `objects` configuration key, `BaseForm`, `BaseSubmission`, `FormFactoryInterface`,
+`SubmissionFactoryInterface` and extending the Doctrine repositories are gone. Inject `FormRepositoryInterface` or
+`SubmissionRepositoryInterface` to read them.
+
+The bundle now needs `doctrine/orm` 3.4 and, on DoctrineBundle 2, version 2.19; it switches on
+`enable_native_lazy_objects` there, as Doctrine loads final entities lazily only that way.
+
+**A host model with own columns.** Move the extra data to an entity of your own that refers to the form or
+submission by its uuid, and remove the `objects` configuration:
+
+1. Create the entity, for example `App\Entity\FormCostCenter` with a `formUuid` column (unique) and the extra
+   columns.
+2. In a migration, create its table and copy the columns from `hive_forms` (or `hive_submission`):
+   `INSERT INTO app_form_cost_center (form_uuid, cost_center) SELECT uuid, cost_center FROM hive_forms`, then drop
+   the columns from the bundle table.
+3. Read and write it where you used the subclass: a settings section's `read()` and `write()` get the form, so
+   look up your entity by `$form->getUuid()` (see [Own data](docs/developer/extending/own-data.md)).
 
 ## 0.5 to 0.6: stylesheet
 
@@ -602,12 +625,11 @@ protected against overwriting someone else's changes.
 - *Now `@internal`.* Steps, fields, step fields (`Form\Domain\Model`), the mail settings with their status mails and
   branding, the availability settings and the completion messages are edited in the admin only. The
   `FormInterface` methods that return or take them (`getSteps()`, `getOrderedSteps()`, `addStep()`,
-  `removeStep()`, `clearSteps()` and the getters and setters of the three settings) are `@internal` as well; they stay
-  on `BaseForm` but may change in a minor release. Read a form's questions through Twig or the form admin API.
-- *Use only.* `FormInterface`, `SubmissionInterface`, their factories and repositories, the payment
-  lookups, `FormProviderInterface`, `ConditionEvaluatorInterface` and `SubmissionMailerInterface` are for calling,
-  not for implementing: extend `BaseForm`, `BaseSubmission` and the Doctrine repositories, decorate the
-  services. A minor release may add methods to them.
+  `removeStep()`, `clearSteps()` and the getters and setters of the three settings) are `@internal` as well and may
+  change in a minor release. Read a form's questions through Twig or the form admin API.
+- *Use only.* `FormInterface`, `SubmissionInterface`, their repositories, the payment lookups,
+  `FormProviderInterface`, `ConditionEvaluatorInterface` and `SubmissionMailerInterface` are for calling, not for
+  implementing: decorate the services. A minor release may add methods to them.
 
 **Step fields.** The builder moves step fields between steps with their uuid, so a step's step fields no longer use
 orphan removal. Removing a step field from its step only detaches it; code that deletes step fields itself must also

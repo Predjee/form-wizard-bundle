@@ -12,7 +12,7 @@ use Yiggle\Hive\Form\Application\Pricing\NoPaymentProfile;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
-use Yiggle\Hive\Submission\Domain\Model\SubmissionFactoryInterface;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
@@ -22,7 +22,6 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 final readonly class SampleSubmissionFactory
 {
     public function __construct(
-        private SubmissionFactoryInterface $factory,
         private PriceCalculatorInterface $priceCalculator,
         private TranslatorInterface $translator,
         private FieldTypeRegistryInterface $fieldTypes,
@@ -44,7 +43,7 @@ final readonly class SampleSubmissionFactory
             }
         }
 
-        $submission = $this->factory->createNew();
+        $submission = new Submission();
         $submission->setForm($form);
         $submission->setData($data);
         $submission->setCurrency($this->payments->currency($form));

@@ -5,14 +5,201 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Uid\Uuid;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * Default entity; hosts that need own columns configure a subclass of {@see BaseSubmission} instead.
- *
  * @internal
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_submission')]
-class Submission extends BaseSubmission
+final class Submission implements SubmissionInterface
 {
+    #[ORM\Id]
+    #[ORM\Column(name: 'uuid', type: 'string', length: 36)]
+    private string $uuid;
+
+    #[ORM\ManyToOne(targetEntity: FormInterface::class)]
+    #[ORM\JoinColumn(name: 'form_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
+    private FormInterface $form;
+
+    /**
+     * @var array<string, mixed> $data
+     */
+    #[ORM\Column(name: 'data', type: 'json')]
+    private array $data = [];
+
+    #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
+    private \DateTimeImmutable $createdAt;
+
+    #[ORM\Column(name: 'status', length: 20, enumType: SubmissionStatus::class)]
+    private SubmissionStatus $status;
+
+    #[ORM\Column(name: 'completed_at', type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $completedAt = null;
+
+    #[ORM\Column(name: 'total_amount_cents', type: 'integer', nullable: true)]
+    private ?int $totalAmountCents = null;
+
+    #[ORM\Column(name: 'currency', type: 'string', length: 3, options: [
+        'default' => 'EUR',
+    ])]
+    private string $currency = 'EUR';
+
+    #[ORM\Column(name: 'return_url', type: 'string', length: 2048, nullable: true)]
+    private ?string $returnUrl = null;
+
+    #[ORM\Column(name: 'hold_started_at', type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $holdStartedAt = null;
+
+    #[ORM\Column(name: 'handled_at', type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $handledAt = null;
+
+    #[ORM\Column(name: 'internal_note', type: 'text', nullable: true)]
+    private ?string $internalNote = null;
+
+    public function __construct(?string $uuid = null)
+    {
+        $this->uuid = $uuid ?: Uuid::v7()->toRfc4122();
+        $this->createdAt = new \DateTimeImmutable();
+        $this->status = SubmissionStatus::Submitted;
+    }
+
+    public function getUuid(): string
+    {
+        return $this->uuid;
+    }
+
+    public function getForm(): FormInterface
+    {
+        return $this->form;
+    }
+
+    public function setForm(FormInterface $form): static
+    {
+        $this->form = $form;
+
+        return $this;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function getData(): array
+    {
+        return $this->data;
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    public function setData(array $data): static
+    {
+        $this->data = $data;
+        return $this;
+    }
+
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    public function getStatus(): SubmissionStatus
+    {
+        return $this->status;
+    }
+
+    public function setStatus(SubmissionStatus $status): static
+    {
+        $this->status = $status;
+        if ($status === SubmissionStatus::Completed) {
+            $this->completedAt ??= new \DateTimeImmutable();
+        }
+
+        return $this;
+    }
+
+    public function getCompletedAt(): ?\DateTimeImmutable
+    {
+        return $this->completedAt;
+    }
+
+    public function getTotalAmountCents(): ?int
+    {
+        return $this->totalAmountCents;
+    }
+
+    public function setTotalAmountCents(?int $cents): static
+    {
+        $this->totalAmountCents = $cents;
+        return $this;
+    }
+
+    public function getCurrency(): string
+    {
+        return $this->currency;
+    }
+
+    public function setCurrency(string $currency): static
+    {
+        $this->currency = strtoupper($currency);
+        return $this;
+    }
+
+    public function getTotalAmount(): ?string
+    {
+        if ($this->totalAmountCents === null) {
+            return null;
+        }
+
+        return number_format($this->totalAmountCents / 100, 2, '.', '');
+    }
+
+    public function getReturnUrl(): ?string
+    {
+        return $this->returnUrl;
+    }
+
+    public function setReturnUrl(?string $returnUrl): static
+    {
+        $this->returnUrl = $returnUrl;
+
+        return $this;
+    }
+
+    public function getHoldStartedAt(): ?\DateTimeImmutable
+    {
+        return $this->holdStartedAt;
+    }
+
+    public function startHold(\DateTimeImmutable $at): static
+    {
+        $this->holdStartedAt = $at;
+
+        return $this;
+    }
+
+    public function getHandledAt(): ?\DateTimeImmutable
+    {
+        return $this->handledAt;
+    }
+
+    public function setHandledAt(?\DateTimeImmutable $handledAt): static
+    {
+        $this->handledAt = $handledAt;
+
+        return $this;
+    }
+
+    public function getInternalNote(): ?string
+    {
+        return $this->internalNote;
+    }
+
+    public function setInternalNote(?string $internalNote): static
+    {
+        $this->internalNote = $internalNote;
+
+        return $this;
+    }
 }

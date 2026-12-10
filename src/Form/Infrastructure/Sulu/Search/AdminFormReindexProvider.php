@@ -10,7 +10,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
-use Yiggle\Hive\Form\Domain\Model\BaseForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 
 /**
  * Feeds the forms into Sulu's admin search. Trashed forms are left out, so a reindex after trashing removes them.
@@ -22,12 +22,8 @@ final readonly class AdminFormReindexProvider implements ReindexProviderInterfac
 {
     public const string INDEX = 'admin';
 
-    /**
-     * @param class-string<BaseForm> $formClass
-     */
     public function __construct(
         private EntityManagerInterface $entityManager,
-        private string $formClass,
     ) {
     }
 
@@ -81,7 +77,7 @@ final readonly class AdminFormReindexProvider implements ReindexProviderInterfac
     private function activeForms(): QueryBuilder
     {
         return $this->entityManager->createQueryBuilder()
-            ->from($this->formClass, 'form')
+            ->from(Form::class, 'form')
             ->where('form.trashedAt IS NULL');
     }
 

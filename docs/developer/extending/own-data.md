@@ -1,59 +1,47 @@
 # Own data on forms and submissions
 
 > **Who is this for:** developers who store extra data on forms or submissions and edit or list it in the Sulu admin.
-> **What you will know:** how to replace the form and submission entities, add admin fields and add list columns.
+> **What you will know:** where to keep own data next to a form or submission, how to add admin fields and list
+> columns.
 
 | `@api` type | Role |
 |-------------|------|
-| `Form\Domain\Model\BaseForm`, `Submission\Domain\Model\BaseSubmission` | Base classes your entities extend. |
-| `Form\Domain\Model\FormFactoryInterface`, `Submission\Domain\Model\SubmissionFactoryInterface` | Create instances of the configured class. |
+| `Form\Domain\Repository\FormRepositoryInterface`, `Submission\Domain\Repository\SubmissionRepositoryInterface` | Read forms and submissions. |
 | `Form\Application\Admin\Settings\FormSettingsSectionInterface` | A section of your own on a form settings tab: fields, availability and storage (autoconfigured). |
 | `Form\Application\Admin\FormListColumnInterface`, `Submission\Application\Admin\SubmissionListColumnInterface` | Add values to the admin lists (autoconfigured). |
 
-## Replace the entity
+## Keep your data in an entity of your own
 
-The bundle ships default form and submission entities. To store your own data, **extend `BaseForm` or
-`BaseSubmission`; do not implement `FormInterface` or `SubmissionInterface` yourself**. The base classes carry the
-mapping, invariants and relations the bundle relies on.
+The bundle's entities are final: you do not extend them or add columns to their tables. Store your data in an entity
+of your own that refers to the form or submission by its uuid, so it survives bundle updates and its migrations
+stay yours.
 
 ```php
-// src/Entity/Form.php
+// src/Entity/FormCostCenter.php
 namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
-use Yiggle\Hive\Form\Domain\Model\BaseForm;
 
 #[ORM\Entity]
-#[ORM\Table(name: 'hive_forms')] // keep the bundle table, add your columns to it
-class Form extends BaseForm
+#[ORM\Table(name: 'app_form_cost_center')]
+class FormCostCenter
 {
-    #[ORM\Column(name: 'cost_center', length: 32, nullable: true)]
-    private ?string $costCenter = null;
+    public function __construct(
+        #[ORM\Id]
+        #[ORM\Column(name: 'form_uuid', length: 36)]
+        private string $formUuid,
+        #[ORM\Column(name: 'cost_center', length: 32)]
+        private string $costCenter,
+    ) {
+    }
 
-    public function getCostCenter(): ?string { return $this->costCenter; }
-    public function setCostCenter(?string $costCenter): void { $this->costCenter = $costCenter; }
+    public function getCostCenter(): string { return $this->costCenter; }
+    public function changeTo(string $costCenter): void { $this->costCenter = $costCenter; }
 }
 ```
 
-Submissions work the same way with `Submission\Domain\Model\BaseSubmission` and table `hive_submission`.
-
-```yaml
-# config/packages/yiggle_hive.yaml
-yiggle_hive:
-    objects:
-        form:
-            model: App\Entity\Form
-        submission:
-            model: App\Entity\Submission
-```
-
-- The bundle resolves `FormInterface` / `SubmissionInterface` to your class for Doctrine and unmaps
-  its own default entity, so only your class maps the table. Generate a migration for your columns.
-- Create instances through `FormFactoryInterface` / `SubmissionFactoryInterface`, never with `new`
-  on the bundle classes. Type-hint the interfaces; check `instanceof` your class where you need your fields.
-- `objects.{form,submission}.repository` takes a service id implementing the repository interface, if you need
-  your own queries. Extend the bundle repository rather than rewriting it.
-- The default configuration needs no change and no migration.
+Delete your rows when a form is removed for good, for example in a listener on the form's removal, or give the
+column a foreign key to `hive_forms.uuid` with `ON DELETE CASCADE` in your migration.
 
 ## Own settings in the form admin
 
@@ -69,6 +57,12 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 
 final readonly class CostCenterSection implements FormSettingsSectionInterface
 {
+    public function __construct(
+        private FormCostCenterRepository $costCenters,
+        private EntityManagerInterface $entityManager,
+    ) {
+    }
+
     public static function key(): string
     {
         return 'app.cost_center';
@@ -102,14 +96,23 @@ final readonly class CostCenterSection implements FormSettingsSectionInterface
 
     public function read(FormInterface $form): array
     {
-        return ['costCenter' => $form instanceof Form ? $form->getCostCenter() : null];
+        return ['costCenter' => $this->costCenters->find($form->getUuid())?->getCostCenter()];
     }
 
     public function write(FormInterface $form, array $payload): void
     {
-        if ($form instanceof Form && \array_key_exists('costCenter', $payload)) {
-            $form->setCostCenter(\is_string($payload['costCenter']) && $payload['costCenter'] !== '' ? $payload['costCenter'] : null);
+        if (! \array_key_exists('costCenter', $payload)) {
+            return;
         }
+
+        $costCenter = \is_string($payload['costCenter']) && $payload['costCenter'] !== '' ? $payload['costCenter'] : null;
+        $stored = $this->costCenters->find($form->getUuid());
+        match (true) {
+            $costCenter === null && $stored !== null => $this->entityManager->remove($stored),
+            $costCenter === null => null,
+            $stored !== null => $stored->changeTo($costCenter),
+            default => $this->entityManager->persist(new FormCostCenter($form->getUuid(), $costCenter)),
+        };
     }
 }
 ```
@@ -143,7 +146,7 @@ say. Write the message in ICU format in plain words, without technical terms:
 ```php
 public function summary(FormInterface $form): ?SettingsSummary
 {
-    $code = $form instanceof Form ? $form->getCostCenter() : null;
+    $code = $this->costCenters->find($form->getUuid())?->getCostCenter();
 
     return new SettingsSummary('app.cost_center.summary', [
         'booked' => $code === null ? 'no' : 'yes',
@@ -229,9 +232,14 @@ extend one the same way. Host list or form XML with a bundle key is not read: th
 ```php
 final readonly class CostCenterListColumn implements FormListColumnInterface
 {
+    public function __construct(
+        private FormCostCenterRepository $costCenters,
+    ) {
+    }
+
     public function columns(FormInterface $form): array
     {
-        return ['costCenter' => $form instanceof Form ? $form->getCostCenter() : null];
+        return ['costCenter' => $this->costCenters->find($form->getUuid())?->getCostCenter()];
     }
 }
 ```

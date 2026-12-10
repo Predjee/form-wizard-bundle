@@ -16,7 +16,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_sent_notifications')]
 #[ORM\UniqueConstraint(name: 'hive_sent_notification_unique', columns: ['submission_uuid', 'type'])]
-class SentMail
+final class SentMail
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]

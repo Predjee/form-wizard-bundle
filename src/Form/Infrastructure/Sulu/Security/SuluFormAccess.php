@@ -8,8 +8,8 @@ use Doctrine\ORM\EntityManagerInterface;
 use Sulu\Bundle\SecurityBundle\Entity\AccessControl;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Sulu\Component\Security\Authorization\SecurityCondition;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
+use Yiggle\Hive\Form\Domain\Model\Form;
 
 /**
  * Sulu's object permissions on the configured form class, stored in its `se_access_controls` table.
@@ -21,8 +21,6 @@ final readonly class SuluFormAccess implements FormAccessInterface
     public function __construct(
         private SecurityCheckerInterface $securityChecker,
         private EntityManagerInterface $entityManager,
-        #[Autowire(param: 'yiggle_hive.model.form.class')]
-        private string $formClass,
     ) {
     }
 
@@ -30,7 +28,7 @@ final readonly class SuluFormAccess implements FormAccessInterface
     public function isGranted(string $formUuid, string $securityContext, string $permission): bool
     {
         return $this->securityChecker->hasPermission(
-            new SecurityCondition($securityContext, null, $this->formClass, $formUuid),
+            new SecurityCondition($securityContext, null, Form::class, $formUuid),
             $permission,
         );
     }
@@ -54,7 +52,7 @@ final readonly class SuluFormAccess implements FormAccessInterface
             ->select('DISTINCT accessControl.entityId')
             ->from(AccessControl::class, 'accessControl')
             ->where('accessControl.entityClass = :class')
-            ->setParameter('class', $this->formClass)
+            ->setParameter('class', Form::class)
             ->getQuery()
             ->getSingleColumnResult();
 

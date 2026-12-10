@@ -30,7 +30,6 @@ use Yiggle\Hive\Submission\Domain\Event\SubmissionCreatedEvent;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
-use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionFactory;
 use Yiggle\Hive\Tests\Support\Notification\BuildsSubmissionMailer;
 use Yiggle\Hive\Tests\Support\Payment\BuildsPaymentCompletionGate;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
@@ -139,7 +138,7 @@ final class ConditionConsumersTest extends TestCase
         }));
         $events = $this->createMock(EventDispatcherInterface::class);
         $events->expects(self::once())->method('dispatch')->with(self::callback(static fn (SubmissionCreatedEvent $event): bool => $event->payload === $expected));
-        $creator = new SubmissionCreator($this->calculator(), $repository, new SubmissionFactory(Submission::class), $events, new ConditionEvaluator(), $this->paymentCompletionGate($this->createStub(PaymentInitiatorInterface::class), $this->paymentSettings));
+        $creator = new SubmissionCreator($this->calculator(), $repository, $events, new ConditionEvaluator(), $this->paymentCompletionGate($this->createStub(PaymentInitiatorInterface::class), $this->paymentSettings));
         $result = $creator->create($wizard, $data, 'EUR');
         self::assertTrue($result['held']);
         self::assertArrayHasKey('paid', $data->steps['second']);

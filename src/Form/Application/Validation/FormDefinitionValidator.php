@@ -121,7 +121,7 @@ final readonly class FormDefinitionValidator
         }
 
         $config = $field->getConfig();
-        $problems = trim($field->getLabel() ?? '') === '' ? [\sprintf('%s has no label.', ucfirst($label))] : [];
+        $problems = trim($field->getLabel()) === '' ? [\sprintf('%s has no label.', ucfirst($label))] : [];
         $problems = [...$problems, ...$this->roleProblems($config['role'] ?? null, $field->getType(), $label, $roles)];
         $source = $field->getOptionSource();
         if ($source !== null && ! $this->optionSources->has($source)) {

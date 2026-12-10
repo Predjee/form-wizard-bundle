@@ -15,7 +15,7 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_steps')]
-class Step
+final class Step
 {
     #[ORM\Id]
     #[ORM\Column(name: 'uuid', type: 'string', length: 36)]

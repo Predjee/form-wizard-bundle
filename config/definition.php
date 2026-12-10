@@ -2,11 +2,8 @@
 
 declare(strict_types=1);
 
-use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
-use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Yiggle\Hive\Notification\Application\Mail\Branding\MailBrandingResolver;
-use Yiggle\Hive\YiggleHiveBundle;
 
 /*
  * Configuration tree of `yiggle_hive`, imported by the bundle class. Every node has an info() so
@@ -14,39 +11,6 @@ use Yiggle\Hive\YiggleHiveBundle;
  * messages say what is allowed, Symfony prefixes them with the option path.
  */
 return static function (DefinitionConfigurator $definition): void {
-    // Aggregate roots hosts may extend with their own data.
-    $objectsNode = static function (): ArrayNodeDefinition {
-        $objects = new TreeBuilder('objects')->getRootNode()
-            ->info('Entity and repository classes of the aggregate roots. Extend the base class to add data; do not implement the interface yourself.')
-            ->addDefaultsIfNotSet();
-        $children = $objects->children();
-        foreach (YiggleHiveBundle::OBJECTS as $name => $object) {
-            $children
-                ->arrayNode($name)
-                ->info(\sprintf('The %s aggregate root.', $name))
-                ->addDefaultsIfNotSet()
-                ->children()
-                ->scalarNode('model')
-                ->info('Entity class; must extend ' . $object['base'] . '.')
-                ->example('App\\Entity\\' . ucfirst($name))
-                ->defaultValue($object['model'])
-                ->validate()
-                ->ifTrue(static fn (mixed $class): bool => ! \is_string($class) || ! is_subclass_of($class, $object['base']))
-                ->thenInvalid('%s is not a class extending ' . $object['base'] . '. Extend that class, or remove the option to use the default.')
-                ->end()
-                ->end()
-                ->scalarNode('repository')
-                ->info('Service id; must implement ' . $object['repository_interface'] . '.')
-                ->defaultValue($object['repository'])
-                ->cannotBeEmpty()
-                ->end()
-                ->end()
-                ->end();
-        }
-
-        return $objects;
-    };
-
     $definition->rootNode()
         ->info('Yiggle Hive: multi-step forms with mails, uploads, webhooks and optional payments.')
         ->addDefaultsIfNotSet()
@@ -99,7 +63,6 @@ return static function (DefinitionConfigurator $definition): void {
         ->end()
         ->end()
         ->end()
-        ->append($objectsNode())
         ->arrayNode('notifiers')
         ->info('Defaults of the outgoing mails; a form can set its own sender.')
         ->addDefaultsIfNotSet()

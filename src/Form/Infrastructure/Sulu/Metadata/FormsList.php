@@ -4,26 +4,16 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Form\Infrastructure\Sulu\Metadata;
 
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListBuilder;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface;
-use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Model\Form;
 
 /**
  * @internal
  */
 final readonly class FormsList implements AdminListInterface
 {
-    /**
-     * @param class-string<FormInterface> $formClass
-     */
-    public function __construct(
-        #[Autowire(param: 'yiggle_hive.model.form.class')]
-        private string $formClass,
-    ) {
-    }
-
     #[\Override]
     public static function key(): string
     {
@@ -33,7 +23,7 @@ final readonly class FormsList implements AdminListInterface
     #[\Override]
     public function build(AdminListBuilder $list): void
     {
-        $list->entity($this->formClass);
+        $list->entity(Form::class);
         $list->column('id', 'yiggle_hive.admin.id')->entityField('uuid');
         $list->column('title', 'yiggle_hive.form.title')->visible()->searchable();
         $list->column('places', 'yiggle_hive.form.places')->visible()->notSortable()

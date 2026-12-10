@@ -22,7 +22,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_order_lines')]
-class OrderLine
+final class OrderLine
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]

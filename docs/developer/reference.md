@@ -53,7 +53,6 @@ Inject these by interface. They are the supported way to read and act on forms a
 | `Submission\Application\Provider\FormProviderInterface` | Read forms, a submission by reference, and paged submissions per form with their count. Public, so also usable from a controller. |
 | `Form\Domain\Repository\FormRepositoryInterface` | Load and save forms when you change your own fields on them. |
 | `Submission\Domain\Repository\SubmissionRepositoryInterface` | Load and save submissions, for example to complete one your gate held. |
-| `Form\Domain\Model\FormFactoryInterface`, `Submission\Domain\Model\SubmissionFactoryInterface` | Create a form or submission of the configured class. |
 | `Form\Domain\Condition\ConditionEvaluatorInterface` | Ask which fields and options are visible for a set of answers. |
 | `Notification\Application\Mail\Port\SubmissionMailerInterface` | Send a submission's mails again, or test mails to an address. |
 | `Submission\Application\Security\ReturnUrlServiceInterface` | Validate and sign return URLs, for example in a payment provider. |

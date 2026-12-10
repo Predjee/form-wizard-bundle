@@ -6,32 +6,21 @@ namespace Yiggle\Hive\Form\Infrastructure\Doctrine;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\Hive\Form\Domain\Model\BaseForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 
 /**
- * Default repository of the configured form model (`yiggle_hive.objects.form`).
+ * @extends ServiceEntityRepository<Form>
  *
- * @extends ServiceEntityRepository<BaseForm>
- *
- * Extend it for own queries (`objects.*.repository`); inject the repository interface, not this class.
- *
- * @api
+ * @internal
  */
-class FormRepository extends ServiceEntityRepository implements FormRepositoryInterface
+final class FormRepository extends ServiceEntityRepository implements FormRepositoryInterface
 {
-    /**
-     * @param class-string<BaseForm> $entityClass
-     */
-    public function __construct(
-        ManagerRegistry $registry,
-        #[Autowire(param: 'yiggle_hive.model.form.class')]
-        string $entityClass,
-    ) {
-        parent::__construct($registry, $entityClass);
+    public function __construct(ManagerRegistry $registry)
+    {
+        parent::__construct($registry, Form::class);
     }
 
     #[\Override]
@@ -130,10 +119,10 @@ class FormRepository extends ServiceEntityRepository implements FormRepositoryIn
         return $form;
     }
 
-    private function entity(FormInterface $wizardForm): BaseForm
+    private function entity(FormInterface $wizardForm): Form
     {
-        if (! $wizardForm instanceof BaseForm) {
-            throw new \InvalidArgumentException(sprintf('Expected a subclass of %s, got %s.', BaseForm::class, $wizardForm::class));
+        if (! $wizardForm instanceof Form) {
+            throw new \InvalidArgumentException(sprintf('Expected a %s, got %s.', Form::class, $wizardForm::class));
         }
 
         return $wizardForm;

@@ -8,13 +8,18 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
-use Yiggle\Hive\Tests\Fixtures\Extension\Entity\ExtendedForm;
 
 /**
- * A host's own settings section for the extra form column, as documented in docs/developer/extending/own-data.md.
+ * A host's own settings section for data it keeps next to a form, keyed by the form's uuid, as documented in
+ * docs/developer/extending/own-data.md.
  */
 final readonly class CostCenterSection implements FormSettingsSectionInterface
 {
+    public function __construct(
+        private CostCenters $costCenters = new CostCenters(),
+    ) {
+    }
+
     #[\Override]
     public static function key(): string
     {
@@ -56,18 +61,18 @@ final readonly class CostCenterSection implements FormSettingsSectionInterface
     public function read(FormInterface $form): array
     {
         return [
-            'costCenter' => $form instanceof ExtendedForm ? $form->getCostCenter() : null,
+            'costCenter' => $this->costCenters->of($form->getUuid()),
         ];
     }
 
     #[\Override]
     public function write(FormInterface $form, array $payload): void
     {
-        if (! $form instanceof ExtendedForm || ! \array_key_exists('costCenter', $payload)) {
+        if (! \array_key_exists('costCenter', $payload)) {
             return;
         }
 
         $costCenter = $payload['costCenter'];
-        $form->setCostCenter(\is_string($costCenter) && $costCenter !== '' ? $costCenter : null);
+        $this->costCenters->set($form->getUuid(), \is_string($costCenter) && $costCenter !== '' ? $costCenter : null);
     }
 }

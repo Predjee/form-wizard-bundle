@@ -34,7 +34,7 @@ final readonly class FieldPriceLines
     {
         $field = $stepField->getField();
         $name = $field->getName();
-        $fallback = $field->getLabel() ?? $name;
+        $fallback = $field->getLabel();
         $config = $field->getConfig();
         $type = $field->getType();
 

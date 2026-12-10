@@ -16,7 +16,7 @@ use Yiggle\Hive\Submission\Application\FieldValue\DateAnswer;
 use Yiggle\Hive\Submission\Application\Receipt\NoStoredReceipts;
 use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
 use Yiggle\Hive\Submission\Domain\Event\SubmissionCreatedEvent;
-use Yiggle\Hive\Submission\Domain\Model\SubmissionFactoryInterface;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
@@ -34,7 +34,6 @@ final readonly class SubmissionCreator implements SubmissionCreatorInterface
     public function __construct(
         private PriceCalculatorInterface $priceCalculator,
         private SubmissionRepositoryInterface $submissions,
-        private SubmissionFactoryInterface $factory,
         private EventDispatcherInterface $eventDispatcher,
         private ConditionEvaluatorInterface $conditionEvaluator,
         private CompletionGateInterface $completionGate,
@@ -58,7 +57,7 @@ final readonly class SubmissionCreator implements SubmissionCreatorInterface
             $submittedData = $processor->process($wizard, $submittedData);
         }
 
-        $submission = $this->factory->createNew();
+        $submission = new Submission();
 
         $submission->setForm($wizard);
         $submission->setData(DateAnswer::storable($this->uploads?->finalize($wizard, $submittedData, $submission->getUuid()) ?? $submittedData));

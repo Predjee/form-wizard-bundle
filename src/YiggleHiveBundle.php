@@ -14,27 +14,15 @@ use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 use Yiggle\Hive\Form\Application\Kind\AsFormKind;
 use Yiggle\Hive\Form\Application\OptionSource\AsOptionSource;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
-use Yiggle\Hive\Form\Domain\Model\BaseForm;
-use Yiggle\Hive\Form\Domain\Model\Form;
-use Yiggle\Hive\Form\Domain\Model\FormInterface;
-use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
-use Yiggle\Hive\Form\Infrastructure\Doctrine\FormRepository;
 use Yiggle\Hive\Form\Infrastructure\Symfony\DependencyInjection\Compiler\AdminMetadataKeysPass;
 use Yiggle\Hive\Form\Infrastructure\Symfony\DependencyInjection\Compiler\SettingsSectionKeysPass;
 use Yiggle\Hive\Ordering\Application\OrderLine\AsOrderLineSource;
 use Yiggle\Hive\Ordering\Infrastructure\Symfony\OrderLineSourceKindsPass;
 use Yiggle\Hive\Payment\Application\AsPaymentProvider;
 use Yiggle\Hive\Pricing\Domain\FieldType\FieldPriceInterface;
-use Yiggle\Hive\Shared\Infrastructure\Doctrine\ReplacedModelMetadataListener;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\RegisterIntlExtensionPass;
-use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\ResolveTargetEntitiesPass;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\SetupCheckFactsPass;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\UniqueTaggedKeysPass;
-use Yiggle\Hive\Submission\Domain\Model\BaseSubmission;
-use Yiggle\Hive\Submission\Domain\Model\Submission;
-use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
-use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
-use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionRepository;
 
 /**
  * Composition root: only wires. The configuration tree lives in config/definition.php, services and prepended
@@ -44,28 +32,6 @@ use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionRepository;
  */
 final class YiggleHiveBundle extends AbstractBundle
 {
-    /**
-     * Aggregate roots hosts may extend with their own data.
-     *
-     * @internal read by config/definition.php
-     */
-    public const array OBJECTS = [
-        'form' => [
-            'interface' => FormInterface::class,
-            'base' => BaseForm::class,
-            'model' => Form::class,
-            'repository_interface' => FormRepositoryInterface::class,
-            'repository' => FormRepository::class,
-        ],
-        'submission' => [
-            'interface' => SubmissionInterface::class,
-            'base' => BaseSubmission::class,
-            'model' => Submission::class,
-            'repository_interface' => SubmissionRepositoryInterface::class,
-            'repository' => SubmissionRepository::class,
-        ],
-    ];
-
     /**
      * Load order matters: the money contexts replace aliases the core contexts register.
      */
@@ -80,7 +46,6 @@ final class YiggleHiveBundle extends AbstractBundle
 
         // Run after autoconfiguration and before Twig collects its extension services.
         $container->addCompilerPass(new RegisterIntlExtensionPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 5);
-        $container->addCompilerPass(new ResolveTargetEntitiesPass());
         $container->addCompilerPass(new SetupCheckFactsPass());
         $container->addCompilerPass(new OrderLineSourceKindsPass());
         // After decoration, so a decorator that replaces a bundle section is the one checked.
@@ -116,23 +81,11 @@ final class YiggleHiveBundle extends AbstractBundle
         foreach (self::CONTEXTS as $context) {
             $container->import('../config/services/' . $context . '.php');
         }
-
-        /** @var array<string, array{model: class-string, repository: string}> $objects */
-        $objects = $config['objects'];
-        self::loadObjects($objects, $container, $builder);
     }
 
     #[\Override]
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        // Prepended config of bundles that load before this one (sulu_admin) reads the model parameters.
-        foreach (self::OBJECTS as $name => $object) {
-            $builder->setParameter(
-                \sprintf('yiggle_hive.model.%s.class', $name),
-                self::configuredModel($builder, $name) ?? $object['model'],
-            );
-        }
-
         // Not every context prepends configuration of other bundles.
         foreach (glob(\dirname(__DIR__) . '/config/prepend/*.php') ?: [] as $file) {
             $container->import($file);
@@ -143,22 +96,6 @@ final class YiggleHiveBundle extends AbstractBundle
     public function getPath(): string
     {
         return \dirname(__DIR__);
-    }
-
-    /**
-     * The raw, unvalidated model class of an object; the configuration tree validates it when the extension loads.
-     */
-    private static function configuredModel(ContainerBuilder $builder, string $name): ?string
-    {
-        $model = null;
-        foreach ($builder->getExtensionConfig('yiggle_hive') as $config) {
-            $configured = $config['objects'][$name]['model'] ?? null;
-            if (\is_string($configured)) {
-                $model = $configured;
-            }
-        }
-
-        return $model;
     }
 
     /**
@@ -175,33 +112,5 @@ final class YiggleHiveBundle extends AbstractBundle
         }
 
         return \is_bool($configured) ? $configured : $suluRegistered;
-    }
-
-    /**
-     * @param array<string, array{model: class-string, repository: string}> $config
-     */
-    private static function loadObjects(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
-    {
-        $targets = [];
-        $replaced = [];
-        foreach (self::OBJECTS as $name => $object) {
-            $model = $config[$name]['model'];
-            $builder->setParameter(\sprintf('yiggle_hive.model.%s.class', $name), $model);
-            $container->services()->alias($object['repository_interface'], $config[$name]['repository']);
-            $targets[$object['interface']] = $model;
-            if ($model !== $object['model']) {
-                $replaced[] = $object['model'];
-            }
-        }
-        $builder->setParameter(ResolveTargetEntitiesPass::PARAMETER, $targets);
-
-        if ($replaced !== []) {
-            $container->services()
-                ->set(ReplacedModelMetadataListener::class)
-                ->args([$replaced])
-                ->tag('doctrine.event_listener', [
-                    'event' => 'loadClassMetadata',
-                ]);
-        }
     }
 }

@@ -75,7 +75,7 @@
                     "translation": "yiggle_hive.admin.id",
                     "searchability": "never",
                     "fieldName": "uuid",
-                    "entityName": "App\\Entity\\Form",
+                    "entityName": "Yiggle\\Hive\\Form\\Domain\\Model\\Form",
                     "joins": []
                 },
                 "title": {
@@ -83,7 +83,7 @@
                     "translation": "yiggle_hive.form.title",
                     "searchability": "yes",
                     "fieldName": "title",
-                    "entityName": "App\\Entity\\Form",
+                    "entityName": "Yiggle\\Hive\\Form\\Domain\\Model\\Form",
                     "joins": []
                 },
                 "places": {
@@ -91,7 +91,7 @@
                     "translation": "yiggle_hive.form.places",
                     "searchability": "never",
                     "fieldName": "availabilitySettings.maxRegistrations",
-                    "entityName": "App\\Entity\\Form",
+                    "entityName": "Yiggle\\Hive\\Form\\Domain\\Model\\Form",
                     "joins": []
                 },
                 "status": {
@@ -99,7 +99,7 @@
                     "translation": "yiggle_hive.form.status",
                     "searchability": "never",
                     "fieldName": "published",
-                    "entityName": "App\\Entity\\Form",
+                    "entityName": "Yiggle\\Hive\\Form\\Domain\\Model\\Form",
                     "joins": []
                 },
                 "trashedAt": {
@@ -107,7 +107,7 @@
                     "translation": "TrashedAt",
                     "searchability": "never",
                     "fieldName": "trashedAt",
-                    "entityName": "App\\Entity\\Form",
+                    "entityName": "Yiggle\\Hive\\Form\\Domain\\Model\\Form",
                     "joins": []
                 },
                 "kind": {
@@ -115,7 +115,7 @@
                     "translation": "Kind",
                     "searchability": "never",
                     "fieldName": "kind",
-                    "entityName": "App\\Entity\\Form",
+                    "entityName": "Yiggle\\Hive\\Form\\Domain\\Model\\Form",
                     "joins": []
                 }
             }

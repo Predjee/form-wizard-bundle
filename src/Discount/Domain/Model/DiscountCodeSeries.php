@@ -16,7 +16,7 @@ use Yiggle\Hive\Discount\Domain\DiscountCodeGenerator;
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_discount_code_series')]
-class DiscountCodeSeries
+final class DiscountCodeSeries
 {
     #[ORM\Id]
     #[ORM\Column(name: 'uuid', type: 'string', length: 36)]

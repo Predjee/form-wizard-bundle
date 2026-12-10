@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Form\Infrastructure\Sulu\Security;
 
 use Sulu\Component\Security\Authorization\AccessControl\AccessControlProviderInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Yiggle\Hive\Form\Domain\Model\Form;
 
 /**
  * Sulu's Doctrine provider only accepts classes implementing its `SecuredEntityInterface`; this keeps that Sulu
@@ -18,8 +19,6 @@ final readonly class FormAccessControlProvider implements AccessControlProviderI
     public function __construct(
         #[Autowire(service: 'sulu_security.doctrine_access_control_provider')]
         private AccessControlProviderInterface $doctrineProvider,
-        #[Autowire(param: 'yiggle_hive.model.form.class')]
-        private string $formClass,
     ) {
     }
 
@@ -38,6 +37,6 @@ final readonly class FormAccessControlProvider implements AccessControlProviderI
     #[\Override]
     public function supports($type): bool
     {
-        return \is_string($type) && is_a($type, $this->formClass, true);
+        return \is_string($type) && is_a($type, Form::class, true);
     }
 }

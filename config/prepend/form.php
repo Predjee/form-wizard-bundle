@@ -5,9 +5,8 @@ declare(strict_types=1);
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
-use Yiggle\Hive\Form\Domain\Model\Field;
-use Yiggle\Hive\Form\Domain\Model\Step;
-use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 return static function (ContainerBuilder $builder): void {
     $builder->prependExtensionConfig('doctrine', [
@@ -20,10 +19,9 @@ return static function (ContainerBuilder $builder): void {
                     'prefix' => 'Yiggle\Hive\Form\Domain\Model',
                 ],
             ],
+            // Relations name the read interface; Doctrine maps it to the one entity.
             'resolve_target_entities' => [
-                Step::class => Step::class,
-                Field::class => Field::class,
-                StepField::class => StepField::class,
+                FormInterface::class => Form::class,
             ],
         ],
     ]);
@@ -102,7 +100,7 @@ return static function (ContainerBuilder $builder): void {
                 ],
                 // Read by Sulu's permissions tab.
                 'security_context' => FormAdminPermissions::SECURITY_CONTEXT,
-                'security_class' => '%yiggle_hive.model.form.class%',
+                'security_class' => Form::class,
             ],
         ],
     ]);

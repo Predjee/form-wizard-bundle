@@ -13,9 +13,6 @@ use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Submission\Application\Sample\SampleSubmissionFactory;
-use Yiggle\Hive\Submission\Domain\Model\Submission;
-use Yiggle\Hive\Submission\Domain\Model\SubmissionFactoryInterface;
-use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 final class SampleSubmissionFactoryTest extends TestCase
 {
@@ -73,11 +70,9 @@ final class SampleSubmissionFactoryTest extends TestCase
 
     private function factory(): SampleSubmissionFactory
     {
-        $submissions = $this->createStub(SubmissionFactoryInterface::class);
-        $submissions->method('createNew')->willReturnCallback(static fn (): SubmissionInterface => new Submission());
         $prices = $this->createStub(PriceCalculatorInterface::class);
         $prices->method('getReceipt')->willReturn(new Receipt([], 1250));
 
-        return new SampleSubmissionFactory($submissions, $prices, new IdentityTranslator(), new \Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])));
+        return new SampleSubmissionFactory($prices, new IdentityTranslator(), new \Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])));
     }
 }

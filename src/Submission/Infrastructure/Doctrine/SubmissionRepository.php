@@ -10,47 +10,36 @@ use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\Query\Expr\Comparison;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminQueryInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAnswerSourceInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionListFilter;
 use Yiggle\Hive\Submission\Application\Export\SubmissionExportFilter;
 use Yiggle\Hive\Submission\Application\Export\SubmissionExportSourceInterface;
-use Yiggle\Hive\Submission\Domain\Model\BaseSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
- * Default repository of the configured submission model (`yiggle_hive.objects.submission`).
+ * @extends ServiceEntityRepository<Submission>
  *
- * @extends ServiceEntityRepository<BaseSubmission>
- *
- * Extend it for own queries (`objects.*.repository`); inject the repository interface, not this class.
- *
- * @api
+ * @internal
  */
-class SubmissionRepository extends ServiceEntityRepository implements SubmissionRepositoryInterface, SubmissionAdminQueryInterface, SubmissionExportSourceInterface, SubmissionAnswerSourceInterface
+final class SubmissionRepository extends ServiceEntityRepository implements SubmissionRepositoryInterface, SubmissionAdminQueryInterface, SubmissionExportSourceInterface, SubmissionAnswerSourceInterface
 {
     private const int EXPORT_BATCH = 200;
 
     private const int MAX_SEARCH_WORDS = 5;
 
-    /**
-     * @param class-string<BaseSubmission> $entityClass
-     */
-    public function __construct(
-        ManagerRegistry $registry,
-        #[Autowire(param: 'yiggle_hive.model.submission.class')]
-        string $entityClass,
-    ) {
-        parent::__construct($registry, $entityClass);
+    public function __construct(ManagerRegistry $registry)
+    {
+        parent::__construct($registry, Submission::class);
     }
 
     public function save(SubmissionInterface $submission, bool $flush = true): void
     {
-        if (! $submission instanceof BaseSubmission) {
-            throw new \InvalidArgumentException(sprintf('Expected a subclass of %s, got %s.', BaseSubmission::class, $submission::class));
+        if (! $submission instanceof Submission) {
+            throw new \InvalidArgumentException(sprintf('Expected a %s, got %s.', Submission::class, $submission::class));
         }
 
         $this->getEntityManager()->persist($submission);

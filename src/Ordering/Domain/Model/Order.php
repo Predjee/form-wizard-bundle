@@ -21,7 +21,7 @@ use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_orders')]
-class Order
+final class Order
 {
     #[ORM\Id]
     #[ORM\Column(name: 'id', type: 'string', length: 36)]

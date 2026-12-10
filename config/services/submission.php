@@ -18,6 +18,7 @@ use Yiggle\Hive\Submission\Application\Receipt\NoStoredReceipts;
 use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
 use Yiggle\Hive\Submission\Application\Security\CaptchaVerifierInterface;
 use Yiggle\Hive\Submission\Domain\Repository\ReservationRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Submission\Infrastructure\Captcha\TurnstileCaptchaVerifier;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\DoctrineFormProvider;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\ReservationRepository;
@@ -92,6 +93,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ]);
 
     $services->alias(FormProviderInterface::class, DoctrineFormProvider::class)->public();
+    $services->alias(SubmissionRepositoryInterface::class, SubmissionRepository::class);
     $services->alias(SubmissionAdminQueryInterface::class, SubmissionRepository::class);
     $services->alias(SubmissionExportSourceInterface::class, SubmissionRepository::class);
     $services->alias(SubmissionAnswerSourceInterface::class, SubmissionRepository::class);

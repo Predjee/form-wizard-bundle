@@ -16,7 +16,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_submission_payment')]
 #[ORM\Index(name: 'hive_submission_payment_reference_idx', columns: ['provider_reference'])]
-class SubmissionPayment
+final class SubmissionPayment
 {
     #[ORM\Id]
     #[ORM\Column(name: 'id', type: 'string', length: 36)]

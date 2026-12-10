@@ -14,7 +14,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_form_payment_settings')]
-class FormPaymentSettings
+final class FormPaymentSettings
 {
     public function __construct(
         #[ORM\Id]

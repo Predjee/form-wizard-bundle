@@ -14,12 +14,10 @@
         <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Ordering\\Domain\\Repository\\OrderRepositoryInterface$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Payment\\Domain\\Repository\\SubmissionPaymentRepositoryInterface$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Form\\Domain\\Condition\\ConditionEvaluatorInterface$#</ignored-regex>
-        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Form\\Domain\\Model\\FormFactoryInterface$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Form\\Domain\\Model\\FormInterface$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Form\\Domain\\Repository\\FormRepositoryInterface$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Notification\\Application\\Mail\\Port\\SubmissionMailerInterface$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Submission\\Application\\Provider\\FormProviderInterface$#</ignored-regex>
-        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Submission\\Domain\\Model\\SubmissionFactoryInterface$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Submission\\Domain\\Model\\SubmissionInterface$#</ignored-regex>
         <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Submission\\Domain\\Repository\\SubmissionRepositoryInterface$#</ignored-regex>
         <!-- UPGRADE.md "0.5 to 1.0: PHP API": steps, fields and form settings are admin-only and became @internal. -->

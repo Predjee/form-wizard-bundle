@@ -17,7 +17,7 @@ use Yiggle\Hive\Tax\Domain\Model\VatNumber;
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_shop_settings')]
-class ShopSettings
+final class ShopSettings
 {
     public const int ID = 1;
 

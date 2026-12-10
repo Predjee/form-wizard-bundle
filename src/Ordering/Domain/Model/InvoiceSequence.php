@@ -14,7 +14,7 @@ use Doctrine\ORM\Mapping as ORM;
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_invoice_sequences')]
-class InvoiceSequence
+final class InvoiceSequence
 {
     public function __construct(
         #[ORM\Id]

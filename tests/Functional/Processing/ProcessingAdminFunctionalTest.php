@@ -7,7 +7,6 @@ namespace Yiggle\Hive\Tests\Functional\Processing;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Notification\Domain\Model\SentMail;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
-use Yiggle\Hive\Submission\Domain\Model\BaseSubmission;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
@@ -85,7 +84,7 @@ final class ProcessingAdminFunctionalTest extends FunctionalTestCase
         $submission = new Submission($uuid);
         $submission->setForm($form);
         $submission->setStatus($status);
-        new \ReflectionProperty(BaseSubmission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($age));
+        new \ReflectionProperty(Submission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($age));
         if ($paymentReference !== null) {
             $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test');
             $payment->setProviderReference($paymentReference);

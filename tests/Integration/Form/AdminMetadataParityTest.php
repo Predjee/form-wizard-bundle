@@ -38,8 +38,6 @@ final class AdminMetadataParityTest extends TestCase
 {
     private const string FIXTURE = __DIR__ . '/../../Fixtures/AdminMetadata/xml-baseline.json';
 
-    private const string FORM_CLASS = 'App\\Entity\\Form';
-
     /**
      * @return iterable<string, array{string}>
      */
@@ -131,8 +129,7 @@ final class AdminMetadataParityTest extends TestCase
     private function lists(bool $commerce): AdminLists
     {
         $lists = [
-            // @phpstan-ignore argument.type (a host's model class, as in the fixture)
-            new FormsList(self::FORM_CLASS),
+            new FormsList(),
             new SubmissionsList($commerce ? PaymentProfiles::of(new InMemoryFormPaymentSettings()) : new NoPaymentProfile()),
             new UnconfirmedSubmissionsList(),
             new FailedMessagesList(),

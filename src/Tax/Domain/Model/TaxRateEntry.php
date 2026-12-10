@@ -16,7 +16,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_tax_rates')]
 #[ORM\Index(name: 'IDX_HIVE_TAX_RATES_LOOKUP', columns: ['country', 'category'])]
-class TaxRateEntry
+final class TaxRateEntry
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]

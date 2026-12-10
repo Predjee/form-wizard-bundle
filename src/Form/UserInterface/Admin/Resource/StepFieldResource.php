@@ -43,7 +43,7 @@ final readonly class StepFieldResource implements \JsonSerializable
             $stepField->getUuid(),
             $field->getType(),
             $field->getName(),
-            $field->getLabel() ?? $field->getName(),
+            $field->getLabel(),
             $stepField->getWidth(),
             $stepField->isRequired(),
             $stepField->isIncludeInAdminMail(),

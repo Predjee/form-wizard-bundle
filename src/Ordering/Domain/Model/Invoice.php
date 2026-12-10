@@ -47,7 +47,7 @@ use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
 #[ORM\Table(name: 'hive_invoices')]
 #[ORM\UniqueConstraint(name: 'hive_invoices_number', columns: ['number'])]
 #[ORM\UniqueConstraint(name: 'hive_invoices_order_issue', columns: ['order_id', 'issue_key'])]
-class Invoice
+final class Invoice
 {
     public const string SERIES = 'default';
 

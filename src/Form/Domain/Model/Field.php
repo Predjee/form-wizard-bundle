@@ -13,7 +13,7 @@ use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_fields')]
-class Field
+final class Field
 {
     #[ORM\Id]
     #[ORM\Column(name: 'uuid', type: 'string', length: 36)]
@@ -68,7 +68,7 @@ class Field
         return $this;
     }
 
-    public function getLabel(): ?string
+    public function getLabel(): string
     {
         return $this->label;
     }

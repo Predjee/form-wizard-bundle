@@ -42,7 +42,9 @@ use Yiggle\Hive\Form\Application\Pricing\TaxRatePercentagesInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypePart;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Form\Infrastructure\Doctrine\DoctrineStepFieldRemover;
+use Yiggle\Hive\Form\Infrastructure\Doctrine\FormRepository;
 use Yiggle\Hive\Form\Infrastructure\Maker\MakeFieldType;
 use Yiggle\Hive\Form\Infrastructure\Maker\MakeFormKind;
 use Yiggle\Hive\Form\Infrastructure\Maker\MakeOptionSource;
@@ -149,6 +151,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(FormPaymentProfileInterface::class, NoPaymentProfile::class);
     $services->alias(TaxRatePercentagesInterface::class, NoTaxRatePercentages::class);
     $services->alias(ConditionEvaluatorInterface::class, ConditionEvaluator::class);
+    $services->alias(FormRepositoryInterface::class, FormRepository::class);
 
     if ($config['enable_sulu']) {
         $services->load('Yiggle\\Hive\\Form\\Infrastructure\\Sulu\\', '../../src/Form/Infrastructure/Sulu/')
@@ -156,7 +159,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
         if ($builder->hasExtension('sulu_search')) {
             $services->set(AdminFormReindexProvider::class)
-                ->arg('$formClass', param('yiggle_hive.model.form.class'))
                 ->tag('cmsig_seal.reindex_provider');
 
             $listener = $services->set(AdminFormIndexListener::class)

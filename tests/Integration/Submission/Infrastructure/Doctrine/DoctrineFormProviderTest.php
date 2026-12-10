@@ -6,7 +6,6 @@ namespace Yiggle\Hive\Tests\Integration\Submission\Infrastructure\Doctrine;
 
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Submission\Application\Provider\FormProviderInterface;
-use Yiggle\Hive\Submission\Domain\Model\BaseSubmission;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tests\Integration\IntegrationTestCase;
@@ -89,7 +88,7 @@ final class DoctrineFormProviderTest extends IntegrationTestCase
         $submission = new Submission($uuid);
         $submission->setForm($form);
         $submission->setStatus($status);
-        new \ReflectionProperty(BaseSubmission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($createdAt));
+        new \ReflectionProperty(Submission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($createdAt));
         $this->em->persist($submission);
     }
 
