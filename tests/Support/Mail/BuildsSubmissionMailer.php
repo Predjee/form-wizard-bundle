@@ -11,7 +11,9 @@ use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Application\Locale\FormLocale;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
+use Yiggle\Hive\Mail\Application\Composition\MailAnswers;
 use Yiggle\Hive\Mail\Application\Composition\MailConditions;
+use Yiggle\Hive\Mail\Application\Composition\MailSender;
 use Yiggle\Hive\Mail\Application\Composition\SubmissionMailComposer;
 use Yiggle\Hive\Mail\Application\Port\MailContextProviderInterface;
 use Yiggle\Hive\Mail\Application\Recipient\CustomerRecipientResolver;
@@ -44,17 +46,17 @@ trait BuildsSubmissionMailer
     ): SubmissionMailer {
         $conditions = new MailConditions($conditionEvaluator);
         $locale = new FormLocale(new LocaleSwitcher('en', []), 'en');
+        $variables = new MailVariableBuilder($fieldValueMapper, $translator, $commerce, $contextProviders);
 
         return new SubmissionMailer(
             $mailer,
             new SubmissionMailComposer(
                 $conditions,
-                new MailVariableBuilder($fieldValueMapper, $translator, $commerce, $contextProviders),
+                $variables,
                 new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($priceCalculator),
                 $locale,
-                $defaultFromEmail,
-                $defaultFromName,
-                downloads: $downloads,
+                new MailSender($defaultFromEmail, $defaultFromName),
+                new MailAnswers($variables, $downloads),
                 contextProviders: $contextProviders,
             ),
             new CustomerRecipientResolver($conditions),

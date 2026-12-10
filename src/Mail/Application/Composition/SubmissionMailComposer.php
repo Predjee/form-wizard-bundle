@@ -4,14 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Mail\Application\Composition;
 
-use Psr\Log\LoggerInterface;
-use Psr\Log\NullLogger;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Form\Application\Locale\FormLocale;
 use Yiggle\Hive\Form\Application\Mail\MailTemplateRegistry;
-use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\Hive\Form\Domain\FieldType\FileUploadAdminMail;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
 use Yiggle\Hive\Mail\Application\Branding\MailBrandingResolver;
@@ -21,8 +16,6 @@ use Yiggle\Hive\Mail\Application\Template\MailVariableBuilder;
 use Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts;
 use Yiggle\Hive\Submission\Application\Security\UrlOrigin;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\Hive\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
-use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
 /**
  * Composes the admin, customer and status mail of a submission: sender, subject, branding,
@@ -40,16 +33,12 @@ final readonly class SubmissionMailComposer
         private MailVariableBuilder $variables,
         private SubmissionReceipts $receipts,
         private FormLocale $locale,
-        #[Autowire(param: 'yiggle_hive.notifiers.email.default_from_email')]
-        private string $defaultFromEmail,
-        #[Autowire(param: 'yiggle_hive.notifiers.email.default_from_name')]
-        private string $defaultFromName,
+        private MailSender $sender,
+        private MailAnswers $answers,
         private MailTemplateRenderer $templateRenderer = new MailTemplateRenderer(),
         private MailBrandingResolver $branding = new MailBrandingResolver(new MailTemplateRegistry()),
-        private ?FileDownloadUrlGeneratorInterface $downloads = null,
         #[AutowireIterator(MailContextProviderInterface::TAG)]
         private iterable $contextProviders = [],
-        private LoggerInterface $logger = new NullLogger(),
     ) {
     }
 
@@ -59,19 +48,16 @@ final readonly class SubmissionMailComposer
      */
     public function compose(WizardFormInterface $wizard, WizardSubmissionInterface $submission, bool $isAdmin, ?array $statusMail = null): ?ComposedMail
     {
-        $settings = $wizard->getMailSettings();
-        $fromEmail = $settings->getFromEmail() ?: $this->defaultFromEmail;
-        if (! filter_var($fromEmail, \FILTER_VALIDATE_EMAIL)) {
-            $this->logger->warning('A mail of form "{form}" is not sent: neither the form nor the bundle has a valid sender address.', [
-                'form' => $wizard->getUuid(),
-            ]);
-
+        $sender = $this->sender->of($wizard);
+        if ($sender === null) {
             return null;
         }
 
-        $fromName = $settings->getFromName() ?: $this->defaultFromName;
+        $settings = $wizard->getMailSettings();
+        $fromEmail = $sender['email'];
+        $fromName = $sender['name'];
         $submissionData = $this->conditions->visibleData($wizard, $submission);
-        $displayFields = $this->displayFields($wizard, $submission, $submissionData, $isAdmin);
+        $displayFields = $this->answers->fields($wizard, $submission, $submissionData, $isAdmin);
         $receipt = $this->receipts->of($submission, $submissionData);
         $variables = $this->variables->variables($wizard, $submission, $submissionData, $receipt);
         $lists = $this->variables->lists($wizard, $submissionData);
@@ -99,44 +85,8 @@ final readonly class SubmissionMailComposer
                 'reference' => $submission->getUuid(),
                 ...$this->providedContext($wizard, $submission, $statusMail !== null),
             ],
-            attachments: $isAdmin && $statusMail === null ? $this->attachments($wizard, $submissionData) : [],
+            attachments: $isAdmin && $statusMail === null ? $this->answers->attachments($wizard, $submissionData) : [],
         );
-    }
-
-    /**
-     * @param array<string, array<string, mixed>> $visibleData
-     * @return list<array{label: string, value: mixed, width: int, files: list<array{name: string, url: string|null}>|null}>
-     */
-    private function displayFields(WizardFormInterface $wizard, WizardSubmissionInterface $submission, array $visibleData, bool $isAdmin): array
-    {
-        $displayFields = [];
-        foreach ($wizard->getSteps() as $step) {
-            $stepData = $visibleData[$step->getUuid()] ?? [];
-            if (! \is_array($stepData)) {
-                continue;
-            }
-
-            foreach ($step->getStepFields() as $stepField) {
-                if (! ($isAdmin ? $stepField->isIncludeInAdminMail() : $stepField->isIncludeInCustomerMail())) {
-                    continue;
-                }
-
-                $field = $stepField->getField();
-                $fieldName = $field->getName();
-                if (! \array_key_exists($fieldName, $stepData)) {
-                    continue;
-                }
-
-                $displayFields[] = [
-                    'label' => $field->getLabel() ?: $fieldName,
-                    'value' => $this->variables->displayValue($field, $stepData[$fieldName]),
-                    'width' => $stepField->getWidth() ?: 12,
-                    'files' => $this->fileLinks($field->getType(), $field->getConfig(), $stepData[$fieldName], $submission, $isAdmin),
-                ];
-            }
-        }
-
-        return $displayFields;
     }
 
     /**
@@ -156,49 +106,6 @@ final readonly class SubmissionMailComposer
         }
 
         return implode("\n", array_filter($parts, static fn (string $part): bool => trim($part) !== ''));
-    }
-
-    /**
-     * Admins get a download link per uploaded file; the customer only sees the file names.
-     *
-     * @param array<string, mixed> $config
-     * @return list<array{name: string, url: string|null}>|null
-     */
-    private function fileLinks(string $type, array $config, mixed $value, WizardSubmissionInterface $submission, bool $isAdmin): ?array
-    {
-        if ($type !== CoreFieldType::FILE_UPLOAD) {
-            return null;
-        }
-
-        $origin = UrlOrigin::of($submission->getReturnUrl());
-
-        return array_map(fn (FileReference $file): array => [
-            'name' => $file->name,
-            'url' => $isAdmin && FileUploadAdminMail::fromConfig($config) !== FileUploadAdminMail::Attachment ? $this->downloads?->generate($submission->getUuid(), $file->id, $origin) : null,
-        ], FileReference::listFrom($value));
-    }
-
-    /**
-     * @param array<string, array<string, mixed>> $visibleData
-     * @return list<FileReference>
-     */
-    private function attachments(WizardFormInterface $wizard, array $visibleData): array
-    {
-        $attachments = [];
-        foreach ($wizard->getSteps() as $step) {
-            foreach ($step->getStepFields() as $stepField) {
-                $field = $stepField->getField();
-                if ($field->getType() !== CoreFieldType::FILE_UPLOAD || FileUploadAdminMail::fromConfig($field->getConfig()) !== FileUploadAdminMail::Attachment) {
-                    continue;
-                }
-
-                foreach (FileReference::listFrom($visibleData[$step->getUuid()][$field->getName()] ?? null) as $file) {
-                    $attachments[] = $file;
-                }
-            }
-        }
-
-        return $attachments;
     }
 
     /**
