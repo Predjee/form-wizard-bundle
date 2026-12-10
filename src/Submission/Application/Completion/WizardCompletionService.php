@@ -18,6 +18,7 @@ use Yiggle\Hive\Submission\Application\Message\CompleteWizard;
 use Yiggle\Hive\Submission\Application\Receipt\NoStoredReceipts;
 use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
 use Yiggle\Hive\Submission\Application\Security\CaptchaVerifierInterface;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
 /**
@@ -132,36 +133,18 @@ final readonly class WizardCompletionService
             return HeldResult::notFound();
         }
 
-        try {
-            $status = $this->completionState->consumeHeldStatus($id);
-            if ($status === null || $refresh) {
-                $status = $this->completionGate->status($submission);
-            }
-        } catch (\Throwable) {
-            $status = CompletionStatus::Pending;
-        }
-
+        $status = $this->heldStatus($id, $submission, $refresh);
         $expectedToken = $this->completionState->getRetryToken($id);
         if ($retryToken !== null) {
             if (! hash_equals($expectedToken, $retryToken)) {
                 return HeldResult::forbidden();
             }
-
             if ($status->isRetryable()) {
-                try {
-                    $redirectUrl = $this->completionGate->start($wizard, $submission);
-                    $this->completionState->markHeldResult($id, $submission->getUuid(), CompletionStatus::Pending);
-                    if ($redirectUrl !== null && $redirectUrl !== '') {
-                        return HeldResult::redirect($redirectUrl);
-                    }
-                    $status = CompletionStatus::Pending;
-                } catch (CompletionStartFailed $exception) {
-                    // The gate has recorded the failed attempt.
-                    if ($exception->getPrevious() instanceof CapacityExceeded) {
-                        return HeldResult::soldOut();
-                    }
-                    $status = CompletionStatus::Failed;
+                $retried = $this->retry($wizard, $submission);
+                if ($retried instanceof HeldResult) {
+                    return $retried;
                 }
+                $status = $retried;
             }
         }
 
@@ -170,6 +153,38 @@ final readonly class WizardCompletionService
             $this->completionState->getSummary($id),
             $status->isRetryable() ? $expectedToken : null,
         );
+    }
+
+    /**
+     * The status stored with the result, or the gate's current one. A gate that cannot answer now leaves it pending.
+     */
+    private function heldStatus(string $wizardId, WizardSubmissionInterface $submission, bool $refresh): CompletionStatus
+    {
+        try {
+            $status = $this->completionState->consumeHeldStatus($wizardId);
+
+            return $status === null || $refresh ? $this->completionGate->status($submission) : $status;
+        } catch (\Throwable) {
+            return CompletionStatus::Pending;
+        }
+    }
+
+    /**
+     * Starts what the gate waits for again.
+     *
+     * @return HeldResult|CompletionStatus a result that replaces the page, or the status to show on it
+     */
+    private function retry(WizardFormInterface $wizard, WizardSubmissionInterface $submission): HeldResult|CompletionStatus
+    {
+        try {
+            $redirectUrl = $this->completionGate->start($wizard, $submission);
+            $this->completionState->markHeldResult($wizard->getUuid(), $submission->getUuid(), CompletionStatus::Pending);
+
+            return $redirectUrl !== null && $redirectUrl !== '' ? HeldResult::redirect($redirectUrl) : CompletionStatus::Pending;
+        } catch (CompletionStartFailed $exception) {
+            // The gate has recorded the failed attempt.
+            return $exception->getPrevious() instanceof CapacityExceeded ? HeldResult::soldOut() : CompletionStatus::Failed;
+        }
     }
 
     /**
