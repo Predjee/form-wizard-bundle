@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\UserInterface\Security;
 
+use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Yiggle\Hive\Submission\Application\Security\AttemptLimiter;
@@ -35,6 +37,7 @@ final readonly class SpamGuard
         private int $interval = 3600,
         #[Autowire(param: 'yiggle_hive.spam_protection.max_previews')]
         private int $maxPreviews = 600,
+        private ClockInterface $clock = new NativeClock(),
     ) {
     }
 
@@ -54,9 +57,10 @@ final readonly class SpamGuard
         }
         $session = $request->getSession();
         $started = $session->get($this->key('started', $wizardId));
+        $now = $this->now();
         $session->set($this->key('started', $wizardId), min(
-            \is_int($started) ? $started : time(),
-            $this->openedAt($request, $wizardId) ?? time(),
+            \is_int($started) ? $started : $now,
+            $this->openedAt($request, $wizardId) ?? $now,
         ));
 
         $posted = $request->request->all('wizard_flow');
@@ -78,7 +82,7 @@ final readonly class SpamGuard
             return 'honeypot filled';
         }
         $started = $session->get($this->key('started', $wizardId));
-        if ($this->minSeconds > 0 && (! \is_int($started) || time() - $started < $this->minSeconds)) {
+        if ($this->minSeconds > 0 && (! \is_int($started) || $this->now() - $started < $this->minSeconds)) {
             return 'finished too fast';
         }
 
@@ -127,7 +131,7 @@ final readonly class SpamGuard
      */
     public function openedStamp(string $wizardId): string
     {
-        $time = (string) time();
+        $time = (string) $this->now();
 
         return $time . '.' . $this->sign($wizardId, $time);
     }
@@ -141,7 +145,12 @@ final readonly class SpamGuard
 
         $time = (int) $parts[1];
 
-        return $time <= time() && hash_equals($this->sign($wizardId, $parts[1]), $parts[2]) ? $time : null;
+        return $time <= $this->now() && hash_equals($this->sign($wizardId, $parts[1]), $parts[2]) ? $time : null;
+    }
+
+    private function now(): int
+    {
+        return $this->clock->now()->getTimestamp();
     }
 
     private function sign(string $wizardId, string $time): string

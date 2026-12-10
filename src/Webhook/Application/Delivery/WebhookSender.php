@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Webhook\Application\Delivery;
 
+use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\HttpClient\NoPrivateNetworkHttpClient;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -25,8 +27,10 @@ final readonly class WebhookSender
 
     private HttpClientInterface $httpClient;
 
-    public function __construct(HttpClientInterface $httpClient)
-    {
+    public function __construct(
+        HttpClientInterface $httpClient,
+        private ClockInterface $clock = new NativeClock(),
+    ) {
         // Refuses private and reserved addresses after DNS resolution, also on redirects.
         $this->httpClient = new NoPrivateNetworkHttpClient($httpClient);
     }
@@ -42,7 +46,7 @@ final readonly class WebhookSender
         }
 
         $body = json_encode($payload, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES);
-        $timestamp = time();
+        $timestamp = $this->clock->now()->getTimestamp();
         $started = hrtime(true);
 
         try {

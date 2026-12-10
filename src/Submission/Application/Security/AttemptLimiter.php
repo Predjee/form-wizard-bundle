@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Security;
 
 use Psr\Cache\CacheItemPoolInterface;
+use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Lock\LockFactory;
 
@@ -24,6 +26,7 @@ final readonly class AttemptLimiter
         private CacheItemPoolInterface $cache,
         #[Autowire(service: 'lock.factory')]
         private LockFactory $locks,
+        private ClockInterface $clock = new NativeClock(),
     ) {
     }
 
@@ -96,7 +99,7 @@ final readonly class AttemptLimiter
         $item = $this->cache->getItem($key);
         $value = $this->window($item->isHit() ? $item->get() : null) ?? [
             'count' => 0,
-            'until' => time() + $interval,
+            'until' => $this->clock->now()->getTimestamp() + $interval,
         ];
         ++$value['count'];
         $this->store($key, $value);
@@ -131,7 +134,7 @@ final readonly class AttemptLimiter
             return null;
         }
         $until = (int) ($value['until'] ?? 0);
-        if ($until < time()) {
+        if ($until < $this->clock->now()->getTimestamp()) {
             return null;
         }
 

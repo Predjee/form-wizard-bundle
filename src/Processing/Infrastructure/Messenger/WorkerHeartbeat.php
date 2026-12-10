@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Processing\Infrastructure\Messenger;
 
 use Psr\Cache\CacheItemPoolInterface;
+use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Messenger\Event\WorkerRunningEvent;
@@ -30,6 +32,7 @@ final class WorkerHeartbeat implements WorkerHeartbeatInterface
         private readonly CacheItemPoolInterface $cache,
         #[Autowire(param: 'yiggle_hive.processing.queue_transport')]
         private readonly string $queueTransport,
+        private readonly ClockInterface $clock = new NativeClock(),
     ) {
     }
 
@@ -59,7 +62,7 @@ final class WorkerHeartbeat implements WorkerHeartbeatInterface
             return;
         }
 
-        $now = time();
+        $now = $this->clock->now()->getTimestamp();
         // The running event fires on every loop; one cache write per interval is enough.
         if ($this->lastWrite !== null && $now - $this->lastWrite < self::WRITE_INTERVAL_SECONDS) {
             return;

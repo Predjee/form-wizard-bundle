@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Commerce\Application\Payment;
 
+use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\DelayStamp;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
@@ -41,6 +43,7 @@ final readonly class WizardPaymentInitiator implements WizardPaymentInitiatorInt
         private ?CapacityService $capacity = null,
         private ?DiscountCodeHolds $discountHolds = null,
         private ?SubmissionReservations $reservations = null,
+        private ClockInterface $clock = new NativeClock(),
     ) {
     }
 
@@ -102,10 +105,11 @@ final readonly class WizardPaymentInitiator implements WizardPaymentInitiatorInt
     {
         $this->discountHolds?->renew($submission->getData());
         $payment = new SubmissionPayment($submission, $submission->getTotalAmountCents() ?? 0, $submission->getCurrency(), $alias);
-        $payment->markStarted();
+        $now = $this->clock->now();
+        $payment->markStarted($now);
         $this->payments->add($payment);
         // The new attempt restarts the capacity hold; see DoctrineCapacityCounter.
-        $submission->startHold($payment->getStartedAt() ?? new \DateTimeImmutable());
+        $submission->startHold($now);
         $submission->setStatus(SubmissionStatus::AwaitingPayment);
         $this->submissions->save($submission);
         $this->reservations?->hold($wizard, $submission, $submission->getData());
