@@ -130,34 +130,15 @@ final readonly class WizardRuntime
      */
     private function finish(Request $request, FormFlowInterface $flow, WizardFormInterface $wizard, WizardReceiptInterface $receipt, string $currency): WizardRuntimeResult
     {
-        $id = $wizard->getUuid();
-        $storage = $flow->getConfig()->getDataStorage();
-        // The storage only holds steps saved by an earlier move, so the answers of the step that was just
-        // submitted live in the flow data. Finishing through skipped steps leaves stale storage behind.
-        $stored = $storage->load();
-        $current = $flow->getData();
-        $answers = WizardFlowData::fromArray(array_replace(\is_array($stored) ? $stored : [], \is_array($current) ? $current : []));
-
-        switch ($this->gate->verdict($request, $wizard)) {
-            case SubmitVerdict::CaptchaFailed:
-                $flow->addError(new FormError($this->translator?->trans('yiggle_hive.submission.validation.captcha', [], 'yiggle_hive') ?? 'Please confirm that you are not a robot.'));
-
-                return $this->page($wizard, $flow->createView(), $receipt, Response::HTTP_UNPROCESSABLE_ENTITY);
-            case SubmitVerdict::Spam:
-                $storage->clear();
-                $this->prefill->forget($request, $wizard);
-                $this->completion->discard($wizard);
-
-                return WizardRuntimeResult::redirect($this->returnUrl->afterFinishing($request, $id));
-            case SubmitVerdict::RateLimited:
-                return $this->rateLimited($flow, $wizard);
-            case SubmitVerdict::Accepted:
-                break;
+        $refused = $this->refusedByGate($request, $flow, $wizard, $receipt);
+        if ($refused !== null) {
+            return $refused;
         }
 
+        $id = $wizard->getUuid();
         $outcome = $this->completion->complete(
             wizard: $wizard,
-            data: $answers,
+            data: $this->answers($flow),
             currency: $currency,
             returnUrl: $this->returnUrl->of($request, $id),
             summary: $receipt,
@@ -174,7 +155,7 @@ final readonly class WizardRuntime
             return $this->page($wizard, $flow->createView(), $receipt, Response::HTTP_CONFLICT);
         }
 
-        $storage->clear();
+        $flow->getConfig()->getDataStorage()->clear();
 
         if ($outcome->type === CompletionOutcomeType::Unavailable) {
             $this->logger->notice('Form wizard: submission refused, no places left.', [
@@ -192,6 +173,46 @@ final readonly class WizardRuntime
             CompletionOutcomeType::Redirect => WizardRuntimeResult::redirectOutOfFrame($request, (string) $outcome->redirectUrl),
             default => WizardRuntimeResult::redirect($this->returnUrl->afterFinishing($request, $id)),
         };
+    }
+
+    /**
+     * The response when the submit gate refuses a finished wizard, null when it lets it through. Spam looks finished
+     * to the bot, so it learns nothing.
+     *
+     * @param FormFlowInterface<mixed> $flow
+     */
+    private function refusedByGate(Request $request, FormFlowInterface $flow, WizardFormInterface $wizard, WizardReceiptInterface $receipt): ?WizardRuntimeResult
+    {
+        switch ($this->gate->verdict($request, $wizard)) {
+            case SubmitVerdict::CaptchaFailed:
+                $flow->addError(new FormError($this->translator?->trans('yiggle_hive.submission.validation.captcha', [], 'yiggle_hive') ?? 'Please confirm that you are not a robot.'));
+
+                return $this->page($wizard, $flow->createView(), $receipt, Response::HTTP_UNPROCESSABLE_ENTITY);
+            case SubmitVerdict::Spam:
+                $flow->getConfig()->getDataStorage()->clear();
+                $this->prefill->forget($request, $wizard);
+                $this->completion->discard($wizard);
+
+                return WizardRuntimeResult::redirect($this->returnUrl->afterFinishing($request, $wizard->getUuid()));
+            case SubmitVerdict::RateLimited:
+                return $this->rateLimited($flow, $wizard);
+            case SubmitVerdict::Accepted:
+                return null;
+        }
+    }
+
+    /**
+     * The storage only holds steps saved by an earlier move, so the answers of the step that was just submitted live
+     * in the flow data. Finishing through skipped steps leaves stale storage behind.
+     *
+     * @param FormFlowInterface<mixed> $flow
+     */
+    private function answers(FormFlowInterface $flow): WizardFlowData
+    {
+        $stored = $flow->getConfig()->getDataStorage()->load();
+        $current = $flow->getData();
+
+        return WizardFlowData::fromArray(array_replace(\is_array($stored) ? $stored : [], \is_array($current) ? $current : []));
     }
 
     /**
