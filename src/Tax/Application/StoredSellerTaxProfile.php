@@ -32,7 +32,7 @@ final readonly class StoredSellerTaxProfile implements SellerTaxProfileInterface
     #[\Override]
     public function chargesTax(): bool
     {
-        return $this->settings->find()?->chargesVat() ?? $this->fallback->chargesTax();
+        return $this->settings->find()?->chargesTax() ?? $this->fallback->chargesTax();
     }
 
     #[\Override]

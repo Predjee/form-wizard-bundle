@@ -35,7 +35,7 @@
 {% for item in group.items %}{% for line in item.lines %}  {{ item.title }} {{ line.label }}: {{ (line.amountCents / 100)|format_currency(receipt.currency|default(currency|default('EUR'))) }}
 {% endfor %}{% endfor %}
 {% endfor %}
-{% import '@YiggleHive/notification/mail/_vat_label.html.twig' as vat_label %}{% if receipt.hasVat %}{{ 'yiggle_hive.form.receipt.subtotal'|trans }}: {{ (receipt.subtotalCents / 100)|format_currency(receipt.currency) }}
+{% import '@YiggleHive/notification/mail/_vat_label.html.twig' as vat_label %}{% if receipt.hasVat %}{{ 'yiggle_hive.form.receipt.subtotal'|trans({'%name%': ('yiggle_hive.tax.in_sentence.' ~ receipt.taxName)|trans}) }}: {{ (receipt.subtotalCents / 100)|format_currency(receipt.currency) }}
 {% for vat in receipt.vatBreakdown %}{{ vat_label.label(vat) }}: {{ (vat.vat / 100)|format_currency(receipt.currency) }}
 {% endfor %}{% if receipt.vatBreakdown|filter(vat => vat.rate.scheme.value == 'reverse_charge') is not empty %}{{ 'yiggle_hive.form.order_summary.reverse_charge_note'|trans({}, 'yiggle_hive') }}
 {% endif %}{% endif %}

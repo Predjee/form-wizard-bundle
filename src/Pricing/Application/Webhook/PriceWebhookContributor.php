@@ -54,6 +54,7 @@ final readonly class PriceWebhookContributor implements WebhookPayloadContributo
                     'category' => $vat['rate']->category->value,
                     'jurisdiction' => $vat['rate']->jurisdiction->code(),
                     'scheme' => $vat['rate']->scheme->value,
+                    'name' => $vat['rate']->taxName,
                     'netCents' => $vat['net'],
                     'vatCents' => $vat['vat'],
                 ], $receipt->getVatBreakdown()),

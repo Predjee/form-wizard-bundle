@@ -20,9 +20,9 @@ use Yiggle\Hive\Tax\Domain\Model\VatNumber;
  */
 final readonly class ShopSettingsDataMapper
 {
-    public const string VAT_CHARGED = 'charged';
+    public const string TAX_CHARGED = 'charged';
 
-    public const string VAT_NOT_CHARGED = 'not_charged';
+    public const string TAX_NOT_CHARGED = 'not_charged';
 
     public const string ABOVE_THRESHOLD = 'above';
 
@@ -57,12 +57,12 @@ final readonly class ShopSettingsDataMapper
             'city' => $settings->getCity(),
             'country' => $settings->getCountry(),
             'subdivision' => $settings->getJurisdiction()->subdivision,
-            'vatNumber' => $settings->getVatNumber(),
+            'taxNumber' => $settings->getTaxNumber(),
             'chamberOfCommerceNumber' => $settings->getChamberOfCommerceNumber(),
             'iban' => $settings->getIban()?->formatted(),
             'invoiceEmail' => $settings->getInvoiceEmail(),
             'paymentTermDays' => $settings->getPaymentTermDays(),
-            'vatStatus' => $settings->chargesVat() ? self::VAT_CHARGED : self::VAT_NOT_CHARGED,
+            'taxStatus' => $settings->chargesTax() ? self::TAX_CHARGED : self::TAX_NOT_CHARGED,
             'checkVatNumbers' => $settings->checksVatNumbers(),
             'euThreshold' => match (true) {
                 ! $settings->hasAnsweredEuThreshold() => null,
@@ -140,15 +140,15 @@ final readonly class ShopSettingsDataMapper
      */
     private static function taxNumber(ShopSettings $settings, array $data, string $country): ?string
     {
-        $number = \array_key_exists('vatNumber', $data) ? self::text($data, 'vatNumber', 20) : $settings->getVatNumber();
+        $number = \array_key_exists('taxNumber', $data) ? self::text($data, 'taxNumber', 20) : $settings->getTaxNumber();
         if ($number === null) {
             return null;
         }
         if (\in_array($country, VatNumber::countries(), true)) {
-            return (VatNumber::tryFrom($number, $country) ?? throw InvalidShopSettings::for('vatNumber', self::ERROR . 'vat_number'))->value;
+            return (VatNumber::tryFrom($number, $country) ?? throw InvalidShopSettings::for('taxNumber', self::ERROR . 'vat_number'))->value;
         }
         if (preg_match('/^[A-Za-z0-9][A-Za-z0-9 .\/-]*$/D', $number) !== 1) {
-            throw InvalidShopSettings::for('vatNumber', self::ERROR . 'tax_number');
+            throw InvalidShopSettings::for('taxNumber', self::ERROR . 'tax_number');
         }
 
         return $number;
@@ -159,11 +159,11 @@ final readonly class ShopSettingsDataMapper
      */
     private static function applyVat(ShopSettings $settings, array $data): void
     {
-        if (\array_key_exists('vatStatus', $data)) {
-            $settings->changeVatStatus(match ($data['vatStatus']) {
-                self::VAT_CHARGED => true,
-                self::VAT_NOT_CHARGED => false,
-                default => throw InvalidShopSettings::for('vatStatus', self::ERROR . 'vat_status'),
+        if (\array_key_exists('taxStatus', $data)) {
+            $settings->changeTaxStatus(match ($data['taxStatus']) {
+                self::TAX_CHARGED => true,
+                self::TAX_NOT_CHARGED => false,
+                default => throw InvalidShopSettings::for('taxStatus', self::ERROR . 'tax_status'),
             });
         }
 

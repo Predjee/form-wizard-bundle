@@ -41,7 +41,7 @@ final class InvoicePersonalDataSectionTest extends TestCase
             'country' => 'NL',
             'business' => false,
             'companyName' => null,
-            'vatNumber' => null,
+            'taxId' => null,
         ], $export[0]['customer']);
         self::assertSame('credit_note', $export[1]['type']);
         self::assertSame('2027-00001', $export[1]['creditedInvoiceNumber']);

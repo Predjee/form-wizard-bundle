@@ -41,7 +41,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
         $data = $this->json();
         self::assertSame('NL', $data['country']);
-        self::assertSame('charged', $data['vatStatus']);
+        self::assertSame('charged', $data['taxStatus']);
         self::assertSame([], $data['_readOnly']);
         self::assertSame('yiggle_hive.commerce.shop_settings.invoices.summary', $data['_summaries']['invoices']['key']);
         self::assertSame(date('Y') . '-00001', $data['_summaries']['invoices']['parameters']['number']);
@@ -123,14 +123,14 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
     {
         $this->send('PUT', self::URI, [
             'country' => 'BE',
-            'vatNumber' => 'BE0123456789',
-            'vatStatus' => 'not_charged',
+            'taxNumber' => 'BE0123456789',
+            'taxStatus' => 'not_charged',
         ] + $this->complete());
 
         self::assertResponseIsSuccessful();
         $data = $this->json();
         self::assertSame('NL91 ABNA 0417 1643 00', $data['iban']);
-        self::assertSame('BE0123456789', $data['vatNumber']);
+        self::assertSame('BE0123456789', $data['taxNumber']);
         self::assertSame(0, $data['_summaries']['business']['parameters']['missing']);
 
         $seller = self::getContainer()->get(SellerTaxProfileInterface::class);
@@ -146,7 +146,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
 
         $this->send('PUT', self::URI, [
             'country' => 'AU',
-            'vatNumber' => '51 824 753 556',
+            'taxNumber' => '51 824 753 556',
         ]);
         self::assertResponseIsSuccessful();
         self::assertSame('own_rates', $this->json()['taxRegime']);
@@ -191,12 +191,12 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
             'iban' => 'NL92ABNA0417164300',
         ], 'iban'];
         yield 'VAT number without country code' => [[
-            'vatNumber' => '123456789B01',
-        ], 'vatNumber'];
+            'taxNumber' => '123456789B01',
+        ], 'taxNumber'];
         yield 'VAT number of another country' => [[
             'country' => 'NL',
-            'vatNumber' => 'DE123456789',
-        ], 'vatNumber'];
+            'taxNumber' => 'DE123456789',
+        ], 'taxNumber'];
         yield 'country that does not exist' => [[
             'country' => 'ZZ',
         ], 'country'];
@@ -207,8 +207,8 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
             'paymentTermDays' => 400,
         ], 'paymentTermDays'];
         yield 'unknown VAT status' => [[
-            'vatStatus' => 'sometimes',
-        ], 'vatStatus'];
+            'taxStatus' => 'sometimes',
+        ], 'taxStatus'];
         yield 'markup in the invoice prefix' => [[
             'invoicePrefix' => '<b>',
         ], 'invoicePrefix'];
@@ -376,12 +376,12 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
             'postalCode' => '1012 LG',
             'city' => 'Amsterdam',
             'country' => 'NL',
-            'vatNumber' => 'NL123456789B01',
+            'taxNumber' => 'NL123456789B01',
             'chamberOfCommerceNumber' => '12345678',
             'iban' => 'NL91 ABNA 0417 1643 00',
             'invoiceEmail' => 'invoices@example.org',
             'paymentTermDays' => 14,
-            'vatStatus' => 'charged',
+            'taxStatus' => 'charged',
         ];
     }
 

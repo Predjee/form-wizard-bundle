@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Domain\Receipt;
 
 use Symfony\Component\Validator\Constraints as Assert;
+use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 
 /**
  * @internal
@@ -67,6 +68,14 @@ final readonly class Receipt implements ReceiptInterface
     public function getSubtotalCents(): int
     {
         return $this->totalInCents - $this->getVatCents();
+    }
+
+    #[\Override]
+    public function getTaxName(): string
+    {
+        $first = $this->getVatBreakdown()[0] ?? null;
+
+        return $first === null ? TaxDecision::TAX : $first['rate']->taxName;
     }
 
     public function getTotalCents(): int

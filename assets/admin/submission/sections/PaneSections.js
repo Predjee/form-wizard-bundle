@@ -126,7 +126,7 @@ function Money({ section }) {
         }),
       ),
       ...(section.discounts ?? []).map((discount, index) => h(AmountRow, { key: `d${index}`, label: discount.label, amount: discount.amount })),
-      section.subtotal ? h(AmountRow, { key: 'subtotal', label: t('subtotal'), amount: section.subtotal, muted: true }) : null,
+      section.subtotal ? h(AmountRow, { key: 'subtotal', label: section.subtotalLabel, amount: section.subtotal, muted: true }) : null,
       ...(section.vat ?? []).map((vat, index) => h(AmountRow, { key: `v${index}`, label: vat.label, amount: vat.amount, muted: true })),
       h('div', { key: 'total', style: styles.total }, h('dt', null, t('total')), h('dd', { style: styles.amount }, section.total)),
       section.refunded ? h(AmountRow, { key: 'refunded', label: t('refunded'), amount: section.refunded, muted: true }) : null,

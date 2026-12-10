@@ -52,7 +52,7 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
     public function testRetryPageShowsTheOrderSummaryOfTheStoredOrder(): void
     {
         $submission = $this->createSubmission(PaymentStatus::Failed);
-        $tax = new TaxDecision(TaxCategory::Standard, 210000, TaxJurisdiction::country('NL'), TaxScheme::Origin);
+        $tax = new TaxDecision(TaxCategory::Standard, 210000, TaxJurisdiction::country('NL'), TaxScheme::Origin, taxName: 'vat');
         $this->em->persist(new Order($submission, 'EUR', [new OrderLine(0, OrderLineKind::Item, 'Ticket', 1, 1000, true, 826, 174, 1000, $tax)], new \DateTimeImmutable()));
         $this->em->flush();
 

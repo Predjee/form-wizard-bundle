@@ -50,4 +50,9 @@ interface ReceiptInterface
      * The total without VAT.
      */
     public function getSubtotalCents(): int;
+
+    /**
+     * The regime's name of the tax on this receipt (`vat`, `tax`); one regime decides every line of a sale.
+     */
+    public function getTaxName(): string;
 }

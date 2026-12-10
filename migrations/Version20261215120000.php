@@ -279,6 +279,11 @@ final class Version20261215120000 extends AbstractMigration
                 'length' => 20,
                 'notnull' => false,
             ]],
+        'tax_name' => [
+            Types::STRING, [
+                'length' => 30,
+                'notnull' => false,
+            ]],
     ];
 
     /**
@@ -350,7 +355,7 @@ final class Version20261215120000 extends AbstractMigration
                         'length' => 3,
                         'notnull' => false,
                     ]],
-                'vat_number' => [
+                'tax_number' => [
                     Types::STRING, [
                         'length' => 20,
                         'notnull' => false,
@@ -371,7 +376,7 @@ final class Version20261215120000 extends AbstractMigration
                         'notnull' => false,
                     ]],
                 'payment_term_days' => [Types::INTEGER, []],
-                'charges_vat' => [Types::BOOLEAN, []],
+                'charges_tax' => [Types::BOOLEAN, []],
                 'invoice_prefix' => [
                     Types::STRING, [
                         'length' => 12,
@@ -884,7 +889,7 @@ final class Version20261215120000 extends AbstractMigration
             $withSupplyKinds = $this->supplyKinds($schema, 'hive_');
             $movedSalesRegions = $this->salesRegions();
             $movedTaxIdRoles = $this->taxIdRoles();
-            $complete = $this->neutralCustomers($this->sellerSubdivision($this->taxRatesInPpm($this->withoutEnabledColumn($this->formDefinitions($this->neutralTaxDecisions($this->vatRegistrationsOutsideEu($this->taxRateFindings($withSupplyKinds, 'hive_'), 'hive_'), 'hive_'), 'hive_'), 'hive_'), 'hive_')));
+            $complete = $this->taxNames($this->neutralCustomers($this->sellerSubdivision($this->taxRatesInPpm($this->withoutEnabledColumn($this->formDefinitions($this->neutralTaxDecisions($this->vatRegistrationsOutsideEu($this->taxRateFindings($withSupplyKinds, 'hive_'), 'hive_'), 'hive_'), 'hive_'), 'hive_'), 'hive_'))));
             $this->skipIf(! $movedModes && ! $movedFormClass && ! $movedSalesRegions && ! $movedTaxIdRoles && $complete === $schema, 'The database is already on 0.6.');
 
             return;
@@ -1080,7 +1085,8 @@ final class Version20261215120000 extends AbstractMigration
                 tax_category = CASE tax_rate WHEN '21' THEN 'standard' WHEN '9' THEN 'reduced' WHEN '0' THEN 'zero' ELSE 'exempt' END,
                 tax_rate_ppm = CASE tax_rate WHEN '21' THEN 210000 WHEN '9' THEN 90000 ELSE 0 END,
                 tax_jurisdiction = 'NL',
-                tax_scheme = CASE tax_rate WHEN 'exempt' THEN 'exempt' ELSE 'origin' END
+                tax_scheme = CASE tax_rate WHEN 'exempt' THEN 'exempt' ELSE 'origin' END,
+                tax_name = 'vat'
             WHERE tax_rate IS NOT NULL
             SQL);
 
@@ -1231,6 +1237,77 @@ final class Version20261215120000 extends AbstractMigration
         }
 
         return $this->migrateTo($withNeutral, MigrationSchema::withoutColumns($withNeutral, $prefix . 'order_lines', ['tax_rate_basis_points', 'tax_country']));
+    }
+
+    /**
+     * Every tax an earlier 0.6 build decided was EU VAT. Its order lines and invoices get that name, and the seller and
+     * customer of its invoices, like the shop settings, a tax number and a tax status instead of VAT ones.
+     */
+    private function taxNames(Schema $schema): Schema
+    {
+        if ($schema->getTable('hive_order_lines')->hasColumn('tax_name')) {
+            return $schema;
+        }
+
+        $withNames = $this->migrateTo($schema, MigrationSchema::withColumns(
+            MigrationSchema::withColumns($schema, 'hive_order_lines', array_intersect_key(self::TAX_DECISION_COLUMNS, array_flip(['tax_name']))),
+            'hive_shop_settings',
+            [
+                'tax_number' => [
+                    Types::STRING, [
+                        'length' => 20,
+                        'notnull' => false,
+                    ]],
+                'charges_tax' => [Types::BOOLEAN, []],
+            ],
+        ));
+        $this->addSql("UPDATE hive_order_lines SET tax_name = 'vat' WHERE tax_rate_ppm IS NOT NULL");
+        $this->addSql('UPDATE hive_shop_settings SET tax_number = vat_number, charges_tax = charges_vat');
+
+        foreach ($this->connection->fetchAllAssociative('SELECT id, seller, customer, line_items, vat_breakdown FROM hive_invoices') as $invoice) {
+            $decode = static fn (string $column): mixed => json_decode((string) $invoice[$column], true, flags: \JSON_THROW_ON_ERROR);
+            $this->addSql('UPDATE hive_invoices SET seller = ?, customer = ?, line_items = ?, vat_breakdown = ? WHERE id = ?', [
+                json_encode(self::renamedKeys($decode('seller'), [
+                    'vatNumber' => 'taxNumber',
+                    'chargesVat' => 'chargesTax',
+                ]), \JSON_THROW_ON_ERROR),
+                json_encode(self::renamedKeys($decode('customer'), [
+                    'vatNumber' => 'taxId',
+                ]), \JSON_THROW_ON_ERROR),
+                json_encode(array_map(static fn (mixed $line): mixed => \is_array($line) && \is_array($line['tax'] ?? null)
+                    ? [
+                        ...$line,
+                        'tax' => [
+                            ...$line['tax'],
+                            'name' => 'vat',
+                        ],
+                    ]
+                    : $line, (array) $decode('line_items')), \JSON_THROW_ON_ERROR),
+                json_encode(array_map(static fn (mixed $row): mixed => \is_array($row) ? [
+                    ...$row,
+                    'name' => 'vat',
+                ] : $row, (array) $decode('vat_breakdown')), \JSON_THROW_ON_ERROR),
+                $invoice['id'],
+            ]);
+        }
+
+        return $this->migrateTo($withNames, MigrationSchema::withoutColumns($withNames, 'hive_shop_settings', ['vat_number', 'charges_vat']));
+    }
+
+    /**
+     * @param array<string, string> $names old key => new key
+     */
+    private static function renamedKeys(mixed $data, array $names): mixed
+    {
+        if (! \is_array($data)) {
+            return $data;
+        }
+        $renamed = [];
+        foreach ($data as $key => $value) {
+            $renamed[$names[$key] ?? $key] = $value;
+        }
+
+        return $renamed;
     }
 
     /**

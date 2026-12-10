@@ -84,7 +84,7 @@
         <dl class="{{ hive_class('receipt_vat') }}">
             {% block order_summary_subtotal %}
                 <div class="{{ hive_class('receipt_line') }}">
-                    <dt>{{ 'yiggle_hive.form.receipt.subtotal'|trans }}</dt>
+                    <dt>{{ 'yiggle_hive.form.receipt.subtotal'|trans({'%name%': ('yiggle_hive.tax.in_sentence.' ~ receipt.taxName)|trans}) }}</dt>
                     <dd>{{ (receipt.subtotalCents / 100)|format_currency(currency, {}, locale) }}</dd>
                 </div>
             {% endblock %}
@@ -92,16 +92,17 @@
             {% block order_summary_tax_lines %}
                 {% for vat in receipt.vatBreakdown %}
                     {% set scheme = vat.rate.scheme.value %}
+                    {% set name = ('yiggle_hive.tax.name.' ~ vat.rate.taxName)|trans %}
                     <div class="{{ hive_class('receipt_line') }}">
                         <dt>
                             {%- if scheme == 'reverse_charge' -%}
                                 {{ 'yiggle_hive.form.order_summary.vat_reverse_charge'|trans }}
                             {%- elseif vat.rate.exempt -%}
-                                {{ 'yiggle_hive.form.receipt.vat_exempt'|trans }}
+                                {{ 'yiggle_hive.form.receipt.tax_exempt'|trans({'%name%': name}) }}
                             {%- elseif vat.rate.scheme.namesJurisdiction -%}
-                                {{ 'yiggle_hive.form.order_summary.vat_rate_country'|trans({'%rate%': vat.rate.percentage, '%country%': vat.rate.jurisdiction.country|country_name(locale)}) }}
+                                {{ 'yiggle_hive.form.order_summary.tax_rate_country'|trans({'%name%': name, '%rate%': vat.rate.percentage, '%country%': vat.rate.jurisdiction.country|country_name(locale)}) }}
                             {%- else -%}
-                                {{ 'yiggle_hive.form.receipt.vat_rate'|trans({'%rate%': vat.rate.percentage}) }}
+                                {{ 'yiggle_hive.form.receipt.tax_rate'|trans({'%name%': name, '%rate%': vat.rate.percentage}) }}
                             {%- endif -%}
                         </dt>
                         <dd>{{ (vat.vat / 100)|format_currency(currency, {}, locale) }}</dd>

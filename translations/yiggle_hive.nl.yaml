@@ -1,4 +1,14 @@
 yiggle_hive:
+  tax:
+    name:
+      vat: Btw
+      tax: Belasting
+    number:
+      vat: Btw-nummer
+      tax: Belastingnummer
+    in_sentence:
+      vat: btw
+      tax: belasting
   form:
     validation:
       age:
@@ -29,11 +39,11 @@ yiggle_hive:
       total: Totaal
       empty: 'Nog niets toegevoegd.'
       mobile_toggle: Overzicht
-      subtotal: 'Subtotaal excl. btw'
-      vat_rate: 'Btw %rate%%'
-      vat_exempt: 'Vrijgesteld van btw'
+      subtotal: 'Subtotaal excl. %name%'
+      tax_rate: '%name% %rate%%'
+      tax_exempt: '%name%: vrijgesteld'
     order_summary:
-      vat_rate_country: 'Btw %rate%% (%country%)'
+      tax_rate_country: '%name% %rate%% (%country%)'
       vat_reverse_charge: 'Btw verlegd'
       reverse_charge_note: 'Btw verlegd: je draagt de btw af in je eigen land.'
       notice:
@@ -85,8 +95,8 @@ yiggle_hive:
       reference_id: 'Referentie ID'
       total: 'Totaal'
       total_paid: 'Totaal Betaald'
-      total_excl_vat: 'Totaal excl. btw'
-      vat: Btw
+      total_excl_vat: 'Totaal excl. belasting'
+      vat: Belasting
       row_price: 'Regel Prijs'
     status:
       submitted: Ingediend
@@ -115,16 +125,14 @@ yiggle_hive:
       date: Datum
       credits: 'Corrigeert factuur %number%'
       customer: Klant
-      vat_number: Btw-nummer
       chamber_of_commerce: KvK-nummer
       iban: IBAN
       description: Omschrijving
       quantity: Aantal
       unit_price: Prijs
-      vat: Btw
       amount: Bedrag
       over: 'over %amount%'
-      no_vat: 'Er wordt geen btw berekend.'
+      no_vat: 'Er wordt geen belasting berekend.'
       paid: 'Dit bedrag is betaald.'
     status_mail:
       payment_failed:

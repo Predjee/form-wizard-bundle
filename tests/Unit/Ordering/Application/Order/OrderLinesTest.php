@@ -113,8 +113,8 @@ final class OrderLinesTest extends TestCase
             'shirt' => '1',
         ]));
 
-        $standard = new TaxDecision(TaxCategory::Standard, 210000, TaxJurisdiction::country('NL'), TaxScheme::Origin, SupplyKind::Admission);
-        $reduced = new TaxDecision(TaxCategory::Reduced, 90000, TaxJurisdiction::country('NL'), TaxScheme::Origin, SupplyKind::Admission);
+        $standard = new TaxDecision(TaxCategory::Standard, 210000, TaxJurisdiction::country('NL'), TaxScheme::Origin, SupplyKind::Admission, 'vat');
+        $reduced = new TaxDecision(TaxCategory::Reduced, 90000, TaxJurisdiction::country('NL'), TaxScheme::Origin, SupplyKind::Admission, 'vat');
         foreach ([[$standard, 1210, true], [$standard, 1000, true], [$reduced, 1250, false]] as $index => [$rate, $price, $includesVat]) {
             $expected = VatPart::forLine($rate, $price, $includesVat);
             self::assertSame([$expected->grossCents, $expected->vatCents, $expected->netCents()], [$lines[$index]->getGrossCents(), $lines[$index]->getTaxCents(), $lines[$index]->getNetCents()]);

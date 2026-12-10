@@ -23,12 +23,12 @@ final class ShopSettingsDataMapperTest extends TestCase
             'postalCode' => '7891 AB',
             'city' => 'Klazienaveen',
             'country' => 'NL',
-            'vatNumber' => 'NL 8191.97.009.B01',
+            'taxNumber' => 'NL 8191.97.009.B01',
             'chamberOfCommerceNumber' => '40123456',
             'iban' => 'nl91 abna 0417 1643 00',
             'invoiceEmail' => 'boekhouding@example.org',
             'paymentTermDays' => '30',
-            'vatStatus' => ShopSettingsDataMapper::VAT_CHARGED,
+            'taxStatus' => ShopSettingsDataMapper::TAX_CHARGED,
             'checkVatNumbers' => true,
             'euThreshold' => ShopSettingsDataMapper::ABOVE_THRESHOLD,
             'vatRegistrations' => ['GB', 'CH', 'GB'],
@@ -37,10 +37,10 @@ final class ShopSettingsDataMapperTest extends TestCase
         $read = $mapper->read($settings);
         self::assertSame('Wandelclub', $read['companyName']);
         self::assertSame('NL', $read['country']);
-        self::assertSame('NL819197009B01', $read['vatNumber']);
+        self::assertSame('NL819197009B01', $read['taxNumber']);
         self::assertSame('NL91ABNA0417164300', $settings->getIban()?->value);
         self::assertSame(30, $read['paymentTermDays']);
-        self::assertSame(ShopSettingsDataMapper::VAT_CHARGED, $read['vatStatus']);
+        self::assertSame(ShopSettingsDataMapper::TAX_CHARGED, $read['taxStatus']);
         self::assertTrue($settings->checksVatNumbers());
         self::assertTrue($settings->isAboveEuThreshold());
         self::assertSame(['CH', 'GB'], $read['vatRegistrations']);
@@ -54,16 +54,16 @@ final class ShopSettingsDataMapperTest extends TestCase
         $mapper->apply($settings, [
             'country' => 'US',
             'subdivision' => 'ca',
-            'vatNumber' => '12-3456789',
+            'taxNumber' => '12-3456789',
         ]);
 
         self::assertSame('US-CA', $settings->getJurisdiction()->code());
-        self::assertSame('12-3456789', $mapper->read($settings)['vatNumber']);
+        self::assertSame('12-3456789', $mapper->read($settings)['taxNumber']);
 
         $mapper->apply($settings, [
             'country' => 'NL',
             'subdivision' => null,
-            'vatNumber' => null,
+            'taxNumber' => null,
         ]);
         self::assertSame('NL', $settings->getJurisdiction()->code());
     }
@@ -119,12 +119,12 @@ final class ShopSettingsDataMapperTest extends TestCase
         ], 'subdivision'];
         yield 'a tax number with other signs' => [[
             'country' => 'US',
-            'vatNumber' => '12-345<b>',
-        ], 'vatNumber'];
+            'taxNumber' => '12-345<b>',
+        ], 'taxNumber'];
         yield 'a VAT number of another country' => [[
             'country' => 'NL',
-            'vatNumber' => 'BE0123456749',
-        ], 'vatNumber'];
+            'taxNumber' => 'BE0123456749',
+        ], 'taxNumber'];
         yield 'a chamber of commerce number with other signs' => [[
             'chamberOfCommerceNumber' => '4012<script>',
         ], 'chamberOfCommerceNumber'];
@@ -138,8 +138,8 @@ final class ShopSettingsDataMapperTest extends TestCase
             'paymentTermDays' => 400,
         ], 'paymentTermDays'];
         yield 'a VAT answer that is no choice' => [[
-            'vatStatus' => 'sometimes',
-        ], 'vatStatus'];
+            'taxStatus' => 'sometimes',
+        ], 'taxStatus'];
         yield 'a threshold answer that is no choice' => [[
             'euThreshold' => 'maybe',
         ], 'euThreshold'];

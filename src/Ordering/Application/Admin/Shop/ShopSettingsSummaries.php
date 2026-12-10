@@ -45,7 +45,7 @@ final readonly class ShopSettingsSummaries
                 'city' => $settings->getCity() ?? '',
             ]),
             self::TAX => new SettingsSummary(self::KEY . 'tax.summary', [
-                'charges' => $settings->chargesVat() ? 'yes' : 'no',
+                'charges' => $settings->chargesTax() ? 'yes' : 'no',
                 'country' => \Locale::getDisplayRegion('-' . $settings->getCountry(), $locale),
             ]),
             self::INVOICES => new SettingsSummary(self::KEY . 'invoices.summary', [
@@ -63,8 +63,8 @@ final readonly class ShopSettingsSummaries
     {
         $values = $settings->values();
         $required = ['companyName', 'address', 'postalCode', 'city', 'iban', 'invoiceEmail'];
-        if ($settings->chargesVat()) {
-            $required[] = 'vatNumber';
+        if ($settings->chargesTax()) {
+            $required[] = 'taxNumber';
         }
 
         return array_values(array_filter($required, static fn (string $setting): bool => $values[$setting] === null));

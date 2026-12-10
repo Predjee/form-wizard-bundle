@@ -326,6 +326,7 @@ final class Invoice implements InvoiceInterface
                 'jurisdiction' => $tax->jurisdiction->code(),
                 'scheme' => $tax->scheme->value,
                 'supplyKind' => $tax->supplyKind?->value,
+                'name' => $tax->taxName,
             ],
         ];
     }
@@ -343,11 +344,12 @@ final class Invoice implements InvoiceInterface
             if ($tax === null) {
                 continue;
             }
-            $key = implode('|', [$tax['ratePpm'], $tax['scheme'], $tax['jurisdiction']]);
+            $key = implode('|', [$tax['ratePpm'], $tax['scheme'], $tax['jurisdiction'], $tax['name']]);
             $rows[$key] ??= [
                 'ratePpm' => $tax['ratePpm'],
                 'scheme' => $tax['scheme'],
                 'jurisdiction' => $tax['jurisdiction'],
+                'name' => $tax['name'],
                 'netCents' => 0,
                 'taxCents' => 0,
                 'grossCents' => 0,
@@ -371,11 +373,11 @@ final class Invoice implements InvoiceInterface
             'postalCode' => $shop->getPostalCode(),
             'city' => $shop->getCity(),
             'country' => $shop->getCountry(),
-            'vatNumber' => $shop->chargesVat() ? $shop->getVatNumber() : null,
+            'taxNumber' => $shop->chargesTax() ? $shop->getTaxNumber() : null,
             'chamberOfCommerceNumber' => $shop->getChamberOfCommerceNumber(),
             'iban' => $shop->getIban()?->formatted(),
             'email' => $shop->getInvoiceEmail(),
-            'chargesVat' => $shop->chargesVat(),
+            'chargesTax' => $shop->chargesTax(),
         ];
     }
 
@@ -388,7 +390,7 @@ final class Invoice implements InvoiceInterface
             'country' => $customer->country,
             'business' => $customer->business,
             'companyName' => $customer->companyName,
-            'vatNumber' => $customer->taxId,
+            'taxId' => $customer->taxId,
         ];
     }
 }

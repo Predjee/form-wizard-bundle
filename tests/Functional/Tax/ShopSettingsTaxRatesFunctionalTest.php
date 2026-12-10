@@ -96,7 +96,7 @@ final class ShopSettingsTaxRatesFunctionalTest extends FunctionalTestCase
         $this->send('PUT', self::SETTINGS, [
             'country' => 'US',
             'subdivision' => 'NY',
-            'vatNumber' => '12-3456789',
+            'taxNumber' => '12-3456789',
         ]);
         self::assertResponseIsSuccessful();
 
@@ -155,7 +155,7 @@ final class ShopSettingsTaxRatesFunctionalTest extends FunctionalTestCase
         $email = self::getMailerMessage();
         self::assertInstanceOf(Email::class, $email);
         self::assertEmailAddressContains($email, 'To', 'invoices@example.org');
-        self::assertEmailTextBodyContains($email, 'A VAT rate');
+        self::assertEmailTextBodyContains($email, 'A tax rate');
         self::assertEmailTextBodyNotContains($email, '9.5');
     }
 

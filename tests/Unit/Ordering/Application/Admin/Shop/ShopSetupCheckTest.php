@@ -72,7 +72,7 @@ final class ShopSetupCheckTest extends TestCase
         $issues = $this->check([], new ShopSettings())->issues();
 
         self::assertSame(ShopSetupIssue::MISSING_DETAILS, $issues[0]->type);
-        self::assertSame(['companyName', 'address', 'postalCode', 'city', 'iban', 'invoiceEmail', 'vatNumber'], $issues[0]->settings);
+        self::assertSame(['companyName', 'address', 'postalCode', 'city', 'iban', 'invoiceEmail', 'taxNumber'], $issues[0]->settings);
     }
 
     public function testAFormThatSendsNoInvoicesDoesNotAskForBusinessDetails(): void
@@ -122,7 +122,7 @@ final class ShopSetupCheckTest extends TestCase
     public function testASellerWithoutVatHasNoRateIssues(): void
     {
         $settings = $this->complete();
-        $settings->changeVatStatus(false);
+        $settings->changeTaxStatus(false);
 
         self::assertSame([], $this->check([new TaxRateEntry('NL', TaxCategory::Reduced, 80000, new \DateTimeImmutable('2027-01-01'))], $settings)->issues());
     }

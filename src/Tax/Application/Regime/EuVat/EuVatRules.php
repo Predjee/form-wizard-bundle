@@ -156,6 +156,6 @@ final readonly class EuVatRules
 
     private function decision(EuVatQuestion $question, int $ratePpm, string $country, TaxScheme $scheme): TaxDecision
     {
-        return new TaxDecision($question->category, $ratePpm, TaxJurisdiction::country($country), $scheme, $question->supplyKind);
+        return new TaxDecision($question->category, $ratePpm, TaxJurisdiction::country($country), $scheme, $question->supplyKind, EuVatRegime::TAX_NAME);
     }
 }

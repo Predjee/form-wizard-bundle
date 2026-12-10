@@ -113,7 +113,7 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
         $this->createSubmissions();
         $submission = $this->find('paid-new');
         self::assertNotNull($submission);
-        $tax = new TaxDecision(TaxCategory::Standard, 210000, TaxJurisdiction::country('NL'), TaxScheme::Origin);
+        $tax = new TaxDecision(TaxCategory::Standard, 210000, TaxJurisdiction::country('NL'), TaxScheme::Origin, taxName: 'vat');
         $this->em->persist(new Order($submission, 'EUR', [
             new OrderLine(0, OrderLineKind::Item, 'Ticket', 2, 625, true, 1033, 217, 1250, $tax),
         ], new \DateTimeImmutable('2026-02-10 10:01')));

@@ -28,6 +28,7 @@ final class InvoiceTest extends TestCase
                 'ratePpm' => 210000,
                 'scheme' => 'origin',
                 'jurisdiction' => 'NL',
+                'name' => 'tax',
                 'netCents' => 1488,
                 'taxCents' => 312,
                 'grossCents' => 1800,
@@ -36,6 +37,7 @@ final class InvoiceTest extends TestCase
                 'ratePpm' => 90000,
                 'scheme' => 'origin',
                 'jurisdiction' => 'NL',
+                'name' => 'tax',
                 'netCents' => 917,
                 'taxCents' => 83,
                 'grossCents' => 1000,
@@ -54,13 +56,13 @@ final class InvoiceTest extends TestCase
         $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission(), $customer), InvoiceFixtures::completeShop(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
 
         self::assertSame('Yiggle B.V.', $invoice->getSeller()['companyName']);
-        self::assertSame('NL123456789B01', $invoice->getSeller()['vatNumber']);
+        self::assertSame('NL123456789B01', $invoice->getSeller()['taxNumber']);
         self::assertSame('NL91 ABNA 0417 1643 00', $invoice->getSeller()['iban']);
         self::assertSame([
             'country' => 'BE',
             'business' => true,
             'companyName' => 'Klant BV',
-            'vatNumber' => 'BE0123456789',
+            'taxId' => 'BE0123456789',
         ], $invoice->getCustomer());
         self::assertSame('Ticket', $invoice->getLines()[0]['label']);
         self::assertSame(Invoice::INVOICE_KEY, $invoice->getIssueKey());

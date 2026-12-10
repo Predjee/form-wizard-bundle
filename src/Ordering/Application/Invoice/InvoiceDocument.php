@@ -18,6 +18,9 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
  * renderers do no arithmetic.
  *
  * @internal
+ *
+ * @phpstan-import-type Line from InvoiceInterface
+ * @phpstan-import-type TaxRow from InvoiceInterface
  */
 final readonly class InvoiceDocument
 {
@@ -66,7 +69,10 @@ final readonly class InvoiceDocument
             ], $invoice->getTaxBreakdown()),
             'total' => $format($invoice->getTotalCents()),
             'reverseCharged' => $invoice->isReverseCharged(),
-            'chargesVat' => $seller['chargesVat'],
+            'chargesTax' => $seller['chargesTax'],
+            'taxName' => $this->taxName($taxName = self::taxNameOf($invoice->getLines()), $locale),
+            'taxNameInSentence' => $this->translator->trans('yiggle_hive.tax.in_sentence.' . $taxName, [], self::DOMAIN, $locale),
+            'taxNumberLabel' => $this->translator->trans('yiggle_hive.tax.number.' . $taxName, [], self::DOMAIN, $locale),
         ];
     }
 
@@ -78,23 +84,49 @@ final readonly class InvoiceDocument
     }
 
     /**
-     * @param array{ratePpm: int, scheme: string, jurisdiction: string, netCents: int, taxCents: int, grossCents: int} $row
+     * @param TaxRow $row
      */
     private function vatLabel(array $row, string $locale): string
     {
         $scheme = TaxScheme::tryFrom($row['scheme']);
+        $name = $this->taxName($row['name'], $locale);
 
         return match (true) {
             $scheme === TaxScheme::ReverseCharge => $this->translator->trans('yiggle_hive.form.order_summary.vat_reverse_charge', [], self::DOMAIN, $locale),
-            $scheme === TaxScheme::Exempt => $this->translator->trans('yiggle_hive.form.receipt.vat_exempt', [], self::DOMAIN, $locale),
-            $scheme?->namesJurisdiction() === true => $this->translator->trans('yiggle_hive.form.order_summary.vat_rate_country', [
+            $scheme === TaxScheme::Exempt => $this->translator->trans('yiggle_hive.form.receipt.tax_exempt', [
+                '%name%' => $name,
+            ], self::DOMAIN, $locale),
+            $scheme?->namesJurisdiction() === true => $this->translator->trans('yiggle_hive.form.order_summary.tax_rate_country', [
+                '%name%' => $name,
                 '%rate%' => TaxDecision::percentageOf($row['ratePpm']),
                 '%country%' => $this->country(TaxJurisdiction::fromCode($row['jurisdiction'])->country, $locale),
             ], self::DOMAIN, $locale),
-            default => $this->translator->trans('yiggle_hive.form.receipt.vat_rate', [
+            default => $this->translator->trans('yiggle_hive.form.receipt.tax_rate', [
+                '%name%' => $name,
                 '%rate%' => TaxDecision::percentageOf($row['ratePpm']),
             ], self::DOMAIN, $locale),
         };
+    }
+
+    private function taxName(string $name, string $locale): string
+    {
+        return $this->translator->trans('yiggle_hive.tax.name.' . $name, [], self::DOMAIN, $locale);
+    }
+
+    /**
+     * The regime's name of the tax on this invoice: one regime decides every line of a sale.
+     *
+     * @param list<Line> $lines
+     */
+    private static function taxNameOf(array $lines): string
+    {
+        foreach ($lines as $line) {
+            if ($line['tax'] !== null) {
+                return $line['tax']['name'];
+            }
+        }
+
+        return TaxDecision::TAX;
     }
 
     private function country(string $code, string $locale): string

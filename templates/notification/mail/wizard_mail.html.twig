@@ -134,7 +134,7 @@
                                     {% import '@YiggleHive/notification/mail/_vat_label.html.twig' as vat_label %}
                                     {% if receipt.hasVat %}
                                         <tr>
-                                            <td style="padding:8px 16px 2px; color:{{ c.muted }};">{{ 'yiggle_hive.form.receipt.subtotal'|trans({}, 'yiggle_hive') }}</td>
+                                            <td style="padding:8px 16px 2px; color:{{ c.muted }};">{{ 'yiggle_hive.form.receipt.subtotal'|trans({'%name%': ('yiggle_hive.tax.in_sentence.' ~ receipt.taxName)|trans({}, 'yiggle_hive')}, 'yiggle_hive') }}</td>
                                             <td align="right" style="padding:8px 16px 2px; color:{{ c.muted }}; white-space:nowrap;">{{ (receipt.subtotalCents / 100)|format_currency(receipt.currency) }}</td>
                                         </tr>
                                         {% for vat in receipt.vatBreakdown %}

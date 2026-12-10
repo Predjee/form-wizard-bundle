@@ -24,7 +24,7 @@ final class StoredSellerTaxProfileTest extends TestCase
     {
         $settings = new ShopSettings();
         $settings->changeCountry(TaxJurisdiction::country('FR'), null);
-        $settings->changeVatStatus(false);
+        $settings->changeTaxStatus(false);
 
         $seller = new StoredSellerTaxProfile($this->repository($settings));
 

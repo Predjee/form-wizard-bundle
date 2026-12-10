@@ -49,7 +49,7 @@ final readonly class ShopSettingsForm implements AdminFormInterface
             ->choicesFrom(SellerCountryValuesProvider::class);
         $business->text('subdivision', self::LABEL . 'business.subdivision')->colspan(6)
             ->help(self::LABEL . 'business.subdivision_info');
-        $business->text('vatNumber', self::LABEL . 'business.vat_number')->colspan(6)
+        $business->text('taxNumber', self::LABEL . 'business.vat_number')->colspan(6)
             ->help(self::LABEL . 'business.vat_number_info');
         $business->text('chamberOfCommerceNumber', self::LABEL . 'business.chamber_of_commerce_number')->colspan(6);
         $business->text('iban', self::LABEL . 'business.iban')->colspan(6)
@@ -64,33 +64,33 @@ final readonly class ShopSettingsForm implements AdminFormInterface
             ->title(self::LABEL . 'tax.title')
             ->help(self::LABEL . 'tax.info');
         // Drawn as a switch; the rates sit right below it while it is on.
-        $vat->singleSelect('vatStatus', self::LABEL . 'tax.charges')->required()
+        $vat->singleSelect('taxStatus', self::LABEL . 'tax.charges')->required()
             ->help(self::LABEL . 'tax.charges_info')
-            ->defaultValue(ShopSettingsDataMapper::VAT_CHARGED)
+            ->defaultValue(ShopSettingsDataMapper::TAX_CHARGED)
             ->param('display', 'switch')
-            ->param('on_value', ShopSettingsDataMapper::VAT_CHARGED)
-            ->param('off_value', ShopSettingsDataMapper::VAT_NOT_CHARGED)
+            ->param('on_value', ShopSettingsDataMapper::TAX_CHARGED)
+            ->param('off_value', ShopSettingsDataMapper::TAX_NOT_CHARGED)
             ->choices([
-                ShopSettingsDataMapper::VAT_CHARGED => self::LABEL . 'tax.charged',
-                ShopSettingsDataMapper::VAT_NOT_CHARGED => self::LABEL . 'tax.not_charged',
+                ShopSettingsDataMapper::TAX_CHARGED => self::LABEL . 'tax.charged',
+                ShopSettingsDataMapper::TAX_NOT_CHARGED => self::LABEL . 'tax.not_charged',
             ]);
         $vat->field('taxRates', 'hive_tax_rates')
-            ->visibleIf(\sprintf('vatStatus == "%s"', ShopSettingsDataMapper::VAT_CHARGED));
+            ->visibleIf(\sprintf('taxStatus == "%s"', ShopSettingsDataMapper::TAX_CHARGED));
         $vat->singleSelect('euThreshold', self::LABEL . 'vat.eu_threshold')
             ->help(self::LABEL . 'vat.eu_threshold_info')
             ->param('display', 'cards')
-            ->visibleIf(\sprintf('vatStatus == "%s" && %s && sellsAcrossBorders == true', ShopSettingsDataMapper::VAT_CHARGED, self::EU_VAT))
+            ->visibleIf(\sprintf('taxStatus == "%s" && %s && sellsAcrossBorders == true', ShopSettingsDataMapper::TAX_CHARGED, self::EU_VAT))
             ->choices([
                 ShopSettingsDataMapper::BELOW_THRESHOLD => self::LABEL . 'vat.eu_threshold_below',
                 ShopSettingsDataMapper::ABOVE_THRESHOLD => self::LABEL . 'vat.eu_threshold_above',
             ]);
         $vat->select('vatRegistrations', self::LABEL . 'vat.registrations_outside_eu')
             ->help(self::LABEL . 'vat.registrations_outside_eu_info')
-            ->visibleIf(\sprintf('vatStatus == "%s" && %s && sellsWhereRegisteredOutsideEu == true', ShopSettingsDataMapper::VAT_CHARGED, self::EU_VAT))
+            ->visibleIf(\sprintf('taxStatus == "%s" && %s && sellsWhereRegisteredOutsideEu == true', ShopSettingsDataMapper::TAX_CHARGED, self::EU_VAT))
             ->choicesFrom(NonEuVatCountryValuesProvider::class);
         $vat->checkbox('checkVatNumbers', self::LABEL . 'vat.check_vat_numbers')
             ->help(self::LABEL . 'vat.check_vat_numbers_info')
-            ->visibleIf(\sprintf('vatStatus == "%s" && %s', ShopSettingsDataMapper::VAT_CHARGED, self::EU_VAT));
+            ->visibleIf(\sprintf('taxStatus == "%s" && %s', ShopSettingsDataMapper::TAX_CHARGED, self::EU_VAT));
 
         $invoices = $form->section(ShopSettingsSummaries::INVOICES)
             ->title(self::LABEL . 'invoices.title')

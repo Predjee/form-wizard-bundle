@@ -76,6 +76,9 @@ final readonly class PaymentMoneySection
             'lines' => $lines,
             'discounts' => $discounts,
             'subtotal' => $vat === [] ? null : $format($receipt->getSubtotalCents()),
+            'subtotalLabel' => $this->translator->trans('yiggle_hive.form.receipt.subtotal', [
+                '%name%' => $this->translator->trans('yiggle_hive.tax.in_sentence.' . $receipt->getTaxName(), [], self::WEBSITE_DOMAIN, $locale),
+            ], self::WEBSITE_DOMAIN, $locale),
             'vat' => $vat,
             'total' => $format($receipt->getTotalCents()),
             'note' => $reverseCharged ? $this->translator->trans('yiggle_hive.form.order_summary.reverse_charge_note', [], self::WEBSITE_DOMAIN, $locale) : null,
@@ -179,16 +182,25 @@ final readonly class PaymentMoneySection
         return trim(($line->itemTitle !== null ? $line->itemTitle . ' – ' : '') . $line->label . ($line->description !== null ? ': ' . $line->description : ''));
     }
 
+    private function taxName(TaxDecision $rate, string $locale): string
+    {
+        return $this->translator->trans('yiggle_hive.tax.name.' . $rate->taxName, [], self::WEBSITE_DOMAIN, $locale);
+    }
+
     private function vatLabel(TaxDecision $rate, string $locale): string
     {
         [$key, $parameters] = match (true) {
             $rate->scheme === TaxScheme::ReverseCharge => ['form.order_summary.vat_reverse_charge', []],
-            $rate->isExempt() => ['form.receipt.vat_exempt', []],
-            $rate->scheme->namesJurisdiction() => ['form.order_summary.vat_rate_country', [
+            $rate->isExempt() => ['form.receipt.tax_exempt', [
+                '%name%' => $this->taxName($rate, $locale),
+            ]],
+            $rate->scheme->namesJurisdiction() => ['form.order_summary.tax_rate_country', [
+                '%name%' => $this->taxName($rate, $locale),
                 '%rate%' => $rate->getPercentage(),
                 '%country%' => Countries::exists($rate->jurisdiction->country) ? Countries::getName($rate->jurisdiction->country, $locale) : $rate->jurisdiction->code(),
             ]],
-            default => ['form.receipt.vat_rate', [
+            default => ['form.receipt.tax_rate', [
+                '%name%' => $this->taxName($rate, $locale),
                 '%rate%' => $rate->getPercentage(),
             ]],
         };

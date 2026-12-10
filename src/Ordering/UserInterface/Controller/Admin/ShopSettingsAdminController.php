@@ -162,7 +162,7 @@ final class ShopSettingsAdminController extends AbstractController
 
         return [
             'country' => $settings->getCountry(),
-            'chargesVat' => $settings->chargesVat(),
+            'chargesTax' => $settings->chargesTax(),
             'canEdit' => $this->securityChecker->hasPermission(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::EDIT),
             'categories' => $this->taxRates->of($settings->getCountry()),
             'types' => $this->taxRates->types($settings->getCountry()),

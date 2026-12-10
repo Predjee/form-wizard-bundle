@@ -45,8 +45,8 @@ final class ShopSettings
     #[ORM\Column(name: 'subdivision', type: 'string', length: 3, nullable: true)]
     private ?string $subdivision = null;
 
-    #[ORM\Column(name: 'vat_number', type: 'string', length: 20, nullable: true)]
-    private ?string $vatNumber = null;
+    #[ORM\Column(name: 'tax_number', type: 'string', length: 20, nullable: true)]
+    private ?string $taxNumber = null;
 
     #[ORM\Column(name: 'chamber_of_commerce_number', type: 'string', length: 20, nullable: true)]
     private ?string $chamberOfCommerceNumber = null;
@@ -60,8 +60,8 @@ final class ShopSettings
     #[ORM\Column(name: 'payment_term_days', type: 'integer')]
     private int $paymentTermDays = 14;
 
-    #[ORM\Column(name: 'charges_vat', type: 'boolean')]
-    private bool $chargesVat = true;
+    #[ORM\Column(name: 'charges_tax', type: 'boolean')]
+    private bool $chargesTax = true;
 
     #[ORM\Column(name: 'check_vat_numbers', type: 'boolean', options: [
         'default' => false,
@@ -157,12 +157,12 @@ final class ShopSettings
 
         $this->country = $home->country;
         $this->subdivision = $home->subdivision;
-        $this->vatNumber = $taxNumber;
+        $this->taxNumber = $taxNumber;
     }
 
-    public function getVatNumber(): ?string
+    public function getTaxNumber(): ?string
     {
-        return $this->vatNumber;
+        return $this->taxNumber;
     }
 
     public function getChamberOfCommerceNumber(): ?string
@@ -209,14 +209,14 @@ final class ShopSettings
         $this->paymentTermDays = $days;
     }
 
-    public function chargesVat(): bool
+    public function chargesTax(): bool
     {
-        return $this->chargesVat;
+        return $this->chargesTax;
     }
 
-    public function changeVatStatus(bool $chargesVat): void
+    public function changeTaxStatus(bool $chargesTax): void
     {
-        $this->chargesVat = $chargesVat;
+        $this->chargesTax = $chargesTax;
     }
 
     /**
@@ -311,12 +311,12 @@ final class ShopSettings
             'city' => $this->city,
             'country' => $this->country,
             'subdivision' => $this->subdivision,
-            'vatNumber' => $this->vatNumber,
+            'taxNumber' => $this->taxNumber,
             'chamberOfCommerceNumber' => $this->chamberOfCommerceNumber,
             'iban' => $this->iban,
             'invoiceEmail' => $this->invoiceEmail,
             'paymentTermDays' => $this->paymentTermDays,
-            'chargesVat' => $this->chargesVat,
+            'chargesTax' => $this->chargesTax,
             'checkVatNumbers' => $this->checkVatNumbers,
             'aboveEuThreshold' => $this->aboveEuThreshold,
             'vatRegistrationsOutsideEu' => $this->vatRegistrationsOutsideEu === null ? null : implode(', ', $this->vatRegistrationsOutsideEu),

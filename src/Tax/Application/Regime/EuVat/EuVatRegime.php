@@ -28,6 +28,8 @@ final readonly class EuVatRegime implements TaxRegimeInterface
 {
     public const string ALIAS = 'eu_vat';
 
+    public const string TAX_NAME = 'vat';
+
     public function __construct(
         private EuVatRules $rules = new EuVatRules(),
         private ?ShopSettingsRepositoryInterface $settings = null,

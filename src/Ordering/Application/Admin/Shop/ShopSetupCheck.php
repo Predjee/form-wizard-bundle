@@ -54,7 +54,7 @@ final readonly class ShopSetupCheck
         if ($missing !== [] && ($form === null || ($form->getPaymentMode() === PaymentMode::Online && $form->getInvoiceMode() !== InvoiceMode::Off))) {
             $issues[] = ShopSetupIssue::missingDetails($missing);
         }
-        if (! $settings->chargesVat() || $categories === []) {
+        if (! $settings->chargesTax() || $categories === []) {
             return $issues;
         }
         $inEu = EuMemberStates::contains($settings->getCountry());

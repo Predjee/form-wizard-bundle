@@ -11,8 +11,8 @@ const filled = (value) => typeof value === 'string' ? value.trim() !== '' : valu
 /** Business details an invoice needs that are empty; a tax number only while tax is charged. */
 export function missingDetails(data) {
   const required = ['companyName', 'address', 'postalCode', 'city', 'iban', 'invoiceEmail'];
-  if (data.vatStatus === CHARGED) {
-    required.push('vatNumber');
+  if (data.taxStatus === CHARGED) {
+    required.push('taxNumber');
   }
 
   return required.filter((name) => !filled(data[name]));
@@ -29,12 +29,12 @@ export function businessSummary(data) {
 export function taxSummary(data, server) {
   return {
     key: `${KEY}tax.summary`,
-    parameters: { ...(server?.parameters ?? {}), charges: data.vatStatus === CHARGED ? 'yes' : 'no' },
+    parameters: { ...(server?.parameters ?? {}), charges: data.taxStatus === CHARGED ? 'yes' : 'no' },
   };
 }
 
 /** Under EU VAT, a form sells goods sent or something digital while the EU threshold question is still open. */
-export const needsThresholdAnswer = (data) => data.vatStatus === CHARGED && data.taxRegime === 'eu_vat' && data.sellsAcrossBorders === true
+export const needsThresholdAnswer = (data) => data.taxStatus === CHARGED && data.taxRegime === 'eu_vat' && data.sellsAcrossBorders === true
   && (data.euThreshold === null || data.euThreshold === undefined);
 
 export function invoicesSummary(data, server, year = new Date().getFullYear()) {
@@ -48,7 +48,7 @@ export function invoicesSummary(data, server, year = new Date().getFullYear()) {
 }
 
 // Settings whose change is mailed to the old and the new invoice address; the field that holds each one.
-const SENSITIVE = ['iban', 'vatNumber', 'vatStatus', 'checkVatNumbers', 'euThreshold', 'vatRegistrations', 'invoiceEmail'];
+const SENSITIVE = ['iban', 'taxNumber', 'taxStatus', 'checkVatNumbers', 'euThreshold', 'vatRegistrations', 'invoiceEmail'];
 
 /** A list compares by its sorted entries, an empty one as no value. */
 const comparable = (value) => {

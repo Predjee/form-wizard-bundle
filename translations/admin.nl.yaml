@@ -595,7 +595,6 @@ yiggle_hive:
         vat_number_pending: 'Het btw-nummer moet nog worden gecontroleerd in het Europese btw-register.'
         payment: Betaling
         quantity: '{quantity} × {price}'
-        subtotal: 'Subtotaal excl. btw'
         total: Totaal
         paid_via: 'Betaling via %provider%'
         documents: Documenten
@@ -761,7 +760,7 @@ yiggle_hive:
         iban: 'Dit is geen geldig IBAN. Controleer het rekeningnummer.'
         invoice_email: 'Dit is geen geldig e-mailadres.'
         payment_term: 'Kies een betaaltermijn van 0 tot 365 dagen.'
-        vat_status: 'Kies of je btw rekent.'
+        tax_status: 'Kies of je belasting rekent.'
         eu_threshold: 'Kies of je per jaar meer dan €10.000 over de EU-grens verkoopt.'
         vat_registrations: 'Kies landen uit de lijst.'
         invoice_number_digits: 'Kies 3 tot 8 cijfers.'
@@ -775,13 +774,13 @@ yiggle_hive:
         body: "Deze winkelinstellingen zijn zojuist gewijzigd in het websitebeheer:\n\n{settings}\n\nHeb jij of een collega dit gewijzigd? Dan kun je dit bericht negeren. Zo niet, controleer de winkelinstellingen dan meteen: betalingen en facturen hangen ervan af."
         settings:
           iban: 'Bankrekening (IBAN)'
-          vatNumber: 'Btw-nummer'
-          chargesVat: 'Of je btw rekent'
+          taxNumber: 'Belastingnummer'
+          chargesTax: 'Of je belasting rekent'
           checkVatNumbers: 'Of btw-nummers in het EU-btw-register worden gecontroleerd'
           aboveEuThreshold: 'Of je per jaar meer dan €10.000 verkoopt aan consumenten in andere EU-landen'
           vatRegistrationsOutsideEu: 'De landen buiten de EU waar je voor btw geregistreerd bent'
           invoiceEmail: 'E-mailadres voor facturen'
-          taxRate: 'Een btw-tarief'
+          taxRate: 'Een belastingtarief'
     show_receipt: 'Toon bezoekers regel voor regel waarvoor ze betalen'
     tabs:
       payment: 'Betaling'

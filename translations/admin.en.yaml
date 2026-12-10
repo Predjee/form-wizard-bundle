@@ -595,7 +595,6 @@ yiggle_hive:
         vat_number_pending: 'The VAT number still has to be checked in the EU VAT register.'
         payment: Payment
         quantity: '{quantity} × {price}'
-        subtotal: 'Subtotal excl. VAT'
         total: Total
         paid_via: 'Payment via %provider%'
         documents: Documents
@@ -761,7 +760,7 @@ yiggle_hive:
         iban: 'This is not a valid IBAN. Check the bank account number.'
         invoice_email: 'This is not a valid e-mail address.'
         payment_term: 'Choose a payment term from 0 to 365 days.'
-        vat_status: 'Choose whether you charge VAT.'
+        tax_status: 'Choose whether you charge tax.'
         eu_threshold: 'Choose whether you sell more than €10,000 a year across EU borders.'
         vat_registrations: 'Choose countries from the list.'
         invoice_number_digits: 'Choose 3 to 8 digits.'
@@ -775,13 +774,13 @@ yiggle_hive:
         body: "These shop settings have just been changed in the website administration:\n\n{settings}\n\nDid you or a colleague make this change? Then you can ignore this message. If not, check the shop settings right away: payments and invoices depend on them."
         settings:
           iban: 'Bank account (IBAN)'
-          vatNumber: 'VAT number'
-          chargesVat: 'Whether you charge VAT'
+          taxNumber: 'Tax number'
+          chargesTax: 'Whether you charge tax'
           checkVatNumbers: 'Whether VAT numbers are checked in the EU VAT register'
           aboveEuThreshold: 'Whether you sell more than €10,000 a year to consumers in other EU countries'
           vatRegistrationsOutsideEu: 'The countries outside the EU where you are registered for VAT'
           invoiceEmail: 'E-mail address for invoices'
-          taxRate: 'A VAT rate'
+          taxRate: 'A tax rate'
     show_receipt: 'Show visitors what they pay for, line by line'
     tabs:
       payment: 'Payment'

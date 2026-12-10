@@ -51,6 +51,9 @@ final class OrderLine implements OrderLineInterface
     #[ORM\Column(name: 'supply_kind', type: 'string', length: 20, nullable: true, enumType: SupplyKind::class)]
     private ?SupplyKind $supplyKind;
 
+    #[ORM\Column(name: 'tax_name', type: 'string', length: TaxDecision::MAX_NAME_LENGTH, nullable: true)]
+    private ?string $taxName;
+
     /**
      * @internal lines are created from a receipt when an order is placed
      */
@@ -101,6 +104,7 @@ final class OrderLine implements OrderLineInterface
         $this->taxRatePpm = $tax?->ratePpm;
         $this->taxJurisdiction = $tax?->jurisdiction->code();
         $this->taxScheme = $tax?->scheme;
+        $this->taxName = $tax?->taxName;
         $this->supplyKind = $tax?->supplyKind;
     }
 
@@ -223,11 +227,11 @@ final class OrderLine implements OrderLineInterface
      */
     public function getTaxDecision(): ?TaxDecision
     {
-        if ($this->taxCategory === null || $this->taxRatePpm === null || $this->taxJurisdiction === null || $this->taxScheme === null) {
+        if ($this->taxCategory === null || $this->taxRatePpm === null || $this->taxJurisdiction === null || $this->taxScheme === null || $this->taxName === null) {
             return null;
         }
 
-        return new TaxDecision($this->taxCategory, $this->taxRatePpm, TaxJurisdiction::fromCode($this->taxJurisdiction), $this->taxScheme, $this->supplyKind);
+        return new TaxDecision($this->taxCategory, $this->taxRatePpm, TaxJurisdiction::fromCode($this->taxJurisdiction), $this->taxScheme, $this->supplyKind, $this->taxName);
     }
 
     /**

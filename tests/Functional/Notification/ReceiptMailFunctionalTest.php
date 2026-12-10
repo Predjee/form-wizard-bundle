@@ -74,8 +74,8 @@ final class ReceiptMailFunctionalTest extends FunctionalTestCase
     {
         $twig = self::getContainer()->get('twig');
         self::assertInstanceOf(Environment::class, $twig);
-        $reverse = VatPart::forLine(new TaxDecision(TaxCategory::Standard, 0, TaxJurisdiction::country('BE'), TaxScheme::ReverseCharge), 1000, false);
-        $belgian = VatPart::forLine(new TaxDecision(TaxCategory::Standard, 210000, TaxJurisdiction::country('BE'), TaxScheme::Destination), 1210, true);
+        $reverse = VatPart::forLine(new TaxDecision(TaxCategory::Standard, 0, TaxJurisdiction::country('BE'), TaxScheme::ReverseCharge, taxName: 'vat'), 1000, false);
+        $belgian = VatPart::forLine(new TaxDecision(TaxCategory::Standard, 210000, TaxJurisdiction::country('BE'), TaxScheme::Destination, taxName: 'vat'), 1210, true);
         $receipt = new Receipt([
             new ReceiptLine('Course', 1000, vatParts: [$reverse]),
             new ReceiptLine('Book', 1210, vatParts: [$belgian]),

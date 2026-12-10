@@ -14,14 +14,14 @@ namespace Yiggle\Hive\Ordering\Domain\Model;
  *     postalCode: ?string,
  *     city: ?string,
  *     country: string,
- *     vatNumber: ?string,
+ *     taxNumber: ?string,
  *     chamberOfCommerceNumber: ?string,
  *     iban: ?string,
  *     email: ?string,
- *     chargesVat: bool,
+ *     chargesTax: bool,
  * }
- * @phpstan-type Customer array{country: ?string, business: bool, companyName: ?string, vatNumber: ?string}
- * @phpstan-type Tax array{category: string, ratePpm: int, jurisdiction: string, scheme: string, supplyKind?: string|null}
+ * @phpstan-type Customer array{country: ?string, business: bool, companyName: ?string, taxId: ?string}
+ * @phpstan-type Tax array{category: string, ratePpm: int, jurisdiction: string, scheme: string, supplyKind?: string|null, name: string}
  * @phpstan-type Line array{
  *     kind: string,
  *     label: string,
@@ -33,7 +33,7 @@ namespace Yiggle\Hive\Ordering\Domain\Model;
  *     grossCents: int,
  *     tax: ?Tax,
  * }
- * @phpstan-type TaxRow array{ratePpm: int, scheme: string, jurisdiction: string, netCents: int, taxCents: int, grossCents: int}
+ * @phpstan-type TaxRow array{ratePpm: int, scheme: string, jurisdiction: string, name: string, netCents: int, taxCents: int, grossCents: int}
  *
  * @api
  * @use-only

@@ -714,6 +714,15 @@ seller's country, which decides a whole sale at once (ADR 029). A seller profile
 `OrderLineInterface::getTaxDecision()` reads what an order line stores; see
 [Tax rates and decisions](docs/developer/extending/tax.md).
 
+**Tax names in templates (Commerce).** Overridden templates that show tax read the regime's name: the translation keys
+`yiggle_hive.form.receipt.vat_rate`, `vat_exempt` and `yiggle_hive.form.order_summary.vat_rate_country` are now
+`tax_rate`, `tax_exempt` and `tax_rate_country` and take `%name%` (`('yiggle_hive.tax.name.' ~ vat.rate.taxName)|trans`);
+`yiggle_hive.form.receipt.subtotal` takes `%name%` from `yiggle_hive.tax.in_sentence.<name>`. The invoice template's
+`chargesVat`, `seller.vatNumber` and `customer.vatNumber` are `chargesTax`, `seller.taxNumber` and `customer.taxId`; it
+also gets `taxName`, `taxNameInSentence` and `taxNumberLabel`, which replace `yiggle_hive.commerce.invoice.vat` and
+`vat_number`. `InvoiceInterface::getSeller()` and `getCustomer()` return those keys, and each tax row of an invoice
+holds `name`. Stored invoices are migrated.
+
 **Removing submissions.** `SubmissionRepositoryInterface::remove()` only registers the removal, like the
 form and discount code repositories (ADR 003); call `EntityManagerInterface::flush()` after it. The submission's
 uploaded files are deleted after that flush, so code that removes a submission no longer deletes its files itself.

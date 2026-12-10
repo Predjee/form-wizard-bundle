@@ -112,6 +112,18 @@ final readonly class SwissVat implements TaxRegimeInterface
 A regime runs on the server only, with answers that passed validation. Exempt lines and a seller who charges no tax
 never reach it.
 
+Each decision carries the regime's name of the tax (`TaxDecision::$taxName`: `vat` for `eu_vat`, `tax` otherwise, up to
+30 lowercase letters, digits or `_`). Receipts, mails, invoices and the admin show it through three translation keys in
+the `yiggle_hive` domain, which a regime with its own name adds in every language it serves:
+
+```yaml
+yiggle_hive:
+  tax:
+    name: { gst: GST }              # at the start of a label: "GST 10%"
+    in_sentence: { gst: GST }       # inside a sentence: "Subtotal excl. GST"
+    number: { gst: 'ABN' }          # the tax number on invoices
+```
+
 ## Who buys
 
 The customer side of the question comes from the form: the *Payment* tab answers (`PaymentSettings::getBuyers()`,

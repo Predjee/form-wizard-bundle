@@ -1,4 +1,14 @@
 yiggle_hive:
+  tax:
+    name:
+      vat: VAT
+      tax: Tax
+    number:
+      vat: 'VAT number'
+      tax: 'Tax number'
+    in_sentence:
+      vat: VAT
+      tax: tax
   form:
     validation:
       age:
@@ -29,11 +39,11 @@ yiggle_hive:
       total: Total
       empty: 'Nothing added yet.'
       mobile_toggle: Overview
-      subtotal: 'Subtotal excl. VAT'
-      vat_rate: 'VAT %rate%%'
-      vat_exempt: 'Exempt from VAT'
+      subtotal: 'Subtotal excl. %name%'
+      tax_rate: '%name% %rate%%'
+      tax_exempt: '%name% exempt'
     order_summary:
-      vat_rate_country: 'VAT %rate%% (%country%)'
+      tax_rate_country: '%name% %rate%% (%country%)'
       vat_reverse_charge: 'VAT reverse-charged'
       reverse_charge_note: 'VAT reverse-charged: you account for the VAT in your own country.'
       notice:
@@ -85,8 +95,8 @@ yiggle_hive:
       reference_id: 'Reference ID'
       total: 'Total'
       total_paid: 'Total Paid'
-      total_excl_vat: 'Total excl. VAT'
-      vat: VAT
+      total_excl_vat: 'Total excl. tax'
+      vat: Tax
       row_price: 'Row Price'
     status:
       submitted: Submitted
@@ -115,16 +125,14 @@ yiggle_hive:
       date: Date
       credits: 'Corrects invoice %number%'
       customer: Customer
-      vat_number: 'VAT number'
       chamber_of_commerce: 'Chamber of commerce'
       iban: IBAN
       description: Description
       quantity: Quantity
       unit_price: Price
-      vat: VAT
       amount: Amount
       over: 'over %amount%'
-      no_vat: 'No VAT is charged.'
+      no_vat: 'No tax is charged.'
       paid: 'This amount has been paid.'
     status_mail:
       payment_failed:
