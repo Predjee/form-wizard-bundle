@@ -11,6 +11,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 use Yiggle\Hive\Submission\UserInterface\Flow\WizardRuntime;
+use Yiggle\Hive\Submission\UserInterface\Form\Flow\WizardFlowType;
 use Yiggle\Hive\Submission\UserInterface\HttpCache\WizardPageCacheLifetime;
 use Yiggle\Hive\Submission\UserInterface\WizardMount\HybridWizardMountResolver;
 
@@ -42,7 +43,7 @@ final class WizardContentController extends ContentController
     ): Response {
         if ($request->isMethod('POST') && $request->request->has('wizard_flow')) {
             $payload = $request->request->all('wizard_flow');
-            $wizardId = $payload['_wizard_id'] ?? null;
+            $wizardId = $payload[WizardFlowType::WIZARD_ID_FIELD] ?? null;
 
             if (\is_string($wizardId) && $wizardId !== '') {
                 $result = $this->wizardRuntime->run($request, $wizardId);

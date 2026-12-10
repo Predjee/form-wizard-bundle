@@ -31,6 +31,11 @@ use Yiggle\Hive\Submission\UserInterface\Security\SpamGuard;
  */
 final class WizardFlowType extends AbstractFlowType
 {
+    /**
+     * The posted field that names the wizard, so a page with several wizards knows which one was sent.
+     */
+    public const string WIZARD_ID_FIELD = '_wizard_id';
+
     public function __construct(
         private readonly RequestStack $requestStack,
         private readonly ConditionEvaluatorInterface $conditionEvaluator,
@@ -75,6 +80,33 @@ final class WizardFlowType extends AbstractFlowType
             ], skip: fn (mixed $data): bool => ! $this->visibility($wizard, $data)->isStepVisible($uuid));
         }
 
+        $this->addSpamChecks($builder, $wizard);
+        $builder->add(self::WIZARD_ID_FIELD, HiddenType::class, [
+            'data' => $wizard->getUuid(),
+            'mapped' => false,
+        ]);
+
+        $builder->add('navigator', WizardNavigatorType::class, [
+            'label_finish' => $wizard->getCompletionMessages()->getSubmitLabel() ?: 'yiggle_hive.submission.wizard.finish',
+            'is_last_step' => fn (FormFlowCursor $cursor): bool => $this->isLastVisibleStep($cursor, $steps, $options['data_storage']),
+            'can_move_back' => fn (FormFlowCursor $cursor): bool => $this->hasVisiblePreviousStep($cursor, $wizard, $options['data_storage']),
+            'finish_hint' => fn (FormFlowCursor $cursor): ?string => $this->finishHint($cursor, $steps, $options['data_storage']),
+        ]);
+    }
+
+    #[\Override]
+    public function buildViewFlow(FormView $view, FormFlowInterface $form, array $options): void
+    {
+        /** @var WizardFormInterface $wizard */
+        $wizard = $options['wizard'];
+        $view->vars['step_conditions'] = $this->laterStepConditions($form->getCursor(), $this->sortedSteps($wizard), $form->getViewData());
+    }
+
+    /**
+     * @param FormFlowBuilderInterface<mixed> $builder
+     */
+    private function addSpamChecks(FormFlowBuilderInterface $builder, WizardFormInterface $wizard): void
+    {
         if ($this->spamGuard?->usesHoneypot() === true) {
             // Hidden from people (and screen readers); bots that fill every field reveal themselves.
             $builder->add(SpamGuard::HONEYPOT, TextType::class, [
@@ -98,26 +130,6 @@ final class WizardFlowType extends AbstractFlowType
                 'data' => $this->spamGuard->openedStamp($wizard->getUuid()),
             ]);
         }
-
-        $builder->add('_wizard_id', HiddenType::class, [
-            'data' => $wizard->getUuid(),
-            'mapped' => false,
-        ]);
-
-        $builder->add('navigator', WizardNavigatorType::class, [
-            'label_finish' => $wizard->getCompletionMessages()->getSubmitLabel() ?: 'yiggle_hive.submission.wizard.finish',
-            'is_last_step' => fn (FormFlowCursor $cursor): bool => $this->isLastVisibleStep($cursor, $steps, $options['data_storage']),
-            'can_move_back' => fn (FormFlowCursor $cursor): bool => $this->hasVisiblePreviousStep($cursor, $wizard, $options['data_storage']),
-            'finish_hint' => fn (FormFlowCursor $cursor): ?string => $this->finishHint($cursor, $steps, $options['data_storage']),
-        ]);
-    }
-
-    #[\Override]
-    public function buildViewFlow(FormView $view, FormFlowInterface $form, array $options): void
-    {
-        /** @var WizardFormInterface $wizard */
-        $wizard = $options['wizard'];
-        $view->vars['step_conditions'] = $this->laterStepConditions($form->getCursor(), $this->sortedSteps($wizard), $form->getViewData());
     }
 
     /**
