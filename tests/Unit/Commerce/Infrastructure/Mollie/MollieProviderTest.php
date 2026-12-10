@@ -18,6 +18,7 @@ use Yiggle\Hive\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Commerce\Domain\Model\RefundStatus;
 use Yiggle\Hive\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Commerce\Infrastructure\Mollie\MollieProvider;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
 use Yiggle\Hive\Shared\Application\Check\Misconfiguration;
 use Yiggle\Hive\Shared\Domain\Money\Money as Amount;
 use Yiggle\Hive\Submission\Application\Security\ReturnUrlServiceInterface;
@@ -120,6 +121,29 @@ final class MollieProviderTest extends TestCase
         $this->expectException(Misconfiguration::class);
         $this->expectExceptionMessage('webhook_url_base');
         $provider->startPayment($payment);
+    }
+
+    public function testARefusedPaymentStartIsLoggedWithItsCause(): void
+    {
+        $client = $this->createStub(MollieApiClient::class);
+        $failure = $this->createStub(ApiException::class);
+        $client->method('send')->willThrowException($failure);
+        $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
+        $urlGenerator->method('generate')->willReturn('https://shop.example/wizard/webhook/mollie');
+        $returnUrls = $this->createStub(ReturnUrlServiceInterface::class);
+        $returnUrls->method('buildSignedFinalUrl')->willReturn('https://shop.example/thanks');
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects(self::once())->method('error')->with('Mollie refused to start a payment.', self::callback(
+            static fn (array $context): bool => $context['exception'] === $failure && $context['submission'] === 'refused',
+        ));
+        $form = new WizardForm('form');
+        $submission = new WizardSubmission('refused');
+        $submission->setForm($form);
+        $submission->setReturnUrl('https://shop.example/form');
+
+        $provider = new MollieProvider($client, $urlGenerator, $returnUrls, logger: $logger);
+
+        self::assertNull($provider->startPayment(new SubmissionPayment($submission, 1000, 'EUR', 'mollie')));
     }
 
     public function testARefundSendsTheAmountAndTheIdempotencyKey(): void

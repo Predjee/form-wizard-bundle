@@ -90,32 +90,25 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
         }
 
         try {
-            $request = new CreatePaymentRequest(
-                description: 'Order #' . $submission->getUuid(),
-                amount: new Money(currency: $currency, value: number_format($cents / 100, 2, '.', '')),
-                redirectUrl: $redirectUrl,
-                webhookUrl: $webhookUrl,
-                metadata: [
-                    'submission_uuid' => $submission->getUuid(),
-                    'created_at' => $submission->getCreatedAt()->format(\DateTimeInterface::ATOM),
-                ],
-            );
-
             /** @var Payment $molliePayment */
-            $molliePayment = $this->client()->send($request);
+            $molliePayment = $this->client()->send($this->paymentRequest($submission, $cents, $currency, $redirectUrl, $webhookUrl));
+        } catch (ApiException|LogicException|MollieException $exception) {
+            $this->logger->error('Mollie refused to start a payment.', [
+                'submission' => $submission->getUuid(),
+                'exception' => $exception,
+            ]);
 
-            $checkoutUrl = $molliePayment->getCheckoutUrl();
-            if (! $checkoutUrl) {
-                throw new \RuntimeException('Mollie returned payment without checkout URL.');
-            }
-
-            $payment->setProviderReference($molliePayment->id);
-            $payment->setReturnUrl($redirectUrl);
-
-            return $checkoutUrl;
-        } catch (ApiException|LogicException|MollieException) {
             return null;
         }
+
+        $checkoutUrl = $molliePayment->getCheckoutUrl();
+        if (! $checkoutUrl) {
+            throw new \RuntimeException('Mollie returned payment without checkout URL.');
+        }
+        $payment->setProviderReference($molliePayment->id);
+        $payment->setReturnUrl($redirectUrl);
+
+        return $checkoutUrl;
     }
 
     #[\Override]
@@ -181,6 +174,20 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
         } catch (ApiException|LogicException|MollieException $exception) {
             throw new \RuntimeException('Could not refresh the refund status.', 0, $exception);
         }
+    }
+
+    private function paymentRequest(WizardSubmissionInterface $submission, int $cents, string $currency, string $redirectUrl, string $webhookUrl): CreatePaymentRequest
+    {
+        return new CreatePaymentRequest(
+            description: 'Order #' . $submission->getUuid(),
+            amount: new Money(currency: $currency, value: number_format($cents / 100, 2, '.', '')),
+            redirectUrl: $redirectUrl,
+            webhookUrl: $webhookUrl,
+            metadata: [
+                'submission_uuid' => $submission->getUuid(),
+                'created_at' => $submission->getCreatedAt()->format(\DateTimeInterface::ATOM),
+            ],
+        );
     }
 
     private function refundStatus(Refund $refund): RefundStatus
