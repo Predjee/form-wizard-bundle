@@ -7,7 +7,7 @@ import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
 import { triggerBrowserDownload } from '../../shared/download';
 import { requestOpen } from '../../shared/sectionRequest';
-import { Badge, ConsequenceDialog, MoneyText, StatusBadge, color, fontSize, radius, space, visuallyHidden } from '../../shared/ui';
+import { Badge, ConsequenceDialog, MoneyText, StatusBadge, buttonAttributes, color, fontSize, radius, space, visuallyHidden } from '../../shared/ui';
 import ExportDialog from '../ExportDialog';
 import SubmissionDetail from '../SubmissionDetail';
 import { downloadExport, loadList, removeSubmission } from './inboxRequests';
@@ -41,8 +41,6 @@ const styles = {
   column: { border: `1px solid ${color.border}`, borderRadius: radius.control, background: color.surface, minWidth: 0 },
   head: { display: 'grid', gap: space.s, padding: space.m, borderBottom: `1px solid ${color.border}` },
   chips: { display: 'flex', flexWrap: 'wrap', gap: space.xs },
-  chip: { display: 'inline-flex', alignItems: 'center', gap: space.xs, padding: `${space.xs}px ${space.s}px`, border: `1px solid ${color.border}`, borderRadius: radius.pill, background: color.surface, color: color.text, fontSize: fontSize.small, cursor: 'pointer' },
-  chipActive: { borderColor: color.accentStrong, background: color.accentStrong, color: color.surface },
   count: { fontVariantNumeric: 'tabular-nums', fontWeight: 700 },
   list: { listStyle: 'none', margin: 0, padding: 0, maxHeight: 'calc(100vh - 320px)', minHeight: 160, overflowY: 'auto', outlineOffset: -2 },
   option: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: `2px ${space.s}px`, padding: `${space.s}px ${space.m}px`, borderBottom: `1px solid ${color.border}`, borderLeft: '3px solid transparent', cursor: 'pointer' },
@@ -265,13 +263,14 @@ class InboxView extends React.Component {
       this.counts.map((count) => {
         const active = count.key === this.chip;
 
-        return h('button', {
+        return h(Button, {
           key: count.key,
-          type: 'button',
-          'aria-pressed': active ? 'true' : 'false',
-          style: active ? { ...styles.chip, ...styles.chipActive } : styles.chip,
+          skin: 'secondary',
+          size: 'small',
+          active,
+          buttonRef: buttonAttributes({ 'aria-pressed': active ? 'true' : 'false' }),
           onClick: () => this.chooseChip(count.key),
-        }, count.label, h('span', { style: styles.count }, count.count));
+        }, count.label, ' ', h('span', { style: styles.count }, count.count));
       }));
   }
 

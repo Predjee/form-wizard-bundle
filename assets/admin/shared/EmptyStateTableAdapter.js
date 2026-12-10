@@ -1,5 +1,6 @@
 import React from 'react';
 import { observer } from 'mobx-react';
+import { Button } from 'sulu-admin-bundle/components';
 import { listAdapterRegistry } from 'sulu-admin-bundle/containers';
 import { translate } from 'sulu-admin-bundle/utils';
 import { color, fontSize, radius, space } from './ui';
@@ -21,16 +22,6 @@ const styles = {
     color: color.muted,
     fontSize: fontSize.body,
   },
-  button: {
-    padding: `${space.s}px ${space.l}px`,
-    border: 0,
-    borderRadius: radius.control,
-    background: color.accent,
-    color: color.surface,
-    fontSize: fontSize.body,
-    fontWeight: 700,
-    cursor: 'pointer',
-  },
 };
 
 /**
@@ -46,7 +37,7 @@ function EmptyStateTableAdapter(props) {
   return h('div', { style: styles.empty, role: 'status' },
     h('p', { style: { margin: 0 } }, translate(adapterOptions.empty)),
     typeof adapterOptions.add === 'string' && onItemAdd
-      ? h('button', { type: 'button', style: styles.button, onClick: () => onItemAdd(undefined) }, translate(adapterOptions.add))
+      ? h(Button, { skin: 'primary', onClick: () => onItemAdd(undefined) }, translate(adapterOptions.add))
       : null);
 }
 

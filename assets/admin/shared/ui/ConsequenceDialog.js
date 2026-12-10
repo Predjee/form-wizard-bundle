@@ -1,18 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
+import { Button } from 'sulu-admin-bundle/components';
 import { confirmLabel, createConfirmation, nextFocusIndex, Phase } from './consequenceDialogState';
 import { formatMoney } from './money';
 import { color, fontSize, radius, shadow, space } from './tokens';
 
 const h = React.createElement;
-
-const button = {
-  minHeight: 32,
-  padding: `0 ${space.l}px`,
-  borderRadius: radius.control,
-  fontSize: fontSize.body,
-  cursor: 'pointer',
-};
 
 const styles = {
   backdrop: {
@@ -49,11 +42,7 @@ const styles = {
   error: { margin: `0 0 ${space.m}px`, color: color.error, fontSize: fontSize.body },
   choices: { margin: `0 0 ${space.m}px`, padding: 0, border: 0, minWidth: 0 },
   actions: { display: 'flex', justifyContent: 'flex-end', gap: space.s, marginTop: space.l },
-  cancel: { ...button, border: `1px solid ${color.border}`, background: color.surface, color: color.text },
-  confirm: { ...button, border: `1px solid ${color.accentStrong}`, background: color.accentStrong, color: color.surface, fontWeight: 700 },
 };
-
-const disabled = (style, isDisabled) => (isDisabled ? { ...style, opacity: 0.5, cursor: 'not-allowed' } : style);
 
 let instances = 0;
 
@@ -177,14 +166,14 @@ export default function ConsequenceDialog({
         h(
           'div',
           { style: styles.actions },
-          h('button', { ref: cancelRef, type: 'button', disabled: submitting, style: disabled(styles.cancel, submitting), onClick: cancel }, cancelText),
+          h(Button, { buttonRef: (element) => { cancelRef.current = element; }, skin: 'secondary', disabled: submitting, onClick: cancel }, cancelText),
           h(
-            'button',
+            Button,
             {
-              ref: confirmRef,
-              type: 'button',
+              buttonRef: (element) => { confirmRef.current = element; },
+              skin: 'primary',
               disabled: !canConfirm,
-              style: disabled(styles.confirm, !canConfirm),
+              loading: submitting,
               onClick: () => confirmation.current.confirm(),
             },
             confirmLabel(action, formattedAmount),
