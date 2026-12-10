@@ -44,7 +44,7 @@ final readonly class SampleSubmissionFactory
 
         $submission = new Submission($form);
         $submission->recordAnswers($data);
-        $submission->price($this->priceCalculator->getReceipt($form, $data)->getTotalCents(), $this->payments->currency($form));
+        $submission->price($this->priceCalculator->getReceipt($form, $data)->getTotalMinor(), $this->payments->currency($form));
         if ($origin !== null) {
             $submission->returnTo($origin . '/');
         }

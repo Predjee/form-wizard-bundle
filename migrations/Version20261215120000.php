@@ -890,8 +890,12 @@ final class Version20261215120000 extends AbstractMigration
             $movedSalesRegions = $this->salesRegions();
             $movedTaxIdRoles = $this->taxIdRoles();
             $movedTaxSettings = $this->taxSettingKeys();
+            $movedSnapshots = $this->snapshots(
+                $schema->getTable('hive_order_lines')->hasColumn('tax_rate_basis_points'),
+                ! $schema->getTable('hive_order_lines')->hasColumn('tax_name'),
+            );
             $complete = $this->taxNames($this->neutralCustomers($this->sellerSubdivision($this->taxRatesInPpm($this->withoutEnabledColumn($this->formDefinitions($this->neutralTaxDecisions($this->vatRegistrationsOutsideEu($this->taxRateFindings($withSupplyKinds, 'hive_'), 'hive_'), 'hive_'), 'hive_'), 'hive_'), 'hive_'))));
-            $this->skipIf(! $movedModes && ! $movedFormClass && ! $movedSalesRegions && ! $movedTaxIdRoles && ! $movedTaxSettings && $complete === $schema, 'The database is already on 0.6.');
+            $this->skipIf(! $movedModes && ! $movedFormClass && ! $movedSalesRegions && ! $movedTaxIdRoles && ! $movedTaxSettings && ! $movedSnapshots && $complete === $schema, 'The database is already on 0.6.');
 
             return;
         }
@@ -977,6 +981,47 @@ final class Version20261215120000 extends AbstractMigration
         }
 
         return $neutral;
+    }
+
+    /**
+     * An invoice snapshot of an earlier 0.6 build with every change since applied: seller, customer, lines and tax rows.
+     *
+     * @param array<mixed> $lines
+     * @param array<mixed> $rows
+     *
+     * @return array{mixed, mixed, mixed, mixed}
+     */
+    public static function invoiceSnapshot(mixed $seller, mixed $customer, array $lines, array $rows, bool $neutralTax, bool $taxNames): array
+    {
+        if ($neutralTax) {
+            $lines = array_map(static fn (mixed $line): mixed => \is_array($line) && \is_array($line['tax'] ?? null) ? [
+                ...$line,
+                'tax' => self::neutralTax($line['tax']),
+            ] : $line, $lines);
+            $rows = array_map(static fn (mixed $row): mixed => \is_array($row) ? self::neutralTax($row) : $row, $rows);
+        }
+        if ($taxNames) {
+            $seller = self::renamedKeys($seller, [
+                'vatNumber' => 'taxNumber',
+                'chargesVat' => 'chargesTax',
+            ]);
+            $customer = self::renamedKeys($customer, [
+                'vatNumber' => 'taxId',
+            ]);
+            $lines = array_map(static fn (mixed $line): mixed => \is_array($line) && \is_array($line['tax'] ?? null) ? [
+                ...$line,
+                'tax' => [
+                    ...$line['tax'],
+                    'name' => 'vat',
+                ],
+            ] : $line, $lines);
+            $rows = array_map(static fn (mixed $row): mixed => \is_array($row) ? [
+                ...$row,
+                'name' => 'vat',
+            ] : $row, $rows);
+        }
+
+        return [$seller, $customer, self::minorKeys($lines), self::minorKeys($rows)];
     }
 
     /**
@@ -1222,24 +1267,6 @@ final class Version20261215120000 extends AbstractMigration
             $schemes,
         ));
 
-        foreach ($this->connection->fetchAllAssociative(\sprintf('SELECT id, line_items, vat_breakdown FROM %sinvoices', $prefix)) as $invoice) {
-            $lines = json_decode((string) $invoice['line_items'], true, flags: \JSON_THROW_ON_ERROR);
-            $rows = json_decode((string) $invoice['vat_breakdown'], true, flags: \JSON_THROW_ON_ERROR);
-            if (! \is_array($lines) || ! \is_array($rows)) {
-                continue;
-            }
-            $this->addSql(\sprintf('UPDATE %sinvoices SET line_items = ?, vat_breakdown = ? WHERE id = ?', $prefix), [
-                json_encode(array_map(static fn (mixed $line): mixed => \is_array($line) && \is_array($line['tax'] ?? null)
-                    ? [
-                        ...$line,
-                        'tax' => self::neutralTax($line['tax']),
-                    ]
-                    : $line, $lines), \JSON_THROW_ON_ERROR),
-                json_encode(array_map(static fn (mixed $row): mixed => \is_array($row) ? self::neutralTax($row) : $row, $rows), \JSON_THROW_ON_ERROR),
-                $invoice['id'],
-            ]);
-        }
-
         return $this->migrateTo($withNeutral, MigrationSchema::withoutColumns($withNeutral, $prefix . 'order_lines', ['tax_rate_basis_points', 'tax_country']));
     }
 
@@ -1267,33 +1294,6 @@ final class Version20261215120000 extends AbstractMigration
         ));
         $this->addSql("UPDATE hive_order_lines SET tax_name = 'vat' WHERE tax_rate_ppm IS NOT NULL");
         $this->addSql('UPDATE hive_shop_settings SET tax_number = vat_number, charges_tax = charges_vat');
-
-        foreach ($this->connection->fetchAllAssociative('SELECT id, seller, customer, line_items, vat_breakdown FROM hive_invoices') as $invoice) {
-            $decode = static fn (string $column): mixed => json_decode((string) $invoice[$column], true, flags: \JSON_THROW_ON_ERROR);
-            $this->addSql('UPDATE hive_invoices SET seller = ?, customer = ?, line_items = ?, vat_breakdown = ? WHERE id = ?', [
-                json_encode(self::renamedKeys($decode('seller'), [
-                    'vatNumber' => 'taxNumber',
-                    'chargesVat' => 'chargesTax',
-                ]), \JSON_THROW_ON_ERROR),
-                json_encode(self::renamedKeys($decode('customer'), [
-                    'vatNumber' => 'taxId',
-                ]), \JSON_THROW_ON_ERROR),
-                json_encode(array_map(static fn (mixed $line): mixed => \is_array($line) && \is_array($line['tax'] ?? null)
-                    ? [
-                        ...$line,
-                        'tax' => [
-                            ...$line['tax'],
-                            'name' => 'vat',
-                        ],
-                    ]
-                    : $line, (array) $decode('line_items')), \JSON_THROW_ON_ERROR),
-                json_encode(array_map(static fn (mixed $row): mixed => \is_array($row) ? [
-                    ...$row,
-                    'name' => 'vat',
-                ] : $row, (array) $decode('vat_breakdown')), \JSON_THROW_ON_ERROR),
-                $invoice['id'],
-            ]);
-        }
 
         return $this->migrateTo($withNames, MigrationSchema::withoutColumns($withNames, 'hive_shop_settings', ['vat_number', 'charges_vat']));
     }
@@ -1353,6 +1353,54 @@ final class Version20261215120000 extends AbstractMigration
         $this->addSql(\sprintf("UPDATE %s SET sales_region = 'abroad' WHERE sales_region = 'eu'", $table));
 
         return $old > 0;
+    }
+
+    /**
+     * The invoices and refunds an earlier 0.6 build stored, rewritten once with every change since: neutral tax
+     * decisions, the tax's name and neutral seller and customer keys, and amounts named in minor units. Each row is read
+     * before any step runs, so one step writes it.
+     */
+    private function snapshots(bool $neutralTax, bool $taxNames): bool
+    {
+        $moved = false;
+        foreach ($this->connection->fetchAllAssociative('SELECT id, seller, customer, line_items, vat_breakdown FROM hive_invoices') as $invoice) {
+            $decode = static fn (string $column): mixed => json_decode((string) $invoice[$column], true, flags: \JSON_THROW_ON_ERROR);
+            $seller = $decode('seller');
+            $customer = $decode('customer');
+            $lines = (array) $decode('line_items');
+            $rows = (array) $decode('vat_breakdown');
+            $rewritten = self::invoiceSnapshot($seller, $customer, $lines, $rows, $neutralTax, $taxNames);
+            if ($rewritten === [$decode('seller'), $decode('customer'), $decode('line_items'), $decode('vat_breakdown')]) {
+                continue;
+            }
+            $this->addSql('UPDATE hive_invoices SET seller = ?, customer = ?, line_items = ?, vat_breakdown = ? WHERE id = ?', [
+                ...array_map(static fn (mixed $value): string => json_encode($value, \JSON_THROW_ON_ERROR), $rewritten),
+                $invoice['id'],
+            ]);
+            $moved = true;
+        }
+        foreach ($this->connection->fetchAllAssociative("SELECT id, line_items FROM hive_refunds WHERE line_items LIKE '%Cents\"%'") as $refund) {
+            $this->addSql('UPDATE hive_refunds SET line_items = ? WHERE id = ?', [
+                json_encode(self::minorKeys(json_decode((string) $refund['line_items'], true, flags: \JSON_THROW_ON_ERROR)), \JSON_THROW_ON_ERROR),
+                $refund['id'],
+            ]);
+            $moved = true;
+        }
+
+        return $moved;
+    }
+
+    private static function minorKeys(mixed $data): mixed
+    {
+        if (! \is_array($data)) {
+            return $data;
+        }
+        $renamed = [];
+        foreach ($data as $key => $value) {
+            $renamed[\is_string($key) ? (string) preg_replace('/Cents$/', 'Minor', $key) : $key] = self::minorKeys($value);
+        }
+
+        return $renamed;
     }
 
     /**

@@ -12,7 +12,7 @@ change. Conditions, the export, mails and the order summary see them like option
 |-------------|------|
 | `Form\Application\OptionSource\OptionSourceInterface` | Implement it for your source. |
 | `Form\Application\OptionSource\AsOptionSource` | Registers the class under a key: `#[AsOptionSource('workshops')]`. |
-| `Form\Application\OptionSource\SourceOption` | One option: value, label, unit price in cents, tax category, item reference, supply kind. |
+| `Form\Application\OptionSource\SourceOption` | One option: value, label, unit price in minor units, tax category, item reference, supply kind. |
 | `Shared\Domain\Tax\TaxCategory` | The option's VAT category; `null` uses the field's VAT setting. |
 | `Shared\Domain\Tax\SupplyKind` | What the option sells, which decides whose VAT applies abroad ([tax](tax.md)); `null` uses the form's. |
 
@@ -44,7 +44,7 @@ final class WorkshopOptionSource implements OptionSourceInterface
             $options[] = new SourceOption(
                 value: $workshop->sku,
                 label: $workshop->title,
-                unitCents: $workshop->priceCents,
+                unitMinor: $workshop->priceMinor,
                 taxCategory: TaxCategory::Reduced,
                 itemReference: 'workshop:' . $workshop->sku,
             );
@@ -72,7 +72,7 @@ registered.
 
 ## Prices, VAT and availability
 
-- `unitCents` is in the currency of the form that uses the source; a form in another currency charges the same number.
+- `unitMinor` is in the currency of the form that uses the source; a form in another currency charges the same number.
 - The option's tax category comes before the field's *Tax rate* (`taxCategory`). Whether the price includes tax follows
   the field's *Prices are entered excluding tax* setting (`pricesExcludeTax`).
 - A chosen option with an item reference reserves one unit of it, through the `AvailabilityInterface` that supports

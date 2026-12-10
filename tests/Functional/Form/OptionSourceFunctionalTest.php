@@ -45,13 +45,13 @@ final class OptionSourceFunctionalTest extends FunctionalTestCase
 
         $submission = $this->onlySubmission();
         $order = $this->orderOf($submission);
-        self::assertSame(2500, $submission->getTotalAmountCents());
+        self::assertSame(2500, $submission->getTotalAmountMinor());
         self::assertSame([['Session', 'Morning <b>session</b>', 'morning', 1, 2500, TaxCategory::Reduced]], array_map(static fn (OrderLineInterface $line): array => [
             $line->getLabel(),
             $line->getDescription(),
             $line->getSourceOption(),
             $line->getQuantity(),
-            $line->getGrossCents(),
+            $line->getGrossMinor(),
             $line->getTaxDecision()?->category,
         ], $order->getLines()));
 

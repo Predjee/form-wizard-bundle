@@ -33,7 +33,7 @@ final class SingleUseDiscountCodeFunctionalTest extends FunctionalTestCase
 
         $this->finish('mem-abcdefghj');
         $first = $this->submissions()[0];
-        self::assertSame(1000, $first->getTotalAmountCents());
+        self::assertSame(1000, $first->getTotalAmountMinor());
         $this->pay();
 
         $code = $this->code('MEM-ABCDEFGHJ');

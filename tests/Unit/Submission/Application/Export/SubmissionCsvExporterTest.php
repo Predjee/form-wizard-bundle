@@ -133,13 +133,13 @@ final class SubmissionCsvExporterTest extends TestCase
             lines: [
                 new ReceiptLine(
                     label: 'Registration',
-                    amountCents: 1250,
+                    amountMinor: 1250,
                     groupKey: 'participants',
                     groupTitle: 'Participants',
                     itemTitle: '# 1',
                 ),
             ],
-            totalInCents: 1250,
+            totalInMinor: 1250,
         );
 
         $priceCalculator = $this->createMock(PriceCalculatorInterface::class);

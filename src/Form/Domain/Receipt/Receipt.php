@@ -19,7 +19,7 @@ final readonly class Receipt implements ReceiptInterface
         #[Assert\Valid]
         public array $lines,
         #[Assert\GreaterThanOrEqual(0)]
-        public int $totalInCents,
+        public int $totalInMinor,
         public string $currency = 'EUR',
     ) {
     }
@@ -49,9 +49,9 @@ final readonly class Receipt implements ReceiptInterface
                     'vat' => 0,
                     'gross' => 0,
                 ];
-                $rates[$key]['net'] += $part->netCents();
-                $rates[$key]['vat'] += $part->vatCents;
-                $rates[$key]['gross'] += $part->grossCents;
+                $rates[$key]['net'] += $part->netMinor();
+                $rates[$key]['vat'] += $part->vatMinor;
+                $rates[$key]['gross'] += $part->grossMinor;
             }
         }
 
@@ -59,15 +59,15 @@ final readonly class Receipt implements ReceiptInterface
     }
 
     #[\Override]
-    public function getVatCents(): int
+    public function getVatMinor(): int
     {
         return array_sum(array_column($this->getVatBreakdown(), 'vat'));
     }
 
     #[\Override]
-    public function getSubtotalCents(): int
+    public function getSubtotalMinor(): int
     {
-        return $this->totalInCents - $this->getVatCents();
+        return $this->totalInMinor - $this->getVatMinor();
     }
 
     #[\Override]
@@ -78,9 +78,9 @@ final readonly class Receipt implements ReceiptInterface
         return $first === null ? TaxDecision::TAX : $first['rate']->taxName;
     }
 
-    public function getTotalCents(): int
+    public function getTotalMinor(): int
     {
-        return $this->totalInCents;
+        return $this->totalInMinor;
     }
 
     /**

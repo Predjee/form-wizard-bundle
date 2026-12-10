@@ -71,7 +71,7 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
 
         $submission = $payment->getSubmission();
 
-        $cents = $payment->getAmountCents();
+        $cents = $payment->getAmountMinor();
         $currency = $payment->getCurrency();
 
         if ($cents <= 0) {
@@ -152,7 +152,7 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
             $refund = $client->send(new CreatePaymentRefundRequest(
                 $paymentId,
                 '',
-                new Money(currency: $amount->currency, value: Currency::of($amount->currency)->toDecimal($amount->cents)),
+                new Money(currency: $amount->currency, value: Currency::of($amount->currency)->toDecimal($amount->minor)),
             ));
 
             return new ProviderRefund($refund->id, $this->refundStatus($refund));

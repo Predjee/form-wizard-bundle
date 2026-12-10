@@ -65,9 +65,9 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         $pending = new PendingReceipt();
 
         $currency = Currency::of($settings->getCurrency());
-        $fixedCents = $currency->toMinor($settings->getFixedAmount());
-        if ($fixedCents > 0) {
-            $pending->add(new ReceiptLine($form->getTitle(), $fixedCents));
+        $fixedMinor = $currency->toMinor($settings->getFixedAmount());
+        if ($fixedMinor > 0) {
+            $pending->add(new ReceiptLine($form->getTitle(), $fixedMinor));
         }
 
         foreach ($form->getSteps() as $step) {
@@ -87,7 +87,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         $receipt = $pending->price($this->taxes, $buyer);
         $this->addDiscount($form, $submittedData, $receipt);
 
-        return new Receipt($receipt->lines(), $receipt->totalCents(), $settings->getCurrency());
+        return new Receipt($receipt->lines(), $receipt->totalMinor(), $settings->getCurrency());
     }
 
     /**
@@ -98,13 +98,13 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
     {
         foreach ($this->lineSources->linesFor($form, $currency) as $key => $sourceLines) {
             foreach ($sourceLines as $line) {
-                $receipt->addTaxed($line->totalCents(), [], static fn (PricedAmount $amount): ReceiptLine => new ReceiptLine(
+                $receipt->addTaxed($line->totalMinor(), [], static fn (PricedAmount $amount): ReceiptLine => new ReceiptLine(
                     label: $line->label,
-                    amountCents: $amount->grossCents,
+                    amountMinor: $amount->grossMinor,
                     description: $line->description,
                     vatParts: $amount->vatParts,
                     quantity: $line->quantity,
-                    unitCents: $line->unitCents,
+                    unitMinor: $line->unitMinor,
                     unitIncludesVat: $amount->includesVat,
                     sourceKey: self::LINE_SOURCE_PREFIX . $key,
                     itemReference: $line->itemReference,
@@ -119,15 +119,15 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
     private function addDiscount(FormInterface $form, array $answers, ReceiptLines $receipt): void
     {
         $discount = $this->discounts->resolve($form, $answers);
-        $totalCents = $receipt->totalCents();
-        $discountCents = $discount?->amountFor($totalCents) ?? 0;
-        if ($discount === null || $discountCents <= 0) {
+        $totalMinor = $receipt->totalMinor();
+        $discountMinor = $discount?->amountFor($totalMinor) ?? 0;
+        if ($discount === null || $discountMinor <= 0) {
             return;
         }
 
         $label = $this->translator?->trans('yiggle_hive.commerce.receipt.discount', [
             '%code%' => $discount->code,
         ], 'yiggle_hive') ?? 'Discount ' . $discount->code;
-        $receipt->add(new ReceiptLine($label, -$discountCents, vatParts: DiscountVat::parts($receipt->lines(), $discountCents, $totalCents), discountCode: $discount->code));
+        $receipt->add(new ReceiptLine($label, -$discountMinor, vatParts: DiscountVat::parts($receipt->lines(), $discountMinor, $totalMinor), discountCode: $discount->code));
     }
 }

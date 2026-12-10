@@ -41,7 +41,7 @@ final class CommercePaidFlowFunctionalTest extends FunctionalTestCase
 
         $submission = $this->onlySubmission();
         self::assertSame(SubmissionStatus::AwaitingPayment, $submission->getStatus());
-        self::assertSame(1250, $submission->getTotalAmountCents());
+        self::assertSame(1250, $submission->getTotalAmountMinor());
         self::assertSame(PaymentStatus::Open, $this->payments()->latestOf($submission)?->getStatus());
 
         $checkoutUrl = (string) $this->client->getResponse()->headers->get('Location');
@@ -60,7 +60,7 @@ final class CommercePaidFlowFunctionalTest extends FunctionalTestCase
         $submission = $this->onlySubmission();
         self::assertSame(SubmissionStatus::Completed, $submission->getStatus());
         self::assertSame(PaymentStatus::Completed, $this->payments()->latestOf($submission)?->getStatus());
-        self::assertSame(1250, $this->payments()->latestOf($submission)->getAmountCents());
+        self::assertSame(1250, $this->payments()->latestOf($submission)->getAmountMinor());
     }
 
     private function onlySubmission(): Submission

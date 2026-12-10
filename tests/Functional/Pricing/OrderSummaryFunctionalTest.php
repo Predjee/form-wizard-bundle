@@ -131,14 +131,14 @@ final class OrderSummaryFunctionalTest extends FunctionalTestCase
         return new Crawler($html)->filter('.yw-order-summary');
     }
 
-    private static function line(string $label, int $grossCents, TaxDecision $tax): ReceiptLine
+    private static function line(string $label, int $grossMinor, TaxDecision $tax): ReceiptLine
     {
-        return new ReceiptLine($label, $grossCents, vatParts: [VatPart::forLine($tax, $grossCents, true)]);
+        return new ReceiptLine($label, $grossMinor, vatParts: [VatPart::forLine($tax, $grossMinor, true)]);
     }
 
     private static function receipt(ReceiptLine ...$lines): Receipt
     {
-        return new Receipt(array_values($lines), array_sum(array_map(static fn (ReceiptLine $line): int => $line->amountCents, $lines)));
+        return new Receipt(array_values($lines), array_sum(array_map(static fn (ReceiptLine $line): int => $line->amountMinor, $lines)));
     }
 
     /**

@@ -52,7 +52,7 @@ final class SubmissionPayment implements SubmissionPaymentInterface
         #[ORM\JoinColumn(name: 'submission_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
         private SubmissionInterface $submission,
         #[ORM\Column(name: 'amount_cents', type: 'integer')]
-        private int $amountCents,
+        private int $amountMinor,
         string $currency,
         #[ORM\Column(name: 'provider', type: 'string', length: 50)]
         private string $provider,
@@ -81,14 +81,14 @@ final class SubmissionPayment implements SubmissionPaymentInterface
         return $this->submission;
     }
 
-    public function getAmountCents(): int
+    public function getAmountMinor(): int
     {
-        return $this->amountCents;
+        return $this->amountMinor;
     }
 
     public function getAmount(): string
     {
-        return Currency::of($this->currency)->toDecimal($this->amountCents);
+        return Currency::of($this->currency)->toDecimal($this->amountMinor);
     }
 
     public function getCurrency(): string

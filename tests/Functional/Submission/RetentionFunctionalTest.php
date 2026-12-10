@@ -91,7 +91,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
     public function testPaidSubmissionsAreAnonymisedAndUploadsDeleted(): void
     {
         $form = $this->persistForm('form', 3);
-        $paid = $this->persistSubmission($form, 'paid', '-4 months', SubmissionStatus::Completed, totalCents: 1250, returnUrl: 'https://example.com/return');
+        $paid = $this->persistSubmission($form, 'paid', '-4 months', SubmissionStatus::Completed, totalMinor: 1250, returnUrl: 'https://example.com/return');
         $paid->writeNote('Called back');
         $this->persistSubmission($form, 'open', '-4 months', SubmissionStatus::AwaitingPayment);
         $this->em->flush();
@@ -111,7 +111,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
         self::assertSame([], $kept->getData());
         self::assertNull($kept->getReturnUrl());
         self::assertNull($kept->getInternalNote());
-        self::assertSame(1250, $kept->getTotalAmountCents());
+        self::assertSame(1250, $kept->getTotalAmountMinor());
         self::assertSame(SubmissionStatus::Completed, $kept->getStatus());
         self::assertFalse($this->filesystem()->fileExists('submissions/paid/file'));
         self::assertFalse($this->filesystem()->fileExists('submissions/open/file'));
@@ -391,13 +391,13 @@ final class RetentionFunctionalTest extends FunctionalTestCase
         array $data = [
             'name' => 'Ann',
         ],
-        ?int $totalCents = null,
+        ?int $totalMinor = null,
         ?string $returnUrl = null,
     ): Submission {
         $submission = new Submission($form, $uuid);
         $submission->recordAnswers($data);
-        if ($totalCents !== null) {
-            $submission->price($totalCents, 'EUR');
+        if ($totalMinor !== null) {
+            $submission->price($totalMinor, 'EUR');
         }
         $submission->returnTo($returnUrl);
         \Yiggle\Hive\Tests\Support\Submission\SubmissionStatuses::put($submission, $status);

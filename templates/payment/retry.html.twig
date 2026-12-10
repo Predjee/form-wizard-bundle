@@ -19,8 +19,8 @@
             <p class="{{ hive_class('status_text') }}">{{ 'yiggle_hive.commerce.payment_retry.intro'|trans }}</p>
             {% if receipt is not null and not receipt.isEmpty() %}
                 {% include '@YiggleHive/pricing/order_summary/_order_summary.html.twig' with { receipt: receipt, locale: hive_form_locale(wizard) } only %}
-            {% elseif submission.totalAmountCents %}
-                <p class="{{ hive_class('page_amount') }}">{{ submission.totalAmountCents|hive_money(submission.currency, hive_form_locale(wizard)) }}</p>
+            {% elseif submission.totalAmountMinor %}
+                <p class="{{ hive_class('page_amount') }}">{{ submission.totalAmountMinor|hive_money(submission.currency, hive_form_locale(wizard)) }}</p>
             {% endif %}
             <form method="post" action="{{ action }}">
                 <button type="submit" class="{{ hive_class('button_primary') }}">{{ 'yiggle_hive.commerce.payment_retry.button'|trans }}</button>

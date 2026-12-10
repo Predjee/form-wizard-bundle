@@ -90,7 +90,7 @@ final readonly class InvoiceIssuer
             return null;
         }
 
-        $whole = $refund === null || $refund->getAmountCents() === $order->getTotal()->cents;
+        $whole = $refund === null || $refund->getAmountMinor() === $order->getTotal()->minor;
         $creditNote = $this->numbered($shop, static fn (string $number, \DateTimeImmutable $at): InvoiceInterface => $whole
             ? Invoice::creditNoteFor(Invoice::of($invoice), $shop, $number, $refundKey, $at)
             : Invoice::creditNoteForRefund(Invoice::of($invoice), Refund::of($refund), $shop, $number, $refundKey, $at));

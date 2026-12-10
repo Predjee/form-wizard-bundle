@@ -19,7 +19,7 @@ final readonly class TaxedLine
      * @param \Closure(PricedAmount): ReceiptLine $line
      */
     public function __construct(
-        public int $cents,
+        public int $minor,
         public TaxCategory $category,
         public bool $includesTax,
         public ?SupplyKind $supplyKind,

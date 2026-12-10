@@ -48,7 +48,7 @@ final readonly class PaymentMoneySection
     ) {
     }
 
-    public function of(OrderInterface $order, ?SubmissionPaymentInterface $payment, int $refundedCents, string $locale): SubmissionDetailSection
+    public function of(OrderInterface $order, ?SubmissionPaymentInterface $payment, int $refundedMinor, string $locale): SubmissionDetailSection
     {
         $receipt = OrderReceipt::of($order);
         $currency = $order->getCurrency();
@@ -75,17 +75,17 @@ final readonly class PaymentMoneySection
             'status' => $payment?->getStatus()->value,
             'lines' => $lines,
             'discounts' => $discounts,
-            'subtotal' => $vat === [] ? null : $format($receipt->getSubtotalCents()),
+            'subtotal' => $vat === [] ? null : $format($receipt->getSubtotalMinor()),
             'subtotalLabel' => $this->translator->trans('yiggle_hive.form.receipt.subtotal', [
                 '%name%' => $this->translator->trans('yiggle_hive.tax.in_sentence.' . $receipt->getTaxName(), [], self::WEBSITE_DOMAIN, $locale),
             ], self::WEBSITE_DOMAIN, $locale),
             'vat' => $vat,
-            'total' => $format($receipt->getTotalCents()),
+            'total' => $format($receipt->getTotalMinor()),
             'note' => $reverseCharged ? $this->translator->trans('yiggle_hive.form.order_summary.reverse_charge_note', [], self::WEBSITE_DOMAIN, $locale) : null,
             'method' => $payment === null ? null : $this->trans('paid_via', [
                 '%provider%' => $this->providerName($payment->getProvider(), $locale),
             ], $locale),
-            'refunded' => $refundedCents > 0 ? $format($refundedCents) : null,
+            'refunded' => $refundedMinor > 0 ? $format($refundedMinor) : null,
             'refundHint' => $this->hasMoneyLeft($order, $rows) && ! $this->canRefund($order) ? $this->trans('refund_elsewhere', [], $locale) : null,
         ]);
 
@@ -117,15 +117,15 @@ final readonly class PaymentMoneySection
             if ($line->isDiscount()) {
                 $discounts[] = [
                     'label' => $this->lineLabel($line),
-                    'amount' => $format($line->amountCents),
+                    'amount' => $format($line->amountMinor),
                 ];
                 continue;
             }
             $lines[] = [
                 'label' => $this->lineLabel($line),
                 'quantity' => $line->quantity,
-                'unitPrice' => $line->quantity > 1 ? $format($line->unitPriceCents()) : null,
-                'amount' => $format($line->amountCents),
+                'unitPrice' => $line->quantity > 1 ? $format($line->unitPriceMinor()) : null,
+                'amount' => $format($line->amountMinor),
                 'refunded' => $this->refundedText($rows[$positions[$index] ?? -1] ?? null, $locale),
             ];
         }

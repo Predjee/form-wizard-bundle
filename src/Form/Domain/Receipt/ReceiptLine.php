@@ -20,7 +20,7 @@ final readonly class ReceiptLine
         #[Assert\NotBlank]
         public string $label,
         #[Assert\NotNull]
-        public int $amountCents,
+        public int $amountMinor,
         public ?string $description = null,
         public ?string $groupKey = null,
         public ?string $groupTitle = null,
@@ -32,7 +32,7 @@ final readonly class ReceiptLine
          */
         public array $vatParts = [],
         public int $quantity = 1,
-        public ?int $unitCents = null,
+        public ?int $unitMinor = null,
         public bool $unitIncludesVat = true,
         public ?string $sourceField = null,
         public ?string $sourceKey = null,
@@ -45,9 +45,9 @@ final readonly class ReceiptLine
     /**
      * The unit price as entered; a line without one is a single item at its amount.
      */
-    public function unitPriceCents(): int
+    public function unitPriceMinor(): int
     {
-        return $this->unitCents ?? $this->amountCents;
+        return $this->unitMinor ?? $this->amountMinor;
     }
 
     public function isDiscount(): bool
@@ -55,8 +55,8 @@ final readonly class ReceiptLine
         return $this->discountCode !== null;
     }
 
-    public function getPriceCents(): int
+    public function getPriceMinor(): int
     {
-        return $this->amountCents;
+        return $this->amountMinor;
     }
 }

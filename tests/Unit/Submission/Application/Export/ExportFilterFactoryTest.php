@@ -39,8 +39,8 @@ final class ExportFilterFactoryTest extends TestCase
         ]);
 
         self::assertSame([SubmissionStatus::Completed, SubmissionStatus::AwaitingPayment], $filter->statuses);
-        self::assertSame(1250, $filter->minTotalCents);
-        self::assertSame(4000, $filter->maxTotalCents);
+        self::assertSame(1250, $filter->minTotalMinor);
+        self::assertSame(4000, $filter->maxTotalMinor);
         self::assertSame([], $filter->fields);
     }
 

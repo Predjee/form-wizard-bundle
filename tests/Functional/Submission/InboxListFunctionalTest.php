@@ -72,7 +72,7 @@ final class InboxListFunctionalTest extends FunctionalTestCase
         self::assertCount(4, $this->ids());
     }
 
-    public function testRowsCarryTheAmountInCents(): void
+    public function testRowsCarryTheAmountInMinor(): void
     {
         $this->createSubmissions();
 

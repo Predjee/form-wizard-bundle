@@ -23,7 +23,7 @@ final class SubmissionTest extends TestCase
         $submission->returnTo('');
 
         self::assertSame(SubmissionStatus::Submitted, $submission->getStatus());
-        self::assertSame(1250, $submission->getTotalAmountCents());
+        self::assertSame(1250, $submission->getTotalAmountMinor());
         self::assertSame('EUR', $submission->getCurrency());
         self::assertNull($submission->getReturnUrl());
     }

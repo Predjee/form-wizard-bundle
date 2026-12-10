@@ -15,7 +15,7 @@ How a price reaches the regime is described in [Tax rates and decisions](tax.md)
 | `Tax\Application\Regime\TaxRegimeInterface` | Implement the rules: `supports()`, `quote()`, `checkTaxId()`, `taxIdChangesTax()` |
 | `Tax\Application\Regime\AsTaxRegime` | Register the class under an alias, with a priority above `own_rates` (any value above -1000) |
 | `Tax\Application\Regime\TaxTransaction` | Read one sale: the seller's jurisdiction and registrations, the customer, the date, the lines |
-| `Tax\Application\Regime\TaxLine` | Read one price: key, tax category, what is sold, amount in cents, with or without tax |
+| `Tax\Application\Regime\TaxLine` | Read one price: key, tax category, what is sold, amount in minor units, with or without tax |
 | `Tax\Application\Regime\TaxQuote` | Answer with a `TaxDecision` per line key |
 | `Tax\Application\Regime\CheckedTaxId` | Answer how far a customer's tax id was checked |
 | `Shared\Domain\Tax\TaxDecision` | Say the category, rate in parts per million, jurisdiction, scheme, what was sold and the tax's name |

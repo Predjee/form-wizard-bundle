@@ -8,7 +8,7 @@ use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
- * One option of a source. The unit price is in cents of the currency of the form that uses it; a null tax category
+ * One option of a source. The unit price is in minor units of the currency of the form that uses it; a null tax category
  * falls back to the field's VAT setting. An item reference makes a chosen option reserve one unit of that item
  * through the host's availability.
  *
@@ -21,7 +21,7 @@ final readonly class SourceOption
     public function __construct(
         public string $value,
         public string $label,
-        public int $unitCents = 0,
+        public int $unitMinor = 0,
         public ?TaxCategory $taxCategory = null,
         public ?string $itemReference = null,
         public ?SupplyKind $supplyKind = null,
@@ -35,7 +35,7 @@ final readonly class SourceOption
                 throw new \InvalidArgumentException(\sprintf('An option\'s %s has 1 to %d printable characters.', $name, self::MAX_LENGTH));
             }
         }
-        if ($unitCents < 0) {
+        if ($unitMinor < 0) {
             throw new \InvalidArgumentException('An option\'s unit price is at least zero cents.');
         }
     }

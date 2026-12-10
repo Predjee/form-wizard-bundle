@@ -231,7 +231,7 @@ final class FormRoundTripFunctionalTest extends FunctionalTestCase
                 'visibility' => $evaluator->visibleFields($form, $answers)->toArray(),
                 'hiddenOptions' => $options,
                 'visibleRowFields' => $rows,
-                'totalCents' => $receipt->getTotalCents(),
+                'totalMinor' => $receipt->getTotalMinor(),
                 'lines' => json_decode($this->encode($receipt->getLines()), true),
             ];
         }

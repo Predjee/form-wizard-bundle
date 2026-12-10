@@ -48,7 +48,7 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
         $this->client->request('POST', '/_wizard/conditional', $values);
         self::assertResponseRedirects('https://payments.example/checkout');
         $submission = $this->submission();
-        self::assertSame(1000, $submission->getTotalAmountCents());
+        self::assertSame(1000, $submission->getTotalAmountMinor());
         self::assertArrayNotHasKey('paid', $submission->getData()['contact']);
         self::assertArrayNotHasKey('details', $submission->getData()['contact']);
         $provider = self::getContainer()->get(TestPaymentProvider::class);
@@ -56,7 +56,7 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
         self::assertSame([$submission->getUuid()], $provider->startedSubmissions);
         $calculator = self::getContainer()->get(PriceCalculatorInterface::class);
         self::assertInstanceOf(PriceCalculatorInterface::class, $calculator);
-        self::assertSame(1000, $calculator->getReceipt($wizard, $post)->getTotalCents());
+        self::assertSame(1000, $calculator->getReceipt($wizard, $post)->getTotalMinor());
     }
 
     public function testVisibleRequiredFieldStillBlocksCompletion(): void
@@ -135,7 +135,7 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
         $this->client->submit($crawler->filter('button[name$="[finish]"]')->form());
         self::assertResponseRedirects('https://payments.example/checkout');
         $submission = $this->submission();
-        self::assertSame(1000, $submission->getTotalAmountCents());
+        self::assertSame(1000, $submission->getTotalAmountMinor());
         self::assertArrayNotHasKey('paid', $submission->getData()['second']);
         self::assertArrayNotHasKey('details', $submission->getData()['second']);
     }

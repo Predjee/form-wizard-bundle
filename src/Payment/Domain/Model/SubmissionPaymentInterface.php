@@ -19,7 +19,7 @@ interface SubmissionPaymentInterface
 
     public function getSubmission(): SubmissionInterface;
 
-    public function getAmountCents(): int;
+    public function getAmountMinor(): int;
 
     public function getAmount(): string;
 

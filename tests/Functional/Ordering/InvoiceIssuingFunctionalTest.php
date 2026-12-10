@@ -38,7 +38,7 @@ final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
         self::assertCount(1, $invoices);
         self::assertSame(InvoiceType::Invoice, $invoices[0]->getType());
         self::assertMatchesRegularExpression('/^\d{4}-00001$/', $invoices[0]->getNumber());
-        self::assertSame(2800, $invoices[0]->getTotalCents());
+        self::assertSame(2800, $invoices[0]->getTotalMinor());
 
         $provider->status = PaymentStatus::Refunded;
         $this->webhook();
@@ -48,7 +48,7 @@ final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
         self::assertCount(2, $invoices);
         self::assertSame(InvoiceType::CreditNote, $invoices[1]->getType());
         self::assertMatchesRegularExpression('/^\d{4}-00002$/', $invoices[1]->getNumber());
-        self::assertSame(-2800, $invoices[1]->getTotalCents());
+        self::assertSame(-2800, $invoices[1]->getTotalMinor());
         self::assertSame($invoices[0]->getNumber(), $invoices[1]->getCreditedInvoiceNumber());
 
         $submission = $this->em->find(Submission::class, 'invoice-submission');

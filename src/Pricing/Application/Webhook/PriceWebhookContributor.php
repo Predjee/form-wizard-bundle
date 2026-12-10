@@ -12,7 +12,7 @@ use Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * `submission.currency`, `submission.totalCents` and the `receipt` section of the webhook payload.
+ * `submission.currency`, `submission.totalMinor` and the `receipt` section of the webhook payload.
  *
  * @internal
  */
@@ -29,7 +29,7 @@ final readonly class PriceWebhookContributor implements WebhookPayloadContributo
     {
         return [
             'currency' => $submission->getCurrency(),
-            'totalCents' => $submission->getTotalAmountCents() ?? $this->receipt($submission)->getTotalCents(),
+            'totalMinor' => $submission->getTotalAmountMinor() ?? $this->receipt($submission)->getTotalMinor(),
         ];
     }
 
@@ -46,19 +46,19 @@ final readonly class PriceWebhookContributor implements WebhookPayloadContributo
                     'description' => $line->description,
                     'group' => $line->groupTitle,
                     'item' => $line->itemTitle,
-                    'amountCents' => $line->amountCents,
+                    'amountMinor' => $line->amountMinor,
                 ], $receipt->getLines()),
-                'subtotalCents' => $receipt->getSubtotalCents(),
+                'subtotalMinor' => $receipt->getSubtotalMinor(),
                 'vat' => array_map(static fn (array $vat): array => [
                     'rate' => $vat['rate']->isExempt() ? 'exempt' : $vat['rate']->getPercentage(),
                     'category' => $vat['rate']->category->value,
                     'jurisdiction' => $vat['rate']->jurisdiction->code(),
                     'scheme' => $vat['rate']->scheme->value,
                     'name' => $vat['rate']->taxName,
-                    'netCents' => $vat['net'],
-                    'vatCents' => $vat['vat'],
+                    'netMinor' => $vat['net'],
+                    'vatMinor' => $vat['vat'],
                 ], $receipt->getVatBreakdown()),
-                'totalCents' => $receipt->getTotalCents(),
+                'totalMinor' => $receipt->getTotalMinor(),
             ],
         ];
     }

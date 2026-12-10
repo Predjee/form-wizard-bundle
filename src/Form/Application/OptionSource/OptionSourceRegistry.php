@@ -76,8 +76,8 @@ final class OptionSourceRegistry implements ResetInterface
         $field->useSourcedOptions(array_map(static fn (SourceOption $option): array => [
             'label' => $option->label,
             'value' => $option->value,
-            'price' => \sprintf('%d.%02d', intdiv($option->unitCents, 100), $option->unitCents % 100),
-            'priceCents' => $option->unitCents,
+            'price' => \sprintf('%d.%02d', intdiv($option->unitMinor, 100), $option->unitMinor % 100),
+            'priceMinor' => $option->unitMinor,
             'taxCategory' => $option->taxCategory?->value,
             'supplyKind' => $option->supplyKind?->value,
             'itemReference' => $option->itemReference,

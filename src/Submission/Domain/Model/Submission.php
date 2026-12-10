@@ -45,7 +45,7 @@ final class Submission implements SubmissionInterface
     private ?\DateTimeImmutable $completedAt = null;
 
     #[ORM\Column(name: 'total_amount_cents', type: 'integer', nullable: true)]
-    private ?int $totalAmountCents = null;
+    private ?int $totalAmountMinor = null;
 
     #[ORM\Column(name: 'currency', type: 'string', length: 3, options: [
         'default' => 'EUR',
@@ -164,22 +164,22 @@ final class Submission implements SubmissionInterface
         return $this->completedAt;
     }
 
-    public function getTotalAmountCents(): ?int
+    public function getTotalAmountMinor(): ?int
     {
-        return $this->totalAmountCents;
+        return $this->totalAmountMinor;
     }
 
     /**
-     * What the answers cost, in cents of the currency.
+     * What the answers cost, in minor units of the currency.
      */
-    public function price(int $totalAmountCents, string $currency): void
+    public function price(int $totalAmountMinor, string $currency): void
     {
         $this->assertOpen();
-        if ($totalAmountCents < 0) {
+        if ($totalAmountMinor < 0) {
             throw new \InvalidArgumentException('A submission cannot cost less than nothing.');
         }
 
-        $this->totalAmountCents = $totalAmountCents;
+        $this->totalAmountMinor = $totalAmountMinor;
         $this->currency = strtoupper($currency);
     }
 
@@ -190,11 +190,11 @@ final class Submission implements SubmissionInterface
 
     public function getTotalAmount(): ?string
     {
-        if ($this->totalAmountCents === null) {
+        if ($this->totalAmountMinor === null) {
             return null;
         }
 
-        return Currency::of($this->currency)->toDecimal($this->totalAmountCents);
+        return Currency::of($this->currency)->toDecimal($this->totalAmountMinor);
     }
 
     public function getReturnUrl(): ?string

@@ -24,12 +24,12 @@ final readonly class QuantityPrice implements FieldPriceInterface
     public function priceItems(array $config, mixed $value, Currency $currency): array
     {
         $quantity = QuantityRange::quantityOf($value);
-        $unitCents = $this->unitMinor($config, $currency);
-        if ($quantity <= 0 || $quantity > QuantityRange::of($config)->max || $unitCents === 0) {
+        $unitMinor = $this->unitMinor($config, $currency);
+        if ($quantity <= 0 || $quantity > QuantityRange::of($config)->max || $unitMinor === 0) {
             return [];
         }
 
-        return [new PriceItem($quantity, $unitCents, description: $this->receiptDescription($config, $value, $currency))];
+        return [new PriceItem($quantity, $unitMinor, description: $this->receiptDescription($config, $value, $currency))];
     }
 
     #[\Override]

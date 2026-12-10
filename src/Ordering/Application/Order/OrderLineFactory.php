@@ -41,10 +41,10 @@ final class OrderLineFactory
     private static function linesOf(int $position, ReceiptLine $line): array
     {
         $pieces = [];
-        $rest = $line->amountCents;
+        $rest = $line->amountMinor;
         foreach ($line->vatParts as $part) {
-            $pieces[] = [$part->tax, $part->grossCents, $part->vatCents];
-            $rest -= $part->grossCents;
+            $pieces[] = [$part->tax, $part->grossMinor, $part->vatMinor];
+            $rest -= $part->grossMinor;
         }
         if ($rest !== 0 || $pieces === []) {
             $pieces[] = [null, $rest, 0];
@@ -58,11 +58,11 @@ final class OrderLineFactory
             kind: $kind,
             label: $line->label,
             quantity: $single ? $line->quantity : 1,
-            unitPriceCents: $single ? $line->unitPriceCents() : $piece[1],
+            unitPriceMinor: $single ? $line->unitPriceMinor() : $piece[1],
             unitPriceIncludesTax: $single ? $line->unitIncludesVat : true,
-            netCents: $piece[1] - $piece[2],
-            taxCents: $piece[2],
-            grossCents: $piece[1],
+            netMinor: $piece[1] - $piece[2],
+            taxMinor: $piece[2],
+            grossMinor: $piece[1],
             tax: $piece[0],
             description: $line->description,
             groupKey: $line->groupKey,
@@ -92,16 +92,16 @@ final class OrderLineFactory
             }
             $rate = $discount->getTaxDecision()?->key() ?? self::NO_RATE;
             $atRate = array_filter($items, static fn (OrderLineInterface $item): bool => ($item->getTaxDecision()?->key() ?? self::NO_RATE) === $rate);
-            $base = array_sum(array_map(static fn (OrderLineInterface $item): int => $item->getGrossCents(), $atRate));
+            $base = array_sum(array_map(static fn (OrderLineInterface $item): int => $item->getGrossMinor(), $atRate));
             if ($base <= 0) {
                 continue;
             }
 
-            $amount = -$discount->getGrossCents();
+            $amount = -$discount->getGrossMinor();
             $assigned = 0;
             $last = array_key_last($atRate);
             foreach ($atRate as $index => $item) {
-                $share = $index === $last ? $amount - $assigned : intdiv($amount * $item->getGrossCents() + intdiv($base, 2), $base);
+                $share = $index === $last ? $amount - $assigned : intdiv($amount * $item->getGrossMinor() + intdiv($base, 2), $base);
                 $assigned += $share;
                 $shares[$index] += $share;
             }

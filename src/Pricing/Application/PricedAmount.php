@@ -17,7 +17,7 @@ final readonly class PricedAmount
      * @param list<VatPart> $vatParts
      */
     public function __construct(
-        public int $grossCents,
+        public int $grossMinor,
         public array $vatParts,
         public bool $includesVat,
     ) {

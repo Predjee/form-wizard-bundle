@@ -12,7 +12,7 @@ summary, mails, invoices, refunds, the export and webhooks see them as normal or
 |-------------|------|
 | `Ordering\Application\OrderLine\OrderLineSourceInterface` | Implement it for your source. |
 | `Ordering\Application\OrderLine\AsOrderLineSource` | Registers the class under a key for one kind: `#[AsOrderLineSource('cart', kind: 'checkout')]`. |
-| `Ordering\Application\OrderLine\SourceLine` | One line: label, quantity, unit price in cents, tax category, item reference, description, currency, supply kind. |
+| `Ordering\Application\OrderLine\SourceLine` | One line: label, quantity, unit price in minor units, tax category, item reference, description, currency, supply kind. |
 | `Form\Domain\Model\FormInterface` | The form the order is for. |
 | `Shared\Domain\Tax\TaxCategory` | The line's VAT category; `null` means the line carries no VAT. |
 | `Shared\Domain\Tax\SupplyKind` | What the line sells, which decides whose VAT applies abroad ([tax](tax.md)): a shipped product is `GoodsSent`, a download `Digital`; `null` uses the form's. |
@@ -41,7 +41,7 @@ final class CartLineSource implements OrderLineSourceInterface
             $lines[] = new SourceLine(
                 label: $item->product->title,
                 quantity: $item->quantity,
-                unitCents: $item->product->priceCents,
+                unitMinor: $item->product->priceMinor,
                 taxCategory: TaxCategory::Standard,
                 itemReference: 'shop:' . $item->product->sku,
                 currency: 'EUR',
@@ -60,7 +60,7 @@ registered never adds lines.
 
 - **Checked lines.** `SourceLine` refuses an empty label or item reference, one longer than 255 bytes or with control
   characters, a description longer than 2000 bytes or with control characters other than line breaks, a quantity
-  outside 1 to 10 000, a unit price below zero or above 1 000 000 000 cents and a currency that is not three capital
+  outside 1 to 10 000, a unit price below zero or above 1 000 000 000 minor units and a currency that is not three capital
   letters.
 - **Known currency.** A line with a currency other than the order's is refused. Leave `currency` null to use the
   form's currency.
@@ -74,7 +74,7 @@ registered never adds lines.
 
 ## Prices, VAT and availability
 
-- `unitCents` includes VAT when the line has a tax category. The VAT rate is decided like for any other line, from the
+- `unitMinor` includes VAT when the line has a tax category. The VAT rate is decided like for any other line, from the
   seller, the customer and the date.
 - The lines are stored on the order (`hive_order_lines`) with the source key as `line-source:<key>` and their item
   reference. Changing the cart afterwards does not change the order.

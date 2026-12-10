@@ -20,12 +20,12 @@ final class <?= $class_name ?> implements OptionSourceInterface
     }
 
     /**
-     * The options in the order offered. A value must never change once submissions use it; the price is in cents.
+     * The options in the order offered. A value must never change once submissions use it; the price is in minor units.
      */
     public function options(): array
     {
         return [
-            new SourceOption('example', 'Example', unitCents: 1250, taxCategory: TaxCategory::Standard),
+            new SourceOption('example', 'Example', unitMinor: 1250, taxCategory: TaxCategory::Standard),
         ];
     }
 }

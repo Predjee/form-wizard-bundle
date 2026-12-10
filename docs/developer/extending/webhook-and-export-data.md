@@ -9,7 +9,7 @@
 | `Notification\Application\Webhook\Payload\WebhookPayloadContributorInterface` | Keys of the `submission` object and top-level sections of the webhook payload (autoconfigured). |
 | `Submission\Application\Export\SubmissionExportColumnsInterface` | Columns of the submission export, after the fixed columns and before the answers (autoconfigured). |
 
-The bundle uses the same interfaces: with payments switched on, pricing adds `currency`, `totalCents` and `receipt`
+The bundle uses the same interfaces: with payments switched on, pricing adds `currency`, `totalMinor` and `receipt`
 to the payload, and payments add `paymentStatus` and the *Payment status* column.
 
 ## Webhook payload

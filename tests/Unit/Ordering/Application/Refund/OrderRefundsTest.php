@@ -62,7 +62,7 @@ final class OrderRefundsTest extends TestCase
 
         $rest = $refunds->refund($this->order, null, 'dialog-2');
 
-        self::assertSame(1900, $rest->getAmountCents());
+        self::assertSame(1900, $rest->getAmountMinor());
         self::assertSame(2, $rest->getSequence());
         self::assertSame(OrderState::Refunded, $this->order->getState());
         self::assertSame(PaymentStatus::Refunded, $this->payment->getStatus());
@@ -171,7 +171,7 @@ final class OrderRefundsTest extends TestCase
         self::assertSame(OrderState::Paid, $this->order->getState());
         self::assertTrue($refunds->canRefund($this->order));
         $this->provider->answer = RefundStatus::Refunded;
-        self::assertSame(2800, $refunds->refund($this->order, null, 'dialog-2')->getAmountCents());
+        self::assertSame(2800, $refunds->refund($this->order, null, 'dialog-2')->getAmountMinor());
     }
 
     public function testAFullRefundInTheProviderDashboardRecordsWhatIsLeft(): void
@@ -185,7 +185,7 @@ final class OrderRefundsTest extends TestCase
 
         self::assertNotNull($rest);
         self::assertTrue($rest->isMadeAtProvider());
-        self::assertSame(1900, $rest->getAmountCents());
+        self::assertSame(1900, $rest->getAmountMinor());
         self::assertSame(OrderState::Refunded, $this->order->getState());
         self::assertNull($refunds->recordProviderRefund($this->order, $this->payment));
         self::assertCount(1, $this->provider->refunds);

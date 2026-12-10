@@ -50,9 +50,9 @@ final readonly class InvoicePersonalDataSection implements PersonalDataSectionIn
             'number' => $invoice->getNumber(),
             'issuedAt' => $invoice->getIssuedAt()->format(\DATE_ATOM),
             'currency' => $invoice->getCurrency(),
-            'netCents' => $invoice->getNetCents(),
-            'taxCents' => $invoice->getTaxCents(),
-            'totalCents' => $invoice->getTotalCents(),
+            'netMinor' => $invoice->getNetMinor(),
+            'taxMinor' => $invoice->getTaxMinor(),
+            'totalMinor' => $invoice->getTotalMinor(),
             'customer' => $invoice->getCustomer(),
             'creditedInvoiceNumber' => $invoice->getCreditedInvoiceNumber(),
         ], $this->invoicesOf($submission));

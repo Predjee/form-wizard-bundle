@@ -298,11 +298,11 @@ final class SubmissionRepository extends ServiceEntityRepository implements Subm
             $qb->andWhere('s.status IN (:statuses)')
                 ->setParameter('statuses', array_map(static fn (SubmissionStatus $status): string => $status->value, $filter->statuses));
         }
-        if ($filter->minTotalCents !== null) {
-            $qb->andWhere('COALESCE(s.totalAmountCents, 0) >= :minTotal')->setParameter('minTotal', $filter->minTotalCents);
+        if ($filter->minTotalMinor !== null) {
+            $qb->andWhere('COALESCE(s.totalAmountMinor, 0) >= :minTotal')->setParameter('minTotal', $filter->minTotalMinor);
         }
-        if ($filter->maxTotalCents !== null) {
-            $qb->andWhere('COALESCE(s.totalAmountCents, 0) <= :maxTotal')->setParameter('maxTotal', $filter->maxTotalCents);
+        if ($filter->maxTotalMinor !== null) {
+            $qb->andWhere('COALESCE(s.totalAmountMinor, 0) <= :maxTotal')->setParameter('maxTotal', $filter->maxTotalMinor);
         }
 
         return $qb;

@@ -14,24 +14,24 @@ use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 final readonly class QuotedPrices
 {
     /**
-     * @param array<string, int> $unitCents unit price in cents per field, sub-field and option
+     * @param array<string, int> $unitMinor unit price in minor units per field, sub-field and option
      */
     public function __construct(
-        public array $unitCents,
+        public array $unitMinor,
     ) {
     }
 
     public static function of(ReceiptInterface $receipt): self
     {
-        $unitCents = [];
+        $unitMinor = [];
         foreach ($receipt->getLines() as $line) {
             if ($line->sourceField === null || $line->isDiscount()) {
                 continue;
             }
-            $unitCents[implode('|', [$line->sourceField, $line->sourceKey ?? '', $line->sourceOption ?? ''])] = $line->unitPriceCents();
+            $unitMinor[implode('|', [$line->sourceField, $line->sourceKey ?? '', $line->sourceOption ?? ''])] = $line->unitPriceMinor();
         }
 
-        return new self($unitCents);
+        return new self($unitMinor);
     }
 
     /**
@@ -39,6 +39,6 @@ final readonly class QuotedPrices
      */
     public function changedSince(self $earlier): bool
     {
-        return array_any(array_intersect_key($this->unitCents, $earlier->unitCents), fn (int $cents, $source): bool => $earlier->unitCents[$source] !== $cents);
+        return array_any(array_intersect_key($this->unitMinor, $earlier->unitMinor), fn (int $cents, $source): bool => $earlier->unitMinor[$source] !== $cents);
     }
 }

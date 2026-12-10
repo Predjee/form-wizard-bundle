@@ -285,7 +285,7 @@ in the [Shop settings](shop-settings.md). You stay responsible for charging the 
 dropdown shows.
 
 With rates set, receipts and mails show the subtotal excluding tax, the tax per rate and the total. VAT is calculated
-per receipt line and rounded half up to whole cents. The **currency** is set per form (EUR by default).
+per receipt line and rounded half up to whole minor units. The **currency** is set per form (EUR by default).
 
 ### What is sold, who buys and where
 

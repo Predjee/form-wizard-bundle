@@ -11,7 +11,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
  */
 interface ReceiptInterface
 {
-    public function getTotalCents(): int;
+    public function getTotalMinor(): int;
 
     /**
      * @return ReceiptLine[]
@@ -38,18 +38,18 @@ interface ReceiptInterface
     public function hasVat(): bool;
 
     /**
-     * Amounts per tax decision, in cents.
+     * Amounts per tax decision, in minor units.
      *
      * @return list<array{rate: TaxDecision, net: int, vat: int, gross: int}>
      */
     public function getVatBreakdown(): array;
 
-    public function getVatCents(): int;
+    public function getVatMinor(): int;
 
     /**
      * The total without VAT.
      */
-    public function getSubtotalCents(): int;
+    public function getSubtotalMinor(): int;
 
     /**
      * The regime's name of the tax on this receipt (`vat`, `tax`); one regime decides every line of a sale.

@@ -17,7 +17,7 @@ final class DiscountVat
      * @param list<ReceiptLine> $lines the receipt lines the discount applies to
      * @return list<VatPart> negative parts, one per tax decision found on the lines
      */
-    public static function parts(array $lines, int $discountCents, int $totalCents): array
+    public static function parts(array $lines, int $discountMinor, int $totalMinor): array
     {
         $grossPerRate = [];
         $decisions = [];
@@ -25,10 +25,10 @@ final class DiscountVat
             foreach ($line->vatParts as $part) {
                 $key = $part->tax->key();
                 $decisions[$key] = $part->tax;
-                $grossPerRate[$key] = ($grossPerRate[$key] ?? 0) + $part->grossCents;
+                $grossPerRate[$key] = ($grossPerRate[$key] ?? 0) + $part->grossMinor;
             }
         }
-        if ($grossPerRate === [] || $totalCents <= 0) {
+        if ($grossPerRate === [] || $totalMinor <= 0) {
             return [];
         }
 
@@ -37,11 +37,11 @@ final class DiscountVat
         $last = array_key_last($grossPerRate);
         foreach ($grossPerRate as $key => $gross) {
             $share = $key === $last
-                ? (int) round($discountCents * array_sum($grossPerRate) / $totalCents) - $assigned
-                : intdiv($discountCents * $gross + intdiv($totalCents, 2), $totalCents);
+                ? (int) round($discountMinor * array_sum($grossPerRate) / $totalMinor) - $assigned
+                : intdiv($discountMinor * $gross + intdiv($totalMinor, 2), $totalMinor);
             $assigned += $share;
             $part = VatPart::forLine($decisions[$key], $share, true);
-            $parts[] = new VatPart($part->tax, -$part->grossCents, -$part->vatCents);
+            $parts[] = new VatPart($part->tax, -$part->grossMinor, -$part->vatMinor);
         }
 
         return $parts;

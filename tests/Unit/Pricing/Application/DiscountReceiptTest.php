@@ -38,8 +38,8 @@ final class DiscountReceiptTest extends TestCase
         self::assertCount(3, $lines);
         $discount = $lines[2];
         self::assertSame('Discount HALF', $discount->label);
-        self::assertSame(-1150, $discount->amountCents);
-        self::assertSame(1150, $receipt->getTotalCents());
+        self::assertSame(-1150, $discount->amountMinor);
+        self::assertSame(1150, $receipt->getTotalMinor());
 
         $breakdown = [];
         foreach ($receipt->getVatBreakdown() as $rate) {
@@ -55,8 +55,8 @@ final class DiscountReceiptTest extends TestCase
     {
         $receipt = $this->calculator()->getReceipt($this->form(), $this->data(new AppliedDiscount('ALL', DiscountType::Fixed, 99_999)));
 
-        self::assertSame(-2300, $receipt->getLines()[2]->amountCents);
-        self::assertSame(0, $receipt->getTotalCents());
+        self::assertSame(-2300, $receipt->getLines()[2]->amountMinor);
+        self::assertSame(0, $receipt->getTotalMinor());
     }
 
     public function testNoDiscountLineWhenTheFormHasDiscountCodesOff(): void
@@ -67,7 +67,7 @@ final class DiscountReceiptTest extends TestCase
         $receipt = $this->calculator()->getReceipt($form, $this->data(new AppliedDiscount('HALF', DiscountType::Percentage, 50)));
 
         self::assertCount(2, $receipt->getLines());
-        self::assertSame(2300, $receipt->getTotalCents());
+        self::assertSame(2300, $receipt->getTotalMinor());
     }
 
     private function calculator(): PriceCalculator

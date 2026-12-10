@@ -28,7 +28,7 @@ final class OrderReceipt
 
         return new Receipt(
             array_values(array_map(self::receiptLine(...), $positions)),
-            $order->getTotal()->cents,
+            $order->getTotal()->minor,
             $order->getCurrency(),
         );
     }
@@ -43,21 +43,21 @@ final class OrderReceipt
         foreach ($lines as $line) {
             $tax = $line->getTaxDecision();
             if ($tax !== null) {
-                $vatParts[] = new VatPart($tax, $line->getGrossCents(), $line->getTaxCents());
+                $vatParts[] = new VatPart($tax, $line->getGrossMinor(), $line->getTaxMinor());
             }
         }
         $discount = $first->getKind() === OrderLineKind::Discount;
 
         return new ReceiptLine(
             label: $first->getLabel(),
-            amountCents: array_sum(array_map(static fn (OrderLineInterface $line): int => $line->getGrossCents(), $lines)),
+            amountMinor: array_sum(array_map(static fn (OrderLineInterface $line): int => $line->getGrossMinor(), $lines)),
             description: $first->getDescription(),
             groupKey: $first->getGroupKey(),
             groupTitle: $first->getGroupTitle(),
             itemTitle: $first->getItemTitle(),
             vatParts: $vatParts,
             quantity: $discount ? 1 : $first->getQuantity(),
-            unitCents: $discount ? null : $first->getUnitPriceCents(),
+            unitMinor: $discount ? null : $first->getUnitPriceMinor(),
             unitIncludesVat: $first->isUnitPriceIncludingTax(),
             sourceField: $first->getSourceField(),
             sourceKey: $first->getSourceKey(),

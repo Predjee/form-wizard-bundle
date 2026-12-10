@@ -31,7 +31,7 @@ interface SubmissionInterface
 
     public function getCompletedAt(): ?\DateTimeImmutable;
 
-    public function getTotalAmountCents(): ?int;
+    public function getTotalAmountMinor(): ?int;
 
     public function getCurrency(): string;
 
@@ -79,7 +79,7 @@ interface SubmissionInterface
     /**
      * @internal
      */
-    public function price(int $totalAmountCents, string $currency): void;
+    public function price(int $totalAmountMinor, string $currency): void;
 
     /**
      * @internal

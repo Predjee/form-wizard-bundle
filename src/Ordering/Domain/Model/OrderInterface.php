@@ -69,5 +69,5 @@ interface OrderInterface
      *
      * @internal driven by the bundle's refund service
      */
-    public function followRefunds(int $refundedCents, \DateTimeImmutable $at): bool;
+    public function followRefunds(int $refundedMinor, \DateTimeImmutable $at): bool;
 }

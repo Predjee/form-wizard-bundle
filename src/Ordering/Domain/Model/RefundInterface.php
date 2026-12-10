@@ -11,7 +11,7 @@ use Yiggle\Hive\Shared\Domain\Money\Money;
  * A refund as hosts read it. Its changes are the bundle's own and
  * `@internal`; only the bundle implements this interface, so a minor release may add methods.
  *
- * @phpstan-type RefundLine array{line: int, quantity: int, grossCents: int, taxCents: int}
+ * @phpstan-type RefundLine array{line: int, quantity: int, grossMinor: int, taxMinor: int}
  *
  * @api
  * @use-only
@@ -38,7 +38,7 @@ interface RefundInterface
 
     public function getAmount(): Money;
 
-    public function getAmountCents(): int;
+    public function getAmountMinor(): int;
 
     /**
      * The refunded quantity and amounts per order line id.

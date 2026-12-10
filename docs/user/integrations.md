@@ -73,7 +73,7 @@ A `POST` with `Content-Type: application/json` and these headers:
         "createdAt": "2026-11-23T20:14:31+01:00",
         "status": "completed",
         "currency": "EUR",
-        "totalCents": 1500
+        "totalMinor": 1500
     },
     "answers": [
         { "step": "0193…", "name": "first_name", "label": "First name", "type": "text", "value": "Jan", "display": "Jan" },
@@ -82,11 +82,11 @@ A `POST` with `Content-Type: application/json` and these headers:
     "receipt": {
         "currency": "EUR",
         "lines": [
-            { "label": "Distance", "description": "10 km", "group": null, "item": null, "amountCents": 1500 }
+            { "label": "Distance", "description": "10 km", "group": null, "item": null, "amountMinor": 1500 }
         ],
-        "subtotalCents": 1376,
-        "vat": [ { "rate": "9", "category": "reduced", "jurisdiction": "NL", "scheme": "origin", "netCents": 1376, "vatCents": 124 } ],
-        "totalCents": 1500
+        "subtotalMinor": 1376,
+        "vat": [ { "rate": "9", "category": "reduced", "jurisdiction": "NL", "scheme": "origin", "netMinor": 1376, "vatMinor": 124 } ],
+        "totalMinor": 1500
     }
 }
 ```
@@ -95,7 +95,7 @@ A `POST` with `Content-Type: application/json` and these headers:
   (option values, `true`/`false`, `Y-m-d` dates, lists for repeatable groups); `display` is the readable value of the
   mails.
 - `submission.status` is one of `open`, `pending`, `completed`, `cancelled`, `failed`, `expired`, `refunded`.
-- Amounts are integer cents. `submission.currency`, `submission.totalCents` and `receipt` are left out when the site
+- Amounts are integers in the minor unit of their currency (cents for the euro, yen for the yen). `submission.currency`, `submission.totalMinor` and `receipt` are left out when the site
   has payments switched off; `vat` is empty without VAT rates. Each `vat` row is one tax decision: `rate` as a
   percentage (`"21"`, `"5.5"`) or `"exempt"`, `category` (`standard`, `reduced`, `reduced_2`, `zero`, `exempt`), the
   `jurisdiction` whose rate applied (`NL`, or `US-CA` with a subdivision) and the `scheme` (`origin`, `destination`,

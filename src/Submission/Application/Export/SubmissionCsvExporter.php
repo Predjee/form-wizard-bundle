@@ -237,9 +237,9 @@ final readonly class SubmissionCsvExporter
         ];
         if ($receipt !== null) {
             $currency = Currency::of($receipt->getCurrency());
-            $cells[$this->totalHeader($wizard)] = new ExportAmount($receipt->getTotalCents(), $currency);
-            $cells[$this->trans('submission.csv.total_excl_vat')] = new ExportAmount($receipt->getSubtotalCents(), $currency);
-            $cells[$this->trans('submission.csv.vat')] = new ExportAmount($receipt->getVatCents(), $currency);
+            $cells[$this->totalHeader($wizard)] = new ExportAmount($receipt->getTotalMinor(), $currency);
+            $cells[$this->trans('submission.csv.total_excl_vat')] = new ExportAmount($receipt->getSubtotalMinor(), $currency);
+            $cells[$this->trans('submission.csv.vat')] = new ExportAmount($receipt->getVatMinor(), $currency);
         }
         if ($this->payments->collectsPayment($wizard)) {
             $cells[$this->trans('submission.csv.status')] = $this->trans('submission.status.' . $submission->getStatus()->value);

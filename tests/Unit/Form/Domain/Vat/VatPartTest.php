@@ -36,9 +36,9 @@ final class VatPartTest extends TestCase
         $part = VatPart::forLine($rate, $price, $includesVat);
 
         self::assertSame($rate, $part->tax);
-        self::assertSame($gross, $part->grossCents);
-        self::assertSame($vat, $part->vatCents);
-        self::assertSame($net, $part->netCents());
+        self::assertSame($gross, $part->grossMinor);
+        self::assertSame($vat, $part->vatMinor);
+        self::assertSame($net, $part->netMinor());
     }
 
     public function testPartsPerMillionRoundTheSameAsWholePercentages(): void
@@ -46,8 +46,8 @@ final class VatPartTest extends TestCase
         for ($price = 1; $price <= 5000; ++$price) {
             foreach ([[210000, 21], [90000, 9]] as [$ratePpm, $percentage]) {
                 $net = intdiv($price * 100 + intdiv(100 + $percentage, 2), 100 + $percentage);
-                self::assertSame($price - $net, VatPart::forLine(self::nl(TaxCategory::Standard, $ratePpm), $price, true)->vatCents);
-                self::assertSame(intdiv($price * $percentage + 50, 100), VatPart::forLine(self::nl(TaxCategory::Standard, $ratePpm), $price, false)->vatCents);
+                self::assertSame($price - $net, VatPart::forLine(self::nl(TaxCategory::Standard, $ratePpm), $price, true)->vatMinor);
+                self::assertSame(intdiv($price * $percentage + 50, 100), VatPart::forLine(self::nl(TaxCategory::Standard, $ratePpm), $price, false)->vatMinor);
             }
         }
     }
@@ -56,7 +56,7 @@ final class VatPartTest extends TestCase
     {
         $part = VatPart::forLine(self::nl(TaxCategory::Reduced, 55000), 1055, true);
 
-        self::assertSame([1055, 55, 1000], [$part->grossCents, $part->vatCents, $part->netCents()]);
+        self::assertSame([1055, 55, 1000], [$part->grossMinor, $part->vatMinor, $part->netMinor()]);
         self::assertSame('5.5', $part->tax->getPercentage());
     }
 
@@ -64,7 +64,7 @@ final class VatPartTest extends TestCase
     {
         $part = VatPart::forLine(self::nl(TaxCategory::Standard, 88750), 10000, false);
 
-        self::assertSame([10888, 888, 10000], [$part->grossCents, $part->vatCents, $part->netCents()]);
+        self::assertSame([10888, 888, 10000], [$part->grossMinor, $part->vatMinor, $part->netMinor()]);
         self::assertSame('8.875', $part->tax->getPercentage());
     }
 

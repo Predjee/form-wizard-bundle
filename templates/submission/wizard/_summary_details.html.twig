@@ -19,7 +19,7 @@
                 {% for line in ungrouped %}
                     <div class="{{ hive_class('summary_row') }}">
                         <dt>{{ line.label ?? '-' }}</dt>
-                        <dd>{{ line.amountCents|hive_money(receipt.currency|default('EUR')) }}</dd>
+                        <dd>{{ line.amountMinor|hive_money(receipt.currency|default('EUR')) }}</dd>
                     </div>
                 {% endfor %}
             </dl>
@@ -36,8 +36,8 @@
                         {% for line in lines %}
                             <span class="{{ hive_class('summary_badge') }}">
                                  {{ line.label ?? line.name }}
-                                {% if line.amountCents > 0 %}
-                                    <span class="{{ hive_class('summary_price') }}">(+{{ line.amountCents|hive_money(receipt.currency|default('EUR')) }})</span>
+                                {% if line.amountMinor > 0 %}
+                                    <span class="{{ hive_class('summary_price') }}">(+{{ line.amountMinor|hive_money(receipt.currency|default('EUR')) }})</span>
                                 {% endif %}
                             </span>
                         {% endfor %}

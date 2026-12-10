@@ -14,7 +14,7 @@ use Yiggle\Hive\Discount\Domain\Model\DiscountType;
 final readonly class DiscountTerms
 {
     /**
-     * @param int $value percentage (1–100) or a fixed amount in cents
+     * @param int $value percentage (1–100) or a fixed amount in minor units
      * @param list<string> $forms
      */
     private function __construct(

@@ -43,7 +43,7 @@ final class OfflinePaymentFunctionalTest extends FunctionalTestCase
         $submissions = $this->em->getRepository(Submission::class)->findAll();
         self::assertCount(1, $submissions);
         self::assertSame(SubmissionStatus::Completed, $submissions[0]->getStatus());
-        self::assertSame(300, $submissions[0]->getTotalAmountCents());
+        self::assertSame(300, $submissions[0]->getTotalAmountMinor());
         self::assertNull($this->payments()->latestOf($submissions[0]));
 
         $this->send('GET', '/admin/api/hive/forms/' . self::ID . '/overview');

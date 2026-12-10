@@ -172,7 +172,7 @@ final class SubmissionAdminController extends AbstractController implements Secu
      */
     private function row(SubmissionInterface $submission, string $locale): array
     {
-        $cents = $submission->getTotalAmountCents();
+        $cents = $submission->getTotalAmountMinor();
 
         return [
             'id' => $submission->getUuid(),

@@ -49,7 +49,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
             ['reverse_charge', 0, 'BE', 1800, 0],
             ['reverse_charge', 0, 'BE', 300, 0],
         ], self::taxes($order));
-        self::assertSame(2100, $order->getTotal()->cents);
+        self::assertSame(2100, $order->getTotal()->minor);
         $customer = $order->getCustomer();
         self::assertSame(['BE', true, 'Acme BV', 'BE0123456789'], [$customer->country, $customer->business, $customer->companyName, $customer->taxId]);
         self::assertSame(TaxIdCheck::FormatOnly, $customer->taxIdCheck);
@@ -178,7 +178,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
         return array_map(static function (OrderLineInterface $line): array {
             $tax = $line->getTaxDecision();
 
-            return [$tax?->scheme->value, $tax?->ratePpm, $tax?->jurisdiction->code(), $line->getGrossCents(), $line->getTaxCents()];
+            return [$tax?->scheme->value, $tax?->ratePpm, $tax?->jurisdiction->code(), $line->getGrossMinor(), $line->getTaxMinor()];
         }, $order->getLines());
     }
 

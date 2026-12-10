@@ -225,7 +225,7 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
         $this->em->clear();
     }
 
-    private function submission(Form $form, string $uuid, SubmissionStatus $status, string $createdAt, ?int $totalCents = null): Submission
+    private function submission(Form $form, string $uuid, SubmissionStatus $status, string $createdAt, ?int $totalMinor = null): Submission
     {
         $submission = new Submission($form, $uuid);
         $submission->recordAnswers([
@@ -233,8 +233,8 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
                 'email' => $uuid . '@example.test',
             ],
         ]);
-        if ($totalCents !== null) {
-            $submission->price($totalCents, 'EUR');
+        if ($totalMinor !== null) {
+            $submission->price($totalMinor, 'EUR');
         }
         \Yiggle\Hive\Tests\Support\Submission\SubmissionStatuses::put($submission, $status);
         new \ReflectionProperty(Submission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($createdAt));

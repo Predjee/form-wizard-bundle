@@ -103,10 +103,10 @@ final class RefundAdminController extends AbstractController
         } catch (RefundNotPossible $exception) {
             return $this->refused($exception, $locale);
         }
-        $amount = $this->money->format($plan->amount->cents, $plan->amount->currency, $locale);
+        $amount = $this->money->format($plan->amount->minor, $plan->amount->currency, $locale);
 
         return new JsonResponse([
-            'amount' => $plan->amount->cents,
+            'amount' => $plan->amount->minor,
             'currency' => $plan->amount->currency,
             'locale' => $locale,
             'sentence' => $this->trans('dialog.amount_sentence', [
@@ -152,7 +152,7 @@ final class RefundAdminController extends AbstractController
         return new JsonResponse([
             'status' => $refund->getStatus()->value,
             'message' => $this->trans($refund->getStatus() === RefundStatus::Refunded ? 'dialog.done' : 'dialog.on_its_way', [
-                '%amount%' => $this->money->format($refund->getAmountCents(), $refund->getAmount()->currency, $locale),
+                '%amount%' => $this->money->format($refund->getAmountMinor(), $refund->getAmount()->currency, $locale),
             ], $locale),
         ]);
     }

@@ -8,7 +8,7 @@
 | `Tax\Application\Regime\TaxRegimeInterface` | The tax rules of the countries it supports: decides every line of one sale in one quote. |
 | `Tax\Application\Regime\AsTaxRegime` | Registers a regime under an alias, with an optional priority. |
 | `Tax\Application\Regime\TaxTransaction` | One sale: the seller's jurisdiction and registrations, the customer, the date and the `TaxLine`s. |
-| `Tax\Application\Regime\TaxLine` | One price: key, category, what is sold, amount in cents, with or without tax. |
+| `Tax\Application\Regime\TaxLine` | One price: key, category, what is sold, amount in minor units, with or without tax. |
 | `Tax\Application\Regime\TaxQuote` | The regime's answer: a `TaxDecision` per line key. |
 | `Tax\Application\SellerTaxProfileInterface` | The seller's jurisdiction (a country, optionally a subdivision), whether they charge tax, and where else they are registered for tax. |
 | `Shared\Domain\Tax\TaxCategory` | `standard`, `reduced`, `reduced_2`, `zero`, `exempt`: what an editor picks on a price field. |
@@ -56,7 +56,7 @@ A customer country that is not a two-letter code, or an EU country without a rat
 seller's rate and logs a warning. Order lines placed before 0.6 have no supply kind (`TaxDecision::$supplyKind` is null). A seller country without a rate logs an error and charges 0%.
 
 The decision is stored on the order line (`OrderLineInterface::getTaxDecision()`), so a later rate change never alters an order.
-The rounding is the same for every decision: per line, half up to whole cents.
+The rounding is the same for every decision: per line, half up to whole minor units.
 
 ## Where the rates come from
 

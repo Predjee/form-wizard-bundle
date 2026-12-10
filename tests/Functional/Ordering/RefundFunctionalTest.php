@@ -35,11 +35,11 @@ final class RefundFunctionalTest extends FunctionalTestCase
         ]);
 
         self::assertSame(RefundStatus::Refunded, $refund->getStatus());
-        self::assertSame(900, $refund->getAmountCents());
+        self::assertSame(900, $refund->getAmountMinor());
         self::assertSame(OrderState::PartiallyRefunded, $this->order()->getState());
         $documents = $this->documents();
         self::assertSame([InvoiceType::Invoice, InvoiceType::CreditNote], array_map(static fn (Invoice $invoice): InvoiceType => $invoice->getType(), $documents));
-        self::assertSame(-900, $documents[1]->getTotalCents());
+        self::assertSame(-900, $documents[1]->getTotalMinor());
 
         self::assertEmailCount(1);
         $mail = self::getMailerMessage();
@@ -61,7 +61,7 @@ final class RefundFunctionalTest extends FunctionalTestCase
         $again = $this->refund('dialog-2', null);
 
         self::assertSame($rest->getId(), $again->getId());
-        self::assertSame(1900, $rest->getAmountCents());
+        self::assertSame(1900, $rest->getAmountMinor());
         self::assertSame(OrderState::Refunded, $this->order()->getState());
         self::assertCount(3, $this->documents());
         self::assertEmailCount(2);

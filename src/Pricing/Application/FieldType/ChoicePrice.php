@@ -55,7 +55,7 @@ final readonly class ChoicePrice implements FieldPriceInterface
     #[\Override]
     public function triggersReceiptUpdate(array $config): bool
     {
-        return array_any(FieldConfig::of($config)->options(), static fn (array $option): bool => \is_int($option['priceCents'] ?? null) ? $option['priceCents'] > 0 : Currency::isPositive($option['price'] ?? 0));
+        return array_any(FieldConfig::of($config)->options(), static fn (array $option): bool => \is_int($option['priceMinor'] ?? null) ? $option['priceMinor'] > 0 : Currency::isPositive($option['price'] ?? 0));
     }
 
     /**
@@ -63,7 +63,7 @@ final readonly class ChoicePrice implements FieldPriceInterface
      */
     private function optionMinor(array $option, Currency $currency): int
     {
-        return \is_int($option['priceCents'] ?? null) ? $option['priceCents'] : $currency->toMinor($option['price'] ?? 0);
+        return \is_int($option['priceMinor'] ?? null) ? $option['priceMinor'] : $currency->toMinor($option['price'] ?? 0);
     }
 
     /**

@@ -62,7 +62,7 @@ final class Refund implements RefundInterface
         #[ORM\Column(name: 'idempotency_key', type: 'string', length: 64)]
         private string $idempotencyKey,
         #[ORM\Column(name: 'amount_cents', type: 'integer')]
-        private int $amountCents,
+        private int $amountMinor,
         #[ORM\Column(name: 'line_items', type: 'json')]
         private array $lines,
         #[ORM\Column(name: 'requested_at', type: 'datetime_immutable')]
@@ -72,13 +72,13 @@ final class Refund implements RefundInterface
         ])]
         private bool $releasesPlaces = false,
     ) {
-        if ($amountCents <= 0) {
+        if ($amountMinor <= 0) {
             throw new \InvalidArgumentException('A refund needs a positive amount.');
         }
         if ($sequence < 1) {
             throw new \InvalidArgumentException('A refund sequence starts at one.');
         }
-        if (array_sum(array_column($lines, 'grossCents')) !== $amountCents) {
+        if (array_sum(array_column($lines, 'grossMinor')) !== $amountMinor) {
             throw new \InvalidArgumentException('The refund lines must add up to the refund amount.');
         }
         $this->id = Uuid::v7()->toRfc4122();
@@ -131,12 +131,12 @@ final class Refund implements RefundInterface
 
     public function getAmount(): Money
     {
-        return new Money($this->amountCents, $this->currency);
+        return new Money($this->amountMinor, $this->currency);
     }
 
-    public function getAmountCents(): int
+    public function getAmountMinor(): int
     {
-        return $this->amountCents;
+        return $this->amountMinor;
     }
 
     /**

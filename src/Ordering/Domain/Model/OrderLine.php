@@ -34,7 +34,7 @@ final class OrderLine implements OrderLineInterface
     private Order $order;
 
     #[ORM\Column(name: 'discount_share_cents', type: 'integer')]
-    private int $discountShareCents = 0;
+    private int $discountShareMinor = 0;
 
     #[ORM\Column(name: 'tax_category', type: 'string', length: 20, nullable: true, enumType: TaxCategory::class)]
     private ?TaxCategory $taxCategory;
@@ -67,15 +67,15 @@ final class OrderLine implements OrderLineInterface
         #[ORM\Column(name: 'quantity', type: 'integer')]
         private int $quantity,
         #[ORM\Column(name: 'unit_price_cents', type: 'integer')]
-        private int $unitPriceCents,
+        private int $unitPriceMinor,
         #[ORM\Column(name: 'unit_price_includes_tax', type: 'boolean')]
         private bool $unitPriceIncludesTax,
         #[ORM\Column(name: 'net_cents', type: 'integer')]
-        private int $netCents,
+        private int $netMinor,
         #[ORM\Column(name: 'tax_cents', type: 'integer')]
-        private int $taxCents,
+        private int $taxMinor,
         #[ORM\Column(name: 'gross_cents', type: 'integer')]
-        private int $grossCents,
+        private int $grossMinor,
         ?TaxDecision $tax = null,
         #[ORM\Column(name: 'description', type: 'text', nullable: true)]
         private ?string $description = null,
@@ -94,7 +94,7 @@ final class OrderLine implements OrderLineInterface
         #[ORM\Column(name: 'item_reference', type: 'string', length: 255, nullable: true)]
         private ?string $itemReference = null,
     ) {
-        if ($netCents + $taxCents !== $grossCents) {
+        if ($netMinor + $taxMinor !== $grossMinor) {
             throw new \InvalidArgumentException('An order line\'s net and tax must add up to its gross amount.');
         }
         if ($quantity < 1) {
@@ -127,7 +127,7 @@ final class OrderLine implements OrderLineInterface
         if (isset($this->order)) {
             throw new \LogicException('A stored order line never changes.');
         }
-        $this->discountShareCents = $cents;
+        $this->discountShareMinor = $cents;
     }
 
     public function getId(): ?int
@@ -183,9 +183,9 @@ final class OrderLine implements OrderLineInterface
     /**
      * The unit price as the editor entered it; see isUnitPriceIncludingTax().
      */
-    public function getUnitPriceCents(): int
+    public function getUnitPriceMinor(): int
     {
-        return $this->unitPriceCents;
+        return $this->unitPriceMinor;
     }
 
     public function isUnitPriceIncludingTax(): bool
@@ -197,29 +197,29 @@ final class OrderLine implements OrderLineInterface
      * The part of the order's discount that lowered this item, as a positive amount. The discount itself is on
      * the order's discount lines; this share only tells how it spreads over the items.
      */
-    public function getDiscountShareCents(): int
+    public function getDiscountShareMinor(): int
     {
-        return $this->discountShareCents;
+        return $this->discountShareMinor;
     }
 
-    public function getNetCents(): int
+    public function getNetMinor(): int
     {
-        return $this->netCents;
+        return $this->netMinor;
     }
 
-    public function getTaxCents(): int
+    public function getTaxMinor(): int
     {
-        return $this->taxCents;
+        return $this->taxMinor;
     }
 
-    public function getGrossCents(): int
+    public function getGrossMinor(): int
     {
-        return $this->grossCents;
+        return $this->grossMinor;
     }
 
     public function getGross(): Money
     {
-        return new Money($this->grossCents, $this->order->getCurrency());
+        return new Money($this->grossMinor, $this->order->getCurrency());
     }
 
     /**

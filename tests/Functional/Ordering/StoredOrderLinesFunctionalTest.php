@@ -47,8 +47,8 @@ final class StoredOrderLinesFunctionalTest extends FunctionalTestCase
         $submission = $this->onlySubmission();
         $order = $this->orderOf($submission);
         self::assertSame(OrderState::Paid, $order->getState());
-        self::assertSame(1800, $order->getTotal()->cents);
-        self::assertSame(1800, $submission->getTotalAmountCents());
+        self::assertSame(1800, $order->getTotal()->minor);
+        self::assertSame(1800, $submission->getTotalAmountMinor());
 
         $this->editorChangesThePrices();
         $submission = $this->onlySubmission();
@@ -61,7 +61,7 @@ final class StoredOrderLinesFunctionalTest extends FunctionalTestCase
         $receipt = $mail->context['receipt'];
         self::assertInstanceOf(ReceiptInterface::class, $receipt);
         self::assertSame([['Meal', 'Fish', 1800]], self::lines($receipt));
-        self::assertSame(1800, $receipt->getTotalCents());
+        self::assertSame(1800, $receipt->getTotalMinor());
 
         $exporter = self::getContainer()->get(SubmissionCsvExporter::class);
         self::assertInstanceOf(SubmissionCsvExporter::class, $exporter);
@@ -72,13 +72,13 @@ final class StoredOrderLinesFunctionalTest extends FunctionalTestCase
         self::assertInstanceOf(WebhookPayloadBuilder::class, $payloads);
         $payload = $payloads->build($submission, WebhookEvent::Completed, 'delivery');
         self::assertIsArray($payload['receipt']);
-        self::assertSame(1800, $payload['receipt']['totalCents']);
+        self::assertSame(1800, $payload['receipt']['totalMinor']);
         self::assertSame([[
             'label' => 'Meal',
             'description' => 'Fish',
             'group' => null,
             'item' => null,
-            'amountCents' => 1800,
+            'amountMinor' => 1800,
         ]], $payload['receipt']['lines']);
     }
 
@@ -111,7 +111,7 @@ final class StoredOrderLinesFunctionalTest extends FunctionalTestCase
         ]);
         $order = $this->orderOf($this->onlySubmission());
         self::assertSame('EUR', $order->getCurrency());
-        self::assertSame([['Meal', 'Fish', 'fish', 1800]], array_map(static fn (OrderLineInterface $line): array => [$line->getLabel(), $line->getDescription(), $line->getSourceOption(), $line->getGrossCents()], $order->getLines()));
+        self::assertSame([['Meal', 'Fish', 'fish', 1800]], array_map(static fn (OrderLineInterface $line): array => [$line->getLabel(), $line->getDescription(), $line->getSourceOption(), $line->getGrossMinor()], $order->getLines()));
     }
 
     /**
@@ -133,7 +133,7 @@ final class StoredOrderLinesFunctionalTest extends FunctionalTestCase
      */
     private static function lines(ReceiptInterface $receipt): array
     {
-        return array_values(array_map(static fn (ReceiptLine $line): array => [$line->label, $line->description, $line->amountCents], $receipt->getLines()));
+        return array_values(array_map(static fn (ReceiptLine $line): array => [$line->label, $line->description, $line->amountMinor], $receipt->getLines()));
     }
 
     private function editorChangesThePrices(): void

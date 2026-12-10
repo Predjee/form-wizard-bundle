@@ -35,7 +35,7 @@ try {
         $plan = RefundCalculator::plan($order, $earlier, null);
         $created = true;
 
-        return new Refund($order, $payment, count($earlier) + 1, $key, $plan->amount->cents, $plan->lines, new DateTimeImmutable());
+        return new Refund($order, $payment, count($earlier) + 1, $key, $plan->amount->minor, $plan->lines, new DateTimeImmutable());
     });
     echo $created ? 'created' : 'existing';
 } catch (RefundNotPossible) {

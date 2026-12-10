@@ -16,12 +16,12 @@ final class Submissions
     /**
      * @param array<string, mixed> $data
      */
-    public static function make(FormInterface $form, ?string $uuid = null, array $data = [], SubmissionStatus $status = SubmissionStatus::Submitted, ?int $totalCents = null, ?string $returnUrl = null): Submission
+    public static function make(FormInterface $form, ?string $uuid = null, array $data = [], SubmissionStatus $status = SubmissionStatus::Submitted, ?int $totalMinor = null, ?string $returnUrl = null): Submission
     {
         $submission = new Submission($form, $uuid);
         $submission->recordAnswers($data);
-        if ($totalCents !== null) {
-            $submission->price($totalCents, 'EUR');
+        if ($totalMinor !== null) {
+            $submission->price($totalMinor, 'EUR');
         }
         $submission->returnTo($returnUrl);
         SubmissionStatuses::put($submission, $status);

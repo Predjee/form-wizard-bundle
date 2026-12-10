@@ -66,7 +66,7 @@ final readonly class RefundableLines
     }
 
     /**
-     * What the order's refunds sent back and what is still on its way to the customer, in cents.
+     * What the order's refunds sent back and what is still on its way to the customer, in minor units.
      *
      * @return array{refunded: int, pending: int}
      */
@@ -78,8 +78,8 @@ final readonly class RefundableLines
         ];
         foreach ($this->refunds->forOrder($order) as $refund) {
             match ($refund->getStatus()) {
-                RefundStatus::Refunded => $amounts['refunded'] += $refund->getAmountCents(),
-                RefundStatus::Pending => $amounts['pending'] += $refund->getAmountCents(),
+                RefundStatus::Refunded => $amounts['refunded'] += $refund->getAmountMinor(),
+                RefundStatus::Pending => $amounts['pending'] += $refund->getAmountMinor(),
                 RefundStatus::Failed => null,
             };
         }

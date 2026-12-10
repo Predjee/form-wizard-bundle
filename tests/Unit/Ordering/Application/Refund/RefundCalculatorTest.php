@@ -30,12 +30,12 @@ final class RefundCalculatorTest extends TestCase
             RefundFixtures::TICKETS => 1,
         ]);
 
-        self::assertSame(900, $plan->amount->cents);
+        self::assertSame(900, $plan->amount->minor);
         self::assertSame([[
             'line' => RefundFixtures::TICKETS,
             'quantity' => 1,
-            'grossCents' => 900,
-            'taxCents' => 156,
+            'grossMinor' => 900,
+            'taxMinor' => 156,
         ]], $plan->lines);
         self::assertFalse($plan->completesOrder);
     }
@@ -49,14 +49,14 @@ final class RefundCalculatorTest extends TestCase
 
         $rest = RefundCalculator::plan($order, [$first], null);
 
-        self::assertSame(1900, $rest->amount->cents);
+        self::assertSame(1900, $rest->amount->minor);
         self::assertTrue($rest->completesOrder);
         self::assertSame([
             RefundFixtures::TICKETS => 1,
             RefundFixtures::BOOK => 1,
         ], array_column($rest->lines, 'quantity', 'line'));
-        self::assertSame(2800, $first->getAmountCents() + $rest->amount->cents);
-        self::assertSame(347 + 83 - 35, 156 + array_sum(array_column($rest->lines, 'taxCents')));
+        self::assertSame(2800, $first->getAmountMinor() + $rest->amount->minor);
+        self::assertSame(347 + 83 - 35, 156 + array_sum(array_column($rest->lines, 'taxMinor')));
     }
 
     public function testEverythingAtOnceIsTheOrderTotal(): void
@@ -65,8 +65,8 @@ final class RefundCalculatorTest extends TestCase
 
         $plan = RefundCalculator::plan($order, [], null);
 
-        self::assertSame(2800, $plan->amount->cents);
-        self::assertSame(395, array_sum(array_column($plan->lines, 'taxCents')));
+        self::assertSame(2800, $plan->amount->minor);
+        self::assertSame(395, array_sum(array_column($plan->lines, 'taxMinor')));
         self::assertTrue($plan->completesOrder);
     }
 
@@ -87,8 +87,8 @@ final class RefundCalculatorTest extends TestCase
             ]));
         }
 
-        self::assertSame([333, 333, 334], array_map(static fn (Refund $refund): int => $refund->getAmountCents(), $refunds));
-        self::assertSame(174, array_sum(array_map(static fn (Refund $refund): int => $refund->getLines()[0]['taxCents'], $refunds)));
+        self::assertSame([333, 333, 334], array_map(static fn (Refund $refund): int => $refund->getAmountMinor(), $refunds));
+        self::assertSame(174, array_sum(array_map(static fn (Refund $refund): int => $refund->getLines()[0]['taxMinor'], $refunds)));
     }
 
     public function testMoreThanIsLeftIsRefused(): void
@@ -112,8 +112,8 @@ final class RefundCalculatorTest extends TestCase
         $failed->follow(RefundStatus::Failed, 're_1', new \DateTimeImmutable());
         $pending = $this->refund($order, $payment, 2, $everything);
 
-        self::assertSame(2800, RefundCalculator::plan($order, [$failed], null)->amount->cents);
-        self::assertSame(0, RefundCalculator::leftCents($order, [$failed, $pending]));
+        self::assertSame(2800, RefundCalculator::plan($order, [$failed], null)->amount->minor);
+        self::assertSame(0, RefundCalculator::leftMinor($order, [$failed, $pending]));
         $this->expectRefusal(RefundNotPossible::NOTHING_SELECTED);
         RefundCalculator::plan($order, [$failed, $pending], null);
     }
@@ -150,7 +150,7 @@ final class RefundCalculatorTest extends TestCase
 
     private function refund(Order $order, SubmissionPayment $payment, int $sequence, RefundPlan $plan): Refund
     {
-        return new Refund($order, $payment, $sequence, 'key-' . $sequence, $plan->amount->cents, $plan->lines, new \DateTimeImmutable());
+        return new Refund($order, $payment, $sequence, 'key-' . $sequence, $plan->amount->minor, $plan->lines, new \DateTimeImmutable());
     }
 
     private function expectRefusal(string $reason): void

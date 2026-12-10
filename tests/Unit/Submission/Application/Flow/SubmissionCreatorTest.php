@@ -28,7 +28,7 @@ final class SubmissionCreatorTest extends TestCase
     {
         $priceCalculator = $this->createStub(PriceCalculatorInterface::class);
         $priceCalculator->method('getReceipt')
-            ->willReturn(new Receipt(lines: [], totalInCents: 0));
+            ->willReturn(new Receipt(lines: [], totalInMinor: 0));
 
         $repo = $this->createMock(SubmissionRepositoryInterface::class);
 
@@ -72,7 +72,7 @@ final class SubmissionCreatorTest extends TestCase
         $submission = $result['submission'];
         self::assertSame($wizard, $submission->getForm());
         self::assertSame($data->steps, $submission->getData());
-        self::assertSame(0, $submission->getTotalAmountCents());
+        self::assertSame(0, $submission->getTotalAmountMinor());
         self::assertSame('EUR', $submission->getCurrency());
         self::assertSame(SubmissionStatus::Completed, $submission->getStatus());
         self::assertFalse($result['held']);
@@ -82,7 +82,7 @@ final class SubmissionCreatorTest extends TestCase
     {
         $priceCalculator = $this->createStub(PriceCalculatorInterface::class);
         $priceCalculator->method('getReceipt')
-            ->willReturn(new Receipt(lines: [], totalInCents: 500));
+            ->willReturn(new Receipt(lines: [], totalInMinor: 500));
 
         $repo = $this->createMock(SubmissionRepositoryInterface::class);
 
@@ -117,7 +117,7 @@ final class SubmissionCreatorTest extends TestCase
 
         $result = $creator->create($wizard, $data, 'EUR');
 
-        self::assertSame(500, $result['submission']->getTotalAmountCents());
+        self::assertSame(500, $result['submission']->getTotalAmountMinor());
         self::assertSame(SubmissionStatus::AwaitingPayment, $result['submission']->getStatus());
         self::assertTrue($result['held']);
     }

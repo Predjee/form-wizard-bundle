@@ -18,9 +18,9 @@ final class VatReceiptTest extends TestCase
         $lines = $this->calculator()->getReceipt($this->form(), $this->data())->getLines();
 
         self::assertCount(3, $lines);
-        self::assertSame(1210, $lines[0]->amountCents);
-        self::assertSame(545, $lines[1]->amountCents);
-        self::assertSame(300, $lines[2]->amountCents);
+        self::assertSame(1210, $lines[0]->amountMinor);
+        self::assertSame(545, $lines[1]->amountMinor);
+        self::assertSame(300, $lines[2]->amountMinor);
         self::assertSame([], $lines[2]->vatParts);
     }
 
@@ -29,9 +29,9 @@ final class VatReceiptTest extends TestCase
         $receipt = $this->calculator()->getReceipt($this->form(), $this->data());
 
         self::assertTrue($receipt->hasVat());
-        self::assertSame(2055, $receipt->getTotalCents());
-        self::assertSame(255, $receipt->getVatCents());
-        self::assertSame(1800, $receipt->getSubtotalCents());
+        self::assertSame(2055, $receipt->getTotalMinor());
+        self::assertSame(255, $receipt->getVatMinor());
+        self::assertSame(1800, $receipt->getSubtotalMinor());
 
         $breakdown = [];
         foreach ($receipt->getVatBreakdown() as $rate) {
@@ -56,8 +56,8 @@ final class VatReceiptTest extends TestCase
 
         self::assertFalse($receipt->hasVat());
         self::assertSame([], $receipt->getVatBreakdown());
-        self::assertSame(1845, $receipt->getTotalCents());
-        self::assertSame(1845, $receipt->getSubtotalCents());
+        self::assertSame(1845, $receipt->getTotalMinor());
+        self::assertSame(1845, $receipt->getSubtotalMinor());
     }
 
     public function testCurrencyComesFromTheFormAndDefaultsToEuro(): void

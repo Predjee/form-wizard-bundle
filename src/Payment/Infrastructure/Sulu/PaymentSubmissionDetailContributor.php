@@ -82,7 +82,7 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
                     'label' => $this->trans('document.' . $invoice->getType()->value, [
                         '%number%' => $invoice->getNumber(),
                         '%date%' => \IntlDateFormatter::formatObject($invoice->getIssuedAt(), [\IntlDateFormatter::MEDIUM, \IntlDateFormatter::NONE], $locale),
-                        '%amount%' => $this->money->format($invoice->getTotalCents(), $invoice->getCurrency(), $locale),
+                        '%amount%' => $this->money->format($invoice->getTotalMinor(), $invoice->getCurrency(), $locale),
                     ], $locale),
                     'href' => $this->urls?->generate('hive_invoice_download', [
                         'id' => $invoice->getId(),

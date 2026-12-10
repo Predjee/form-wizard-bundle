@@ -29,24 +29,24 @@ final class InvoiceTest extends TestCase
                 'scheme' => 'origin',
                 'jurisdiction' => 'NL',
                 'name' => 'tax',
-                'netCents' => 1488,
-                'taxCents' => 312,
-                'grossCents' => 1800,
+                'netMinor' => 1488,
+                'taxMinor' => 312,
+                'grossMinor' => 1800,
             ],
             [
                 'ratePpm' => 90000,
                 'scheme' => 'origin',
                 'jurisdiction' => 'NL',
                 'name' => 'tax',
-                'netCents' => 917,
-                'taxCents' => 83,
-                'grossCents' => 1000,
+                'netMinor' => 917,
+                'taxMinor' => 83,
+                'grossMinor' => 1000,
             ],
         ], $invoice->getTaxBreakdown());
-        self::assertSame(2405, $invoice->getNetCents());
-        self::assertSame(395, $invoice->getTaxCents());
-        self::assertSame(2800, $invoice->getTotalCents());
-        self::assertSame($invoice->getTotalCents(), $invoice->getNetCents() + $invoice->getTaxCents());
+        self::assertSame(2405, $invoice->getNetMinor());
+        self::assertSame(395, $invoice->getTaxMinor());
+        self::assertSame(2800, $invoice->getTotalMinor());
+        self::assertSame($invoice->getTotalMinor(), $invoice->getNetMinor() + $invoice->getTaxMinor());
         self::assertFalse($invoice->isReverseCharged());
     }
 
@@ -74,7 +74,7 @@ final class InvoiceTest extends TestCase
         $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission(), $customer, TaxScheme::ReverseCharge), InvoiceFixtures::completeShop(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
 
         self::assertTrue($invoice->isReverseCharged());
-        self::assertSame(0, $invoice->getTaxCents());
+        self::assertSame(0, $invoice->getTaxMinor());
     }
 
     public function testACreditNoteNegatesTheInvoiceAndNamesIt(): void
@@ -86,11 +86,11 @@ final class InvoiceTest extends TestCase
 
         self::assertSame(InvoiceType::CreditNote, $credit->getType());
         self::assertSame('2027-00001', $credit->getCreditedInvoiceNumber());
-        self::assertSame(-2800, $credit->getTotalCents());
-        self::assertSame(-395, $credit->getTaxCents());
-        self::assertSame(-312, $credit->getTaxBreakdown()[0]['taxCents']);
+        self::assertSame(-2800, $credit->getTotalMinor());
+        self::assertSame(-395, $credit->getTaxMinor());
+        self::assertSame(-312, $credit->getTaxBreakdown()[0]['taxMinor']);
         self::assertSame(2, $credit->getLines()[0]['quantity']);
-        self::assertSame(-2000, $credit->getLines()[0]['grossCents']);
+        self::assertSame(-2000, $credit->getLines()[0]['grossMinor']);
     }
 
     public function testAPartialCreditNoteCreditsTheRefundedLinesOnly(): void
@@ -102,18 +102,18 @@ final class InvoiceTest extends TestCase
             RefundFixtures::TICKETS => 1,
             RefundFixtures::BOOK => 1,
         ]);
-        $refund = new Refund($order, $payment, 1, 'dialog', $plan->amount->cents, $plan->lines, new \DateTimeImmutable('2027-03-05'));
+        $refund = new Refund($order, $payment, 1, 'dialog', $plan->amount->minor, $plan->lines, new \DateTimeImmutable('2027-03-05'));
 
         $credit = Invoice::creditNoteForRefund($invoice, $refund, $shop, '2027-00002', 'refund:' . $refund->getId(), new \DateTimeImmutable('2027-03-05'));
 
         self::assertSame(InvoiceType::CreditNote, $credit->getType());
         self::assertSame('2027-00001', $credit->getCreditedInvoiceNumber());
-        self::assertSame(-1900, $credit->getTotalCents());
-        self::assertSame(-(156 + 83), $credit->getTaxCents());
-        self::assertSame(-1900, $credit->getNetCents() + $credit->getTaxCents());
+        self::assertSame(-1900, $credit->getTotalMinor());
+        self::assertSame(-(156 + 83), $credit->getTaxMinor());
+        self::assertSame(-1900, $credit->getNetMinor() + $credit->getTaxMinor());
         self::assertSame([1, 1], array_column($credit->getLines(), 'quantity'));
-        self::assertSame([-900, -1000], array_column($credit->getLines(), 'unitPriceCents'));
-        self::assertSame([-156, -83], array_column($credit->getTaxBreakdown(), 'taxCents'));
+        self::assertSame([-900, -1000], array_column($credit->getLines(), 'unitPriceMinor'));
+        self::assertSame([-156, -83], array_column($credit->getTaxBreakdown(), 'taxMinor'));
     }
 
     public function testACreditNoteIsNotCreditedAgain(): void

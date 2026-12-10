@@ -41,7 +41,7 @@ final readonly class TotalMailContextProvider implements MailContextProviderInte
             ];
         }
         $currency = Currency::of($receipt->getCurrency());
-        $total = \sprintf('%s %s', $currency->code === 'EUR' ? '€' : $currency->code, number_format((float) $currency->toDecimal($receipt->getTotalCents()), $currency->fractionDigits, ',', '.'));
+        $total = \sprintf('%s %s', $currency->code === 'EUR' ? '€' : $currency->code, number_format((float) $currency->toDecimal($receipt->getTotalMinor()), $currency->fractionDigits, ',', '.'));
 
         return [
             self::TOTAL => $total,

@@ -26,14 +26,14 @@ namespace Yiggle\Hive\Ordering\Domain\Model;
  *     kind: string,
  *     label: string,
  *     quantity: int,
- *     unitPriceCents: int,
+ *     unitPriceMinor: int,
  *     unitPriceIncludesTax: bool,
- *     netCents: int,
- *     taxCents: int,
- *     grossCents: int,
+ *     netMinor: int,
+ *     taxMinor: int,
+ *     grossMinor: int,
  *     tax: ?Tax,
  * }
- * @phpstan-type TaxRow array{ratePpm: int, scheme: string, jurisdiction: string, name: string, netCents: int, taxCents: int, grossCents: int}
+ * @phpstan-type TaxRow array{ratePpm: int, scheme: string, jurisdiction: string, name: string, netMinor: int, taxMinor: int, grossMinor: int}
  *
  * @api
  * @use-only
@@ -57,11 +57,11 @@ interface InvoiceInterface
 
     public function getCurrency(): string;
 
-    public function getNetCents(): int;
+    public function getNetMinor(): int;
 
-    public function getTaxCents(): int;
+    public function getTaxMinor(): int;
 
-    public function getTotalCents(): int;
+    public function getTotalMinor(): int;
 
     /**
      * @return Seller

@@ -18,12 +18,12 @@ final class ReceiptLines
      */
     private array $lines = [];
 
-    private int $totalCents = 0;
+    private int $totalMinor = 0;
 
     public function add(ReceiptLine $line): void
     {
         $this->lines[] = $line;
-        $this->totalCents += $line->amountCents;
+        $this->totalMinor += $line->amountMinor;
     }
 
     /**
@@ -34,8 +34,8 @@ final class ReceiptLines
         return $this->lines;
     }
 
-    public function totalCents(): int
+    public function totalMinor(): int
     {
-        return $this->totalCents;
+        return $this->totalMinor;
     }
 }

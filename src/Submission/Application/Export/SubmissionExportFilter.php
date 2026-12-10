@@ -25,8 +25,8 @@ final readonly class SubmissionExportFilter
         public ?\DateTimeImmutable $from = null,
         public ?\DateTimeImmutable $until = null,
         public array $statuses = [],
-        public ?int $minTotalCents = null,
-        public ?int $maxTotalCents = null,
+        public ?int $minTotalMinor = null,
+        public ?int $maxTotalMinor = null,
         public array $fields = [],
     ) {
     }

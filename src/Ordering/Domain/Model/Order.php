@@ -31,7 +31,7 @@ final class Order implements OrderInterface
     private string $currency;
 
     #[ORM\Column(name: 'total_cents', type: 'integer')]
-    private int $totalCents;
+    private int $totalMinor;
 
     #[ORM\Column(name: 'state', length: 20, enumType: OrderState::class)]
     private OrderState $state = OrderState::Placed;
@@ -75,13 +75,13 @@ final class Order implements OrderInterface
         $this->id = $id ?? Uuid::v7()->toRfc4122();
         $this->currency = (new Money(0, $currency))->currency;
         $this->lines = new ArrayCollection();
-        $this->totalCents = 0;
+        $this->totalMinor = 0;
         foreach ($lines as $line) {
             $line->attachTo($this);
             $this->lines->add($line);
-            $this->totalCents += $line->getGrossCents();
+            $this->totalMinor += $line->getGrossMinor();
         }
-        if ($this->totalCents < 0) {
+        if ($this->totalMinor < 0) {
             throw new \InvalidArgumentException('An order total cannot be negative.');
         }
     }
@@ -122,7 +122,7 @@ final class Order implements OrderInterface
      */
     public function getTotal(): Money
     {
-        return new Money($this->totalCents, $this->currency);
+        return new Money($this->totalMinor, $this->currency);
     }
 
     public function getState(): OrderState
@@ -196,12 +196,12 @@ final class Order implements OrderInterface
      *
      * @internal driven by the bundle's refund service
      */
-    public function followRefunds(int $refundedCents, \DateTimeImmutable $at): bool
+    public function followRefunds(int $refundedMinor, \DateTimeImmutable $at): bool
     {
-        if (! \in_array($this->state, [OrderState::Paid, OrderState::PartiallyRefunded], true) || $refundedCents <= 0) {
+        if (! \in_array($this->state, [OrderState::Paid, OrderState::PartiallyRefunded], true) || $refundedMinor <= 0) {
             return false;
         }
-        $state = $refundedCents >= $this->totalCents ? OrderState::Refunded : OrderState::PartiallyRefunded;
+        $state = $refundedMinor >= $this->totalMinor ? OrderState::Refunded : OrderState::PartiallyRefunded;
         if ($state === $this->state) {
             return false;
         }

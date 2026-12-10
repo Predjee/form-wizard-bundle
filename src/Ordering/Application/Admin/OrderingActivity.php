@@ -41,7 +41,7 @@ final readonly class OrderingActivity
 
         return new self(OrderingActivityType::SubmissionRefunded, $submission->getUuid(), $submission->getForm()->getTitle(), [
             'refundId' => $refund->getId(),
-            'amountCents' => $refund->getAmountCents(),
+            'amountMinor' => $refund->getAmountMinor(),
             'currency' => $refund->getAmount()->currency,
         ]);
     }

@@ -128,20 +128,20 @@ final readonly class FieldPriceLines
         $items = $price->priceItems($config, $value, $currency);
 
         foreach ($items as $item) {
-            $cents = $item->totalCents();
+            $cents = $item->totalMinor();
             if ($cents <= 0) {
                 continue;
             }
             $receipt->addTaxed($cents, $config, static fn (PricedAmount $amount): ReceiptLine => new ReceiptLine(
                 label: $label,
-                amountCents: $amount->grossCents,
+                amountMinor: $amount->grossMinor,
                 description: self::description($item->description, $label),
                 groupKey: $group?->key,
                 groupTitle: $group?->title,
                 itemTitle: $itemTitle,
                 vatParts: $amount->vatParts,
                 quantity: $item->quantity,
-                unitCents: $item->unitCents,
+                unitMinor: $item->unitMinor,
                 unitIncludesVat: $amount->includesVat,
                 sourceField: $sourceField,
                 sourceKey: $sourceKey,
@@ -155,19 +155,19 @@ final readonly class FieldPriceLines
      */
     private function addBasePrice(StepField $stepField, array $config, string $fallback, PendingReceipt $receipt, Currency $currency, ?PriceGroup $group = null): void
     {
-        $baseCents = $currency->toMinor($stepField->getBasePrice());
-        if ($baseCents <= 0) {
+        $baseMinor = $currency->toMinor($stepField->getBasePrice());
+        if ($baseMinor <= 0) {
             return;
         }
 
         $sourceField = $stepField->getField()->getUuid();
-        $receipt->addTaxed($baseCents, $config, static fn (PricedAmount $amount): ReceiptLine => new ReceiptLine(
+        $receipt->addTaxed($baseMinor, $config, static fn (PricedAmount $amount): ReceiptLine => new ReceiptLine(
             label: (string) ($config['receiptLabel'] ?? $config['label'] ?? $fallback),
-            amountCents: $amount->grossCents,
+            amountMinor: $amount->grossMinor,
             groupKey: $group?->key,
             groupTitle: $group?->title,
             vatParts: $amount->vatParts,
-            unitCents: $baseCents,
+            unitMinor: $baseMinor,
             unitIncludesVat: $amount->includesVat,
             sourceField: $sourceField,
         ));

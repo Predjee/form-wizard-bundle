@@ -50,11 +50,11 @@ final class RefundPlacesReleaserTest extends TestCase
     {
         [$order, $payment] = RefundFixtures::paidOrder();
         $line = $order->getLines()[0];
-        $refund = new Refund($order, $payment, 1, 'key', $line->getGrossCents(), [[
+        $refund = new Refund($order, $payment, 1, 'key', $line->getGrossMinor(), [[
             'line' => $line->getPosition(),
             'quantity' => $line->getQuantity(),
-            'grossCents' => $line->getGrossCents(),
-            'taxCents' => $line->getTaxCents(),
+            'grossMinor' => $line->getGrossMinor(),
+            'taxMinor' => $line->getTaxMinor(),
         ]], new \DateTimeImmutable(), $releasePlaces);
 
         return [$order, 'refund:' . $refund->getId(), $refund];

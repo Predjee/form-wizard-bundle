@@ -53,7 +53,7 @@ final readonly class PriceChangeWatch
             ? [new OrderSummaryNotice(OrderSummaryNoticeKind::PriceChanged)]
             : [];
 
-        $session->set(self::SESSION_KEY . $wizard->getUuid(), $current->unitCents);
+        $session->set(self::SESSION_KEY . $wizard->getUuid(), $current->unitMinor);
         $request->attributes->set($memoKey, $notices);
 
         return $notices;

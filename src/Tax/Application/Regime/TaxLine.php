@@ -8,7 +8,7 @@ use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
- * One price of a sale: what is sold, its tax category and the amount in cents, with or without the tax in it.
+ * One price of a sale: what is sold, its tax category and the amount in minor units, with or without the tax in it.
  *
  * @api
  */
@@ -18,7 +18,7 @@ final readonly class TaxLine
         public string $key,
         public TaxCategory $category,
         public SupplyKind $supplyKind,
-        public int $amountCents,
+        public int $amountMinor,
         public bool $amountIncludesTax,
     ) {
         if ($key === '') {

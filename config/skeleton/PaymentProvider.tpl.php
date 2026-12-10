@@ -26,10 +26,10 @@ final class <?= $class_name ?> implements PaymentProviderInterface
      */
     public function startPayment(SubmissionPaymentInterface $payment): ?string
     {
-        $amountInCents = $payment->getAmountCents();
+        $amountInMinor = $payment->getAmountMinor();
         $currency = $payment->getCurrency();
 
-        throw new \LogicException(sprintf('Create a payment of %d cents in %s and return its checkout URL.', $amountInCents, $currency));
+        throw new \LogicException(sprintf('Create a payment of %d cents in %s and return its checkout URL.', $amountInMinor, $currency));
     }
 
     /**

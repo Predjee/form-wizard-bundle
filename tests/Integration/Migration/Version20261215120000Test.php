@@ -188,6 +188,71 @@ final class Version20261215120000Test extends TestCase
         self::assertSame(1, (int) $this->connection->fetchOne('SELECT COUNT(*) FROM hive_sent_notifications WHERE sent_at IS NULL'));
     }
 
+    public function testAnInvoiceOfAnEarlierBuildGetsEveryChangeSince(): void
+    {
+        [$seller, $customer, $lines, $rows] = Version20261215120000::invoiceSnapshot(
+            [
+                'companyName' => 'Shop',
+                'vatNumber' => 'NL123456789B01',
+                'chargesVat' => true,
+            ],
+            [
+                'country' => 'BE',
+                'vatNumber' => 'BE0123456789',
+            ],
+            [[
+                'label' => 'Ticket',
+                'grossCents' => 1210,
+                'tax' => [
+                    'category' => 'standard',
+                    'rateBasisPoints' => 2100,
+                    'country' => 'NL',
+                    'scheme' => 'domestic',
+                ],
+            ]],
+            [[
+                'rateBasisPoints' => 2100,
+                'scheme' => 'domestic',
+                'country' => 'NL',
+                'netCents' => 1000,
+                'taxCents' => 210,
+                'grossCents' => 1210,
+            ]],
+            neutralTax: true,
+            taxNames: true,
+        );
+
+        self::assertSame([
+            'companyName' => 'Shop',
+            'taxNumber' => 'NL123456789B01',
+            'chargesTax' => true,
+        ], $seller);
+        self::assertSame([
+            'country' => 'BE',
+            'taxId' => 'BE0123456789',
+        ], $customer);
+        self::assertSame([[
+            'label' => 'Ticket',
+            'grossMinor' => 1210,
+            'tax' => [
+                'category' => 'standard',
+                'ratePpm' => 210000,
+                'jurisdiction' => 'NL',
+                'scheme' => 'origin',
+                'name' => 'vat',
+            ],
+        ]], $lines);
+        self::assertSame([[
+            'ratePpm' => 210000,
+            'scheme' => 'origin',
+            'jurisdiction' => 'NL',
+            'netMinor' => 1000,
+            'taxMinor' => 210,
+            'grossMinor' => 1210,
+            'name' => 'vat',
+        ]], $rows);
+    }
+
     public function testPriceFieldsGetTaxCategoriesUnderTheirNewKeyAlsoInsideAGroup(): void
     {
         $this->migrate();

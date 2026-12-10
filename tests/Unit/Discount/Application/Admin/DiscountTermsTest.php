@@ -12,7 +12,7 @@ use Yiggle\Hive\Discount\Domain\Model\DiscountType;
 
 final class DiscountTermsTest extends TestCase
 {
-    public function testAPercentageIsWholeAndAFixedAmountIsInCents(): void
+    public function testAPercentageIsWholeAndAFixedAmountIsInMinor(): void
     {
         self::assertSame(15, DiscountTerms::fromAdmin([
             'type' => 'percentage',

@@ -64,7 +64,7 @@ final readonly class AcmePayProvider implements PaymentProviderInterface
         }
 
         $response = $this->acmeClient->request('POST', '/payments', ['json' => [
-            'amount' => $payment->getAmountCents(),
+            'amount' => $payment->getAmountMinor(),
             'currency' => $payment->getCurrency(),
             'description' => $submission->getForm()->getTitle(),
             'redirect_url' => $this->returnUrls->buildSignedFinalUrl($returnUrl, $submission->getUuid(), $submission->getForm()->getUuid()),
@@ -122,7 +122,7 @@ public function refund(SubmissionPaymentInterface $payment, Money $amount, strin
 {
     $response = $this->acme->request('POST', '/payments/' . $payment->getProviderReference() . '/refunds', [
         'headers' => ['Idempotency-Key' => $idempotencyKey],
-        'json' => ['amount' => $amount->cents, 'currency' => $amount->currency],
+        'json' => ['amount' => $amount->minor, 'currency' => $amount->currency],
     ])->toArray();
 
     return new ProviderRefund($response['id'], match ($response['status']) {

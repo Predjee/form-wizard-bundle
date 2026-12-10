@@ -37,8 +37,8 @@ final class WorkshopCartLineSource implements OrderLineSourceInterface
     public function fillWithMaterials(): void
     {
         $this->fill([
-            new SourceLine('Workbook', quantity: 2, unitCents: 1500, taxCategory: TaxCategory::Standard, itemReference: WorkshopOptionSource::ITEM_PREFIX . 'workbook', description: '<b>Printed</b> & bound'),
-            new SourceLine('Parking', unitCents: 500, currency: 'EUR'),
+            new SourceLine('Workbook', quantity: 2, unitMinor: 1500, taxCategory: TaxCategory::Standard, itemReference: WorkshopOptionSource::ITEM_PREFIX . 'workbook', description: '<b>Printed</b> & bound'),
+            new SourceLine('Parking', unitMinor: 500, currency: 'EUR'),
         ]);
     }
 

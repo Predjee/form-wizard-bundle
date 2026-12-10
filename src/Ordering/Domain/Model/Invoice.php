@@ -61,11 +61,11 @@ final class Invoice implements InvoiceInterface
         #[ORM\Column(name: 'currency', type: 'string', length: 3)]
         private string $currency,
         #[ORM\Column(name: 'net_cents', type: 'integer')]
-        private int $netCents,
+        private int $netMinor,
         #[ORM\Column(name: 'tax_cents', type: 'integer')]
-        private int $taxCents,
+        private int $taxMinor,
         #[ORM\Column(name: 'total_cents', type: 'integer')]
-        private int $totalCents,
+        private int $totalMinor,
         #[ORM\Column(name: 'seller', type: 'json')]
         private array $seller,
         #[ORM\Column(name: 'customer', type: 'json')]
@@ -102,9 +102,9 @@ final class Invoice implements InvoiceInterface
             self::INVOICE_KEY,
             $issuedAt,
             $order->getCurrency(),
-            array_sum(array_column($lines, 'netCents')),
-            array_sum(array_column($lines, 'taxCents')),
-            $order->getTotal()->cents,
+            array_sum(array_column($lines, 'netMinor')),
+            array_sum(array_column($lines, 'taxMinor')),
+            $order->getTotal()->minor,
             self::seller($shop),
             self::customer($order->getCustomer()),
             $lines,
@@ -124,10 +124,10 @@ final class Invoice implements InvoiceInterface
         }
         $lines = array_map(static fn (array $line): array => [
             ...$line,
-            'unitPriceCents' => -$line['unitPriceCents'],
-            'netCents' => -$line['netCents'],
-            'taxCents' => -$line['taxCents'],
-            'grossCents' => -$line['grossCents'],
+            'unitPriceMinor' => -$line['unitPriceMinor'],
+            'netMinor' => -$line['netMinor'],
+            'taxMinor' => -$line['taxMinor'],
+            'grossMinor' => -$line['grossMinor'],
         ], $invoice->lines);
 
         return new self(
@@ -137,9 +137,9 @@ final class Invoice implements InvoiceInterface
             $issueKey,
             $issuedAt,
             $invoice->currency,
-            -$invoice->netCents,
-            -$invoice->taxCents,
-            -$invoice->totalCents,
+            -$invoice->netMinor,
+            -$invoice->taxMinor,
+            -$invoice->totalMinor,
             self::seller($shop),
             $invoice->customer,
             $lines,
@@ -171,18 +171,18 @@ final class Invoice implements InvoiceInterface
             $orderLine = $orderLines[$refunded['line']] ?? throw new \LogicException('A refund line belongs to an order line.');
             $line = self::line($orderLine);
             $quantity = $refunded['quantity'];
-            $gross = $refunded['grossCents'];
+            $gross = $refunded['grossMinor'];
             // A unit price that does not divide evenly would not add up to the line, so the line becomes one unit.
             $even = $gross % $quantity === 0;
             $lines[] = [
                 ...$line,
                 'label' => $even ? $line['label'] : $quantity . ' × ' . $line['label'],
                 'quantity' => $even ? $quantity : 1,
-                'unitPriceCents' => -($even ? intdiv($gross, $quantity) : $gross),
+                'unitPriceMinor' => -($even ? intdiv($gross, $quantity) : $gross),
                 'unitPriceIncludesTax' => true,
-                'netCents' => -($gross - $refunded['taxCents']),
-                'taxCents' => -$refunded['taxCents'],
-                'grossCents' => -$gross,
+                'netMinor' => -($gross - $refunded['taxMinor']),
+                'taxMinor' => -$refunded['taxMinor'],
+                'grossMinor' => -$gross,
             ];
         }
 
@@ -193,9 +193,9 @@ final class Invoice implements InvoiceInterface
             $issueKey,
             $issuedAt,
             $invoice->currency,
-            array_sum(array_column($lines, 'netCents')),
-            array_sum(array_column($lines, 'taxCents')),
-            -$refund->getAmountCents(),
+            array_sum(array_column($lines, 'netMinor')),
+            array_sum(array_column($lines, 'taxMinor')),
+            -$refund->getAmountMinor(),
             self::seller($shop),
             $invoice->customer,
             $lines,
@@ -242,19 +242,19 @@ final class Invoice implements InvoiceInterface
         return $this->currency;
     }
 
-    public function getNetCents(): int
+    public function getNetMinor(): int
     {
-        return $this->netCents;
+        return $this->netMinor;
     }
 
-    public function getTaxCents(): int
+    public function getTaxMinor(): int
     {
-        return $this->taxCents;
+        return $this->taxMinor;
     }
 
-    public function getTotalCents(): int
+    public function getTotalMinor(): int
     {
-        return $this->totalCents;
+        return $this->totalMinor;
     }
 
     /**
@@ -315,11 +315,11 @@ final class Invoice implements InvoiceInterface
             'kind' => $line->getKind()->value,
             'label' => trim(($line->getItemTitle() !== null ? $line->getItemTitle() . ' – ' : '') . $line->getLabel() . ($line->getDescription() !== null ? ': ' . $line->getDescription() : '')),
             'quantity' => $line->getQuantity(),
-            'unitPriceCents' => $line->getUnitPriceCents(),
+            'unitPriceMinor' => $line->getUnitPriceMinor(),
             'unitPriceIncludesTax' => $line->isUnitPriceIncludingTax(),
-            'netCents' => $line->getNetCents(),
-            'taxCents' => $line->getTaxCents(),
-            'grossCents' => $line->getGrossCents(),
+            'netMinor' => $line->getNetMinor(),
+            'taxMinor' => $line->getTaxMinor(),
+            'grossMinor' => $line->getGrossMinor(),
             'tax' => $tax === null ? null : [
                 'category' => $tax->category->value,
                 'ratePpm' => $tax->ratePpm,
@@ -350,13 +350,13 @@ final class Invoice implements InvoiceInterface
                 'scheme' => $tax['scheme'],
                 'jurisdiction' => $tax['jurisdiction'],
                 'name' => $tax['name'],
-                'netCents' => 0,
-                'taxCents' => 0,
-                'grossCents' => 0,
+                'netMinor' => 0,
+                'taxMinor' => 0,
+                'grossMinor' => 0,
             ];
-            $rows[$key]['netCents'] += $line['netCents'];
-            $rows[$key]['taxCents'] += $line['taxCents'];
-            $rows[$key]['grossCents'] += $line['grossCents'];
+            $rows[$key]['netMinor'] += $line['netMinor'];
+            $rows[$key]['taxMinor'] += $line['taxMinor'];
+            $rows[$key]['grossMinor'] += $line['grossMinor'];
         }
 
         return array_values($rows);

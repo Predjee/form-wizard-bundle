@@ -31,7 +31,7 @@ final class RefundNotifierTest extends TestCase
             new Webhook('completed', 'https://hooks.example/completed', [WebhookEvent::Completed], 'secret'),
         ]);
         $plan = RefundCalculator::plan($order, [], null);
-        $refund = new Refund($order, $payment, 2, 'dialog', $plan->amount->cents, $plan->lines, new \DateTimeImmutable());
+        $refund = new Refund($order, $payment, 2, 'dialog', $plan->amount->minor, $plan->lines, new \DateTimeImmutable());
         $bus = new RecordingBus();
 
         new RefundNotifier($bus, new WebhookTrigger($bus))(new OrderRefundedEvent($order, 'refund:' . $refund->getId(), $refund));
@@ -46,7 +46,7 @@ final class RefundNotifierTest extends TestCase
     {
         [$order, $payment] = RefundFixtures::paidOrder();
         $plan = RefundCalculator::plan($order, [], null);
-        $refund = new Refund($order, $payment, 1, 'dialog', $plan->amount->cents, $plan->lines, new \DateTimeImmutable());
+        $refund = new Refund($order, $payment, 1, 'dialog', $plan->amount->minor, $plan->lines, new \DateTimeImmutable());
         $bus = new RecordingBus();
 
         new RefundNotifier($bus, new WebhookTrigger($bus))(new OrderRefundedEvent($order, 'refund:' . $refund->getId(), $refund));

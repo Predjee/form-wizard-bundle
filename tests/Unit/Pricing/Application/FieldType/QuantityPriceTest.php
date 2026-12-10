@@ -11,7 +11,7 @@ use Yiggle\Hive\Shared\Domain\Money\Currency;
 
 final class QuantityPriceTest extends TestCase
 {
-    public function testPriceIsQuantityTimesUnitPriceInCents(): void
+    public function testPriceIsQuantityTimesUnitPriceInMinor(): void
     {
         $price = new QuantityPrice();
         $config = [
@@ -63,7 +63,7 @@ final class QuantityPriceTest extends TestCase
      */
     private static function total(array $items): int
     {
-        return array_sum(array_map(static fn (PriceItem $item): int => $item->totalCents(), $items));
+        return array_sum(array_map(static fn (PriceItem $item): int => $item->totalMinor(), $items));
     }
 
     private static function euro(): Currency

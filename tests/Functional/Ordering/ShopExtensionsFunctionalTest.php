@@ -44,7 +44,7 @@ final class ShopExtensionsFunctionalTest extends FunctionalTestCase
         self::assertResponseRedirects();
 
         $submission = $this->onlySubmission();
-        self::assertSame(2500 + 2 * 1500 + 500, $submission->getTotalAmountCents());
+        self::assertSame(2500 + 2 * 1500 + 500, $submission->getTotalAmountMinor());
         self::assertSame([
             ['Session', 'Morning <b>session</b>', 1, 2500, 2500, TaxCategory::Reduced, null, null],
             ['Workbook', '<b>Printed</b> & bound', 2, 1500, 3000, TaxCategory::Standard, 'line-source:workshop_cart', 'workshop:workbook'],
@@ -72,7 +72,7 @@ final class ShopExtensionsFunctionalTest extends FunctionalTestCase
         self::assertResponseRedirects();
 
         $submission = $this->onlySubmission();
-        self::assertSame(2500, $submission->getTotalAmountCents());
+        self::assertSame(2500, $submission->getTotalAmountMinor());
         self::assertSame(['Session'], array_column($this->lines($this->orderOf($submission)), 0));
     }
 
@@ -86,13 +86,13 @@ final class ShopExtensionsFunctionalTest extends FunctionalTestCase
         ];
         yield 'not a line' => [
             static fn (WorkshopCartLineSource $cart) => $cart->fill([
-                new SourceLine('Fine', unitCents: 100), [
+                new SourceLine('Fine', unitMinor: 100), [
                     'label' => 'Free money',
-                    'unitCents' => -5000,
+                    'unitMinor' => -5000,
                 ]]),
         ];
         yield 'other currency' => [
-            static fn (WorkshopCartLineSource $cart) => $cart->fill([new SourceLine('Dollars', unitCents: 100, currency: 'USD')]),
+            static fn (WorkshopCartLineSource $cart) => $cart->fill([new SourceLine('Dollars', unitMinor: 100, currency: 'USD')]),
         ];
     }
 
@@ -124,8 +124,8 @@ final class ShopExtensionsFunctionalTest extends FunctionalTestCase
             $line->getLabel(),
             $line->getDescription(),
             $line->getQuantity(),
-            $line->getUnitPriceCents(),
-            $line->getGrossCents(),
+            $line->getUnitPriceMinor(),
+            $line->getGrossMinor(),
             $line->getTaxDecision()?->category,
             $line->getSourceKey(),
             $line->getItemReference(),

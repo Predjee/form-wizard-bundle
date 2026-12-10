@@ -108,7 +108,7 @@ final class RefundAdminFunctionalTest extends FunctionalTestCase
         self::assertSame($first, $again);
         $refunds = $this->em->getRepository(Refund::class)->findAll();
         self::assertCount(1, $refunds);
-        self::assertSame(900, $refunds[0]->getAmountCents());
+        self::assertSame(900, $refunds[0]->getAmountMinor());
         self::assertSame(OrderState::PartiallyRefunded, $this->order()->getState());
         self::assertCount(2, $this->documents());
 

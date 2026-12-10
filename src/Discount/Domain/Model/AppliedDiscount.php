@@ -13,7 +13,7 @@ namespace Yiggle\Hive\Discount\Domain\Model;
 final readonly class AppliedDiscount
 {
     /**
-     * @param int $value percentage (1–100) or a fixed amount in cents
+     * @param int $value percentage (1–100) or a fixed amount in minor units
      * @param string|null $hold the visitor holding a single-use code while the payment is open
      */
     public function __construct(
@@ -32,18 +32,18 @@ final readonly class AppliedDiscount
     /**
      * Percentages round half up on the whole order; the discount never exceeds the total.
      */
-    public function amountFor(int $totalCents): int
+    public function amountFor(int $totalMinor): int
     {
-        if ($totalCents <= 0) {
+        if ($totalMinor <= 0) {
             return 0;
         }
 
         $amount = match ($this->type) {
-            DiscountType::Percentage => intdiv($totalCents * max(0, min(100, $this->value)) + 50, 100),
+            DiscountType::Percentage => intdiv($totalMinor * max(0, min(100, $this->value)) + 50, 100),
             DiscountType::Fixed => max(0, $this->value),
         };
 
-        return min($amount, $totalCents);
+        return min($amount, $totalMinor);
     }
 
     /**

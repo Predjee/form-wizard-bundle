@@ -42,16 +42,16 @@ final class QuotedPricesTest extends TestCase
             new ReceiptLine('Discount (SPRING)', -500, sourceField: 'code', discountCode: 'SPRING'),
         ));
 
-        self::assertSame([], $quote->unitCents);
+        self::assertSame([], $quote->unitMinor);
     }
 
-    private static function meal(string $option, int $quantity, int $unitCents): ReceiptLine
+    private static function meal(string $option, int $quantity, int $unitMinor): ReceiptLine
     {
-        return new ReceiptLine('Meal', $quantity * $unitCents, quantity: $quantity, unitCents: $unitCents, sourceField: 'meal', sourceOption: $option);
+        return new ReceiptLine('Meal', $quantity * $unitMinor, quantity: $quantity, unitMinor: $unitMinor, sourceField: 'meal', sourceOption: $option);
     }
 
     private static function receipt(ReceiptLine ...$lines): Receipt
     {
-        return new Receipt(array_values($lines), array_sum(array_map(static fn (ReceiptLine $line): int => $line->amountCents, $lines)));
+        return new Receipt(array_values($lines), array_sum(array_map(static fn (ReceiptLine $line): int => $line->amountMinor, $lines)));
     }
 }

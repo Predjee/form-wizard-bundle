@@ -18,7 +18,7 @@ final class OrderTest extends TestCase
     {
         $order = $this->order();
 
-        self::assertSame(750, $order->getTotal()->cents);
+        self::assertSame(750, $order->getTotal()->minor);
         self::assertSame('EUR', $order->getTotal()->currency);
         self::assertSame(OrderState::Placed, $order->getState());
     }

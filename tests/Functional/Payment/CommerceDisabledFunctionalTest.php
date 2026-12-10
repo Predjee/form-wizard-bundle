@@ -67,7 +67,7 @@ final class CommerceDisabledFunctionalTest extends FunctionalTestCase
         $submissions = $this->em->getRepository(Submission::class)->findAll();
         self::assertCount(1, $submissions);
         self::assertSame(SubmissionStatus::Completed, $submissions[0]->getStatus());
-        self::assertSame(0, $submissions[0]->getTotalAmountCents());
+        self::assertSame(0, $submissions[0]->getTotalAmountMinor());
         self::assertSame(0, $this->em->getRepository(SubmissionPayment::class)->count());
     }
 

@@ -33,7 +33,7 @@ final class FlowPrefillFunctionalTest extends FunctionalTestCase
         self::assertStringContainsString('"package":"gold"', $data);
         self::assertStringContainsString('"utm":"newsletter"', $data);
         self::assertStringNotContainsString('tampered', $data);
-        self::assertSame(2500, $submissions[0]->getTotalAmountCents());
+        self::assertSame(2500, $submissions[0]->getTotalAmountMinor());
     }
 
     public function testUnknownOptionInTheLinkLeavesTheFieldEmpty(): void

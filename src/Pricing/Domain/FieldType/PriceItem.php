@@ -18,19 +18,19 @@ final readonly class PriceItem
 {
     public function __construct(
         public int $quantity,
-        public int $unitCents,
+        public int $unitMinor,
         public ?string $optionValue = null,
         public ?string $description = null,
         public ?TaxCategory $taxCategory = null,
         public ?SupplyKind $supplyKind = null,
     ) {
-        if ($quantity < 1 || $unitCents < 0) {
+        if ($quantity < 1 || $unitMinor < 0) {
             throw new \InvalidArgumentException('A price item needs a positive quantity and a unit price of at least zero.');
         }
     }
 
-    public function totalCents(): int
+    public function totalMinor(): int
     {
-        return $this->quantity * $this->unitCents;
+        return $this->quantity * $this->unitMinor;
     }
 }

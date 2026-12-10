@@ -22,11 +22,11 @@ final readonly class ReceiptGroup
     /**
      * Sum of the lines of the item with the given title; 0 when there is no such item.
      */
-    public function itemTotalCents(string $itemTitle): int
+    public function itemTotalMinor(string $itemTitle): int
     {
         foreach ($this->items as $item) {
             if ($item->title === $itemTitle) {
-                return array_sum(array_map(static fn (ReceiptLine $line): int => $line->amountCents, $item->lines));
+                return array_sum(array_map(static fn (ReceiptLine $line): int => $line->amountMinor, $item->lines));
             }
         }
 

@@ -51,16 +51,16 @@ final class RefundCalculator
         foreach ($items as $id => $item) {
             $completes = $completes && ($refunded[$id] ?? 0) === $item['line']->getQuantity();
         }
-        $earlierGross = self::earlierSum($earlier, 'grossCents');
-        $left = $order->getTotal()->cents - $earlierGross;
+        $earlierGross = self::earlierSum($earlier, 'grossMinor');
+        $left = $order->getTotal()->minor - $earlierGross;
         if ($completes) {
             $last = array_key_last($lines);
-            $lines[$last]['grossCents'] += $left - array_sum(array_column($lines, 'grossCents'));
-            $tax = array_sum(array_map(static fn (OrderLineInterface $line): int => $line->getTaxCents(), $order->getLines()));
-            $lines[$last]['taxCents'] += $tax - self::earlierSum($earlier, 'taxCents') - array_sum(array_column($lines, 'taxCents'));
+            $lines[$last]['grossMinor'] += $left - array_sum(array_column($lines, 'grossMinor'));
+            $tax = array_sum(array_map(static fn (OrderLineInterface $line): int => $line->getTaxMinor(), $order->getLines()));
+            $lines[$last]['taxMinor'] += $tax - self::earlierSum($earlier, 'taxMinor') - array_sum(array_column($lines, 'taxMinor'));
         }
 
-        $amount = array_sum(array_column($lines, 'grossCents'));
+        $amount = array_sum(array_column($lines, 'grossMinor'));
         if ($amount <= 0 || $amount > $left) {
             throw RefundNotPossible::because(RefundNotPossible::MORE_THAN_LEFT);
         }
@@ -73,9 +73,9 @@ final class RefundCalculator
      *
      * @param list<RefundInterface> $earlier
      */
-    public static function leftCents(OrderInterface $order, array $earlier): int
+    public static function leftMinor(OrderInterface $order, array $earlier): int
     {
-        return $order->getTotal()->cents - self::earlierSum($earlier, 'grossCents');
+        return $order->getTotal()->minor - self::earlierSum($earlier, 'grossMinor');
     }
 
     /**
@@ -101,10 +101,10 @@ final class RefundCalculator
      * The selected quantities as refund lines, at cumulative shares of what was paid.
      *
      * @param array<int, int> $selection
-     * @param array<int, array{id: int, line: OrderLineInterface, grossCents: int, taxCents: int}> $items
+     * @param array<int, array{id: int, line: OrderLineInterface, grossMinor: int, taxMinor: int}> $items
      * @param array<int, int> $refunded the quantity refunded so far per line id; gains this refund's quantities
      *
-     * @return list<array{line: int, quantity: int, grossCents: int, taxCents: int}>
+     * @return list<array{line: int, quantity: int, grossMinor: int, taxMinor: int}>
      */
     private static function lines(array $selection, array $items, array &$refunded): array
     {
@@ -122,8 +122,8 @@ final class RefundCalculator
             $lines[] = [
                 'line' => $id,
                 'quantity' => $quantity,
-                'grossCents' => self::share($item['grossCents'], $before + $quantity, $total) - self::share($item['grossCents'], $before, $total),
-                'taxCents' => self::share($item['taxCents'], $before + $quantity, $total) - self::share($item['taxCents'], $before, $total),
+                'grossMinor' => self::share($item['grossMinor'], $before + $quantity, $total) - self::share($item['grossMinor'], $before, $total),
+                'taxMinor' => self::share($item['taxMinor'], $before + $quantity, $total) - self::share($item['taxMinor'], $before, $total),
             ];
             $refunded[$id] = $before + $quantity;
         }
@@ -134,7 +134,7 @@ final class RefundCalculator
     /**
      * The order's items by id, with what the customer paid for each after the discount, gross and VAT.
      *
-     * @return array<int, array{id: int, line: OrderLineInterface, grossCents: int, taxCents: int}>
+     * @return array<int, array{id: int, line: OrderLineInterface, grossMinor: int, taxMinor: int}>
      */
     private static function items(OrderInterface $order): array
     {
@@ -152,8 +152,8 @@ final class RefundCalculator
             $items[$id] = [
                 'id' => $id,
                 'line' => $line,
-                'grossCents' => $line->getGrossCents() + ($discounts[$id]['grossCents'] ?? 0),
-                'taxCents' => $line->getTaxCents() + ($discounts[$id]['taxCents'] ?? 0),
+                'grossMinor' => $line->getGrossMinor() + ($discounts[$id]['grossMinor'] ?? 0),
+                'taxMinor' => $line->getTaxMinor() + ($discounts[$id]['taxMinor'] ?? 0),
             ];
         }
 
@@ -166,7 +166,7 @@ final class RefundCalculator
      *
      * @param array<int, OrderLineInterface> $items
      *
-     * @return array<int, array{grossCents: int, taxCents: int}>
+     * @return array<int, array{grossMinor: int, taxMinor: int}>
      */
     private static function discountShares(OrderInterface $order, array $items): array
     {
@@ -177,25 +177,25 @@ final class RefundCalculator
             }
             $key = $discount->getTaxDecision()?->key();
             $atRate = array_filter($items, static fn (OrderLineInterface $item): bool => $item->getTaxDecision()?->key() === $key);
-            $base = array_sum(array_map(static fn (OrderLineInterface $item): int => $item->getGrossCents(), $atRate));
+            $base = array_sum(array_map(static fn (OrderLineInterface $item): int => $item->getGrossMinor(), $atRate));
             if ($base <= 0) {
                 continue;
             }
             foreach ([
-                'grossCents' => $discount->getGrossCents(),
-                'taxCents' => $discount->getTaxCents(),
+                'grossMinor' => $discount->getGrossMinor(),
+                'taxMinor' => $discount->getTaxMinor(),
             ] as $amount => $total) {
                 $assigned = 0;
                 $last = array_key_last($atRate);
                 foreach ($atRate as $id => $item) {
-                    $share = $id === $last ? $total - $assigned : self::proportion($total, $item->getGrossCents(), $base);
+                    $share = $id === $last ? $total - $assigned : self::proportion($total, $item->getGrossMinor(), $base);
                     $assigned += $share;
                     $shares[$id][$amount] = ($shares[$id][$amount] ?? 0) + $share;
                 }
             }
         }
 
-        /** @var array<int, array{grossCents: int, taxCents: int}> $shares */
+        /** @var array<int, array{grossMinor: int, taxMinor: int}> $shares */
         return $shares;
     }
 
@@ -211,7 +211,7 @@ final class RefundCalculator
 
     /**
      * @param list<RefundInterface>                $earlier
-     * @param 'grossCents'|'taxCents'     $amount
+     * @param 'grossMinor'|'taxMinor'     $amount
      */
     private static function earlierSum(array $earlier, string $amount): int
     {

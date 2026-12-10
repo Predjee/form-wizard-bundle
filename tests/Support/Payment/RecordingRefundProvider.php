@@ -24,7 +24,7 @@ final class RecordingRefundProvider implements PaymentProviderInterface, Refundi
     public bool $unreachable = false;
 
     /**
-     * @var list<array{int, string}> amount in cents and idempotency key
+     * @var list<array{int, string}> amount in minor units and idempotency key
      */
     public array $refunds = [];
 
@@ -48,7 +48,7 @@ final class RecordingRefundProvider implements PaymentProviderInterface, Refundi
         if ($this->unreachable) {
             throw new \RuntimeException('The provider cannot be reached.');
         }
-        $this->refunds[] = [$amount->cents, $idempotencyKey];
+        $this->refunds[] = [$amount->minor, $idempotencyKey];
 
         return new ProviderRefund('re_' . \count($this->refunds), $this->answer);
     }

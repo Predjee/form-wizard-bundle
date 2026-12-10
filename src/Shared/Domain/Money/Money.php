@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shared\Domain\Money;
 
 /**
- * An amount in whole cents of one ISO 4217 currency. Amounts in different currencies never add up.
+ * An amount in whole minor units of one ISO 4217 currency. Amounts in different currencies never add up.
  *
  * @api
  */
@@ -14,7 +14,7 @@ final readonly class Money
     public string $currency;
 
     public function __construct(
-        public int $cents,
+        public int $minor,
         string $currency,
     ) {
         $currency = strtoupper($currency);
@@ -35,16 +35,16 @@ final readonly class Money
             throw new \InvalidArgumentException(\sprintf('Cannot add %s to %s.', $other->currency, $this->currency));
         }
 
-        return new self($this->cents + $other->cents, $this->currency);
+        return new self($this->minor + $other->minor, $this->currency);
     }
 
     public function negate(): self
     {
-        return new self(-$this->cents, $this->currency);
+        return new self(-$this->minor, $this->currency);
     }
 
     public function equals(self $other): bool
     {
-        return $this->cents === $other->cents && $this->currency === $other->currency;
+        return $this->minor === $other->minor && $this->currency === $other->currency;
     }
 }

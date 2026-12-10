@@ -44,7 +44,7 @@ interface OrderLineInterface
     /**
      * The unit price as the editor entered it; see isUnitPriceIncludingTax().
      */
-    public function getUnitPriceCents(): int;
+    public function getUnitPriceMinor(): int;
 
     public function isUnitPriceIncludingTax(): bool;
 
@@ -52,13 +52,13 @@ interface OrderLineInterface
      * The part of the order's discount that lowered this item, as a positive amount. The discount itself is on
      * the order's discount lines; this share only tells how it spreads over the items.
      */
-    public function getDiscountShareCents(): int;
+    public function getDiscountShareMinor(): int;
 
-    public function getNetCents(): int;
+    public function getNetMinor(): int;
 
-    public function getTaxCents(): int;
+    public function getTaxMinor(): int;
 
-    public function getGrossCents(): int;
+    public function getGrossMinor(): int;
 
     public function getGross(): Money;
 

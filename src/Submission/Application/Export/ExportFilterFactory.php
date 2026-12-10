@@ -82,8 +82,8 @@ final readonly class ExportFilterFactory
             from: $from,
             until: $to?->modify('+1 day'),
             statuses: $statuses,
-            minTotalCents: $this->minor($query['minTotal'] ?? null, $currency = Currency::of($this->payments->currency($form))),
-            maxTotalCents: $this->minor($query['maxTotal'] ?? null, $currency),
+            minTotalMinor: $this->minor($query['minTotal'] ?? null, $currency = Currency::of($this->payments->currency($form))),
+            maxTotalMinor: $this->minor($query['maxTotal'] ?? null, $currency),
             fields: $this->fieldFilters($form, $query['filters'] ?? null),
         );
     }

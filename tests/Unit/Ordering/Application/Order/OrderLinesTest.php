@@ -64,8 +64,8 @@ final class OrderLinesTest extends TestCase
         ], array_map(static fn (OrderLine $line): array => [
             $line->getKind(),
             $line->getQuantity(),
-            $line->getUnitPriceCents(),
-            $line->getGrossCents(),
+            $line->getUnitPriceMinor(),
+            $line->getGrossMinor(),
             $line->getSourceField(),
             $line->getSourceOption(),
         ], $lines));
@@ -103,7 +103,7 @@ final class OrderLinesTest extends TestCase
 
         self::assertCount(2, $lines);
         self::assertSame(['people-field', 'people.lunch', 'people', '# 1'], [$lines[0]->getSourceField(), $lines[0]->getSourceKey(), $lines[0]->getGroupKey(), $lines[0]->getItemTitle()]);
-        self::assertSame(750, $lines[1]->getGrossCents());
+        self::assertSame(750, $lines[1]->getGrossMinor());
     }
 
     public function testRoundingIsTheReceiptsPerLineRounding(): void
@@ -117,7 +117,7 @@ final class OrderLinesTest extends TestCase
         $reduced = new TaxDecision(TaxCategory::Reduced, 90000, TaxJurisdiction::country('NL'), TaxScheme::Origin, SupplyKind::Admission, 'vat');
         foreach ([[$standard, 1210, true], [$standard, 1000, true], [$reduced, 1250, false]] as $index => [$rate, $price, $includesVat]) {
             $expected = VatPart::forLine($rate, $price, $includesVat);
-            self::assertSame([$expected->grossCents, $expected->vatCents, $expected->netCents()], [$lines[$index]->getGrossCents(), $lines[$index]->getTaxCents(), $lines[$index]->getNetCents()]);
+            self::assertSame([$expected->grossMinor, $expected->vatMinor, $expected->netMinor()], [$lines[$index]->getGrossMinor(), $lines[$index]->getTaxMinor(), $lines[$index]->getNetMinor()]);
             self::assertEquals($rate, $lines[$index]->getTaxDecision());
         }
     }
@@ -145,15 +145,15 @@ final class OrderLinesTest extends TestCase
 
         $discountLines = array_values(array_filter($lines, static fn (OrderLine $line): bool => $line->getKind() === OrderLineKind::Discount));
         self::assertNotSame([], $discountLines);
-        $discountCents = -array_sum(array_map(static fn (OrderLine $line): int => $line->getGrossCents(), $discountLines));
-        $shares = array_sum(array_map(static fn (OrderLine $line): int => $line->getDiscountShareCents(), $lines));
-        self::assertSame($discountCents, $shares);
+        $discountMinor = -array_sum(array_map(static fn (OrderLine $line): int => $line->getGrossMinor(), $discountLines));
+        $shares = array_sum(array_map(static fn (OrderLine $line): int => $line->getDiscountShareMinor(), $lines));
+        self::assertSame($discountMinor, $shares);
         self::assertSame([$discount->code], array_values(array_unique(array_map(static fn (OrderLine $line): ?string => $line->getSourceOption(), $discountLines))));
 
         foreach (['standard|210000|NL|origin', 'reduced|90000|NL|origin', null] as $rate) {
             $atRate = array_filter($lines, static fn (OrderLine $line): bool => $line->getTaxDecision()?->key() === $rate);
-            $discountAtRate = -array_sum(array_map(static fn (OrderLine $line): int => $line->getKind() === OrderLineKind::Discount ? $line->getGrossCents() : 0, $atRate));
-            $sharesAtRate = array_sum(array_map(static fn (OrderLine $line): int => $line->getDiscountShareCents(), $atRate));
+            $discountAtRate = -array_sum(array_map(static fn (OrderLine $line): int => $line->getKind() === OrderLineKind::Discount ? $line->getGrossMinor() : 0, $atRate));
+            $sharesAtRate = array_sum(array_map(static fn (OrderLine $line): int => $line->getDiscountShareMinor(), $atRate));
             self::assertSame($discountAtRate, $sharesAtRate);
         }
     }
@@ -170,7 +170,7 @@ final class OrderLinesTest extends TestCase
         self::assertSame([
             ['meals-field', 'veg', 1210],
             ['shirt-field', null, 1363],
-        ], array_map(static fn (OrderLine $line): array => [$line->getSourceField(), $line->getSourceOption(), $line->getGrossCents()], $lines));
+        ], array_map(static fn (OrderLine $line): array => [$line->getSourceField(), $line->getSourceOption(), $line->getGrossMinor()], $lines));
     }
 
     /**
@@ -185,8 +185,8 @@ final class OrderLinesTest extends TestCase
         $order = new Order(new Submission(new \Yiggle\Hive\Form\Domain\Model\Form()), $receipt->getCurrency(), $lines, new \DateTimeImmutable());
         $rebuilt = OrderReceipt::of($order);
 
-        self::assertSame($receipt->getTotalCents(), $order->getTotal()->cents);
-        self::assertSame($receipt->getTotalCents(), $rebuilt->getTotalCents());
+        self::assertSame($receipt->getTotalMinor(), $order->getTotal()->minor);
+        self::assertSame($receipt->getTotalMinor(), $rebuilt->getTotalMinor());
         self::assertSame(self::normalized($receipt), self::normalized($rebuilt));
         self::assertEquals($receipt->getVatBreakdown(), $rebuilt->getVatBreakdown());
         self::assertEquals($receipt->getGroupedLines(), $rebuilt->getGroupedLines());
@@ -201,11 +201,11 @@ final class OrderLinesTest extends TestCase
     {
         return array_map(static fn (ReceiptLine $line): array => [
             'label' => $line->label,
-            'amount' => $line->amountCents,
+            'amount' => $line->amountMinor,
             'description' => $line->description,
             'group' => [$line->groupKey, $line->groupTitle, $line->itemTitle],
-            'vat' => array_map(static fn (VatPart $part): array => [$part->tax->key(), $part->grossCents, $part->vatCents], $line->vatParts),
-            'unit' => [$line->quantity, $line->unitPriceCents(), $line->unitIncludesVat],
+            'vat' => array_map(static fn (VatPart $part): array => [$part->tax->key(), $part->grossMinor, $part->vatMinor], $line->vatParts),
+            'unit' => [$line->quantity, $line->unitPriceMinor(), $line->unitIncludesVat],
             'source' => [$line->sourceField, $line->sourceKey, $line->sourceOption, $line->discountCode],
         ], array_values($receipt->getLines()));
     }

@@ -36,7 +36,7 @@ final class InvoicePersonalDataSectionTest extends TestCase
         $export = $section->export($submission);
         self::assertCount(2, $export);
         self::assertSame('invoice', $export[0]['type']);
-        self::assertSame(2800, $export[0]['totalCents']);
+        self::assertSame(2800, $export[0]['totalMinor']);
         self::assertSame([
             'country' => 'NL',
             'business' => false,

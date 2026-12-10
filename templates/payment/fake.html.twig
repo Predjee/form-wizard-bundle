@@ -9,8 +9,8 @@
     <div class="{{ hive_class('page_card') }}">
         <h1 class="{{ hive_class('page_title') }}">{{ 'yiggle_hive.commerce.payment_fake.title'|trans }}</h1>
         <p class="{{ hive_class('status_text') }}">{{ 'yiggle_hive.commerce.payment_fake.intro'|trans({'%form%': wizard.title}) }}</p>
-        {% if submission.totalAmountCents %}
-            <p class="{{ hive_class('page_amount') }}">{{ submission.totalAmountCents|hive_money(submission.currency) }}</p>
+        {% if submission.totalAmountMinor %}
+            <p class="{{ hive_class('page_amount') }}">{{ submission.totalAmountMinor|hive_money(submission.currency) }}</p>
         {% endif %}
         <form method="post" action="{{ action }}">
             {% for outcome in outcomes %}

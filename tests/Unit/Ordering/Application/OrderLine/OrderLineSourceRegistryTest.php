@@ -18,7 +18,7 @@ final class OrderLineSourceRegistryTest extends TestCase
 {
     public function testOnlyTheSourcesOfTheFormsKindAddLinesOncePerRequest(): void
     {
-        $cart = $this->source([new SourceLine('Workbook', quantity: 2, unitCents: 1500)]);
+        $cart = $this->source([new SourceLine('Workbook', quantity: 2, unitMinor: 1500)]);
         $registry = $this->registry([
             'cart' => $cart,
             'other' => $this->source([new SourceLine('Other')]),
@@ -29,7 +29,7 @@ final class OrderLineSourceRegistryTest extends TestCase
         $form = new Form('shop', 'checkout');
 
         self::assertSame(['cart'], array_keys($registry->linesFor($form, 'EUR')));
-        self::assertSame(3000, $registry->linesFor($form, 'EUR')['cart'][0]->totalCents());
+        self::assertSame(3000, $registry->linesFor($form, 'EUR')['cart'][0]->totalMinor());
         self::assertSame(1, $cart->calls);
 
         $registry->reset();
@@ -95,11 +95,11 @@ final class OrderLineSourceRegistryTest extends TestCase
         ]];
         yield 'negative price' => [[
             'label' => 'Gift',
-            'unitCents' => -1,
+            'unitMinor' => -1,
         ]];
         yield 'huge price' => [[
             'label' => 'Gold',
-            'unitCents' => SourceLine::MAX_UNIT_CENTS + 1,
+            'unitMinor' => SourceLine::MAX_UNIT_MINOR + 1,
         ]];
         yield 'no quantity' => [[
             'label' => 'None',

@@ -29,7 +29,7 @@ final class DiscountCodeSeries
     private DiscountType $type = DiscountType::Percentage;
 
     /**
-     * Percentage (1–100) or a fixed amount in cents.
+     * Percentage (1–100) or a fixed amount in minor units.
      */
     #[ORM\Column(name: 'value', type: 'integer')]
     private int $value = 0;

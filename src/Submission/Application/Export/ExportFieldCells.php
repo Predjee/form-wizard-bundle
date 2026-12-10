@@ -118,7 +118,7 @@ final readonly class ExportFieldCells
                 );
             }
             if ($prices !== null) {
-                $cells[$index][$this->rowPriceColumn($label)] = new ExportAmount($prices->itemTotalCents('# ' . ($index + 1)), $currency);
+                $cells[$index][$this->rowPriceColumn($label)] = new ExportAmount($prices->itemTotalMinor('# ' . ($index + 1)), $currency);
             }
         }
 

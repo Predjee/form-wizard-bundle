@@ -64,7 +64,7 @@ final readonly class SubmissionCreator implements SubmissionCreatorInterface
         }
         $submission->recordAnswers(DateAnswer::storable($this->uploads?->finalize($wizard, $submittedData, $submission->getUuid()) ?? $submittedData));
         $receipt = $this->priceCalculator->getReceipt($wizard, $submittedData);
-        $submission->price($receipt->getTotalCents(), $currency);
+        $submission->price($receipt->getTotalMinor(), $currency);
         $submission->returnTo($returnUrl);
 
         // A held submission keeps its place from the start; the gate starts what it waits for once it is stored.

@@ -55,7 +55,7 @@ final readonly class OrderRefunds
         return $order->getState()->hasRefundableMoney()
             && $payment !== null
             && $this->refundingProvider($payment) !== null
-            && RefundCalculator::leftCents($order, $this->refunds->forOrder($order)) > 0;
+            && RefundCalculator::leftMinor($order, $this->refunds->forOrder($order)) > 0;
     }
 
     /**
@@ -126,7 +126,7 @@ final readonly class OrderRefunds
     public function recordProviderRefund(OrderInterface $order, SubmissionPaymentInterface $payment): ?RefundInterface
     {
         $this->sync($order);
-        if (RefundCalculator::leftCents($order, $this->refunds->forOrder($order)) <= 0 || ! $order->getState()->hasRefundableMoney()) {
+        if (RefundCalculator::leftMinor($order, $this->refunds->forOrder($order)) <= 0 || ! $order->getState()->hasRefundableMoney()) {
             return null;
         }
 
@@ -145,7 +145,7 @@ final readonly class OrderRefunds
     {
         $plan = RefundCalculator::plan($order, $earlier, $selection);
 
-        return new Refund(Order::of($order), SubmissionPayment::of($payment), \count($earlier) + 1, $key, $plan->amount->cents, $plan->lines, $this->clock->now(), $releasePlaces);
+        return new Refund(Order::of($order), SubmissionPayment::of($payment), \count($earlier) + 1, $key, $plan->amount->minor, $plan->lines, $this->clock->now(), $releasePlaces);
     }
 
     /**
@@ -174,10 +174,10 @@ final readonly class OrderRefunds
     {
         $order = $refund->getOrder();
         // Read before the refund changes: reading refunds refreshes them from the database.
-        $refundedBefore = $this->refundedCents($order, $refund);
+        $refundedBefore = $this->refundedMinor($order, $refund);
         $changed = $refund->follow($status, $reference, $this->clock->now());
         if ($changed && $status === RefundStatus::Refunded) {
-            $order->followRefunds($refundedBefore + $refund->getAmountCents(), $this->clock->now());
+            $order->followRefunds($refundedBefore + $refund->getAmountMinor(), $this->clock->now());
             if ($order->getState() === OrderState::Refunded) {
                 $refund->getPayment()->transitionTo(PaymentStatus::Refunded, $this->clock->now());
             }
@@ -194,12 +194,12 @@ final readonly class OrderRefunds
         }
     }
 
-    private function refundedCents(OrderInterface $order, RefundInterface $except): int
+    private function refundedMinor(OrderInterface $order, RefundInterface $except): int
     {
         $cents = 0;
         foreach ($this->refunds->forOrder($order) as $refund) {
             if ($refund !== $except && $refund->getStatus() === RefundStatus::Refunded) {
-                $cents += $refund->getAmountCents();
+                $cents += $refund->getAmountMinor();
             }
         }
 

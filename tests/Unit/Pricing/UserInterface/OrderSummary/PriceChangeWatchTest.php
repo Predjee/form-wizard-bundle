@@ -65,8 +65,8 @@ final class PriceChangeWatchTest extends TestCase
         return $requests;
     }
 
-    private static function receipt(int $unitCents): Receipt
+    private static function receipt(int $unitMinor): Receipt
     {
-        return new Receipt([new ReceiptLine('Meal', $unitCents, unitCents: $unitCents, sourceField: 'meal', sourceOption: 'fish')], $unitCents);
+        return new Receipt([new ReceiptLine('Meal', $unitMinor, unitMinor: $unitMinor, sourceField: 'meal', sourceOption: 'fish')], $unitMinor);
     }
 }

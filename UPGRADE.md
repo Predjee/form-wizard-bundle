@@ -730,6 +730,13 @@ yen for the yen, fils for the Kuwaiti dinar). `FieldPriceInterface::priceItems()
 form's `Shared\Domain\Money\Currency` as their last argument; turn a decimal price into minor units with
 `$currency->toMinor()`. Overridden templates format amounts with `amount|hive_money(currency, locale)` instead of
 `(amount / 100)|format_currency(currency, {}, locale)`, which shows a yen or dinar amount wrong.
+Every `@api` name, payload key and template variable that ended in `Cents` ends in `Minor`: `Money::$minor`,
+`OrderLineInterface::getGrossMinor()`, `getNetMinor()`, `getTaxMinor()`, `getUnitPriceMinor()`,
+`getDiscountShareMinor()`, `InvoiceInterface::getTotalMinor()` and the `grossMinor`, `netMinor`, `taxMinor` and
+`unitPriceMinor` keys of its lines and tax rows, `RefundInterface::getAmountMinor()`,
+`SubmissionPaymentInterface::getAmountMinor()`, `SubmissionInterface::getTotalAmountMinor()`, `PriceItem::$unitMinor`
+and `totalMinor()`, `SourceLine::$unitMinor`, `SourceOption::$unitMinor`, `TaxLine::$amountMinor`; webhook receivers
+read `amountMinor`, `totalMinor`, `subtotalMinor`, `netMinor` and `vatMinor`. Stored invoices and refunds are migrated.
 
 **Removing submissions.** `SubmissionRepositoryInterface::remove()` only registers the removal, like the
 form and discount code repositories (ADR 003); call `EntityManagerInterface::flush()` after it. The submission's

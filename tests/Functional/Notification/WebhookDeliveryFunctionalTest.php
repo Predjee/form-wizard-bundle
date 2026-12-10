@@ -85,7 +85,7 @@ final class WebhookDeliveryFunctionalTest extends FunctionalTestCase
             'display' => 'Ada',
         ]], $payload['answers']);
         self::assertIsArray($payload['receipt']);
-        self::assertArrayHasKey('totalCents', $payload['receipt']);
+        self::assertArrayHasKey('totalMinor', $payload['receipt']);
 
         [$attempt] = $this->attempts();
         self::assertSame(204, $attempt->getStatusCode());

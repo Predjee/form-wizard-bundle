@@ -54,9 +54,9 @@ final class ConditionConsumersTest extends TestCase
     {
         $wizard = $this->wizard();
         $data = $this->answers();
-        self::assertSame(1000, $this->calculator()->getReceipt($wizard, $data)->getTotalCents());
+        self::assertSame(1000, $this->calculator()->getReceipt($wizard, $data)->getTotalMinor());
         $data['first']['gate'] = true;
-        self::assertSame(6700, $this->calculator()->getReceipt($wizard, $data)->getTotalCents());
+        self::assertSame(6700, $this->calculator()->getReceipt($wizard, $data)->getTotalMinor());
     }
 
     public function testReceiptPreviewReplacesCurrentStepIncludingMissingCheckboxes(): void
@@ -67,7 +67,7 @@ final class ConditionConsumersTest extends TestCase
         $resolver = new \Yiggle\Hive\Submission\Application\Receipt\ReceiptResolver($this->calculator());
         self::assertSame(1000, $resolver->fromSessionWithPost($wizard, $saved, [
             'first' => [],
-        ])->getTotalCents());
+        ])->getTotalMinor());
     }
 
     public function testCsvKeepsHiddenColumnsEmptyIncludingRepeatableGroups(): void
@@ -130,7 +130,7 @@ final class ConditionConsumersTest extends TestCase
         $repository = $this->createMock(SubmissionRepositoryInterface::class);
         $repository->expects(self::once())->method('save')->with(self::callback(static function (Submission $submission) use ($expected): bool {
             self::assertSame($expected, $submission->getData());
-            self::assertSame(1000, $submission->getTotalAmountCents());
+            self::assertSame(1000, $submission->getTotalAmountMinor());
 
             return true;
         }));

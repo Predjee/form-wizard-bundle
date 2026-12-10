@@ -8,7 +8,7 @@ use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
- * One line of a source. The unit price is in cents of the given currency, or of the form's when null; a line in
+ * One line of a source. The unit price is in minor units of the given currency, or of the form's when null; a line in
  * another currency than the form's is refused. A null tax category means the line carries no VAT; a null
  * supply kind means the form's. An item reference
  * makes the line reserve its quantity of that item through the host's availability.
@@ -25,12 +25,12 @@ final readonly class SourceLine
 
     public const int MAX_QUANTITY = 10_000;
 
-    public const int MAX_UNIT_CENTS = 1_000_000_000;
+    public const int MAX_UNIT_MINOR = 1_000_000_000;
 
     public function __construct(
         public string $label,
         public int $quantity = 1,
-        public int $unitCents = 0,
+        public int $unitMinor = 0,
         public ?TaxCategory $taxCategory = null,
         public ?string $itemReference = null,
         public ?string $description = null,
@@ -51,16 +51,16 @@ final readonly class SourceLine
         if ($quantity < 1 || $quantity > self::MAX_QUANTITY) {
             throw new \InvalidArgumentException(\sprintf('A line\'s quantity is 1 to %d.', self::MAX_QUANTITY));
         }
-        if ($unitCents < 0 || $unitCents > self::MAX_UNIT_CENTS) {
-            throw new \InvalidArgumentException(\sprintf('A line\'s unit price is 0 to %d cents.', self::MAX_UNIT_CENTS));
+        if ($unitMinor < 0 || $unitMinor > self::MAX_UNIT_MINOR) {
+            throw new \InvalidArgumentException(\sprintf('A line\'s unit price is 0 to %d cents.', self::MAX_UNIT_MINOR));
         }
         if ($currency !== null && preg_match('/^[A-Z]{3}$/', $currency) !== 1) {
             throw new \InvalidArgumentException('A line\'s currency is a three-letter ISO 4217 code.');
         }
     }
 
-    public function totalCents(): int
+    public function totalMinor(): int
     {
-        return $this->quantity * $this->unitCents;
+        return $this->quantity * $this->unitMinor;
     }
 }

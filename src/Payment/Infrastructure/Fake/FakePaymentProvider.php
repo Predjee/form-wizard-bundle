@@ -48,7 +48,7 @@ final readonly class FakePaymentProvider implements PaymentProviderInterface, Re
     #[\Override]
     public function startPayment(SubmissionPaymentInterface $payment): ?string
     {
-        if ($payment->getAmountCents() <= 0) {
+        if ($payment->getAmountMinor() <= 0) {
             return null;
         }
 
@@ -78,7 +78,7 @@ final readonly class FakePaymentProvider implements PaymentProviderInterface, Re
     #[\Override]
     public function refund(SubmissionPaymentInterface $payment, Money $amount, string $idempotencyKey): ProviderRefund
     {
-        if ($payment->getProviderReference() === null || $amount->cents <= 0 || $amount->cents > $payment->getAmountCents()) {
+        if ($payment->getProviderReference() === null || $amount->minor <= 0 || $amount->minor > $payment->getAmountMinor()) {
             throw new \RuntimeException('The fake provider refuses this refund.');
         }
 
