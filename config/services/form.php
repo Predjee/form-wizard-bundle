@@ -13,6 +13,7 @@ use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormPageCacheInvalidatorInterface;
 use Yiggle\Hive\Form\Application\Admin\FormReferencesInterface;
 use Yiggle\Hive\Form\Application\Admin\FormStatusListColumn;
+use Yiggle\Hive\Form\Application\Admin\FormStructureRules;
 use Yiggle\Hive\Form\Application\Admin\FormStructureSynchronizer;
 use Yiggle\Hive\Form\Application\Admin\FormTrashInterface;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
@@ -180,6 +181,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->set(FormList::class);
         $services->set(FormStatusListColumn::class);
         $services->set(AdminConditionParser::class);
+        $services->set(FormStructureRules::class);
         $services->set(FormStructureSynchronizer::class);
         $services->set(WizardFormAggregateUpdater::class);
         // Ports of the admin use case, implemented on Sulu's activity log, trash and references.

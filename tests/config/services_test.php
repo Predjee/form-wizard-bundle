@@ -18,6 +18,7 @@ use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Application\Admin\FormActivityLogInterface;
 use Yiggle\Hive\Form\Application\Admin\FormPageCacheInvalidatorInterface;
 use Yiggle\Hive\Form\Application\Admin\FormReferencesInterface;
+use Yiggle\Hive\Form\Application\Admin\FormStructureRules;
 use Yiggle\Hive\Form\Application\Admin\FormStructureSynchronizer;
 use Yiggle\Hive\Form\Application\Admin\FormTrashInterface;
 use Yiggle\Hive\Form\Application\Admin\Overview\FormOverview;
@@ -181,6 +182,9 @@ return static function (ContainerConfigurator $container): void {
         ->tag('controller.service_arguments');
 
     $services->set(WizardFormListColumns::class)
+        ->autowire();
+
+    $services->set(FormStructureRules::class)
         ->autowire();
 
     $services->set(FormStructureSynchronizer::class)
