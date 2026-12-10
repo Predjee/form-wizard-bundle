@@ -51,7 +51,7 @@
                                 }
                             }
                         ],
-                        "vatRate": "standard"
+                        "taxCategory": "standard"
                     },
                     {
                         "type": "quantity_with_price",
@@ -80,8 +80,8 @@
                                 }
                             ]
                         },
-                        "vatRate": "reduced",
-                        "pricesExcludeVat": true
+                        "taxCategory": "reduced",
+                        "pricesExcludeTax": true
                     },
                     {
                         "type": "integer",

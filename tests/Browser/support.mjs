@@ -48,7 +48,7 @@ export async function createPricedForm(page, title, options) {
           label: 'Ticket',
           required: true,
           presentation: 'radio',
-          vatRate: 'standard',
+          taxCategory: 'standard',
           options: options.map(([label, price]) => ({ type: 'option', label, value: label.toLowerCase(), price })),
         }],
       }],

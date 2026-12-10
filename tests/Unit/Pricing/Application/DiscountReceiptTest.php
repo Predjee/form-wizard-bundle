@@ -83,14 +83,14 @@ final class DiscountReceiptTest extends TestCase
         $step = new Step('step');
         $form->addStep($step);
         foreach ([
-            'standard' => ['12.10', '21'],
-            'reduced' => ['10.90', '9'],
+            'standard' => ['12.10', 'standard'],
+            'reduced' => ['10.90', 'reduced'],
         ] as $name => [$price, $rate]) {
             $field = new Field($name);
             $field->rename($name);
             $field->changeType('text');
             $field->configure([
-                'vatRate' => $rate,
+                'taxCategory' => $rate,
             ]);
             $stepField = new StepField($step, $field);
             $stepField->chargeBasePrice($price);

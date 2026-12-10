@@ -72,19 +72,18 @@ final readonly class FieldSettingsMetadata
             if ($value === TaxCategory::SecondReduced->value && ! isset($percentages[$value])) {
                 continue;
             }
-            $label = $this->trans('yiggle_hive.form.field.vat.' . ($value === '' ? 'none' : $value), $locale);
+            $label = $this->trans('yiggle_hive.form.field.tax.' . ($value === '' ? 'none' : $value), $locale);
             $labels[$value] = isset($percentages[$value])
-                ? $this->translator->trans('yiggle_hive.form.field.vat.with_rate', [
+                ? $this->translator->trans('yiggle_hive.form.field.tax.with_rate', [
                     '%label%' => $label,
                     '%rate%' => $percentages[$value],
                 ], 'admin', $locale)
                 : $label;
         }
-        $typeForm->addItem($this->select('vatRate', 'yiggle_hive.form.field.vat.rate', $labels, $locale, 6, translateTitles: false));
+        $typeForm->addItem($this->select(TaxCategory::CONFIG_KEY, 'yiggle_hive.form.field.tax.rate', $labels, $locale, 6, translateTitles: false));
 
-        $exclusive = $this->checkbox('pricesExcludeVat', 'yiggle_hive.form.field.vat.excludes', $locale, 6);
-        // `0` is the 0.5 value of `zero`, still stored until the 0.6 migration has run.
-        $exclusive->setDisabledCondition('!vatRate || vatRate == "exempt" || vatRate == "zero" || vatRate == "0"');
+        $exclusive = $this->checkbox(TaxCategory::PRICES_EXCLUDE_TAX_KEY, 'yiggle_hive.form.field.tax.excludes', $locale, 6);
+        $exclusive->setDisabledCondition(\sprintf('!%1$s || %1$s == "%2$s" || %1$s == "%3$s"', TaxCategory::CONFIG_KEY, TaxCategory::Exempt->value, TaxCategory::Zero->value));
         $typeForm->addItem($exclusive);
     }
 

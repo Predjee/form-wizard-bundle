@@ -333,7 +333,7 @@ final class ShopSettingsTaxRatesFunctionalTest extends FunctionalTestCase
         $field->relabel('Ticket');
         $field->changeType('number');
         $field->configure([
-            'vatRate' => TaxCategory::Standard->value,
+            'taxCategory' => TaxCategory::Standard->value,
         ]);
         $step->addStepField(new StepField($step, $field));
         $this->em->persist($field);

@@ -459,16 +459,16 @@ yiggle_hive:
         label: 'Opties uit'
         info: 'Neem de opties, prijzen en btw over uit een lijst die ergens anders wordt bijgehouden, zoals je winkel. De opties hieronder tonen dan die lijst en zijn hier niet aan te passen.'
         none: 'Ik vul de opties zelf in'
-      vat:
-        rate: Btw-tarief
-        none: 'Geen btw op de bon'
+      tax:
+        rate: Belastingtarief
+        none: 'Geen belasting op de bon'
         standard: 'Hoog tarief'
         reduced: 'Laag tarief'
         reduced_2: 'Tweede laag tarief'
         zero: Nultarief
-        exempt: 'Geen btw (vrijgesteld)'
+        exempt: 'Geen belasting (vrijgesteld)'
         with_rate: '%label% (%rate%%)'
-        excludes: 'Prijzen zijn exclusief btw ingevoerd'
+        excludes: 'Prijzen zijn exclusief belasting ingevoerd'
     status: Status
     status_info: 'Online: bezoekers kunnen dit formulier bekijken en invullen. Concept: alleen te zien als voorbeeld. Het formulier kan pas online als het een vraag heeft.'
     status_needs_questions: 'Het formulier kan pas online als het een vraag heeft.'

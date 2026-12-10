@@ -73,8 +73,8 @@ registered.
 ## Prices, VAT and availability
 
 - `unitCents` is in the currency of the form that uses the source; a form in another currency charges the same number.
-- The option's tax category comes before the field's *VAT rate*. Whether the price includes VAT follows the field's
-  *Prices are entered excluding VAT* setting.
+- The option's tax category comes before the field's *Tax rate* (`taxCategory`). Whether the price includes tax follows
+  the field's *Prices are entered excluding tax* setting (`pricesExcludeTax`).
 - A chosen option with an item reference reserves one unit of it, through the `AvailabilityInterface` that supports
   the reference (see [Availability and reservations](availability.md)). Without such an availability nothing is held.
   Use your own prefix: references starting with `form:` belong to the bundle.

@@ -274,8 +274,8 @@ With prices the tab asks **How do visitors pay?**:
 
 ### Prices, VAT and currency
 
-Every price field has a **VAT rate**: *Standard rate (21%)*, *Reduced rate (9%)*, *Zero rate (0%)* or *No VAT*, and
-*Prices are entered excluding VAT*. *Second reduced rate* is offered once your country or your shop settings give it a
+Every price field has a **Tax rate**: *Standard rate (21%)*, *Reduced rate (9%)*, *Zero rate (0%)* or *No tax (exempt)*,
+and *Prices are entered excluding tax*. *Second reduced rate* is offered once your country or your shop settings give it a
 rate (see [Shop settings](shop-settings.md#tax-rates)). You pick the rate type, not the percentage: the percentages shown are the current rates of the seller's country, and the bundle
 applies the rate in force on the day of the order. When a rate changes by law, existing price fields follow it on that
 date without editing them; orders placed earlier keep the VAT they were placed with.
@@ -284,7 +284,7 @@ The bundle ships the EU rates and keeps them current in its releases; your count
 in the [Shop settings](shop-settings.md). You stay responsible for charging the right VAT: check the rates the
 dropdown shows.
 
-With rates set, receipts and mails show the subtotal excluding VAT, the VAT per rate and the total. VAT is calculated
+With rates set, receipts and mails show the subtotal excluding tax, the tax per rate and the total. VAT is calculated
 per receipt line and rounded half up to whole cents. The **currency** is set per form (EUR by default).
 
 ### What is sold, who buys and where
@@ -321,7 +321,7 @@ the VAT.
 
 **What stays yours to do.** 0% for products sent to a business in another EU country or outside the EU needs proof
 that they left the country, and sales to EU businesses go in your recapitulative statement (ICP); the bundle keeps no
-such proof. Many membership fees are exempt: set their price field to *No VAT (exempt)*.
+such proof. Many membership fees are exempt: set their price field to *No tax (exempt)*.
 
 **No tax advice.** These rules follow the text of the EU VAT Directive, as the maintainers read it; no tax adviser
 reviewed them, and you stay responsible for the VAT you charge. Each rule and its source is listed in

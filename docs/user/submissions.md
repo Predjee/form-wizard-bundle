@@ -74,7 +74,7 @@ dialog:
 Every configured field is a column, also when it was hidden for a submission (the cell is then empty). Each submission
 is exported against the questions it was answered: a question you renamed stays one column under its current name, and
 a question you removed keeps its column, after the others, as long as an exported submission answered it. A repeatable
-group adds one row per group row. With VAT rates set, the export adds *Total excl. VAT* and *VAT*. Values that look
+group adds one row per group row. With tax rates set, the export adds *Total excl. tax* and *Tax*. Values that look
 like a spreadsheet formula are neutralized, so opening an export is safe.
 
 ## Retention and purging

@@ -118,8 +118,8 @@ final class TaxDecisionMatrixTest extends TestCase
         $step = new Step('step');
         $form->addStep($step);
         $ticket = self::field($step, 'ticket', 'text', [
-            'vatRate' => $case['category'],
-            'pricesExcludeVat' => true,
+            'taxCategory' => $case['category'],
+            'pricesExcludeTax' => true,
         ]);
         $ticket->chargeBasePrice('100.00');
         $data = [

@@ -228,7 +228,7 @@ final class OrderLinesTest extends TestCase
             ]],
             'meals' => [CoreFieldType::CHOICE_WITH_PRICE, [
                 'multiple' => true,
-                'vatRate' => 'standard',
+                'taxCategory' => 'standard',
                 'options' => [[
                     'value' => 'veg',
                     'label' => 'Vegetarian',
@@ -245,8 +245,8 @@ final class OrderLinesTest extends TestCase
             ]],
             'shirt' => [CoreFieldType::CHECKBOX_WITH_PRICE, [
                 'price' => '12.50',
-                'vatRate' => 'reduced',
-                'pricesExcludeVat' => true,
+                'taxCategory' => 'reduced',
+                'pricesExcludeTax' => true,
             ]],
             'people' => [CoreFieldType::REPEATABLE_GROUP, [
                 'rowFields' => [[

@@ -1,7 +1,7 @@
 # Shop settings
 
 > **Who is this for:** administrators of a site whose forms take payments.
-> **What you will know:** how to enter your business details, VAT status, VAT rates and invoice numbers, what the
+> **What you will know:** how to enter your business details, tax status, tax rates and invoice numbers, what the
 > setup check on a form's overview tells you, and who is told when something changes.
 
 The shop settings say who sells: they appear on invoices and receipts and decide which VAT you charge. They apply to
@@ -33,7 +33,7 @@ The summary tells you how many details an invoice still lacks. A tax number only
 
 **Which tax rules apply.** A seller in an EU member state follows the EU VAT rules described below. A seller in any
 other country charges their own rates: every customer pays the rate of your country for what they buy, wherever
-they live, and you enter those rates yourself under *VAT rates*. Rules for selling across borders outside the EU,
+they live, and you enter those rates yourself under *Tax rates*. Rules for selling across borders outside the EU,
 such as US sales tax per state or GST in Australia, need an extension for that country.
 
 ## Tax
@@ -157,9 +157,9 @@ needs nothing from the shop settings and shows none of these.
 Every save that changes something is listed on the *Activity* tab of the shop settings, with who saved it and when.
 The old and new value of each setting are kept with it.
 
-Adding or removing a VAT rate is listed there too, with the rate type, the rate and its start date.
+Adding or removing a tax rate is listed there too, with the rate type, the rate and its start date.
 
-When the **bank account**, the **VAT number**, the **VAT status**, the **VAT number check**, a **VAT rate** or the
+When the **bank account**, the **tax number**, the **tax status**, the **VAT number check**, a **tax rate** or the
 **e-mail address for invoices** changes, the e-mail address for invoices gets a short message naming what changed, without the new values. When that address itself
 changes, both the old and the new address get the message. Before you save, a note beside the changed setting names
 who will get it, or warns that nobody will while no address for invoices is filled in. If nobody in your organisation made the change, check the

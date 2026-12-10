@@ -286,11 +286,11 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
     /**
      * @return array<string, mixed>
      */
-    private static function priced(string $value, string $price, string $vatRate): array
+    private static function priced(string $value, string $price, string $taxCategory): array
     {
         return [
-            'vatRate' => $vatRate,
-            'pricesExcludeVat' => true,
+            'taxCategory' => $taxCategory,
+            'pricesExcludeTax' => true,
             'options' => [[
                 'value' => $value,
                 'label' => ucfirst($value),

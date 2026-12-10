@@ -42,7 +42,7 @@ const styles = {
   notice: { margin: 0, padding: space.m, border: `1px solid ${color.warningBorder}`, borderRadius: radius.control, background: color.warningSurface, color: color.warningText },
 };
 
-const categoryLabel = (category) => translate(`yiggle_hive.form.field.vat.${category}`);
+const categoryLabel = (category) => translate(`yiggle_hive.form.field.tax.${category}`);
 
 function dateOf(iso) {
   const [year, month, day] = iso.split('-').map(Number);

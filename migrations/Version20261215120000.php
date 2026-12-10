@@ -38,7 +38,7 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
 final class Version20261215120000 extends AbstractMigration
 {
     /**
-     * PHP turns the numeric keys into integers; rewriteVatRates() compares them as strings.
+     * PHP turns the numeric keys into integers; taxSettings() compares them as strings.
      *
      * @var array<array-key, string>
      */
@@ -889,8 +889,9 @@ final class Version20261215120000 extends AbstractMigration
             $withSupplyKinds = $this->supplyKinds($schema, 'hive_');
             $movedSalesRegions = $this->salesRegions();
             $movedTaxIdRoles = $this->taxIdRoles();
+            $movedTaxSettings = $this->taxSettingKeys();
             $complete = $this->taxNames($this->neutralCustomers($this->sellerSubdivision($this->taxRatesInPpm($this->withoutEnabledColumn($this->formDefinitions($this->neutralTaxDecisions($this->vatRegistrationsOutsideEu($this->taxRateFindings($withSupplyKinds, 'hive_'), 'hive_'), 'hive_'), 'hive_'), 'hive_'), 'hive_'))));
-            $this->skipIf(! $movedModes && ! $movedFormClass && ! $movedSalesRegions && ! $movedTaxIdRoles && $complete === $schema, 'The database is already on 0.6.');
+            $this->skipIf(! $movedModes && ! $movedFormClass && ! $movedSalesRegions && ! $movedTaxIdRoles && ! $movedTaxSettings && $complete === $schema, 'The database is already on 0.6.');
 
             return;
         }
@@ -930,23 +931,26 @@ final class Version20261215120000 extends AbstractMigration
     }
 
     /**
-     * Replaces `vatRate` values anywhere in a field configuration, including the fields of a repeatable group.
+     * Writes the tax settings of a price field, also inside a repeatable group, with the keys `taxCategory` and
+     * `pricesExcludeTax`; a 0.5 Dutch rate becomes its category.
      *
-     * @param array<mixed>             $config
-     * @param array<array-key, string> $map
+     * @param array<mixed> $config
      * @return array<mixed>
      */
-    public static function rewriteVatRates(array $config, array $map): array
+    public static function taxSettings(array $config): array
     {
+        $rewritten = [];
         foreach ($config as $key => $value) {
-            if ($key === 'vatRate' && (\is_string($value) || \is_int($value)) && isset($map[(string) $value])) {
-                $config[$key] = $map[(string) $value];
-            } elseif (\is_array($value)) {
-                $config[$key] = self::rewriteVatRates($value, $map);
+            if ($key === 'vatRate') {
+                $rewritten['taxCategory'] = (\is_string($value) || \is_int($value)) ? (self::VAT_CATEGORIES[(string) $value] ?? $value) : $value;
+            } elseif ($key === 'pricesExcludeVat') {
+                $rewritten['pricesExcludeTax'] = $value;
+            } else {
+                $rewritten[$key] = \is_array($value) ? self::taxSettings($value) : $value;
             }
         }
 
-        return $config;
+        return $rewritten;
     }
 
     /**
@@ -1096,13 +1100,13 @@ final class Version20261215120000 extends AbstractMigration
             $this->tableOptions($withDecision->getTable('fw_order_lines')),
         ));
 
-        $rows = $this->connection->fetchAllAssociative("SELECT uuid, config FROM fw_fields WHERE config LIKE '%vatRate%'");
+        $rows = $this->connection->fetchAllAssociative("SELECT uuid, config FROM fw_fields WHERE config LIKE '%vatRate%' OR config LIKE '%pricesExcludeVat%'");
         foreach ($rows as $row) {
             $config = json_decode((string) $row['config'], true, flags: \JSON_THROW_ON_ERROR);
             if (! \is_array($config)) {
                 continue;
             }
-            $rewritten = self::rewriteVatRates($config, self::VAT_CATEGORIES);
+            $rewritten = self::taxSettings($config);
             if ($rewritten !== $config) {
                 $this->addSql('UPDATE fw_fields SET config = ? WHERE uuid = ?', [
                     json_encode($rewritten, \JSON_PRESERVE_ZERO_FRACTION | \JSON_THROW_ON_ERROR),
@@ -1352,6 +1356,27 @@ final class Version20261215120000 extends AbstractMigration
     }
 
     /**
+     * Price fields of an earlier 0.6 build kept their tax settings under `vatRate` and `pricesExcludeVat`.
+     */
+    private function taxSettingKeys(): bool
+    {
+        $moved = false;
+        foreach ($this->connection->fetchAllAssociative("SELECT uuid, config FROM hive_fields WHERE config LIKE '%vatRate%' OR config LIKE '%pricesExcludeVat%'") as $field) {
+            $config = json_decode((string) $field['config'], true, flags: \JSON_THROW_ON_ERROR);
+            if (! \is_array($config)) {
+                continue;
+            }
+            $rewritten = self::taxSettings($config);
+            if ($rewritten !== $config) {
+                $this->addSql('UPDATE hive_fields SET config = ? WHERE uuid = ?', [json_encode($rewritten, \JSON_PRESERVE_ZERO_FRACTION | \JSON_THROW_ON_ERROR), $field['uuid']]);
+                $moved = true;
+            }
+        }
+
+        return $moved;
+    }
+
+    /**
      * The field role "VAT number" of an earlier 0.6 build became "tax number"; 0.5 had no roles.
      */
     private function taxIdRoles(): bool
@@ -1596,7 +1621,7 @@ final class Version20261215120000 extends AbstractMigration
                     'name' => $field['name'],
                     'label' => $field['label'],
                     'type' => $field['type'],
-                    'config' => \is_array($config) ? self::rewriteVatRates($config, self::VAT_CATEGORIES) : [],
+                    'config' => \is_array($config) ? self::taxSettings($config) : [],
                     'required' => (bool) $field['required'],
                     'width' => (int) $field['width'],
                     'includeInAdminMail' => (bool) $field['include_in_admin_mail'],

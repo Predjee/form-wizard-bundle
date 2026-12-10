@@ -18,19 +18,20 @@ enum TaxCategory: string
     case Exempt = 'exempt';
 
     /**
-     * Reads a price field's `vatRate` setting. The 0.5 values `21`, `9` and `0` are read until 2.0.
+     * The key of a price field's setting that holds its category.
+     */
+    public const string CONFIG_KEY = 'taxCategory';
+
+    /**
+     * The key of a price field's setting that says its prices are entered without tax.
+     */
+    public const string PRICES_EXCLUDE_TAX_KEY = 'pricesExcludeTax';
+
+    /**
+     * Reads a price field's category setting.
      */
     public static function fromConfig(mixed $value): ?self
     {
-        if (! \is_string($value) && ! \is_int($value)) {
-            return null;
-        }
-
-        return match ((string) $value) {
-            '21' => self::Standard,
-            '9' => self::Reduced,
-            '0' => self::Zero,
-            default => self::tryFrom((string) $value),
-        };
+        return \is_string($value) ? self::tryFrom($value) : null;
     }
 }

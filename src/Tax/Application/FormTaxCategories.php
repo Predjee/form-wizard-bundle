@@ -60,7 +60,7 @@ final readonly class FormTaxCategories
     private static function fromConfig(array $config): array
     {
         $categories = [];
-        $own = TaxCategory::fromConfig($config['vatRate'] ?? null);
+        $own = TaxCategory::fromConfig($config[TaxCategory::CONFIG_KEY] ?? null);
         if ($own !== null) {
             $categories[] = $own;
         }

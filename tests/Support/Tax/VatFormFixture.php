@@ -33,12 +33,12 @@ trait VatFormFixture
         foreach ([
             'ticket' => [
                 '10.00', [
-                    'vatRate' => '21',
-                    'pricesExcludeVat' => true,
+                    'taxCategory' => 'standard',
+                    'pricesExcludeTax' => true,
                 ]],
             'snack' => [
                 '5.45', [
-                    'vatRate' => '9',
+                    'taxCategory' => 'reduced',
                 ]],
             'parking' => ['3.00', []],
         ] as $name => [$price, $config]) {

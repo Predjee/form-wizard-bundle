@@ -33,14 +33,14 @@ final class FormTaxCategoriesTest extends TestCase
     public function testRatesOnFieldsAndInRepeatingGroupsAreCollected(): void
     {
         $form = self::form([
-            'vatRate' => '9',
+            'taxCategory' => 'reduced',
         ], [
             'rowFields' => [[
                 'type' => 'number',
-                'vatRate' => 'reduced',
+                'taxCategory' => 'reduced',
             ], [
                 'type' => 'number',
-                'vatRate' => 'zero',
+                'taxCategory' => 'zero',
             ]],
         ]);
 

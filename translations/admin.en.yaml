@@ -459,16 +459,16 @@ yiggle_hive:
         label: 'Options from'
         info: 'Take the options, prices and VAT from a list kept elsewhere, such as your shop. The options below then show that list and cannot be changed here.'
         none: 'Enter the options myself'
-      vat:
-        rate: 'VAT rate'
-        none: 'No VAT on the receipt'
+      tax:
+        rate: 'Tax rate'
+        none: 'No tax on the receipt'
         standard: 'Standard rate'
         reduced: 'Reduced rate'
         reduced_2: 'Second reduced rate'
         zero: 'Zero rate'
-        exempt: 'No VAT'
+        exempt: 'No tax (exempt)'
         with_rate: '%label% (%rate%%)'
-        excludes: 'Prices are entered excluding VAT'
+        excludes: 'Prices are entered excluding tax'
     status: Status
     status_info: 'Online: visitors can view and submit this form. Draft: only shown as a preview. The form can only go online once it has a question.'
     status_needs_questions: 'The form can only go online once it has a question.'

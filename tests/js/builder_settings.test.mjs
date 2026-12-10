@@ -16,8 +16,8 @@ const priceSchema = {
   includeInCustomerMail: entry('checkbox', 4),
   presentation: entry('single_select'),
   options: { type: 'block', colSpan: 12, types: { option: { form: { label: entry('text_line', 3), price: entry('text_line', 3) } } } },
-  vatRate: entry('single_select'),
-  pricesExcludeVat: entry('checkbox'),
+  taxCategory: entry('single_select'),
+  pricesExcludeTax: entry('checkbox'),
   prefillParam: entry('text_line'),
   prefillLocked: entry('checkbox'),
   conditions: entry('fw_condition', 12),
@@ -30,7 +30,7 @@ const groupKeys = (groups) => groups.map((group) => [group.key, Object.keys(grou
 test('settings are grouped as general, options, mail and advanced', () => {
   assert.deepEqual(groupKeys(settingsGroups(priceSchema)), [
     ['general', ['label', 'required', 'width']],
-    ['options', ['presentation', 'options', 'vatRate', 'pricesExcludeVat']],
+    ['options', ['presentation', 'options', 'taxCategory', 'pricesExcludeTax']],
     ['visibility', ['conditions']],
     ['mail', ['includeInAdminMail', 'includeInCustomerMail']],
     ['advanced', ['prefillParam', 'prefillLocked']],

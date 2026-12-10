@@ -17,11 +17,9 @@ final class TaxCategoryTest extends TestCase
     {
         yield 'standard' => ['standard', TaxCategory::Standard];
         yield 'second reduced' => ['reduced_2', TaxCategory::SecondReduced];
-        yield '0.5: 21' => ['21', TaxCategory::Standard];
-        yield '0.5: 9' => ['9', TaxCategory::Reduced];
-        yield '0.5: 0' => ['0', TaxCategory::Zero];
-        yield '0.5: 0 as a number' => [0, TaxCategory::Zero];
-        yield '0.5: exempt' => ['exempt', TaxCategory::Exempt];
+        yield 'exempt' => ['exempt', TaxCategory::Exempt];
+        yield 'a 0.5 rate, which the migration converts' => ['21', null];
+        yield 'a number' => [0, null];
         yield 'none' => ['', null];
         yield 'missing' => [null, null];
         yield 'unknown' => ['12', null];

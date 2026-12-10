@@ -84,7 +84,7 @@ To change one part, override the template and extend the original:
 | `order_summary_notices` | Messages: VAT number being checked, VAT number not valid, item sold out, price changed |
 | `order_summary_lines` | The lines, grouped per repeated item, or the empty message |
 | `order_summary_discount` | Discount lines, between the lines and the subtotal |
-| `order_summary_subtotal` | Subtotal excluding VAT |
+| `order_summary_subtotal` | Subtotal excluding tax |
 | `order_summary_tax_lines` | VAT per rate; "VAT reverse-charged" instead of 0 % for reverse charge |
 | `order_summary_reverse_charge` | The note under the VAT lines when VAT is reverse-charged |
 | `order_summary_total` | The total (not in compact mode) |

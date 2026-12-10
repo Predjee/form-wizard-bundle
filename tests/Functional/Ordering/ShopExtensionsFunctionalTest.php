@@ -183,7 +183,7 @@ final class ShopExtensionsFunctionalTest extends FunctionalTestCase
         $field->changeType(CoreFieldType::CHOICE_WITH_PRICE);
         $field->configure([
             'optionSource' => WorkshopOptionSource::KEY,
-            'vatRate' => TaxCategory::Standard->value,
+            'taxCategory' => TaxCategory::Standard->value,
         ]);
         $step->addStepField(new StepField($step, $field));
         $this->em->persist($field);

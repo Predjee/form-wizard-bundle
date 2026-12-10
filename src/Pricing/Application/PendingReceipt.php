@@ -34,19 +34,19 @@ final class PendingReceipt
     }
 
     /**
-     * @param Config $config the field's tax settings: `vatRate` and `pricesExcludeVat`
+     * @param Config $config the field's tax settings: its category and whether its prices exclude tax
      * @param \Closure(PricedAmount): ReceiptLine $line
      */
     public function addTaxed(int $cents, array $config, \Closure $line, ?TaxCategory $itemCategory = null, ?SupplyKind $itemSupplyKind = null): void
     {
-        $category = $itemCategory ?? TaxCategory::fromConfig($config['vatRate'] ?? null);
+        $category = $itemCategory ?? TaxCategory::fromConfig($config[TaxCategory::CONFIG_KEY] ?? null);
         if ($category === null) {
             $this->lines[] = $line(new PricedAmount($cents, [], true));
 
             return;
         }
 
-        $includesTax = ($config['pricesExcludeVat'] ?? false) !== true;
+        $includesTax = ($config[TaxCategory::PRICES_EXCLUDE_TAX_KEY] ?? false) !== true;
         $this->lines[] = new TaxedLine($cents, $category, $includesTax, $itemSupplyKind, $line);
     }
 

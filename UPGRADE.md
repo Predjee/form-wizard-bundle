@@ -700,8 +700,10 @@ cases, `PartiallyRefunded` and `Refunded`: a `match` over it needs them. `OrderR
 every refund, also a partial one, and has a third property `refund`; a listener that assumed a full refund checks
 `$event->order->getState() === OrderState::Refunded`.
 
-**Tax categories (Commerce).** A price field's `vatRate` setting holds a category (`standard`, `reduced`,
-`reduced_2`, `zero`, `exempt`) instead of a Dutch percentage; the 0.5 values are still read until 2.0. The rate follows
+**Tax categories (Commerce).** A price field's tax settings are `taxCategory`, holding a category (`standard`,
+`reduced`, `reduced_2`, `zero`, `exempt`) instead of the 0.5 `vatRate` with a Dutch percentage, and `pricesExcludeTax`
+instead of `pricesExcludeVat`. The migration converts every stored form; the old keys and percentages are no longer
+read, so code or form imports that write field configuration use the new keys. The rate follows
 from the seller's country and the order date (ADR 021). `Form\Domain\Vat\VatRate` is removed (it was `@internal`);
 the VAT breakdown of a receipt holds a `TaxDecision` under `rate`. Templates that override the receipt or the mails and
 used `vat.rate.value` now use `vat.rate.percentage` and `vat.rate.exempt`. Webhook payloads keep `rate` (`"21"`,

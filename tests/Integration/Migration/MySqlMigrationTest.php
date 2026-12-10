@@ -180,6 +180,15 @@ final class MySqlMigrationTest extends TestCase
             'form_uuid' => $firstSettings,
         ]);
         $firstField = $this->connection->fetchOne('SELECT uuid FROM hive_fields ORDER BY uuid');
+        $priceField = $this->connection->fetchOne('SELECT uuid FROM hive_fields ORDER BY uuid DESC');
+        $this->connection->update('hive_fields', [
+            'config' => json_encode([
+                'vatRate' => 'standard',
+                'pricesExcludeVat' => true,
+            ], \JSON_THROW_ON_ERROR),
+        ], [
+            'uuid' => $priceField,
+        ]);
         $this->connection->update('hive_fields', [
             'config' => json_encode([
                 'role' => 'vat_number',
@@ -233,6 +242,10 @@ final class MySqlMigrationTest extends TestCase
         self::assertSame([
             'role' => 'tax_id',
         ], json_decode((string) $this->connection->fetchOne('SELECT config FROM hive_fields WHERE uuid = ?', [$firstField]), true, flags: \JSON_THROW_ON_ERROR));
+        self::assertSame([
+            'taxCategory' => 'standard',
+            'pricesExcludeTax' => true,
+        ], json_decode((string) $this->connection->fetchOne('SELECT config FROM hive_fields WHERE uuid = ?', [$priceField]), true, flags: \JSON_THROW_ON_ERROR));
         self::assertSame(
             array_map(static fn (array $line): array => [
                 'id' => $line['id'],

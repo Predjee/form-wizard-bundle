@@ -188,15 +188,15 @@ final class Version20261215120000Test extends TestCase
         self::assertSame(1, (int) $this->connection->fetchOne('SELECT COUNT(*) FROM hive_sent_notifications WHERE sent_at IS NULL'));
     }
 
-    public function testPriceFieldsGetTaxCategoriesAlsoInsideAGroup(): void
+    public function testPriceFieldsGetTaxCategoriesUnderTheirNewKeyAlsoInsideAGroup(): void
     {
         $this->migrate();
 
         self::assertSame([
-            'exempt' => '{"vatRate":"exempt"}',
+            'exempt' => '{"taxCategory":"exempt"}',
             'field' => '{}',
-            'group' => '{"fields":[{"name":"meal","config":{"vatRate":"reduced"}},{"name":"gift","config":{"vatRate":"zero"}}]}',
-            'price' => '{"vatRate":"standard","price":12.5}',
+            'group' => '{"fields":[{"name":"meal","config":{"taxCategory":"reduced"}},{"name":"gift","config":{"taxCategory":"zero"}}]}',
+            'price' => '{"taxCategory":"standard","price":12.5}',
         ], $this->connection->fetchAllKeyValue('SELECT uuid, config FROM hive_fields ORDER BY uuid'));
     }
 
