@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
-use Rector\Set\ValueObject\SetList;
 use Rector\Set\ValueObject\LevelSetList;
+use Rector\Set\ValueObject\SetList;
 
 return static function (RectorConfig $rectorConfig): void {
     $rectorConfig->paths([
@@ -23,10 +23,6 @@ return static function (RectorConfig $rectorConfig): void {
     $rectorConfig->skip([
         // Keep defensive casts on values coming from JSON config / database.
         \Rector\DeadCode\Rector\Cast\RecastingRemovalRector::class,
-        // Shared may not depend on other contexts (deptrac); PublicApiTest checks these names exist.
-        \Rector\Php55\Rector\String_\StringClassNameToClassConstantRector::class => [
-            __DIR__ . '/src/Shared/Infrastructure/Compat/FormWizardNames.php',
-        ],
         __DIR__ . '/vendor',
         __DIR__ . '/var',
     ]);

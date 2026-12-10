@@ -29,7 +29,6 @@ use Yiggle\Hive\Payment\Infrastructure\Mollie\MollieClientFactory;
 use Yiggle\Hive\Payment\Infrastructure\Mollie\MollieProvider;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\PaymentProviderValuesProvider;
 use Yiggle\Hive\Payment\Infrastructure\Symfony\PaymentRetryUrlGenerator;
-use Yiggle\Hive\Shared\Infrastructure\Compat\FormWizardNames;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 use Yiggle\Hive\Submission\Application\Completion\CompletionGateInterface;
 
@@ -65,17 +64,14 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $builder->setParameter('yiggle_hive.payment.mollie.api_key', $payment['mollie']['api_key']);
     $builder->setParameter('yiggle_hive.payment.mollie.webhook_url_base', $payment['mollie']['webhook_url_base']);
 
-    // Symfony matches attributes by the name written in the host class, so the old names are registered as well.
-    foreach (FormWizardNames::withOldNames(AsPaymentProvider::class) as $attributeName) {
-        $builder->registerAttributeForAutoconfiguration(
-            $attributeName,
-            static function (ChildDefinition $definition, AsPaymentProvider $attribute): void {
-                $definition->addTag(AsPaymentProvider::TAG, [
-                    'alias' => $attribute->alias,
-                ]);
-            }
-        );
-    }
+    $builder->registerAttributeForAutoconfiguration(
+        AsPaymentProvider::class,
+        static function (ChildDefinition $definition, AsPaymentProvider $attribute): void {
+            $definition->addTag(AsPaymentProvider::TAG, [
+                'alias' => $attribute->alias,
+            ]);
+        }
+    );
 
     $services = $container->services();
 

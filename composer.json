@@ -21,10 +21,7 @@
   "autoload": {
     "psr-4": {
       "Yiggle\\Hive\\": "src/"
-    },
-    "files": [
-      "src/Shared/Infrastructure/Compat/register-old-names.php"
-    ]
+    }
   },
   "autoload-dev": {
     "psr-4": {

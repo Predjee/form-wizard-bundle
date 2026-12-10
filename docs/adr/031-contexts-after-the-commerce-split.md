@@ -76,7 +76,7 @@ can land in their final context now, once.
 
 ### Negative
 
-- Hosts rename namespaces and move template overrides once more in 0.6; the 0.5 names stay aliases, Rector renames
+- Hosts rename namespaces and move template overrides once more in 0.6; Rector renames
   them, and an override at an old template path is silently ignored.
 - The cycles between money contexts remain until `PaymentSettings` is split per context.
 
@@ -98,7 +98,3 @@ can land in their final context now, once.
 
 - deptrac (`deptrac.php`): one rule per context; no core context lists a money context; the money rules list exactly
   the dependencies above.
-- `tests/Unit/Shared/PublicApiTest.php`: every old name in
-  `FormWizardNames::MOVED` resolves.
-- `tests/Integration/Shared/LegacyExtensionPointNamesTest.php` and `tests/Functional/Shared/UpgradedNamesFunctionalTest.php`:
-  hosts written against 0.5 names still boot.

@@ -62,7 +62,6 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Security\SuluFormAccess;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SuluFormSettingsAccess;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Trash\SuluFormTrash;
 use Yiggle\Hive\Form\UserInterface\Admin\List\FormList;
-use Yiggle\Hive\Shared\Infrastructure\Compat\FormWizardNames;
 
 /*
  * Form context: form definitions, steps, fields and field types.
@@ -73,39 +72,32 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $builder->setParameter('yiggle_hive.limits.max_repeatable_rows', $config['limits']['max_repeatable_rows']);
     $builder->setParameter('yiggle_hive.admin.form_editor', $config['admin']['form_editor']);
 
-    // Symfony matches attributes by the name written in the host class, so the old names are registered as well.
-    foreach (FormWizardNames::withOldNames(AsFieldType::class) as $attributeName) {
-        $builder->registerAttributeForAutoconfiguration(
-            $attributeName,
-            static function (ChildDefinition $definition, AsFieldType $attribute): void {
-                $definition->addTag(AsFieldType::TAG, [
-                    'key' => $attribute->key,
-                ]);
-            }
-        );
-    }
+    $builder->registerAttributeForAutoconfiguration(
+        AsFieldType::class,
+        static function (ChildDefinition $definition, AsFieldType $attribute): void {
+            $definition->addTag(AsFieldType::TAG, [
+                'key' => $attribute->key,
+            ]);
+        }
+    );
 
-    foreach (FormWizardNames::withOldNames(AsFormKind::class) as $attributeName) {
-        $builder->registerAttributeForAutoconfiguration(
-            $attributeName,
-            static function (ChildDefinition $definition, AsFormKind $attribute): void {
-                $definition->addTag(AsFormKind::TAG, [
-                    'key' => $attribute->key,
-                ]);
-            }
-        );
-    }
+    $builder->registerAttributeForAutoconfiguration(
+        AsFormKind::class,
+        static function (ChildDefinition $definition, AsFormKind $attribute): void {
+            $definition->addTag(AsFormKind::TAG, [
+                'key' => $attribute->key,
+            ]);
+        }
+    );
 
-    foreach (FormWizardNames::withOldNames(AsOptionSource::class) as $attributeName) {
-        $builder->registerAttributeForAutoconfiguration(
-            $attributeName,
-            static function (ChildDefinition $definition, AsOptionSource $attribute): void {
-                $definition->addTag(AsOptionSource::TAG, [
-                    'key' => $attribute->key,
-                ]);
-            }
-        );
-    }
+    $builder->registerAttributeForAutoconfiguration(
+        AsOptionSource::class,
+        static function (ChildDefinition $definition, AsOptionSource $attribute): void {
+            $definition->addTag(AsOptionSource::TAG, [
+                'key' => $attribute->key,
+            ]);
+        }
+    );
 
     // Explicit, as the interface lives in an excluded directory where its attributes are never read; this also tags
     // a host's own sections.

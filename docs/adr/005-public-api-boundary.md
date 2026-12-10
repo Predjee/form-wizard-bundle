@@ -88,5 +88,4 @@ All contexts; every layer.
 `PublicApiTest` also allows `@use-only` only on `@api` interfaces and requires one
 `was added to interface` regex per `@use-only` interface in `.roave-backward-compatibility-check.xml`, and none for
 another interface, so `composer bc-check` accepts added methods there and still reports removed or changed ones.
-`tests/Integration/Shared/LegacyExtensionPointNamesTest.php` keeps the moved names working.
 `tests/Unit/Shared/DomainEventsTest.php` keeps every event `@api`.

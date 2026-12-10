@@ -57,9 +57,10 @@ new ADR. Two limits stay:
 
 - **No data is lost.** Persistence changes follow [ADR 012](012-bundle-owned-migrations.md): guarded steps in the
   release's one migration, covered by `MySqlMigrationTest`, with existing rows converted, never dropped.
-- **No compatibility layer for internal code.** A host-facing transition (package, configuration, Twig, data) may
-  keep a bridge with an UPGRADE.md step, removed in 1.0 at the latest. `Shared\Infrastructure\Compat` is removed in
-  1.0, not 2.0.
+- **No compatibility layer.** A rename or move ships without aliases, bridges or deprecations, also for host-facing
+  names (classes, configuration, commands, Twig): an UPGRADE.md step and, for PHP, the Rector set describe the
+  migration, and keeping a host compatible is the host's work. Only stored data is migrated
+  (decided 2026-12-10, which removed the bridge `Shared\Infrastructure\Compat` of the Yiggle Hive rename).
 
 From 1.0 the `@api` surface follows semantic versioning; a new `@api` type is designed for that from the start.
 
@@ -170,8 +171,7 @@ Each step has its own ADR that supersedes the points it replaces, and its own co
 - 0.6 is later; it carries a large refactor and a data migration of every submission.
 - Hosts that replaced `BaseWizardForm` or `BaseWizardSubmission` must move their fields to a related entity. The
   UPGRADE.md step describes how; the migration keeps the data in place.
-- Many renamed types for hosts: Rector rules in the release reduce the work, the compat class map covers them until
-  1.0.
+- Many renamed types for hosts, without aliases: the Rector set in the release reduces the work.
 - Reconstructed snapshots of submissions from before 0.6 reflect the definition at migration time, not at
   submission time.
 

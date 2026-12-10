@@ -16,11 +16,6 @@ final class SetupCheckParameters
 
     public const string MAILER_DSNS = 'yiggle_hive.check.mailer_dsns';
 
-    /**
-     * The names from before the rename to Yiggle Hive the host configuration still uses (configuration key, tags).
-     */
-    public const string DEPRECATED_NAMES = 'yiggle_hive.check.deprecated_names';
-
     private function __construct()
     {
     }

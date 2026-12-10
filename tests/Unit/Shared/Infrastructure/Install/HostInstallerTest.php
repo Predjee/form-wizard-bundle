@@ -65,7 +65,7 @@ final class HostInstallerTest extends TestCase
                         'fetch' => 'eager',
                     ],
                 ],
-                '@yiggle/form-wizard-bundle' => [
+                '@yiggle/hive-bundle' => [
                     'captcha' => [
                         'enabled' => false,
                         'fetch' => 'lazy',
@@ -82,25 +82,12 @@ final class HostInstallerTest extends TestCase
 
         self::assertFileDoesNotExist($this->project . '/config/routes/yiggle_hive.yaml');
         $controllers = $this->controllersJson()['controllers'];
-        self::assertArrayNotHasKey('@yiggle/form-wizard-bundle', $controllers);
         self::assertSame([
             'enabled' => false,
             'fetch' => 'lazy',
         ], $controllers['@yiggle/hive-bundle']['captcha']);
         self::assertArrayHasKey('condition', $controllers['@yiggle/hive-bundle']);
         self::assertArrayHasKey('@symfony/ux-turbo', $controllers);
-    }
-
-    public function testImportsUnderTheOldNamesAreReported(): void
-    {
-        $installer = new HostInstaller($this->project);
-        file_put_contents($this->project . '/config/routes/yiggle_form_wizard_admin.yaml', "yiggle_form_wizard_admin:\n    resource: '@YiggleFormWizardBundle/config/routes/admin.yaml'\n");
-
-        self::assertSame(CheckStatus::Error, $installer->routes(install: true)->status);
-        self::assertFileDoesNotExist($this->project . '/config/routes/yiggle_hive.yaml');
-
-        file_put_contents($this->project . '/config/routes/yiggle_form_wizard_admin.yaml', "fw_admin_api:\n    resource: admin\n    type: yiggle_form_wizard\n");
-        self::assertSame(CheckStatus::Warning, $installer->routes(install: false)->status);
     }
 
     /**

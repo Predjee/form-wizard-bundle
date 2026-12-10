@@ -31,7 +31,6 @@ use Yiggle\Hive\Ordering\Infrastructure\Sulu\Search\AdminInvoiceReindexProvider;
 use Yiggle\Hive\Ordering\Infrastructure\Symfony\InvoiceLinkGenerator;
 use Yiggle\Hive\Ordering\Infrastructure\Symfony\ShopSettingsAlertMailer;
 use Yiggle\Hive\Ordering\Infrastructure\Twig\HtmlInvoiceRenderer;
-use Yiggle\Hive\Shared\Infrastructure\Compat\FormWizardNames;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
 
@@ -58,18 +57,15 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         admin: ['@YiggleHiveBundle/src/Ordering/UserInterface/Controller/Admin/'],
     );
 
-    // Symfony matches attributes by the name written in the host class, so the old names are registered as well.
-    foreach (FormWizardNames::withOldNames(AsOrderLineSource::class) as $attributeName) {
-        $builder->registerAttributeForAutoconfiguration(
-            $attributeName,
-            static function (ChildDefinition $definition, AsOrderLineSource $attribute): void {
-                $definition->addTag(AsOrderLineSource::TAG, [
-                    'key' => $attribute->key,
-                    'kind' => $attribute->kind,
-                ]);
-            }
-        );
-    }
+    $builder->registerAttributeForAutoconfiguration(
+        AsOrderLineSource::class,
+        static function (ChildDefinition $definition, AsOrderLineSource $attribute): void {
+            $definition->addTag(AsOrderLineSource::TAG, [
+                'key' => $attribute->key,
+                'kind' => $attribute->kind,
+            ]);
+        }
+    );
 
     $services = $container->services();
 

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Shared;
 
-use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -19,7 +17,7 @@ use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Infrastructure\Console\PaymentProvidersDebugSection;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
-final class FormWizardCommandsFunctionalTest extends FunctionalTestCase
+final class HiveCommandsFunctionalTest extends FunctionalTestCase
 {
     public function testValidateSucceedsWithoutForms(): void
     {
@@ -108,40 +106,6 @@ final class FormWizardCommandsFunctionalTest extends FunctionalTestCase
         self::assertStringNotContainsString('live_very_secret', $display);
         self::assertStringNotContainsString('signing-secret', $display);
         self::assertSame(2, substr_count($display, '******'));
-    }
-
-    public function testListShowsOnlyTheYiggleHiveNames(): void
-    {
-        $tester = $this->tester('list');
-        $tester->execute([
-            'namespace' => 'yiggle',
-        ]);
-
-        self::assertStringContainsString('yiggle:hive:check', $tester->getDisplay());
-        self::assertStringNotContainsString('form-wizard', $tester->getDisplay());
-    }
-
-    /**
-     * @return iterable<string, array{string, string}>
-     */
-    public static function oldCommandNames(): iterable
-    {
-        yield 'check' => ['yiggle:form-wizard:check', 'yiggle:hive:check'];
-        yield 'purge uploads' => ['yiggle:form-wizard:purge-uploads', 'yiggle:hive:purge-uploads'];
-    }
-
-    #[DataProvider('oldCommandNames')]
-    #[IgnoreDeprecations]
-    public function testOldNameRunsTheCommandAndNamesTheNewOne(string $oldName, string $newName): void
-    {
-        $this->expectUserDeprecationMessage(sprintf('Since yiggle/hive-bundle 0.6: The "%s" command is deprecated, use "%s" instead; it will be removed in 1.0.', $oldName, $newName));
-
-        $new = $this->tester($newName);
-        $old = $this->tester($oldName);
-
-        self::assertSame($new->execute([]), $old->execute([]));
-        self::assertSame(1, substr_count($old->getDisplay(), $newName));
-        self::assertStringContainsString(sprintf('"%s" is deprecated and stops working in 1.0; use "%s".', $oldName, $newName), $old->getDisplay());
     }
 
     private function tester(string $name): CommandTester

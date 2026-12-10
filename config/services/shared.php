@@ -7,9 +7,6 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Yiggle\Hive\Shared\Application\Url\SubmissionFlowQuery;
-use Yiggle\Hive\Shared\Infrastructure\Compat\DeprecatedCommandName;
-use Yiggle\Hive\Shared\Infrastructure\Compat\FormWizardNames;
-use Yiggle\Hive\Shared\Infrastructure\Compat\OldTwigFunctionNames;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationsCheck;
 use Yiggle\Hive\Shared\Infrastructure\Scheduler\YiggleHiveScheduleProvider;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\HiveRouteLoader;
@@ -36,29 +33,12 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->load('Yiggle\\Hive\\Shared\\', '../../src/Shared/')
         ->exclude([
             __DIR__ . '/../../src/Shared/Infrastructure/Symfony/DependencyInjection/',
-            __DIR__ . '/../../src/Shared/Infrastructure/Compat/DeprecatedCommandName.php',
-            __DIR__ . '/../../src/Shared/Infrastructure/Compat/OldTwigFunctionNames.php',
             __DIR__ . '/../../src/Shared/Infrastructure/Scheduler/',
         ]);
 
     if (interface_exists(\Symfony\Component\Scheduler\ScheduleProviderInterface::class)) {
         $services->set(YiggleHiveScheduleProvider::class);
     }
-
-    // The leading "|" registers each old name as a hidden, lazy command.
-    foreach (FormWizardNames::OLD_COMMANDS as $oldName => $newName) {
-        $services->set(FormWizardNames::NEW_ID_PREFIX . 'deprecated_command.' . $oldName, DeprecatedCommandName::class)
-            ->autowire(false)
-            ->args([$oldName, $newName])
-            ->tag('console.command', [
-                'command' => '|' . $oldName,
-                'description' => sprintf('Deprecated, use "%s".', $newName),
-            ]);
-    }
-
-    $services->set(OldTwigFunctionNames::class)
-        ->autowire(false)
-        ->args([service_closure('twig')]);
 
     $services->set('yiggle_hive.uri_signer', UriSigner::class)
         ->args([param('kernel.secret'), SubmissionFlowQuery::SIGNATURE]);

@@ -142,21 +142,22 @@ makers and the Twig functions follow the domain language too (see [domain names]
 
 **Required.**
 
-1. In `composer.json`, replace `"yiggle/form-wizard-bundle"` by `"yiggle/hive-bundle": "^0.6"` and run
+Before you deploy 0.6, let the Messenger workers empty the bundle's queues: 0.6 cannot read a message queued under a
+class name from before the rename.
+
+1. In `composer.json`, replace `"yiggle/form-wizard-bundle" by `"yiggle/hive-bundle": "^0.6"` and run
    `composer update yiggle/hive-bundle`. The new package replaces the old one, so nothing else may require both.
-2. In `config/bundles.php`, register `Yiggle\Hive\YiggleHiveBundle::class => ['all' => true]`. The old class name
-   still works until 1.0.
+2. In `config/bundles.php`, register `Yiggle\Hive\YiggleHiveBundle::class => ['all' => true]`.
 3. The package now installs into `vendor/yiggle/hive-bundle` and its admin package is `@yiggle/hive-bundle`. In
    `assets/admin/package.json`, replace the `@yiggle/form-wizard-bundle` dependency by
    `"@yiggle/hive-bundle": "file:../../vendor/yiggle/hive-bundle/assets/admin/"`, in `assets/admin/app.js` write
    `import '@yiggle/hive-bundle';`, then run `npm install` and rebuild the admin.
-4. Run `bin/console yiggle:hive:install`. It renames the key `@yiggle/form-wizard-bundle` to `@yiggle/hive-bundle`
-   in `assets/controllers.json` (keeping your settings) and reports route imports that still name
-   `@YiggleFormWizardBundle`: that bundle name no longer exists, so write `@YiggleHiveBundle` in those files (Flex
-   recipe 0.2 created `config/routes/yiggle_form_wizard*.yaml`). The bundle's
-   templates now use the Stimulus identifiers `yiggle--hive-bundle--*`. If your own markup or a template override
-   uses `yiggle--form-wizard-bundle--*` (in `data-controller`, `data-action` or a `data-…-target`/`-value`
-   attribute), rename it; the old identifiers are deprecated and no longer registered.
+4. In `assets/controllers.json`, rename the key `@yiggle/form-wizard-bundle` to `@yiggle/hive-bundle` (keeping your
+   settings), then run `bin/console yiggle:hive:install` to register any controller still missing. In your route
+   imports (Flex recipe 0.2 created `config/routes/yiggle_form_wizard*.yaml`), write `@YiggleHiveBundle` instead of
+   `@YiggleFormWizardBundle` and the type `yiggle_hive` instead of `yiggle_form_wizard`. The bundle's templates use
+   the Stimulus identifiers `yiggle--hive-bundle--*`; rename `yiggle--form-wizard-bundle--*` in your own markup or
+   template overrides (in `data-controller`, `data-action` or a `data-…-target`/`-value` attribute).
 5. The bundle has no Flex recipe any more and needs no configuration file. If your `config/packages/yiggle_hive.yaml`
    (or the old `yiggle_form_wizard.yaml`) only reads the sender and Mollie settings from `YIGGLE_FORM_WIZARD_*`
    variables, you may delete it and rename the variables in `.env.local` to `YIGGLE_HIVE_DEFAULT_FROM_EMAIL`,
@@ -169,30 +170,28 @@ makers and the Twig functions follow the domain language too (see [domain names]
    `yiggle_hive.<locale>.yaml`, and keys under `yiggle_form_wizard:` (also in your `admin.<locale>.yaml`) move under
    `yiggle_hive:`. Symfony has no fallback from one domain or key to another, so old overrides are silently ignored.
 
-**Recommended.** Every old name keeps working until 1.0, so the rest can follow in your own time:
+8. Rename the classes in your code with the Rector set the bundle ships. Add it to your `rector.php`, run Rector and
+   review the diff:
 
-- Rename the classes in your code with the Rector set the bundle ships. Add it to your `rector.php`, run Rector and
-  review the diff:
+   ```php
+   ->withSets([__DIR__ . '/vendor/yiggle/hive-bundle/rector/hive-rename.php'])
+   ```
 
-  ```php
-  ->withSets([__DIR__ . '/vendor/yiggle/hive-bundle/rector/hive-rename.php'])
-  ```
+   It also renames the 0.5 names of the moved and renamed types (see [contexts](#05-to-06-contexts) and
+   [domain names](#05-to-06-domain-names)). Add `->withImportNames()` if you prefer `use` statements over fully
+   qualified names. Rector does not see strings, so also rename the message classes in `framework.messenger.routing`
+   and a Sulu page template's `<controller>`.
+9. Move template overrides from `templates/bundles/YiggleFormWizardBundle/` to `templates/bundles/YiggleHiveBundle/`
+   and write `@YiggleHive/` instead of `@YiggleFormWizard/` in your own templates.
+10. Rename the configuration key `yiggle_form_wizard:` to `yiggle_hive:` (and the file
+    `config/packages/yiggle_form_wizard.yaml`), and service ids, parameters (`%yiggle_form_wizard.…%`) and service
+    tags from `yiggle_form_wizard.` to `yiggle_hive.`.
+11. Link the stylesheet as `asset('yiggle/hive-bundle/form_wizard.css')`.
+12. Call the console commands by their new names in cron jobs, Supervisor configs, deploy and CI scripts
+    (`yiggle:form-wizard:purge` becomes `yiggle:hive:purge`, and so on, see the table).
 
-  It also renames the 0.5 names of the moved extension points (see [PHP API](#05-to-06-php-api)). Add
-  `->withImportNames()` if you prefer `use` statements over fully qualified names.
-- Move template overrides from `templates/bundles/YiggleFormWizardBundle/` to `templates/bundles/YiggleHiveBundle/`
-  and write `@YiggleHive/` instead of `@YiggleFormWizard/` in your own templates.
-- Rename the message classes in `framework.messenger.routing`.
-- Rename the configuration key `yiggle_form_wizard:` to `yiggle_hive:` (also the file name
-  `config/packages/yiggle_form_wizard.yaml` if you like). Both keys are merged, the new one wins; `yiggle:hive:check`
-  warns while the old one is in use.
-- Rename service ids, parameters (`%yiggle_form_wizard.…%`) and service tags from `yiggle_form_wizard.` to
-  `yiggle_hive.`. A service tagged with an old tag name is still collected and reported once per tag name.
-- Link the stylesheet as `asset('yiggle/hive-bundle/form_wizard.css')`; the old path loads it through an `@import`.
-- Call the console commands by their new names in cron jobs, Supervisor configs, deploy and CI scripts
-  (`yiggle:form-wizard:purge` becomes `yiggle:hive:purge`, and so on, see the table). An old name still runs its
-  command with the same options and exit code, and prints one line naming the new one; `bin/console list` shows
-  only the new names.
+None of the old names keeps working: there are no aliases, so a name you miss fails with Symfony's own error (unknown
+class, configuration key, command or Twig function).
 
 **Database, roles and admin API.** The migration `Version20261215120000` renames the tables and moves the Sulu rows
 that name the bundle; nothing to do unless your own code depends on the old names, which have no alias:
@@ -222,14 +221,8 @@ entity stay as they are.
 - the default upload directory `var/form_wizard_uploads`: the files already stored there;
 - the stylesheet file `form_wizard.css` and the Sulu field types `fw_*`: your templates and stored form metadata.
 
-**What keeps working until 1.0.** Old class and interface names are aliases of the new ones: as a parent, interface,
-attribute (`#[AsWizardFieldType]`, `#[AsPaymentProvider]`, `#[AsFormKind]`, `#[AsOptionSource]`,
-`#[AsOrderLineSource]`), type declaration, event listener argument, autowired argument, service id, Messenger routing
-key and in messages that are still queued. Using an old name triggers a deprecation; a name that appears only in a
-type declaration may not, so let Rector find them all. Template overrides in the old directory and the
-`@YiggleFormWizard` namespace keep working too. The bundle's migrations keep their namespace
-`Yiggle\FormWizardBundle\Migrations` for good, so `doctrine_migration_versions` needs no change; new migrations use
-`Yiggle\Hive\Migrations`.
+**Migrations.** The bundle's released migrations keep their namespace `Yiggle\FormWizardBundle\Migrations` for good,
+so `doctrine_migration_versions` needs no change; new migrations use `Yiggle\Hive\Migrations`.
 
 ## 0.5 to 0.6: contexts
 
@@ -239,7 +232,7 @@ the configuration keys, service parameters, security contexts, translation keys,
 routes keep their names.
 
 **PHP.** Rename the namespaces in your `use` statements; Rector's `hive-rename` set (see [Yiggle Hive](#05-to-06-yiggle-hive))
-does it for every type a 0.5 host could use, and those 0.5 names stay aliases until 1.0.
+does it for every type a 0.5 host could use.
 In `framework.messenger.routing`, the mail and webhook messages are now
 `Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail` and
 `Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook`: only swapping the `Yiggle\FormWizardBundle\`
@@ -260,7 +253,7 @@ The `@api` types that are new in 0.6 live here: orders, order lines, invoices, r
 seller tax profile, official rate source and VAT number check in `Tax`.
 
 
-**Templates.** Move overrides in `templates/bundles/YiggleHiveBundle/` (or the old `YiggleFormWizardBundle/`) and
+**Templates.** Move overrides in `templates/bundles/YiggleHiveBundle/` and
 templates that include or extend these with `@YiggleHive/…`:
 
 | 0.5 | 0.6 |
@@ -288,7 +281,7 @@ blocks, posted field names and template paths keep their names, so stored data, 
 change.
 
 **PHP.** Rector's `hive-rename` set (see [Yiggle Hive](#05-to-06-yiggle-hive)) renames every type a 0.5 host could
-use; the 0.5 names stay deprecated aliases until 1.0. The `Wizard` prefix is dropped, a few names say what the type
+use. The `Wizard` prefix is dropped, a few names say what the type
 does. In `Yiggle\Hive\…`:
 
 | 0.5 | 0.6 |
@@ -307,10 +300,10 @@ does. In `Yiggle\Hive\…`:
 | `Commerce\Domain\Event\WizardPaymentInitiatedEvent`, `WizardPaymentFailedEvent` | `Payment\Domain\Event\PaymentInitiatedEvent`, `PaymentFailedEvent` |
 
 A Sulu page template that names the content controller (`<controller>`) or a `framework.messenger.routing` entry for
-`CompleteWizard` should use the new name; the old one still resolves, with a deprecation. `FormInterface` shares its
+`CompleteWizard` must use the new name. `FormInterface` shares its
 short name with Symfony's form interface: import one of them under an alias where a class needs both.
 
-**Twig functions.** The old names keep working until 1.0 and trigger a deprecation when a template is compiled:
+**Twig functions.** Rename them in your templates; an old name fails when the template is compiled:
 
 | 0.5 | 0.6 |
 |-----|-----|
@@ -562,7 +555,7 @@ protected against overwriting someone else's changes.
 ([ADR 005](docs/adr/005-public-api-boundary.md)):
 
 - *Moved extension points.* Each extension point now has its interface, registration attribute and base class in one
-  namespace. The old names are deprecated aliases that keep working, also as attributes, until 1.0:
+  namespace. Rename them (the Rector set does):
 
   | 0.5 | 0.6 |
   |-----|-----|

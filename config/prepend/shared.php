@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\Hive\Shared\Infrastructure\Compat\FormWizardNames;
 
 /*
  * Framework and Sulu configuration shared by every context.
@@ -29,34 +28,12 @@ return static function (ContainerBuilder $builder): void {
         ],
     ]);
 
-    // Templates and host overrides under the names from before the rename keep working until 1.0.
-    if ($builder->hasExtension('twig')) {
-        // Overrides live under Twig's default_path, the last configured one wins as in TwigBundle.
-        $defaultPath = '%kernel.project_dir%/templates';
-        foreach ($builder->getExtensionConfig('twig') as $twigConfig) {
-            if (\is_string($twigConfig['default_path'] ?? null)) {
-                $defaultPath = $twigConfig['default_path'];
-            }
-        }
-        $oldOverrides = $builder->getParameterBag()->resolveValue($defaultPath) . '/bundles/' . FormWizardNames::OLD_BUNDLE_NAME;
-        $builder->prependExtensionConfig('twig', [
-            'paths' => [
-                ...(is_dir($oldOverrides) ? [
-                    $oldOverrides => 'YiggleHive',
-                ] : []),
-                $bundlePath . '/templates' => 'YiggleFormWizard',
-            ],
-        ]);
-    }
-
     if (class_exists(\Symfony\Component\AssetMapper\AssetMapper::class)) {
         $builder->prependExtensionConfig('framework', [
             'asset_mapper' => [
                 'paths' => [
                     $bundlePath . '/assets/styles' => 'yiggle/hive-bundle',
                     $bundlePath . '/assets/controllers' => 'yiggle/hive-bundle/controllers',
-                    // AssetMapper maps a directory under one name only, so the old stylesheet path gets its own.
-                    $bundlePath . '/assets/compat' => FormWizardNames::OLD_ASSET_NAMESPACE,
                 ],
             ],
         ]);

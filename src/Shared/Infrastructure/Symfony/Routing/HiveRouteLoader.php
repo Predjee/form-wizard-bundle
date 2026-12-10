@@ -7,7 +7,6 @@ namespace Yiggle\Hive\Shared\Infrastructure\Symfony\Routing;
 use Symfony\Component\Config\Loader\Loader;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Routing\RouteCollection;
-use Yiggle\Hive\Shared\Infrastructure\Compat\FormWizardNames;
 
 /**
  * @internal Loads the bundle's website or admin routes, plus the controller directories that enabled modules add
@@ -60,8 +59,7 @@ final class HiveRouteLoader extends Loader
     #[\Override]
     public function supports(mixed $resource, ?string $type = null): bool
     {
-        // The type from before the rename, for a host that wrote its own import; removed in 1.0.
-        return $type === self::TYPE || $type === FormWizardNames::OLD_CONFIG_ROOT;
+        return $type === self::TYPE;
     }
 
     private function importDirectory(string $directory): RouteCollection

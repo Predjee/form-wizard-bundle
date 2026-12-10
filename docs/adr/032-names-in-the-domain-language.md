@@ -31,19 +31,16 @@ for hosts, so renaming the types now costs hosts one Rector run instead of two.
    classes, Stimulus identifiers, template paths, form theme blocks and the posted field names (`wizard_flow[…]`):
    stored data, links in mails already sent, host template overrides and the website scripts depend on them. The
    renamed form types pin their block prefix for that reason.
-5. **Compatibility until 1.0.** `FormWizardNames::MOVED` maps every renamed type a 0.5 host could use (`@api` in
-   0.5, plus the two entities named in host configuration) to its new name; the Rector set `rector/hive-rename.php`
-   reads the same map. `FormWizardNames::OLD_TWIG_FUNCTIONS` maps the old Twig function names, which
-   `OldTwigFunctionNames` resolves as an undefined-function callback with a deprecation. The component and the makers
-   get no bridge: the component is one tag in a page template, the makers are run by hand. Every name from before
-   Yiggle Hive is removed in 1.0, so hosts never carry an alias into the stable API.
+5. **No aliases.** Old names stop working in 0.6 ([ADR 030](030-target-architecture-before-1-0.md)). The Rector set
+   `rector/hive-rename.php` maps every renamed type a 0.5 host could use (`@api` in 0.5, plus the two entities named
+   in host configuration) to its new name; UPGRADE.md lists the Twig functions, the component and the makers.
 6. **Data.** Sulu stores the form class in per-form permissions (`se_access_controls.entityClass`); the 0.6 migration
    moves both the 0.5 name and the name of an earlier 0.6 build to `Form`.
 
 ## Consequences
 
 *Positive.* The code reads in the language editors and hosts use, and new contexts do not inherit the old product
-name. Hosts migrate once, with Rector for PHP and deprecations for Twig.
+name. Hosts migrate once, with Rector for PHP and the UPGRADE.md tables for the rest.
 
 *Negative.* `FormInterface`, `FormFactoryInterface` and `Form` share short names with Symfony Form types; a class that
 needs both imports one under an alias. Form theme blocks and posted field names still say `wizard`, which a reader

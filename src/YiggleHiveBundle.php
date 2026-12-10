@@ -24,15 +24,11 @@ use Yiggle\Hive\Form\Infrastructure\Symfony\DependencyInjection\Compiler\Setting
 use Yiggle\Hive\Ordering\Application\OrderLine\AsOrderLineSource;
 use Yiggle\Hive\Ordering\Infrastructure\Symfony\OrderLineSourceKindsPass;
 use Yiggle\Hive\Payment\Application\AsPaymentProvider;
-use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
-use Yiggle\Hive\Shared\Infrastructure\Compat\FormWizardNames;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\ReplacedModelMetadataListener;
-use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\FormWizardNamesPass;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\RegisterIntlExtensionPass;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\ResolveTargetEntitiesPass;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\SetupCheckFactsPass;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\UniqueTaggedKeysPass;
-use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\FormWizardConfigExtension;
 use Yiggle\Hive\Submission\Domain\Model\BaseSubmission;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -81,13 +77,9 @@ final class YiggleHiveBundle extends AbstractBundle
     {
         parent::build($container);
 
-        $container->registerExtension(new FormWizardConfigExtension());
-
         // Run after autoconfiguration and before Twig collects its extension services.
         $container->addCompilerPass(new RegisterIntlExtensionPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 5);
         $container->addCompilerPass(new ResolveTargetEntitiesPass());
-        // Before SetupCheckFactsPass, so the setup checks see the Messenger routing under the current names.
-        $container->addCompilerPass(new FormWizardNamesPass());
         $container->addCompilerPass(new SetupCheckFactsPass());
         $container->addCompilerPass(new OrderLineSourceKindsPass());
         // After decoration, so a decorator that replaces a bundle section is the one checked.
@@ -131,8 +123,6 @@ final class YiggleHiveBundle extends AbstractBundle
     #[\Override]
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        self::mergeOldConfiguration($builder);
-
         // Prepended config of bundles that load before this one (sulu_admin) reads the model parameters.
         foreach (self::OBJECTS as $name => $object) {
             $builder->setParameter(
@@ -151,25 +141,6 @@ final class YiggleHiveBundle extends AbstractBundle
     public function getPath(): string
     {
         return \dirname(__DIR__);
-    }
-
-    /**
-     * Configuration under the key from before the rename comes first, so the current key wins where both set an option.
-     */
-    private static function mergeOldConfiguration(ContainerBuilder $builder): void
-    {
-        // The kernel gives every registered extension an empty configuration, so only a non-empty one means the key is used.
-        $oldConfigs = array_values(array_filter($builder->getExtensionConfig(FormWizardNames::OLD_CONFIG_ROOT), static fn (array $config): bool => $config !== []));
-        if ($oldConfigs === []) {
-            return;
-        }
-
-        foreach (array_reverse($oldConfigs) as $oldConfig) {
-            $builder->prependExtensionConfig('yiggle_hive', $oldConfig);
-        }
-
-        trigger_deprecation('yiggle/hive-bundle', '0.6', 'The "%s" configuration key is deprecated, use "yiggle_hive" instead; it will be removed in 1.0.', FormWizardNames::OLD_CONFIG_ROOT);
-        $builder->setParameter(SetupCheckParameters::DEPRECATED_NAMES, [FormWizardNames::OLD_CONFIG_ROOT]);
     }
 
     /**

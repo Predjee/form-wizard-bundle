@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Integration\Submission\UserInterface\Twig;
 
-use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -27,18 +26,6 @@ final class HiveFormTwigFunctionTest extends IntegrationTestCase
 
         self::assertStringContainsString('action="/_wizard/twig-wizard"', $html);
         self::assertStringContainsString('wizard_flow[step-contact][name]', $html);
-    }
-
-    #[IgnoreDeprecations]
-    public function testTheNameFromBeforeTheRenameStillRendersTheForm(): void
-    {
-        $this->createWizard('twig-wizard');
-        $this->pushRequest();
-
-        $this->expectUserDeprecationMessage('Since yiggle/hive-bundle 0.6: The "form_wizard" Twig function is deprecated, use "hive_form" instead; it will be removed in 1.0.');
-        $html = $this->render('{{ form_wizard("twig-wizard") }}');
-
-        self::assertStringContainsString('action="/_wizard/twig-wizard"', $html);
     }
 
     public function testUnknownFormRendersNothing(): void

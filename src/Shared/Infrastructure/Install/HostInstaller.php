@@ -6,7 +6,6 @@ namespace Yiggle\Hive\Shared\Infrastructure\Install;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Shared\Application\Check\CheckResult;
-use Yiggle\Hive\Shared\Infrastructure\Compat\FormWizardNames;
 
 /**
  * The two host files a Flex recipe would set up: the route imports and the Stimulus controllers. Inspects them, and
@@ -25,8 +24,6 @@ final readonly class HostInstaller
     private const string CONTROLLERS_LABEL = 'Stimulus controllers';
 
     private const string PACKAGE = '@yiggle/hive-bundle';
-
-    private const string OLD_PACKAGE = '@' . FormWizardNames::OLD_ASSET_NAMESPACE;
 
     private const string ROUTES = <<<'YAML'
         # Added by bin/console yiggle:hive:install.
@@ -54,12 +51,6 @@ final readonly class HostInstaller
     {
         foreach ($this->routeFiles() as $file) {
             $content = (string) file_get_contents($this->projectDir . '/' . $file);
-            if (str_contains($content, '@' . FormWizardNames::OLD_BUNDLE_NAME . '/')) {
-                return CheckResult::error(self::ROUTES_LABEL, \sprintf('%s imports the routes through @%s, which no longer exists; write @YiggleHiveBundle instead.', $file, FormWizardNames::OLD_BUNDLE_NAME));
-            }
-            if (preg_match('/type:\s*[\'"]?' . FormWizardNames::OLD_CONFIG_ROOT . '\b/', $content) === 1) {
-                return CheckResult::warning(self::ROUTES_LABEL, \sprintf('%s imports the routes with the type "%s", which stops working in 1.0; write "yiggle_hive".', $file, FormWizardNames::OLD_CONFIG_ROOT));
-            }
             if (str_contains($content, '@YiggleHiveBundle/config/routes/') || preg_match('/type:\s*[\'"]?yiggle_hive\b/', $content) === 1) {
                 return CheckResult::ok(self::ROUTES_LABEL, \sprintf('Imported in %s.', $file));
             }
@@ -101,16 +92,6 @@ final readonly class HostInstaller
             $packages = new \stdClass();
         }
 
-        $moved = false;
-        if (! isset($packages->{self::PACKAGE}) && isset($packages->{self::OLD_PACKAGE})) {
-            if (! $install) {
-                return CheckResult::warning(self::CONTROLLERS_LABEL, \sprintf('%s registers the controllers under "%s", which stops working in 1.0; %s.', self::CONTROLLERS_FILE, self::OLD_PACKAGE, self::INSTALL_HINT));
-            }
-            $packages->{self::PACKAGE} = $packages->{self::OLD_PACKAGE};
-            unset($packages->{self::OLD_PACKAGE});
-            $moved = true;
-        }
-
         $registered = $packages->{self::PACKAGE} ?? new \stdClass();
         if (! $registered instanceof \stdClass) {
             return CheckResult::error(self::CONTROLLERS_LABEL, \sprintf('"%s" in %s is not an object.', self::PACKAGE, self::CONTROLLERS_FILE));
@@ -123,7 +104,7 @@ final readonly class HostInstaller
                 : CheckResult::warning(self::CONTROLLERS_LABEL, \sprintf('Not registered in %s: %s; %s.', self::CONTROLLERS_FILE, implode(', ', $missing), self::INSTALL_HINT));
         }
 
-        if ($missing === [] && ! $moved && is_file($path)) {
+        if ($missing === [] && is_file($path)) {
             return CheckResult::ok(self::CONTROLLERS_LABEL, \sprintf('All %d controllers were already registered in %s.', \count($available), self::CONTROLLERS_FILE));
         }
 
@@ -137,10 +118,9 @@ final readonly class HostInstaller
         }
         file_put_contents($path, json_encode($json, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_THROW_ON_ERROR) . "\n");
 
-        return CheckResult::ok(self::CONTROLLERS_LABEL, implode(' ', array_filter([
-            $moved ? \sprintf('Moved the controllers from "%s" to "%s".', self::OLD_PACKAGE, self::PACKAGE) : null,
-            $missing !== [] ? \sprintf('Registered %s in %s.', implode(', ', $missing), self::CONTROLLERS_FILE) : null,
-        ])));
+        return CheckResult::ok(self::CONTROLLERS_LABEL, $missing === []
+            ? \sprintf('Created %s.', self::CONTROLLERS_FILE)
+            : \sprintf('Registered %s in %s.', implode(', ', $missing), self::CONTROLLERS_FILE));
     }
 
     /**

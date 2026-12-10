@@ -72,12 +72,9 @@ those cycles are known debt ([ADR 031](../adr/031-contexts-after-the-commerce-sp
 `config/services/<context>.php` per context with the money contexts last, so they can replace core aliases. Each
 money context registers nothing while `yiggle_hive.commerce.enabled` is false.
 
-The names from before the rename to Yiggle Hive live in one place, `Shared\Infrastructure\Compat\FormWizardNames`
-([ADR 023](../adr/023-one-package-with-catalog-and-shop.md)). Composer loads it first; it adds the old names of a class
-as soon as the class loads, because PHP does not autoload for a type declaration. `FormWizardNamesPass` covers what
-Symfony matches by the written name: service ids, event listeners and Messenger routing. `OldTwigFunctionNames`
-resolves the old Twig function names ([ADR 032](../adr/032-names-in-the-domain-language.md)). `PublicApiTest` fails
-when an old name shows up anywhere else. All of it is removed in 1.0.
+The names from before the rename to Yiggle Hive are gone without aliases; only the released migrations keep their
+namespace `Yiggle\FormWizardBundle\Migrations`, so `doctrine_migration_versions` keeps matching. Hosts rename
+with the Rector set `rector/hive-rename.php` and UPGRADE.md. `PublicApiTest` fails when an old name shows up again.
 
 ## Website request
 
