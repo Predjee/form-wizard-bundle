@@ -37,6 +37,26 @@ final class XlsxWriterTest extends TestCase
         self::assertStringContainsString('_xlnm._FilterDatabase', $workbook);
     }
 
+    public function testAnAmountShowsTheDecimalsOfItsCurrency(): void
+    {
+        $writer = new XlsxWriter('Amounts');
+        $writer->addHeader(['Euro', 'Yen', 'Dinar']);
+        $writer->addRow([new ExportAmount(1250, Currency::of('EUR')), new ExportAmount(1500, Currency::of('JPY')), new ExportAmount(1250, Currency::of('KWD'))]);
+        $path = $writer->finish();
+
+        $zip = new \ZipArchive();
+        self::assertTrue($zip->open($path));
+        $sheet = (string) $zip->getFromName('xl/worksheets/sheet1.xml');
+        $styles = (string) $zip->getFromName('xl/styles.xml');
+        $zip->close();
+        unlink($path);
+
+        self::assertMatchesRegularExpression('/<c r="A2" s="3"><v>12\.5<\/v>/', $sheet);
+        self::assertMatchesRegularExpression('/<c r="B2" s="4"><v>1500<\/v>/', $sheet);
+        self::assertMatchesRegularExpression('/<c r="C2" s="5"><v>1\.25<\/v>/', $sheet);
+        self::assertStringContainsString('formatCode="#,##0.000"', $styles);
+    }
+
     public function testStripsCharactersThatAreInvalidInXml(): void
     {
         $writer = new XlsxWriter();
