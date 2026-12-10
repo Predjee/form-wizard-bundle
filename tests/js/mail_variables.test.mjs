@@ -1,8 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { insertAt, mailVariables } from '../../assets/admin/notification/mail/mailVariables.js';
+import { generalVariables, insertAt, mailVariables, setGeneralVariables } from '../../assets/admin/notification/mail/mailVariables.js';
 
 const labels = { step: 'Step', general: { reference: 'Reference', date: 'Date', total: 'Total', payment_status: 'Status', form: 'Form' } };
+
+test('offers the general variables the admin config names, or the core ones without it', () => {
+  setGeneralVariables(undefined);
+  assert.deepEqual(generalVariables(), ['reference', 'date', 'form']);
+
+  setGeneralVariables(['reference', 'date', 'total', 'payment_status', 'form']);
+  assert.deepEqual(generalVariables(), ['reference', 'date', 'total', 'payment_status', 'form']);
+});
 
 test('lists general variables and named fields by label', () => {
   const variables = mailVariables([{ fields: [{ name: 'first_name', label: 'First name' }, { name: '' }] }, { fields: [{ name: 'first_name' }, { name: 'city' }] }], labels);

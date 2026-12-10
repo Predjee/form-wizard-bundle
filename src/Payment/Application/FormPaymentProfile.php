@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Payment\Application;
 
-use Yiggle\Hive\Form\Application\Commerce\FormPaymentProfileInterface;
+use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 
@@ -17,6 +17,18 @@ final readonly class FormPaymentProfile implements FormPaymentProfileInterface
         private FormPaymentSettingsRepositoryInterface $settings,
         private FormCharges $charges,
     ) {
+    }
+
+    #[\Override]
+    public function offersPrices(): bool
+    {
+        return true;
+    }
+
+    #[\Override]
+    public function offersPayments(): bool
+    {
+        return true;
     }
 
     #[\Override]

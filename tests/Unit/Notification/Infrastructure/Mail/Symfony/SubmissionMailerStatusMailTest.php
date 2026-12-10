@@ -9,7 +9,6 @@ use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\RawMessage;
 use Symfony\Component\Translation\IdentityTranslator;
-use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Domain\Mail\StatusMail;
@@ -26,7 +25,9 @@ use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tests\Support\Notification\BuildsSubmissionMailer;
+use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Payment\InMemorySubmissionPayments;
+use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
 
 final class SubmissionMailerStatusMailTest extends TestCase
 {
@@ -114,7 +115,7 @@ final class SubmissionMailerStatusMailTest extends TestCase
         $urls->method('generate')->willReturn('https://example.test/_wizard/pay/sub?fw_sig=x');
 
         $notifier = self::submissionMailer($mailer, new FieldValueMapper(), new IdentityTranslator(), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator, contextProviders: [
-            new PaymentMailContextProvider(new InMemorySubmissionPayments(), new CommerceFeature(true), new IdentityTranslator(), $urls),
+            new PaymentMailContextProvider(new InMemorySubmissionPayments(), PaymentProfiles::charges(new InMemoryFormPaymentSettings()), new IdentityTranslator(), $urls),
         ]);
         $result = $notifier->sendStatusMail($submission, StatusMailType::PaymentReminder);
 

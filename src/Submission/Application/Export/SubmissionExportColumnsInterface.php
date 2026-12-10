@@ -11,7 +11,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 /**
  * Adds columns to the submission export, after the fixed columns and before the answers.
  *
- * @internal
+ * @api
  */
 #[AutoconfigureTag(self::TAG)]
 interface SubmissionExportColumnsInterface

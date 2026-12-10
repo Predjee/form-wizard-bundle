@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Notification\Application\Mail\Port;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -24,7 +25,12 @@ interface MailContextProviderInterface
     public function context(FormInterface $form, SubmissionInterface $submission, bool $statusMail): array;
 
     /**
+     * @return list<string> the variables the editor's picker offers; variables() may add aliases of them
+     */
+    public function variableNames(): array;
+
+    /**
      * @return array<string, string> variables for subject and intro text, keyed by name
      */
-    public function variables(FormInterface $form, SubmissionInterface $submission): array;
+    public function variables(FormInterface $form, SubmissionInterface $submission, ReceiptInterface $receipt): array;
 }

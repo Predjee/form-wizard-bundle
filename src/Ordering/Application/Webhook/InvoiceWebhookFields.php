@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\Application\Webhook;
 
-use Yiggle\Hive\Notification\Application\Webhook\Payload\WebhookSubmissionFieldsInterface;
+use Yiggle\Hive\Notification\Application\Webhook\Payload\WebhookPayloadContributorInterface;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceType;
 use Yiggle\Hive\Ordering\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -14,7 +14,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  *
  * @internal
  */
-final readonly class InvoiceWebhookFields implements WebhookSubmissionFieldsInterface
+final readonly class InvoiceWebhookFields implements WebhookPayloadContributorInterface
 {
     public function __construct(
         private InvoiceRepositoryInterface $invoices,
@@ -22,7 +22,7 @@ final readonly class InvoiceWebhookFields implements WebhookSubmissionFieldsInte
     }
 
     #[\Override]
-    public function fields(SubmissionInterface $submission): array
+    public function submissionFields(SubmissionInterface $submission): array
     {
         $numbers = [
             InvoiceType::Invoice->value => null,
@@ -36,5 +36,11 @@ final readonly class InvoiceWebhookFields implements WebhookSubmissionFieldsInte
             'invoiceNumber' => $numbers[InvoiceType::Invoice->value],
             'creditNoteNumber' => $numbers[InvoiceType::CreditNote->value],
         ];
+    }
+
+    #[\Override]
+    public function sections(SubmissionInterface $submission): array
+    {
+        return [];
     }
 }

@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Processing\Application\Monitoring;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
-use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
+use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Notification\Application\Mail\Confirmation\ConfirmationDelivery;
 use Yiggle\Hive\Notification\Application\Mail\MessageHandler\SendConfirmationMailsHandler;
 use Yiggle\Hive\Notification\Application\Mail\Type\LifecycleMailTypeRegistry;
@@ -33,7 +33,7 @@ final readonly class ProcessingOverviewBuilder
         private ProcessingQueryInterface $submissions,
         private ProcessingHealth $health,
         private LifecycleMailTypeRegistry $mailTypes,
-        private CommerceFeature $commerce,
+        private FormPaymentProfileInterface $payments,
         #[Autowire(param: 'yiggle_hive.processing.queue_transport')]
         private string $queueTransport,
         #[Autowire(param: 'yiggle_hive.processing.failure_transport')]
@@ -115,7 +115,7 @@ final readonly class ProcessingOverviewBuilder
             'registrations' => array_sum($statuses),
             'mails' => $mails,
         ];
-        if (! $this->commerce->isEnabled()) {
+        if (! $this->payments->offersPayments()) {
             return $throughput;
         }
 

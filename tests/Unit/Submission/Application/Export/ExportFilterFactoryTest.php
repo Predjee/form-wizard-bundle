@@ -8,13 +8,14 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Translation\IdentityTranslator;
-use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
 use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Submission\Application\Export\ExportFilterFactory;
 use Yiggle\Hive\Submission\Application\Export\SpreadsheetExportWriterInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
 
 final class ExportFilterFactoryTest extends TestCase
 {
@@ -89,7 +90,7 @@ final class ExportFilterFactoryTest extends TestCase
         return new ExportFilterFactory(
             new ConditionFieldTypes(new FieldTypeRegistry(new ServiceLocator([]))),
             new IdentityTranslator(),
-            new CommerceFeature(true),
+            PaymentProfiles::of(new InMemoryFormPaymentSettings()),
             $this->createStub(SpreadsheetExportWriterInterface::class),
         );
     }

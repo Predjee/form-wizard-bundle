@@ -18,7 +18,6 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
-use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Application\Kind\FormKindInterface;
 use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
 
@@ -52,7 +51,6 @@ final class FormAdmin extends Admin
     public function __construct(
         private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
         private readonly SecurityCheckerInterface $securityChecker,
-        private readonly CommerceFeature $commerce = new CommerceFeature(true),
         private readonly ?ActivityViewBuilderFactoryInterface $activityViewBuilderFactory = null,
         private readonly ?ReferenceViewBuilderFactoryInterface $referenceViewBuilderFactory = null,
         private readonly FormKindRegistry $kinds = new FormKindRegistry(),
@@ -129,25 +127,6 @@ final class FormAdmin extends Admin
                 ],
             ],
         ];
-    }
-
-    /**
-     * Read by the admin JavaScript, also when the commerce module is off.
-     *
-     * @return array{commerceEnabled: bool}
-     */
-    #[\Override]
-    public function getConfig(): array
-    {
-        return [
-            'commerceEnabled' => $this->commerce->isEnabled(),
-        ];
-    }
-
-    #[\Override]
-    public function getConfigKey(): string
-    {
-        return 'yiggle_hive';
     }
 
     /**

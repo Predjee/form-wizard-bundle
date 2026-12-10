@@ -26,6 +26,7 @@ extending a class that is not `Base*` or `Abstract*`, is unsupported and may bre
 | Count stock kept elsewhere, with places held while a payment is open | [Availability and reservations](availability.md) | Autoconfigured interface |
 | Send mails for own lifecycle states, or own mail designs | [Mails](mails.md) | Autoconfigured interface, `mail.templates` |
 | Include own data in privacy exports | [Personal data](personal-data.md) | Autoconfigured interface |
+| Send own data to webhook receivers or the export | [Webhook keys and export columns](webhook-and-export-data.md) | Autoconfigured interface |
 | Use another captcha than Turnstile | [Captcha](captcha.md) | Service alias |
 | Change markup and styling | [Templates and styling](templates.md) | `theme.*`, template overrides |
 | Add or replace browser behaviour | [Stimulus controllers](stimulus.md) | `assets/controllers.json`, `hive_form_attributes()` |
@@ -40,7 +41,5 @@ Some things look like they should be pluggable but are fixed on purpose. Use the
 |--------|-----------------|-----------------|
 | A new condition operator | The PHP evaluator and its JavaScript mirror must agree exactly ([ADR 011](../../adr/011-one-condition-evaluator.md)). | Choose which operators your field type offers with `getSupportedConditionOperators()`, from `ConditionOperator`. |
 | A new mail variable | Variables come from the form's fields, so editors see them in the mail tab. | Add a field (a `hidden` field for fixed values), or add the value in your own mail template. |
-| Own keys in the webhook payload | The payload is a versioned contract for receivers. | Listen to `SubmissionCompletedEvent` and send your own request from a Messenger handler, see [Events](events.md). |
-| An own export column | The export writes the form's fields and the bundle's columns. | Add a column to the admin list with `SubmissionListColumnInterface`, see [Own data](own-data.md#own-columns-in-the-admin-lists), or read submissions through `FormProviderInterface`. |
 
 When you need a hook that is not on this page, open an issue: adding one is a minor release with a new `@api` type.

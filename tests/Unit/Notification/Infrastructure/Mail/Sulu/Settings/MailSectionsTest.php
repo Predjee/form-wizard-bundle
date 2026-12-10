@@ -8,9 +8,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Validation;
 use Yiggle\Hive\Form\Application\Admin\AdminConditionParser;
-use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
 use Yiggle\Hive\Form\Application\Mail\MailTemplateRegistry;
+use Yiggle\Hive\Form\Application\Pricing\NoPaymentProfile;
 use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\Form;
@@ -169,7 +169,7 @@ final class MailSectionsTest extends TestCase
     {
         return new AdminMailSection(
             $this->conditionFieldTypes(),
-            new CommerceFeature(false),
+            new NoPaymentProfile(),
             new AdminConditionParser(),
             Validation::createValidator(),
         );
@@ -177,7 +177,7 @@ final class MailSectionsTest extends TestCase
 
     private function customerMail(): CustomerMailSection
     {
-        return new CustomerMailSection($this->conditionFieldTypes(), new CommerceFeature(false), new AdminConditionParser());
+        return new CustomerMailSection($this->conditionFieldTypes(), new NoPaymentProfile(), new AdminConditionParser());
     }
 
     private function conditionFieldTypes(): ConditionFieldTypes

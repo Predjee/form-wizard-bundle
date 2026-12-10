@@ -85,7 +85,7 @@ Attributes and interfaces add these tags through autoconfiguration; you rarely w
 | Function | Returns |
 |----------|---------|
 | `hive_form(id)` | The rendered wizard with that form UUID, inside its Turbo frame. |
-| `hive_commerce_enabled()` | Whether Commerce is enabled. |
+| `hive_costs_money(form)` | Whether the form has prices. |
 | `hive_shows_receipt(wizard)` | Whether the form shows a receipt. |
 | `hive_class(element, extra = '')` | Hook class, configured classes and `extra`. |
 | `hive_width_class(width)` | `yw-col-N` plus `theme.classes.width_N`. |

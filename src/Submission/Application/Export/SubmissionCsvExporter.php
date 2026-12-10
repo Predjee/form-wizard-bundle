@@ -6,7 +6,8 @@ namespace Yiggle\Hive\Submission\Application\Export;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
+use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
+use Yiggle\Hive\Form\Application\Pricing\NoPaymentProfile;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\VisibilityMap;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
@@ -42,7 +43,7 @@ final readonly class SubmissionCsvExporter
         private FieldTypeRegistryInterface $fieldTypes,
         private string $translationDomain = self::TRANSLATION_DOMAIN,
         ?FileDownloadUrlGeneratorInterface $downloads = null,
-        private CommerceFeature $commerce = new CommerceFeature(true),
+        private FormPaymentProfileInterface $payments = new NoPaymentProfile(),
         #[AutowireIterator(SubmissionExportColumnsInterface::TAG)]
         private iterable $columns = [],
     ) {
@@ -59,12 +60,12 @@ final readonly class SubmissionCsvExporter
             $this->trans('submission.csv.reference_id'),
         ];
 
-        if ($this->commerce->costsMoney($wizard)) {
+        if ($this->payments->costsMoney($wizard)) {
             $headers[] = $this->totalHeader($wizard);
             $headers[] = $this->trans('submission.csv.total_excl_vat');
             $headers[] = $this->trans('submission.csv.vat');
         }
-        if ($this->commerce->collectsPayment($wizard)) {
+        if ($this->payments->collectsPayment($wizard)) {
             $headers[] = $this->trans('submission.csv.status');
         }
         foreach ($this->columns as $columns) {
@@ -75,7 +76,7 @@ final readonly class SubmissionCsvExporter
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
                 if ($this->fieldTypes->takesAnswers($field->getType())) {
-                    array_push($headers, ...$this->fieldCells->columns($field, $this->commerce->costsMoney($wizard)));
+                    array_push($headers, ...$this->fieldCells->columns($field, $this->payments->costsMoney($wizard)));
                 }
             }
         }
@@ -90,7 +91,7 @@ final readonly class SubmissionCsvExporter
      */
     public function rowsForSubmission(FormInterface $wizard, SubmissionInterface $submission): array
     {
-        if ($this->commerce->collectsPayment($wizard) && $submission->getStatus() !== SubmissionStatus::Completed) {
+        if ($this->payments->collectsPayment($wizard) && $submission->getStatus() !== SubmissionStatus::Completed) {
             return [];
         }
 
@@ -127,7 +128,7 @@ final readonly class SubmissionCsvExporter
             }
         }
 
-        $storedReceipts = $this->commerce->costsMoney($wizard) ? $this->receipts->storedOf($submissions) : [];
+        $storedReceipts = $this->payments->costsMoney($wizard) ? $this->receipts->storedOf($submissions) : [];
 
         foreach ($submissions as $submission) {
             yield from $this->rowsOf($wizard, $submission, $filter, $extraCells[$submission->getUuid()] ?? [], $storedReceipts);
@@ -154,7 +155,7 @@ final readonly class SubmissionCsvExporter
      */
     private function rowsOf(FormInterface $wizard, SubmissionInterface $submission, SubmissionExportFilter $filter, array $extraCells, array $storedReceipts): array
     {
-        $costsMoney = $this->commerce->costsMoney($wizard);
+        $costsMoney = $this->payments->costsMoney($wizard);
         $visibility = $this->conditionEvaluator->visibleFields($wizard, $submission->getData());
         $data = $visibility->filter($submission->getData());
 
@@ -231,7 +232,7 @@ final readonly class SubmissionCsvExporter
             $cells[$this->trans('submission.csv.total_excl_vat')] = new ExportAmount($receipt->getSubtotalCents());
             $cells[$this->trans('submission.csv.vat')] = new ExportAmount($receipt->getVatCents());
         }
-        if ($this->commerce->collectsPayment($wizard)) {
+        if ($this->payments->collectsPayment($wizard)) {
             $cells[$this->trans('submission.csv.status')] = $this->trans('submission.status.' . $submission->getStatus()->value);
         }
 
@@ -263,6 +264,6 @@ final readonly class SubmissionCsvExporter
      */
     private function totalHeader(FormInterface $wizard): string
     {
-        return $this->trans($this->commerce->collectsPayment($wizard) ? 'submission.csv.total_paid' : 'submission.csv.total');
+        return $this->trans($this->payments->collectsPayment($wizard) ? 'submission.csv.total_paid' : 'submission.csv.total');
     }
 }

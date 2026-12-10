@@ -10,9 +10,9 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
 use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
+use Yiggle\Hive\Form\Application\Pricing\NoPaymentProfile;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\ConditionFieldMetadataFactory;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FieldMetadataFactory;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FieldMetadataVisitor;
@@ -54,7 +54,7 @@ final class FieldMetadataVisitorTest extends TestCase
         $conditionFields = new ConditionFieldMetadataFactory(new ConditionFieldTypes($registry), $translator);
         $visitor = new FieldMetadataVisitor(
             $registry,
-            new FieldMetadataFactory($registry, $translator, $conditionFields, new CommerceFeature(false)),
+            new FieldMetadataFactory($registry, $translator, $conditionFields, new NoPaymentProfile()),
             $translator,
             $conditionFields,
         );
@@ -132,7 +132,7 @@ final class FieldMetadataVisitorTest extends TestCase
 
         return new FieldMetadataVisitor(
             $registry,
-            new FieldMetadataFactory($registry, $translator, $conditionFields, new CommerceFeature(false)),
+            new FieldMetadataFactory($registry, $translator, $conditionFields, new NoPaymentProfile()),
             $translator,
             $conditionFields,
             $editor,

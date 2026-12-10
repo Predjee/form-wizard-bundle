@@ -14,7 +14,7 @@ use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
+use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
@@ -47,7 +47,7 @@ final readonly class SubmissionFlow
         private FlowReturnUrl $returnUrl,
         private ConditionEvaluatorInterface $conditionEvaluator,
         private FlowPrefill $prefill,
-        private CommerceFeature $commerce,
+        private FormPaymentProfileInterface $payments,
         private SubmitGate $gate,
         private ?TranslatorInterface $translator = null,
         private LoggerInterface $logger = new NullLogger(),
@@ -90,7 +90,7 @@ final readonly class SubmissionFlow
         if ($flow->isSubmitted() && $flow->isValid() && ($flow->isFinished() || $this->movedPastLastVisibleStep($flow, $wizard, $submittedStep))) {
             return $preview
                 ? $this->finishPreview($request, $flow, $wizard, $receipt)
-                : $this->finish($request, $flow, $wizard, $receipt, $currency ?? $this->commerce->currency($wizard));
+                : $this->finish($request, $flow, $wizard, $receipt, $currency ?? $this->payments->currency($wizard));
         }
 
         $status = ($flow->getStepForm()->isSubmitted() && ! $flow->getStepForm()->isValid())

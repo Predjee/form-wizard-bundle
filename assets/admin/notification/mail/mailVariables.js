@@ -1,15 +1,14 @@
 // Variables an editor can insert into mail subjects and texts; rendered by MailTemplateRenderer.
 
-const ALL_GENERAL_VARIABLES = ['reference', 'date', 'total', 'payment_status', 'form'];
-const COMMERCE_VARIABLES = ['total', 'payment_status'];
-let commerceEnabled = true;
+const CORE_GENERAL_VARIABLES = ['reference', 'date', 'form'];
+let general = CORE_GENERAL_VARIABLES;
 
-// Set from the admin config (yiggle_hive.commerceEnabled); price variables are hidden without commerce.
-export const setCommerceEnabled = (enabled) => {
-  commerceEnabled = enabled !== false;
+// Set from the admin config (yiggle_hive_notification.generalMailVariables): the core and its contributors.
+export const setGeneralVariables = (names) => {
+  general = Array.isArray(names) && names.every((name) => typeof name === 'string') ? [...names] : CORE_GENERAL_VARIABLES;
 };
 
-export const generalVariables = () => ALL_GENERAL_VARIABLES.filter((name) => commerceEnabled || !COMMERCE_VARIABLES.includes(name));
+export const generalVariables = () => [...general];
 
 const DISPLAY_ONLY_TYPES = ['content_block'];
 

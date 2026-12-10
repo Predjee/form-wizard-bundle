@@ -15,8 +15,8 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsBlockType;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsPayload;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
-use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
+use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
@@ -29,7 +29,7 @@ final readonly class AdminMailSection implements FormSettingsSectionInterface, F
 {
     public function __construct(
         private ConditionFieldTypes $conditionFieldTypes,
-        private CommerceFeature $commerce,
+        private FormPaymentProfileInterface $payments,
         private AdminConditionParser $conditions,
         private ValidatorInterface $validator,
     ) {
@@ -95,7 +95,7 @@ final readonly class AdminMailSection implements FormSettingsSectionInterface, F
         $section->field('subject', 'fw_mail_subject', 'yiggle_hive.form.email.subject_admin');
         $section->field('mailTextAdmin', 'fw_mail_text', 'yiggle_hive.form.email.admin_email_text');
         $section->checkbox('includeFormCopyInAdminMail', 'yiggle_hive.form.email.include_copy_admin')->colspan(6);
-        if ($this->commerce->isEnabled()) {
+        if ($this->payments->offersPrices()) {
             $section->checkbox('includeReceiptInAdminMail', 'yiggle_hive.form.email.include_receipt')->colspan(6);
         }
     }

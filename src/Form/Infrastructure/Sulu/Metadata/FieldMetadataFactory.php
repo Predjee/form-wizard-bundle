@@ -8,8 +8,8 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\OptionMetadata;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Application\OptionSource\OptionSourceRegistry;
+use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Form\Application\Pricing\NoTaxRatePercentages;
 use Yiggle\Hive\Form\Application\Pricing\TaxRatePercentagesInterface;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
@@ -39,7 +39,7 @@ use Yiggle\Hive\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
 final readonly class FieldMetadataFactory
 {
     /**
-     * Price inputs of the *_with_price field types; hidden when commerce is disabled.
+     * Price inputs of the *_with_price field types; hidden where forms carry no prices.
      */
     private const array PRICE_PROPERTIES = ['price', 'receiptLabel'];
 
@@ -49,7 +49,7 @@ final readonly class FieldMetadataFactory
         private FieldTypeRegistryInterface $registry,
         private TranslatorInterface $translator,
         private ConditionFieldMetadataFactory $conditionFields,
-        private CommerceFeature $commerce,
+        private FormPaymentProfileInterface $payments,
         TaxRatePercentagesInterface $taxRates = new NoTaxRatePercentages(),
         private OptionSourceRegistry $optionSources = new OptionSourceRegistry(),
     ) {
@@ -78,13 +78,13 @@ final readonly class FieldMetadataFactory
             $this->mapPropertyToMetadata($fieldType, $propertyConfig, $locale);
         }
 
-        if ($handler instanceof PriceAwareFieldTypeHandlerInterface && $this->commerce->isEnabled()) {
+        if ($handler instanceof PriceAwareFieldTypeHandlerInterface && $this->payments->offersPrices()) {
             $this->settings->addVat($fieldType, $locale);
         }
 
         $roles = array_values(array_filter(
             FieldRole::forType($key),
-            fn (FieldRole $role): bool => ! $role->isForPayments() || $this->commerce->isEnabled(),
+            fn (FieldRole $role): bool => ! $role->isForPayments() || $this->payments->offersPayments(),
         ));
         if ($prefillable && $roles !== []) {
             $this->settings->addRole($fieldType, $roles, $locale);
@@ -103,7 +103,7 @@ final readonly class FieldMetadataFactory
     public function mapPropertyToMetadata(FormMetadata $parent, array $config, string $locale): void
     {
         $name = $config['name'] ?? null;
-        if (! $name || (! $this->commerce->isEnabled() && \in_array($name, self::PRICE_PROPERTIES, true))) {
+        if (! $name || (! $this->payments->offersPrices() && \in_array($name, self::PRICE_PROPERTIES, true))) {
             return;
         }
 

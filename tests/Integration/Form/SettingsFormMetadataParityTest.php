@@ -16,10 +16,10 @@ use Yiggle\Hive\Discount\Infrastructure\Sulu\Settings\DiscountCodesSection;
 use Yiggle\Hive\Form\Application\Admin\AdminConditionParser;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
-use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
 use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
 use Yiggle\Hive\Form\Application\Mail\MailTemplateRegistry;
+use Yiggle\Hive\Form\Application\Pricing\NoPaymentProfile;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormSchema;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAdvancedSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAfterSendingSection;
@@ -176,7 +176,7 @@ final class SettingsFormMetadataParityTest extends TestCase
      */
     private function sections(bool $commerce): array
     {
-        $feature = new CommerceFeature($commerce);
+        $feature = $commerce ? PaymentProfiles::of(new InMemoryFormPaymentSettings()) : new NoPaymentProfile();
         $conditionFieldTypes = new ConditionFieldTypes(new FieldTypeRegistry(new ServiceLocator([])));
         $templates = new MailTemplateRegistry([
             'brand' => [

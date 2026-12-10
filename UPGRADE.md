@@ -308,7 +308,8 @@ short name with Symfony's form interface: import one of them under an alias wher
 | 0.5 | 0.6 |
 |-----|-----|
 | `form_wizard()` | `hive_form()` |
-| `form_wizard_locale()`, `form_wizard_shows_receipt()`, `form_wizard_commerce_enabled()` | `hive_form_locale()`, `hive_shows_receipt()`, `hive_commerce_enabled()` |
+| `form_wizard_locale()`, `form_wizard_shows_receipt()` | `hive_form_locale()`, `hive_shows_receipt()` |
+| `form_wizard_commerce_enabled()` | `hive_costs_money(form)`, see [money questions](#05-to-06-money-questions) |
 | `form_wizard_order_notices()` | `hive_order_notices()` |
 | `yw_class()`, `yw_width_class()`, `yw_heading()`, `yw_page_template()`, `yw_form_attributes()`, `yw_captcha()` | `hive_class()`, `hive_width_class()`, `hive_heading()`, `hive_page_template()`, `hive_form_attributes()`, `hive_captcha()` |
 
@@ -322,6 +323,22 @@ any more. A copy of its template moves from `submission/wizard/FormWizard.html.t
 
 **Per-form permissions.** The migration moves Sulu's per-form permissions to the new form class name, also on a
 development database that already ran an earlier 0.6 build.
+
+## 0.5 to 0.6: money questions
+
+The core no longer reads the commerce switch; it asks the money contexts
+([ADR 033](docs/adr/033-money-questions-through-a-port-and-contributors.md)). Nothing changes for editors and
+visitors.
+
+- **Twig.** `hive_commerce_enabled()` is gone. Ask about the form instead: `hive_costs_money(form)` or
+  `hive_shows_receipt(form)`.
+- **Webhook payload.** Without payments, `submission.currency`, `submission.totalCents` and `receipt` are left out
+  instead of `null`. A receiver that reads them should treat a missing key like `null`.
+- **Webhook keys.** `WebhookSubmissionFieldsInterface::fields()` is now
+  `WebhookPayloadContributorInterface::submissionFields()`, with `sections()` for top-level sections; both are `@api`
+  (see [Webhook keys and export columns](docs/developer/extending/webhook-and-export-data.md)).
+- **Admin JavaScript.** The config key `yiggle_hive` with `commerceEnabled` is gone. Mail and webhook fields read
+  `yiggle_hive_notification` (`generalMailVariables`, `refundsAvailable`).
 
 ## 0.5 to 0.6: stylesheet
 

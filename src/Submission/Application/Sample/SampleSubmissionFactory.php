@@ -7,7 +7,8 @@ namespace Yiggle\Hive\Submission\Application\Sample;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
+use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
+use Yiggle\Hive\Form\Application\Pricing\NoPaymentProfile;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
@@ -25,7 +26,7 @@ final readonly class SampleSubmissionFactory
         private PriceCalculatorInterface $priceCalculator,
         private TranslatorInterface $translator,
         private FieldTypeRegistryInterface $fieldTypes,
-        private CommerceFeature $commerce = new CommerceFeature(false),
+        private FormPaymentProfileInterface $payments = new NoPaymentProfile(),
         private ClockInterface $clock = new NativeClock(),
     ) {
     }
@@ -46,7 +47,7 @@ final readonly class SampleSubmissionFactory
         $submission = $this->factory->createNew();
         $submission->setForm($form);
         $submission->setData($data);
-        $submission->setCurrency($this->commerce->currency($form));
+        $submission->setCurrency($this->payments->currency($form));
         $submission->setTotalAmountCents($this->priceCalculator->getReceipt($form, $data)->getTotalCents());
         $submission->setStatus(SubmissionStatus::Completed);
         if ($origin !== null) {

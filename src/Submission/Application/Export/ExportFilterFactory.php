@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Export;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
+use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\Condition\ConditionRule;
@@ -28,7 +28,7 @@ final readonly class ExportFilterFactory
     public function __construct(
         private ConditionFieldTypes $conditionFields,
         private TranslatorInterface $translator,
-        private CommerceFeature $commerce,
+        private FormPaymentProfileInterface $payments,
         private SpreadsheetExportWriterInterface $spreadsheets,
     ) {
     }
@@ -38,10 +38,10 @@ final readonly class ExportFilterFactory
      */
     public function options(FormInterface $form, string $locale): array
     {
-        $hasPayment = $this->commerce->collectsPayment($form);
+        $hasPayment = $this->payments->collectsPayment($form);
         $statuses = array_filter(
             SubmissionStatus::cases(),
-            fn (SubmissionStatus $status): bool => $this->commerce->isEnabled() || $status !== SubmissionStatus::AwaitingPayment,
+            fn (SubmissionStatus $status): bool => $this->payments->offersPayments() || $status !== SubmissionStatus::AwaitingPayment,
         );
 
         return [

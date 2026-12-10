@@ -12,8 +12,8 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsBlockType;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsPayload;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
-use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
+use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Admin\EmailFieldProvider;
 
@@ -26,7 +26,7 @@ final readonly class CustomerMailSection implements FormSettingsSectionInterface
 {
     public function __construct(
         private ConditionFieldTypes $conditionFieldTypes,
-        private CommerceFeature $commerce,
+        private FormPaymentProfileInterface $payments,
         private AdminConditionParser $conditions,
     ) {
     }
@@ -86,7 +86,7 @@ final readonly class CustomerMailSection implements FormSettingsSectionInterface
             });
 
         $section->checkbox('includeFormCopyInCustomerMail', 'yiggle_hive.form.email.include_copy')->colspan(6);
-        if ($this->commerce->isEnabled()) {
+        if ($this->payments->offersPrices()) {
             $section->checkbox('includeReceiptInCustomerMail', 'yiggle_hive.form.email.include_receipt')->colspan(6);
         }
     }

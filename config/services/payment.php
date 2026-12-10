@@ -7,7 +7,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 use Mollie\Api\MollieApiClient;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\Hive\Form\Application\Commerce\FormPaymentProfileInterface;
+use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Ordering\Application\Admin\Inbox\RefundedSubmissionsInterface;
 use Yiggle\Hive\Payment\Application\AsPaymentProvider;
 use Yiggle\Hive\Payment\Application\Export\LatestPaymentStatusesInterface;

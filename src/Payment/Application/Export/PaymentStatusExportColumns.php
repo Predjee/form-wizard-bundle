@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Payment\Application\Export;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Payment\Application\FormCharges;
 use Yiggle\Hive\Submission\Application\Export\SubmissionExportColumnsInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -21,7 +21,7 @@ final readonly class PaymentStatusExportColumns implements SubmissionExportColum
 
     public function __construct(
         private LatestPaymentStatusesInterface $payments,
-        private CommerceFeature $commerce,
+        private FormCharges $charges,
         private TranslatorInterface $translator,
     ) {
     }
@@ -29,13 +29,13 @@ final readonly class PaymentStatusExportColumns implements SubmissionExportColum
     #[\Override]
     public function headers(FormInterface $form): array
     {
-        return $this->commerce->collectsPayment($form) ? [$this->header()] : [];
+        return $this->charges->collectsOnline($form) ? [$this->header()] : [];
     }
 
     #[\Override]
     public function cells(FormInterface $form, array $submissions): array
     {
-        if (! $this->commerce->collectsPayment($form) || $submissions === []) {
+        if (! $this->charges->collectsOnline($form) || $submissions === []) {
             return [];
         }
         $uuids = array_map(static fn (SubmissionInterface $submission): string => $submission->getUuid(), $submissions);

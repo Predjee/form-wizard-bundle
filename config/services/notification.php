@@ -58,6 +58,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Notification/Application/Webhook/Admin/MessageHandler/',
             __DIR__ . '/../../src/Notification/Domain/',
             __DIR__ . '/../../src/Notification/Infrastructure/Mail/Sulu/',
+            __DIR__ . '/../../src/Notification/Infrastructure/Sulu/',
             __DIR__ . '/../../src/Notification/Infrastructure/Webhook/Sulu/',
             __DIR__ . '/../../src/Notification/UserInterface/',
         ]);
@@ -69,6 +70,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     }
 
     $services->load('Yiggle\\Hive\\Notification\\Infrastructure\\Mail\\Sulu\\', '../../src/Notification/Infrastructure/Mail/Sulu/');
+    $services->load('Yiggle\\Hive\\Notification\\Infrastructure\\Sulu\\', '../../src/Notification/Infrastructure/Sulu/');
     $services->load('Yiggle\\Hive\\Notification\\Infrastructure\\Webhook\\Sulu\\', '../../src/Notification/Infrastructure/Webhook/Sulu/');
     $services->load('Yiggle\\Hive\\Notification\\UserInterface\\', '../../src/Notification/UserInterface/');
     // Admin writes are handled on sulu_message_bus, which only exists in a Sulu host.

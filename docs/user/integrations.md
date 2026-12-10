@@ -95,10 +95,11 @@ A `POST` with `Content-Type: application/json` and these headers:
   (option values, `true`/`false`, `Y-m-d` dates, lists for repeatable groups); `display` is the readable value of the
   mails.
 - `submission.status` is one of `open`, `pending`, `completed`, `cancelled`, `failed`, `expired`, `refunded`.
-- Amounts are integer cents. `receipt` is `null` when the site has payments switched off; `vat` is empty without
-  VAT rates. Each `vat` row is one tax decision: `rate` as a percentage (`"21"`, `"5.5"`) or `"exempt"`, `category`
-  (`standard`, `reduced`, `reduced_2`, `zero`, `exempt`), the `jurisdiction` whose rate applied (`NL`, or
-  `US-CA` with a subdivision) and the `scheme` (`origin`, `destination`, `reverse_charge`, `zero_rated`, `exempt`).
+- Amounts are integer cents. `submission.currency`, `submission.totalCents` and `receipt` are left out when the site
+  has payments switched off; `vat` is empty without VAT rates. Each `vat` row is one tax decision: `rate` as a
+  percentage (`"21"`, `"5.5"`) or `"exempt"`, `category` (`standard`, `reduced`, `reduced_2`, `zero`, `exempt`), the
+  `jurisdiction` whose rate applied (`NL`, or `US-CA` with a subdivision) and the `scheme` (`origin`, `destination`,
+  `reverse_charge`, `zero_rated`, `exempt`).
 - With payments switched on, `submission` also carries `paymentStatus` (the latest payment, `null` before one was
   started), `invoiceNumber` and `creditNoteNumber` (the latest of each, `null` while none was issued).
 - New keys may be added within version 1; existing keys keep their meaning.

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Payment\Application\Webhook;
 
-use Yiggle\Hive\Notification\Application\Webhook\Payload\WebhookSubmissionFieldsInterface;
+use Yiggle\Hive\Notification\Application\Webhook\Payload\WebhookPayloadContributorInterface;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -13,7 +13,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  *
  * @internal
  */
-final readonly class PaymentStatusWebhookFields implements WebhookSubmissionFieldsInterface
+final readonly class PaymentStatusWebhookFields implements WebhookPayloadContributorInterface
 {
     public function __construct(
         private SubmissionPaymentRepositoryInterface $payments,
@@ -21,10 +21,16 @@ final readonly class PaymentStatusWebhookFields implements WebhookSubmissionFiel
     }
 
     #[\Override]
-    public function fields(SubmissionInterface $submission): array
+    public function submissionFields(SubmissionInterface $submission): array
     {
         return [
             'paymentStatus' => $this->payments->latestOf($submission)?->getStatus()->value,
         ];
+    }
+
+    #[\Override]
+    public function sections(SubmissionInterface $submission): array
+    {
+        return [];
     }
 }

@@ -10,7 +10,6 @@ use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\RawMessage;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Domain\Model\Field;
@@ -66,10 +65,10 @@ final class SubmissionMailerReceiptTest extends TestCase
         $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test');
         $payment->transitionTo(PaymentStatus::Completed);
 
-        $commerce = new CommerceFeature(true, PaymentProfiles::of($paymentSettings));
+        $charges = PaymentProfiles::charges($paymentSettings);
         $translator = $this->createStub(TranslatorInterface::class);
-        self::submissionMailer($mailer, new FieldValueMapper(), $translator, 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator, commerce: $commerce, contextProviders: [
-            new PaymentMailContextProvider(InMemorySubmissionPayments::with($payment), $commerce, $translator),
+        self::submissionMailer($mailer, new FieldValueMapper(), $translator, 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator, contextProviders: [
+            new PaymentMailContextProvider(InMemorySubmissionPayments::with($payment), $charges, $translator),
         ])
             ->sendSubmissionMails($wizard, $submission);
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Application\Mail;
 
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
 use Yiggle\Hive\Ordering\Application\Invoice\InvoiceLinkGeneratorInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Invoice;
@@ -51,7 +52,13 @@ final readonly class InvoiceMailContextProvider implements MailContextProviderIn
     }
 
     #[\Override]
-    public function variables(FormInterface $form, SubmissionInterface $submission): array
+    public function variableNames(): array
+    {
+        return [];
+    }
+
+    #[\Override]
+    public function variables(FormInterface $form, SubmissionInterface $submission, ReceiptInterface $receipt): array
     {
         return [];
     }

@@ -7,7 +7,6 @@ namespace Yiggle\Hive\Notification\Application\Mail\Template;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
@@ -26,13 +25,18 @@ final readonly class MailVariableBuilder
 
     private const string TRANSLATION_DOMAIN = 'yiggle_hive';
 
+    private const string REFERENCE = 'reference';
+
+    private const string DATE = 'date';
+
+    private const string FORM = 'form';
+
     /**
      * @param iterable<MailContextProviderInterface> $contextProviders
      */
     public function __construct(
         private FieldValueMapper $fieldValueMapper,
         private TranslatorInterface $translator,
-        private CommerceFeature $commerce = new CommerceFeature(true),
         #[AutowireIterator(MailContextProviderInterface::TAG)]
         private iterable $contextProviders = [],
     ) {
@@ -64,28 +68,40 @@ final readonly class MailVariableBuilder
             }
         }
 
-        $currency = $submission->getCurrency();
         $general = [
-            'reference' => $submission->getUuid(),
-            'date' => $submission->getCreatedAt()->format('d-m-Y'),
-            'total' => ! $this->commerce->isEnabled() ? '' : sprintf('%s %s', $currency === 'EUR' ? '€' : $currency, number_format($receipt->getTotalCents() / 100, 2, ',', '.')),
-            'form' => $wizard->getTitle(),
+            self::REFERENCE => $submission->getUuid(),
+            self::DATE => $submission->getCreatedAt()->format('d-m-Y'),
+            self::FORM => $wizard->getTitle(),
         ];
         $aliases = [
-            'referentie' => 'reference',
-            'datum' => 'date',
-            'totaal' => 'total',
-            'formulier' => 'form',
+            'referentie' => self::REFERENCE,
+            'datum' => self::DATE,
+            'formulier' => self::FORM,
         ];
         foreach ($aliases as $alias => $name) {
             $general[$alias] = $general[$name];
         }
 
         foreach ($this->contextProviders as $provider) {
-            $general = [...$general, ...$provider->variables($wizard, $submission)];
+            $general = [...$general, ...$provider->variables($wizard, $submission, $receipt)];
         }
 
         return [...$variables, ...$general];
+    }
+
+    /**
+     * The general variables the editor's picker offers, in the order it shows them.
+     *
+     * @return list<string>
+     */
+    public function generalVariableNames(): array
+    {
+        $names = [self::REFERENCE, self::DATE];
+        foreach ($this->contextProviders as $provider) {
+            array_push($names, ...$provider->variableNames());
+        }
+
+        return [...$names, self::FORM];
     }
 
     /**

@@ -7,7 +7,6 @@ namespace Yiggle\Hive\Tests\Unit\Submission\Application\Export;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
@@ -18,6 +17,7 @@ use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\Hive\Payment\Application\Export\PaymentStatusExportColumns;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Export\CsvCellSanitizer;
 use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
@@ -180,7 +180,7 @@ final class SubmissionCsvExporterTest extends TestCase
             'getSteps' => [$step],
         ]);
 
-        $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, new CommerceFeature(true, PaymentProfiles::of(InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00')))));
+        $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00')));
 
         $submission = $this->createConfiguredStub(SubmissionInterface::class, [
             'getStatus' => SubmissionStatus::Completed,
@@ -239,7 +239,7 @@ final class SubmissionCsvExporterTest extends TestCase
             'getSteps' => [],
         ]);
 
-        $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, new CommerceFeature(true, PaymentProfiles::of(InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00')))));
+        $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00')));
 
         $submission = $this->createConfiguredStub(SubmissionInterface::class, [
             'getStatus' => SubmissionStatus::AwaitingPayment,
@@ -264,7 +264,7 @@ final class SubmissionCsvExporterTest extends TestCase
             'getSteps' => [],
         ]);
 
-        $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, new CommerceFeature(true, PaymentProfiles::of(InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00')))));
+        $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00')));
 
         $submission = $this->createConfiguredStub(SubmissionInterface::class, [
             'getStatus' => SubmissionStatus::Completed,
@@ -285,10 +285,10 @@ final class SubmissionCsvExporterTest extends TestCase
         self::assertSame('5,00', $rows[0]['Total Paid']);
     }
 
-    private static function commerceExporter(PriceCalculatorInterface $prices, FieldValueMapper $values, TranslatorInterface $translator, CommerceFeature $commerce): SubmissionCsvExporter
+    private static function commerceExporter(PriceCalculatorInterface $prices, FieldValueMapper $values, TranslatorInterface $translator, FormPaymentSettingsRepositoryInterface $settings): SubmissionCsvExporter
     {
-        return new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($prices), $values, $translator, new \Yiggle\Hive\Form\Application\Condition\ConditionEvaluator(), new \Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])), commerce: $commerce, columns: [
-            new PaymentStatusExportColumns(new InMemorySubmissionPayments(), $commerce, $translator),
+        return new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($prices), $values, $translator, new \Yiggle\Hive\Form\Application\Condition\ConditionEvaluator(), new \Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])), payments: PaymentProfiles::of($settings), columns: [
+            new PaymentStatusExportColumns(new InMemorySubmissionPayments(), PaymentProfiles::charges($settings), $translator),
         ]);
     }
 

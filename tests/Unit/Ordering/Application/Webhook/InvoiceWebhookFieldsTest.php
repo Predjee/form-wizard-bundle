@@ -30,7 +30,7 @@ final class InvoiceWebhookFieldsTest extends TestCase
         self::assertSame([
             'invoiceNumber' => null,
             'creditNoteNumber' => null,
-        ], new InvoiceWebhookFields($this->invoices)->fields($this->submission('a')));
+        ], new InvoiceWebhookFields($this->invoices)->submissionFields($this->submission('a')));
     }
 
     public function testTheInvoiceAndItsCreditNoteAreBothReported(): void
@@ -41,7 +41,7 @@ final class InvoiceWebhookFieldsTest extends TestCase
         self::assertSame([
             'invoiceNumber' => '2027-00001',
             'creditNoteNumber' => '2027-00002',
-        ], new InvoiceWebhookFields($this->invoices)->fields($submission));
+        ], new InvoiceWebhookFields($this->invoices)->submissionFields($submission));
     }
 
     private function submission(string $uuid): Submission

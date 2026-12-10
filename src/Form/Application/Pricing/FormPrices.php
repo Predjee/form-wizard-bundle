@@ -10,7 +10,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * Whether a form's questions carry a price: a price field, also inside a repeating group, or a base price on
- * a question. A fixed amount and order lines are commerce settings and come on top, see `CommerceFeature`.
+ * a question. A fixed amount and order lines are commerce settings and come on top, see `FormPaymentProfileInterface`.
  *
  * @internal
  */

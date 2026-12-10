@@ -2,18 +2,27 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\Hive\Form\Application\Commerce;
+namespace Yiggle\Hive\Form\Application\Pricing;
 
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * What the core needs to know about the payment setup of a form, answered by the commerce module. Read it
- * through CommerceFeature, which also respects `yiggle_hive.commerce.enabled`.
+ * What the core needs to know about money, answered by the money contexts; `NoPaymentProfile` while none is loaded.
  *
  * @internal
  */
 interface FormPaymentProfileInterface
 {
+    /**
+     * True when forms can carry prices here.
+     */
+    public function offersPrices(): bool;
+
+    /**
+     * True when submissions can wait for an online payment here.
+     */
+    public function offersPayments(): bool;
+
     /**
      * True when the form has prices: on its questions, a fixed amount or order lines.
      */
@@ -29,5 +38,8 @@ interface FormPaymentProfileInterface
      */
     public function currency(FormInterface $form): string;
 
+    /**
+     * True when the form shows a live receipt next to its steps.
+     */
     public function showsReceipt(FormInterface $form): bool;
 }

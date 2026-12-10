@@ -14,7 +14,7 @@ use Symfony\Component\Translation\IdentityTranslator;
 use Yiggle\Hive\Discount\Infrastructure\Sulu\Metadata\DiscountCodeForm;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface;
-use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
+use Yiggle\Hive\Form\Application\Pricing\NoPaymentProfile;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\AdminFormMetadataLoader;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\AdminListMetadataFactory;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\AdminLists;
@@ -27,6 +27,8 @@ use Yiggle\Hive\Processing\Infrastructure\Sulu\Metadata\FailedMessagesList;
 use Yiggle\Hive\Processing\Infrastructure\Sulu\Metadata\UnconfirmedSubmissionsList;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Metadata\SubmissionsList;
 use Yiggle\Hive\Tests\Support\Form\FormMetadataSnapshot;
+use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
 
 /**
  * The admin lists and forms built in PHP match the metadata Sulu built from the former XML files
@@ -131,7 +133,7 @@ final class AdminMetadataParityTest extends TestCase
         $lists = [
             // @phpstan-ignore argument.type (a host's model class, as in the fixture)
             new FormsList(self::FORM_CLASS),
-            new SubmissionsList(new CommerceFeature($commerce)),
+            new SubmissionsList($commerce ? PaymentProfiles::of(new InMemoryFormPaymentSettings()) : new NoPaymentProfile()),
             new UnconfirmedSubmissionsList(),
             new FailedMessagesList(),
         ];

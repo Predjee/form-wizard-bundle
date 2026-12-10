@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Submission\Infrastructure\Sulu\Metadata;
 
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListBuilder;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface;
-use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
+use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
@@ -18,7 +18,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 final readonly class SubmissionsList implements AdminListInterface
 {
     public function __construct(
-        private CommerceFeature $commerce,
+        private FormPaymentProfileInterface $payments,
     ) {
     }
 
@@ -31,25 +31,23 @@ final readonly class SubmissionsList implements AdminListInterface
     #[\Override]
     public function build(AdminListBuilder $list): void
     {
-        $commerce = $this->commerce->isEnabled();
-
         $list->column('id', 'yiggle_hive.submission.reference')->visible()->searchable()->notSortable();
         $list->column('createdAt', 'yiggle_hive.submission.date')->alwaysVisible()->notSortable()
             ->type('datetime')->shrink()->filter('date');
         $list->column('email', 'yiggle_hive.submission.email')->alwaysVisible()->searchable()->notSortable();
-        if ($commerce) {
+        if ($this->payments->offersPrices()) {
             $list->column('total', 'yiggle_hive.submission.total')->visible()->notSortable()->shrink();
         }
 
         $statuses = [];
         foreach (SubmissionStatus::cases() as $status) {
-            if ($commerce || $status !== SubmissionStatus::AwaitingPayment) {
+            if ($this->payments->offersPayments() || $status !== SubmissionStatus::AwaitingPayment) {
                 $statuses[$status->value] = 'yiggle_hive.submission.filter.status.' . $status->value;
             }
         }
         $list->column('status', 'yiggle_hive.submission.status')->alwaysVisible()->notSortable()->shrink()
             ->filterOptions($statuses);
-        if ($commerce) {
+        if ($this->payments->offersPayments()) {
             $list->column('paymentStatus', 'yiggle_hive.submission.payment_status')->visible()->notSortable()
                 ->type('fw_payment_status')->shrink();
         }

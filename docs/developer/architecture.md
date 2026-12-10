@@ -49,9 +49,11 @@ flowchart LR
 ```
 
 Every context also uses `Shared`, and the arrows into `Form` from `Notification` and `Processing` are left out. No
-core context depends on a money context: where core code needs a price or a payment, it asks an `Application` port
-that a money context implements and that has a neutral default without it
-([ADR 009](../adr/009-forms-core-commerce-optional.md)). The money contexts use each other where deptrac lists it;
+core context depends on a money context, and none reads the commerce switch: where core code needs a price or a
+payment, it asks an `Application` port that a money context implements and that has a neutral default without it
+(`FormPaymentProfileInterface` with `NoPaymentProfile`, `PriceCalculatorInterface` with `NullPriceCalculator`), and
+where a mail, webhook payload or export carries more, the money contexts add it through the core's autoconfigured
+contributors ([ADR 033](../adr/033-money-questions-through-a-port-and-contributors.md)). The money contexts use each other where deptrac lists it;
 those cycles are known debt ([ADR 031](../adr/031-contexts-after-the-commerce-split.md)).
 
 | Context | Owns |

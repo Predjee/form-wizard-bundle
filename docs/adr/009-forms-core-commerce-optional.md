@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted (2026-11-27)
+Accepted (2026-11-27). The `FormPaymentProfileInterface` row of point 2 and `CommerceFeature` in point 3 are
+superseded by [ADR 033](033-money-questions-through-a-port-and-contributors.md).
 
 ## Context
 

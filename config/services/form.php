@@ -33,6 +33,8 @@ use Yiggle\Hive\Form\Application\Admin\StepFieldRemoverInterface;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\Hive\Form\Application\Kind\AsFormKind;
 use Yiggle\Hive\Form\Application\OptionSource\AsOptionSource;
+use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
+use Yiggle\Hive\Form\Application\Pricing\NoPaymentProfile;
 use Yiggle\Hive\Form\Application\Pricing\NoTaxRatePercentages;
 use Yiggle\Hive\Form\Application\Pricing\NullPriceCalculator;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
@@ -133,8 +135,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Form/UserInterface/Controller/Admin/',
         ]);
 
-    // Commerce replaces this alias with its price calculator.
+    // The money contexts replace these aliases.
     $services->alias(PriceCalculatorInterface::class, NullPriceCalculator::class);
+    $services->alias(FormPaymentProfileInterface::class, NoPaymentProfile::class);
     $services->alias(TaxRatePercentagesInterface::class, NoTaxRatePercentages::class);
     $services->alias(ConditionEvaluatorInterface::class, ConditionEvaluator::class);
 
