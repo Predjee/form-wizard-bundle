@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\UserInterface\Flow;
 
 use Symfony\Component\HttpFoundation\Request;
+use Yiggle\Hive\Shared\Application\Url\WizardQuery;
 use Yiggle\Hive\Submission\Application\Security\ReturnUrlServiceInterface;
 use Yiggle\Hive\Submission\UserInterface\HttpCache\VisitorSession;
 
@@ -28,7 +29,7 @@ final readonly class WizardReturnUrl
         $session = $request->getSession();
         $key = self::SESSION_KEY . $wizardId;
 
-        if ($request->query->has('return_to')) {
+        if ($request->query->has(WizardQuery::RETURN_TO)) {
             $returnTo = $this->returnUrls->resolveReturnTo($request->getHost(), self::requested($request));
             if ($returnTo !== null) {
                 $session->set($key, $returnTo);
@@ -65,7 +66,7 @@ final readonly class WizardReturnUrl
 
     private static function requested(Request $request): ?string
     {
-        $candidate = $request->query->get('return_to') ?? $request->headers->get('referer');
+        $candidate = $request->query->get(WizardQuery::RETURN_TO) ?? $request->headers->get('referer');
 
         return \is_string($candidate) ? $candidate : null;
     }

@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Form\Application\Admin;
 use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
 use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Shared\Application\Url\WizardQuery;
 
 /**
  * What the builder's structure must satisfy before it is saved: usable and unique field names, link parameters
@@ -18,12 +19,6 @@ use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 final readonly class FormStructureRules
 {
     private const string FIELD_NAME = '/^[A-Za-z0-9_][A-Za-z0-9_-]{0,63}$/D';
-
-    /**
-     * Query parameters the website wizard reads itself; a link parameter with one of these names would never reach
-     * its field.
-     */
-    private const array RESERVED_QUERY_PARAMS = ['return_to', 'fw_submission', 'fw_wizard_id', 'fw_sig', 'fw_expires', '_expiration', 'id'];
 
     public function __construct(
         private FormKindRegistry $kinds = new FormKindRegistry(),
@@ -138,7 +133,7 @@ final readonly class FormStructureRules
                     continue;
                 }
                 $param = trim($param);
-                if (preg_match(self::FIELD_NAME, $param) !== 1 || \in_array($param, self::RESERVED_QUERY_PARAMS, true)) {
+                if (preg_match(self::FIELD_NAME, $param) !== 1 || \in_array($param, WizardQuery::RESERVED, true)) {
                     throw new InvalidWizardDefinition(\sprintf('"%s" cannot be used as a name in the link. Use letters, digits, - and _ only, without spaces.', $param), stepId: $stepInput->id, fieldId: $fieldInput->id);
                 }
                 if (isset($seen[$param])) {

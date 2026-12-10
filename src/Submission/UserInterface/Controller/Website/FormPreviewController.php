@@ -12,6 +12,7 @@ use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Form\Application\Locale\FormLocale;
 use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Url\WizardQuery;
 use Yiggle\Hive\Submission\UserInterface\Flow\WizardRuntime;
 use Yiggle\Hive\Submission\UserInterface\Preview\FormPreviewAccess;
 use Yiggle\Hive\Submission\UserInterface\Preview\PreviewPage;
@@ -45,7 +46,7 @@ final class FormPreviewController extends AbstractController
             'id' => $id,
         ]);
 
-        if ($request->query->has('fw_sig')) {
+        if ($request->query->has(WizardQuery::SIGNATURE)) {
             if (! $this->uriSigner->checkRequest($request)) {
                 throw $this->createNotFoundException();
             }

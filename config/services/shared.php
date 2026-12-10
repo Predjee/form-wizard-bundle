@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\HttpFoundation\UriSigner;
+use Yiggle\Hive\Shared\Application\Url\WizardQuery;
 use Yiggle\Hive\Shared\Infrastructure\Compat\DeprecatedCommandName;
 use Yiggle\Hive\Shared\Infrastructure\Compat\FormWizardNames;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationsCheck;
@@ -45,7 +46,7 @@ return static function (ContainerConfigurator $container): void {
     }
 
     $services->set('yiggle_hive.uri_signer', UriSigner::class)
-        ->args([param('kernel.secret'), 'fw_sig']);
+        ->args([param('kernel.secret'), WizardQuery::SIGNATURE]);
 
     $services->get(FormWizardRouteLoader::class)->tag('routing.loader');
 
