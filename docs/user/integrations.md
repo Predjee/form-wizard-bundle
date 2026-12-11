@@ -100,7 +100,7 @@ A `POST` with `Content-Type: application/json` and these headers:
   mails.
 - `submission.id` is the submission's UUID; `submission.reference` is the short code the person sees in mails, the
   inbox and on the bank statement (eight letters and digits in two groups, unique per installation).
-- `submission.status` is one of `open`, `pending`, `completed`, `cancelled`, `failed`, `expired`, `refunded`.
+- `submission.status` is one of `submitted`, `awaiting_payment`, `completed`, `cancelled`.
 - Amounts are integers in the minor unit of their currency (cents for the euro, yen for the yen). `submission.currency`, `submission.totalMinor` and `receipt` are left out when the site
   has payments switched off; `vat` is empty without VAT rates. Each `vat` row is one tax decision: `rate` as a
   percentage (`"21"`, `"5.5"`) or `"exempt"`, `category` (`standard`, `reduced`, `reduced_2`, `zero`, `exempt`), the
@@ -108,7 +108,10 @@ A `POST` with `Content-Type: application/json` and these headers:
   `reverse_charge`, `zero_rated`, `exempt`).
 - With payments switched on, `submission` also carries `paymentStatus` (the latest payment, `null` before one was
   started), `invoiceNumber` and `creditNoteNumber` (the latest of each, `null` while none was issued).
-- New keys may be added within version 1; existing keys keep their meaning.
+  `submission.paymentStatus` is one of `open`, `pending`, `completed`, `cancelled`, `failed`, `expired`, `refunded`.
+- New keys may be added within version 1; existing keys keep their meaning. The keys that come with payments
+  (`submission.currency`, `submission.totalMinor`, `submission.paymentStatus`, `submission.invoiceNumber`,
+  `submission.creditNoteNumber` and `receipt`) are experimental until version 0.7 of the bundle and may still change.
 
 ### Checking the signature
 
