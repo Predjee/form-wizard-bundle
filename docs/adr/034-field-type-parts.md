@@ -3,6 +3,9 @@
 ## Status
 
 Accepted (2026-12-10). Carries out point 4 of [ADR 030](030-target-architecture-before-1-0.md) as its step 5.
+Amended (2026-12-11): the website part is `Submission\UserInterface\FieldType\WebsiteFieldTypeInterface`, a part of its
+own like the price part, because a Symfony form type is no domain concept; what a condition compares comes from
+`FieldTypeDefinitionInterface::getValueKind()`.
 
 ## Context
 
