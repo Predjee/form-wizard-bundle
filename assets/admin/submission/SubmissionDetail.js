@@ -13,15 +13,15 @@ const t = (key) => translate(`yiggle_hive.submission.inbox.detail.${key}`);
 
 const styles = {
   body: { display: 'grid', gap: 28 },
-  header: { display: 'grid', gap: space.m, paddingBottom: space.l, borderBottom: `1px solid ${color.border}` },
-  meta: { display: 'flex', flexWrap: 'wrap', gap: 24, color: color.text },
+  header: { display: 'grid', gap: space.m, paddingBottom: space.l, borderBottom: `1px solid ${color.line}` },
+  meta: { display: 'flex', flexWrap: 'wrap', gap: 24, color: color.ink },
   actions: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: space.m },
   spacer: { flex: '1 1 auto' },
   handled: { display: 'grid', gap: space.xs },
   hint: { color: color.muted, fontSize: fontSize.small },
   noteLabel: { display: 'block', marginBottom: 6, fontSize: fontSize.body },
   save: { marginTop: space.s },
-  error: { color: color.error },
+  error: { color: color.bad },
 };
 
 const notify = (type, text) => snackbarStore.add({ type, text }, 6000);

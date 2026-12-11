@@ -279,7 +279,12 @@ erDiagram
 
 Frontend assets follow the same contexts ([ADR 013](../adr/013-frontend-assets-per-context.md)). Admin settings
 screens are task-based tabs on Sulu form metadata and share the UI parts in `assets/admin/shared/ui/` with the builder
-([ADR 015](../adr/015-settings-screens-for-editors.md)).
+([ADR 015](../adr/015-settings-screens-for-editors.md)). Their look follows the Yiggle Hive brand
+([ADR 040](../adr/040-own-admin-look.md)): colours, spacing, radii, shadows, motion and the focus ring come from
+`tokens.js`, whose `textOn` lists the only text and background pairs a screen may use (each WCAG 2.2 AA, amber never as
+text). The base components (`Button`, `ViewChips`, `FilterTokens`, `Popover`, `Card`, `Block`, `Avatar`, `Badge`,
+`Switch`, `ChoiceCards`, `Note`, `Icon`) add one stylesheet to the page on first use for hover, focus, motion and narrow
+screens, and switch motion off under `prefers-reduced-motion`. No colour is written outside `tokens.js`.
 
 Money screens use three more parts of that kit ([ADR 020](../adr/020-frontend-contract.md) rules 11 to 13):
 

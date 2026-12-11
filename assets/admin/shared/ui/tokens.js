@@ -1,39 +1,72 @@
-// Design tokens for every Yiggle Hive admin screen, aligned with Sulu's admin palette.
+// Design tokens for every Yiggle Hive admin screen, in the Yiggle Hive brand.
 export const color = {
-  text: '#333',
-  muted: '#666',
-  border: '#e1e1e1',
-  accent: '#52b6ca',
-  accentStrong: '#1d7f93',
-  accentInk: '#1a7386',
-  accentWash: '#eaf6f9',
-  // Text on accentWash, and the track of a switch that is off: 3:1 or more against white (WCAG 1.4.11).
-  infoText: '#14505d',
-  controlOff: '#7d8b93',
-  canvas: '#f3f5f6',
-  borderStrong: '#c5ccd1',
-  error: '#cf3839',
-  surface: '#fff',
-  surfaceSubtle: '#fafafa',
-  warningBorder: '#f0c36d',
-  warningSurface: '#fdf6e3',
-  warningText: '#8a5300',
-  successBorder: '#9fd3a8',
-  successSurface: '#eef8f0',
-  successText: '#1e6b2f',
-  dangerBorder: '#eca5a5',
-  dangerSurface: '#fdf0f0',
-  dangerText: '#a12828',
-  backdrop: 'rgba(0, 0, 0, 0.4)',
+  ink: '#0F172A',
+  muted: '#64748B',
+  // Icons, placeholders and dividers only: below AA as text.
+  faint: '#94A3B8',
+  paper: '#FFFFFF',
+  canvas: '#FAF9F6',
+  sunk: '#F3F1EC',
+  line: '#E7E3DA',
+  lineStrong: '#D6D0C4',
+  // A fill, border or icon; text in the accent colour is accentInk.
+  accent: '#F5A524',
+  accentInk: '#B45309',
+  accentWash: '#FEF3DC',
+  ok: '#1E7A4C',
+  okWash: '#E4F4EA',
+  okLine: '#A9D8BD',
+  wait: '#8A5100',
+  waitWash: '#FDF0D9',
+  waitLine: '#F0C987',
+  bad: '#B42318',
+  badWash: '#FDECEA',
+  badLine: '#F2B8B1',
+  info: '#1D4ED8',
+  infoWash: '#E8EEFD',
+  infoLine: '#B9C9F7',
+  halo: 'rgba(245, 165, 36, 0.45)',
+  backdrop: 'rgba(15, 23, 42, 0.45)',
+  shadowSoft: 'rgba(15, 23, 42, 0.05)',
+  shadowStrong: 'rgba(15, 23, 42, 0.12)',
 };
 
-export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 };
+/** Background of an avatar, picked per person; initials are ink on every one. */
+export const avatarColors = ['#FDE7B5', '#D6E9FF', '#DCF2E3', '#F6DDE8', '#E6E1FA'];
 
-export const fontSize = { small: 12, body: 14, title: 16 };
+/**
+ * Every text colour with the backgrounds it may stand on; each pair reaches WCAG 2.2 AA (4.5:1). A pair that is
+ * not listed is not used for text.
+ */
+export const textOn = {
+  ink: ['paper', 'canvas', 'sunk', 'accent', 'accentWash', 'okWash', 'waitWash', 'badWash', 'infoWash', ...avatarColors],
+  muted: ['paper', 'canvas'],
+  paper: ['ink', 'accentInk', 'ok', 'bad', 'info'],
+  accentInk: ['paper', 'canvas', 'accentWash'],
+  ok: ['paper', 'okWash'],
+  wait: ['paper', 'waitWash'],
+  bad: ['paper', 'canvas', 'badWash'],
+  info: ['paper', 'infoWash'],
+};
 
-export const radius = { control: 3, panel: 8, pill: 10 };
+export const font = { family: "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif", mono: 'ui-monospace, SFMono-Regular, Menlo, monospace' };
 
-export const shadow = { card: '0 1px 2px rgba(0, 0, 0, 0.04)', dialog: '0 8px 24px rgba(0, 0, 0, 0.2)' };
+export const fontSize = { small: 13, body: 15, title: 18 };
+
+export const space = { xs: 4, s: 8, m: 12, l: 20, xl: 28, xxl: 40 };
+
+export const radius = { field: 12, card: 18, pill: 999 };
+
+export const controlHeight = { regular: 40, small: 32 };
+
+export const shadow = {
+  rest: `0 1px 2px ${color.shadowSoft}, 0 6px 18px ${color.shadowSoft}`,
+  lifted: `0 2px 4px ${color.shadowStrong}, 0 14px 30px ${color.shadowStrong}`,
+};
+
+export const motion = { duration: '200ms', ease: 'cubic-bezier(.34, 1.4, .64, 1)' };
+
+export const focusRing = { outline: `2px solid ${color.ink}`, offset: '2px', halo: `0 0 0 6px ${color.halo}` };
 
 /** Read by screen readers, not shown: a heading or label the layout already makes clear to the eye. */
 export const visuallyHidden = {

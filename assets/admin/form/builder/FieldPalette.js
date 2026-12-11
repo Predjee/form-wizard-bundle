@@ -48,12 +48,12 @@ export default function FieldPalette({ id, catalog, onSelect, onClose }) {
 const h = React.createElement;
 const t = (key) => translate(`yiggle_hive.form.builder.${key}`);
 const styles = {
-  panel: { display: 'flex', flexDirection: 'column', gap: 12, padding: 12, borderBottom: `1px solid ${color.border}`, background: color.surfaceSubtle },
+  panel: { display: 'flex', flexDirection: 'column', gap: 12, padding: 12, borderBottom: `1px solid ${color.line}`, background: color.sunk },
   groupHeading: { margin: '0 0 6px', color: color.muted, fontSize: 12, fontWeight: 700 },
   grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(160px, 100%), 1fr))', gap: 6, listStyle: 'none', margin: 0, padding: 0 },
   type: {
     display: 'flex', gap: 8, alignItems: 'center', width: '100%', minHeight: 36, padding: '6px 10px',
-    border: `1px solid ${color.border}`, borderRadius: 3, background: color.surface, font: 'inherit', textAlign: 'left', cursor: 'pointer',
+    border: `1px solid ${color.line}`, borderRadius: 3, background: color.paper, font: 'inherit', textAlign: 'left', cursor: 'pointer',
   },
   typeIcon: { flex: '0 0 auto', color: color.accentInk },
   typeTitle: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },

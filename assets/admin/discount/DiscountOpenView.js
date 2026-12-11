@@ -8,7 +8,7 @@ import { viewOfKind } from './discountKinds';
 
 const h = React.createElement;
 
-const style = { padding: `${space.xl}px 0`, color: color.error, fontSize: fontSize.body, fontWeight: 600 };
+const style = { padding: `${space.xl}px 0`, color: color.bad, fontSize: fontSize.body, fontWeight: 600 };
 
 // A row of the one discount list can be a code or a series; the server says which, then its details view opens.
 class DiscountOpenView extends React.Component {

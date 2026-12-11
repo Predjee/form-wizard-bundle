@@ -14,7 +14,7 @@ const styles = {
   ruleRemove: { flex: '0 0 auto' },
   rulePart: { flex: '1 1 200px', minWidth: 0 },
   hint: { color: color.muted, fontSize: fontSize.small, margin: `${space.xs}px 0 0` },
-  error: { color: color.error, fontSize: fontSize.small, margin: `0 0 ${space.m}px` },
+  error: { color: color.bad, fontSize: fontSize.small, margin: `0 0 ${space.m}px` },
 };
 
 // Long labels (e.g. a full question) would stretch the dropdown beyond the screen.

@@ -25,16 +25,16 @@ const styles = {
   ruleFull: { flex: '1 1 100%', minWidth: 0 },
   // A thin line links consecutive cards; the AND/OR label sits on it like a badge.
   joiner: { position: 'relative', display: 'flex', justifyContent: 'center', height: 32 },
-  joinerLine: { position: 'absolute', top: 0, bottom: 0, left: '50%', borderLeft: `1px solid ${color.border}` },
+  joinerLine: { position: 'absolute', top: 0, bottom: 0, left: '50%', borderLeft: `1px solid ${color.line}` },
   joinerLabel: {
-    position: 'relative', alignSelf: 'center', padding: '0 8px', border: `1px solid ${color.border}`, borderRadius: radius.pill,
-    background: color.surface, color: color.muted, fontSize: 11, fontWeight: 700, lineHeight: '18px', letterSpacing: '0.04em',
+    position: 'relative', alignSelf: 'center', padding: '0 8px', border: `1px solid ${color.line}`, borderRadius: radius.pill,
+    background: color.paper, color: color.muted, fontSize: 11, fontWeight: 700, lineHeight: '18px', letterSpacing: '0.04em',
     textTransform: 'uppercase',
   },
   match: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 12 },
   matchPrefix: { lineHeight: `${SELECT_HEIGHT}px` },
   matchSelect: { flex: '0 1 260px', minWidth: 180 },
-  issue: { display: 'flex', gap: 6, alignItems: 'baseline', color: color.error, fontSize: fontSize.small, margin: '8px 0 0' },
+  issue: { display: 'flex', gap: 6, alignItems: 'baseline', color: color.bad, fontSize: fontSize.small, margin: '8px 0 0' },
   hint: { color: color.muted, fontSize: fontSize.small, margin: '0 0 12px' },
   footer: { marginTop: 12 },
 };

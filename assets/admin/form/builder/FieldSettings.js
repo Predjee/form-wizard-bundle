@@ -14,12 +14,12 @@ const t = (key, parameters) => translate(`yiggle_hive.form.builder.${key}`, para
 const styles = {
   panel: { padding: '8px 16px 16px' },
   back: { margin: '0 0 8px -8px' },
-  type: { margin: '0 0 16px', padding: '10px 12px', borderRadius: 3, background: color.surfaceSubtle },
+  type: { margin: '0 0 16px', padding: '10px 12px', borderRadius: 3, background: color.sunk },
   typeLabel: { display: 'block', color: color.muted, fontSize: 12 },
   typeName: { display: 'block', fontWeight: 700 },
   typeHint: { display: 'block', marginTop: 4, color: color.muted, fontSize: 12 },
-  notice: { margin: '0 0 16px', padding: '10px 12px', border: `1px solid ${color.borderStrong}`, borderRadius: 3, background: color.accentWash },
-  group: { margin: '0 0 8px', padding: '16px 0 0', border: 0, borderTop: `1px solid ${color.border}` },
+  notice: { margin: '0 0 16px', padding: '10px 12px', border: `1px solid ${color.lineStrong}`, borderRadius: 3, background: color.accentWash },
+  group: { margin: '0 0 8px', padding: '16px 0 0', border: 0, borderTop: `1px solid ${color.line}` },
 };
 
 /**

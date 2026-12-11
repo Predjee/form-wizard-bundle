@@ -39,22 +39,22 @@ const KNOWN_CHIPS = ['all', 'to_do', 'awaiting_payment', 'refunded', 'cancelled'
 const styles = {
   page: { display: 'grid', gridTemplateColumns: 'minmax(280px, 380px) minmax(0, 1fr)', gap: space.l, alignItems: 'start' },
   narrowPage: { display: 'block' },
-  column: { border: `1px solid ${color.border}`, borderRadius: radius.control, background: color.surface, minWidth: 0 },
-  head: { display: 'grid', gap: space.s, padding: space.m, borderBottom: `1px solid ${color.border}` },
+  column: { border: `1px solid ${color.line}`, borderRadius: radius.field, background: color.paper, minWidth: 0 },
+  head: { display: 'grid', gap: space.s, padding: space.m, borderBottom: `1px solid ${color.line}` },
   chips: { display: 'flex', flexWrap: 'wrap', gap: space.xs },
   count: { fontVariantNumeric: 'tabular-nums', fontWeight: 700 },
   list: { listStyle: 'none', margin: 0, padding: 0, maxHeight: 'calc(100vh - 320px)', minHeight: 160, overflowY: 'auto', outlineOffset: -2 },
-  option: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: `2px ${space.s}px`, padding: `${space.s}px ${space.m}px`, borderBottom: `1px solid ${color.border}`, borderLeft: '3px solid transparent', cursor: 'pointer' },
-  optionActive: { background: color.surfaceSubtle, borderLeftColor: color.accentStrong },
-  name: { fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: color.text },
-  amount: { textAlign: 'right', color: color.text },
+  option: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: `2px ${space.s}px`, padding: `${space.s}px ${space.m}px`, borderBottom: `1px solid ${color.line}`, borderLeft: '3px solid transparent', cursor: 'pointer' },
+  optionActive: { background: color.sunk, borderLeftColor: color.accentInk },
+  name: { fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: color.ink },
+  amount: { textAlign: 'right', color: color.ink },
   muted: { color: color.muted, fontSize: fontSize.small },
   summary: { gridColumn: '1 / -1', color: color.muted, fontSize: fontSize.small, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   more: { padding: space.m, textAlign: 'center' },
   pane: { padding: space.l, outlineOffset: -2 },
   empty: { padding: space.l, display: 'grid', gap: space.m, justifyItems: 'start', color: color.muted },
   back: { marginBottom: space.l },
-  error: { padding: space.l, color: color.error },
+  error: { padding: space.l, color: color.bad },
 };
 
 const notify = (type, text) => snackbarStore.add({ type, text }, 6000);
@@ -314,7 +314,7 @@ class InboxView extends React.Component {
   renderEmpty(state) {
     if (state === 'nobody') {
       return h('div', { style: styles.empty },
-        h('p', { style: { margin: 0, color: color.text } }, t('empty.nobody')),
+        h('p', { style: { margin: 0, color: color.ink } }, t('empty.nobody')),
         h('p', { style: { margin: 0 } }, this.nextStep()),
         this.published ? null : h(Button, { skin: 'primary', onClick: this.putOnline }, t('empty.put_online')));
     }

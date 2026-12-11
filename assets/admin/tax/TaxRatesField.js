@@ -12,12 +12,12 @@ const URL = '/admin/api/hive/shop-settings/shop/tax-rates';
 
 const styles = {
   root: { display: 'grid', gap: space.l },
-  heading: { margin: 0, color: color.text, fontSize: fontSize.body, fontWeight: 700 },
+  heading: { margin: 0, color: color.ink, fontSize: fontSize.body, fontWeight: 700 },
   help: { margin: `${space.xs}px 0 0`, color: color.muted, fontSize: fontSize.small },
-  list: { margin: 0, padding: 0, listStyle: 'none', borderTop: `1px solid ${color.border}` },
-  item: { padding: `${space.s}px 0`, borderBottom: `1px solid ${color.border}` },
+  list: { margin: 0, padding: 0, listStyle: 'none', borderTop: `1px solid ${color.line}` },
+  item: { padding: `${space.s}px 0`, borderBottom: `1px solid ${color.line}` },
   line: { display: 'flex', alignItems: 'center', gap: space.m, minHeight: 32 },
-  name: { flex: '0 0 12em', color: color.text },
+  name: { flex: '0 0 12em', color: color.ink },
   rate: { fontVariantNumeric: 'tabular-nums', fontWeight: 600 },
   change: { display: 'flex', alignItems: 'center', gap: space.m, minHeight: 32, paddingLeft: '12em', fontSize: fontSize.small, color: color.muted },
   push: { marginLeft: 'auto' },
@@ -26,7 +26,7 @@ const styles = {
   note: { margin: `0 0 ${space.m}px`, color: color.muted, fontSize: fontSize.small },
   actions: { display: 'flex', gap: space.s },
   muted: { color: color.muted },
-  fieldset: { margin: 0, padding: space.l, border: `1px solid ${color.border}`, borderRadius: radius.control, background: color.surfaceSubtle },
+  fieldset: { margin: 0, padding: space.l, border: `1px solid ${color.line}`, borderRadius: radius.field, background: color.sunk },
   legend: { padding: `0 ${space.xs}px`, fontWeight: 700, fontSize: fontSize.body },
   row: { display: 'flex', flexWrap: 'wrap', gap: space.m, alignItems: 'flex-end' },
   label: { display: 'grid', gap: space.xs, fontSize: fontSize.small, color: color.muted },
@@ -34,12 +34,12 @@ const styles = {
   percent: { display: 'inline-flex', alignItems: 'center', gap: space.xs },
   rateInput: { width: 96 },
   date: { width: 180 },
-  error: { margin: `${space.s}px 0 0`, color: color.error, fontSize: fontSize.small },
-  status: { margin: 0, color: color.successText, fontSize: fontSize.small },
+  error: { margin: `${space.s}px 0 0`, color: color.bad, fontSize: fontSize.small },
+  status: { margin: 0, color: color.ok, fontSize: fontSize.small },
   findings: { margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: space.s },
-  finding: { display: 'flex', alignItems: 'center', gap: space.m, padding: space.m, border: `1px solid ${color.warningBorder}`, borderRadius: radius.control, background: color.warningSurface, color: color.warningText, fontSize: fontSize.small },
+  finding: { display: 'flex', alignItems: 'center', gap: space.m, padding: space.m, border: `1px solid ${color.waitLine}`, borderRadius: radius.field, background: color.waitWash, color: color.wait, fontSize: fontSize.small },
   findingText: { flex: 1 },
-  notice: { margin: 0, padding: space.m, border: `1px solid ${color.warningBorder}`, borderRadius: radius.control, background: color.warningSurface, color: color.warningText },
+  notice: { margin: 0, padding: space.m, border: `1px solid ${color.waitLine}`, borderRadius: radius.field, background: color.waitWash, color: color.wait },
 };
 
 const categoryLabel = (category) => translate(`yiggle_hive.form.field.tax.${category}`);

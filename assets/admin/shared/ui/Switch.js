@@ -1,4 +1,5 @@
 import React from 'react';
+import { ensureUiStyles } from './uiStyles';
 
 const h = React.createElement;
 
@@ -7,6 +8,7 @@ const h = React.createElement;
  * help below it; clicking the label toggles too.
  */
 export default function Switch({ id, checked, disabled = false, labelId, describedBy, onChange }) {
+  ensureUiStyles();
   return h('button', {
     id,
     type: 'button',

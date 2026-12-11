@@ -29,7 +29,7 @@ const styles = {
   left: { display: 'block', color: color.muted, fontSize: fontSize.small },
   quantity: { width: 96, flex: 'none' },
   status: { margin: 0, color: color.muted, fontSize: fontSize.body },
-  problem: { margin: `${space.s}px 0 0`, color: color.error, fontSize: fontSize.body },
+  problem: { margin: `${space.s}px 0 0`, color: color.bad, fontSize: fontSize.body },
   places: { marginTop: space.l },
 };
 

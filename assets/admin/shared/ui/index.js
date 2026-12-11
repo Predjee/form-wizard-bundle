@@ -1,13 +1,22 @@
+export { default as Avatar } from './Avatar';
 export { default as Badge } from './Badge';
+export { default as Block } from './Block';
+export { default as Button } from './Button';
 export { default as Card } from './Card';
 export { default as ChoiceCards } from './ChoiceCards';
 export { default as ConsequenceDialog } from './ConsequenceDialog';
+export { default as FilterTokens } from './FilterTokens';
+export { default as Icon } from './Icon';
 export { default as MoneyText } from './MoneyText';
 export { default as Note } from './Note';
+export { default as Popover } from './Popover';
 export { default as SectionHeader } from './SectionHeader';
 export { default as SentenceRow } from './SentenceRow';
 export { default as StatusBadge } from './StatusBadge';
 export { default as Switch } from './Switch';
+export { default as ViewChips } from './ViewChips';
 export { buttonAttributes } from './buttonAttributes';
 export { formatMoney } from './money';
-export { color, fontSize, radius, shadow, space, visuallyHidden } from './tokens';
+export {
+  avatarColors, color, controlHeight, focusRing, font, fontSize, motion, radius, shadow, space, textOn, visuallyHidden,
+} from './tokens';

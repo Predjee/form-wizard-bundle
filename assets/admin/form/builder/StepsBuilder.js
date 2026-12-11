@@ -37,13 +37,13 @@ const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.form.builder.${key}`, parameters);
 
 const styles = {
-  root: { fontSize: 14, lineHeight: 1.45, color: color.text, overflowWrap: 'break-word' },
-  header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '0 8px 0 16px', borderBottom: `1px solid ${color.border}`, minHeight: 48 },
+  root: { fontSize: 14, lineHeight: 1.45, color: color.ink, overflowWrap: 'break-word' },
+  header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '0 8px 0 16px', borderBottom: `1px solid ${color.line}`, minHeight: 48 },
   heading: { margin: 0, padding: '12px 0', color: color.muted, fontSize: 12, fontWeight: 700 },
   list: { listStyle: 'none', margin: 0, padding: 8 },
   stepNumber: (selected) => ({
     display: 'inline-flex', flex: '0 0 auto', alignItems: 'center', justifyContent: 'center', minWidth: 24, height: 24,
-    padding: '0 6px', borderRadius: 12, background: selected ? color.text : color.border, color: selected ? color.surface : color.text,
+    padding: '0 6px', borderRadius: 12, background: selected ? color.ink : color.line, color: selected ? color.paper : color.ink,
     fontSize: 12, fontWeight: 700, fontVariantNumeric: 'tabular-nums',
   }),
   stepHeader: (selected) => ({
@@ -57,13 +57,13 @@ const styles = {
   eyebrow: { display: 'block', color: color.muted, fontSize: 12, fontWeight: 400 },
   stepHeaderTitle: { display: 'block', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 16, fontWeight: 700 },
   stepHeaderHint: { display: 'inline-flex', gap: 6, alignItems: 'center', color: color.muted, fontSize: 12 },
-  inspectorHeader: { margin: 0, padding: '12px 16px', borderBottom: `1px solid ${color.border}`, borderLeft: `3px solid ${color.accent}`, background: color.surface },
+  inspectorHeader: { margin: 0, padding: '12px 16px', borderBottom: `1px solid ${color.line}`, borderLeft: `3px solid ${color.accent}`, background: color.paper },
   inspectorTitle: { display: 'block', overflowWrap: 'anywhere', fontSize: 16, fontWeight: 700 },
   stepTitle: { maxWidth: 280, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  stepError: { flex: '0 0 auto', color: color.error },
+  stepError: { flex: '0 0 auto', color: color.bad },
   stepBadge: { flex: '0 0 auto', color: color.muted },
   badges: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginTop: 4 },
-  settingsGroup: { margin: '16px 0 0', padding: '16px 0 0', borderTop: `1px solid ${color.border}` },
+  settingsGroup: { margin: '16px 0 0', padding: '16px 0 0', borderTop: `1px solid ${color.line}` },
   stepActions: { display: 'flex', flex: '0 0 auto', alignItems: 'center' },
   dragHandle: { flex: '0 0 auto', padding: '0 4px', color: color.muted, cursor: 'grab' },
   fieldItem: (selected, dropTarget) => ({
@@ -77,14 +77,14 @@ const styles = {
   },
   fieldIcon: { flex: '0 0 auto', color: color.muted },
   fieldToolbar: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', padding: '0 12px 10px 36px' },
-  warning: { display: 'flex', gap: 12, alignItems: 'flex-start', margin: 8, padding: '10px 12px', border: `1px solid ${color.warningBorder}`, borderRadius: 3, background: color.warningSurface },
-  warningIcon: { flex: '0 0 auto', color: color.warningText, paddingTop: 2 },
+  warning: { display: 'flex', gap: 12, alignItems: 'flex-start', margin: 8, padding: '10px 12px', border: `1px solid ${color.waitLine}`, borderRadius: 3, background: color.waitWash },
+  warningIcon: { flex: '0 0 auto', color: color.wait, paddingTop: 2 },
   warningText: { flex: '1 1 auto', minWidth: 0 },
   warningParagraph: { margin: '0 0 4px' },
   fieldText: { display: 'flex', flexDirection: 'column', minWidth: 0 },
   fieldLabel: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   fieldType: { color: color.muted, fontSize: 12 },
-  rowGroup: { margin: '0 8px 10px 36px', padding: '4px 0 4px 12px', borderLeft: `2px solid ${color.border}` },
+  rowGroup: { margin: '0 8px 10px 36px', padding: '4px 0 4px 12px', borderLeft: `2px solid ${color.line}` },
   rowHeading: { margin: '4px 0', color: color.muted, fontSize: 12, fontWeight: 700 },
   rowList: { listStyle: 'none', margin: 0, padding: 0 },
   rowEmpty: { margin: '4px 0 8px', color: color.muted, fontSize: 12 },
@@ -92,8 +92,8 @@ const styles = {
   settings: { padding: 16 },
   empty: { margin: 0, padding: '24px 16px', color: color.muted, textAlign: 'center' },
   emptyIcon: { display: 'block', marginBottom: 8, fontSize: 20 },
-  liveForm: { margin: '0 0 16px', padding: '10px 12px', border: `1px solid ${color.borderStrong}`, borderRadius: 3, background: color.accentWash },
-  problems: { marginBottom: 16, border: `1px solid ${color.warningBorder}`, borderRadius: 3, background: color.warningSurface },
+  liveForm: { margin: '0 0 16px', padding: '10px 12px', border: `1px solid ${color.lineStrong}`, borderRadius: 3, background: color.accentWash },
+  problems: { marginBottom: 16, border: `1px solid ${color.waitLine}`, borderRadius: 3, background: color.waitWash },
   problemsToggle: {
     display: 'flex', gap: 10, alignItems: 'center', width: '100%', padding: '10px 12px', border: 0, background: 'transparent',
     font: 'inherit', fontWeight: 700, textAlign: 'left', cursor: 'pointer',
@@ -101,7 +101,7 @@ const styles = {
   problemsHint: { flex: '1 1 auto', color: color.muted, fontSize: 12, fontWeight: 400 },
   problemList: { listStyle: 'none', margin: 0, padding: '0 12px 10px 38px' },
   problemLink: { display: 'inline-block', padding: '4px 0', textAlign: 'left' },
-  problemText: (server) => ({ display: 'inline-block', padding: '4px 0', color: server ? color.error : color.text }),
+  problemText: (server) => ({ display: 'inline-block', padding: '4px 0', color: server ? color.bad : color.ink }),
   dialogList: { margin: '8px 0 0', paddingLeft: 20, textAlign: 'left' },
 };
 
@@ -109,27 +109,27 @@ const styles = {
 // outlines on native controls.
 const builderCss = `
 .hive-steps-builder button:focus-visible, .hive-steps-builder select:focus-visible { outline: 2px solid ${color.accentInk}; outline-offset: 1px; }
-.hive-builder-card { container: hive-builder / inline-size; border: 1px solid ${color.borderStrong}; border-radius: 4px; background: ${color.surface}; }
-.hive-builder-tabbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 8px; padding: 8px 8px 0; border-bottom: 1px solid ${color.borderStrong}; border-radius: 4px 4px 0 0; background: ${color.surfaceSubtle}; }
+.hive-builder-card { container: hive-builder / inline-size; border: 1px solid ${color.lineStrong}; border-radius: 4px; background: ${color.paper}; }
+.hive-builder-tabbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 8px; padding: 8px 8px 0; border-bottom: 1px solid ${color.lineStrong}; border-radius: 4px 4px 0 0; background: ${color.sunk}; }
 .hive-builder-tabs { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; margin: 0; padding: 0; list-style: none; }
 .hive-builder-tab-item { display: flex; align-items: center; min-width: 0; max-width: 100%; margin-bottom: -1px; border: 1px solid transparent; border-radius: 4px 4px 0 0; }
-.hive-builder-tab-item:hover { background: ${color.border}; }
-.hive-builder-tab-item[data-selected] { border-color: ${color.borderStrong}; border-bottom-color: ${color.surface}; background: ${color.surface}; box-shadow: inset 0 3px 0 ${color.accent}; }
+.hive-builder-tab-item:hover { background: ${color.line}; }
+.hive-builder-tab-item[data-selected] { border-color: ${color.lineStrong}; border-bottom-color: ${color.paper}; background: ${color.paper}; box-shadow: inset 0 3px 0 ${color.accent}; }
 .hive-builder-tab-item[data-drop="step"] { box-shadow: inset 3px 0 0 ${color.accent}; }
 .hive-builder-tab-item[data-drop="field"] { box-shadow: inset 0 0 0 2px ${color.accent}; }
-.hive-builder-tab { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 46px; padding: 0 14px 0 2px; border: 0; background: transparent; color: ${color.text}; font: inherit; cursor: pointer; }
+.hive-builder-tab { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 46px; padding: 0 14px 0 2px; border: 0; background: transparent; color: ${color.ink}; font: inherit; cursor: pointer; }
 .hive-builder-tab[aria-selected="true"] { font-weight: 700; }
 .hive-builder-tabbar-add { align-self: center; margin-bottom: 4px; }
 .hive-builder-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 .hive-builder-structure { min-width: 0; }
-.hive-builder-item:hover { background: ${color.surfaceSubtle}; }
-.hive-builder-inspector { min-width: 0; border-left: 1px solid ${color.border}; background: ${color.surfaceSubtle}; }
+.hive-builder-item:hover { background: ${color.sunk}; }
+.hive-builder-inspector { min-width: 0; border-left: 1px solid ${color.line}; background: ${color.sunk}; }
 /* Sulu's Grid pulls its gutter out with margin-right: -20px; that strip is empty, so clip it instead of scrolling. */
 .hive-builder-inspector-inner { position: sticky; top: 0; max-height: calc(100vh - 160px); overflow-x: hidden; overflow-y: auto; }
 .hive-builder-inspector label { white-space: normal; }
 @container hive-builder (max-width: 879px) {
   .hive-builder-body { grid-template-columns: minmax(0, 1fr); }
-  .hive-builder-inspector { border-left: 0; border-top: 1px solid ${color.borderStrong}; }
+  .hive-builder-inspector { border-left: 0; border-top: 1px solid ${color.lineStrong}; }
   .hive-builder-inspector-inner { position: static; max-height: none; }
 }
 `;

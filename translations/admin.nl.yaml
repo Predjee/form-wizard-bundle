@@ -1104,6 +1104,8 @@ yiggle_hive:
       queued: 'Het bericht staat weer in de wachtrij.'
       done: 'Opnieuw in de wachtrij: {count}.'
       error: 'Het bericht kon niet opnieuw in de wachtrij worden gezet.'
+  ui:
+    remove_filter: 'Filter weghalen: {filter}'
   status:
     unknown: Onbekend
     payment:

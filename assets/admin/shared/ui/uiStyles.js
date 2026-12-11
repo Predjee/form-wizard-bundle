@@ -1,0 +1,102 @@
+import { avatarColors, color, controlHeight, focusRing, font, fontSize, motion, radius, shadow, space } from './tokens';
+
+const STYLESHEET_ID = 'yh-ui-styles';
+
+const lift = `transform ${motion.duration} ${motion.ease}, box-shadow ${motion.duration} ease, background-color ${motion.duration} ease, border-color ${motion.duration} ease, color ${motion.duration} ease`;
+
+// Hover, focus, motion and narrow screens of the base components: what inline styles cannot express.
+export const UI_CSS = `
+.yh-btn, .yh-chip, .yh-token__remove, .yh-switch { font-family: ${font.family}; -webkit-font-smoothing: antialiased; }
+.yh-btn:focus-visible, .yh-chip:focus-visible, .yh-token__remove:focus-visible, .yh-switch:focus-visible, .yh-popover:focus-visible { outline: ${focusRing.outline}; outline-offset: ${focusRing.offset}; box-shadow: ${focusRing.halo}; }
+.yh-icon { flex: none; }
+
+.yh-btn { display: inline-flex; align-items: center; justify-content: center; gap: ${space.s}px; min-height: ${controlHeight.regular}px; margin: 0; padding: 0 18px; border: 1px solid ${color.lineStrong}; border-radius: ${radius.pill}px; background: ${color.paper}; color: ${color.ink}; font-size: ${fontSize.body}px; font-weight: 600; line-height: 1.2; white-space: nowrap; text-decoration: none; cursor: pointer; transition: ${lift}; }
+.yh-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: ${shadow.rest}; }
+.yh-btn:active:not(:disabled) { transform: translateY(0); box-shadow: none; }
+.yh-btn:disabled { cursor: not-allowed; opacity: .5; }
+.yh-btn--primary { border-color: ${color.ink}; background: ${color.ink}; color: ${color.paper}; }
+.yh-btn--accent { border-color: ${color.accent}; background: ${color.accent}; color: ${color.ink}; }
+.yh-btn--ghost { border-color: transparent; background: transparent; }
+.yh-btn--ghost:hover:not(:disabled) { background: ${color.sunk}; box-shadow: none; }
+.yh-btn--small { gap: 6px; min-height: ${controlHeight.small}px; padding: 0 ${space.m}px; font-size: ${fontSize.small}px; }
+.yh-btn--icon { width: ${controlHeight.regular}px; padding: 0; }
+.yh-btn--icon.yh-btn--small { width: ${controlHeight.small}px; }
+
+.yh-chips { display: flex; flex-wrap: wrap; gap: ${space.s}px; }
+.yh-chip { display: inline-flex; align-items: center; gap: ${space.s}px; min-height: ${controlHeight.regular}px; margin: 0; padding: 0 16px; border: 1px solid ${color.line}; border-radius: ${radius.pill}px; background: ${color.paper}; color: ${color.muted}; font-size: ${fontSize.body}px; font-weight: 600; cursor: pointer; transition: ${lift}; }
+.yh-chip:hover { border-color: ${color.lineStrong}; color: ${color.ink}; }
+.yh-chip[aria-pressed="true"] { border-color: ${color.ink}; background: ${color.ink}; color: ${color.paper}; }
+.yh-chip__count { display: inline-grid; place-items: center; min-width: 24px; height: 24px; margin-right: -${space.s}px; padding: 0 7px; border-radius: ${radius.pill}px; background: ${color.sunk}; color: ${color.ink}; font-size: ${fontSize.small}px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.yh-chip[aria-pressed="true"] .yh-chip__count { background: ${color.accent}; color: ${color.ink}; }
+
+.yh-tokens { display: flex; flex-wrap: wrap; gap: ${space.s}px; margin: 0; padding: 0; list-style: none; }
+.yh-token { display: inline-flex; align-items: center; gap: ${space.xs}px; min-height: ${controlHeight.small}px; padding: 0 ${space.xs}px 0 ${space.m}px; border-radius: ${radius.pill}px; background: ${color.accentWash}; color: ${color.accentInk}; font-family: ${font.family}; font-size: ${fontSize.small}px; font-weight: 600; }
+.yh-token__remove { display: grid; place-items: center; width: 24px; height: 24px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; transition: ${lift}; }
+.yh-token__remove:hover { background: ${color.paper}; }
+
+.yh-popover-anchor { position: relative; display: inline-block; }
+.yh-popover { position: absolute; z-index: 20; top: calc(100% + ${space.s}px); left: 0; width: 320px; max-width: calc(100vw - ${2 * space.l}px); padding: 18px; border: 1px solid ${color.line}; border-radius: ${radius.card}px; background: ${color.paper}; box-shadow: ${shadow.lifted}; color: ${color.ink}; font-family: ${font.family}; font-size: ${fontSize.body}px; transform-origin: top left; animation: yh-pop 280ms ${motion.ease}; }
+.yh-popover--end { left: auto; right: 0; transform-origin: top right; }
+.yh-popover__title { margin: 0 0 ${space.m}px; color: ${color.muted}; font-size: ${fontSize.small}px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+@keyframes yh-pop { from { opacity: 0; transform: scale(.94) translateY(-4px); } }
+
+.yh-card { padding: ${space.l}px; border: 1px solid ${color.line}; border-radius: ${radius.card}px; background: ${color.paper}; box-shadow: ${shadow.rest}; color: ${color.ink}; }
+.yh-block { padding: 18px; border-radius: ${radius.card - 4}px; background: ${color.sunk}; color: ${color.ink}; }
+.yh-block__title { display: flex; align-items: center; gap: ${space.s}px; margin: 0 0 ${space.m}px; color: ${color.ink}; font-size: ${fontSize.small}px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.yh-block__title .yh-icon { color: ${color.accent}; }
+
+.yh-avatar { display: inline-grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: ${color.ink}; font-family: ${font.family}; font-size: 14px; font-weight: 700; line-height: 1; }
+.yh-avatar--small { width: 32px; height: 32px; font-size: 12px; }
+${avatarColors.map((background, index) => `.yh-avatar--tone-${index} { background: ${background}; }`).join('\n')}
+
+.yh-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: ${radius.pill}px; font-family: ${font.family}; font-size: ${fontSize.small}px; font-weight: 600; line-height: 1.4; white-space: nowrap; }
+.yh-badge::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.yh-badge--neutral { background: ${color.sunk}; color: ${color.ink}; }
+.yh-badge--accent { background: ${color.accentWash}; color: ${color.accentInk}; }
+.yh-badge--warning { background: ${color.waitWash}; color: ${color.wait}; }
+.yh-badge--success { background: ${color.okWash}; color: ${color.ok}; }
+.yh-badge--danger { background: ${color.badWash}; color: ${color.bad}; }
+.yh-badge--info { background: ${color.infoWash}; color: ${color.info}; }
+
+.yh-switch { flex: none; position: relative; width: 44px; height: 26px; margin-top: 1px; padding: 0; border: 0; border-radius: ${radius.pill}px; background: ${color.muted}; cursor: pointer; transition: background-color ${motion.duration} ease; }
+.yh-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: ${color.paper}; box-shadow: ${shadow.rest}; transition: transform ${motion.duration} ${motion.ease}; }
+.yh-switch[aria-checked="true"] { background: ${color.ink}; }
+.yh-switch[aria-checked="true"]::after { transform: translateX(18px); }
+.yh-switch:disabled { cursor: not-allowed; opacity: .55; }
+
+.yh-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: ${space.m}px; margin: 0; padding: 0; border: 0; }
+.yh-choices legend { padding: 0; }
+.yh-choice { position: relative; display: block; margin: 0; padding: 14px 16px 14px 44px; border: 1px solid ${color.lineStrong}; border-radius: ${radius.field}px; background: ${color.paper}; cursor: pointer; transition: ${lift}; }
+.yh-choice:hover { border-color: ${color.ink}; }
+.yh-choice input { position: absolute; top: 17px; left: 16px; width: 16px; height: 16px; margin: 0; accent-color: ${color.ink}; }
+.yh-choice strong { display: block; }
+.yh-choice span { color: ${color.muted}; font-size: 14px; }
+.yh-choice:has(input:checked) { border-color: ${color.accent}; background: ${color.accentWash}; }
+.yh-choice:has(input:checked) span { color: ${color.ink}; }
+.yh-choice:has(input:focus-visible) { outline: ${focusRing.outline}; outline-offset: ${focusRing.offset}; box-shadow: ${focusRing.halo}; }
+
+.yh-note { display: flex; gap: 10px; margin-top: 16px; padding: ${space.m}px 16px; border-radius: ${radius.field}px; font-size: 14.5px; }
+.yh-note--info { background: ${color.infoWash}; color: ${color.info}; }
+.yh-note--attention { border: 1px solid ${color.waitLine}; background: ${color.waitWash}; color: ${color.wait}; }
+
+@media (max-width: 480px) {
+  .yh-popover, .yh-popover--end { position: fixed; top: auto; right: 16px; bottom: 16px; left: 16px; width: auto; max-width: none; max-height: 70vh; overflow: auto; transform-origin: bottom center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yh-btn, .yh-chip, .yh-token__remove, .yh-switch, .yh-switch::after, .yh-choice { transition: none; }
+  .yh-btn:hover:not(:disabled) { transform: none; }
+  .yh-popover { animation: none; }
+}
+`;
+
+/** Adds the stylesheet once per page, before the first component paints, wherever the components are used. */
+export function ensureUiStyles() {
+  if (typeof document === 'undefined' || document.getElementById(STYLESHEET_ID)) {
+    return;
+  }
+
+  const style = document.createElement('style');
+  style.id = STYLESHEET_ID;
+  style.textContent = UI_CSS;
+  document.head.appendChild(style);
+}

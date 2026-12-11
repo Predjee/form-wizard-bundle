@@ -25,7 +25,7 @@ function addStyles() {
   }
   stylesAdded = true;
   const style = document.createElement('style');
-  style.textContent = `.ck-content .hive-variable-chip{display:inline-block;padding:0 ${space.s}px;margin:0 1px;border:1px solid ${color.accent};border-radius:${radius.pill}px;background:${color.accentWash};color:${color.infoText};font-size:.9em;line-height:1.5;white-space:nowrap}`
+  style.textContent = `.ck-content .hive-variable-chip{display:inline-block;padding:0 ${space.s}px;margin:0 1px;border:1px solid ${color.accent};border-radius:${radius.pill}px;background:${color.accentWash};color:${color.accentInk};font-size:.9em;line-height:1.5;white-space:nowrap}`
     + `.ck-content .hive-variable-chip.ck-widget_selected{outline:2px solid ${color.accent}}`;
   document.head.appendChild(style);
 }

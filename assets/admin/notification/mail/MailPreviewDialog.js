@@ -17,8 +17,8 @@ const styles = {
   grid: { display: 'grid', gridTemplateColumns: 'minmax(140px, 40%) 1fr', gap: `${space.s}px ${space.l}px`, alignItems: 'center', marginBottom: space.xl },
   heading: { fontSize: fontSize.small, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: color.muted, margin: `${space.l}px 0 ${space.s}px` },
   list: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: space.xs },
-  item: (active) => ({ display: 'flex', gap: space.s, alignItems: 'baseline', color: active ? color.text : color.muted }),
-  mark: (active) => ({ flex: `0 0 ${space.l}px`, fontWeight: 700, color: active ? color.successText : color.muted }),
+  item: (active) => ({ display: 'flex', gap: space.s, alignItems: 'baseline', color: active ? color.ink : color.muted }),
+  mark: (active) => ({ flex: `0 0 ${space.l}px`, fontWeight: 700, color: active ? color.ok : color.muted }),
   empty: { color: color.muted, margin: 0 },
 };
 

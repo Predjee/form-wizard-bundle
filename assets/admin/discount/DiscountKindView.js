@@ -10,8 +10,8 @@ const h = React.createElement;
 const t = (key) => translate(`yiggle_hive.commerce.discount_codes.${key}`);
 
 const styles = {
-  page: { maxWidth: 760, padding: `${space.xl}px 0`, color: color.text, fontSize: 15, lineHeight: 1.5 },
-  panel: { display: 'grid', gap: space.xl, padding: space.xl, border: `1px solid ${color.border}`, borderRadius: radius.panel, background: color.surface },
+  page: { maxWidth: 760, padding: `${space.xl}px 0`, color: color.ink, fontSize: 15, lineHeight: 1.5 },
+  panel: { display: 'grid', gap: space.xl, padding: space.xl, border: `1px solid ${color.line}`, borderRadius: radius.card, background: color.paper },
   title: { margin: 0, fontSize: fontSize.title, fontWeight: 700 },
 };
 

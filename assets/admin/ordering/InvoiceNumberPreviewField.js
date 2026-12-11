@@ -5,7 +5,7 @@ import { color, fontSize } from '../shared/ui/tokens';
 import { invoiceNumber } from './invoiceNumber';
 
 const styles = {
-  preview: { margin: 0, color: color.text, fontSize: fontSize.body },
+  preview: { margin: 0, color: color.ink, fontSize: fontSize.body },
   number: { fontVariantNumeric: 'tabular-nums', fontWeight: 600 },
 };
 

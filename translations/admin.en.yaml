@@ -1104,6 +1104,8 @@ yiggle_hive:
       queued: 'The message is back in the queue.'
       done: 'Back in the queue: {count}.'
       error: 'The message could not be put back in the queue.'
+  ui:
+    remove_filter: 'Remove filter: {filter}'
   status:
     unknown: Unknown
     payment:

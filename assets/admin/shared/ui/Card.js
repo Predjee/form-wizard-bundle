@@ -1,10 +1,11 @@
 import React from 'react';
-import { color, radius, space } from './tokens';
+import { ensureUiStyles } from './uiStyles';
 
 const h = React.createElement;
 
-const style = { border: `1px solid ${color.border}`, borderRadius: radius.control, background: color.surfaceSubtle, padding: space.m };
+/** A white surface with soft depth that groups one subject. */
+export default function Card({ as = 'div', children, ...attributes }) {
+  ensureUiStyles();
 
-export default function Card({ children }) {
-  return h('div', { style }, children);
+  return h(as, { ...attributes, className: 'yh-card' }, children);
 }

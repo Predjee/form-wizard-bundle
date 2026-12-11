@@ -12,14 +12,14 @@ const formatTime = (iso) => new Date(iso).toLocaleString(undefined, { dateStyle:
 const styles = {
   card: { display: 'flex', flexDirection: 'column', gap: space.m },
   head: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: space.s },
-  word: { color: color.text, fontSize: fontSize.body, whiteSpace: 'nowrap' },
+  word: { color: color.ink, fontSize: fontSize.body, whiteSpace: 'nowrap' },
   url: { flex: '1 1 260px', minWidth: 0 },
   when: { flex: '0 1 320px', minWidth: 200 },
   actions: { display: 'flex', flexWrap: 'wrap', gap: space.s, alignItems: 'center' },
   hint: { margin: 0, color: color.muted, fontSize: fontSize.small },
   detail: { margin: `${space.xs}px 0 0`, color: color.muted, fontSize: fontSize.small, wordBreak: 'break-word' },
-  advanced: { borderTop: `1px solid ${color.border}`, paddingTop: space.m, display: 'flex', flexDirection: 'column', gap: space.s },
-  secret: { fontFamily: 'monospace', color: color.text, fontSize: fontSize.body },
+  advanced: { borderTop: `1px solid ${color.line}`, paddingTop: space.m, display: 'flex', flexDirection: 'column', gap: space.s },
+  secret: { fontFamily: 'monospace', color: color.ink, fontSize: fontSize.body },
   history: { margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: space.xs },
 };
 

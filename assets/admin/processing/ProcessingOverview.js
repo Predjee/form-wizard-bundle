@@ -14,10 +14,10 @@ const ENDPOINT = '/admin/api/hive/processing';
 const REFRESH_INTERVAL = 30000;
 
 const TONES = {
-  ok: { color: color.successText, background: color.successSurface, border: color.successBorder, icon: 'su-check-circle' },
-  unknown: { color: color.muted, background: color.surfaceSubtle, border: color.borderStrong, icon: 'su-information' },
-  warning: { color: color.warningText, background: color.warningSurface, border: color.warningBorder, icon: 'su-exclamation-triangle' },
-  error: { color: color.dangerText, background: color.dangerSurface, border: color.dangerBorder, icon: 'su-exclamation-circle' },
+  ok: { color: color.ok, background: color.okWash, border: color.okLine, icon: 'su-check-circle' },
+  unknown: { color: color.muted, background: color.sunk, border: color.lineStrong, icon: 'su-information' },
+  warning: { color: color.wait, background: color.waitWash, border: color.waitLine, icon: 'su-exclamation-triangle' },
+  error: { color: color.bad, background: color.badWash, border: color.badLine, icon: 'su-exclamation-circle' },
 };
 
 const styles = {
@@ -36,7 +36,7 @@ const styles = {
   bannerIcon: { fontSize: 24 },
   bannerTitle: { fontSize: 18, fontWeight: 700, margin: 0 },
   bannerMeta: { fontSize: 13, color: color.muted, marginTop: 2 },
-  sectionTitle: { fontSize: 16, fontWeight: 700, margin: '0 0 12px', color: color.text },
+  sectionTitle: { fontSize: 16, fontWeight: 700, margin: '0 0 12px', color: color.ink },
   grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 16 },
   card: (tone) => ({
     display: 'flex',
@@ -44,10 +44,10 @@ const styles = {
     gap: 8,
     padding: 16,
     borderRadius: 6,
-    background: color.surface,
-    border: `1px solid ${color.border}`,
+    background: color.paper,
+    border: `1px solid ${color.line}`,
     borderTop: `4px solid ${tone.color}`,
-    boxShadow: shadow.card,
+    boxShadow: shadow.rest,
   }),
   cardHeader: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   cardLabel: { fontSize: 13, fontWeight: 600, color: color.muted, textTransform: 'uppercase', letterSpacing: '0.03em' },
@@ -63,13 +63,13 @@ const styles = {
     color: tone.color,
     background: tone.background,
   }),
-  value: { fontSize: 30, fontWeight: 700, lineHeight: 1.1, color: color.text, fontVariantNumeric: 'tabular-nums' },
-  valueSmall: { fontSize: 18, fontWeight: 700, lineHeight: 1.3, color: color.text },
+  value: { fontSize: 30, fontWeight: 700, lineHeight: 1.1, color: color.ink, fontVariantNumeric: 'tabular-nums' },
+  valueSmall: { fontSize: 18, fontWeight: 700, lineHeight: 1.3, color: color.ink },
   hint: { fontSize: 12, lineHeight: 1.5, color: color.muted, margin: 0 },
-  table: { width: '100%', maxWidth: 640, borderCollapse: 'collapse', background: color.surface, border: `1px solid ${color.border}`, borderRadius: 6 },
-  th: { textAlign: 'left', fontSize: 12, fontWeight: 600, color: color.muted, textTransform: 'uppercase', letterSpacing: '0.03em', padding: '10px 16px', borderBottom: `1px solid ${color.border}` },
+  table: { width: '100%', maxWidth: 640, borderCollapse: 'collapse', background: color.paper, border: `1px solid ${color.line}`, borderRadius: 6 },
+  th: { textAlign: 'left', fontSize: 12, fontWeight: 600, color: color.muted, textTransform: 'uppercase', letterSpacing: '0.03em', padding: '10px 16px', borderBottom: `1px solid ${color.line}` },
   thNumber: { textAlign: 'right' },
-  td: { padding: '10px 16px', borderBottom: `1px solid ${color.surfaceSubtle}`, fontSize: 14, color: color.text },
+  td: { padding: '10px 16px', borderBottom: `1px solid ${color.sunk}`, fontSize: 14, color: color.ink },
   tdNumber: { textAlign: 'right', fontVariantNumeric: 'tabular-nums' },
   error: { padding: 16, borderRadius: 6, background: TONES.error.background, color: TONES.error.color },
 };

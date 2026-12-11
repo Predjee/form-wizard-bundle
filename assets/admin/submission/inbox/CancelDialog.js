@@ -9,7 +9,7 @@ const t = (key, parameters) => translate(`yiggle_hive.submission.inbox.cancel.${
 
 const styles = {
   status: { margin: 0, color: color.muted, fontSize: fontSize.body },
-  problem: { margin: 0, color: color.error, fontSize: fontSize.body },
+  problem: { margin: 0, color: color.bad, fontSize: fontSize.body },
   places: { marginBottom: space.s },
 };
 

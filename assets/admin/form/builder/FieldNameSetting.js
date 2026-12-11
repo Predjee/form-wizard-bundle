@@ -8,7 +8,7 @@ const t = (key, parameters) => translate(`yiggle_hive.form.builder.${key}`, para
 
 const styles = {
   locked: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: 40 },
-  value: { padding: '8px 12px', borderRadius: 3, background: color.surfaceSubtle, overflowWrap: 'anywhere' },
+  value: { padding: '8px 12px', borderRadius: 3, background: color.sunk, overflowWrap: 'anywhere' },
 };
 
 /**

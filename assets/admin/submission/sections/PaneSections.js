@@ -17,11 +17,11 @@ const styles = {
   value: { margin: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
   wide: { gridColumn: '1 / -1' },
   entries: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: space.s },
-  entry: { display: 'grid', gridTemplateColumns: 'auto 1fr', gap: space.m, alignItems: 'start', padding: `${space.s}px ${space.m}px`, border: `1px solid ${color.border}`, borderRadius: radius.control, background: color.surfaceSubtle },
+  entry: { display: 'grid', gridTemplateColumns: 'auto 1fr', gap: space.m, alignItems: 'start', padding: `${space.s}px ${space.m}px`, border: `1px solid ${color.line}`, borderRadius: radius.field, background: color.sunk },
   entryNumber: { minWidth: '1.5em', color: color.muted, fontWeight: 700, fontVariantNumeric: 'tabular-nums' },
   entryList: { display: 'grid', gridTemplateColumns: 'minmax(90px, 40%) 1fr', gap: `${space.xs}px ${space.m}px`, margin: 0 },
   amounts: { margin: 0 },
-  row: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: space.l, padding: `${space.xs}px 0`, borderBottom: `1px solid ${color.border}` },
+  row: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: space.l, padding: `${space.xs}px 0`, borderBottom: `1px solid ${color.line}` },
   rowLabel: { margin: 0, overflowWrap: 'anywhere' },
   amount: { margin: 0, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
   quantity: { display: 'block', color: color.muted, fontSize: fontSize.small },
@@ -32,16 +32,16 @@ const styles = {
   timeline: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 },
   time: { color: color.muted, fontVariantNumeric: 'tabular-nums', marginRight: space.m },
   plain: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: space.xs },
-  document: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: space.l, padding: `${space.xs}px 0`, borderBottom: `1px solid ${color.border}` },
-  download: { color: color.accentStrong, fontWeight: 700, whiteSpace: 'nowrap' },
+  document: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: space.l, padding: `${space.xs}px 0`, borderBottom: `1px solid ${color.line}` },
+  download: { color: color.accentInk, fontWeight: 700, whiteSpace: 'nowrap' },
   actions: { display: 'flex', flexWrap: 'wrap', gap: space.s, marginTop: -space.m },
-  actionError: { flexBasis: '100%', margin: 0, color: color.error },
+  actionError: { flexBasis: '100%', margin: 0, color: color.bad },
 };
 
 const noticeStyles = {
-  info: { border: `1px solid ${color.border}`, background: color.surfaceSubtle, color: color.text },
-  pending: { border: `1px solid ${color.warningBorder}`, background: color.warningSurface, color: color.warningText },
-  problem: { border: `1px solid ${color.dangerBorder}`, background: color.dangerSurface, color: color.dangerText },
+  info: { border: `1px solid ${color.line}`, background: color.sunk, color: color.ink },
+  pending: { border: `1px solid ${color.waitLine}`, background: color.waitWash, color: color.wait },
+  problem: { border: `1px solid ${color.badLine}`, background: color.badWash, color: color.bad },
 };
 
 const formatTime = (value) =>
@@ -68,7 +68,7 @@ function AmountRow({ label, detail = null, amount, muted = false }) {
 function Notice({ section }) {
   const role = section.tone === 'problem' ? 'alert' : 'status';
 
-  return h('p', { role, style: { ...noticeStyles[section.tone], margin: 0, padding: `${space.s}px ${space.m}px`, borderRadius: radius.control } }, section.text);
+  return h('p', { role, style: { ...noticeStyles[section.tone], margin: 0, padding: `${space.s}px ${space.m}px`, borderRadius: radius.field } }, section.text);
 }
 
 function renderAnswer(answer) {
