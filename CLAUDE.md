@@ -19,7 +19,14 @@ Judge a change by whether it moves the code towards the target architecture of A
   around with a flag, an adapter or an `instanceof` branch.
 - **No new debt against ADR 030.** New code adds no `CommerceFeature` call to the core, no marker interface on
   field types, no public setter on an entity, and no new `Wizard*` name.
-- **Breaks are explicit.** Every host-visible break has a CHANGELOG line and an UPGRADE.md step in the same commit.
+- **Breaks count from tag to tag (ADR 038).** Everything after the last tag is a draft: no BC note, deprecation or
+  adapter between commits. A change that is host-visible against the last tag rewrites the CHANGELOG `[Unreleased]`
+  and UPGRADE.md lines it affects, in current names, in the same commit; a thing the last tag did not have never
+  appears as changed or fixed (check with `git grep <name> <last-tag>`).
+- **One migration per release, from the last tag.** A schema change rewrites the release's migration; no step for a
+  database of an untagged build. Development databases are reset to a backup of the last release.
+- **Stability levels.** A stable `@api` type never names an `@experimental` one; an experimental context may change
+  its contract at any release.
 
 ## Comments and references
 
@@ -73,7 +80,7 @@ Judge a change by whether it moves the code towards the target architecture of A
 
 - Domain rules get unit tests; HTTP flows a functional test; schema changes `MySqlMigrationTest`.
 - A test asserts behaviour, not implementation. No test written only to raise coverage.
-- Run only the tests for the changed code, plus `PublicApiTest` when an `@api` type, a doc or UPGRADE.md changes.
+- Run only the tests for the changed code, plus `PublicApiTest` and `DocNamesTest` when an `@api` type, a doc, CHANGELOG or UPGRADE.md changes.
 
 ## Before committing, run on the changed paths only
 

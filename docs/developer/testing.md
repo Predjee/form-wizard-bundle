@@ -144,6 +144,8 @@ buses for unit tests. `tests/js/` tests the browser's condition rules and the ad
 `tests/Unit/Shared/PublicApiTest.php` keeps the `@api` boundary: it fails when an `@api` type exposes an
 `@internal` one, and when a page under `docs/developer/extending/`, `reference.md` or `testing.md` names an
 `@internal` type ([ADR 005](../adr/005-public-api-boundary.md)).
+`tests/Unit/Shared/DocNamesTest.php` fails when README or a page under `docs/user/` or `docs/developer/` names a
+bundle type or method that does not exist, so the docs follow the code ([ADR 038](../adr/038-release-based-contracts.md)).
 
 ### On MySQL or MariaDB
 

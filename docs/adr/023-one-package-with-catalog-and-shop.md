@@ -4,6 +4,7 @@
 
 Accepted (2026-12-07). Amends [ADR 019](019-order-in-core-shop-in-bridge-product-in-pim.md): its points on the PIM
 and the bridge are replaced, its order, tax, invoice, refund and availability decisions stay.
+Point 7 superseded by [ADR 038](038-release-based-contracts.md) (2026-12-11).
 
 ## Context
 
@@ -161,6 +162,9 @@ The catalogue holds what a product *is*; the shop holds how it is *sold*:
 - The cart is emptied when `OrderPaidEvent` arrives, never while pricing.
 
 ### 7. Everything is stable at 1.0; Catalog and Shop mature in 0.x releases
+
+*Superseded by [ADR 038](038-release-based-contracts.md) (2026-12-11): 0.6 Forms, 0.7 Money for forms, 0.8 Catalog,
+0.9 Shop, 0.10 CRM, 1.0.*
 
 1.0 freezes the `@api` of every context, `Catalog` and `Shop` included; there is no experimental marker. They mature
 in pre-releases that run in real projects, where a break is still allowed and listed in UPGRADE.md:

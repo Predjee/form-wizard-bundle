@@ -48,6 +48,7 @@ reopen settled questions without new arguments.
 | [035](035-aggregates-guard-their-invariants.md) | Let aggregates change through intention methods that guard their invariants | Accepted | `Form`, `Submission`, `Discount`, `Payment`, `Ordering` |
 | [036](036-submissions-keep-what-they-answered.md) | Let a submission keep the definition it was answered against | Accepted | `Form`, `Submission`, `Notification` |
 | [037](037-definition-warnings-outside-the-aggregate.md) | Keep definition warnings outside the aggregate and price checks in Pricing | Accepted | `Form`, `Pricing`, `Payment`, `Shared` |
+| [038](038-release-based-contracts.md) | Measure every contract from release to release, and stabilise one context group per release | Accepted | all |
 
 ## Status legend
 
