@@ -12,7 +12,8 @@ Open a form and go to its **Submissions** tab. It is an inbox: the people who fi
 first, and the person you pick on the right. Each row shows the person's name (from the fields *Used for* *First
 name* and *Last name*, see [Building forms](building-forms.md); without them from text fields named for a name, such
 as `firstname`, `achternaam` or `naam`) or else their e-mail address, the amount and how long ago they sent it. Badges only show what sets a row apart: *Cancelled*, the payment status, a submission that is not
-completed, and *To do* until someone marks it handled.
+completed, *Over the limit* for a registration paid after its places were taken, and *To do* until someone marks it
+handled.
 
 - **Search** matches the reference (such as `K7M4-Q2XP`, also typed in lower case or without the dash) and any answer, such as a name or an e-mail address, in upper or lower case;
   with more words, each word must occur somewhere, so a full name finds a first and last name asked apart.

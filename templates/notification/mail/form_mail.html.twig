@@ -28,6 +28,10 @@
                         {% endif %}
                         <h1 style="margin:0 0 20px; font-size:22px; color:{{ c.text }};">{{ hiveForm.title }}</h1>
 
+                        {% if forOrganisation|default(false) and overLimitPlaces|default(0) > 0 %}
+                            <p style="margin:0 0 20px; padding:12px 16px; background-color:{{ c.bg }}; border-left:4px solid {{ brandColor }}; border-radius:{{ c.sm }}px; font-size:15px; font-weight:700; color:{{ c.text }}; line-height:1.5;">{{ 'yiggle_hive.mail.over_limit'|trans({'%count%': overLimitPlaces}, 'yiggle_hive') }}</p>
+                        {% endif %}
+
                         {% if introText %}
                             <p style="font-size:15px; color:{{ c.body }}; line-height:1.7; white-space:pre-wrap;">{{ introText|sanitize_html('yiggle_hive.admin_html') }}</p>
                         {% endif %}

@@ -38,7 +38,9 @@ interface AvailabilityInterface
     public function reserve(ItemReference $item, int $quantity, string $submissionUuid, \DateTimeImmutable $until): void;
 
     /**
-     * The submission was paid or needed no payment: its units stay taken without expiring.
+     * The submission was paid or needed no payment: its units stay taken without expiring. A payment that completes
+     * after the hold lapsed takes its units back even when none are left; tell the organisation about the overbooking
+     * the way your stock is kept.
      */
     public function confirm(string $submissionUuid): void;
 

@@ -60,4 +60,18 @@ final class InMemoryReservations implements ReservationRepositoryInterface
 
         return $waiting;
     }
+
+    #[\Override]
+    public function overLimitBySubmission(array $submissionUuids): array
+    {
+        $overLimit = [];
+        foreach ($this->reservations as $reservation) {
+            $uuid = $reservation->getSubmission()->getUuid();
+            if ($reservation->getOverLimit() > 0 && \in_array($uuid, $submissionUuids, true)) {
+                $overLimit[$uuid] = max($overLimit[$uuid] ?? 0, $reservation->getOverLimit());
+            }
+        }
+
+        return $overLimit;
+    }
 }

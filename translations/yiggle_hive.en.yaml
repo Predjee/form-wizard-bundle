@@ -193,6 +193,7 @@ yiggle_hive:
         subject: 'Your registration is cancelled'
         text: 'Your registration for %form% is cancelled. Contact us if this is not what you expected.'
     summary_title: 'Submitted data'
+    over_limit: 'Over the limit: this registration was paid after the places were taken and takes one place more than there are.|Over the limit: this registration was paid after the places were taken and takes %count% places more than there are.'
     'yes': 'Yes'
     'no': 'No'
     receipt_title: 'Cost overview'

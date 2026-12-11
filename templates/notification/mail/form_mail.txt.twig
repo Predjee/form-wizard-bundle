@@ -1,6 +1,9 @@
 {%- trans_default_domain 'yiggle_hive' -%}
 {{ hiveForm.title }}
 
+{% if forOrganisation|default(false) and overLimitPlaces|default(0) > 0 %}{{ 'yiggle_hive.mail.over_limit'|trans({'%count%': overLimitPlaces}) }}
+
+{% endif %}
 {% if introPlain|default('') %}{{ introPlain }}
 
 {% endif %}

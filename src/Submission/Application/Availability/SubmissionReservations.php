@@ -105,6 +105,15 @@ final readonly class SubmissionReservations
     }
 
     /**
+     * How many places the submission takes beyond a limit, because its payment completed after its hold lapsed and
+     * the places were taken by then.
+     */
+    public function placesOverLimit(SubmissionInterface $submission): int
+    {
+        return $this->reservations->overLimitBySubmission([$submission->getUuid()])[$submission->getUuid()] ?? 0;
+    }
+
+    /**
      * Units per item the submission takes: one per place its answers take, plus its other items.
      *
      * @param array<string, mixed> $answers

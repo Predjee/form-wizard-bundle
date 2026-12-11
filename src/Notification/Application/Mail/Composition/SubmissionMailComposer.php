@@ -76,6 +76,7 @@ final readonly class SubmissionMailComposer
             textTemplate: $branding->textTemplate,
             context: [
                 'hiveForm' => $form,
+                'forOrganisation' => $isAdmin,
                 'branding' => $branding,
                 'senderName' => $fromName,
                 'fields' => $displayFields,

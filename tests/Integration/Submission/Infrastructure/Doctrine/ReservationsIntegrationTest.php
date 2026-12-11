@@ -33,6 +33,8 @@ final class ReservationsIntegrationTest extends IntegrationTestCase
 
     private ItemReference $item;
 
+    private MockClock $clock;
+
     #[\Override]
     protected function setUp(): void
     {
@@ -47,7 +49,7 @@ final class ReservationsIntegrationTest extends IntegrationTestCase
         }
         $this->em->flush();
 
-        $clock = new MockClock(self::NOW);
+        $this->clock = $clock = new MockClock(self::NOW);
         $this->reservations = new ReservationRepository($this->em);
         $container = self::getContainer();
         $forms = $container->get(FormRepositoryInterface::class);
@@ -95,6 +97,31 @@ final class ReservationsIntegrationTest extends IntegrationTestCase
         ], $this->reservations->waitingByItem('form:form', $now->modify('+29 minutes')));
         self::assertSame([], $this->reservations->waitingByItem('form:form', $now->modify('+30 minutes')));
         self::assertSame([], $this->reservations->waitingByItem('form:other', $now));
+    }
+
+    public function testAPaymentAfterItsHoldLapsedWithTheFormFullCompletesOverTheLimit(): void
+    {
+        $this->availability->reserve($this->item, 1, 'unpaid', new \DateTimeImmutable(self::NOW)->modify('+30 minutes'));
+        $this->clock->sleep(31 * 60);
+        $this->em->persist(\Yiggle\Hive\Tests\Support\Submission\Submissions::make($this->form(), 'other', data: [], status: SubmissionStatus::Completed));
+        $this->em->flush();
+
+        $this->availability->confirm('unpaid');
+
+        self::assertSame([
+            'unpaid' => 1,
+        ], $this->reservations->overLimitBySubmission(['paid', 'unpaid', 'other']));
+        self::assertSame(0, $this->availability->left($this->item));
+    }
+
+    public function testAPaymentAfterItsHoldLapsedWithPlacesLeftIsNotOverTheLimit(): void
+    {
+        $this->availability->reserve($this->item, 1, 'unpaid', new \DateTimeImmutable(self::NOW)->modify('+30 minutes'));
+        $this->clock->sleep(31 * 60);
+
+        $this->availability->confirm('unpaid');
+
+        self::assertSame([], $this->reservations->overLimitBySubmission(['unpaid']));
     }
 
     private function form(): Form

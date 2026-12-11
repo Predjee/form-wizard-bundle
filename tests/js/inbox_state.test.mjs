@@ -113,6 +113,18 @@ test('a row shows only the badges that set it apart', () => {
   );
 });
 
+test('a registration paid after its places were taken shows it is over the limit, unless it is cancelled', () => {
+  assert.deepEqual(
+    rowBadges({ submissionStatus: 'completed', status: 'Completed', paymentStatus: 'completed', overLimit: 1, handled: false }),
+    [{ kind: 'payment', status: 'completed' }, { kind: 'over_limit' }, { kind: 'to_do' }],
+  );
+  assert.deepEqual(rowBadges({ submissionStatus: 'completed', status: 'Completed', overLimit: 0, handled: true }), []);
+  assert.deepEqual(
+    rowBadges({ submissionStatus: 'cancelled', status: 'Cancelled', overLimit: 2, handled: true }),
+    [{ kind: 'status', label: 'Cancelled' }],
+  );
+});
+
 test('debounce calls the timer functions without a receiver, as browsers require', () => {
   const calls = [];
   const timers = {

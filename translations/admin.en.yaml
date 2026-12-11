@@ -54,6 +54,8 @@ yiggle_hive:
         no_customer_address: 'The confirmation goes nowhere: choose the question that asks for the email address.'
         closed: 'The closing date has passed: nobody can register any more.'
         full: 'All {max} places are taken: nobody can register any more.'
+        over_limit: '{over, plural, one {One place too many is taken} other {# places too many are taken}}: there are {max}, but a payment came in after they were all taken. See the registrations marked Over the limit.'
+        options_over_limit: '{count, plural, one {One choice has} other {# choices have}} more registrations than places, because a payment came in after the places were taken.'
         no_provider: 'Visitors pay online, but no way of paying is ready.'
         missing_role:
           tax_id: 'You sell to businesses, but the form has no tax number field.'
@@ -564,6 +566,7 @@ yiggle_hive:
         refunded: Refunded
         cancelled: Cancelled
       to_do: 'To do'
+      over_limit: 'Over the limit'
       without_email: 'No email address'
       load_more: 'Load more'
       load_error: 'The list could not be loaded. Reload the page to try again.'
@@ -617,6 +620,7 @@ yiggle_hive:
         error: 'The confirmation could not be sent. Please try again later.'
       detail:
         current_questions: 'This submission was placed before questions were kept with it, so it shows the current questions. Questions changed since then may read differently from what the person saw.'
+        over_limit: 'Paid after the places were taken: this registration takes one place more than there are.|Paid after the places were taken: this registration takes %count% places more than there are.'
         reference: Reference
         status: Status
         vat_number_pending: 'The VAT number still has to be checked in the EU VAT register.'

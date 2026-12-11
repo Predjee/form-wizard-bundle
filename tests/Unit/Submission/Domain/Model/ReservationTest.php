@@ -74,6 +74,29 @@ final class ReservationTest extends TestCase
         self::assertTrue($reservation->isActiveAt($this->now->modify('+1 day')));
     }
 
+    public function testAConfirmationWithFewerPlacesLeftKeepsThePlacesOverTheLimit(): void
+    {
+        $reservation = new Reservation(new Submission(new \Yiggle\Hive\Form\Domain\Model\Form(), 'submission'), ItemReference::form('form'), 3, $this->now->modify('+30 minutes'), $this->now);
+        $reservation->confirm(1);
+
+        self::assertSame(ReservationState::Confirmed, $reservation->getState());
+        self::assertSame(2, $reservation->getOverLimit());
+
+        $reservation->confirm(3);
+        self::assertSame(2, $reservation->getOverLimit());
+
+        $reservation->release($this->now);
+        self::assertSame(0, $reservation->getOverLimit());
+    }
+
+    public function testAConfirmationWithinTheLimitIsNotOverIt(): void
+    {
+        $reservation = $this->reservation('+30 minutes');
+        $reservation->confirm(1);
+
+        self::assertSame(0, $reservation->getOverLimit());
+    }
+
     public function testAHoldLastsAtMostOneDay(): void
     {
         $this->expectException(\InvalidArgumentException::class);

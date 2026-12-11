@@ -142,7 +142,8 @@ export function rowTitle(row) {
 
 /**
  * The badges that set a row apart: a cancellation first, as it outweighs everything else; then the payment state when
- * there is one, otherwise the submission state unless it is the usual *completed*; and *To do* while nobody handled it.
+ * there is one, otherwise the submission state unless it is the usual *completed*; *Over the limit* when it was paid
+ * after its places were taken; and *To do* while nobody handled it.
  */
 export function rowBadges(row) {
   const badges = [];
@@ -155,6 +156,9 @@ export function rowBadges(row) {
     badges.push({ kind: 'payment', status: row.paymentStatus });
   } else if (!cancelled && row?.submissionStatus !== 'completed' && hasStatus) {
     badges.push({ kind: 'status', label: row.status });
+  }
+  if (!cancelled && Number.isSafeInteger(row?.overLimit) && row.overLimit > 0) {
+    badges.push({ kind: 'over_limit' });
   }
   if (row?.handled !== true) {
     badges.push({ kind: 'to_do' });

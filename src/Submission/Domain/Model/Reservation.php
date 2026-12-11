@@ -10,7 +10,8 @@ use Symfony\Component\Uid\Uuid;
 /**
  * Places of one item a placed submission holds. A held reservation expires with its unpaid submission; a confirmed
  * one stays until it is released for someone else. Only a stored submission can hold places, never a visitor who
- * is still looking, and a hold never lasts longer than {@see self::MAX_HOLD}.
+ * is still looking, and a hold never lasts longer than {@see self::MAX_HOLD}. A payment that completes after its hold
+ * lapsed still takes its places, and the places it takes beyond the limit are kept as over the limit.
  *
  * @internal
  */
@@ -40,6 +41,11 @@ final class Reservation
 
     #[ORM\Column(name: 'released_at', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $releasedAt;
+
+    #[ORM\Column(name: 'over_limit', type: 'integer', options: [
+        'default' => 0,
+    ])]
+    private int $overLimit = 0;
 
     public function __construct(
         #[ORM\ManyToOne(targetEntity: Submission::class)]
@@ -92,6 +98,14 @@ final class Reservation
     }
 
     /**
+     * Places this reservation takes beyond the item's limit, because its payment completed after the hold lapsed.
+     */
+    public function getOverLimit(): int
+    {
+        return $this->state === ReservationState::Confirmed ? $this->overLimit : 0;
+    }
+
+    /**
      * Holds the places (again) until the moment, for a new payment attempt or after they were released.
      */
     public function hold(int $quantity, \DateTimeImmutable $until, \DateTimeImmutable $now): void
@@ -107,17 +121,25 @@ final class Reservation
         $this->state = ReservationState::Held;
         $this->expiresAt = $until;
         $this->releasedAt = null;
+        $this->overLimit = 0;
     }
 
     /**
      * The submission was paid or needed no payment: the places stay taken. A payment that arrives after its places
-     * were released takes them back, since the customer paid for them.
+     * were released or its hold expired takes them back, since the customer paid for them, also when fewer are left.
+     *
+     * @param int|null $placesLeft places left for this reservation besides the others, null when the item has no limit
      */
-    public function confirm(): void
+    public function confirm(?int $placesLeft = null): void
     {
+        if ($this->state === ReservationState::Confirmed) {
+            return;
+        }
+
         $this->state = ReservationState::Confirmed;
         $this->expiresAt = null;
         $this->releasedAt = null;
+        $this->overLimit = $placesLeft === null ? 0 : max(0, $this->quantity - $placesLeft);
     }
 
     public function release(\DateTimeImmutable $now): void
@@ -125,6 +147,7 @@ final class Reservation
         if ($this->state !== ReservationState::Released) {
             $this->state = ReservationState::Released;
             $this->releasedAt = $now;
+            $this->overLimit = 0;
         }
     }
 

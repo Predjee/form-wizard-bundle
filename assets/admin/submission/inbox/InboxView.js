@@ -294,6 +294,10 @@ class InboxView extends React.Component {
           return h(StatusBadge, { key: badge.kind, kind: 'payment', status: badge.status });
         }
 
+        if (badge.kind === 'over_limit') {
+          return h(Badge, { key: badge.kind, tone: 'danger' }, t('over_limit'));
+        }
+
         return h(Badge, { key: badge.kind, tone: badge.kind === 'to_do' ? 'warning' : undefined }, badge.kind === 'to_do' ? t('to_do') : badge.label);
       })));
   }

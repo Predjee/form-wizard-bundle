@@ -11,6 +11,7 @@ use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 use Yiggle\Hive\Submission\Domain\Model\ItemReference;
 use Yiggle\Hive\Submission\Domain\Model\Reservation;
+use Yiggle\Hive\Submission\Domain\Model\ReservationState;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Repository\ReservationRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
@@ -76,7 +77,7 @@ final readonly class FormPlacesAvailability implements AvailabilityInterface
     {
         $reservations = $this->own($submissionUuid);
         foreach ($reservations as $reservation) {
-            $reservation->confirm();
+            $reservation->confirm($this->placesLeftFor($reservation, $submissionUuid));
         }
         $this->reservations->save(...$reservations);
     }
@@ -89,6 +90,18 @@ final readonly class FormPlacesAvailability implements AvailabilityInterface
             $reservation->release($this->now());
         }
         $this->reservations->save(...$reservations);
+    }
+
+    /**
+     * Places the others leave for a reservation being confirmed; only one whose hold lapsed can find fewer.
+     */
+    private function placesLeftFor(Reservation $reservation, string $submissionUuid): ?int
+    {
+        if ($reservation->getState() === ReservationState::Confirmed || $reservation->isWaitingAt($this->now())) {
+            return null;
+        }
+
+        return $this->capacity->left($reservation->getSubmission()->getForm(), $reservation->getItem(), $submissionUuid);
     }
 
     /**

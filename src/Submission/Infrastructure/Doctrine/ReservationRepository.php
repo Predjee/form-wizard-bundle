@@ -76,6 +76,33 @@ final readonly class ReservationRepository implements ReservationRepositoryInter
         return $waiting;
     }
 
+    #[\Override]
+    public function overLimitBySubmission(array $submissionUuids): array
+    {
+        if ($submissionUuids === []) {
+            return [];
+        }
+
+        $rows = $this->em->createQueryBuilder()
+            ->select('IDENTITY(r.submission) AS submission', 'MAX(r.overLimit) AS overLimit')
+            ->from(Reservation::class, 'r')
+            ->andWhere('r.submission IN (:submissions)')
+            ->andWhere('r.state = :confirmed')
+            ->andWhere('r.overLimit > 0')
+            ->setParameter('submissions', $submissionUuids)
+            ->setParameter('confirmed', ReservationState::Confirmed->value)
+            ->groupBy('r.submission')
+            ->getQuery()
+            ->getArrayResult();
+
+        $overLimit = [];
+        foreach ($rows as $row) {
+            $overLimit[(string) $row['submission']] = (int) $row['overLimit'];
+        }
+
+        return $overLimit;
+    }
+
     private function withPrefix(QueryBuilder $qb, string $prefix): QueryBuilder
     {
         if ($prefix === '') {

@@ -725,6 +725,10 @@ final class Version20261215120000 extends AbstractMigration
                     Types::DATETIME_IMMUTABLE, [
                         'notnull' => false,
                     ]],
+                'over_limit' => [
+                    Types::INTEGER, [
+                        'default' => 0,
+                    ]],
                 'submission_uuid' => [
                     Types::STRING, [
                         'length' => 36,

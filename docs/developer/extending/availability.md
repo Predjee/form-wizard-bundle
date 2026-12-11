@@ -20,7 +20,10 @@ form's row lock, so two visitors can never take the last place:
    holds its places for `capacity.reservation_minutes` (default 30, at most one day).
 2. **Reserve again** when a payment attempt starts, a retry included. The places are checked again first: when they
    were taken meanwhile, the visitor sees a plain "sold out" message instead of being sent to pay.
-3. **Confirm** when the payment completes. A confirmed reservation does not expire.
+3. **Confirm** when the payment completes. A confirmed reservation does not expire. A payment that completes after
+   its hold lapsed or its places were released still confirms them: the customer paid. When fewer places were left by
+   then, the bundle keeps how many it takes beyond the limit and shows the registration as *Over the limit* in the
+   inbox, the organisation mail and the form overview. Your own availability decides how to report an overbooking.
 4. **Release** when the latest payment fails, expires or is cancelled, or when it could not start. An editor who
    refunds an order can also tick *Release the place for someone else* in the refund dialog; the places are released
    once the provider confirms the refund (`OrderRefundedEvent`).

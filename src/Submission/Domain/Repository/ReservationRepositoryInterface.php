@@ -32,4 +32,13 @@ interface ReservationRepositoryInterface
      * @return array<string, int>
      */
     public function waitingByItem(string $itemPrefix, \DateTimeImmutable $now): array;
+
+    /**
+     * The most places one confirmed reservation of each submission takes beyond its limit, for the submissions that
+     * have any.
+     *
+     * @param list<string> $submissionUuids
+     * @return array<string, int> keyed by submission uuid
+     */
+    public function overLimitBySubmission(array $submissionUuids): array;
 }

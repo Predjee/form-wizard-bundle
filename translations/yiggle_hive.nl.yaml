@@ -193,6 +193,7 @@ yiggle_hive:
         subject: 'Je aanmelding is geannuleerd'
         text: 'Je aanmelding voor %form% is geannuleerd. Neem contact met ons op als je dit niet verwachtte.'
     summary_title: 'Ingevulde gegevens'
+    over_limit: 'Boven het maximum: deze inschrijving is betaald nadat de plaatsen vol waren en neemt één plaats meer dan er zijn.|Boven het maximum: deze inschrijving is betaald nadat de plaatsen vol waren en neemt %count% plaatsen meer dan er zijn.'
     'yes': Ja
     'no': Nee
     receipt_title: 'Overzicht van kosten'
