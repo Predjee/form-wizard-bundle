@@ -14,8 +14,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Translation\IdentityTranslator;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
+use Yiggle\Hive\Payment\Application\PaymentDescription;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Payment\Infrastructure\Mollie\MollieProvider;
@@ -33,6 +35,7 @@ final class MollieProviderTest extends TestCase
             $this->createStub(MollieApiClient::class),
             $this->createStub(UrlGeneratorInterface::class),
             $this->createStub(ReturnUrlServiceInterface::class),
+            new PaymentDescription(new IdentityTranslator()),
             enabled: $enabled,
             apiKey: $apiKey,
         );
@@ -116,7 +119,7 @@ final class MollieProviderTest extends TestCase
         $submission->price(1000, 'EUR');
         $payment = new SubmissionPayment($submission, 1000, 'EUR', 'mollie');
 
-        $provider = new MollieProvider($client, $urlGenerator, $this->createStub(ReturnUrlServiceInterface::class), logger: $logger);
+        $provider = new MollieProvider($client, $urlGenerator, $this->createStub(ReturnUrlServiceInterface::class), new PaymentDescription(new IdentityTranslator()), logger: $logger);
 
         $this->expectException(Misconfiguration::class);
         $this->expectExceptionMessage('webhook_url_base');
@@ -140,7 +143,7 @@ final class MollieProviderTest extends TestCase
         $submission = new Submission($form, 'refused');
         $submission->returnTo('https://shop.example/form');
 
-        $provider = new MollieProvider($client, $urlGenerator, $returnUrls, logger: $logger);
+        $provider = new MollieProvider($client, $urlGenerator, $returnUrls, new PaymentDescription(new IdentityTranslator()), logger: $logger);
 
         self::assertNull($provider->startPayment(new SubmissionPayment($submission, 1000, 'EUR', 'mollie')));
     }
@@ -210,6 +213,7 @@ final class MollieProviderTest extends TestCase
             $client,
             $this->createStub(UrlGeneratorInterface::class),
             $this->createStub(ReturnUrlServiceInterface::class),
+            new PaymentDescription(new IdentityTranslator()),
         );
     }
 }

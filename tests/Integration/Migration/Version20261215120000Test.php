@@ -67,6 +67,28 @@ final class Version20261215120000Test extends TestCase
         self::assertTrue($definition->fields()[0]->required);
     }
 
+    public function testEverySubmissionGetsItsOwnReadableReference(): void
+    {
+        $this->connection->insert('fw_submission', [
+            'uuid' => 'second',
+            'data' => '{}',
+            'created_at' => '2026-11-21 10:00:00',
+            'status' => 'completed',
+            'form_uuid' => self::FORM,
+        ]);
+
+        $this->migrate();
+
+        $references = $this->connection->fetchFirstColumn('SELECT reference FROM hive_submission ORDER BY uuid');
+        self::assertCount(2, $references);
+        self::assertCount(2, array_unique($references));
+        foreach ($references as $reference) {
+            self::assertMatchesRegularExpression('/^[2-9A-HJKMNP-TW-Z]{4}-[2-9A-HJKMNP-TW-Z]{4}$/', (string) $reference);
+        }
+        $index = $this->connection->createSchemaManager()->introspectTableByUnquotedName('hive_submission')->getIndex('hive_submission_reference');
+        self::assertTrue($index->isUnique());
+    }
+
     public function testFormsLoseTheEnabledColumnAndKeepTheirRows(): void
     {
         $this->migrate();

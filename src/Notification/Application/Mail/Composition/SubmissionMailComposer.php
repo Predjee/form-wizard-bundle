@@ -84,7 +84,7 @@ final readonly class SubmissionMailComposer
                 'showData' => $statusMail === null && ($isAdmin ? $settings->isIncludeFormCopyInAdminMail() : ($settings->isIncludeFormCopyInCustomerMail() || \count($displayFields) > 0)),
                 'receipt' => $statusMail === null ? $this->receiptFor($form, $receipt, $isAdmin) : ($receipt->isEmpty() ? null : $receipt),
                 'currency' => $submission->getCurrency(),
-                'reference' => $submission->getUuid(),
+                'reference' => $submission->getReference(),
                 ...$this->providedContext($form, $submission, $statusMail !== null),
             ],
             attachments: $isAdmin && $statusMail === null ? $this->answers->attachments($form, $submissionData) : [],

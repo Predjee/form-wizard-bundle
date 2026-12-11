@@ -212,7 +212,7 @@ Use **Insert data** below a subject or text to add a variable:
 |----------|---------|
 | `{{field_name}}` | The answer of that field; empty when the field was hidden. |
 | `{{nickname\|friend}}` | The answer, or `friend` when it is empty. |
-| `{{reference}}`, `{{date}}`, `{{form}}` | The submission reference, its date and the form title. |
+| `{{reference}}`, `{{date}}`, `{{form}}` | The submission reference people can read out (such as `K7M4-Q2XP`), its date and the form title. |
 | `{{total}}`, `{{payment_status}}` | The amount and payment status, on forms with a price. |
 
 For a repeatable group `participants`:

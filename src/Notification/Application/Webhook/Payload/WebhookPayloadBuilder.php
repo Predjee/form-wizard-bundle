@@ -58,7 +58,8 @@ final readonly class WebhookPayloadBuilder
                 'title' => $form->getTitle(),
             ],
             'submission' => [
-                'reference' => $submission->getUuid(),
+                'id' => $submission->getUuid(),
+                'reference' => $submission->getReference(),
                 'createdAt' => $submission->getCreatedAt()->format(\DATE_ATOM),
                 'status' => $submission->getStatus()->value,
                 ...$this->submissionFields($submission),

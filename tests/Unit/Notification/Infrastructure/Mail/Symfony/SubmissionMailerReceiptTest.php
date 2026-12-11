@@ -73,7 +73,7 @@ final class SubmissionMailerReceiptTest extends TestCase
         self::assertInstanceOf(TemplatedEmail::class, $sent[0]);
         $context = $sent[0]->getContext();
         self::assertSame($expectReceipt, $context['receipt'] !== null);
-        self::assertSame('ref-1', $context['reference']);
+        self::assertSame($submission->getReference(), $context['reference']);
         self::assertSame('completed', $context['paymentStatus']);
     }
 
@@ -109,7 +109,8 @@ final class SubmissionMailerReceiptTest extends TestCase
                 'first_name' => '<b>Ann</b>',
             ],
         ]);
-        $submission->method('getUuid')->willReturn('ref-1');
+        $submission->method('getUuid')->willReturn('submission-1');
+        $submission->method('getReference')->willReturn('ref-1');
         $submission->method('getCurrency')->willReturn('EUR');
         $submission->method('getCreatedAt')->willReturn(new \DateTimeImmutable('2026-10-30'));
 

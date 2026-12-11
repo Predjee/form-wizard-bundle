@@ -555,7 +555,7 @@ yiggle_hive:
     inbox:
       list: Mensen
       pane: 'Geselecteerde persoon'
-      search: 'Zoek op naam, e-mail of antwoord'
+      search: 'Zoek op naam, e-mail, referentie of antwoord'
       filters: 'Toon'
       chip:
         all: Alles

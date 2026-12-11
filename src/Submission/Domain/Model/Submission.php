@@ -16,11 +16,15 @@ use Yiggle\Hive\Shared\Domain\Money\Currency;
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_submission')]
+#[ORM\UniqueConstraint(name: 'hive_submission_reference', columns: ['reference'])]
 final class Submission implements SubmissionInterface
 {
     #[ORM\Id]
     #[ORM\Column(name: 'uuid', type: 'string', length: 36)]
     private string $uuid;
+
+    #[ORM\Column(name: 'reference', type: 'string', length: SubmissionReference::LENGTH)]
+    private string $reference;
 
     /**
      * @var array<string, mixed> $data
@@ -68,6 +72,7 @@ final class Submission implements SubmissionInterface
         ?string $uuid = null
     ) {
         $this->uuid = $uuid ?: Uuid::v7()->toRfc4122();
+        $this->reference = SubmissionReference::generate()->value;
         $this->createdAt = new \DateTimeImmutable();
         $this->status = SubmissionStatus::Submitted;
     }
@@ -83,6 +88,11 @@ final class Submission implements SubmissionInterface
     public function getUuid(): string
     {
         return $this->uuid;
+    }
+
+    public function getReference(): string
+    {
+        return $this->reference;
     }
 
     public function getForm(): FormInterface

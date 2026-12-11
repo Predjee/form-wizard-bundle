@@ -92,7 +92,7 @@ yiggle_hive:
     csv:
       status: Status
       date: 'Submission Date'
-      reference_id: 'Reference ID'
+      reference: Reference
       total: 'Total'
       total_paid: 'Total Paid'
       total_excl_vat: 'Total excl. tax'
@@ -160,6 +160,7 @@ yiggle_hive:
       invoice_number: 'Invoice number'
       credit_note_number: 'Credit note number'
     payment:
+      description: '%form% %reference%'
       success_title: 'Thank you'
       success_text: 'Your submission has been completed.'
       pending_title: 'Your payment is being processed'

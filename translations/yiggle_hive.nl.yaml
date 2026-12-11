@@ -92,7 +92,7 @@ yiggle_hive:
     csv:
       status: Status
       date: Indiendatum
-      reference_id: 'Referentie ID'
+      reference: Referentie
       total: 'Totaal'
       total_paid: 'Totaal Betaald'
       total_excl_vat: 'Totaal excl. belasting'
@@ -160,6 +160,7 @@ yiggle_hive:
       invoice_number: Factuurnummer
       credit_note_number: Creditnotanummer
     payment:
+      description: '%form% %reference%'
       success_title: Bedankt
       success_text: 'Je inzending is afgerond.'
       pending_title: 'Betaling wordt verwerkt'

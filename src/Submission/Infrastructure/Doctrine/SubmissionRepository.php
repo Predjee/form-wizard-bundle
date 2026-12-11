@@ -19,6 +19,7 @@ use Yiggle\Hive\Submission\Application\Export\SubmissionExportSourceInterface;
 use Yiggle\Hive\Submission\Domain\Model\FormDefinitionRecord;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionReference;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
@@ -242,11 +243,18 @@ final class SubmissionRepository extends ServiceEntityRepository implements Subm
         // Doctrine wrote it, with letters such as "ë" escaped, so that form is searched as well.
         foreach (array_slice(preg_split('/\s+/u', mb_strtolower(trim($search ?? '')), -1, \PREG_SPLIT_NO_EMPTY) ?: [], 0, self::MAX_SEARCH_WORDS) as $index => $word) {
             $escaped = substr(json_encode($word, \JSON_THROW_ON_ERROR), 1, -1);
-            $qb->andWhere($qb->expr()->orX(
+            $matches = $qb->expr()->orX(
+                new Comparison('LOWER(s.reference)', 'LIKE', ':word' . $index),
                 new Comparison('s.uuid', 'LIKE', ':word' . $index),
                 new Comparison('LOWER(s.data)', 'LIKE', ':word' . $index),
                 new Comparison('LOWER(s.data)', 'LIKE', ':escaped' . $index),
-            ))
+            );
+            $reference = SubmissionReference::normalize($word);
+            if ($reference !== null) {
+                $matches->add(new Comparison('s.reference', '=', ':reference' . $index));
+                $qb->setParameter('reference' . $index, $reference);
+            }
+            $qb->andWhere($matches)
                 ->setParameter('word' . $index, self::like($word))
                 ->setParameter('escaped' . $index, self::like($escaped));
         }

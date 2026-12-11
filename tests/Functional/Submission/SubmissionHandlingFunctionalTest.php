@@ -94,7 +94,7 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
 
         $sections = array_column($data['sections'], null, 'type');
 
-        self::assertSame('paid-new', $data['reference']);
+        self::assertMatchesRegularExpression('/^[2-9A-Z]{4}-[2-9A-Z]{4}$/', $data['reference']);
         self::assertSame([[
             'label' => 'E-mail',
             'value' => 'paid-new@example.test',

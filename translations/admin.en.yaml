@@ -555,7 +555,7 @@ yiggle_hive:
     inbox:
       list: People
       pane: 'Selected person'
-      search: 'Search by name, email or answer'
+      search: 'Search by name, email, reference or answer'
       filters: 'Show'
       chip:
         all: Everything

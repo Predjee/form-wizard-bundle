@@ -95,6 +95,21 @@ final class MigrationSchema
     }
 
     /**
+     * Adds unique indexes to an existing table.
+     *
+     * @param non-empty-string $table
+     * @param array<non-empty-string, non-empty-list<non-empty-string>> $indexes
+     */
+    public static function withUniqueKeys(Schema $schema, string $table, array $indexes): Schema
+    {
+        return self::modify($schema, $table, static function (TableEditor $editor) use ($indexes): void {
+            foreach ($indexes as $index => $columns) {
+                $editor->addIndex(Index::editor()->setUnquotedName($index)->setType(IndexType::UNIQUE)->setUnquotedColumnNames(...$columns)->create());
+            }
+        });
+    }
+
+    /**
      * @param non-empty-string       $table
      * @param list<non-empty-string> $columns
      */

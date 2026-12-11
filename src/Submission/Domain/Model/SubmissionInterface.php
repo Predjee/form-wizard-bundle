@@ -18,6 +18,11 @@ interface SubmissionInterface
 {
     public function getUuid(): string;
 
+    /**
+     * The short code people read out or type, such as `K7M4-Q2XP`; unique, unlike the UUID meant for people.
+     */
+    public function getReference(): string;
+
     public function getForm(): FormInterface;
 
     /**

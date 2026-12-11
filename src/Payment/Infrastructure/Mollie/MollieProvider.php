@@ -19,6 +19,7 @@ use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
+use Yiggle\Hive\Payment\Application\PaymentDescription;
 use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
 use Yiggle\Hive\Payment\Application\ProviderRefund;
 use Yiggle\Hive\Payment\Application\RefundingPaymentProviderInterface;
@@ -41,6 +42,7 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
         private ?MollieApiClient $mollie,
         private UrlGeneratorInterface $urlGenerator,
         private ReturnUrlServiceInterface $returnUrlService,
+        private PaymentDescription $description,
         private ?bool $enabled = true,
         private ?string $webhookUrlBase = null,
         private LoggerInterface $logger = new NullLogger(),
@@ -176,7 +178,7 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
     private function paymentRequest(SubmissionInterface $submission, int $cents, string $currency, string $redirectUrl, string $webhookUrl): CreatePaymentRequest
     {
         return new CreatePaymentRequest(
-            description: 'Order #' . $submission->getUuid(),
+            description: $this->description->for($submission),
             amount: new Money(currency: $currency, value: Currency::of($currency)->toDecimal($cents)),
             redirectUrl: $redirectUrl,
             webhookUrl: $webhookUrl,

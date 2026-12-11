@@ -69,7 +69,7 @@ final readonly class MailVariableBuilder
         }
 
         $general = [
-            self::REFERENCE => $submission->getUuid(),
+            self::REFERENCE => $submission->getReference(),
             self::DATE => $submission->getCreatedAt()->format('d-m-Y'),
             self::FORM => $form->getTitle(),
         ];

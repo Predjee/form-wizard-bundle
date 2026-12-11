@@ -114,7 +114,8 @@ final class MySqlMigrationTest extends TestCase
         self::assertFalse($this->connection->createSchemaManager()->introspectTableByUnquotedName('hive_forms')->hasColumn('enabled'));
         foreach ($after['hive_submission'] as $index => $submission) {
             self::assertIsString($submission['definition_hash'], 'Every submission keeps a definition.');
-            unset($after['hive_submission'][$index]['definition_hash']);
+            self::assertMatchesRegularExpression('/^[2-9A-Z]{4}-[2-9A-Z]{4}$/', (string) $submission['reference'], 'Every submission gets a reference.');
+            unset($after['hive_submission'][$index]['definition_hash'], $after['hive_submission'][$index]['reference']);
         }
         $after = $this->withoutColumns($after, [
             'hive_discount_codes' => ['series_uuid', 'held_by', 'held_until', 'used_by'],

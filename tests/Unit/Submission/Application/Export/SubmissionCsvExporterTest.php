@@ -107,20 +107,21 @@ final class SubmissionCsvExporterTest extends TestCase
             ],
             'getCreatedAt' => new \DateTimeImmutable('2026-04-01 10:00:00'),
             'getUuid' => 'sub-123',
+            'getReference' => 'K7M4-Q2XP',
         ]);
 
         $headers = $exporter->buildHeaders($form);
         $rows = $exporter->rowsForSubmission($form, $submission);
 
         self::assertSame(
-            ['Submission Date', 'Reference ID', 'First name'],
+            ['Submission Date', 'Reference', 'First name'],
             $headers
         );
 
         self::assertCount(1, $rows);
         self::assertSame([
             'Submission Date' => '01-04-2026 10:00',
-            'Reference ID' => 'sub-123',
+            'Reference' => 'K7M4-Q2XP',
             'First name' => 'Michel',
         ], $rows[0]);
         self::assertArrayNotHasKey('Total Paid', $rows[0]);
@@ -189,6 +190,7 @@ final class SubmissionCsvExporterTest extends TestCase
             ],
             'getCreatedAt' => new \DateTimeImmutable('2026-04-01 10:00:00'),
             'getUuid' => 'sub-456',
+            'getReference' => 'R2D4-X7YZ',
         ]);
 
         $headers = $exporter->buildHeaders($form);
@@ -197,7 +199,7 @@ final class SubmissionCsvExporterTest extends TestCase
         self::assertSame(
             [
                 'Submission Date',
-                'Reference ID',
+                'Reference',
                 'Total Paid',
                 'Total excl. VAT',
                 'VAT',
@@ -211,7 +213,7 @@ final class SubmissionCsvExporterTest extends TestCase
 
         self::assertCount(1, $rows);
         self::assertSame('01-04-2026 10:00', $rows[0]['Submission Date']);
-        self::assertSame('sub-456', $rows[0]['Reference ID']);
+        self::assertSame('R2D4-X7YZ', $rows[0]['Reference']);
         self::assertSame('12,50', $rows[0]['Total Paid']);
         self::assertSame('Completed', $rows[0]['Status']);
         self::assertSame('Anna', $rows[0]['Participants - Name']);
@@ -275,7 +277,7 @@ final class SubmissionCsvExporterTest extends TestCase
         $rows = $exporter->rowsForSubmission($form, $submission);
 
         self::assertSame(
-            ['Submission Date', 'Reference ID', 'Total Paid', 'Total excl. VAT', 'VAT', 'Status', 'Payment status'],
+            ['Submission Date', 'Reference', 'Total Paid', 'Total excl. VAT', 'VAT', 'Status', 'Payment status'],
             $headers
         );
 
@@ -299,7 +301,7 @@ final class SubmissionCsvExporterTest extends TestCase
             ->willReturnCallback(
                 static fn (string $id, array $parameters = [], ?string $domain = null): string => match ($id) {
                     'yiggle_hive.submission.csv.date' => 'Submission Date',
-                    'yiggle_hive.submission.csv.reference_id' => 'Reference ID',
+                    'yiggle_hive.submission.csv.reference' => 'Reference',
                     'yiggle_hive.submission.csv.total_paid' => 'Total Paid',
                     'yiggle_hive.submission.csv.total_excl_vat' => 'Total excl. VAT',
                     'yiggle_hive.submission.csv.vat' => 'VAT',

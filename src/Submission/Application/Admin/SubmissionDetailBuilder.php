@@ -54,7 +54,7 @@ final readonly class SubmissionDetailBuilder
 
         return [
             'id' => $submission->getUuid(),
-            'reference' => $submission->getUuid(),
+            'reference' => $submission->getReference(),
             'status' => $this->translator->trans('yiggle_hive.submission.status.' . $submission->getStatus()->value, [], 'yiggle_hive', $locale),
             'handled' => $submission->getHandledAt() !== null,
             'internalNote' => $submission->getInternalNote(),

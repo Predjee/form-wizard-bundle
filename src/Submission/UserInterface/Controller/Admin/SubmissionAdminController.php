@@ -177,6 +177,7 @@ final class SubmissionAdminController extends AbstractController implements Secu
 
         return [
             'id' => $submission->getUuid(),
+            'reference' => $submission->getReference(),
             'createdAt' => $submission->getCreatedAt()->format(\DATE_ATOM),
             'total' => $cents !== null && $cents > 0 ? $this->money->format($cents, $submission->getCurrency(), $locale) : null,
             'status' => $this->translator->trans('yiggle_hive.submission.status.' . $submission->getStatus()->value, [], 'yiggle_hive', $locale),

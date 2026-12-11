@@ -98,6 +98,10 @@ security contexts and admin API paths are renamed (see [Yiggle Hive](#05-to-06-y
   `PaymentMode::Required` compares with `PaymentMode::Online`. A form paid online cannot go online, or stay online after a save, without a payment provider that is
   ready. The CSV export shows the amounts of every form with prices; the payment status column stays for forms
   paid online.
+- `{{reference}}` in mails, the webhook key `submission.reference`, the export column *Reference* (was *Reference ID*)
+  and the inbox show the short reference such as `K7M4-Q2XP` instead of the UUID. A webhook receiver that stored
+  `submission.reference` as the submission's id reads `submission.id` instead. A Mollie payment is described as the
+  form title and the reference instead of `Order #<uuid>`.
 - `capacity.reservation_minutes` accepts at most `1440` (one day); a higher value stops the container from building.
 - A place held for an open payment is given back as soon as that payment fails, expires or is cancelled, instead of
   after `capacity.reservation_minutes`. Starting the payment again checks for a free place first

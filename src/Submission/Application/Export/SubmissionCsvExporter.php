@@ -70,7 +70,7 @@ final readonly class SubmissionCsvExporter
     {
         $headers = [
             $this->trans('submission.csv.date'),
-            $this->trans('submission.csv.reference_id'),
+            $this->trans('submission.csv.reference'),
         ];
 
         if ($this->payments->costsMoney($form)) {
@@ -232,7 +232,7 @@ final readonly class SubmissionCsvExporter
     {
         $cells = [
             $this->trans('submission.csv.date') => $submission->getCreatedAt(),
-            $this->trans('submission.csv.reference_id') => $submission->getUuid(),
+            $this->trans('submission.csv.reference') => $submission->getReference(),
         ];
         if ($receipt !== null) {
             $currency = Currency::of($receipt->getCurrency());

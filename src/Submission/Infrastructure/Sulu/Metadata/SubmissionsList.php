@@ -31,7 +31,7 @@ final readonly class SubmissionsList implements AdminListInterface
     #[\Override]
     public function build(AdminListBuilder $list): void
     {
-        $list->column('id', 'yiggle_hive.submission.reference')->visible()->searchable()->notSortable();
+        $list->column('reference', 'yiggle_hive.submission.reference')->visible()->searchable()->notSortable();
         $list->column('createdAt', 'yiggle_hive.submission.date')->alwaysVisible()->notSortable()
             ->type('datetime')->shrink()->filter('date');
         $list->column('email', 'yiggle_hive.submission.email')->alwaysVisible()->searchable()->notSortable();

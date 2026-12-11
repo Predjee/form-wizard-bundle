@@ -75,7 +75,8 @@ final class WebhookDeliveryFunctionalTest extends FunctionalTestCase
             'title' => 'Webhook form',
         ], $payload['form']);
         self::assertIsArray($payload['submission']);
-        self::assertSame('submission', $payload['submission']['reference']);
+        self::assertSame('submission', $payload['submission']['id']);
+        self::assertMatchesRegularExpression('/^[2-9A-Z]{4}-[2-9A-Z]{4}$/', $payload['submission']['reference']);
         self::assertSame([[
             'step' => 'form-step',
             'name' => 'name',

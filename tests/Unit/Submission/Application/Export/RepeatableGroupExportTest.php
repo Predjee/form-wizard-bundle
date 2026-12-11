@@ -65,7 +65,7 @@ final class RepeatableGroupExportTest extends TestCase
             new ReceiptLine('Child', 500, groupKey: 'people', groupTitle: 'People', itemTitle: '# 2'),
         ], 2000, 'EUR'));
 
-        self::assertSame(['date', 'reference_id', 'total', 'total_excl_vat', 'vat', 'Team', 'People - Name', 'People - Age', 'People - row_price'], $exporter->buildHeaders($form));
+        self::assertSame(['date', 'reference', 'total', 'total_excl_vat', 'vat', 'Team', 'People - Name', 'People - Age', 'People - row_price'], $exporter->buildHeaders($form));
         $rows = $exporter->rowsForSubmission($form, $submission);
         self::assertSame([
             ['Blue', 'Ann', '30', '15,00'],

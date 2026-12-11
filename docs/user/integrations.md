@@ -72,7 +72,8 @@ A `POST` with `Content-Type: application/json` and these headers:
     "occurredAt": "2026-11-23T20:15:00+01:00",
     "form": { "id": "0193…", "title": "Avondvierdaagse 2027" },
     "submission": {
-        "reference": "0193…",
+        "id": "0193…",
+        "reference": "K7M4-Q2XP",
         "createdAt": "2026-11-23T20:14:31+01:00",
         "status": "completed",
         "currency": "EUR",
@@ -97,6 +98,8 @@ A `POST` with `Content-Type: application/json` and these headers:
 - `answers` lists every input field in form order, also when empty or hidden (`null`). `value` is the stored value
   (option values, `true`/`false`, `Y-m-d` dates, lists for repeatable groups); `display` is the readable value of the
   mails.
+- `submission.id` is the submission's UUID; `submission.reference` is the short code the person sees in mails, the
+  inbox and on the bank statement (eight letters and digits in two groups, unique per installation).
 - `submission.status` is one of `open`, `pending`, `completed`, `cancelled`, `failed`, `expired`, `refunded`.
 - Amounts are integers in the minor unit of their currency (cents for the euro, yen for the yen). `submission.currency`, `submission.totalMinor` and `receipt` are left out when the site
   has payments switched off; `vat` is empty without VAT rates. Each `vat` row is one tax decision: `rate` as a

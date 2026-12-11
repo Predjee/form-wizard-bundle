@@ -29,8 +29,9 @@ final class InboxListFunctionalTest extends FunctionalTestCase
             'to_do' => 3,
             'awaiting_payment' => 1,
             'refunded' => 1,
+            'cancelled' => 0,
         ], $this->counts());
-        self::assertSame(['Everything', 'To do', 'Awaiting payment', 'Refunded'], array_column($this->json()['counts'], 'label'));
+        self::assertSame(['Everything', 'To do', 'Awaiting payment', 'Refunded', 'Cancelled'], array_column($this->json()['counts'], 'label'));
         self::assertFalse($this->json()['form']['published']);
     }
 
@@ -60,7 +61,21 @@ final class InboxListFunctionalTest extends FunctionalTestCase
             'to_do' => 1,
             'awaiting_payment' => 0,
             'refunded' => 1,
+            'cancelled' => 0,
         ], $this->counts());
+    }
+
+    public function testTheSearchFindsAReferenceAsPeopleTypeIt(): void
+    {
+        $this->createSubmissions();
+        $reference = $this->em->find(Submission::class, 'new')?->getReference() ?? self::fail('No submission "new".');
+
+        foreach ([$reference, strtolower(str_replace('-', '', $reference))] as $typed) {
+            $this->client->request('GET', '/admin/api/hive/forms/inbox/submissions?search=' . rawurlencode($typed));
+
+            self::assertSame(['new'], $this->ids());
+            self::assertSame($reference, $this->json()['_embedded']['hive_submissions'][0]['reference']);
+        }
     }
 
     public function testAnUnknownChipShowsEverything(): void

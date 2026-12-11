@@ -16,6 +16,7 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
 use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionReference;
 
 /**
  * 0.5 to 0.6 in one migration, as every release ships at most one. In order:
@@ -869,8 +870,9 @@ final class Version20261215120000 extends AbstractMigration
         $this->fieldTypes();
         $this->mailVariableChips($schema);
         $this->reconstructFormDefinitions();
+        $this->submissionReferences();
         $this->paymentModes();
-        $to = $this->migrateTo($to, self::withClaimedMails($to));
+        $to = $this->migrateTo($to, self::withRequiredReferences(self::withClaimedMails($to)));
         $this->renameTables($to);
         $this->moveSuluRows();
         $this->grantPermissionsPerTask();
@@ -969,6 +971,11 @@ final class Version20261215120000 extends AbstractMigration
                         'length' => 64,
                         'notnull' => false,
                     ]],
+                'reference' => [
+                    Types::STRING, [
+                        'length' => SubmissionReference::LENGTH,
+                        'notnull' => false,
+                    ]],
             ],
             'fw_form_payment_settings' => [
                 ...self::BUYER_SETTINGS_COLUMNS,
@@ -1026,6 +1033,34 @@ final class Version20261215120000 extends AbstractMigration
                 });
             }
         })->create();
+    }
+
+    /**
+     * Every submission gets the short reference people read out, unique like that of a new one.
+     */
+    private function submissionReferences(): void
+    {
+        $taken = [];
+        foreach ($this->connection->fetchFirstColumn('SELECT uuid FROM fw_submission ORDER BY created_at, uuid') as $uuid) {
+            do {
+                $reference = SubmissionReference::generate()->value;
+            } while (isset($taken[$reference]));
+            $taken[$reference] = true;
+            $this->addSql('UPDATE fw_submission SET reference = ? WHERE uuid = ?', [$reference, $uuid]);
+        }
+    }
+
+    private static function withRequiredReferences(Schema $schema): Schema
+    {
+        $required = $schema->edit()->modifyTableByUnquotedName('fw_submission', static function (TableEditor $editor): void {
+            $editor->modifyColumnByUnquotedName('reference', static function (ColumnEditor $columnEditor): void {
+                $columnEditor->setNotNull(true);
+            });
+        })->create();
+
+        return MigrationSchema::withUniqueKeys($required, 'fw_submission', [
+            'hive_submission_reference' => ['reference'],
+        ]);
     }
 
     private function priceFieldsWithTaxCategories(): void
