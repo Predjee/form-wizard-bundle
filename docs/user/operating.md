@@ -36,7 +36,7 @@ Both bundle commands exit with 1 when they find a problem.
 
 A mail or webhook that keeps failing after Messenger's retries ends up in the failure transport. **Failed messages**
 on the processing dashboard lists them (up to 100): when it failed, which mail or webhook, the form reference, the
-number of retries and the error.
+number of retries and the error. When nothing failed, the list says *Nothing failed*.
 
 - **Retry** (needs `EDIT`) dispatches the message again and removes it from the failure transport.
 - **Delete** (needs `DELETE`) removes it.

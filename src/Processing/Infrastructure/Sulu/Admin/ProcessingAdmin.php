@@ -15,6 +15,7 @@ use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Processing\Application\Admin\ProcessingAdminKeys;
+use Yiggle\Hive\Shared\Application\Admin\EmptyListState;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
@@ -85,7 +86,11 @@ final class ProcessingAdmin extends Admin
                 ->setResourceKey(ProcessingAdminKeys::RESOURCE_KEY_FAILED_MESSAGES)
                 ->setListKey(ProcessingAdminKeys::LIST_KEY_FAILED_MESSAGES)
                 ->setTabTitle('yiggle_hive.processing.tabs.failed')
-                ->addListAdapters(['table'])
+                ->addListAdapters([EmptyListState::ADAPTER])
+                ->addAdapterOptions((new EmptyListState(
+                    'yiggle_hive.processing.failed_empty',
+                    'yiggle_hive.processing.failed_empty_next',
+                ))->adapterOptions())
                 ->addToolbarActions($failedActions)
                 ->disableSearching()
                 ->disablePagination()
@@ -103,7 +108,11 @@ final class ProcessingAdmin extends Admin
                 ->setResourceKey(ProcessingAdminKeys::RESOURCE_KEY_UNCONFIRMED)
                 ->setListKey(ProcessingAdminKeys::LIST_KEY_UNCONFIRMED)
                 ->setTabTitle('yiggle_hive.processing.tabs.unconfirmed')
-                ->addListAdapters(['table'])
+                ->addListAdapters([EmptyListState::ADAPTER])
+                ->addAdapterOptions((new EmptyListState(
+                    'yiggle_hive.processing.unconfirmed_empty',
+                    'yiggle_hive.processing.unconfirmed_empty_next',
+                ))->adapterOptions())
                 ->addToolbarActions($unconfirmedActions)
                 ->disableSearching()
                 ->disablePagination()

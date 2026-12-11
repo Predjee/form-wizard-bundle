@@ -21,6 +21,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Kind\FormKindInterface;
 use Yiggle\Hive\Form\Application\Kind\FormKindNavigation;
 use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
+use Yiggle\Hive\Shared\Application\Admin\EmptyListState;
 
 /**
  * Owns the shared "Forms" menu item and the form views. Other contexts run after it (lower priority) and hang their
@@ -139,7 +140,8 @@ final class FormAdmin extends Admin
                 ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
                 ->setListKey(FormAdminKeys::LIST_KEY)
                 ->setTitle('yiggle_hive.form.forms')
-                ->addListAdapters(['table'])
+                ->addListAdapters([EmptyListState::ADAPTER])
+                ->addAdapterOptions($this->emptyFormList()->adapterOptions())
                 ->addToolbarActions($this->actions([
                     PermissionTypes::ADD => 'sulu_admin.add',
                     PermissionTypes::DELETE => 'sulu_admin.delete',
@@ -251,7 +253,8 @@ final class FormAdmin extends Admin
                     ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
                     ->setListKey(FormAdminKeys::LIST_KEY)
                     ->setTitle($kind->label())
-                    ->addListAdapters(['table'])
+                    ->addListAdapters([EmptyListState::ADAPTER])
+                    ->addAdapterOptions($this->emptyFormList()->adapterOptions())
                     ->addRequestParameters([
                         'kind' => $key,
                     ])
@@ -307,6 +310,15 @@ final class FormAdmin extends Admin
     private function canView(): bool
     {
         return $this->securityChecker->hasPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW);
+    }
+
+    private function emptyFormList(): EmptyListState
+    {
+        return new EmptyListState(
+            'yiggle_hive.form.list_empty',
+            'yiggle_hive.form.list_empty_next',
+            $this->securityChecker->hasPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::ADD) ? 'yiggle_hive.form.list_add_first' : null,
+        );
     }
 
     /**

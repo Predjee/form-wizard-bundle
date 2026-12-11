@@ -61,6 +61,10 @@ export const UI_CSS = `
 .yh-popover--menu { width: 260px; padding: ${space.s + 4}px; }
 
 .yh-card { padding: ${space.l}px; border: 1px solid ${color.line}; border-radius: ${radius.card}px; background: ${color.paper}; box-shadow: ${shadow.rest}; color: ${color.ink}; }
+.yh-empty { display: flex; flex-direction: column; align-items: center; gap: ${space.s}px; margin: 0; padding: ${space.xl}px ${space.l}px; color: ${color.muted}; font-family: ${font.family}; font-size: ${fontSize.body}px; text-align: center; }
+.yh-empty__title { margin: 0; color: ${color.ink}; font-size: ${fontSize.body}px; font-weight: 700; }
+.yh-empty__text { max-width: 360px; margin: 0; }
+.yh-empty__action { margin-top: ${space.s}px; }
 .yh-block { padding: 18px; border-radius: ${radius.card - 4}px; background: ${color.sunk}; color: ${color.ink}; }
 .yh-block__title { display: flex; align-items: center; gap: ${space.s}px; margin: 0 0 ${space.m}px; color: ${color.ink}; font-size: ${fontSize.small}px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .yh-block__title .yh-icon { color: ${color.accent}; }

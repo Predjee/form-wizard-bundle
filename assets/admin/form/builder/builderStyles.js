@@ -115,9 +115,6 @@ const BUILDER_CSS = `
 .hive-settings__group { margin: 0 0 ${space.s}px; padding: ${space.l}px 0 0; border-top: 1px solid ${color.line}; }
 .hive-settings .yh-note { margin: 0 0 ${space.l}px; }
 
-.hive-empty { display: flex; flex-direction: column; align-items: center; gap: ${space.s}px; margin: 0; padding: ${space.xl}px ${space.l}px; color: ${color.muted}; text-align: center; }
-.hive-empty__title { margin: 0; color: ${color.ink}; font-size: ${fontSize.body}px; font-weight: 700; }
-.hive-empty__text { max-width: 360px; margin: 0; }
 
 @container hive-builder (max-width: 879px) {
   .hive-builder-body { grid-template-columns: minmax(0, 1fr); }

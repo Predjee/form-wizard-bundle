@@ -18,6 +18,9 @@ yiggle_hive:
       save_first: 'Sla je wijzigingen eerst op; het voorbeeld toont het opgeslagen formulier.'
       error: 'Het voorbeeld kon niet worden geopend.'
     forms: 'Formulieren'
+    list_empty: 'Nog geen formulieren'
+    list_empty_next: 'Bouw een formulier en zet het daarna op een pagina, zodat bezoekers het kunnen invullen.'
+    list_add_first: 'Voeg het eerste formulier toe'
     navigation:
       forms: 'Yiggle Hive'
       manage: Formulieren
@@ -969,7 +972,8 @@ yiggle_hive:
     currency: Valuta
     discount_codes:
       title: Kortingscodes
-      empty: 'Nog geen kortingscodes. Geef bezoekers korting met één code voor iedereen, of met een eigen code per persoon voor een mailing.'
+      empty: 'Nog geen kortingscodes'
+      empty_next: 'Geef bezoekers korting met één code voor iedereen, of met een eigen code per persoon voor een mailing.'
       add_first: 'Kortingscode toevoegen'
       name: 'Code of naam'
       kind: Soort
@@ -1009,6 +1013,8 @@ yiggle_hive:
       until_before_from: 'De einddatum ligt voor de begindatum.'
     discount_codes_enabled: 'Kortingscodeveld tonen op de laatste stap'
     discount_series:
+      codes_empty: 'Nog geen codes in deze reeks'
+      codes_empty_next: 'Voeg codes toe onder Details en download ze daarna voor je mailing.'
       active_switch: 'Bezoekers kunnen de codes van deze reeks gebruiken'
       name: Naam
       name_info: 'Alleen jij ziet deze naam, bijvoorbeeld "Leden 2027".'
@@ -1087,6 +1093,10 @@ yiggle_hive:
         unreachable: 'Het ontvangende systeem was niet bereikbaar'
         unreachable_at: 'Mislukt op {time}: het ontvangende systeem was niet bereikbaar'
   processing:
+    failed_empty: 'Niets mislukt'
+    failed_empty_next: 'Elk bericht is verwerkt. Een bericht dat mislukt, staat hier, zodat je het opnieuw kunt proberen.'
+    unconfirmed_empty: 'Elke bevestiging is verstuurd'
+    unconfirmed_empty_next: 'Een inzending waarvan de bevestigingsmail niet is verstuurd, staat hier, zodat je hem opnieuw kunt versturen.'
     navigation: Verwerking
     title: Verwerking
     tabs:

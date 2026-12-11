@@ -30,10 +30,10 @@ import { memoizeLast } from './memoizeLast';
 import { onSaveResult } from '../../shared/saveErrors';
 import { fieldTypeSchema } from './settingsGroups';
 import { uuidV7 } from './uuid';
-import { Badge, Icon as HiveIcon, SectionHeader, buttonAttributes, formatDecimalMoney } from '../../shared/ui';
+import { Badge, EmptyState, Icon as HiveIcon, SectionHeader, buttonAttributes, formatDecimalMoney } from '../../shared/ui';
 import { color, visuallyHidden } from '../../shared/ui/tokens';
 import { ensureBuilderStyles } from './builderStyles';
-import { EmptyState, FieldTile } from './BuilderVisuals';
+import { FieldTile } from './BuilderVisuals';
 import { fieldBadges } from './fieldBadges';
 
 const h = React.createElement;

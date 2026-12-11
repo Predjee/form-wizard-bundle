@@ -28,6 +28,7 @@ use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Admin\PaymentAdmin;
 use Yiggle\Hive\Processing\Application\Admin\ProcessingAdminKeys;
 use Yiggle\Hive\Processing\Infrastructure\Sulu\Admin\ProcessingAdmin;
+use Yiggle\Hive\Shared\Application\Admin\EmptyListState;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Admin\SubmissionAdmin;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
@@ -244,6 +245,26 @@ final class ContextAdminsTest extends TestCase
         $views = $this->views($this->denying(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::ADD));
         self::assertSame(['sulu_admin.delete'], $this->toolbarActions($views[FormAdminKeys::LIST_VIEW]));
         self::assertNotContains('yiggle_hive.test_mail', $this->toolbarActions($views[FormAdminKeys::EDIT_VIEW . '.email']));
+    }
+
+    public function testEveryListSaysWhatToDoWhenEmptyAndOffersAddOnlyToWhoMayAdd(): void
+    {
+        $lists = [
+            FormAdminKeys::LIST_VIEW,
+            ProcessingAdminKeys::VIEW . '.failed',
+            ProcessingAdminKeys::VIEW . '.unconfirmed',
+            DiscountAdminKeys::DISCOUNT_LIST_VIEW,
+            DiscountAdminKeys::SERIES_EDIT_VIEW . '.codes',
+        ];
+        $views = $this->views();
+        foreach ($lists as $list) {
+            self::assertSame([EmptyListState::ADAPTER], $views[$list]->getOption('adapters'), $list);
+            self::assertArrayHasKey('next', $views[$list]->getOption('adapterOptions')[EmptyListState::ADAPTER], $list);
+        }
+
+        self::assertSame('yiggle_hive.form.list_add_first', $views[FormAdminKeys::LIST_VIEW]->getOption('adapterOptions')[EmptyListState::ADAPTER]['add'] ?? null);
+        $viewOnly = $this->views($this->denying(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::ADD));
+        self::assertArrayNotHasKey('add', $viewOnly[FormAdminKeys::LIST_VIEW]->getOption('adapterOptions')[EmptyListState::ADAPTER]);
     }
 
     public function testThePaymentTabNeedsTheEditPermission(): void

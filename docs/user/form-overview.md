@@ -15,7 +15,8 @@ submissions need `VIEW` on `yiggle.hive.submissions`.
   here.
 - **At a glance:** one sentence per settings section, grouped by tab, each with *Change*.
 
-A form without questions shows **Add the first question** instead of registrations and submissions.
+A form without questions shows **Add the first question** instead of registrations and submissions. When nothing
+needs attention, the overview says so with a check mark.
 
 ## Warnings
 

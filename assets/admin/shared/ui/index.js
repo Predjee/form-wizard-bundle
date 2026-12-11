@@ -6,6 +6,7 @@ export { default as Card } from './Card';
 export { default as ChoiceCards } from './ChoiceCards';
 export { default as ConsequenceDialog } from './ConsequenceDialog';
 export { default as CopyChip } from './CopyChip';
+export { default as EmptyState } from './EmptyState';
 export { default as FilterTokens } from './FilterTokens';
 export { default as Icon } from './Icon';
 export { default as MoneyInput } from './MoneyInput';

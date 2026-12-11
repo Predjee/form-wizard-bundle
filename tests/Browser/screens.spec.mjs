@@ -65,9 +65,19 @@ test('the overview names the missing receivers under needs attention', async ({ 
   const id = await createForm(page, 'Browser overview warnings', [['About you', 'Full name']]);
 
   await page.goto(`/admin/#/forms/${id}/overview`);
-  const attention = page.getByRole('region', { name: 'Needs attention' });
+  const attention = page.getByRole('region', { name: 'Needs your attention' });
   await expect(attention.getByRole('listitem').filter({ hasText: 'Nobody receives the mail for your organisation.' })).toHaveCount(1);
-  await expect(attention.getByText('Nothing needs attention.')).toHaveCount(0);
+  await expect(attention.getByText('Nothing needs your attention.')).toHaveCount(0);
+});
+
+// The test host never fails a message, so its list of failed messages shows the empty state.
+test('an empty list says what is missing and passes axe', async ({ page }) => {
+  await logInToAdmin(page);
+
+  await page.goto('/admin/#/form-processing/failed');
+  const empty = page.locator('.yh-empty');
+  await expect(empty.getByText('Nothing failed')).toBeVisible();
+  await expectAccessible(page, '.yh-empty', 'empty list');
 });
 
 test('discount codes have their own menu item and a filled-in code saves without stale errors', async ({ page }) => {

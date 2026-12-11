@@ -1,12 +1,12 @@
 import React from 'react';
 import { action, extendObservable, observable } from 'mobx';
 import { observer } from 'mobx-react';
-import { Button, Loader } from 'sulu-admin-bundle/components';
+import { Loader } from 'sulu-admin-bundle/components';
 import { withToolbar } from 'sulu-admin-bundle/containers';
 import { routeRegistry } from 'sulu-admin-bundle/services/Router';
 import { translate } from 'sulu-admin-bundle/utils';
 import { requestOpen } from '../../shared/sectionRequest';
-import { Badge, Card, SectionHeader, buttonAttributes, color, fontSize, radius, space } from '../../shared/ui';
+import { Badge, Button, Card, EmptyState, Icon, SectionHeader, color, fontSize, radius, space } from '../../shared/ui';
 import {
   SUBMISSIONS_VIEW,
   TAB_VIEWS,
@@ -28,21 +28,21 @@ const TAB_TITLES = {
 };
 
 const styles = {
-  page: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: space.l, alignItems: 'start' },
+  page: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: space.l, alignItems: 'start', paddingBottom: space.xl },
   wide: { gridColumn: '1 / -1' },
-  stack: { display: 'flex', flexDirection: 'column', gap: space.m },
   status: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: space.s, color: color.ink, fontSize: fontSize.body },
-  list: { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: space.s },
-  row: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: space.s },
+  list: { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column' },
+  row: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: space.s, padding: `${space.s}px 0`, borderTop: `1px solid ${color.line}` },
+  firstRow: { borderTop: 0, paddingTop: 0 },
   text: { margin: 0, flex: '1 1 200px', minWidth: 0, color: color.ink, fontSize: fontSize.body },
   muted: { margin: 0, color: color.muted, fontSize: fontSize.body },
-  figure: { margin: 0, color: color.ink, fontSize: fontSize.title, fontWeight: 700 },
+  figure: { margin: 0, color: color.ink, fontSize: 30, fontWeight: 700, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' },
+  warnings: { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: space.s },
   warning: {
     display: 'flex',
     flexWrap: 'wrap',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: space.s,
+    gap: space.m,
     padding: `${space.s}px ${space.m}px`,
     border: `1px solid ${color.waitLine}`,
     borderRadius: radius.field,
@@ -50,9 +50,9 @@ const styles = {
     color: color.wait,
     fontSize: fontSize.body,
   },
-  groupTitle: { margin: `${space.s}px 0 ${space.xs}px`, color: color.muted, fontSize: fontSize.small, fontWeight: 700 },
-  link: { flex: '0 0 auto' },
-  primary: { alignSelf: 'flex-start' },
+  allClear: { display: 'flex', alignItems: 'center', gap: space.s, margin: 0, color: color.ok, fontSize: fontSize.body },
+  groupTitle: { margin: `${space.m}px 0 ${space.xs}px`, color: color.muted, fontSize: fontSize.small, fontWeight: 700 },
+  more: { marginTop: space.m },
   error: { color: color.bad, fontSize: fontSize.body },
 };
 
@@ -65,8 +65,14 @@ const formatDate = (value) => {
 // A tab the user may not open (e.g. *Payment* without payment rights) has no view, so it gets no link.
 const reachable = (view) => view !== null && Object.prototype.hasOwnProperty.call(routeRegistry.getAll(), view);
 
-const LinkButton = ({ label, description, onClick }) => h('span', { style: styles.link },
-  h(Button, { skin: 'link', buttonRef: buttonAttributes({ 'aria-label': description ? `${label}: ${description}` : null }), onClick }, label));
+const rowStyle = (index) => (index === 0 ? { ...styles.row, ...styles.firstRow } : styles.row);
+
+const LinkButton = ({ label, description, variant = 'ghost', onClick }) => h(Button, {
+  variant,
+  small: true,
+  'aria-label': description ? `${label}: ${description}` : undefined,
+  onClick,
+}, label);
 
 /**
  * First tab of an existing form: how the form stands, what needs attention and one line per settings
@@ -130,7 +136,7 @@ class FormOverview extends React.Component {
     return h(Card, null,
       h(SectionHeader, { title: t('status_title') }),
       h('div', { style: styles.status },
-        h(Badge, { tone: online ? 'neutral' : 'warning' }, translate(online ? 'yiggle_hive.form.status_online' : 'yiggle_hive.form.status_draft')),
+        h(Badge, { tone: online ? 'success' : 'warning' }, translate(online ? 'yiggle_hive.form.status_online' : 'yiggle_hive.form.status_draft')),
         h('span', { style: styles.muted }, data.openUntil ? t('closes_on', { date: formatDate(data.openUntil) }) : t('never_closes'))));
   }
 
@@ -139,10 +145,11 @@ class FormOverview extends React.Component {
       h(Card, null,
         h(SectionHeader, { id: 'hive-overview-warnings', title: t('warnings_title') }),
         warnings.length === 0
-          ? h('p', { style: styles.muted }, t('no_warnings'))
-          : h('ul', { style: styles.list }, warnings.map((warning) => h('li', { key: `${warning.key}-${warning.section ?? ''}`, style: styles.warning },
+          ? h('p', { style: styles.allClear }, h(Icon, { name: 'check' }), t('no_warnings'))
+          : h('ul', { style: styles.warnings }, warnings.map((warning) => h('li', { key: `${warning.key}-${warning.section ?? ''}`, style: styles.warning },
+            h(Icon, { name: 'alert' }),
             h('span', { style: { flex: '1 1 200px', minWidth: 0 } }, translate(warning.key, warning.parameters)),
-            reachable(warning.view) ? h(LinkButton, { label: t('fix'), description: translate(warning.key, warning.parameters), onClick: () => this.open(warning.view, warning.section, warning.attributes) }) : null)))));
+            reachable(warning.view) ? h(LinkButton, { label: t('fix'), variant: 'secondary', description: translate(warning.key, warning.parameters), onClick: () => this.open(warning.view, warning.section, warning.attributes) }) : null)))));
   }
 
   renderRegistrations(registrations) {
@@ -154,19 +161,21 @@ class FormOverview extends React.Component {
   }
 
   renderLatest(latest) {
+    const canOpen = reachable(SUBMISSIONS_VIEW);
+
     return h(Card, null,
       h(SectionHeader, { title: t('latest_title') }),
       latest.items.length === 0
         ? h('p', { style: styles.muted }, t('latest_empty'))
-        : h('ul', { style: styles.list }, latest.items.map((item) => h('li', { key: item.id, style: styles.row },
+        : h('ul', { style: styles.list }, latest.items.map((item, index) => h('li', { key: item.id, style: rowStyle(index) },
           h('span', { style: styles.text },
-            typeof item.person === 'string' && reachable(SUBMISSIONS_VIEW)
+            typeof item.person === 'string' && canOpen
               ? h(LinkButton, { label: item.person, onClick: () => this.open(SUBMISSIONS_VIEW, null, { id: this.formId, submission: item.id }) })
               : (item.person ?? formatDate(item.createdAt)),
             typeof item.person === 'string' ? h('span', { style: { color: color.muted } }, ` · ${formatDate(item.createdAt)}`) : null),
           h(Badge, null, translate(`yiggle_hive.submission.filter.status.${item.status}`))))),
-      latest.total > 0 && reachable(SUBMISSIONS_VIEW)
-        ? h('div', { style: { marginTop: space.m } }, h(LinkButton, { label: t('all_submissions', { count: latest.total }), onClick: () => this.open(SUBMISSIONS_VIEW) }))
+      latest.total > 0 && canOpen
+        ? h('div', { style: styles.more }, h(LinkButton, { label: t('all_submissions', { count: latest.total }), variant: 'secondary', onClick: () => this.open(SUBMISSIONS_VIEW) }))
         : null);
   }
 
@@ -180,12 +189,12 @@ class FormOverview extends React.Component {
         h(SectionHeader, { id: 'hive-overview-settings', title: t('settings_title') }),
         groups.map((group) => h('div', { key: group.tab },
           h('h5', { style: styles.groupTitle }, TAB_TITLES[group.tab] ? translate(TAB_TITLES[group.tab]) : t('other_tab')),
-          h('ul', { style: styles.list }, group.sections.map((entry) => {
+          h('ul', { style: styles.list }, group.sections.map((entry, index) => {
             const sentence = translate(entry.key, entry.parameters);
             const view = viewOf(group.tab);
             const canChange = reachable(view);
 
-            return h('li', { key: entry.section, style: styles.row },
+            return h('li', { key: entry.section, style: rowStyle(index) },
               h('p', { style: styles.text }, sentence),
               canChange ? h(LinkButton, { label: t('change'), description: sentence, onClick: () => this.open(view, entry.section) }) : null);
           }))))));
@@ -194,10 +203,11 @@ class FormOverview extends React.Component {
   renderEmpty() {
     return h('section', { style: styles.wide },
       h(Card, null,
-        h('div', { style: styles.stack },
-          h(SectionHeader, { title: t('empty_title'), help: t('empty_text') }),
-          h('div', { style: styles.primary },
-            h(Button, { skin: 'primary', icon: 'su-plus', onClick: () => this.open(TAB_VIEWS.steps) }, t('add_first'))))));
+        h(EmptyState, {
+          title: t('empty_title'),
+          text: t('empty_text'),
+          action: reachable(TAB_VIEWS.steps) ? h(Button, { variant: 'primary', icon: 'plus', onClick: () => this.open(TAB_VIEWS.steps) }, t('add_first')) : null,
+        })));
   }
 
   render() {

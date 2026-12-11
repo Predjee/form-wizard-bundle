@@ -18,6 +18,7 @@ use Yiggle\Hive\Discount\Application\Admin\DiscountAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
+use Yiggle\Hive\Shared\Application\Admin\EmptyListState;
 
 /**
  * The discount codes as a menu item under Yiggle Hive, guarded by the payment permission. Only registered with
@@ -28,11 +29,6 @@ use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 #[AutoconfigureTag('sulu.admin')]
 final class DiscountAdmin extends Admin
 {
-    /**
-     * Sulu's table with an empty state that says what to add (assets/admin/shared/EmptyStateTableAdapter.js).
-     */
-    private const string LIST_ADAPTER = 'hive_table';
-
     private const array DISCOUNT_DETAIL_VIEWS = [
         DiscountAdminKeys::DISCOUNT_KIND_VIEW,
         DiscountAdminKeys::DISCOUNT_OPEN_VIEW,
@@ -99,10 +95,12 @@ final class DiscountAdmin extends Admin
                 ->setResourceKey(DiscountAdminKeys::RESOURCE_KEY_DISCOUNTS)
                 ->setListKey(DiscountAdminKeys::LIST_KEY_DISCOUNTS)
                 ->setTitle('yiggle_hive.commerce.discount_codes.title')
-                ->addListAdapters([self::LIST_ADAPTER])
-                ->addAdapterOptions([
-                    self::LIST_ADAPTER => self::emptyState('yiggle_hive.commerce.discount_codes.', $canEdit),
-                ])
+                ->addListAdapters([EmptyListState::ADAPTER])
+                ->addAdapterOptions((new EmptyListState(
+                    'yiggle_hive.commerce.discount_codes.empty',
+                    'yiggle_hive.commerce.discount_codes.empty_next',
+                    $canEdit ? 'yiggle_hive.commerce.discount_codes.add_first' : null,
+                ))->adapterOptions())
                 ->addToolbarActions($listActions)
                 ->setAddView(DiscountAdminKeys::DISCOUNT_KIND_VIEW)
                 ->setEditView(DiscountAdminKeys::DISCOUNT_OPEN_VIEW)
@@ -215,7 +213,11 @@ final class DiscountAdmin extends Admin
                 ->setResourceKey(DiscountAdminKeys::RESOURCE_KEY_DISCOUNT_CODES)
                 ->setListKey(DiscountAdminKeys::LIST_KEY_SERIES_CODES)
                 ->setTabTitle('yiggle_hive.commerce.discount_series.codes')
-                ->addListAdapters(['table'])
+                ->addListAdapters([EmptyListState::ADAPTER])
+                ->addAdapterOptions((new EmptyListState(
+                    'yiggle_hive.commerce.discount_series.codes_empty',
+                    'yiggle_hive.commerce.discount_series.codes_empty_next',
+                ))->adapterOptions())
                 ->addResourceStorePropertiesToListRequest([
                     'id' => 'series',
                 ])
@@ -268,18 +270,5 @@ final class DiscountAdmin extends Admin
     {
         return $this->securityChecker->hasPermission(PaymentAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)
             && $this->securityChecker->hasPermission(PaymentAdminKeys::SECURITY_CONTEXT, $permission);
-    }
-
-    /**
-     * @return array{empty: string, add?: string}
-     */
-    private static function emptyState(string $prefix, bool $canAdd): array
-    {
-        return $canAdd ? [
-            'empty' => $prefix . 'empty',
-            'add' => $prefix . 'add_first',
-        ] : [
-            'empty' => $prefix . 'empty',
-        ];
     }
 }

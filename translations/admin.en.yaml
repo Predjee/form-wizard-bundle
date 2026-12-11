@@ -18,6 +18,9 @@ yiggle_hive:
       save_first: 'Save your changes first; the preview shows the saved form.'
       error: 'The preview could not be opened.'
     forms: 'Forms'
+    list_empty: 'No forms yet'
+    list_empty_next: 'Build a form, then add it to a page so visitors can fill it in.'
+    list_add_first: 'Add the first form'
     navigation:
       forms: 'Yiggle Hive'
       manage: Forms
@@ -969,7 +972,8 @@ yiggle_hive:
     currency: Currency
     discount_codes:
       title: 'Discount codes'
-      empty: 'No discount codes yet. Give visitors a discount with one code for everyone, or with a personal code per person for a mailing.'
+      empty: 'No discount codes yet'
+      empty_next: 'Give visitors a discount with one code for everyone, or with a personal code per person for a mailing.'
       add_first: 'Add a discount code'
       name: 'Code or name'
       kind: Kind
@@ -1009,6 +1013,8 @@ yiggle_hive:
       until_before_from: 'The end date is before the start date.'
     discount_codes_enabled: 'Show a discount code field on the last step'
     discount_series:
+      codes_empty: 'No codes in this series yet'
+      codes_empty_next: 'Add codes under Details, then download them for your mailing.'
       active_switch: 'Visitors can use the codes of this series'
       name: Name
       name_info: 'Only you see it, for example "Members 2027".'
@@ -1087,6 +1093,10 @@ yiggle_hive:
         unreachable: 'The receiving system could not be reached'
         unreachable_at: 'Failed on {time}: the receiving system could not be reached'
   processing:
+    failed_empty: 'Nothing failed'
+    failed_empty_next: 'Every message was handled. A message that fails is listed here, so you can retry it.'
+    unconfirmed_empty: 'Every confirmation was sent'
+    unconfirmed_empty_next: 'A submission whose confirmation mail did not go out is listed here, so you can send it again.'
     navigation: Processing
     title: Processing
     tabs:
