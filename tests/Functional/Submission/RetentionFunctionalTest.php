@@ -235,7 +235,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
                 'email' => 'joanne@example.com',
             ],
         ]);
-        $export = sys_get_temp_dir() . '/fw_bundle/personal-data-' . bin2hex(random_bytes(4)) . '.json';
+        $export = sys_get_temp_dir() . '/hive_bundle/personal-data-' . bin2hex(random_bytes(4)) . '.json';
 
         $tester = $this->tester('yiggle:hive:personal-data');
         self::assertSame(Command::SUCCESS, $tester->execute([

@@ -91,7 +91,7 @@ final class SkeletonTemplateTest extends TestCase
             ]);
             self::assertNotEmpty(token_get_all($code, \TOKEN_PARSE));
 
-            $file = tempnam(sys_get_temp_dir(), 'fw_skeleton_');
+            $file = tempnam(sys_get_temp_dir(), 'hive_skeleton_');
             self::assertIsString($file);
             file_put_contents($file, $code);
             try {

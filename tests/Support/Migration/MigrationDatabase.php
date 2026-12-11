@@ -20,11 +20,11 @@ require_once __DIR__ . '/../../../migrations/Version20260401000000.php';
  * loaded from a dump and brought to the current version by the bundle migrations, as `doctrine:migrations:migrate`
  * would on a host.
  *
- * Only used when FW_TEST_MYSQL_URL points to a database whose name ends in "_test"; every table in it is dropped.
+ * Only used when HIVE_TEST_MYSQL_URL points to a database whose name ends in "_test"; every table in it is dropped.
  */
 final class MigrationDatabase
 {
-    public const string ENV = 'FW_TEST_MYSQL_URL';
+    public const string ENV = 'HIVE_TEST_MYSQL_URL';
 
     public const string V042 = __DIR__ . '/../../Fixtures/Migration/v0.4.2-mysql.sql';
 

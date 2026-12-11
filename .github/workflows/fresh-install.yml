@@ -127,7 +127,7 @@ jobs:
       - name: 'Security: audit the admin build dependencies'
         working-directory: project/assets/admin
         run: npm audit --omit=dev
-          grep -rqs 'fw_steps_builder' ../../public/build/admin || { echo '::error::The builder field type is missing from the admin build'; exit 1; }
+          grep -rqs 'hive_steps_builder' ../../public/build/admin || { echo '::error::The builder field type is missing from the admin build'; exit 1; }
 
       - name: 'Docs 4: enable the website controllers'
         working-directory: project
@@ -169,7 +169,7 @@ jobs:
       - name: 'Browser: Turbo form and admin builder'
         working-directory: project
         env:
-          FW_BROWSER_BASE_URL: http://127.0.0.1:8000
+          HIVE_BROWSER_BASE_URL: http://127.0.0.1:8000
         run: |
           cp -R ../bundle/tests/Browser/host/. .
           bin/console asset-map:compile

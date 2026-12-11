@@ -22,8 +22,8 @@ Two checks are not part of `composer qa`:
 
 - `composer smoke-no-dev` boots the bundle without dev packages. Run it after changing autoloading, service wiring or
   optional dependencies.
-- The migration test needs MySQL. Point `FW_TEST_MYSQL_URL` at an empty database
-  (`mysql://root:root@127.0.0.1:3306/fw_bundle_migration_test?serverVersion=8.0.32&charset=utf8mb4`); without it the
+- The migration test needs MySQL. Point `HIVE_TEST_MYSQL_URL` at an empty database
+  (`mysql://root:root@127.0.0.1:3306/hive_migration_test?serverVersion=8.0.32&charset=utf8mb4`); without it the
   test is skipped locally. CI always runs it.
 
 ## How a change is shaped

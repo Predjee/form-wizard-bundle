@@ -49,13 +49,13 @@ final class PlainSymfonyTestKernel extends Kernel implements CompilerPassInterfa
     #[\Override]
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir() . '/fw_bundle/cache/plain_' . md5(serialize([$this->formWizardConfig, $this->migrationsConfig]));
+        return sys_get_temp_dir() . '/hive_bundle/cache/plain_' . md5(serialize([$this->formWizardConfig, $this->migrationsConfig]));
     }
 
     #[\Override]
     public function getLogDir(): string
     {
-        return sys_get_temp_dir() . '/fw_bundle/logs_plain';
+        return sys_get_temp_dir() . '/hive_bundle/logs_plain';
     }
 
     public function process(ContainerBuilder $container): void
@@ -98,7 +98,7 @@ final class PlainSymfonyTestKernel extends Kernel implements CompilerPassInterfa
 
         $container->loadFromExtension('yiggle_hive', [
             'uploads' => [
-                'directory' => sys_get_temp_dir() . '/fw_bundle/uploads',
+                'directory' => sys_get_temp_dir() . '/hive_bundle/uploads',
             ],
         ] + $this->formWizardConfig);
     }

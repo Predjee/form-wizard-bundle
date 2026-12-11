@@ -25,7 +25,7 @@ function dbalQueryBuilder(\Doctrine\DBAL\Query\QueryBuilder $queryBuilder, strin
 
 function connection(Connection $connection, string $table, int $id): void
 {
-    $connection->fetchOne('SELECT 1 FROM fw_wizard_form WHERE id = ?', [$id]);
+    $connection->fetchOne('SELECT 1 FROM hive_forms WHERE id = ?', [$id]);
     $connection->executeStatement('DELETE FROM ' . $table);
     $connection->fetchAllAssociative(\sprintf('SELECT * FROM %s', $table));
 }

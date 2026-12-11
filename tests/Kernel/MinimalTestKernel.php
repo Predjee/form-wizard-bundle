@@ -33,13 +33,13 @@ class MinimalTestKernel extends Kernel
     #[\Override]
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir() . '/fw_bundle/cache/' . $this->environment . '_minimal_v14' . ($this->commerceEnabled() ? '' : '_nocommerce') . ($this->invoicesEnabled() ? '' : '_noinvoices');
+        return sys_get_temp_dir() . '/hive_bundle/cache/' . $this->environment . '_minimal_v14' . ($this->commerceEnabled() ? '' : '_nocommerce') . ($this->invoicesEnabled() ? '' : '_noinvoices');
     }
 
     #[\Override]
     public function getLogDir(): string
     {
-        return sys_get_temp_dir() . '/fw_bundle/logs_minimal' . ($this->commerceEnabled() ? '' : '_nocommerce') . ($this->invoicesEnabled() ? '' : '_noinvoices');
+        return sys_get_temp_dir() . '/hive_bundle/logs_minimal' . ($this->commerceEnabled() ? '' : '_nocommerce') . ($this->invoicesEnabled() ? '' : '_noinvoices');
     }
 
     protected function commerceEnabled(): bool
@@ -90,7 +90,7 @@ class MinimalTestKernel extends Kernel
         $container->loadFromExtension($this->configurationKey(), [
             'enable_sulu' => false,
             'uploads' => [
-                'directory' => sys_get_temp_dir() . '/fw_bundle/uploads',
+                'directory' => sys_get_temp_dir() . '/hive_bundle/uploads',
             ],
             // Functional tests finish wizards instantly and many times from one IP; SpamGuard has its own unit tests.
             'spam_protection' => [

@@ -16,7 +16,7 @@ use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
  * Inbox search against the JSON column of a real MySQL or MariaDB database, where LIKE compares binary; SQLite, used by
  * the other functional tests, ignores case and would hide that.
  *
- * Runs only with FW_TEST_MYSQL_URL, see MySqlMigrationTest.
+ * Runs only with HIVE_TEST_MYSQL_URL, see MySqlMigrationTest.
  */
 final class InboxSearchMySqlFunctionalTest extends FunctionalTestCase
 {
@@ -25,7 +25,7 @@ final class InboxSearchMySqlFunctionalTest extends FunctionalTestCase
     protected function setUp(): void
     {
         if (MigrationDatabase::url() === null) {
-            self::markTestSkipped('Set FW_TEST_MYSQL_URL to run the MySQL search test.');
+            self::markTestSkipped('Set HIVE_TEST_MYSQL_URL to run the MySQL search test.');
         }
 
         parent::setUp();

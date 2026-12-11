@@ -24,7 +24,7 @@ final class FlysystemFileStorageTest extends TestCase
     #[\Override]
     protected function setUp(): void
     {
-        $this->root = sys_get_temp_dir() . '/fw_bundle/storage_' . bin2hex(random_bytes(4));
+        $this->root = sys_get_temp_dir() . '/hive_bundle/storage_' . bin2hex(random_bytes(4));
         $this->storage = new FlysystemFileStorage(new Filesystem(new LocalFilesystemAdapter($this->root)));
     }
 

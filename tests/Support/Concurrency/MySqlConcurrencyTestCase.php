@@ -11,7 +11,7 @@ use Yiggle\Hive\Tests\Kernel\MySqlTestKernel;
 use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
 
 /**
- * Two visitors at the same moment, in two processes on MySQL or MariaDB: the guards SQLite cannot prove. Each test starts from the migrated schema. Runs only with FW_TEST_MYSQL_URL, see MySqlMigrationTest.
+ * Two visitors at the same moment, in two processes on MySQL or MariaDB: the guards SQLite cannot prove. Each test starts from the migrated schema. Runs only with HIVE_TEST_MYSQL_URL, see MySqlMigrationTest.
  */
 abstract class MySqlConcurrencyTestCase extends KernelTestCase
 {
@@ -23,7 +23,7 @@ abstract class MySqlConcurrencyTestCase extends KernelTestCase
     protected function setUp(): void
     {
         if (MigrationDatabase::url() === null) {
-            self::markTestSkipped('Set FW_TEST_MYSQL_URL to run the MySQL tests.');
+            self::markTestSkipped('Set HIVE_TEST_MYSQL_URL to run the MySQL tests.');
         }
 
         self::bootKernel();

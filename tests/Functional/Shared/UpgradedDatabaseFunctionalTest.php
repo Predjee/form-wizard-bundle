@@ -15,7 +15,7 @@ use Yiggle\Hive\Tests\Support\Submission\WebsiteFlowWalker;
  * A v0.5.0 host after the upgrade: every form opens and saves unchanged in the admin, takes a new
  * submission on the website, and the submissions, payments, mails and webhook attempts from before stay as they were.
  *
- * Runs only with FW_TEST_MYSQL_URL, see MySqlMigrationTest.
+ * Runs only with HIVE_TEST_MYSQL_URL, see MySqlMigrationTest.
  */
 final class UpgradedDatabaseFunctionalTest extends FunctionalTestCase
 {
@@ -30,7 +30,7 @@ final class UpgradedDatabaseFunctionalTest extends FunctionalTestCase
     protected function setUp(): void
     {
         if (MigrationDatabase::url() === null) {
-            self::markTestSkipped('Set FW_TEST_MYSQL_URL to run the upgrade tests.');
+            self::markTestSkipped('Set HIVE_TEST_MYSQL_URL to run the upgrade tests.');
         }
 
         parent::setUp();

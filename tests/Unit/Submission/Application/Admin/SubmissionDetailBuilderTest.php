@@ -89,10 +89,10 @@ final class SubmissionDetailBuilderTest extends TestCase
     public function testAnActionOnTheAllowlistGetsItsAdminEndpoint(): void
     {
         $contributor = $this->contributor([
-            SubmissionDetailSection::documents([])->withActions(new SectionAction('mail_again', 'Mail again', 'fw_test_mail_again', [
+            SubmissionDetailSection::documents([])->withActions(new SectionAction('mail_again', 'Mail again', 'hive_test_mail_again', [
                 'uuid' => 'submission',
             ], SectionActionTone::Danger)),
-        ], ['fw_test_mail_again']);
+        ], ['hive_test_mail_again']);
 
         $documents = $this->build([$contributor])[1];
 
@@ -100,7 +100,7 @@ final class SubmissionDetailBuilderTest extends TestCase
             'key' => 'mail_again',
             'label' => 'Mail again',
             'tone' => 'danger',
-            'endpoint' => '/admin/api/hive/fw_test_mail_again/submission',
+            'endpoint' => '/admin/api/hive/hive_test_mail_again/submission',
             'dialog' => null,
         ]], $documents['actions']);
     }
@@ -108,11 +108,11 @@ final class SubmissionDetailBuilderTest extends TestCase
     public function testAnActionOutsideTheAllowlistIsRejectedWhenTheSectionIsBuilt(): void
     {
         $contributor = $this->contributor([
-            SubmissionDetailSection::documents([])->withActions(new SectionAction('wipe', 'Wipe', 'fw_test_wipe')),
-        ], ['fw_test_mail_again']);
+            SubmissionDetailSection::documents([])->withActions(new SectionAction('wipe', 'Wipe', 'hive_test_wipe')),
+        ], ['hive_test_mail_again']);
 
         $this->expectException(\LogicException::class);
-        $this->expectExceptionMessage('fw_test_wipe');
+        $this->expectExceptionMessage('hive_test_wipe');
 
         $this->build([$contributor]);
     }
@@ -292,7 +292,7 @@ final class SubmissionDetailBuilderTest extends TestCase
 
         $urls = $this->createStub(UrlGeneratorInterface::class);
         $urls->method('generate')->willReturnCallback(
-            static fn (string $route, array $parameters): string => str_starts_with($route, 'fw_')
+            static fn (string $route, array $parameters): string => str_starts_with($route, 'hive_')
                 ? '/admin/api/hive/' . $route . '/' . implode('/', $parameters)
                 : '/page',
         );

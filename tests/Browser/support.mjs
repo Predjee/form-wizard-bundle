@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import { expect } from '@playwright/test';
 
-const ADMIN_USER = process.env.FW_BROWSER_ADMIN_USER ?? 'admin';
-const ADMIN_PASSWORD = process.env.FW_BROWSER_ADMIN_PASSWORD ?? 'admin';
+const ADMIN_USER = process.env.HIVE_BROWSER_ADMIN_USER ?? 'admin';
+const ADMIN_PASSWORD = process.env.HIVE_BROWSER_ADMIN_PASSWORD ?? 'admin';
 
 /** Logs the page's browser context in to the Sulu admin; `page.request` then shares its session. */
 export async function logInToAdmin(page) {
@@ -67,8 +67,8 @@ export async function fetchForm(page, id) {
   return response.json();
 }
 
-// Matches the nonce in host/templates/fw_browser_smoke.html.twig.
-const STRICT_CSP = "default-src 'self'; script-src 'self' 'nonce-fw-browser-smoke'; style-src 'self'; img-src 'self' data:";
+// Matches the nonce in host/templates/hive_browser_smoke.html.twig.
+const STRICT_CSP = "default-src 'self'; script-src 'self' 'nonce-hive-browser-smoke'; style-src 'self'; img-src 'self' data:";
 
 /**
  * Serves the host smoke page under the strict content security policy and returns the violations the page reports.

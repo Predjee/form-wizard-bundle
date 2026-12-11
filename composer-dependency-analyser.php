@@ -52,5 +52,5 @@ return $config
     ], [ErrorType::UNUSED_DEPENDENCY])
     // The PHPStan rule of the security guardrails uses the parser that phpstan/phpstan ships in its phar.
     ->ignoreErrorsOnPackageAndPath('nikic/php-parser', __DIR__ . '/tests/Support/PHPStan', [ErrorType::SHADOW_DEPENDENCY])
-    // The MySQL test kernel only boots when FW_TEST_MYSQL_URL is set (CI); other test runs skip it, so no install needs it.
+    // The MySQL test kernel only boots when HIVE_TEST_MYSQL_URL is set (CI); other test runs skip it, so no install needs it.
     ->ignoreErrorsOnExtensionAndPath('ext-pdo_mysql', __DIR__ . '/tests/Kernel/MySqlTestKernel.php', [ErrorType::SHADOW_DEPENDENCY]);

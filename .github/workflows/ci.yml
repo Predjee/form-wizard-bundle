@@ -36,7 +36,7 @@ jobs:
         image: mysql:8.0
         env:
           MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: fw_bundle_migration_test
+          MYSQL_DATABASE: hive_migration_test
         ports:
           - 3306:3306
         options: >-
@@ -48,7 +48,7 @@ jobs:
         image: mariadb:10.11
         env:
           MARIADB_ROOT_PASSWORD: root
-          MARIADB_DATABASE: fw_bundle_migration_test
+          MARIADB_DATABASE: hive_migration_test
         ports:
           - 3307:3306
         options: >-
@@ -133,7 +133,7 @@ jobs:
         env:
           APP_ENV: test
           SYMFONY_DEPRECATIONS_HELPER: weak
-          FW_TEST_MYSQL_URL: mysql://root:root@127.0.0.1:3306/fw_bundle_migration_test?serverVersion=8.0.32&charset=utf8mb4
+          HIVE_TEST_MYSQL_URL: mysql://root:root@127.0.0.1:3306/hive_migration_test?serverVersion=8.0.32&charset=utf8mb4
         run: composer test
 
       # The upgrade and concurrency tests again on the other supported database; MySQL is covered by
@@ -142,7 +142,7 @@ jobs:
         env:
           APP_ENV: test
           SYMFONY_DEPRECATIONS_HELPER: weak
-          FW_TEST_MYSQL_URL: mysql://root:root@127.0.0.1:3307/fw_bundle_migration_test?serverVersion=10.11.0-MariaDB&charset=utf8mb4
+          HIVE_TEST_MYSQL_URL: mysql://root:root@127.0.0.1:3307/hive_migration_test?serverVersion=10.11.0-MariaDB&charset=utf8mb4
         run: vendor/bin/phpunit --filter 'MySql|UpgradedDatabaseFunctionalTest'
 
       # Last: dumps the autoloader without autoload-dev and require-dev, so runtime code importing a dev-only class fails here.

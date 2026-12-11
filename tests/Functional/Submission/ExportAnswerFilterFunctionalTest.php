@@ -42,7 +42,7 @@ final class ExportAnswerFilterFunctionalTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
         self::assertStringContainsString('spreadsheetml', (string) $this->client->getResponse()->headers->get('Content-Type'));
 
-        $path = (string) tempnam(sys_get_temp_dir(), 'fw-export-test');
+        $path = (string) tempnam(sys_get_temp_dir(), 'hive-export-test');
         file_put_contents($path, $this->client->getInternalResponse()->getContent());
         $zip = new \ZipArchive();
         self::assertTrue($zip->open($path));

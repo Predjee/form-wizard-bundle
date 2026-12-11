@@ -24,14 +24,14 @@ final class InvoiceNumberSequenceMySqlTest extends MySqlConcurrencyTestCase
     {
         parent::setUp();
 
-        $this->connection->executeStatement('CREATE TABLE fw_test_invoice_number_probe (number INT NOT NULL, process VARCHAR(10) NOT NULL)');
+        $this->connection->executeStatement('CREATE TABLE hive_test_invoice_number_probe (number INT NOT NULL, process VARCHAR(10) NOT NULL)');
     }
 
     #[\Override]
     protected function tearDown(): void
     {
         if (isset($this->connection)) {
-            $this->connection->executeStatement('DROP TABLE IF EXISTS fw_test_invoice_number_probe');
+            $this->connection->executeStatement('DROP TABLE IF EXISTS hive_test_invoice_number_probe');
         }
 
         parent::tearDown();
@@ -45,7 +45,7 @@ final class InvoiceNumberSequenceMySqlTest extends MySqlConcurrencyTestCase
 
         self::assertSame(array_fill(0, self::PROCESSES, 'done'), $results);
         $committed = self::PROCESSES * self::NUMBERS_PER_PROCESS * 4 / 5;
-        $numbers = array_map(intval(...), $this->connection->fetchFirstColumn('SELECT number FROM fw_test_invoice_number_probe ORDER BY number'));
+        $numbers = array_map(intval(...), $this->connection->fetchFirstColumn('SELECT number FROM hive_test_invoice_number_probe ORDER BY number'));
         self::assertSame(range(1, $committed), $numbers);
         self::assertSame($committed, (int) $this->connection->fetchOne("SELECT last_number FROM hive_invoice_sequences WHERE series = 'default' AND number_year = 2027"));
     }

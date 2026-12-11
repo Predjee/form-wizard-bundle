@@ -127,11 +127,11 @@ Contributors run the suites with `composer qa`, or one part: `composer test`, `c
 
 | Kernel | Boots |
 |--------|-------|
-| `MinimalTestKernel` | Framework, Doctrine (SQLite) and the bundle with the money contexts; Sulu stays off (`YIGGLE_FW_DISABLE_SULU=1` in `phpunit.xml.dist`). Host extensions (a field type, a settings section, a form kind, an option source, an order line source) come from `tests/Fixtures/Extension/`. |
+| `MinimalTestKernel` | Framework, Doctrine (SQLite) and the bundle with the money contexts; Sulu stays off (`enable_sulu: false`). Host extensions (a field type, a settings section, a form kind, an option source, an order line source) come from `tests/Fixtures/Extension/`. |
 | `CommerceDisabledTestKernel` | The same with `commerce.enabled: false`, to prove the core works alone. |
 | `UnderscoreNamingTestKernel` | Doctrine's underscore naming strategy, as many hosts use. |
 | `PlainSymfonyTestKernel` | A fresh `symfony/skeleton`: no Sulu bundles and no bundle-specific migrations configuration. |
-| `MySqlTestKernel` | The minimal kernel on the database of `FW_TEST_MYSQL_URL`, for the upgrade and concurrency tests. |
+| `MySqlTestKernel` | The minimal kernel on the database of `HIVE_TEST_MYSQL_URL`, for the upgrade and concurrency tests. |
 | `CaptchaTestKernel`, `RateLimitTestKernel`, `StatelessCsrfTestKernel`, `PreviewPageTestKernel`, `SearchTestKernel` | One setting each: a captcha provider, a tight rate limit, Symfony's stateless CSRF token, the preview inside a webspace page template, Sulu's admin search on SEAL's memory adapter. |
 
 `tests/Integration/IntegrationTestCase.php` and `tests/Functional/FunctionalTestCase.php` boot `MinimalTestKernel`
@@ -149,7 +149,7 @@ bundle type or method that does not exist, so the docs follow the code ([ADR 038
 
 ### On MySQL or MariaDB
 
-SQLite does not honour row locks, so the tests that need a real database run only when `FW_TEST_MYSQL_URL` names one
+SQLite does not honour row locks, so the tests that need a real database run only when `HIVE_TEST_MYSQL_URL` names one
 whose name ends in `_test` (every table in it is dropped):
 
 - the migration and upgrade tests (`MySqlMigrationTest`, `UpgradedDatabaseFunctionalTest`);
@@ -159,8 +159,8 @@ whose name ends in `_test` (every table in it is dropped):
   `MySqlTestKernel` makes MySQL report matched rows, so only the update's condition can refuse the second claim.
 
 ```bash
-docker run -d --rm --name fw-mysql -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=fw_bundle_test -p 3306:3306 mysql:8.0
-FW_TEST_MYSQL_URL='mysql://root:root@127.0.0.1:3306/fw_bundle_test?serverVersion=8.0.32&charset=utf8mb4' \
+docker run -d --rm --name hive-mysql -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=hive_test -p 3306:3306 mysql:8.0
+HIVE_TEST_MYSQL_URL='mysql://root:root@127.0.0.1:3306/hive_test?serverVersion=8.0.32&charset=utf8mb4' \
   vendor/bin/phpunit --filter 'MySql|UpgradedDatabaseFunctionalTest'
 ```
 
@@ -183,10 +183,10 @@ symfony serve --port=8000   # or: bin/console asset-map:compile && php -S 127.0.
 
 # in the bundle
 cd tests/Browser && npm install && npx playwright install chromium
-FW_BROWSER_BASE_URL=http://127.0.0.1:8000 npx playwright test
+HIVE_BROWSER_BASE_URL=http://127.0.0.1:8000 npx playwright test
 ```
 
-`FW_BROWSER_ADMIN_USER` and `FW_BROWSER_ADMIN_PASSWORD` override the admin login. The tests create their own forms;
+`HIVE_BROWSER_ADMIN_USER` and `HIVE_BROWSER_ADMIN_PASSWORD` override the admin login. The tests create their own forms;
 remove the host page from the project afterwards. CI runs them at the end of the fresh-install job.
 
 `consequence_dialog.spec.mjs` needs no Sulu project. It serves the admin's `ConsequenceDialog` on a fixture page,

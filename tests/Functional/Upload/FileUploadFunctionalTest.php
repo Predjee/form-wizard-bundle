@@ -28,7 +28,7 @@ final class FileUploadFunctionalTest extends FunctionalTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $dir = sys_get_temp_dir() . '/fw_bundle/fixtures';
+        $dir = sys_get_temp_dir() . '/hive_bundle/fixtures';
         @mkdir($dir, 0777, true);
         $this->pdf = $dir . '/medical.pdf';
         file_put_contents($this->pdf, "%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n");

@@ -9,7 +9,7 @@ export default defineConfig({
   timeout: 60_000,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: process.env.FW_BROWSER_BASE_URL ?? 'http://127.0.0.1:8000',
+    baseURL: process.env.HIVE_BROWSER_BASE_URL ?? 'http://127.0.0.1:8000',
     locale: 'en-US',
     trace: 'retain-on-failure',
   },

@@ -17,7 +17,7 @@ final class AttemptLimiterConcurrencyTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->directory = sys_get_temp_dir() . '/fw-limiter-' . bin2hex(random_bytes(6));
+        $this->directory = sys_get_temp_dir() . '/hive-limiter-' . bin2hex(random_bytes(6));
         mkdir($this->directory . '/locks', 0o777, true);
     }
 

@@ -26,7 +26,7 @@ for ($i = 1; $i <= (int) $count; ++$i) {
     $sequence->prepare('default', 2027);
     $connection->beginTransaction();
     $number = $sequence->next('default', 2027);
-    $connection->executeStatement('INSERT INTO fw_test_invoice_number_probe (number, process) VALUES (?, ?)', [$number, $process]);
+    $connection->executeStatement('INSERT INTO hive_test_invoice_number_probe (number, process) VALUES (?, ?)', [$number, $process]);
     usleep(random_int(0, 2000));
     if ($i % 5 === 0) {
         $connection->rollBack();

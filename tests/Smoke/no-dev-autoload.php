@@ -71,13 +71,13 @@ final class NoDevSmokeKernel extends Kernel implements CompilerPassInterface
     #[\Override]
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir() . '/fw_bundle/no_dev_smoke/cache';
+        return sys_get_temp_dir() . '/hive_bundle/no_dev_smoke/cache';
     }
 
     #[\Override]
     public function getLogDir(): string
     {
-        return sys_get_temp_dir() . '/fw_bundle/no_dev_smoke/logs';
+        return sys_get_temp_dir() . '/hive_bundle/no_dev_smoke/logs';
     }
 
     /**
@@ -113,7 +113,7 @@ final class NoDevSmokeKernel extends Kernel implements CompilerPassInterface
 
         $container->loadFromExtension('yiggle_hive', [
             'uploads' => [
-                'directory' => sys_get_temp_dir() . '/fw_bundle/no_dev_smoke/uploads',
+                'directory' => sys_get_temp_dir() . '/hive_bundle/no_dev_smoke/uploads',
             ],
         ]);
     }

@@ -21,7 +21,7 @@ use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
  * released versions 0.4.2 and 0.5.0 all end on exactly the schema of the ORM mapping, the check
  * `doctrine:schema:validate` does, without losing a row.
  *
- * Runs only when FW_TEST_MYSQL_URL points to a database whose name ends in "_test"; every table in it is dropped.
+ * Runs only when HIVE_TEST_MYSQL_URL points to a database whose name ends in "_test"; every table in it is dropped.
  */
 final class MySqlMigrationTest extends TestCase
 {
@@ -31,7 +31,7 @@ final class MySqlMigrationTest extends TestCase
     {
         $connection = MigrationDatabase::connect();
         if ($connection === null) {
-            self::markTestSkipped('Set FW_TEST_MYSQL_URL to run the MySQL migration tests.');
+            self::markTestSkipped('Set HIVE_TEST_MYSQL_URL to run the MySQL migration tests.');
         }
         $this->connection = $connection;
     }

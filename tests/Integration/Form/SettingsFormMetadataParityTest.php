@@ -43,8 +43,8 @@ use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
 
 /**
- * The settings tabs built from sections match the XML they replaced (fixtures captured from
- * fw_form_details.xml, fw_form_email.xml and hive_form_payment.xml with the mail visitors applied). Since the webhook cards the
+ * The settings tabs built from sections match the XML they replaced (fixtures captured from the details, emails
+ * and payment form XML with the mail visitors applied). Since the webhook cards the
  * webhooks are one card field instead of a block list; they are the last section of the settings tab and
  * the payment mails moved from the emails tab to the payment tab.
  */
