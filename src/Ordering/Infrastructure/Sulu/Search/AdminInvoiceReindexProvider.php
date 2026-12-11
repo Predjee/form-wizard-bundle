@@ -67,7 +67,6 @@ final readonly class AdminInvoiceReindexProvider implements ReindexProviderInter
             $query->andWhere('invoice.id IN (:ids)')->setParameter('ids', $ids);
         }
 
-        /** @var iterable<array{id: string, number: string, issuedAt: \DateTimeImmutable, submissionUuid: string, formUuid: string}> $rows */
         $rows = $query->getQuery()->toIterable();
         foreach ($rows as $row) {
             yield [

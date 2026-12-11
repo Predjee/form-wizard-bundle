@@ -27,8 +27,7 @@ final readonly class RefundRepository implements RefundRepositoryInterface
     #[\Override]
     public function forOrder(OrderInterface $order): array
     {
-        /** @var list<RefundInterface> $refunds */
-        $refunds = $this->em->createQueryBuilder()
+        return $this->em->createQueryBuilder()
             ->select('refund')
             ->from(Refund::class, 'refund')
             ->where('refund.order = :order')
@@ -38,8 +37,6 @@ final readonly class RefundRepository implements RefundRepositoryInterface
             // Another request may have changed a refund this entity manager already holds.
             ->setHint(Query::HINT_REFRESH, true)
             ->getResult();
-
-        return $refunds;
     }
 
     #[\Override]

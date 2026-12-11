@@ -42,9 +42,9 @@ final class Reservation
     private ?\DateTimeImmutable $releasedAt;
 
     public function __construct(
-        #[ORM\ManyToOne(targetEntity: SubmissionInterface::class)]
+        #[ORM\ManyToOne(targetEntity: Submission::class)]
         #[ORM\JoinColumn(name: 'submission_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
-        private SubmissionInterface $submission,
+        private Submission $submission,
         ItemReference $item,
         int $quantity,
         \DateTimeImmutable $until,

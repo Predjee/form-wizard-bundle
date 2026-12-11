@@ -33,8 +33,7 @@ final readonly class ReservationRepository implements ReservationRepositoryInter
     #[\Override]
     public function forSubmission(string $submissionUuid, string $itemPrefix = ''): array
     {
-        /** @var list<Reservation> $reservations */
-        $reservations = $this->withPrefix(
+        return $this->withPrefix(
             $this->em->createQueryBuilder()
                 ->select('r')
                 ->from(Reservation::class, 'r')
@@ -43,8 +42,6 @@ final readonly class ReservationRepository implements ReservationRepositoryInter
                 ->orderBy('r.itemReference', 'ASC'),
             $itemPrefix,
         )->getQuery()->getResult();
-
-        return $reservations;
     }
 
     #[\Override]

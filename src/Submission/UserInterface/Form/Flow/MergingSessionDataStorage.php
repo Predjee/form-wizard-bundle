@@ -58,9 +58,7 @@ final readonly class MergingSessionDataStorage implements DataStorageInterface
             return $default;
         }
 
-        $data = $this->requestStack->getSession()->get($this->key, $default);
-
-        return $data;
+        return $this->requestStack->getSession()->get($this->key, $default);
     }
 
     #[\Override]

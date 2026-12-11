@@ -21,7 +21,6 @@ final readonly class DoctrineSentMailQuery implements SentMailQueryInterface
     #[\Override]
     public function sentFor(string $submissionUuid): array
     {
-        /** @var list<array{type: string, sentAt: \DateTimeImmutable}> $rows */
         $rows = $this->entityManager->createQueryBuilder()
             ->select('n.type AS type', 'n.sentAt AS sentAt')
             ->from(SentMail::class, 'n')
@@ -42,7 +41,6 @@ final readonly class DoctrineSentMailQuery implements SentMailQueryInterface
             return [];
         }
 
-        /** @var list<array{uuid: string, sentAt: \DateTimeImmutable}> $rows */
         $rows = $this->entityManager->createQueryBuilder()
             ->select('IDENTITY(n.submission) AS uuid', 'n.sentAt AS sentAt')
             ->from(SentMail::class, 'n')

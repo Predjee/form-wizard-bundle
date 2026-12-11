@@ -21,9 +21,9 @@ final class Step
     #[ORM\Column(name: 'uuid', type: 'string', length: 36)]
     private string $uuid;
 
-    #[ORM\ManyToOne(targetEntity: FormInterface::class, inversedBy: 'steps')]
+    #[ORM\ManyToOne(targetEntity: Form::class, inversedBy: 'steps')]
     #[ORM\JoinColumn(name: 'form_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
-    private FormInterface $form;
+    private Form $form;
 
     #[ORM\Column(name: 'title', type: 'string', length: 255)]
     private string $title = '';
@@ -50,18 +50,14 @@ final class Step
     private ?array $conditions = null;
 
     /**
-     * Key of the form kind's required step this step is, which the editor cannot remove.
-     */
-    #[ORM\Column(name: 'kind_step', type: 'string', length: 64, nullable: true)]
-    private ?string $kindStep = null;
-
-    /**
      * @param string|null $kindStep the step a form kind requires, which editors cannot remove
      */
-    public function __construct(?string $uuid = null, ?string $kindStep = null)
-    {
+    public function __construct(
+        ?string $uuid = null,
+        #[ORM\Column(name: 'kind_step', type: 'string', length: 64, nullable: true)]
+        private ?string $kindStep = null
+    ) {
         $this->uuid = $uuid ?: Uuid::v7()->toRfc4122();
-        $this->kindStep = $kindStep;
         $this->stepFields = new ArrayCollection();
     }
 
@@ -92,7 +88,7 @@ final class Step
         return $this->form;
     }
 
-    public function attachTo(FormInterface $form): self
+    public function attachTo(Form $form): self
     {
         $this->form = $form;
 

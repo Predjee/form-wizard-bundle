@@ -50,7 +50,6 @@ final class DiscountCodeSeriesRepository extends ServiceEntityRepository impleme
 
         $total = (int) (clone $qb)->select('COUNT(s.uuid)')->getQuery()->getSingleScalarResult();
 
-        /** @var list<DiscountCodeSeries> $items */
         $items = $qb->orderBy('s.createdAt', 'DESC')
             ->setFirstResult(($page - 1) * $limit)
             ->setMaxResults($limit)

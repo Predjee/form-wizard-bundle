@@ -162,6 +162,7 @@ from 1.0 on it only breaks in a major release.
   The admin addresses `#/form-wizard` and `#/forms/{id}/webhook-log` no longer lead anywhere.
 
 - **BC break:** a field type's website part is `Submission\UserInterface\FieldType\WebsiteFieldTypeInterface`, implemented next to `FieldTypeHandlerInterface`; a field type without it fails the container build. What conditions and export filters compare comes from the new `FieldTypeDefinitionInterface::getValueKind()` (`FieldValueKind`, text by default in `AbstractFieldTypeHandler`) instead of the Symfony form type. See [UPGRADE.md](UPGRADE.md#05-to-06-field-types).
+- **BC break:** the bundle no longer registers `resolve_target_entities` for `FormInterface` and `SubmissionInterface`; its associations name the entities. A host entity that mapped a relation to one of these interfaces stores the uuid instead; see [UPGRADE.md](UPGRADE.md#05-to-06-final-entities).
 
 ### Fixed
 - The export refuses a date that does not exist (such as 30 February, which became 2 March) and a period that ends before it starts; the export dialog says so beside the end date instead of downloading an empty file.

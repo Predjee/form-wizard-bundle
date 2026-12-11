@@ -47,7 +47,6 @@ final readonly class SuluFormAccess implements FormAccessInterface
      */
     private function restrictedFormUuids(): array
     {
-        /** @var list<string> $uuids */
         $uuids = $this->entityManager->createQueryBuilder()
             ->select('DISTINCT accessControl.entityId')
             ->from(AccessControl::class, 'accessControl')
@@ -56,6 +55,6 @@ final readonly class SuluFormAccess implements FormAccessInterface
             ->getQuery()
             ->getSingleColumnResult();
 
-        return $uuids;
+        return array_values(array_filter($uuids, \is_string(...)));
     }
 }

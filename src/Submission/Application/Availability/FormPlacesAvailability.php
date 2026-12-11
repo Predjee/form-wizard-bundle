@@ -11,6 +11,7 @@ use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 use Yiggle\Hive\Submission\Domain\Model\ItemReference;
 use Yiggle\Hive\Submission\Domain\Model\Reservation;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Repository\ReservationRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
@@ -63,7 +64,7 @@ final readonly class FormPlacesAvailability implements AvailabilityInterface
         $now = $this->now();
         $reservation = $this->reservations->find($submissionUuid, $item);
         if ($reservation === null) {
-            $reservation = new Reservation($submission, $item, $quantity, $until, $now);
+            $reservation = new Reservation(Submission::of($submission), $item, $quantity, $until, $now);
         } else {
             $reservation->hold($quantity, $until, $now);
         }

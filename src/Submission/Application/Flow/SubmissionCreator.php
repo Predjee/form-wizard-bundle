@@ -8,6 +8,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
@@ -58,7 +59,7 @@ final readonly class SubmissionCreator implements SubmissionCreatorInterface
             $submittedData = $processor->process($wizard, $submittedData);
         }
 
-        $submission = new Submission($wizard);
+        $submission = new Submission(Form::of($wizard));
         if ($this->definitions !== null) {
             $submission->answeredAgainst($this->definitions->current($wizard));
         }

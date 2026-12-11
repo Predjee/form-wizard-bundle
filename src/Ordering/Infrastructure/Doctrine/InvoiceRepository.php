@@ -29,15 +29,12 @@ final readonly class InvoiceRepository implements InvoiceRepositoryInterface
     #[\Override]
     public function forOrder(OrderInterface $order): array
     {
-        /** @var list<InvoiceInterface> $invoices */
-        $invoices = $this->em->getRepository(Invoice::class)->findBy([
+        return $this->em->getRepository(Invoice::class)->findBy([
             'order' => $order->getId(),
         ], [
             'issuedAt' => 'ASC',
             'number' => 'ASC',
         ]);
-
-        return $invoices;
     }
 
     #[\Override]
@@ -56,7 +53,6 @@ final readonly class InvoiceRepository implements InvoiceRepositoryInterface
             return [];
         }
 
-        /** @var list<array{0: InvoiceInterface, submissionUuid: string}> $rows */
         $rows = $this->em->createQueryBuilder()
             ->select('invoice', 'IDENTITY(o.submission) AS submissionUuid')
             ->from(Invoice::class, 'invoice')

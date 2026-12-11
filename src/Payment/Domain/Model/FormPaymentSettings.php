@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Payment\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
@@ -18,9 +19,9 @@ final class FormPaymentSettings
 {
     public function __construct(
         #[ORM\Id]
-        #[ORM\OneToOne(targetEntity: FormInterface::class)]
+        #[ORM\OneToOne(targetEntity: Form::class)]
         #[ORM\JoinColumn(name: 'form_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
-        private FormInterface $form,
+        private Form $form,
         #[ORM\Embedded(class: PaymentSettings::class, columnPrefix: false)]
         private PaymentSettings $settings = new PaymentSettings()
     ) {

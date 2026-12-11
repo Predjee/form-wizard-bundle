@@ -195,7 +195,7 @@ final class PaymentStatusProcessorTest extends TestCase
     {
         $payment = $this->payment(PaymentStatus::Open);
         $orders = new InMemoryOrders();
-        $order = new Order($payment->getSubmission(), 'EUR', [new OrderLine(0, OrderLineKind::Item, 'Ticket', 1, 1000, true, 1000, 0, 1000)], new \DateTimeImmutable());
+        $order = new Order(Submission::of($payment->getSubmission()), 'EUR', [new OrderLine(0, OrderLineKind::Item, 'Ticket', 1, 1000, true, 1000, 0, 1000)], new \DateTimeImmutable());
         $orders->add($order);
         $provider = new TestPaymentProvider();
         $provider->status = PaymentStatus::Completed;
@@ -221,7 +221,7 @@ final class PaymentStatusProcessorTest extends TestCase
     {
         $payment = $this->payment(PaymentStatus::Open);
         $orders = new InMemoryOrders();
-        $order = new Order($payment->getSubmission(), 'EUR', [new OrderLine(0, OrderLineKind::Item, 'Ticket', 1, 1000, true, 1000, 0, 1000)], new \DateTimeImmutable());
+        $order = new Order(Submission::of($payment->getSubmission()), 'EUR', [new OrderLine(0, OrderLineKind::Item, 'Ticket', 1, 1000, true, 1000, 0, 1000)], new \DateTimeImmutable());
         $orders->add($order);
         $provider = new TestPaymentProvider();
         $provider->status = PaymentStatus::Failed;

@@ -35,7 +35,6 @@ final class SubmissionPaymentRepository extends ServiceEntityRepository implemen
     #[\Override]
     public function paymentsOf(SubmissionInterface $submission): array
     {
-        /** @var list<SubmissionPaymentInterface> $stored */
         $stored = $this->createQueryBuilder('p')
             ->andWhere('p.submission = :submission')
             ->setParameter('submission', $submission->getUuid())
@@ -68,7 +67,6 @@ final class SubmissionPaymentRepository extends ServiceEntityRepository implemen
             return [];
         }
 
-        /** @var list<array{submission: string, status: PaymentStatus|string}> $rows */
         $rows = $this->createQueryBuilder('p')
             ->select('IDENTITY(p.submission) AS submission', 'p.status AS status')
             ->andWhere('p.submission IN (:submissions)')
@@ -89,7 +87,6 @@ final class SubmissionPaymentRepository extends ServiceEntityRepository implemen
     #[\Override]
     public function refundedSubmissionsOf(string $formUuid): array
     {
-        /** @var list<array{submission: string}> $rows */
         $rows = $this->createQueryBuilder('p')
             ->select('DISTINCT IDENTITY(p.submission) AS submission')
             ->join('p.submission', 's')

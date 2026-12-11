@@ -6,7 +6,6 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Domain\Model\Form;
-use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 return static function (ContainerBuilder $builder): void {
     $builder->prependExtensionConfig('doctrine', [
@@ -18,10 +17,6 @@ return static function (ContainerBuilder $builder): void {
                     'dir' => \dirname(__DIR__, 2) . '/src/Form/Domain/Model',
                     'prefix' => 'Yiggle\Hive\Form\Domain\Model',
                 ],
-            ],
-            // Relations name the read interface; Doctrine maps it to the one entity.
-            'resolve_target_entities' => [
-                FormInterface::class => Form::class,
             ],
         ],
     ]);

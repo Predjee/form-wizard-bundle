@@ -58,10 +58,7 @@ final class SubmissionRepository extends ServiceEntityRepository implements Subm
 
     public function findByUuid(string $uuid): ?SubmissionInterface
     {
-        /** @var SubmissionInterface|null $found */
-        $found = $this->find($uuid);
-
-        return $found;
+        return $this->find($uuid);
     }
 
     public function iterateByFormUuid(string $formUuid): iterable
@@ -139,7 +136,6 @@ final class SubmissionRepository extends ServiceEntityRepository implements Subm
 
         $total = (int) (clone $qb)->select('COUNT(s.uuid)')->getQuery()->getSingleScalarResult();
 
-        /** @var list<SubmissionInterface> $items */
         $items = $qb->orderBy('s.createdAt', 'DESC')
             ->setFirstResult(($page - 1) * $limit)
             ->setMaxResults($limit)
@@ -194,7 +190,6 @@ final class SubmissionRepository extends ServiceEntityRepository implements Subm
             return [];
         }
 
-        /** @var list<FormDefinitionRecord> $records */
         $records = $this->getEntityManager()->createQueryBuilder()
             ->select('d')
             ->from(FormDefinitionRecord::class, 'd')
@@ -277,7 +272,6 @@ final class SubmissionRepository extends ServiceEntityRepository implements Subm
                 ->setParameter('afterUuid', $after[1]);
         }
 
-        /** @var list<SubmissionInterface> */
         return $qb->getQuery()->getResult();
     }
 

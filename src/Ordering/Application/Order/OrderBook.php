@@ -12,6 +12,7 @@ use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Tax\Application\CustomerTaxProfileReader;
 
@@ -47,7 +48,7 @@ final readonly class OrderBook implements StoredReceiptsInterface
         $form = $submission->getForm();
         $data = $this->conditions->visibleFields($form, $submission->getData())->filter($submission->getData());
         $customer = $this->customers->read($form, $this->paymentSettings->settingsFor($form), $data);
-        $order = new Order($submission, $receipt->getCurrency(), $lines, $this->clock->now(), customer: $customer);
+        $order = new Order(Submission::of($submission), $receipt->getCurrency(), $lines, $this->clock->now(), customer: $customer);
         if ($order->getTotal()->minor !== $receipt->getTotalMinor()) {
             throw new \LogicException(\sprintf('The order lines add up to %d, the receipt to %d.', $order->getTotal()->minor, $receipt->getTotalMinor()));
         }

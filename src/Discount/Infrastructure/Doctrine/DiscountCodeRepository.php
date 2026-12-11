@@ -58,7 +58,6 @@ final class DiscountCodeRepository extends ServiceEntityRepository implements Di
     {
         $existing = [];
         foreach (array_chunk($codes, self::LOOKUP_CHUNK) as $chunk) {
-            /** @var list<string> $found */
             $found = $this->createQueryBuilder('d')
                 ->select('d.code')
                 ->where('d.code IN (:codes)')
@@ -143,7 +142,6 @@ final class DiscountCodeRepository extends ServiceEntityRepository implements Di
 
         $total = (int) (clone $qb)->select('COUNT(d.uuid)')->getQuery()->getSingleScalarResult();
 
-        /** @var list<DiscountCode> $items */
         $items = $qb->orderBy('d.createdAt', 'DESC')
             ->setFirstResult(($page - 1) * $limit)
             ->setMaxResults($limit)
@@ -163,7 +161,6 @@ final class DiscountCodeRepository extends ServiceEntityRepository implements Di
             return [];
         }
 
-        /** @var list<array{series: string, total: int|string, used: int|string|null}> $rows */
         $rows = $this->createQueryBuilder('d')
             ->select('IDENTITY(d.series) AS series', 'COUNT(d.uuid) AS total', 'SUM(CASE WHEN d.uses > 0 THEN 1 ELSE 0 END) AS used')
             ->where('IDENTITY(d.series) IN (:series)')
@@ -186,16 +183,13 @@ final class DiscountCodeRepository extends ServiceEntityRepository implements Di
     #[\Override]
     public function iterateSeries(string $seriesUuid): iterable
     {
-        /** @var iterable<DiscountCode> $codes */
-        $codes = $this->createQueryBuilder('d')
+        return $this->createQueryBuilder('d')
             ->where('IDENTITY(d.series) = :series')
             ->setParameter('series', $seriesUuid)
             ->orderBy('d.createdAt', 'ASC')
             ->addOrderBy('d.code', 'ASC')
             ->getQuery()
             ->toIterable();
-
-        return $codes;
     }
 
     #[\Override]

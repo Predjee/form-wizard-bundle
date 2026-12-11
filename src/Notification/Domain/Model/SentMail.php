@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Notification\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -27,9 +28,9 @@ final class SentMail
     private ?\DateTimeImmutable $sentAt;
 
     public function __construct(
-        #[ORM\ManyToOne(targetEntity: SubmissionInterface::class)]
+        #[ORM\ManyToOne(targetEntity: Submission::class)]
         #[ORM\JoinColumn(name: 'submission_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
-        private SubmissionInterface $submission,
+        private Submission $submission,
         #[ORM\Column(name: 'type', type: 'string', length: 40)]
         private string $type,
         #[ORM\Column(name: 'claimed_at', type: 'datetime_immutable')]

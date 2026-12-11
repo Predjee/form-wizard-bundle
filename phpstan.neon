@@ -26,6 +26,8 @@ parameters:
                 - tests/Integration/Migration/*
                 - tests/Support/Migration/*
 
+    doctrine:
+        objectManagerLoader: tests/Support/PHPStan/object-manager.php
     symfony:
         constantHassers: false
 

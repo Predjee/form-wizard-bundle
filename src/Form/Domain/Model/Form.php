@@ -93,6 +93,14 @@ final class Form implements FormInterface
         $this->completionMessages = new CompletionMessages();
     }
 
+    /**
+     * The bundle's Form behind the interface it hands out; only the bundle implements the interface.
+     */
+    public static function of(FormInterface $form): self
+    {
+        return $form instanceof self ? $form : throw new \LogicException(\sprintf('Expected a %s, got %s.', self::class, $form::class));
+    }
+
     public function getUuid(): string
     {
         return $this->uuid;

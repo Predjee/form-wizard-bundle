@@ -24,6 +24,7 @@ use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityExceeded;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
@@ -104,7 +105,7 @@ final readonly class PaymentInitiator implements PaymentInitiatorInterface
     private function reserve(FormInterface $wizard, SubmissionInterface $submission, string $alias): SubmissionPaymentInterface
     {
         $this->discountHolds?->renew($submission->getData());
-        $payment = new SubmissionPayment($submission, $submission->getTotalAmountMinor() ?? 0, $submission->getCurrency(), $alias);
+        $payment = new SubmissionPayment(Submission::of($submission), $submission->getTotalAmountMinor() ?? 0, $submission->getCurrency(), $alias);
         $now = $this->clock->now();
         $payment->markStarted($now);
         $this->payments->add($payment);

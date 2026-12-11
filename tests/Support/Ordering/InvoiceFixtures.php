@@ -13,6 +13,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
 
@@ -50,6 +51,6 @@ final class InvoiceFixtures
                 new OrderLine(2, OrderLineKind::Discount, 'Discount', 1, -200, true, -165, -35, -200, $standard),
             ];
 
-        return new Order($submission, 'EUR', $lines, new \DateTimeImmutable('2027-03-01 10:00'), customer: $customer ?? new CustomerTaxProfile('NL'));
+        return new Order(Submission::of($submission), 'EUR', $lines, new \DateTimeImmutable('2027-03-01 10:00'), customer: $customer ?? new CustomerTaxProfile('NL'));
     }
 }

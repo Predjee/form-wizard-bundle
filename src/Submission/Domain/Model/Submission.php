@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Submission\Domain\Model;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
 
@@ -61,14 +62,22 @@ final class Submission implements SubmissionInterface
     private ?string $internalNote = null;
 
     public function __construct(
-        #[ORM\ManyToOne(targetEntity: FormInterface::class)]
+        #[ORM\ManyToOne(targetEntity: Form::class)]
         #[ORM\JoinColumn(name: 'form_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
-        private FormInterface $form,
+        private Form $form,
         ?string $uuid = null
     ) {
         $this->uuid = $uuid ?: Uuid::v7()->toRfc4122();
         $this->createdAt = new \DateTimeImmutable();
         $this->status = SubmissionStatus::Submitted;
+    }
+
+    /**
+     * The bundle's Submission behind the interface it hands out; only the bundle implements the interface.
+     */
+    public static function of(SubmissionInterface $submission): self
+    {
+        return $submission instanceof self ? $submission : throw new \LogicException(\sprintf('Expected a %s, got %s.', self::class, $submission::class));
     }
 
     public function getUuid(): string

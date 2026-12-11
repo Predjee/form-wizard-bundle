@@ -45,7 +45,6 @@ final class OrderRepository extends ServiceEntityRepository implements OrderRepo
             return [];
         }
 
-        /** @var list<OrderInterface> $orders */
         $orders = $this->createQueryBuilder('o')
             ->addSelect('l')
             ->leftJoin('o.lines', 'l')

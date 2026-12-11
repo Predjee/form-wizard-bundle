@@ -30,6 +30,7 @@ use Yiggle\Hive\Tests\Support\Notification\BuildsSubmissionMailer;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Payment\InMemorySubmissionPayments;
 use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
+use Yiggle\Hive\Tests\Support\Submission\Submissions;
 
 final class SubmissionMailerReceiptTest extends TestCase
 {
@@ -57,13 +58,7 @@ final class SubmissionMailerReceiptTest extends TestCase
             'email' => 'office@example.test',
         ]]));
 
-        $submission = $this->createStub(SubmissionInterface::class);
-
-        $submission->method('answeredForm')->willReturnArgument(0);
-        $submission->method('getData')->willReturn([]);
-        $submission->method('getUuid')->willReturn('ref-1');
-        $submission->method('getCurrency')->willReturn('EUR');
-        $submission->method('getStatus')->willReturn(SubmissionStatus::Completed);
+        $submission = Submissions::make($wizard, 'ref-1', status: SubmissionStatus::Completed, totalMinor: 1000);
         $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test');
         $payment->transitionTo(PaymentStatus::Completed);
 

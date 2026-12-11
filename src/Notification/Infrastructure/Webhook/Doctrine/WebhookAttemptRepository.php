@@ -32,7 +32,6 @@ final class WebhookAttemptRepository extends ServiceEntityRepository implements 
         $em->persist($attempt);
         $em->flush();
 
-        /** @var list<int> $keep */
         $keep = array_column($this->createQueryBuilder('a')
             ->select('a.id')
             ->andWhere('a.webhookId = :webhook')
@@ -57,7 +56,6 @@ final class WebhookAttemptRepository extends ServiceEntityRepository implements 
      */
     public function latestForForm(string $formUuid): array
     {
-        /** @var list<WebhookAttempt> */
         return $this->createQueryBuilder('a')
             ->andWhere('a.formUuid = :form')
             ->setParameter('form', $formUuid)

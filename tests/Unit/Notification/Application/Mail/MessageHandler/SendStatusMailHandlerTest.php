@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Unit\Notification\Application\Mail\MessageHandler;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 use Yiggle\Hive\Form\Domain\Mail\StatusMail;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
@@ -17,19 +18,24 @@ use Yiggle\Hive\Payment\Application\Mail\PaymentMailTypes;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Tests\Support\Payment\InMemorySubmissionPayments;
+use Yiggle\Hive\Tests\Support\Submission\Submissions;
 
 final class SendStatusMailHandlerTest extends TestCase
 {
     private InMemorySubmissionPayments $payments;
 
+    private MockClock $clock;
+
     #[\Override]
     protected function setUp(): void
     {
         $this->payments = new InMemorySubmissionPayments();
+        $this->clock = new MockClock();
     }
 
     #[DataProvider('cases')]
@@ -103,7 +109,7 @@ final class SendStatusMailHandlerTest extends TestCase
         $repository = $this->createStub(SubmissionRepositoryInterface::class);
         $repository->method('findByUuid')->willReturn($submission);
 
-        return new SendStatusMailHandler($repository, $log, $mailer, new LifecycleMailTypeRegistry([new PaymentMailTypes($this->payments)]));
+        return new SendStatusMailHandler($repository, $log, $mailer, new LifecycleMailTypeRegistry([new PaymentMailTypes($this->payments)]), $this->clock);
     }
 
     private function log(bool $claimed): SentMailLogInterface
@@ -118,13 +124,11 @@ final class SendStatusMailHandlerTest extends TestCase
     {
         $wizard = new Form('form');
         $wizard->changeMailSettings($wizard->getMailSettings()->withStatusMail($type, new StatusMail($enabled)));
-        $submission = $this->createStub(SubmissionInterface::class);
-        $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test');
+        $submission = Submissions::make($wizard, status: $status === PaymentStatus::Completed ? SubmissionStatus::Completed : SubmissionStatus::AwaitingPayment);
+        $payment = new SubmissionPayment(Submission::of($submission), 1000, 'EUR', 'test');
         $payment->transitionTo($status);
-        $submission->method('getForm')->willReturn($wizard);
-        $submission->method('getStatus')->willReturn($status === PaymentStatus::Completed ? SubmissionStatus::Completed : SubmissionStatus::AwaitingPayment);
         $this->payments->add($payment);
-        $submission->method('getCreatedAt')->willReturn(new \DateTimeImmutable($age));
+        $this->clock = new MockClock($submission->getCreatedAt()->modify(str_replace('-', '+', $age)));
 
         return $submission;
     }

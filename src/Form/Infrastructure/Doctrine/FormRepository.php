@@ -103,7 +103,7 @@ final class FormRepository extends ServiceEntityRepository implements FormReposi
     {
         $qb = $this->getEntityManager()->createQueryBuilder();
 
-        $form = $qb
+        return $qb
             ->select('f', 's', 'sf', 'field')
             ->from($this->getEntityName(), 'f')
             ->leftJoin('f.steps', 's')
@@ -114,8 +114,6 @@ final class FormRepository extends ServiceEntityRepository implements FormReposi
             ->setParameter('uuid', $uuid)
             ->getQuery()
             ->getOneOrNullResult();
-
-        return $form;
     }
 
     private function entity(FormInterface $wizardForm): Form

@@ -9,7 +9,7 @@ use Doctrine\ORM\QueryBuilder;
 use Yiggle\Hive\Notification\Application\Mail\MessageHandler\SendStatusMailHandler;
 use Yiggle\Hive\Notification\Domain\Model\SentMail;
 use Yiggle\Hive\Processing\Application\Query\ProcessingQueryInterface;
-use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
@@ -25,14 +25,11 @@ final readonly class DoctrineProcessingQuery implements ProcessingQueryInterface
     #[\Override]
     public function findUnconfirmed(array $mailTypes, \DateTimeImmutable $before, int $limit): array
     {
-        /** @var list<SubmissionInterface> $items */
-        $items = $this->unconfirmed($mailTypes, $before)
+        return $this->unconfirmed($mailTypes, $before)
             ->orderBy('s.createdAt', 'ASC')
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
-
-        return $items;
     }
 
     #[\Override]
@@ -47,10 +44,9 @@ final readonly class DoctrineProcessingQuery implements ProcessingQueryInterface
     #[\Override]
     public function countsByStatusSince(\DateTimeImmutable $since): array
     {
-        /** @var list<array{status: SubmissionStatus|string, count: int|string}> $rows */
         $rows = $this->entityManager->createQueryBuilder()
             ->select('s.status AS status', 'COUNT(s.uuid) AS count')
-            ->from(SubmissionInterface::class, 's')
+            ->from(Submission::class, 's')
             ->andWhere('s.createdAt >= :since')
             ->setParameter('since', $since)
             ->groupBy('s.status')
@@ -69,7 +65,6 @@ final readonly class DoctrineProcessingQuery implements ProcessingQueryInterface
     #[\Override]
     public function sentMailCountsSince(\DateTimeImmutable $since): array
     {
-        /** @var list<array{type: string, count: int|string}> $rows */
         $rows = $this->entityManager->createQueryBuilder()
             ->select('n.type AS type', 'COUNT(n.id) AS count')
             ->from(SentMail::class, 'n')
@@ -97,7 +92,7 @@ final readonly class DoctrineProcessingQuery implements ProcessingQueryInterface
     {
         $builder = $this->entityManager->createQueryBuilder()
             ->select('s')
-            ->from(SubmissionInterface::class, 's')
+            ->from(Submission::class, 's')
             ->andWhere('s.status = :completed')
             ->andWhere('s.createdAt < :before')
             ->setParameter('completed', SubmissionStatus::Completed->value)

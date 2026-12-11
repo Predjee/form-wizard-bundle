@@ -61,7 +61,6 @@ final readonly class AdminFormReindexProvider implements ReindexProviderInterfac
             $query->andWhere('form.uuid IN (:uuids)')->setParameter('uuids', $uuids);
         }
 
-        /** @var iterable<array{uuid: string, title: string}> $rows */
         $rows = $query->getQuery()->toIterable();
         foreach ($rows as $row) {
             yield [

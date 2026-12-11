@@ -377,6 +377,11 @@ model. The `objects` configuration key, `BaseForm`, `BaseSubmission`, `FormFacto
 `SubmissionFactoryInterface` and extending the Doctrine repositories are gone. Inject `FormRepositoryInterface` or
 `SubmissionRepositoryInterface` to read them.
 
+The bundle no longer maps `FormInterface` and `SubmissionInterface` to its entities with Doctrine's
+`resolve_target_entities`. An entity of your own with an association to one of these interfaces, or DQL that selects
+`FROM` them, stops working: store the form or submission uuid in a column instead and look it up through the
+repository.
+
 The bundle now needs `doctrine/orm` 3.4 and, on DoctrineBundle 2, version 2.19; it switches on
 `enable_native_lazy_objects` there, as Doctrine loads final entities lazily only that way.
 

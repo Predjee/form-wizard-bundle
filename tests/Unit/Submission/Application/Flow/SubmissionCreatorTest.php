@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Tests\Unit\Submission\Application\Flow;
 use PHPUnit\Framework\TestCase;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
-use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Payment\Application\PaymentInitiatorInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
@@ -34,8 +34,7 @@ final class SubmissionCreatorTest extends TestCase
 
         $bus = $this->createMock(EventDispatcherInterface::class);
 
-        $wizard = $this->createStub(FormInterface::class);
-        $wizard->method('getUuid')->willReturn('w-1');
+        $wizard = new Form('w-1');
 
         $data = new SubmissionFlowData();
         $data->steps = [
@@ -88,8 +87,7 @@ final class SubmissionCreatorTest extends TestCase
 
         $bus = $this->createStub(EventDispatcherInterface::class);
 
-        $wizard = $this->createStub(FormInterface::class);
-        $wizard->method('getUuid')->willReturn('w-2');
+        $wizard = new Form('w-2');
         $paymentSettings = InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Online, 'mollie'));
 
         $data = new SubmissionFlowData();
