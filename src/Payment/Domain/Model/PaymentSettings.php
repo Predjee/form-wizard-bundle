@@ -100,6 +100,17 @@ final class PaymentSettings
         return $this->showReceipt;
     }
 
+    /**
+     * Whether the form sells anything but a ticket to consumers in the seller's own country, the case every simple
+     * registration is.
+     */
+    public function hasOwnCustomers(): bool
+    {
+        return $this->supplyKind !== SupplyKind::Admission
+            || $this->buyers !== Buyers::Consumers
+            || $this->salesRegion !== SalesRegion::HomeCountry;
+    }
+
     public function getBuyers(): Buyers
     {
         return $this->buyers;

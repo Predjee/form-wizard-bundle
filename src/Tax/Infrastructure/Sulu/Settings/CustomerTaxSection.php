@@ -29,6 +29,17 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
 {
     private const string PREFIX = 'yiggle_hive.commerce.customers.';
 
+    /**
+     * Read-only payload key: the form sells beyond a ticket to consumers at home, so the questions show.
+     */
+    private const string OWN_CUSTOMERS = 'ownCustomers';
+
+    /**
+     * A simple registration keeps the defaults and never sees these tax questions; a form that already sells to
+     * businesses, abroad or something else keeps them.
+     */
+    private const string SHOWN = PaymentConditions::COSTS_MONEY . ' && ' . self::OWN_CUSTOMERS . ' == true';
+
     public function __construct(
         private FormPaymentSettingsRepositoryInterface $settings,
         private TaxQuoter $taxes,
@@ -77,7 +88,7 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
         $section->title(self::PREFIX . 'title')
             ->help(self::PREFIX . 'info');
         $section->singleSelect('supplyKind', self::PREFIX . 'supply_kind')->required()
-            ->visibleIf(PaymentConditions::COSTS_MONEY)
+            ->visibleIf(self::SHOWN)
             ->param('display', 'cards')
             ->defaultValue(SupplyKind::Admission->value)
             ->choices(array_combine(
@@ -85,7 +96,7 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
                 array_map(static fn (SupplyKind $kind): string => self::PREFIX . 'supply_kind_' . $kind->value, SupplyKind::cases()),
             ));
         $section->singleSelect('buyers', self::PREFIX . 'buyers')->required()->colspan(6)
-            ->visibleIf(PaymentConditions::COSTS_MONEY)
+            ->visibleIf(self::SHOWN)
             ->defaultValue(Buyers::Consumers->value)
             ->choices([
                 Buyers::Consumers->value => self::PREFIX . 'buyers_consumers',
@@ -93,7 +104,7 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
                 Buyers::Businesses->value => self::PREFIX . 'buyers_businesses',
             ]);
         $section->singleSelect('salesRegion', self::PREFIX . 'region')->required()->colspan(6)
-            ->visibleIf(PaymentConditions::COSTS_MONEY)
+            ->visibleIf(self::SHOWN)
             ->defaultValue(SalesRegion::HomeCountry->value)
             ->help(self::PREFIX . 'region_info')
             ->choices([
@@ -111,6 +122,7 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
             'supplyKind' => $settings->getSupplyKind()->value,
             'buyers' => $settings->getBuyers()->value,
             'salesRegion' => $settings->getSalesRegion()->value,
+            self::OWN_CUSTOMERS => $settings->hasOwnCustomers(),
             // Read-only facts of the seller's tax regime the notes beside these questions follow.
             'taxRegime' => $this->taxes->regimeAlias(),
             'taxIdChangesTax' => array_values(array_map(
@@ -121,9 +133,12 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
     }
 
     #[\Override]
-    public function summary(FormInterface $form): SettingsSummary
+    public function summary(FormInterface $form): ?SettingsSummary
     {
         $settings = $this->settings->settingsFor($form);
+        if (! $settings->hasOwnCustomers()) {
+            return null;
+        }
 
         return new SettingsSummary(self::PREFIX . 'summary', [
             'kind' => $settings->getSupplyKind()->value,

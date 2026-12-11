@@ -261,8 +261,8 @@ With prices the tab asks **How do visitors pay?**:
   the currency and *Show an overview of the costs*, the running receipt visitors see while filling in the form.
 - **Texts while paying:** the title and message shown while a payment is processed and after it failed. Empty texts
   use standard texts.
-- **Customers:** *What do visitors pay for?*, *Who buys?* and *Where are your customers?*, see
-  [What is sold, who buys and where](#what-is-sold-who-buys-and-where).
+- **Customers:** *What do visitors pay for?*, *Who buys?* and *Where are your customers?*, only on a form that sells
+  more than a ticket to consumers in your own country, see [What is sold, who buys and where](#what-is-sold-who-buys-and-where).
 - **Payment mails:** the mail when a payment failed and the reminder, see [Payment mails](#payment-mails).
 - **Discount codes:** *Show a discount code field* and a *Manage discount codes* button to the list of codes.
 
@@ -283,8 +283,10 @@ per receipt line and rounded half up to whole minor units. The **currency** is s
 
 ### What is sold, who buys and where
 
-Three questions on the **Payment** tab decide which VAT each customer pays. You answer the questions; the bundle picks
-the VAT.
+Three questions decide which VAT each customer pays. A form starts as a ticket or place for consumers in your own
+country, which is what a simple registration is, and does not show them. A form that sells something else, to
+businesses or abroad, set before 0.6, shows them on the **Payment** tab; you answer them and the bundle picks the VAT. They will move
+to the shop settings with a per-form exception in 0.7.
 
 - **What do visitors pay for?** *A ticket or place at an event or activity* (the default), *An event or activity
   attended online, live-streamed*, *A membership, fee or other service*, *Products we send*, *Products they collect* or

@@ -167,7 +167,7 @@ final class FormSettingsDocumentFunctionalTest extends FunctionalTestCase
         self::assertSame('webhooks', $this->json()['property']);
     }
 
-    public function testANewFormSellsATicketAndAnUnknownKindIsRefused(): void
+    public function testANewFormSellsATicketWithoutTaxQuestionsAndAnUnknownKindIsRefused(): void
     {
         $this->send('POST', '/admin/api/hive/forms', [
             'title' => 'Walk',
@@ -176,7 +176,8 @@ final class FormSettingsDocumentFunctionalTest extends FunctionalTestCase
         $form = $this->json();
         self::assertIsString($form['id']);
         self::assertSame('admission', $form['supplyKind']);
-        self::assertSame('admission', $form['_summaries']['commerce.customers']['parameters']['kind']);
+        self::assertFalse($form['ownCustomers']);
+        self::assertArrayNotHasKey('commerce.customers', $form['_summaries']);
 
         $this->send('PUT', '/admin/api/hive/forms/' . $form['id'], [
             ...$form,
