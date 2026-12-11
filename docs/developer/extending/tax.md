@@ -109,11 +109,22 @@ final readonly class SwissVat implements TaxRegimeInterface
 
         return new TaxQuote($decisions);
     }
+
+    public function checkTaxId(string $taxId, SupplyKind $sold, ?TaxAddress $customer): ?CheckedTaxId
+    {
+        return null;
+    }
+
+    public function taxIdChangesTax(SupplyKind $sold): bool
+    {
+        return false;
+    }
 }
 ```
 
 A regime runs on the server only, with answers that passed validation. Exempt lines and a seller who charges no tax
-never reach it.
+never reach it. `checkTaxId()` returns `null` for a tax id the regime does not know, and `taxIdChangesTax()` says
+whether a business customer's tax id can change the tax, so a form selling to businesses needs a tax id question.
 
 Each decision carries the regime's name of the tax (`TaxDecision::$taxName`: `vat` for `eu_vat`, `tax` otherwise, up to
 30 lowercase letters, digits or `_`). Receipts, mails, invoices and the admin show it through three translation keys in

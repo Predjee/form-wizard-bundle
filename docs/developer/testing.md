@@ -127,10 +127,12 @@ Contributors run the suites with `composer qa`, or one part: `composer test`, `c
 
 | Kernel | Boots |
 |--------|-------|
-| `MinimalTestKernel` | Framework, Doctrine (SQLite) and the bundle with Commerce; Sulu stays off (`YIGGLE_FW_DISABLE_SULU=1` in `phpunit.xml.dist`). |
+| `MinimalTestKernel` | Framework, Doctrine (SQLite) and the bundle with the money contexts; Sulu stays off (`YIGGLE_FW_DISABLE_SULU=1` in `phpunit.xml.dist`). Host extensions (a field type, a settings section, a form kind, an option source, an order line source) come from `tests/Fixtures/Extension/`. |
 | `CommerceDisabledTestKernel` | The same with `commerce.enabled: false`, to prove the core works alone. |
-| `ExtendedModelTestKernel` | A host with replaced form and submission entities and an own admin section (fixtures in `tests/Fixtures/Extension/`). |
 | `UnderscoreNamingTestKernel` | Doctrine's underscore naming strategy, as many hosts use. |
+| `PlainSymfonyTestKernel` | A fresh `symfony/skeleton`: no Sulu bundles and no bundle-specific migrations configuration. |
+| `MySqlTestKernel` | The minimal kernel on the database of `FW_TEST_MYSQL_URL`, for the upgrade and concurrency tests. |
+| `CaptchaTestKernel`, `RateLimitTestKernel`, `StatelessCsrfTestKernel`, `PreviewPageTestKernel`, `SearchTestKernel` | One setting each: a captcha provider, a tight rate limit, Symfony's stateless CSRF token, the preview inside a webspace page template, Sulu's admin search on SEAL's memory adapter. |
 
 `tests/Integration/IntegrationTestCase.php` and `tests/Functional/FunctionalTestCase.php` boot `MinimalTestKernel`
 and create the schema from the mapping for every test. `tests/Support/` holds in-memory repositories and recording
@@ -211,9 +213,10 @@ The job runs nightly and on pull requests that touch the installation; before a 
 `composer bc-check` compares the `@api` surface of the last commit (`HEAD`, not uncommitted changes) with the newest `v0.5.*` tag (or the tag you pass:
 `sh tools/bc-check/check.sh v0.5.0`) using `roave/backward-compatibility-check`. The tool is installed on its own in
 `tools/bc-check/`, so its dependencies never meet the bundle's, and it skips `@internal` types. CI runs it on every
-push. A reported break is fixed with an adapter or deprecation where possible; otherwise it needs a section in
-`UPGRADE.md` with the reason and the maintainer's approval, and only then a matching `<ignored-regex>` in
-`.roave-backward-compatibility-check.xml` that names its UPGRADE section. Admin API and webhook payloads,
+push. Before 1.0 a reported break gets no adapter or deprecation
+([ADR 030](../adr/030-target-architecture-before-1-0.md)): it needs a section in `UPGRADE.md` with the reason and the
+maintainer's approval, and only then a matching `<ignored-regex>` in `.roave-backward-compatibility-check.xml` that
+names its UPGRADE section. From 1.0 on a break waits for the next major release. Admin API and webhook payloads,
 templates and Stimulus controllers are outside what the tool sees: compare them with the tag by hand before a release.
 
 A method added to a `@use-only` interface is not a break ([ADR 005](../adr/005-public-api-boundary.md)): the

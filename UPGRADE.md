@@ -3,8 +3,8 @@
 ## 0.5 to 0.6: steps
 
 0.6 adds tables but changes no Messenger message, and every configuration option keeps its default except the sender
-name (*Yiggle Hive* instead of *Yiggle Form Wizard* while `default_from_name` is unset); `admin.form_editor`,
-`payment` and `notifiers.payment` are gone. The bundle now
+name (*Yiggle Hive* instead of *Yiggle Form Wizard* while `default_from_name` is unset); `payment` and
+`notifiers.payment`, deprecated in 0.5, are gone. The bundle now
 requires `symfony/lock`, plus `symfony/intl`, `symfony/expression-language` and `cmsig/seal`, which Sulu 3 already
 installs. Editors get the visual form builder and the reorganised form tabs once you rebuild the Sulu admin. Code that
 only uses `@api` types needs no change unless it hooks into the admin screens; see
@@ -15,8 +15,8 @@ only uses `@api` types needs no change unless it hooks into the admin screens; s
    shows 0).
 3. **Composer.** The package is now `yiggle/hive-bundle`: follow [Yiggle Hive](#05-to-06-yiggle-hive) for the
    package, the bundle class and the admin package path.
-4. **Configuration.** Remove `admin.form_editor`, and move `payment` or `notifiers.payment` under
-   `commerce.payment`: Symfony rejects an option it does not know (see [form editor](#05-to-06-form-editor)).
+4. **Configuration.** Move `payment` or `notifiers.payment` under `commerce.payment`: Symfony rejects an option it
+   does not know.
 5. **Database.** Run `bin/console doctrine:migrations:migrate`. The one bundle migration of this release,
    `Version20261215120000`, in order:
    - adds the new permissions to the roles that had the matching access (see
@@ -100,15 +100,10 @@ security contexts and admin API paths are renamed (see [Yiggle Hive](#05-to-06-y
   ([availability](docs/developer/extending/availability.md)).
 - The `Commerce`, `Mail` and `Webhook` namespaces are gone: their types live in `Pricing`, `Discount`, `Tax`,
   `Payment`, `Ordering` and `Notification`, and their templates moved with them ([contexts](#05-to-06-contexts)).
-- The admin view `yiggle_hive.root` (`/form-wizard`) is gone; the forms list `yiggle_hive.forms_list` has no parent.
-  A view that used `yiggle_hive.root` as its parent to add a tab next to the forms list no longer shows; give it a
-  menu item of its own instead. The addresses of former screens no longer forward: `/form-wizard/discount-codes`,
-  `/discount-code-series`, `/forms/{id}/integrations` and `/forms/{id}/webhook-log` (views
-  `yiggle_hive.discount_codes_list.legacy`, `yiggle_hive.discount_code_series_list`,
-  `yiggle_hive.form_edit.integrations` and `yiggle_hive.webhook_log_redirect`), so update bookmarks and links to
-  them.
-- The options `admin.form_editor`, `payment` and `notifiers.payment` are removed: the visual form builder is the
-  only editor of the *Steps & fields* tab, and payment options live under `commerce.payment`.
+- The admin view `yiggle_form_wizard.root` (`#/form-wizard`) is gone; the forms list `yiggle_hive.forms_list` has no
+  parent. A view that used the root as its parent to add a tab next to the forms list no longer shows; give it a menu
+  item of its own instead. The *Webhook log* tab is gone and its address `#/forms/{id}/webhook-log` leads nowhere.
+- The options `payment` and `notifiers.payment` are removed; payment options live under `commerce.payment`.
 
 ### 0.5 to 0.6: recovery
 
@@ -440,10 +435,10 @@ whatever the specificity:
 
 ## 0.5 to 0.6: form editor
 
-**The visual form builder replaces the block editor.** The *Steps* tab opens the builder once you rebuild the Sulu
+**The visual form builder replaces Sulu's block editor.** The *Steps* tab opens the builder once you rebuild the Sulu
 admin (`bin/adminconsole sulu:admin:update-build`). `bin/console yiggle:hive:check` reports an admin build without
-the builder. The builder reads and saves the same forms, so stored forms, submissions and the admin API do not change
-and nothing needs migrating. The option `admin.form_editor` is removed: delete it from `config/packages/yiggle_hive.yaml`.
+the builder. The builder reads and saves the same `steps` value, so stored forms, submissions and the admin API do
+not change and nothing needs migrating.
 
 ## 0.5 to 0.6: form settings
 
@@ -454,7 +449,7 @@ values and the admin API do not change. The sections are renamed and regrouped: 
 `yiggle_form_wizard.form.display_settings`, `.website_configuration` and `.registration` are removed.
 
 **The *Settings* tab is drawn by Yiggle Hive** ([ADR 024](docs/adr/024-own-settings-screens.md)): the view
-`.details` is now of type `yiggle_hive.settings_document` instead of a Sulu form view; route, form key, payload and
+`.details` is now of type `yiggle_hive.settings_document` instead of a Sulu form view; route, payload and
 toolbar actions stay. A host that overrides the `hive_form_settings` metadata or decorates Sulu's form view for this
 tab loses that change; add a settings section in PHP instead. The same holds for the *Emails* tab (`.email`,
 `hive_form_emails`) and the *Payment* tab (`/payment`, `hive_form_payment`). The translations
@@ -463,13 +458,10 @@ instead of parts of a sentence; a host that overrides them should reword its ove
 (`/shop-settings/details`) follow too; their VAT status uses the new label
 `yiggle_hive.commerce.shop_settings.vat.charges`. So do the details of discount codes, series and series codes.
 
-**Collapsed sections are retired** (ADR 024). `SettingsSectionBuilder::collapsed()` and `isCollapsed()` are removed:
-replace `->collapsed()` in your settings sections with `->technical()` when the section is meant for administrators,
-or drop it. The admin field type `fw_section_toggle` is removed, and a payload key starting with `_open_` is no
-longer stripped. The translations `yiggle_hive.form.settings.section_change` and `.section_close` are removed. Errors of the general, registering, advanced and
+Errors of the general, registering, advanced and
 connection settings now carry `property`.
 
-**Adding a form asks only for the title.** The add view uses the new form key `fw_form_add`; after saving, the form
+**Adding a form asks only for the title.** The add view uses the new form key `hive_form_add`; after saving, the form
 opens on *Steps & fields*. Fields a host added to the add view are now set on the *Settings* tab after saving.
 
 **Tab order.** The form tabs get a `tabOrder`: *Steps & fields* 1024, *Settings* 2048, *Emails* 3072,
@@ -485,39 +477,35 @@ The translation keys `yiggle_form_wizard.form.email.disable_admin` and `.disable
 
 **Payment has its own tab.** The payment properties `paymentMode`, `paymentProvider`, `currency`, `fixedAmount`,
 `showReceipt`, `discountCodesEnabled`, `paymentPendingTitle`, `paymentPendingText`, `paymentFailedTitle` and
-`paymentFailedText` moved from the *Settings* tab to the new *Payment* tab (form key `fw_form_payment`, view
-`yiggle_form_wizard.form_edit.payment`). Property names, the `fw_forms` resource and the admin payload stay the same.
+`paymentFailedText` moved from the *Settings* tab to the new *Payment* tab (form key `hive_form_payment`, view
+`yiggle_hive.form_edit.payment`). Property names and the admin payload stay the same.
 The tab belongs to the payments module, so it does not exist with `commerce.enabled: false`. The translation keys
-`yiggle_form_wizard.form.settings.payment.*`, `yiggle_form_wizard.commerce.payment_mode` and
+`yiggle_form_wizard.commerce.payment_mode` and
 `yiggle_form_wizard.commerce.fixed_amount` are removed. The payment failed and payment reminder mails
 (`commerce.payment_mails`, position 250) are on this tab too, after the payment texts, instead of on *Emails*.
 
 **Webhooks are the *Connections* section of *Settings*.** The `webhooks` property stays on the *Settings* tab
-(form key `fw_form_settings`) as its last section, `webhook.webhooks` at position 600, shown as one card per webhook
-(admin field type `fw_webhooks`). The stored webhooks, the `fw_forms` resource, the admin payload and the payload
-receivers get do not change. There is no *Integrations* tab: the form key `fw_form_integrations` is not served and
-`FormSettingsTab::INTEGRATIONS` is removed, so move a host section on it to another tab. The *Webhook log* tab is gone
-as well, and the log shows per webhook on its card. The Sulu
+(form key `hive_form_settings`) as its last section, `webhook.webhooks` at position 600, shown as one card per webhook
+(admin field type `fw_webhooks`). The stored webhooks, the admin payload and the payload receivers
+get do not change. The *Integrations* and *Webhook log* tabs are gone; the log shows per webhook on its card. The Sulu
 resource and list `fw_webhook_attempts` / `fw_webhook_attempts_list`, the route `GET /admin/api/fw/forms/{id}/webhook-attempts`
 and the translation keys `yiggle_form_wizard.webhook.attempts.*` and `yiggle_form_wizard.webhook.settings.{webhook,url,events,event_created,event_completed,secret,secret_info}`
-are removed; use `GET /admin/api/fw/forms/{id}/webhook-deliveries` instead. Rebuild the admin
+are removed; use `GET /admin/api/hive/forms/{id}/webhook-deliveries` instead. Rebuild the admin
 (`bin/adminconsole sulu:admin:update-build`).
 
-**The *Email Settings* tab is now *Emails*.** Property names, the admin payload, the form key `fw_form_emails` and
-the section keys do not change. The sections moved to a new order: `mail.admin_mail` 100, `mail.customer_mail` 200,
-`mail.sender` 300, `mail.branding` 400 (no title of its own, it continues *Advanced*); `commerce.payment_mails` moved
-to *Payment*. A
-host section on this tab that relied on the old positions may need a new `position()`. The translation keys
+**The *Email Settings* tab is now *Emails*.** Property names and the admin payload do not change; the form key is
+`hive_form_emails` (was `fw_form_email`). Its sections are `mail.admin_mail` 100, `mail.customer_mail` 200,
+`mail.sender` 300 and `mail.branding` 400; the payment mails moved to *Payment*. The translation keys
 `yiggle_form_wizard.form.email.section_sender`, `section_branding` and `section_branding_info` are removed; the tab is
-titled by `yiggle_form_wizard.form.tabs.email`.
+titled by `yiggle_hive.form.tabs.email`.
 
 **Settings sections in PHP (BC break, no database change).** Every section on the *Settings*, *Emails* and *Payment*
 tabs is now a `FormSettingsSectionInterface` service ([ADR 016](docs/adr/016-settings-sections-in-php.md),
 [Own data](docs/developer/extending/own-data.md)). Stored values, property names and the admin payload do not change.
 
 - The bundle no longer ships `config/forms/fw_form_details.xml`, `fw_form_email.xml` and `fw_form_payment.xml`. The
-  tabs are served under the form keys `fw_form_settings`, `fw_form_emails` and `fw_form_payment`, and host XML with
-  those keys is not read. Move each field of an override into a section:
+  tabs are served under the form keys `hive_form_settings`, `hive_form_emails` and `hive_form_payment`, and host XML
+  with those keys is not read. Move each field of an override into a section:
 
   ```xml
   <!-- before: config/forms/fw_form_details.xml -->
@@ -571,10 +559,10 @@ tabs is now a `FormSettingsSectionInterface` service ([ADR 016](docs/adr/016-set
 
 **Admin lists and forms in PHP (BC break, no database change).** The bundle no longer ships `config/lists/` and
 `config/forms/` and no longer adds them to `sulu_admin.lists.directories` / `sulu_admin.forms.directories`. Every
-list (`fw_forms_list`, `fw_submissions_list`, `fw_unconfirmed_submissions_list`, `fw_failed_messages_list`,
-`fw_discount_codes_list`) and form (`fw_form_add`, `fw_form_steps`, `fw_discount_code_details`) is an
-`AdminListInterface` or `AdminFormInterface` service ([ADR 016](docs/adr/016-settings-sections-in-php.md)). Keys,
-columns, filters and fields do not change, and host XML with one of these keys is not read.
+list (now `hive_forms_list`, `hive_submissions_list`, `hive_unconfirmed_submissions_list`, `hive_failed_messages_list`,
+`hive_discount_codes_list`) and form (`hive_form_add`, `hive_form_steps`, `hive_discount_code_details`) is an
+`AdminListInterface` or `AdminFormInterface` service ([ADR 016](docs/adr/016-settings-sections-in-php.md)). Columns,
+filters and fields do not change, and host XML with one of these keys is not read.
 
 - A host list XML that added a column, for example for a `FormListColumnInterface` value, becomes a decorator
   of the bundle's list:
@@ -589,11 +577,11 @@ columns, filters and fields do not change, and host XML with one of these keys i
 
   ```php
   // after
-  #[AsDecorator('Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FormsList')]
+  #[AsDecorator('Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormsList')]
   final readonly class CostCenterFormsList implements AdminListInterface
   {
       public function __construct(#[AutowireDecorated] private AdminListInterface $inner) {}
-      public static function key(): string { return 'fw_forms_list'; }
+      public static function key(): string { return 'hive_forms_list'; }
 
       public function build(AdminListBuilder $list): void
       {
@@ -604,7 +592,7 @@ columns, filters and fields do not change, and host XML with one of these keys i
   ```
 
 - `CommerceSubmissionListMetadataVisitor` is removed: the submissions list leaves out the total and the "awaiting
-  payment" filter itself without Commerce. A `ListMetadataVisitorInterface` or `FormMetadataVisitorInterface` of a
+  payment" filter itself with `commerce.enabled: false`. A `ListMetadataVisitorInterface` or `FormMetadataVisitorInterface` of a
   host still runs on these lists and forms.
 
 ## 0.5 to 0.6: permissions per task
@@ -623,14 +611,14 @@ so the secret is not sent; without integrations or payment edit, a form `PUT` th
 permission instead of the form permission, the discount code and refund endpoints the payment permission, the shop
 settings endpoints the shop settings permission, and the submission export the export permission.
 
-**Read-only payload key.** `GET /admin/api/fw/forms/{id}` returns `_readOnly`: the settings section keys, and `steps`
+**Read-only payload key.** `GET /admin/api/hive/forms/{id}` returns `_readOnly`: the settings section keys, and `steps`
 for the builder, the current user may not change. The admin disables those fields; the server ignores the key on
 save. It also returns `_hidden`: the settings section keys the current user may not see; the admin leaves those
 sections out. A host settings section guarded by its own permission implements `SecuredFormSettingsSectionInterface`.
 
 ## 0.5 to 0.6: PHP API
 
-**Form admin API (backward compatible).** `GET /admin/api/fw/forms/{id}` returns `revision`, which goes up on every
+**Form admin API (backward compatible).** `GET /admin/api/hive/forms/{id}` returns `revision`, which goes up on every
 save. A `PUT` that sends an older `revision` answers `409` with the reason in `detail` and changes nothing. A `PUT`
 without `revision` is saved as before, so existing integrations keep working; send the `revision` you read to be
 protected against overwriting someone else's changes.
@@ -661,12 +649,12 @@ orphan removal. Removing a step field from its step only detaches it; code that 
 remove them from the entity manager.
 
 **One status.** *Published* and *Enabled* are one setting *Status*. The form payload has `status` (`draft` or
-`online`), read from and written to `published`; `GET /admin/api/fw/forms/{id}` no longer returns `published` or
+`online`), read from and written to `published`; `GET /admin/api/hive/forms/{id}` no longer returns `published` or
 `enabled`, and a `PUT` no longer reads them: send `status`. The forms list column `enabled` is now `status`, so a host
 list visitor or saved column setting for `enabled` needs updating. `FormInterface::isEnabled()` and `setEnabled()`
 are removed and the migration drops the `enabled` column: `enabled` never had an effect, so use `isPublished()`.
 
-**New forms start as a draft.** `POST /admin/api/fw/forms` creates a draft unless it sends `status: online`. Setting a form online while no step has a field is refused with a 422 on `status`; a save that
+**New forms start as a draft.** `POST /admin/api/hive/forms` creates a draft unless it sends `status: online`. Setting a form online while no step has a field is refused with a 422 on `status`; a save that
 does not send a status keeps the current one, and existing forms in the database do not change. Forms created in
 PHP with `new Form()` are still online by default.
 
