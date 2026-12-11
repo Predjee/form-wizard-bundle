@@ -20,8 +20,8 @@ use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
 require_once __DIR__ . '/../../../migrations/Version20261215120000.php';
 
 /**
- * The 0.5 to 0.6 migration on a filled SQLite 0.5 database: the data moves of every step, the rename to
- * hive_* with the same rows and grants, and a development database that already ran part of it.
+ * The 0.5 to 0.6 migration on a filled SQLite 0.5 database: the data moves of every step and the rename to
+ * hive_* with the same rows and grants.
  */
 final class Version20261215120000Test extends TestCase
 {
@@ -69,17 +69,6 @@ final class Version20261215120000Test extends TestCase
 
     public function testFormsLoseTheEnabledColumnAndKeepTheirRows(): void
     {
-        $this->migrate();
-
-        self::assertFalse($this->connection->createSchemaManager()->introspectTableByUnquotedName('hive_forms')->hasColumn('enabled'));
-        self::assertSame(['Summer camp'], $this->rows('SELECT title FROM hive_forms'));
-    }
-
-    public function testAnEarlier06DatabaseLosesTheEnabledColumn(): void
-    {
-        $this->migrate();
-        $this->connection->executeStatement('ALTER TABLE hive_forms ADD COLUMN enabled BOOLEAN NOT NULL DEFAULT 1');
-
         $this->migrate();
 
         self::assertFalse($this->connection->createSchemaManager()->introspectTableByUnquotedName('hive_forms')->hasColumn('enabled'));
@@ -152,7 +141,7 @@ final class Version20261215120000Test extends TestCase
             '1 yiggle.hive.submissions 72',
             '1 yiggle.hive.submissions_export 64',
             '2 yiggle.hive.forms 64',
-            '2 yiggle.hive.integrations 0',
+            '2 yiggle.hive.integrations 64',
             '2 yiggle.hive.payment 64',
             '2 yiggle.hive.shop_settings 64',
             '3 yiggle.hive.forms 16',
@@ -188,71 +177,6 @@ final class Version20261215120000Test extends TestCase
         self::assertSame(1, (int) $this->connection->fetchOne('SELECT COUNT(*) FROM hive_sent_notifications WHERE sent_at IS NULL'));
     }
 
-    public function testAnInvoiceOfAnEarlierBuildGetsEveryChangeSince(): void
-    {
-        [$seller, $customer, $lines, $rows] = Version20261215120000::invoiceSnapshot(
-            [
-                'companyName' => 'Shop',
-                'vatNumber' => 'NL123456789B01',
-                'chargesVat' => true,
-            ],
-            [
-                'country' => 'BE',
-                'vatNumber' => 'BE0123456789',
-            ],
-            [[
-                'label' => 'Ticket',
-                'grossCents' => 1210,
-                'tax' => [
-                    'category' => 'standard',
-                    'rateBasisPoints' => 2100,
-                    'country' => 'NL',
-                    'scheme' => 'domestic',
-                ],
-            ]],
-            [[
-                'rateBasisPoints' => 2100,
-                'scheme' => 'domestic',
-                'country' => 'NL',
-                'netCents' => 1000,
-                'taxCents' => 210,
-                'grossCents' => 1210,
-            ]],
-            neutralTax: true,
-            taxNames: true,
-        );
-
-        self::assertSame([
-            'companyName' => 'Shop',
-            'taxNumber' => 'NL123456789B01',
-            'chargesTax' => true,
-        ], $seller);
-        self::assertSame([
-            'country' => 'BE',
-            'taxId' => 'BE0123456789',
-        ], $customer);
-        self::assertSame([[
-            'label' => 'Ticket',
-            'grossMinor' => 1210,
-            'tax' => [
-                'category' => 'standard',
-                'ratePpm' => 210000,
-                'jurisdiction' => 'NL',
-                'scheme' => 'origin',
-                'name' => 'vat',
-            ],
-        ]], $lines);
-        self::assertSame([[
-            'ratePpm' => 210000,
-            'scheme' => 'origin',
-            'jurisdiction' => 'NL',
-            'netMinor' => 1000,
-            'taxMinor' => 210,
-            'grossMinor' => 1210,
-            'name' => 'vat',
-        ]], $rows);
-    }
-
     public function testPriceFieldsGetTaxCategoriesUnderTheirNewKeyAlsoInsideAGroup(): void
     {
         $this->migrate();
@@ -263,35 +187,6 @@ final class Version20261215120000Test extends TestCase
             'group' => '{"fields":[{"name":"meal","config":{"taxCategory":"reduced"}},{"name":"gift","config":{"taxCategory":"zero"}}]}',
             'price' => '{"taxCategory":"standard","price":12.5}',
         ], $this->connection->fetchAllKeyValue('SELECT uuid, config FROM hive_fields ORDER BY uuid'));
-    }
-
-    public function testADatabaseThatRanPartOfItFinishes(): void
-    {
-        $this->connection->executeStatement('CREATE TABLE fw_orders (id VARCHAR(36) NOT NULL PRIMARY KEY, submission_uuid VARCHAR(36) NOT NULL)');
-        $this->connection->executeStatement('CREATE TABLE fw_order_lines (id INTEGER PRIMARY KEY AUTOINCREMENT, order_id VARCHAR(36) NOT NULL, tax_rate VARCHAR(10) DEFAULT NULL)');
-        $this->connection->insert('fw_orders', [
-            'id' => 'order',
-            'submission_uuid' => 'submission',
-        ]);
-        foreach (['21', '9', '0', 'exempt', null] as $rate) {
-            $this->connection->insert('fw_order_lines', [
-                'order_id' => 'order',
-                'tax_rate' => $rate,
-            ]);
-        }
-
-        $this->migrate();
-
-        self::assertSame([
-            'standard 210000 NL origin',
-            'reduced 90000 NL origin',
-            'zero 0 NL origin',
-            'exempt 0 NL exempt',
-            '   ',
-        ], $this->rows('SELECT tax_category, tax_rate_ppm, tax_jurisdiction, tax_scheme FROM hive_order_lines ORDER BY id'));
-        $schemaManager = $this->connection->createSchemaManager();
-        self::assertTrue($schemaManager->introspectTableByUnquotedName('hive_order_lines')->hasColumn('item_reference'));
-        self::assertTrue($schemaManager->introspectTableByUnquotedName('hive_orders')->hasColumn('refunded_at'));
     }
 
     public function testPaymentModesBecomeHowVisitorsPay(): void
@@ -313,56 +208,6 @@ final class Version20261215120000Test extends TestCase
         $this->migrate();
 
         self::assertSame(['free offline', 'later online', 'paid online'], $this->rows('SELECT form_uuid, payment_mode FROM hive_form_payment_settings ORDER BY form_uuid'));
-    }
-
-    public function testAnEarlier06DatabaseOnlyGetsThePaymentModes(): void
-    {
-        $this->migrate();
-        $this->connection->insert('hive_form_payment_settings', [
-            'form_uuid' => 'paid',
-            'payment_mode' => 'required',
-            'currency' => 'EUR',
-            'discount_codes_enabled' => 0,
-            'show_receipt' => 0,
-        ]);
-
-        $this->migrate();
-
-        self::assertSame(['paid online'], $this->rows('SELECT form_uuid, payment_mode FROM hive_form_payment_settings'));
-    }
-
-    public function testAnEarlier06InvoiceGetsNeutralTaxNames(): void
-    {
-        self::assertSame([
-            'category' => 'standard',
-            'ratePpm' => 210000,
-            'jurisdiction' => 'BE',
-            'scheme' => 'destination',
-            'supplyKind' => 'digital',
-        ], Version20261215120000::neutralTax([
-            'category' => 'standard',
-            'rateBasisPoints' => 2100,
-            'country' => 'BE',
-            'scheme' => 'other_eu_country',
-            'supplyKind' => 'digital',
-        ]));
-        self::assertSame([
-            'ratePpm' => 0,
-            'scheme' => 'zero_rated',
-            'jurisdiction' => 'US',
-            'netCents' => 1000,
-        ], Version20261215120000::neutralTax([
-            'rateBasisPoints' => 0,
-            'scheme' => 'outside_eu',
-            'country' => 'US',
-            'netCents' => 1000,
-        ]));
-        $neutral = [
-            'ratePpm' => 90000,
-            'scheme' => 'origin',
-            'jurisdiction' => 'NL',
-        ];
-        self::assertSame($neutral, Version20261215120000::neutralTax($neutral));
     }
 
     public function testRunningTwiceIsSkipped(): void
@@ -493,13 +338,12 @@ final class Version20261215120000Test extends TestCase
             ]);
         }
 
-        // Role 1 edits forms and views submissions, role 2 only views forms and already had integrations taken away,
-        // role 3 has edit without view on forms (Sulu allows ticking that), role 4 is another bundle's.
+        // Role 1 edits forms and views submissions, role 2 only views forms, role 3 has edit without view on forms
+        // (Sulu allows ticking that), role 4 is another bundle's.
         foreach ([
             [1, 'yiggle.dynamic_form_wizard', self::VIEW | self::ADD | self::EDIT | self::DELETE],
             [1, 'yiggle.dynamic_form_wizard_submissions', self::VIEW | self::DELETE],
             [2, 'yiggle.dynamic_form_wizard', self::VIEW],
-            [2, 'yiggle.dynamic_form_wizard_integrations', 0],
             [3, 'yiggle.dynamic_form_wizard', self::EDIT],
             [4, 'sulu.contact.people', self::VIEW],
         ] as [$role, $context, $permissions]) {

@@ -84,9 +84,10 @@ in add files and tests without adding a step a host can stop at. From 0.6 on a r
 migration, named after the release (`Version20261215120000` takes a 0.5.0 database to 0.6):
 
 - Until the release is tagged, a change to the schema changes that migration instead of adding one.
-- Inside it every step keeps its own guard (point 2), so a database of the previous release that already has part of
-  the schema, from a host or a run that failed halfway, still finishes. Databases of untagged builds are reset to the
-  previous release instead (ADR 038).
+- It takes the schema and data of the previous release straight to the new one, without a guard per step: a run
+  that fails halfway (MySQL does not roll back DDL) is undone by restoring the backup taken before the upgrade, and
+  databases of untagged builds are reset to the previous release (ADR 038). It skips a database that is already on
+  the new release.
 - A released migration is never edited or merged; new migrations use the namespace `Yiggle\Hive\Migrations`, released
   ones keep `Yiggle\FormWizardBundle\Migrations` so `doctrine_migration_versions` keeps matching.
 - It has no `down()`: a release that moves data is not folded back; the backup taken before the upgrade is the way

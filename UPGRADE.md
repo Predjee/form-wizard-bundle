@@ -33,10 +33,7 @@ only uses `@api` types needs no change unless it hooks into the admin screens; s
      category (see [PHP API](#05-to-06-php-api));
    - moves the payment mode to how visitors pay (ADR 025): `none` becomes `offline`, `required`, `afterward` and the
      0.4 `fixed` become `online`. Every form keeps what it did: a form without prices stays free, a form with prices
-     and no payment keeps showing them and now says visitors pay in cash or by transfer. A development database that
-     already ran an earlier 0.6 build has the migration recorded, so `migrate` skips it: run
-     `doctrine:migrations:version --delete 'Yiggle\Hive\Migrations\Version20261215120000'` and migrate again, which
-     only runs this step;
+     and no payment keeps showing them and now says visitors pay in cash or by transfer;
    - renames every `fw_*` table to `hive_*` and moves role grants, per-form permissions, activities, trash and page
      references to the new names (see [Yiggle Hive](#05-to-06-yiggle-hive)).
 
@@ -324,8 +321,7 @@ any more. A copy of its template moves from `submission/wizard/FormWizard.html.t
 `make:hive-payment-provider`, next to the new `make:hive-form-kind`, `make:hive-option-source` and
 `make:hive-order-line-source`.
 
-**Per-form permissions.** The migration moves Sulu's per-form permissions to the new form class name, also on a
-development database that already ran an earlier 0.6 build.
+**Per-form permissions.** The migration moves Sulu's per-form permissions to the new form class name.
 
 ## 0.5 to 0.6: money questions
 

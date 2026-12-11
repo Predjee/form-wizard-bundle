@@ -35,7 +35,7 @@ for hosts, so renaming the types now costs hosts one Rector run instead of two.
    `rector/hive-rename.php` maps every renamed type a 0.5 host could use (`@api` in 0.5, plus the two entities named
    in host configuration) to its new name; UPGRADE.md lists the Twig functions, the component and the makers.
 6. **Data.** Sulu stores the form class in per-form permissions (`se_access_controls.entityClass`); the 0.6 migration
-   moves both the 0.5 name and the name of an earlier 0.6 build to `Form`.
+   moves the 0.5 name to `Form`.
 
 ## Consequences
 

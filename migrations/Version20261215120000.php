@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Migrations;
 
-use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Schema\ColumnEditor;
 use Doctrine\DBAL\Schema\ForeignKeyConstraint;
 use Doctrine\DBAL\Schema\Schema;
@@ -20,17 +19,17 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
 /**
  * 0.5 to 0.6 in one migration, as every release ships at most one. In order:
  *
- * - Roles get the permissions per task they had through the forms and submissions permissions.
- * - The sent-mail log claims a notification before sending, and logs the admin mail on its own.
- * - Commerce: discount code series, orders with stored lines and a tax decision per line, tax rates, shop settings
- *   with VAT registrations outside the EU, who buys and where, the VAT number check, invoices, refunds and
- *   reservations; existing price fields get tax categories instead of Dutch rates.
- * - Form kinds and the items order lines reserve.
- * - Every `fw_*` table becomes `hive_*` with its keys, and the Sulu rows that name the bundle follow.
+ * - The new tables and columns: discount code series, orders with stored lines and a tax decision per line, tax
+ *   rates, shop settings, invoices, refunds, reservations, form kinds, the sent-mail log's claim and the definition
+ *   every submission was answered against; the form's unused enabled flag goes.
+ * - Data: the sent-mail log gets the admin mail of every confirmed submission, price fields get tax categories
+ *   instead of Dutch rates, existing submissions get a reconstructed form definition, payment modes become how
+ *   visitors pay.
+ * - Every `fw_*` table becomes `hive_*` with its keys, the Sulu rows that name the bundle follow, and roles get
+ *   the permissions per task they had through the forms and submissions permissions.
  *
- * Every step has its own guard, so a database that already has part of it (a host that added the schema itself, or a
- * run that failed halfway: MySQL does not roll back DDL) still finishes. Index and key names are the ones the ORM
- * mapping generates, so a fresh install and an upgrade end on the same schema.
+ * Index and key names are the ones the ORM mapping generates, so a fresh install and an upgrade end on the same
+ * schema.
  *
  * @phpstan-import-type ColumnSpec from MigrationSchema
  * @phpstan-import-type TableSpec from MigrationSchema
@@ -48,29 +47,18 @@ final class Version20261215120000 extends AbstractMigration
         '0' => 'zero',
     ];
 
-    /**
-     * The tax schemes an earlier 0.6 build stored, by the neutral scheme that replaced each.
-     */
-    public const array NEUTRAL_TAX_SCHEMES = [
-        'domestic' => 'origin',
-        'other_eu_country' => 'destination',
-        'registered_non_eu' => 'destination',
-        'outside_eu' => 'zero_rated',
-    ];
-
     private const int VIEW = 64;
 
     private const int EDIT = 16;
 
     /**
-     * New context => [existing context, permission bits taken over from it].
+     * New context => [0.5 context under its new name, permission bits taken over from it].
      */
     private const array TASK_GRANTS = [
-        'yiggle.dynamic_form_wizard_integrations' => ['yiggle.dynamic_form_wizard', self::VIEW | self::EDIT],
-        'yiggle.dynamic_form_wizard_payment' => ['yiggle.dynamic_form_wizard', self::VIEW | self::EDIT],
-        'yiggle.dynamic_form_wizard_submissions_export' => ['yiggle.dynamic_form_wizard_submissions', self::VIEW],
-        // Split off from payment, granted after it so every role keeps what payment gave it.
-        'yiggle.dynamic_form_wizard_shop_settings' => ['yiggle.dynamic_form_wizard_payment', self::VIEW | self::EDIT],
+        'yiggle.hive.integrations' => ['yiggle.hive.forms', self::VIEW | self::EDIT],
+        'yiggle.hive.payment' => ['yiggle.hive.forms', self::VIEW | self::EDIT],
+        'yiggle.hive.shop_settings' => ['yiggle.hive.forms', self::VIEW | self::EDIT],
+        'yiggle.hive.submissions_export' => ['yiggle.hive.submissions', self::VIEW],
     ];
 
     /**
@@ -225,11 +213,6 @@ final class Version20261215120000 extends AbstractMigration
                 'net_cents' => [Types::INTEGER, []],
                 'tax_cents' => [Types::INTEGER, []],
                 'gross_cents' => [Types::INTEGER, []],
-                'tax_rate' => [
-                    Types::STRING, [
-                        'length' => 10,
-                        'notnull' => false,
-                    ]],
                 'source_field' => [
                     Types::STRING, [
                         'length' => 36,
@@ -543,15 +526,6 @@ final class Version20261215120000 extends AbstractMigration
     /**
      * @var array<non-empty-string, ColumnSpec>
      */
-    private const array BUYER_ORDER_COLUMNS_SINCE_NEUTRAL = [
-        'customer_tax_id' => self::BUYER_ORDER_COLUMNS['customer_tax_id'],
-        'customer_subdivision' => self::BUYER_ORDER_COLUMNS['customer_subdivision'],
-        'customer_postal_code' => self::BUYER_ORDER_COLUMNS['customer_postal_code'],
-    ];
-
-    /**
-     * @var array<non-empty-string, ColumnSpec>
-     */
     private const array VAT_CHECK_ORDER_COLUMNS = [
         'customer_tax_id_check' => [
             Types::STRING, [
@@ -833,10 +807,6 @@ final class Version20261215120000 extends AbstractMigration
     private const array SECURITY_CONTEXTS = [
         'yiggle.dynamic_form_wizard' => 'yiggle.hive.forms',
         'yiggle.dynamic_form_wizard_submissions' => 'yiggle.hive.submissions',
-        'yiggle.dynamic_form_wizard_submissions_export' => 'yiggle.hive.submissions_export',
-        'yiggle.dynamic_form_wizard_integrations' => 'yiggle.hive.integrations',
-        'yiggle.dynamic_form_wizard_payment' => 'yiggle.hive.payment',
-        'yiggle.dynamic_form_wizard_shop_settings' => 'yiggle.hive.shop_settings',
         'yiggle.dynamic_form_wizard_processing' => 'yiggle.hive.processing',
     ];
 
@@ -847,23 +817,15 @@ final class Version20261215120000 extends AbstractMigration
         'fw_forms' => 'hive_forms',
         'fw_submissions' => 'hive_submissions',
         'fw_discount_codes' => 'hive_discount_codes',
-        'fw_discount_code_series' => 'hive_discount_code_series',
-        'fw_shop_settings' => 'hive_shop_settings',
-        'fw_invoices' => 'hive_invoices',
         'fw_failed_messages' => 'hive_failed_messages',
         'fw_unconfirmed_submissions' => 'hive_unconfirmed_submissions',
     ];
 
     /**
-     * Per-form permissions name the form class, whose name changed. A host's own form class keeps its
-     * name, so only the bundle's default class moves.
-     *
-     * @var array<non-empty-string, non-empty-string>
+     * Per-form permissions name the form class, whose name changed. A host's own form class keeps its name, so
+     * only the bundle's default class moves.
      */
-    private const array FORM_CLASSES = [
-        'Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm' => Form::class,
-        'Yiggle\Hive\Form\Domain\Model\WizardForm' => Form::class,
-    ];
+    private const string OLD_FORM_CLASS = 'Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm';
 
     /**
      * Doctrine names generated keys after the table, so `IDX_`, `UNIQ_` and `FK_` names carry its hash.
@@ -879,53 +841,18 @@ final class Version20261215120000 extends AbstractMigration
     #[\Override]
     public function up(Schema $schema): void
     {
-        if ($schema->hasTable('hive_forms')) {
-            // A database that ran an earlier 0.6 build only needs the steps added since: payment modes, supply kinds,
-            // the findings of the official rate check, VAT registrations outside the EU, neutral tax decisions, the
-            // form class without its Wizard prefix, administrators' tax rates in parts per million, the seller's
-            // subdivision and customers in neutral tax terms.
-            $movedModes = $this->paymentModes('hive_form_payment_settings');
-            $movedFormClass = $this->moveFormClasses();
-            $withSupplyKinds = $this->supplyKinds($schema, 'hive_');
-            $movedSalesRegions = $this->salesRegions();
-            $movedTaxIdRoles = $this->taxIdRoles();
-            $movedTaxSettings = $this->taxSettingKeys();
-            $movedSnapshots = $this->snapshots(
-                $schema->getTable('hive_order_lines')->hasColumn('tax_rate_basis_points'),
-                ! $schema->getTable('hive_order_lines')->hasColumn('tax_name'),
-            );
-            $complete = $this->taxNames($this->neutralCustomers($this->sellerSubdivision($this->taxRatesInPpm($this->withoutEnabledColumn($this->formDefinitions($this->neutralTaxDecisions($this->vatRegistrationsOutsideEu($this->taxRateFindings($withSupplyKinds, 'hive_'), 'hive_'), 'hive_'), 'hive_'), 'hive_'), 'hive_'))));
-            $this->skipIf(! $movedModes && ! $movedFormClass && ! $movedSalesRegions && ! $movedTaxIdRoles && ! $movedTaxSettings && ! $movedSnapshots && $complete === $schema, 'The database is already on 0.6.');
-
-            return;
-        }
+        $this->skipIf($schema->hasTable('hive_forms'), 'The database is already on 0.6.');
         $this->abortIf(! $schema->hasTable('fw_forms'), 'fw_forms does not exist: earlier migrations have not run.');
 
-        $this->grantPermissionsPerTask();
-        foreach ([
-            $this->discountCodeSeries(...),
-            $this->twoPhaseMailLog(...),
-            $this->orders(...),
-            $this->taxDecisions(...),
-            $this->shopSettings(...),
-            $this->whoBuysAndWhere(...),
-            $this->vatNumberCheck(...),
-            $this->invoices(...),
-            $this->refunds(...),
-            $this->reservations(...),
-            $this->formKinds(...),
-            $this->orderLineItems(...),
-            fn (Schema $schema): Schema => $this->supplyKinds($schema, 'fw_'),
-            fn (Schema $schema): Schema => $this->taxRateFindings($schema, 'fw_'),
-            fn (Schema $schema): Schema => $this->vatRegistrationsOutsideEu($schema, 'fw_'),
-            fn (Schema $schema): Schema => $this->formDefinitions($schema, 'fw_'),
-            fn (Schema $schema): Schema => $this->withoutEnabledColumn($schema, 'fw_'),
-        ] as $step) {
-            $schema = $step($schema);
-        }
-        $this->paymentModes('fw_form_payment_settings');
-        $this->renameTables($schema);
+        $to = $this->migrateTo($schema, $this->withNewTablesAndColumns($schema));
+        $this->logAdminMails();
+        $this->priceFieldsWithTaxCategories();
+        $this->reconstructFormDefinitions();
+        $this->paymentModes();
+        $to = $this->migrateTo($to, self::withClaimedMails($to));
+        $this->renameTables($to);
         $this->moveSuluRows();
+        $this->grantPermissionsPerTask();
     }
 
     #[\Override]
@@ -958,74 +885,7 @@ final class Version20261215120000 extends AbstractMigration
     }
 
     /**
-     * A tax decision or breakdown row as an earlier 0.6 build stored it on an invoice, with neutral names.
-     *
-     * @param array<mixed> $tax
-     *
-     * @return array<mixed>
-     */
-    public static function neutralTax(array $tax): array
-    {
-        if (! \array_key_exists('rateBasisPoints', $tax)) {
-            return $tax;
-        }
-
-        $neutral = [];
-        foreach ($tax as $key => $value) {
-            match ($key) {
-                'rateBasisPoints' => $neutral['ratePpm'] = \is_int($value) ? $value * 100 : $value,
-                'country' => $neutral['jurisdiction'] = $value,
-                'scheme' => $neutral['scheme'] = \is_string($value) ? (self::NEUTRAL_TAX_SCHEMES[$value] ?? $value) : $value,
-                default => $neutral[$key] = $value,
-            };
-        }
-
-        return $neutral;
-    }
-
-    /**
-     * An invoice snapshot of an earlier 0.6 build with every change since applied: seller, customer, lines and tax rows.
-     *
-     * @param array<mixed> $lines
-     * @param array<mixed> $rows
-     *
-     * @return array{mixed, mixed, mixed, mixed}
-     */
-    public static function invoiceSnapshot(mixed $seller, mixed $customer, array $lines, array $rows, bool $neutralTax, bool $taxNames): array
-    {
-        if ($neutralTax) {
-            $lines = array_map(static fn (mixed $line): mixed => \is_array($line) && \is_array($line['tax'] ?? null) ? [
-                ...$line,
-                'tax' => self::neutralTax($line['tax']),
-            ] : $line, $lines);
-            $rows = array_map(static fn (mixed $row): mixed => \is_array($row) ? self::neutralTax($row) : $row, $rows);
-        }
-        if ($taxNames) {
-            $seller = self::renamedKeys($seller, [
-                'vatNumber' => 'taxNumber',
-                'chargesVat' => 'chargesTax',
-            ]);
-            $customer = self::renamedKeys($customer, [
-                'vatNumber' => 'taxId',
-            ]);
-            $lines = array_map(static fn (mixed $line): mixed => \is_array($line) && \is_array($line['tax'] ?? null) ? [
-                ...$line,
-                'tax' => [
-                    ...$line['tax'],
-                    'name' => 'vat',
-                ],
-            ] : $line, $lines);
-            $rows = array_map(static fn (mixed $row): mixed => \is_array($row) ? [
-                ...$row,
-                'name' => 'vat',
-            ] : $row, $rows);
-        }
-
-        return [$seller, $customer, self::minorKeys($lines), self::minorKeys($rows)];
-    }
-
-    /**
-     * Only adds a row where a role has none for the context yet, so an administrator's own setting stays.
+     * Only adds the permissions a role had access for: a 0.5 database knows none of these contexts.
      */
     private function grantPermissionsPerTask(): void
     {
@@ -1038,8 +898,7 @@ final class Version20261215120000 extends AbstractMigration
                 \sprintf(
                     'INSERT INTO se_permissions (context, permissions, idRoles)'
                     . ' SELECT :context, source.permissions & %1$d, source.idRoles FROM se_permissions source'
-                    . ' WHERE source.context = :source AND (source.permissions & %2$d) <> 0'
-                    . ' AND NOT EXISTS (SELECT 1 FROM se_permissions existing WHERE existing.idRoles = source.idRoles AND existing.context = :context)',
+                    . ' WHERE source.context = :source AND (source.permissions & %2$d) <> 0',
                     $bits,
                     self::VIEW,
                 ),
@@ -1052,52 +911,91 @@ final class Version20261215120000 extends AbstractMigration
     }
 
     /**
-     * Guarded on the foreign key, its last part, so a run that failed halfway can still finish.
+     * New tables are empty on 0.5, so they start in their final shape. New columns default to what 0.5 did:
+     * consumers in the seller's own country, admission, no invoices, no VAT number check.
      */
-    private function discountCodeSeries(Schema $schema): Schema
+    private function withNewTablesAndColumns(Schema $schema): Schema
     {
-        $codes = $schema->getTable('fw_discount_codes');
-        if ($schema->hasTable('fw_discount_code_series') && $codes->hasForeignKey('FK_FA8C1D653438D164')) {
-            return $schema;
+        // Taken from fw_discount_codes, not fw_forms: hosts installed before v0.5.0-rc.3 have that one in the
+        // server's default collation.
+        $to = MigrationSchema::withTables($schema, [
+            'fw_discount_code_series' => self::SERIES_TABLE,
+        ], $this->tableOptions($schema->getTable('fw_discount_codes')));
+        $to = MigrationSchema::withTables($to, [
+            ...self::ORDER_TABLES,
+            ...self::TAX_RATE_TABLES,
+            ...self::SHOP_SETTINGS_TABLES,
+            'fw_tax_rate_findings' => self::TAX_RATE_FINDINGS_TABLE,
+            ...self::INVOICE_TABLES,
+            ...self::REFUND_TABLES,
+            ...self::RESERVATION_TABLES,
+            'hive_form_definitions' => self::FORM_DEFINITIONS_TABLE,
+        ], $this->tableOptions($schema->getTable('fw_submission')));
+
+        foreach ([
+            'fw_discount_codes' => self::CODE_COLUMNS,
+            'fw_sent_notifications' => [
+                'claimed_at' => [
+                    Types::DATETIME_IMMUTABLE, [
+                        'notnull' => false,
+                    ]],
+            ],
+            'fw_forms' => self::KIND_FORM_COLUMNS,
+            'fw_steps' => self::KIND_STEP_COLUMNS,
+            'fw_submission' => [
+                'definition_hash' => [
+                    Types::STRING, [
+                        'length' => 64,
+                        'notnull' => false,
+                    ]],
+            ],
+            'fw_form_payment_settings' => [
+                ...self::BUYER_SETTINGS_COLUMNS,
+                ...self::SUPPLY_KIND_COLUMNS['form_payment_settings'],
+                ...self::INVOICE_SETTINGS_COLUMNS,
+            ],
+            'fw_orders' => [...self::BUYER_ORDER_COLUMNS, ...self::VAT_CHECK_ORDER_COLUMNS, ...self::REFUND_ORDER_COLUMNS],
+            'fw_order_lines' => [...self::TAX_DECISION_COLUMNS, ...self::SUPPLY_KIND_COLUMNS['order_lines'], ...self::LINE_ITEM_COLUMNS],
+            'fw_shop_settings' => [
+                ...self::SUPPLY_KIND_COLUMNS['shop_settings'],
+                ...self::VAT_CHECK_SHOP_COLUMNS,
+                ...self::VAT_REGISTRATION_SHOP_COLUMNS,
+            ],
+            'fw_refunds' => self::RESERVATION_REFUND_COLUMNS,
+        ] as $table => $columns) {
+            $to = MigrationSchema::withColumns($to, $table, $columns);
         }
 
-        // Taken from fw_discount_codes, not fw_forms: hosts that installed before v0.5.0-rc.3 have that one in the
-        // server default collation.
-        $to = $schema->hasTable('fw_discount_code_series') ? $schema : MigrationSchema::withTables($schema, [
-            'fw_discount_code_series' => self::SERIES_TABLE,
-        ], $this->tableOptions($codes));
-        $missing = array_filter(self::CODE_COLUMNS, static fn (string $name): bool => ! $codes->hasColumn($name), \ARRAY_FILTER_USE_KEY);
-        if ($missing !== []) {
-            $to = MigrationSchema::withColumns($to, 'fw_discount_codes', $missing);
-        }
-        $to = MigrationSchema::withKeys($to, 'fw_discount_codes', $codes->hasIndex('IDX_FA8C1D653438D164') ? [] : [
+        $to = MigrationSchema::withKeys($to, 'fw_discount_codes', [
             'IDX_FA8C1D653438D164' => ['series_uuid'],
         ], [
             'FK_FA8C1D653438D164' => ['series_uuid', 'fw_discount_code_series', 'uuid', 'CASCADE'],
         ]);
+        $to = MigrationSchema::withKeys($to, 'fw_submission', [
+            'IDX_1C659CC44069D6C' => ['definition_hash'],
+        ], [
+            'FK_1C659CC44069D6C' => ['definition_hash', 'hive_form_definitions', 'hash', 'RESTRICT'],
+        ]);
 
-        return $this->migrateTo($schema, $to);
+        // The form's enabled flag had no effect since the published status replaced it.
+        return MigrationSchema::withoutColumns($to, 'fw_forms', ['enabled']);
     }
 
     /**
-     * Existing confirmations covered both mails, so each gets an admin mail entry sent at the same time.
+     * A confirmation covered both mails, so each gets an admin mail entry sent at the same time.
      */
-    private function twoPhaseMailLog(Schema $schema): Schema
+    private function logAdminMails(): void
     {
-        if ($schema->getTable('fw_sent_notifications')->hasColumn('claimed_at')) {
-            return $schema;
-        }
-
-        $withClaim = $this->migrateTo($schema, MigrationSchema::withColumns($schema, 'fw_sent_notifications', [
-            'claimed_at' => [
-                Types::DATETIME_IMMUTABLE, [
-                    'notnull' => false,
-                ]],
-        ]));
         $this->addSql('UPDATE fw_sent_notifications SET claimed_at = sent_at');
         $this->addSql("INSERT INTO fw_sent_notifications (submission_uuid, type, claimed_at, sent_at) SELECT submission_uuid, 'admin_notification', claimed_at, sent_at FROM fw_sent_notifications WHERE type = 'confirmation'");
+    }
 
-        return $this->migrateTo($withClaim, $withClaim->edit()->modifyTableByUnquotedName('fw_sent_notifications', static function (TableEditor $editor): void {
+    /**
+     * A notification is claimed before it is sent.
+     */
+    private static function withClaimedMails(Schema $schema): Schema
+    {
+        return $schema->edit()->modifyTableByUnquotedName('fw_sent_notifications', static function (TableEditor $editor): void {
             foreach ([
                 'claimed_at' => true,
                 'sent_at' => false,
@@ -1106,47 +1004,12 @@ final class Version20261215120000 extends AbstractMigration
                     $columnEditor->setNotNull($notNull);
                 });
             }
-        })->create());
+        })->create();
     }
 
-    private function orders(Schema $schema): Schema
+    private function priceFieldsWithTaxCategories(): void
     {
-        if ($schema->hasTable('fw_orders')) {
-            return $schema;
-        }
-
-        return $this->migrateTo($schema, MigrationSchema::withTables($schema, self::ORDER_TABLES, $this->tableOptions($schema->getTable('fw_submission'))));
-    }
-
-    /**
-     * Lines stored before were Dutch and domestic; price fields get tax categories instead of Dutch rates,
-     * also inside a repeatable group. The bundle still reads the old values until 2.0.
-     */
-    private function taxDecisions(Schema $schema): Schema
-    {
-        if ($schema->hasTable('fw_tax_rates')) {
-            return $schema;
-        }
-
-        $withDecision = $this->migrateTo($schema, MigrationSchema::withColumns($schema, 'fw_order_lines', self::TAX_DECISION_COLUMNS));
-        $this->addSql(<<<'SQL'
-            UPDATE fw_order_lines SET
-                tax_category = CASE tax_rate WHEN '21' THEN 'standard' WHEN '9' THEN 'reduced' WHEN '0' THEN 'zero' ELSE 'exempt' END,
-                tax_rate_ppm = CASE tax_rate WHEN '21' THEN 210000 WHEN '9' THEN 90000 ELSE 0 END,
-                tax_jurisdiction = 'NL',
-                tax_scheme = CASE tax_rate WHEN 'exempt' THEN 'exempt' ELSE 'origin' END,
-                tax_name = 'vat'
-            WHERE tax_rate IS NOT NULL
-            SQL);
-
-        $to = $this->migrateTo($withDecision, MigrationSchema::withTables(
-            MigrationSchema::withoutColumns($withDecision, 'fw_order_lines', ['tax_rate']),
-            self::TAX_RATE_TABLES,
-            $this->tableOptions($withDecision->getTable('fw_order_lines')),
-        ));
-
-        $rows = $this->connection->fetchAllAssociative("SELECT uuid, config FROM fw_fields WHERE config LIKE '%vatRate%' OR config LIKE '%pricesExcludeVat%'");
-        foreach ($rows as $row) {
+        foreach ($this->connection->fetchAllAssociative("SELECT uuid, config FROM fw_fields WHERE config LIKE '%vatRate%' OR config LIKE '%pricesExcludeVat%'") as $row) {
             $config = json_decode((string) $row['config'], true, flags: \JSON_THROW_ON_ERROR);
             if (! \is_array($config)) {
                 continue;
@@ -1159,477 +1022,19 @@ final class Version20261215120000 extends AbstractMigration
                 ]);
             }
         }
-
-        return $to;
-    }
-
-    /**
-     * Without a record the seller stays the Dutch seller charging VAT the bundle assumed before.
-     */
-    private function shopSettings(Schema $schema): Schema
-    {
-        if ($schema->hasTable('fw_shop_settings')) {
-            return $schema;
-        }
-
-        return $this->migrateTo($schema, MigrationSchema::withTables($schema, self::SHOP_SETTINGS_TABLES, $this->tableOptions($schema->getTable('fw_tax_rates'))));
-    }
-
-    /**
-     * Existing forms keep selling to consumers in the seller's own country.
-     */
-    private function whoBuysAndWhere(Schema $schema): Schema
-    {
-        if ($schema->getTable('fw_form_payment_settings')->hasColumn('buyers')) {
-            return $schema;
-        }
-
-        return $this->migrateTo($schema, MigrationSchema::withColumns(
-            MigrationSchema::withColumns($schema, 'fw_form_payment_settings', self::BUYER_SETTINGS_COLUMNS),
-            'fw_orders',
-            self::BUYER_ORDER_COLUMNS,
-        ));
-    }
-
-    /**
-     * What a form sells and the seller's EU threshold. Existing forms sell admission and existing shops have not
-     * answered the threshold, which counts as below it; existing order lines keep no supply kind, because they were
-     * decided before it counted.
-     *
-     * @param 'fw_'|'hive_' $prefix
-     */
-    private function supplyKinds(Schema $schema, string $prefix): Schema
-    {
-        $to = $schema;
-        foreach (self::SUPPLY_KIND_COLUMNS as $table => $columns) {
-            $missing = array_filter($columns, static fn (string $column): bool => ! $to->getTable($prefix . $table)->hasColumn($column), \ARRAY_FILTER_USE_KEY);
-            if ($missing !== []) {
-                $to = MigrationSchema::withColumns($to, $prefix . $table, $missing);
-            }
-        }
-
-        $to = $to === $schema ? $schema : $this->migrateTo($schema, $to);
-
-        // An earlier 0.6 build stored the threshold as "no"; unanswered is null now, so the shop settings ask it.
-        if (! $to->getTable($prefix . 'shop_settings')->getColumn('above_eu_threshold')->getNotnull()) {
-            return $to;
-        }
-        $to = $this->migrateTo($to, MigrationSchema::withNullableColumns($to, $prefix . 'shop_settings', ['above_eu_threshold']));
-        $this->addSql(\sprintf('UPDATE %sshop_settings SET above_eu_threshold = NULL WHERE above_eu_threshold = 0', $prefix));
-
-        return $to;
-    }
-
-    /**
-     * The findings of the weekly check of the official rates; empty until the check runs.
-     *
-     * @param 'fw_'|'hive_' $prefix
-     */
-    private function taxRateFindings(Schema $schema, string $prefix): Schema
-    {
-        if ($schema->hasTable($prefix . 'tax_rate_findings')) {
-            return $schema;
-        }
-
-        return $this->migrateTo($schema, MigrationSchema::withTables(
-            $schema,
-            [
-                $prefix . 'tax_rate_findings' => self::TAX_RATE_FINDINGS_TABLE,
-            ],
-            $this->tableOptions($schema->getTable($prefix . 'tax_rates')),
-        ));
-    }
-
-    /**
-     * An earlier 0.6 build stored EU names, a rate in basis points and a country; order lines and the invoices made
-     * from them get the neutral scheme, the rate in parts per million and the jurisdiction.
-     *
-     * @param 'hive_' $prefix
-     */
-    private function neutralTaxDecisions(Schema $schema, string $prefix): Schema
-    {
-        if (! $schema->getTable($prefix . 'order_lines')->hasColumn('tax_rate_basis_points')) {
-            return $schema;
-        }
-
-        $withNeutral = $this->migrateTo($schema, MigrationSchema::withColumns($schema, $prefix . 'order_lines', array_intersect_key(
-            self::TAX_DECISION_COLUMNS,
-            array_flip(['tax_rate_ppm', 'tax_jurisdiction']),
-        )));
-        $schemes = implode(' ', array_map(
-            static fn (string $old, string $new): string => \sprintf("WHEN '%s' THEN '%s'", $old, $new),
-            array_keys(self::NEUTRAL_TAX_SCHEMES),
-            self::NEUTRAL_TAX_SCHEMES,
-        ));
-        $this->addSql(\sprintf(
-            'UPDATE %sorder_lines SET tax_rate_ppm = tax_rate_basis_points * 100, tax_jurisdiction = tax_country, tax_scheme = CASE tax_scheme %s ELSE tax_scheme END',
-            $prefix,
-            $schemes,
-        ));
-
-        return $this->migrateTo($withNeutral, MigrationSchema::withoutColumns($withNeutral, $prefix . 'order_lines', ['tax_rate_basis_points', 'tax_country']));
-    }
-
-    /**
-     * Every tax an earlier 0.6 build decided was EU VAT. Its order lines and invoices get that name, and the seller and
-     * customer of its invoices, like the shop settings, a tax number and a tax status instead of VAT ones.
-     */
-    private function taxNames(Schema $schema): Schema
-    {
-        if ($schema->getTable('hive_order_lines')->hasColumn('tax_name')) {
-            return $schema;
-        }
-
-        $withNames = $this->migrateTo($schema, MigrationSchema::withColumns(
-            MigrationSchema::withColumns($schema, 'hive_order_lines', array_intersect_key(self::TAX_DECISION_COLUMNS, array_flip(['tax_name']))),
-            'hive_shop_settings',
-            [
-                'tax_number' => [
-                    Types::STRING, [
-                        'length' => 20,
-                        'notnull' => false,
-                    ]],
-                'charges_tax' => [Types::BOOLEAN, []],
-            ],
-        ));
-        $this->addSql("UPDATE hive_order_lines SET tax_name = 'vat' WHERE tax_rate_ppm IS NOT NULL");
-        $this->addSql('UPDATE hive_shop_settings SET tax_number = vat_number, charges_tax = charges_vat');
-
-        return $this->migrateTo($withNames, MigrationSchema::withoutColumns($withNames, 'hive_shop_settings', ['vat_number', 'charges_vat']));
-    }
-
-    /**
-     * @param array<string, string> $names old key => new key
-     */
-    private static function renamedKeys(mixed $data, array $names): mixed
-    {
-        if (! \is_array($data)) {
-            return $data;
-        }
-        $renamed = [];
-        foreach ($data as $key => $value) {
-            $renamed[$names[$key] ?? $key] = $value;
-        }
-
-        return $renamed;
-    }
-
-    /**
-     * Customers of an earlier 0.6 build had a VAT number and a VIES check; a number never given checked nothing.
-     */
-    private function neutralCustomers(Schema $schema): Schema
-    {
-        if (! $schema->getTable('hive_orders')->hasColumn('customer_vat_number')) {
-            return $schema;
-        }
-
-        $withNeutral = $this->migrateTo($schema, MigrationSchema::withColumns(
-            MigrationSchema::withColumns($schema, 'hive_orders', self::BUYER_ORDER_COLUMNS_SINCE_NEUTRAL),
-            'hive_orders',
-            self::VAT_CHECK_ORDER_COLUMNS,
-        ));
-        $this->addSql(<<<'SQL'
-            UPDATE hive_orders SET
-                customer_tax_id = customer_vat_number,
-                customer_tax_id_check = CASE
-                    WHEN customer_vat_number IS NULL THEN 'not_given'
-                    WHEN customer_vat_number_check = 'confirmed' THEN 'verified'
-                    WHEN customer_vat_number_check = 'pending' THEN 'unavailable'
-                    ELSE 'format_only'
-                END
-            SQL);
-
-        return $this->migrateTo($withNeutral, MigrationSchema::withoutColumns($withNeutral, 'hive_orders', ['customer_vat_number', 'customer_vat_number_check']));
-    }
-
-    /**
-     * "Also in other EU countries" of an earlier 0.6 build became "Also abroad": whose tax applies is the regime's
-     * decision. 0.5 did not ask where customers are.
-     */
-    private function salesRegions(): bool
-    {
-        $table = 'hive_form_payment_settings';
-        $old = (int) $this->connection->fetchOne(\sprintf("SELECT COUNT(*) FROM %s WHERE sales_region = 'eu'", $table));
-        $this->addSql(\sprintf("UPDATE %s SET sales_region = 'abroad' WHERE sales_region = 'eu'", $table));
-
-        return $old > 0;
-    }
-
-    /**
-     * The invoices and refunds an earlier 0.6 build stored, rewritten once with every change since: neutral tax
-     * decisions, the tax's name and neutral seller and customer keys, and amounts named in minor units. Each row is read
-     * before any step runs, so one step writes it.
-     */
-    private function snapshots(bool $neutralTax, bool $taxNames): bool
-    {
-        $moved = false;
-        foreach ($this->connection->fetchAllAssociative('SELECT id, seller, customer, line_items, vat_breakdown FROM hive_invoices') as $invoice) {
-            $decode = static fn (string $column): mixed => json_decode((string) $invoice[$column], true, flags: \JSON_THROW_ON_ERROR);
-            $seller = $decode('seller');
-            $customer = $decode('customer');
-            $lines = (array) $decode('line_items');
-            $rows = (array) $decode('vat_breakdown');
-            $rewritten = self::invoiceSnapshot($seller, $customer, $lines, $rows, $neutralTax, $taxNames);
-            if ($rewritten === [$decode('seller'), $decode('customer'), $decode('line_items'), $decode('vat_breakdown')]) {
-                continue;
-            }
-            $this->addSql('UPDATE hive_invoices SET seller = ?, customer = ?, line_items = ?, vat_breakdown = ? WHERE id = ?', [
-                ...array_map(static fn (mixed $value): string => json_encode($value, \JSON_THROW_ON_ERROR), $rewritten),
-                $invoice['id'],
-            ]);
-            $moved = true;
-        }
-        foreach ($this->connection->fetchAllAssociative("SELECT id, line_items FROM hive_refunds WHERE line_items LIKE '%Cents\"%'") as $refund) {
-            $this->addSql('UPDATE hive_refunds SET line_items = ? WHERE id = ?', [
-                json_encode(self::minorKeys(json_decode((string) $refund['line_items'], true, flags: \JSON_THROW_ON_ERROR)), \JSON_THROW_ON_ERROR),
-                $refund['id'],
-            ]);
-            $moved = true;
-        }
-
-        return $moved;
-    }
-
-    private static function minorKeys(mixed $data): mixed
-    {
-        if (! \is_array($data)) {
-            return $data;
-        }
-        $renamed = [];
-        foreach ($data as $key => $value) {
-            $renamed[\is_string($key) ? (string) preg_replace('/Cents$/', 'Minor', $key) : $key] = self::minorKeys($value);
-        }
-
-        return $renamed;
-    }
-
-    /**
-     * Price fields of an earlier 0.6 build kept their tax settings under `vatRate` and `pricesExcludeVat`.
-     */
-    private function taxSettingKeys(): bool
-    {
-        $moved = false;
-        foreach ($this->connection->fetchAllAssociative("SELECT uuid, config FROM hive_fields WHERE config LIKE '%vatRate%' OR config LIKE '%pricesExcludeVat%'") as $field) {
-            $config = json_decode((string) $field['config'], true, flags: \JSON_THROW_ON_ERROR);
-            if (! \is_array($config)) {
-                continue;
-            }
-            $rewritten = self::taxSettings($config);
-            if ($rewritten !== $config) {
-                $this->addSql('UPDATE hive_fields SET config = ? WHERE uuid = ?', [json_encode($rewritten, \JSON_PRESERVE_ZERO_FRACTION | \JSON_THROW_ON_ERROR), $field['uuid']]);
-                $moved = true;
-            }
-        }
-
-        return $moved;
-    }
-
-    /**
-     * The field role "VAT number" of an earlier 0.6 build became "tax number"; 0.5 had no roles.
-     */
-    private function taxIdRoles(): bool
-    {
-        $moved = false;
-        foreach ($this->connection->fetchAllAssociative("SELECT uuid, config FROM hive_fields WHERE config LIKE '%vat_number%'") as $field) {
-            $config = json_decode((string) $field['config'], true, flags: \JSON_THROW_ON_ERROR);
-            if (! \is_array($config) || ($config['role'] ?? null) !== 'vat_number') {
-                continue;
-            }
-            $config['role'] = 'tax_id';
-            $this->addSql('UPDATE hive_fields SET config = ? WHERE uuid = ?', [json_encode($config, \JSON_THROW_ON_ERROR), $field['uuid']]);
-            $moved = true;
-        }
-
-        return $moved;
-    }
-
-    /**
-     * A seller of an earlier 0.6 build was established in an EU country as a whole.
-     */
-    private function sellerSubdivision(Schema $schema): Schema
-    {
-        if ($schema->getTable('hive_shop_settings')->hasColumn('subdivision')) {
-            return $schema;
-        }
-
-        return $this->migrateTo($schema, MigrationSchema::withColumns($schema, 'hive_shop_settings', [
-            'subdivision' => [
-                Types::STRING, [
-                    'length' => 3,
-                    'notnull' => false,
-                ]],
-        ]));
-    }
-
-    /**
-     * Administrators' rates of an earlier 0.6 build were stored in basis points.
-     *
-     * @param 'fw_'|'hive_' $prefix
-     */
-    private function taxRatesInPpm(Schema $schema, string $prefix): Schema
-    {
-        if (! $schema->getTable($prefix . 'tax_rates')->hasColumn('rate_basis_points')) {
-            return $schema;
-        }
-
-        $withPpm = $this->migrateTo($schema, MigrationSchema::withColumns($schema, $prefix . 'tax_rates', [
-            'rate_ppm' => [Types::INTEGER, []],
-        ]));
-        $this->addSql(\sprintf('UPDATE %stax_rates SET rate_ppm = rate_basis_points * 100', $prefix));
-
-        return $this->migrateTo($withPpm, MigrationSchema::withoutColumns($withPpm, $prefix . 'tax_rates', ['rate_basis_points']));
-    }
-
-    /**
-     * Existing shops are registered nowhere outside the EU.
-     *
-     * @param 'fw_'|'hive_' $prefix
-     */
-    private function vatRegistrationsOutsideEu(Schema $schema, string $prefix): Schema
-    {
-        if ($schema->getTable($prefix . 'shop_settings')->hasColumn('vat_registrations_outside_eu')) {
-            return $schema;
-        }
-
-        return $this->migrateTo($schema, MigrationSchema::withColumns($schema, $prefix . 'shop_settings', self::VAT_REGISTRATION_SHOP_COLUMNS));
-    }
-
-    /**
-     * Off for existing shops.
-     */
-    private function vatNumberCheck(Schema $schema): Schema
-    {
-        if ($schema->getTable('fw_shop_settings')->hasColumn('check_vat_numbers')) {
-            return $schema;
-        }
-
-        return $this->migrateTo($schema, MigrationSchema::withColumns(
-            MigrationSchema::withColumns($schema, 'fw_shop_settings', self::VAT_CHECK_SHOP_COLUMNS),
-            'fw_orders',
-            self::VAT_CHECK_ORDER_COLUMNS,
-        ));
-    }
-
-    /**
-     * Off for existing forms.
-     */
-    private function invoices(Schema $schema): Schema
-    {
-        if ($schema->hasTable('fw_invoices')) {
-            return $schema;
-        }
-
-        return $this->migrateTo($schema, MigrationSchema::withTables(
-            MigrationSchema::withColumns($schema, 'fw_form_payment_settings', self::INVOICE_SETTINGS_COLUMNS),
-            self::INVOICE_TABLES,
-            $this->tableOptions($schema->getTable('fw_orders')),
-        ));
-    }
-
-    private function refunds(Schema $schema): Schema
-    {
-        if ($schema->hasTable('fw_refunds')) {
-            return $schema;
-        }
-
-        return $this->migrateTo($schema, MigrationSchema::withTables(
-            MigrationSchema::withColumns($schema, 'fw_orders', self::REFUND_ORDER_COLUMNS),
-            self::REFUND_TABLES,
-            $this->tableOptions($schema->getTable('fw_orders')),
-        ));
-    }
-
-    private function reservations(Schema $schema): Schema
-    {
-        if ($schema->hasTable('fw_reservations')) {
-            return $schema;
-        }
-
-        return $this->migrateTo($schema, MigrationSchema::withTables(
-            MigrationSchema::withColumns($schema, 'fw_refunds', self::RESERVATION_REFUND_COLUMNS),
-            self::RESERVATION_TABLES,
-            $this->tableOptions($schema->getTable('fw_submission')),
-        ));
-    }
-
-    /**
-     * Existing forms get the bundle's own kind `form` through the column default.
-     */
-    private function formKinds(Schema $schema): Schema
-    {
-        if ($schema->getTable('fw_forms')->hasColumn('kind')) {
-            return $schema;
-        }
-
-        return $this->migrateTo($schema, MigrationSchema::withColumns(
-            MigrationSchema::withColumns($schema, 'fw_forms', self::KIND_FORM_COLUMNS),
-            'fw_steps',
-            self::KIND_STEP_COLUMNS,
-        ));
-    }
-
-    private function orderLineItems(Schema $schema): Schema
-    {
-        if ($schema->getTable('fw_order_lines')->hasColumn('item_reference')) {
-            return $schema;
-        }
-
-        return $this->migrateTo($schema, MigrationSchema::withColumns($schema, 'fw_order_lines', self::LINE_ITEM_COLUMNS));
-    }
-
-    /**
-     * Renames the tables, then their keys in two steps: drop the foreign keys and rename the indexes, then add
-     * the foreign keys under their new names. Doctrine matches foreign keys by definition, not name, so one diff would
-     * not rename them.
-     */
-    /**
-     * The form's enabled flag had no effect since the published status replaced it; nothing reads it.
-     *
-     * @param 'fw_'|'hive_' $prefix
-     */
-    private function withoutEnabledColumn(Schema $schema, string $prefix): Schema
-    {
-        if (! $schema->getTable($prefix . 'forms')->hasColumn('enabled')) {
-            return $schema;
-        }
-
-        return $this->migrateTo($schema, MigrationSchema::withoutColumns($schema, $prefix . 'forms', ['enabled']));
     }
 
     /**
      * Every submission refers to the steps and questions it was answered against. Those of submissions placed before
      * are rebuilt from the form as it is now and marked as reconstructed.
-     *
-     * @param 'fw_'|'hive_' $prefix
      */
-    private function formDefinitions(Schema $schema, string $prefix): Schema
+    private function reconstructFormDefinitions(): void
     {
-        if ($schema->hasTable('hive_form_definitions')) {
-            return $schema;
-        }
-
-        $to = MigrationSchema::withTables($schema, [
-            'hive_form_definitions' => self::FORM_DEFINITIONS_TABLE,
-        ], $this->tableOptions($schema->getTable($prefix . 'submission')));
-        $to = MigrationSchema::withColumns($to, $prefix . 'submission', [
-            'definition_hash' => [
-                Types::STRING, [
-                    'length' => 64,
-                    'notnull' => false,
-                ]],
-        ]);
-        $to = MigrationSchema::withKeys($to, $prefix . 'submission', [
-            'IDX_1C659CC44069D6C' => ['definition_hash'],
-        ], [
-            'FK_1C659CC44069D6C' => ['definition_hash', 'hive_form_definitions', 'hash', 'RESTRICT'],
-        ]);
-        $to = $this->migrateTo($schema, $to);
-
         $now = new \DateTimeImmutable()->format('Y-m-d H:i:s');
-        foreach ($this->connection->fetchFirstColumn(\sprintf('SELECT DISTINCT form_uuid FROM %ssubmission', $prefix)) as $formUuid) {
+        foreach ($this->connection->fetchFirstColumn('SELECT DISTINCT form_uuid FROM fw_submission') as $formUuid) {
             $definition = FormDefinition::fromArray([
                 'formUuid' => (string) $formUuid,
-                'steps' => $this->stepDefinitions($prefix, (string) $formUuid),
+                'steps' => $this->stepDefinitions((string) $formUuid),
             ]);
             $this->addSql('INSERT INTO hive_form_definitions (hash, form_uuid, definition, reconstructed, created_at) VALUES (?, ?, ?, 1, ?)', [
                 $definition->hash(),
@@ -1637,32 +1042,26 @@ final class Version20261215120000 extends AbstractMigration
                 json_encode($definition->toArray(), \JSON_PRESERVE_ZERO_FRACTION | \JSON_THROW_ON_ERROR),
                 $now,
             ]);
-            $this->addSql(\sprintf('UPDATE %ssubmission SET definition_hash = ? WHERE form_uuid = ?', $prefix), [$definition->hash(), $definition->formUuid]);
+            $this->addSql('UPDATE fw_submission SET definition_hash = ? WHERE form_uuid = ?', [$definition->hash(), $definition->formUuid]);
         }
-
-        return $to;
     }
 
     /**
-     * The steps of a form with their questions, in the format of FormDefinition::toArray(), from the tables as they are
-     * before this migration's own changes run.
-     *
-     * @param 'fw_'|'hive_' $prefix
+     * The steps of a form with their questions, in the format of FormDefinition::toArray(), read from the 0.5 tables.
      *
      * @return list<array<string, mixed>>
      */
-    private function stepDefinitions(string $prefix, string $formUuid): array
+    private function stepDefinitions(string $formUuid): array
     {
-        // Columns an earlier step of this migration adds are missing still on a 0.5 database, so the step reads all.
-        $steps = $this->connection->fetchAllAssociative(\sprintf('SELECT * FROM %ssteps WHERE form_uuid = ? ORDER BY position, uuid', $prefix), [$formUuid]);
+        $steps = $this->connection->fetchAllAssociative('SELECT uuid, title, position, step_instruction, conditions FROM fw_steps WHERE form_uuid = ? ORDER BY position, uuid', [$formUuid]);
 
         $definitions = [];
         foreach ($steps as $step) {
             $fields = [];
-            foreach ($this->connection->fetchAllAssociative(\sprintf(
-                'SELECT sf.uuid, sf.required, sf.width, sf.include_in_admin_mail, sf.include_in_customer_mail, sf.base_price, sf.conditions, f.name, f.label, f.type, f.config FROM %1$sstep_fields sf JOIN %1$sfields f ON f.uuid = sf.field_uuid WHERE sf.step_uuid = ? ORDER BY sf.position, sf.uuid',
-                $prefix,
-            ), [$step['uuid']]) as $field) {
+            foreach ($this->connection->fetchAllAssociative(
+                'SELECT sf.uuid, sf.required, sf.width, sf.include_in_admin_mail, sf.include_in_customer_mail, sf.base_price, sf.conditions, f.name, f.label, f.type, f.config FROM fw_step_fields sf JOIN fw_fields f ON f.uuid = sf.field_uuid WHERE sf.step_uuid = ? ORDER BY sf.position, sf.uuid',
+                [$step['uuid']],
+            ) as $field) {
                 $config = json_decode((string) ($field['config'] ?? '[]'), true, flags: \JSON_THROW_ON_ERROR);
                 $fields[] = [
                     'uuid' => $field['uuid'],
@@ -1683,8 +1082,8 @@ final class Version20261215120000 extends AbstractMigration
                 'title' => $step['title'],
                 'position' => (int) $step['position'],
                 'instruction' => (string) ($step['step_instruction'] ?? ''),
-                'kindStep' => $step['kind_step'] ?? null,
-                'conditions' => self::conditions($step['conditions'] ?? null),
+                'kindStep' => null,
+                'conditions' => self::conditions($step['conditions']),
                 'fields' => $fields,
             ];
         }
@@ -1706,6 +1105,11 @@ final class Version20261215120000 extends AbstractMigration
         return ConditionSet::fromArray($conditions)->toArray();
     }
 
+    /**
+     * Renames the tables, then their keys in two steps: drop the foreign keys and rename the indexes, then add
+     * the foreign keys under their new names. Doctrine matches foreign keys by definition, not name, so one diff would
+     * not rename them.
+     */
     private function renameTables(Schema $schema): void
     {
         $tables = array_filter(self::TABLES, $schema->hasTable(...), \ARRAY_FILTER_USE_KEY);
@@ -1774,27 +1178,7 @@ final class Version20261215120000 extends AbstractMigration
             $this->update('tr_trash_items', 'resourceKey', $old, $new);
             $this->update('re_references', 'resourceKey', $old, $new);
         }
-        $this->moveFormClasses();
-    }
-
-    /**
-     * @return bool whether any per-form permission still named an old form class
-     */
-    private function moveFormClasses(): bool
-    {
-        if (! $this->hasTable('se_access_controls')) {
-            return false;
-        }
-        $old = (int) $this->connection->fetchOne(
-            'SELECT COUNT(*) FROM se_access_controls WHERE entityClass IN (?)',
-            [array_keys(self::FORM_CLASSES)],
-            [ArrayParameterType::STRING],
-        );
-        foreach (self::FORM_CLASSES as $oldClass => $newClass) {
-            $this->update('se_access_controls', 'entityClass', $oldClass, $newClass);
-        }
-
-        return $old > 0;
+        $this->update('se_access_controls', 'entityClass', self::OLD_FORM_CLASS, Form::class);
     }
 
     /**
@@ -1813,20 +1197,11 @@ final class Version20261215120000 extends AbstractMigration
     /**
      * Moves the payment modes to how visitors pay: `none` becomes `offline`, every mode that collected money
      * (`required`, `afterward` and the 0.4 `fixed`) becomes `online`.
-     *
-     * @param 'fw_form_payment_settings'|'hive_form_payment_settings' $table
-     * @return bool whether any row still had an old mode
      */
-    private function paymentModes(string $table): bool
+    private function paymentModes(): void
     {
-        if (! $this->hasTable($table)) {
-            return false;
-        }
-        $old = (int) $this->connection->fetchOne(\sprintf("SELECT COUNT(*) FROM %s WHERE payment_mode NOT IN ('offline', 'online')", $table));
-        $this->addSql(\sprintf("UPDATE %s SET payment_mode = 'offline' WHERE payment_mode = 'none'", $table));
-        $this->addSql(\sprintf("UPDATE %s SET payment_mode = 'online' WHERE payment_mode NOT IN ('offline', 'online')", $table));
-
-        return $old > 0;
+        $this->addSql("UPDATE fw_form_payment_settings SET payment_mode = 'offline' WHERE payment_mode = 'none'");
+        $this->addSql("UPDATE fw_form_payment_settings SET payment_mode = 'online' WHERE payment_mode <> 'offline'");
     }
 
     private function hasTable(string $table): bool
