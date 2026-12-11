@@ -203,6 +203,10 @@ from 1.0 on it only breaks in a major release.
 - *Send confirmation again* on the processing dashboard's *Unconfirmed* list works again; the admin no longer throws that the toolbar item is not registered.
 - Logs no longer hold visitors' IP addresses: the payment webhook leaves it out, and spam and rate-limit warnings log the network only (last part zeroed).
 - The receipt beside the form stays in view again while scrolling a long step on wide screens; the card no longer clips it with `overflow: hidden`.
+- The live receipt refreshes at once after a click or choice and only waits for a pause while typing; an answer is
+  asked once, and a slower earlier answer no longer overwrites a newer one. Adding or removing a row of a repeatable
+  group refreshes it too. The first rows of a repeatable group are in the page itself instead of appearing once the
+  scripts have loaded.
 - The container builds when `SuluAdminBundle` is registered before this bundle in `config/bundles.php`.
 - A confirmation no longer shows as sent when the worker died before sending it, and a retry after a failed customer mail no longer mails your organisation twice. Each mail is claimed before sending and marked sent after; a claim left unsent for 15 minutes counts as *Unconfirmed* on the Processing dashboard and is sent by the next retry. The organisation mail now appears on its own in the submission timeline. New migration `Version20261204120000`; see [UPGRADE.md](UPGRADE.md).
 - Spam and guessing limits now hold when requests arrive at the same moment: the limits on discount code guesses, finished forms, customer mails and previews count under a lock, so parallel requests can no longer all pass on the same count. A guessed code takes its attempt before it is looked up and gets it back when it works. The bundle now requires `symfony/lock`; Symfony enables `framework.lock` on its own. With more than one web server, configure a shared lock store; see *Before you go live* in `docs/user/operating.md`.

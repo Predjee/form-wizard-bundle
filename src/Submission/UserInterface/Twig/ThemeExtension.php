@@ -189,7 +189,7 @@ final class ThemeExtension extends AbstractExtension
             ]),
             'data-' . $receipt . '-target' => 'form',
             'data-action' => trim(\sprintf(
-                'turbo:submit-end->%1$s#submitEnd input->%2$s#refresh change->%2$s#refresh %2$s:change->%1$s#update %3$s',
+                'input->%2$s#refresh change->%2$s#refresh %2$s:change->%1$s#update hive-repeatable:change->%1$s#update %3$s',
                 $receipt,
                 $condition,
                 $attr['data-action'] ?? '',

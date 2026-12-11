@@ -34,6 +34,8 @@ export default class extends Controller {
       this.clearRowErrors(newRow)
       this.refreshTitles()
     }
+
+    this.dispatch("change")
   }
 
   removeRow(event) {
@@ -44,11 +46,13 @@ export default class extends Controller {
       this.clearRowValues(row)
       this.clearRowErrors(row)
       this.refreshTitles()
+      this.dispatch("change")
       return
     }
 
     row.remove()
     this.refreshTitles()
+    this.dispatch("change")
   }
 
   nextIndex() {

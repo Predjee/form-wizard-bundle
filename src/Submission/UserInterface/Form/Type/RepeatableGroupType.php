@@ -6,10 +6,14 @@ namespace Yiggle\Hive\Submission\UserInterface\Form\Type;
 
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
+use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 
 /**
  * @extends AbstractType<mixed>
@@ -18,6 +22,20 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 final class RepeatableGroupType extends AbstractType
 {
+    #[\Override]
+    public function buildForm(FormBuilderInterface $builder, array $options): void
+    {
+        $minimumRows = max(1, FieldConfig::of($options['fields_config'])->int('minRows', 0));
+
+        // Runs before the collection builds its rows, so the first rows are in the HTML and do not wait for JavaScript.
+        $builder->addEventListener(FormEvents::PRE_SET_DATA, static function (FormEvent $event) use ($minimumRows): void {
+            $rows = $event->getData();
+            if (! \is_array($rows) || $rows === []) {
+                $event->setData(array_fill(0, $minimumRows, []));
+            }
+        }, 1);
+    }
+
     #[\Override]
     public function buildView(FormView $view, FormInterface $form, array $options): void
     {
