@@ -1,16 +1,18 @@
 import React from 'react';
 import { action, extendObservable } from 'mobx';
 import { observer } from 'mobx-react';
-import { Button, Input, Loader } from 'sulu-admin-bundle/components';
+import { Loader } from 'sulu-admin-bundle/components';
 import { withToolbar } from 'sulu-admin-bundle/containers';
 import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
 import { triggerBrowserDownload } from '../../shared/download';
 import { requestOpen } from '../../shared/sectionRequest';
-import { Badge, ConsequenceDialog, MoneyText, StatusBadge, buttonAttributes, color, fontSize, radius, space, visuallyHidden } from '../../shared/ui';
+import { Avatar, Button, ConsequenceDialog, MoneyText, SearchField, ViewChips } from '../../shared/ui';
 import ExportDialog from '../ExportDialog';
 import SubmissionDetail from '../SubmissionDetail';
+import RowBadge from './RowBadge';
 import { downloadExport, loadList, removeSubmission } from './inboxRequests';
+import { ensureInboxStyles } from './inboxStyles';
 import {
   ALL_CHIP,
   appendPage,
@@ -21,7 +23,6 @@ import {
   moveSelection,
   relativeTime,
   replaceRow,
-  rowBadges,
   rowSummary,
   rowTitle,
   selectionFromAttribute,
@@ -35,27 +36,6 @@ const SEARCH_DEBOUNCE_MS = 300;
 const NARROW_QUERY = '(max-width: 899px)';
 const SETTINGS_VIEW = 'yiggle_hive.form_edit.details';
 const KNOWN_CHIPS = ['all', 'to_do', 'awaiting_payment', 'refunded', 'cancelled'];
-
-const styles = {
-  page: { display: 'grid', gridTemplateColumns: 'minmax(280px, 380px) minmax(0, 1fr)', gap: space.l, alignItems: 'start' },
-  narrowPage: { display: 'block' },
-  column: { border: `1px solid ${color.line}`, borderRadius: radius.field, background: color.paper, minWidth: 0 },
-  head: { display: 'grid', gap: space.s, padding: space.m, borderBottom: `1px solid ${color.line}` },
-  chips: { display: 'flex', flexWrap: 'wrap', gap: space.xs },
-  count: { fontVariantNumeric: 'tabular-nums', fontWeight: 700 },
-  list: { listStyle: 'none', margin: 0, padding: 0, maxHeight: 'calc(100vh - 320px)', minHeight: 160, overflowY: 'auto', outlineOffset: -2 },
-  option: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: `2px ${space.s}px`, padding: `${space.s}px ${space.m}px`, borderBottom: `1px solid ${color.line}`, borderLeft: '3px solid transparent', cursor: 'pointer' },
-  optionActive: { background: color.sunk, borderLeftColor: color.accentInk },
-  name: { fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: color.ink },
-  amount: { textAlign: 'right', color: color.ink },
-  muted: { color: color.muted, fontSize: fontSize.small },
-  summary: { gridColumn: '1 / -1', color: color.muted, fontSize: fontSize.small, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  more: { padding: space.m, textAlign: 'center' },
-  pane: { padding: space.l, outlineOffset: -2 },
-  empty: { padding: space.l, display: 'grid', gap: space.m, justifyItems: 'start', color: color.muted },
-  back: { marginBottom: space.l },
-  error: { padding: space.l, color: color.bad },
-};
 
 const notify = (type, text) => snackbarStore.add({ type, text }, 6000);
 
@@ -72,6 +52,7 @@ class InboxView extends React.Component {
 
   constructor(props) {
     super(props);
+    ensureInboxStyles();
 
     extendObservable(this, {
       rows: [],
@@ -175,7 +156,7 @@ class InboxView extends React.Component {
   }
 
   handleSearch = (search) => {
-    this.set({ search: search ?? '' });
+    this.set({ search });
     this.searchLater();
   };
 
@@ -263,70 +244,55 @@ class InboxView extends React.Component {
   }
 
   renderChips() {
-    return h('div', { role: 'group', 'aria-label': t('filters'), style: styles.chips },
-      this.counts.map((count) => {
-        const active = count.key === this.chip;
-
-        return h(Button, {
-          key: count.key,
-          skin: 'secondary',
-          size: 'small',
-          active,
-          buttonRef: buttonAttributes({ 'aria-pressed': active ? 'true' : 'false' }),
-          onClick: () => this.chooseChip(count.key),
-        }, count.label, ' ', h('span', { style: styles.count }, count.count));
-      }));
+    return h(ViewChips, {
+      label: t('filters'),
+      views: this.counts.map((count) => ({ id: count.key, label: count.label, count: count.count })),
+      active: this.chip,
+      onSelect: (key) => this.chooseChip(key),
+    });
   }
 
   renderRow(row, now, locale) {
-    const active = row.id === this.activeId;
+    const name = this.nameOf(row);
+    const summary = rowSummary(row);
 
     return h('li', {
       key: row.id,
       id: this.optionId(row.id),
       role: 'option',
-      'aria-selected': active ? 'true' : 'false',
-      style: active ? { ...styles.option, ...styles.optionActive } : styles.option,
+      'aria-selected': row.id === this.activeId ? 'true' : 'false',
+      className: 'hive-row',
       onClick: () => this.select(row.id),
     },
-    h('span', { style: styles.name }, this.nameOf(row)),
-    h('span', { style: styles.amount }, Number.isSafeInteger(row.amount) && row.amount > 0 ? h(MoneyText, { amount: row.amount, currency: row.currency, locale }) : null),
-    rowSummary(row) ? h('span', { style: styles.summary }, rowSummary(row)) : null,
-    h('time', { dateTime: row.createdAt, style: styles.muted }, relativeTime(row.createdAt, now, locale)),
-    h('span', { style: { display: 'flex', gap: space.xs, justifyContent: 'flex-end' } },
-      rowBadges(row, this.followUp).map((badge) => {
-        if (badge.kind === 'payment') {
-          return h(StatusBadge, { key: badge.kind, kind: 'payment', status: badge.status });
-        }
-
-        if (badge.kind === 'over_limit') {
-          return h(Badge, { key: badge.kind, tone: 'danger' }, t('over_limit'));
-        }
-
-        if (badge.kind === 'not_handled') {
-          return h(Badge, { key: badge.kind, tone: 'warning' }, t('not_handled'));
-        }
-
-        return h(Badge, { key: badge.kind }, badge.label);
-      })));
+    h(Avatar, { name, colorKey: row.id }),
+    h('span', { className: 'hive-row__main' },
+      h('span', { className: 'hive-row__title' }, name),
+      summary ? h('span', { className: 'hive-row__sub' }, summary) : null,
+      h('time', { dateTime: row.createdAt, className: 'hive-row__time' }, relativeTime(row.createdAt, now, locale))),
+    h('span', { className: 'hive-row__meta' },
+      Number.isSafeInteger(row.amount) && row.amount > 0
+        ? h('span', { className: 'hive-row__amount' }, h(MoneyText, { amount: row.amount, currency: row.currency, locale }))
+        : null,
+      h(RowBadge, { row, followUp: this.followUp })));
   }
 
   renderEmpty(state) {
     if (state === 'nobody') {
-      return h('div', { style: styles.empty },
-        h('p', { style: { margin: 0, color: color.ink } }, t('empty.nobody')),
-        h('p', { style: { margin: 0 } }, this.nextStep()),
-        this.published ? null : h(Button, { skin: 'primary', onClick: this.putOnline }, t('empty.put_online')));
+      return h('div', { className: 'hive-inbox__empty' },
+        h('p', null, t('empty.nobody')),
+        h('p', null, this.nextStep()),
+        this.published ? null : h(Button, { variant: 'primary', onClick: this.putOnline }, t('empty.put_online')));
     }
 
     const message = this.search.trim() !== ''
       ? t('empty.search', { search: this.search.trim() })
       : t(`empty.chip.${KNOWN_CHIPS.includes(this.chip) ? this.chip : 'other'}`);
 
-    return h('div', { style: styles.empty },
-      h('p', { style: { margin: 0 } }, message),
+    return h('div', { className: 'hive-inbox__empty' },
+      h('p', null, message),
       h(Button, {
-        skin: 'link',
+        variant: 'ghost',
+        small: true,
         onClick: () => {
           this.set({ search: '' });
           this.chooseChip(ALL_CHIP);
@@ -348,20 +314,11 @@ class InboxView extends React.Component {
     const now = Date.now();
     const empty = this.loading && this.rows.length === 0 ? null : emptyStateOf({ rows: this.rows, counts: this.counts, chip: this.chip, search: this.search.trim() });
 
-    return h('section', { 'aria-label': t('list'), style: styles.column },
-      h('div', { style: styles.head },
-        h('label', { htmlFor: 'hive-inbox-search', style: visuallyHidden }, t('search')),
-        h(Input, {
-          id: 'hive-inbox-search',
-          icon: 'su-search',
-          value: this.search,
-          placeholder: t('search'),
-          onChange: this.handleSearch,
-          onClearClick: () => this.handleSearch(''),
-        }),
-        this.renderChips()),
+    return h('section', { 'aria-label': t('list'), className: 'yh-card hive-inbox__list' },
+      h(SearchField, { id: 'hive-inbox-search', label: t('search'), value: this.search, onChange: this.handleSearch }),
+      this.renderChips(),
       this.failed
-        ? h('p', { role: 'alert', style: styles.error }, t('load_error'))
+        ? h('p', { role: 'alert', className: 'hive-inbox__error' }, t('load_error'))
         : empty
           ? this.renderEmpty(empty)
           : h('ul', {
@@ -372,12 +329,12 @@ class InboxView extends React.Component {
             'aria-controls': 'hive-inbox-pane',
             'aria-activedescendant': this.activeId ? this.optionId(this.activeId) : undefined,
             'aria-busy': this.loading ? 'true' : undefined,
-            style: styles.list,
+            className: 'hive-inbox__rows',
             onKeyDown: this.handleListKeyDown,
           }, this.rows.map((row) => this.renderRow(row, now, locale))),
       this.loading && this.rows.length === 0 ? h(Loader) : null,
       hasMore(this.rows, this.total) && !this.failed
-        ? h('div', { style: styles.more }, h(Button, { skin: 'link', disabled: this.loading, onClick: () => this.load(this.page + 1) }, t('load_more')))
+        ? h('div', { className: 'hive-inbox__more' }, h(Button, { variant: 'ghost', small: true, disabled: this.loading, onClick: () => this.load(this.page + 1) }, t('load_more')))
         : null);
   }
 
@@ -390,11 +347,11 @@ class InboxView extends React.Component {
       tabIndex: -1,
       'aria-label': this.selectedRow ? this.nameOf(this.selectedRow) : t('pane'),
       'aria-live': 'polite',
-      style: { ...styles.column, ...styles.pane },
+      className: 'yh-card hive-inbox__pane',
       onKeyDown: this.handlePaneKeyDown,
     },
     this.narrow
-      ? h('div', { style: styles.back }, h(Button, { skin: 'link', icon: 'su-angle-left', onClick: () => this.select(null) }, t('back_to_list')))
+      ? h('div', { className: 'hive-inbox__back' }, h(Button, { variant: 'ghost', small: true, icon: 'chevronLeft', onClick: () => this.select(null) }, t('back_to_list')))
       : null,
     id
       ? h(SubmissionDetail, {
@@ -406,7 +363,7 @@ class InboxView extends React.Component {
         onChanged: this.handleChanged,
         onDelete: () => this.set({ deleteOpen: true }),
       })
-      : this.rows.length > 0 ? h('p', { style: styles.muted }, t('pick_someone')) : null);
+      : this.rows.length > 0 ? h('p', { className: 'hive-inbox__hint' }, t('pick_someone')) : null);
   }
 
   render() {
@@ -415,7 +372,7 @@ class InboxView extends React.Component {
     const showList = !this.narrow || this.selectedId === null;
 
     return h(React.Fragment, null,
-      h('div', { style: this.narrow ? styles.narrowPage : styles.page, 'data-hive-screen': 'inbox' },
+      h('div', { className: this.narrow ? 'hive-inbox hive-inbox--narrow' : 'hive-inbox', 'data-hive-screen': 'inbox' },
         showList ? this.renderList() : null,
         showPane ? this.renderPane() : null),
       this.options.exportable

@@ -15,16 +15,18 @@ as `firstname`, `achternaam` or `naam`) or else their e-mail address, the amount
 without name or e-mail fields, such as a poll, names each row after the first short answer the person gave (a text,
 phone number, number, date or chosen option; never a long text, file or yes/no), or *Submission K7M4-Q2XP* when there
 is none. Under the name, one or two further short answers tell people apart, such as *10 km · 2*. Answers hidden by a
-visibility rule never show. Badges only show what sets a row apart: *Cancelled*, the payment status, a submission that is not
-completed, *Over the limit* for a registration paid after its places were taken, and *Not handled yet* until someone
-marks it handled, on a form that follows up its submissions (see [Following up](#following-up)).
+visibility rule never show. A row carries at most one badge, the one that matters most: *Cancelled*; *Over the
+limit* for a registration paid after its places were taken; a payment that is not paid (yet), such as *Open* or
+*Refunded*; *Not handled yet* until someone marks it handled, on a form that follows up its submissions (see
+[Following up](#following-up)); then *Paid*, or the state of a submission that is not completed. The same badge shows
+next to the reference at the top of the right side.
 
 - **Search** matches the reference (such as `K7M4-Q2XP`, also typed in lower case or without the dash) and every answer
   as the inbox shows it, in upper or lower case: a name, an e-mail address, the label of a chosen option (*10 km*), the
   answers in each row of a repeatable group. With more words, each word must occur somewhere, so a full name finds a
   first and last name asked apart. Uploaded files and the internal note are not searched, and an anonymised person is
   no longer found by their old answers. The search runs within one form.
-- **Filter chips** above the list show how many people each one holds, following the search: *Everything*, *To do*
+- **Views** above the list show how many people each one holds; one of them is always picked, following the search: *Everything*, *To do*
   (not handled yet, on a form that follows up its submissions), *Cancelled* and, with payments, *Awaiting payment*
   and *Refunded*.
 - **Load more** at the bottom adds the next people; there are no page numbers.
@@ -42,36 +44,39 @@ it yet. The discount code lists likewise offer *Add* when they are empty.
 
 Some forms ask someone in your organisation to act on each submission: call a person back, send a quote. Turn on
 *Follow up each submission* in the form's *Settings* (off for a new form). Each submission then shows *Not handled
-yet* until someone ticks *Mark as handled*, and the *To do* chip lists those still open. Leave it off for a form where
+yet* until someone clicks *Mark as handled*, and the *To do* view lists those still open. Leave it off for a form where
 nothing needs doing per person, such as a volunteer sign-up or a poll: the inbox shows no handled state at all. After
 the upgrade to 0.6, a form with at least one handled submission follows up its submissions.
 
 ## One person
 
-The right side shows one person in blocks, always in the same order:
+The right side starts with the person's name and reference; the copy button next to the reference puts it on the
+clipboard, for a phone call or a mail. Below it, the person is shown in blocks, always in the same order:
 
 - **Notices** at the top, one plain sentence each, only when something needs your attention: a payment that was
   started but not finished (with when the reminder goes out, if the reminder mail is on), a payment that failed or
   was cancelled, a VAT number that still has to be checked in the EU VAT register, or a refund on its way. A
   submission placed before version 0.6 says that it shows the current questions, as its own were not kept then.
-- **Answers** with their label, per step, as the person saw the questions.
+- **Answers** with their label, as the person saw the questions, under the step's title when the form has more than
+  one step. Each row of a repeatable group, such as each walker, is a small card of its own.
 - **Payment** (forms with payments only): the payment status, each line with its quantity, discounts, VAT per rate,
   the total and how it was paid. It shows what the person ordered at the time, so changing a price later does not
   change it. Refunded lines say how much of them went back, and *Refund money…* sends money back; see
   [Refunds](refunds.md).
 - **Documents**: invoices and credit notes, once they exist.
+- **Note**: the internal note (needs `EDIT` to change) for your colleagues; the customer never sees it. **Save**
+  appears once you change it.
 - **History**: submitted, payment started, every payment attempt, paid, every mail sent, marked handled.
 
-The top of the right side holds what you can do to this person. You only see the buttons your role allows:
+The top of the right side holds what you can do to this person. You only see the buttons your role allows; the
+less frequent ones are under *More actions* (**⋯**):
 
-- **Mark as handled** (needs `EDIT`, on a form that follows up its submissions) is saved as soon as you tick or
-  untick it; *Not handled yet* in the list and the *To do* chip follow.
-- **Internal note** (needs `EDIT`) for your colleagues; the customer never sees it. **Save** appears once you change
-  it.
+- **Mark as handled** (needs `EDIT`, on a form that follows up its submissions) is saved right away; *Not handled
+  yet* in the list and the *To do* view follow. Once handled, the button reads *Mark as not handled*.
 - **Send confirmation again** (needs `EDIT`) sends the confirmation of a paid or free submission right away. When it
   was never sent, the customer mail and the mail to you both go out and the queue will not send them a second time.
   When it was sent before, only the customer gets it again.
-- **Cancel registration…** (needs `EDIT`) is for someone who withdraws. The registration stays in the list as
+- **Cancel registration…** (needs `EDIT`, under *More actions*) is for someone who withdraws. The registration stays in the list as
   *Cancelled*, with its answers, and is never counted as a participant again. The dialog says what happens before
   you confirm:
   - Places the person held while a payment was still open come free right away. For a completed registration you
@@ -82,7 +87,7 @@ The top of the right side holds what you can do to this person. You only see the
     gets a mail.
   - Connections that listen to it get `submission.cancelled`; see [Integrations](integrations.md).
   Cancelling cannot be undone and leaves *Mark as handled* as it was. The activity log records who cancelled.
-- **Delete** (needs `DELETE`) asks first, then deletes the submission including its files. Prefer *Cancel
+- **Delete** (needs `DELETE`, under *More actions*) asks first, then deletes the submission including its files. Prefer *Cancel
   registration…* for someone who withdraws, so the record stays.
 
 Some blocks have their own buttons, such as downloading or mailing an invoice again. After any of these actions the

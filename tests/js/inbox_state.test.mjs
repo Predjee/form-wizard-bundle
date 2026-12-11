@@ -9,7 +9,7 @@ import {
   listQuery,
   moveSelection,
   relativeTime,
-  rowBadges,
+  rowBadge,
   rowSummary,
   rowTitle,
   selectionFromAttribute,
@@ -109,32 +109,34 @@ test('a row shows its short answers only when there are any', () => {
   assert.equal(rowSummary({ summary: null }), null);
 });
 
-test('a row shows only the badges that set it apart', () => {
-  assert.deepEqual(rowBadges({ submissionStatus: 'completed', status: 'Completed', handled: true }), []);
-  assert.deepEqual(rowBadges({ submissionStatus: 'completed', status: 'Completed', handled: false }, true), [{ kind: 'not_handled' }]);
-  assert.deepEqual(rowBadges({ submissionStatus: 'cancelled', status: 'Cancelled', handled: true }), [{ kind: 'status', label: 'Cancelled' }]);
-  assert.deepEqual(rowBadges({ submissionStatus: 'awaiting_payment', status: 'Awaiting payment', paymentStatus: 'open', handled: true }), [{ kind: 'payment', status: 'open' }]);
+test('a row shows only its most urgent badge', () => {
+  assert.equal(rowBadge({ submissionStatus: 'completed', status: 'Completed', handled: true }), null);
+  assert.deepEqual(rowBadge({ submissionStatus: 'awaiting_payment', status: 'Awaiting payment' }), { kind: 'status', label: 'Awaiting payment' });
   assert.deepEqual(
-    rowBadges({ submissionStatus: 'cancelled', status: 'Cancelled', paymentStatus: 'completed', handled: false }, true),
-    [{ kind: 'status', label: 'Cancelled' }, { kind: 'payment', status: 'completed' }, { kind: 'not_handled' }],
+    rowBadge({ submissionStatus: 'cancelled', status: 'Cancelled', paymentStatus: 'completed', overLimit: 2, handled: false }, true),
+    { kind: 'status', label: 'Cancelled' },
+  );
+  assert.deepEqual(
+    rowBadge({ submissionStatus: 'completed', status: 'Completed', paymentStatus: 'completed', overLimit: 1, handled: false }, true),
+    { kind: 'over_limit' },
+  );
+  assert.deepEqual(
+    rowBadge({ submissionStatus: 'completed', status: 'Completed', paymentStatus: 'refunded', handled: false }, true),
+    { kind: 'payment', status: 'refunded' },
+  );
+  assert.deepEqual(
+    rowBadge({ submissionStatus: 'completed', status: 'Completed', paymentStatus: 'completed', handled: false }, true),
+    { kind: 'not_handled' },
+  );
+  assert.deepEqual(
+    rowBadge({ submissionStatus: 'completed', status: 'Completed', paymentStatus: 'completed', handled: true }, true),
+    { kind: 'payment', status: 'completed' },
   );
 });
 
 test('a form that does not follow up its submissions never shows a row as not handled', () => {
-  assert.deepEqual(rowBadges({ submissionStatus: 'completed', status: 'Completed', handled: false }), []);
-  assert.deepEqual(rowBadges({ submissionStatus: 'completed', status: 'Completed', handled: false }, false), []);
-});
-
-test('a registration paid after its places were taken shows it is over the limit, unless it is cancelled', () => {
-  assert.deepEqual(
-    rowBadges({ submissionStatus: 'completed', status: 'Completed', paymentStatus: 'completed', overLimit: 1, handled: false }, true),
-    [{ kind: 'payment', status: 'completed' }, { kind: 'over_limit' }, { kind: 'not_handled' }],
-  );
-  assert.deepEqual(rowBadges({ submissionStatus: 'completed', status: 'Completed', overLimit: 0, handled: true }), []);
-  assert.deepEqual(
-    rowBadges({ submissionStatus: 'cancelled', status: 'Cancelled', overLimit: 2, handled: true }),
-    [{ kind: 'status', label: 'Cancelled' }],
-  );
+  assert.equal(rowBadge({ submissionStatus: 'completed', status: 'Completed', handled: false }), null);
+  assert.equal(rowBadge({ submissionStatus: 'completed', status: 'Completed', handled: false }, false), null);
 });
 
 test('debounce calls the timer functions without a receiver, as browsers require', () => {

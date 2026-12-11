@@ -11,9 +11,12 @@ let lastId = 0;
 
 /**
  * A panel that opens from a button. Escape closes it and returns focus to the button; a click outside closes it and
- * leaves focus where the editor clicked. `children` may be a function that receives `close`.
+ * leaves focus where the editor clicked. `children` may be a function that receives `close`. A `menu` popover is a
+ * narrow list of actions behind a button that may show only its icon.
  */
-export default function Popover({ label, title, icon, variant = 'secondary', small = true, align = 'start', children }) {
+export default function Popover({
+  label, title, icon, variant = 'secondary', small = true, iconOnly = false, menu = false, align = 'start', children,
+}) {
   ensureUiStyles();
   const [open, setOpen] = useState(false);
   const trigger = useRef(null);
@@ -60,6 +63,7 @@ export default function Popover({ label, title, icon, variant = 'secondary', sma
       variant,
       small,
       icon,
+      iconOnly,
       'aria-expanded': open ? 'true' : 'false',
       'aria-controls': open ? ids.current.panel : undefined,
       onClick: () => setOpen(!open),
@@ -72,9 +76,9 @@ export default function Popover({ label, title, icon, variant = 'secondary', sma
         'aria-labelledby': title ? ids.current.title : undefined,
         'aria-label': title ? undefined : label,
         tabIndex: -1,
-        className: align === 'end' ? 'yh-popover yh-popover--end' : 'yh-popover',
+        className: ['yh-popover', align === 'end' && 'yh-popover--end', menu && 'yh-popover--menu'].filter(Boolean).join(' '),
       },
       title ? h('h3', { id: ids.current.title, className: 'yh-popover__title' }, title) : null,
-      typeof children === 'function' ? children({ close }) : children)
+      h(menu ? 'div' : React.Fragment, menu ? { className: 'yh-menu' } : null, typeof children === 'function' ? children({ close }) : children))
       : null);
 }

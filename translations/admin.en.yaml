@@ -652,7 +652,11 @@ yiggle_hive:
         timeline: History
         handling: Handling
         handled: 'Mark as handled'
-        handled_hint: 'Mark this once you have followed it up.'
+        mark_not_handled: 'Mark as not handled'
+        answers: Answers
+        note: Note
+        note_placeholder: 'Only visible to administrators'
+        more: 'More actions'
         internal_note: 'Internal note (only visible to administrators)'
         error: 'The submission could not be loaded or saved.'
         action_error: 'That did not work. Please try again.'
@@ -1105,6 +1109,9 @@ yiggle_hive:
       done: 'Back in the queue: {count}.'
       error: 'The message could not be put back in the queue.'
   ui:
+    clear_search: 'Clear search'
+    copy: 'Copy {value}'
+    copied: Copied
     remove_filter: 'Remove filter: {filter}'
   status:
     unknown: Unknown

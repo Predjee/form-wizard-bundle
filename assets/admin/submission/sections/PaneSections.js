@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Button } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
-import { StatusBadge, color, fontSize, radius, space } from '../../shared/ui';
+import { Block, Button, StatusBadge } from '../../shared/ui';
 import { actionDialog, hasActionDialog } from './actionDialogs';
 import { allowedActions, createActionRunner, isAllowedEndpoint } from './sectionActions';
 import { answerRows, renderableSections } from './sectionRules';
@@ -9,66 +8,27 @@ import { answerRows, renderableSections } from './sectionRules';
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.submission.inbox.detail.${key}`, parameters);
 
-const styles = {
-  heading: { fontSize: fontSize.small, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: color.muted, margin: `0 0 ${space.s}px` },
-  headingRow: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: space.m, marginBottom: space.s },
-  list: { display: 'grid', gridTemplateColumns: 'minmax(120px, 35%) 1fr', gap: `${space.xs}px ${space.l}px`, margin: 0 },
-  term: { color: color.muted },
-  value: { margin: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
-  wide: { gridColumn: '1 / -1' },
-  entries: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: space.s },
-  entry: { display: 'grid', gridTemplateColumns: 'auto 1fr', gap: space.m, alignItems: 'start', padding: `${space.s}px ${space.m}px`, border: `1px solid ${color.line}`, borderRadius: radius.field, background: color.sunk },
-  entryNumber: { minWidth: '1.5em', color: color.muted, fontWeight: 700, fontVariantNumeric: 'tabular-nums' },
-  entryList: { display: 'grid', gridTemplateColumns: 'minmax(90px, 40%) 1fr', gap: `${space.xs}px ${space.m}px`, margin: 0 },
-  amounts: { margin: 0 },
-  row: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: space.l, padding: `${space.xs}px 0`, borderBottom: `1px solid ${color.line}` },
-  rowLabel: { margin: 0, overflowWrap: 'anywhere' },
-  amount: { margin: 0, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
-  quantity: { display: 'block', color: color.muted, fontSize: fontSize.small },
-  minor: { color: color.muted },
-  total: { display: 'flex', justifyContent: 'space-between', gap: space.l, paddingTop: space.s, fontWeight: 700 },
-  footnote: { margin: `${space.s}px 0 0`, color: color.muted, fontSize: fontSize.small },
-  empty: { margin: 0, color: color.muted },
-  timeline: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 },
-  time: { color: color.muted, fontVariantNumeric: 'tabular-nums', marginRight: space.m },
-  plain: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: space.xs },
-  document: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: space.l, padding: `${space.xs}px 0`, borderBottom: `1px solid ${color.line}` },
-  download: { color: color.accentInk, fontWeight: 700, whiteSpace: 'nowrap' },
-  actions: { display: 'flex', flexWrap: 'wrap', gap: space.s, marginTop: -space.m },
-  actionError: { flexBasis: '100%', margin: 0, color: color.bad },
-};
-
-const noticeStyles = {
-  info: { border: `1px solid ${color.line}`, background: color.sunk, color: color.ink },
-  pending: { border: `1px solid ${color.waitLine}`, background: color.waitWash, color: color.wait },
-  problem: { border: `1px solid ${color.badLine}`, background: color.badWash, color: color.bad },
-};
+const NOTICE_TONES = ['info', 'pending', 'problem'];
 
 const formatTime = (value) =>
   new Date(value).toLocaleString(undefined, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
-function Section({ title, aside = null, children }) {
-  return h('section', null,
-    aside
-      ? h('div', { style: styles.headingRow }, h('h3', { style: { ...styles.heading, margin: 0 } }, title), aside)
-      : h('h3', { style: styles.heading }, title),
-    children,
-  );
-}
-
-function AmountRow({ label, detail = null, amount, muted = false }) {
+function AmountRow({ label, detail = null, amount }) {
   const details = (Array.isArray(detail) ? detail : [detail]).filter(Boolean);
 
-  return h('div', { style: muted ? { ...styles.row, ...styles.minor } : styles.row },
-    h('dt', { style: styles.rowLabel }, label, ...details.map((text, index) => h('span', { key: index, style: styles.quantity }, text))),
-    h('dd', { style: styles.amount }, amount),
+  return h('div', { className: 'hive-amounts__row' },
+    h('dt', null, label, ...details.map((text, index) => h('span', { key: index, className: 'hive-amounts__detail' }, text))),
+    h('dd', null, amount),
   );
 }
 
-function Notice({ section }) {
-  const role = section.tone === 'problem' ? 'alert' : 'status';
+function Notice({ section, actions }) {
+  const tone = NOTICE_TONES.includes(section.tone) ? section.tone : 'info';
 
-  return h('p', { role, style: { ...noticeStyles[section.tone], margin: 0, padding: `${space.s}px ${space.m}px`, borderRadius: radius.field } }, section.text);
+  return h(React.Fragment, null,
+    h('p', { role: tone === 'problem' ? 'alert' : 'status', className: `hive-notice hive-notice--${tone}` }, section.text),
+    actions,
+  );
 }
 
 function renderAnswer(answer) {
@@ -80,14 +40,14 @@ function renderAnswer(answer) {
     return '–';
   }
 
-  return h('ol', { style: styles.entries },
+  return h('ol', { className: 'hive-entries' },
     ...rows.map((fields, rowIndex) =>
-      h('li', { key: rowIndex, style: styles.entry },
-        h('span', { style: styles.entryNumber, 'aria-hidden': true }, rowIndex + 1),
-        h('dl', { style: styles.entryList },
+      h('li', { key: rowIndex, className: 'hive-entry' },
+        h('span', { className: 'hive-entry__number', 'aria-hidden': true }, rowIndex + 1),
+        h('dl', null,
           ...fields.flatMap((field, index) => [
-            h('dt', { key: `t${index}`, style: styles.term }, field.label),
-            h('dd', { key: `d${index}`, style: styles.value }, field.value),
+            h('dt', { key: `t${index}` }, field.label),
+            h('dd', { key: `d${index}` }, field.value),
           ]),
         ),
       ),
@@ -95,28 +55,31 @@ function renderAnswer(answer) {
   );
 }
 
-function Answers({ section }) {
-  return h(React.Fragment, null,
-    ...section.steps.map((step, stepIndex) =>
-      h(Section, { key: stepIndex, title: step.title },
-        h('dl', { style: styles.list },
-          ...step.answers.flatMap((answer, index) => {
-            const grouped = answerRows(answer) !== null;
+// One block for all answers; step titles only tell steps apart when there is more than one.
+function Answers({ section, actions }) {
+  const titled = section.steps.length > 1;
 
-            return [
-              h('dt', { key: `t${index}`, style: grouped ? { ...styles.term, ...styles.wide } : styles.term }, answer.label),
-              h('dd', { key: `d${index}`, style: grouped ? { ...styles.value, ...styles.wide } : styles.value }, renderAnswer(answer)),
-            ];
-          }),
-        ),
+  return h(Block, { title: t('answers'), wide: true },
+    ...section.steps.map((step, stepIndex) => [
+      titled ? h('h4', { key: `s${stepIndex}`, className: 'hive-answers__step' }, step.title) : null,
+      h('dl', { key: `l${stepIndex}`, className: 'hive-answers' },
+        ...step.answers.flatMap((answer, index) => {
+          const wide = answerRows(answer) !== null ? 'hive-answers__wide' : undefined;
+
+          return [
+            h('dt', { key: `t${index}`, className: wide }, answer.label),
+            h('dd', { key: `d${index}`, className: wide }, renderAnswer(answer)),
+          ];
+        }),
       ),
-    ),
+    ]).flat(),
+    actions,
   );
 }
 
-function Money({ section }) {
-  return h(Section, { title: t('payment'), aside: section.status ? h(StatusBadge, { kind: 'payment', status: section.status }) : null },
-    h('dl', { style: styles.amounts },
+function Money({ section, actions }) {
+  return h(Block, { title: t('payment'), aside: section.status ? h(StatusBadge, { kind: 'payment', status: section.status }) : null },
+    h('dl', { className: 'hive-amounts' },
       ...section.lines.map((line, index) =>
         h(AmountRow, {
           key: `l${index}`,
@@ -126,39 +89,42 @@ function Money({ section }) {
         }),
       ),
       ...(section.discounts ?? []).map((discount, index) => h(AmountRow, { key: `d${index}`, label: discount.label, amount: discount.amount })),
-      section.subtotal ? h(AmountRow, { key: 'subtotal', label: section.subtotalLabel, amount: section.subtotal, muted: true }) : null,
-      ...(section.vat ?? []).map((vat, index) => h(AmountRow, { key: `v${index}`, label: vat.label, amount: vat.amount, muted: true })),
-      h('div', { key: 'total', style: styles.total }, h('dt', null, t('total')), h('dd', { style: styles.amount }, section.total)),
-      section.refunded ? h(AmountRow, { key: 'refunded', label: t('refunded'), amount: section.refunded, muted: true }) : null,
+      section.subtotal ? h(AmountRow, { key: 'subtotal', label: section.subtotalLabel, amount: section.subtotal }) : null,
+      ...(section.vat ?? []).map((vat, index) => h(AmountRow, { key: `v${index}`, label: vat.label, amount: vat.amount })),
+      h('div', { key: 'total', className: 'hive-amounts__row hive-amounts__total' }, h('dt', null, t('total')), h('dd', null, section.total)),
+      section.refunded ? h(AmountRow, { key: 'refunded', label: t('refunded'), amount: section.refunded }) : null,
     ),
-    section.note ? h('p', { style: styles.footnote }, section.note) : null,
-    section.method ? h('p', { style: styles.footnote }, section.method) : null,
-    section.refundHint ? h('p', { style: styles.footnote }, section.refundHint) : null,
+    section.note ? h('p', { className: 'hive-footnote' }, section.note) : null,
+    section.method ? h('p', { className: 'hive-footnote' }, section.method) : null,
+    section.refundHint ? h('p', { className: 'hive-footnote' }, section.refundHint) : null,
+    actions,
   );
 }
 
-function Documents({ section }) {
-  return h(Section, { title: t('documents') },
+function Documents({ section, actions }) {
+  return h(Block, { title: t('documents') },
     section.items.length === 0
-      ? h('p', { style: styles.empty }, t('documents_empty'))
-      : h('ul', { style: styles.plain },
+      ? h('p', { className: 'hive-footnote' }, t('documents_empty'))
+      : h('ul', { className: 'hive-documents' },
         ...section.items.map((item, index) =>
-          h('li', { key: index, style: styles.document },
+          h('li', { key: index },
             h('span', null, item.label),
-            isAllowedEndpoint(item.href) ? h('a', { href: item.href, download: '', style: styles.download }, t('download')) : null,
+            isAllowedEndpoint(item.href) ? h('a', { href: item.href, download: '' }, t('download')) : null,
           ),
         ),
       ),
+    actions,
   );
 }
 
-function History({ section }) {
-  return h(Section, { title: t('timeline') },
-    h('ol', { style: styles.timeline },
+function History({ section, actions }) {
+  return h(Block, { title: t('timeline') },
+    h('ol', { className: 'hive-timeline' },
       ...section.events.map((event, index) =>
-        h('li', { key: index }, h('time', { dateTime: event.at, style: styles.time }, formatTime(event.at)), event.label),
+        h('li', { key: index }, event.label, h('time', { dateTime: event.at }, formatTime(event.at))),
       ),
     ),
+    actions,
   );
 }
 
@@ -174,17 +140,17 @@ function SectionActions({ section, post, onDone }) {
   }
   const Dialog = dialog ? actionDialog(dialog.dialog) : null;
 
-  return h('div', { style: styles.actions },
+  return h('div', { className: 'hive-section-actions' },
     ...actions.map((action) =>
       h(Button, {
         key: action.key,
-        skin: 'secondary',
-        loading: state.running === action.key,
+        small: true,
+        'aria-busy': state.running === action.key ? 'true' : undefined,
         disabled: state.running !== null || dialog !== null,
         onClick: () => (action.dialog ? setDialog(action) : runner.run(action).then((done) => done && onDone?.())),
       }, action.label),
     ),
-    state.error ? h('p', { role: 'alert', style: styles.actionError }, state.error) : null,
+    state.error ? h('p', { role: 'alert' }, state.error) : null,
     Dialog
       ? h(Dialog, {
         endpoint: dialog.endpoint,
@@ -200,12 +166,20 @@ function SectionActions({ section, post, onDone }) {
 
 const renderers = { notice: Notice, answers: Answers, money: Money, documents: Documents, history: History };
 
-/** The typed sections of one submission, in the order the server decided; the pane adds nothing of its own. */
-export default function PaneSections({ sections, post, onDone }) {
-  return h(React.Fragment, null,
-    ...renderableSections(sections).flatMap(({ key, section }) => [
-      h(renderers[section.type], { key, section }),
-      post ? h(SectionActions, { key: `${key}-actions`, section, post, onDone }) : null,
-    ]),
-  );
+/**
+ * The typed sections of one submission as blocks, in the order the server decided; `beforeHistory` (the pane's own
+ * note) goes before the history, or last when there is none.
+ */
+export default function PaneSections({ sections, post, onDone, beforeHistory = null }) {
+  const renderable = renderableSections(sections);
+  const blocks = renderable.map(({ key, section }) =>
+    h(renderers[section.type], {
+      key,
+      section,
+      actions: post ? h(SectionActions, { section, post, onDone }) : null,
+    }));
+  const historyAt = renderable.findIndex(({ section }) => section.type === 'history');
+  blocks.splice(historyAt === -1 ? blocks.length : historyAt, 0, beforeHistory);
+
+  return h(React.Fragment, null, ...blocks);
 }

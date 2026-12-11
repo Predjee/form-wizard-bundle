@@ -29,4 +29,6 @@ export const ICONS = {
     ['path', { d: 'M12 2.5v3M12 18.5v3M4.2 6.2l2.1 2.1M17.7 15.7l2.1 2.1M2.5 12h3M18.5 12h3M4.2 17.8l2.1-2.1M17.7 8.3l2.1-2.1' }],
   ],
   chevronDown: [['path', { d: 'm6 9 6 6 6-6' }]],
+  chevronLeft: [['path', { d: 'm15 6-6 6 6 6' }]],
+  mail: [['rect', { x: 3, y: 5, width: 18, height: 14, rx: 3 }], ['path', { d: 'm4 7 8 6 8-6' }]],
 };

@@ -29,9 +29,11 @@ import Badge from '/ui/Badge.js';
 import Block from '/ui/Block.js';
 import Button from '/ui/Button.js';
 import Card from '/ui/Card.js';
+import CopyChip from '/ui/CopyChip.js';
 import FilterTokens from '/ui/FilterTokens.js';
 import Note from '/ui/Note.js';
 import Popover from '/ui/Popover.js';
+import SearchField from '/ui/SearchField.js';
 import Switch from '/ui/Switch.js';
 import ViewChips from '/ui/ViewChips.js';
 
@@ -41,9 +43,11 @@ function Fixture() {
   const [view, setView] = useState('todo');
   const [filters, setFilters] = useState([{ id: 'distance', label: 'Distance: 10 km' }, { id: 'week', label: 'This week' }]);
   const [on, setOn] = useState(false);
+  const [search, setSearch] = useState('');
 
   return h(Card, { as: 'section', 'aria-label': 'Base components' },
     h('h1', null, 'Base components'),
+    h(SearchField, { id: 'search', label: 'Search people', value: search, onChange: setSearch }),
     h('p', null,
       h(Button, { variant: 'primary' }, 'Save'), ' ',
       h(Button, { variant: 'accent', icon: 'check' }, 'Mark as handled'), ' ',
@@ -68,7 +72,7 @@ function Fixture() {
       h(Badge, { tone: 'info' }, 'New'), ' ',
       h(Badge, null, 'Cancelled')),
     h('p', null, h(Avatar, { name: 'Jan de Vries' }), ' Jan de Vries'),
-    h(Block, { title: 'Answers' }, h('p', null, 'Distance: 10 km')),
+    h(Block, { title: 'Answers', aside: h(CopyChip, { text: 'K7M4-Q2XP' }) }, h('p', null, 'Distance: 10 km')),
     h('p', null, h('span', { id: 'switch-label' }, 'Send a confirmation'), ' ',
       h(Switch, { checked: on, labelId: 'switch-label', onChange: setOn })),
     h(Note, { tone: 'info' }, 'Editors see this in the inbox.'),
@@ -81,7 +85,14 @@ ReactDOM.render(h(Fixture), document.getElementById('root'));
 const SHIMS = {
   'react.js': 'const React = window.React;\nexport default React;\nexport const { Fragment, forwardRef, useEffect, useRef, useState } = React;\n',
   'react-dom.js': 'const ReactDOM = window.ReactDOM;\nexport default ReactDOM;\nexport const { createPortal, render } = ReactDOM;\n',
-  'sulu-utils.js': "export const translate = (key, params = {}) => key === 'yiggle_hive.ui.remove_filter' ? 'Remove filter: ' + params.filter : key;\n",
+  'sulu-utils.js': `const texts = {
+  'yiggle_hive.ui.remove_filter': (params) => 'Remove filter: ' + params.filter,
+  'yiggle_hive.ui.copy': (params) => 'Copy ' + params.value,
+  'yiggle_hive.ui.copied': () => 'Copied',
+  'yiggle_hive.ui.clear_search': () => 'Clear search',
+};
+export const translate = (key, params = {}) => (texts[key] ? texts[key](params) : key);
+`,
 };
 
 const VENDOR = {
@@ -178,4 +189,26 @@ test('motion is off when the editor asks for less', async ({ page }) => {
   const button = page.getByRole('button', { name: 'Save' });
 
   expect(await button.evaluate((element) => getComputedStyle(element).transitionDuration)).toBe('0s');
+});
+
+test('the search field clears with its button and keeps focus in the field', async ({ page }) => {
+  const field = page.getByRole('searchbox', { name: 'Search people' });
+
+  await expect(page.getByRole('button', { name: 'Clear search' })).toHaveCount(0);
+  await field.fill('jan');
+  await page.getByRole('button', { name: 'Clear search' }).click();
+  await expect(field).toHaveValue('');
+  await expect(field).toBeFocused();
+});
+
+test('a copy chip copies its text and says so', async ({ page }) => {
+  // The fixture is not a secure origin, so the browser offers no clipboard of its own.
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: { writeText: async (text) => { window.copiedText = text; } },
+  }));
+
+  await page.getByRole('button', { name: 'Copy K7M4-Q2XP' }).click();
+  await expect(page.getByRole('status')).toHaveText('Copied');
+  expect(await page.evaluate(() => window.copiedText)).toBe('K7M4-Q2XP');
 });

@@ -652,7 +652,11 @@ yiggle_hive:
         timeline: Geschiedenis
         handling: Afhandeling
         handled: 'Markeren als afgehandeld'
-        handled_hint: 'Markeer dit zodra je het hebt opgevolgd.'
+        mark_not_handled: 'Markeren als niet afgehandeld'
+        answers: Antwoorden
+        note: Notitie
+        note_placeholder: 'Alleen zichtbaar voor beheerders'
+        more: 'Meer acties'
         internal_note: 'Interne notitie (alleen zichtbaar voor beheerders)'
         error: 'De inzending kon niet worden geladen of opgeslagen.'
         action_error: 'Dat is niet gelukt. Probeer het opnieuw.'
@@ -1105,6 +1109,9 @@ yiggle_hive:
       done: 'Opnieuw in de wachtrij: {count}.'
       error: 'Het bericht kon niet opnieuw in de wachtrij worden gezet.'
   ui:
+    clear_search: 'Zoekopdracht wissen'
+    copy: '{value} kopiëren'
+    copied: Gekopieerd
     remove_filter: 'Filter weghalen: {filter}'
   status:
     unknown: Onbekend

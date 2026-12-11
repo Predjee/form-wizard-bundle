@@ -1,3 +1,4 @@
+import { ensureStylesheet } from './stylesheet';
 import { avatarColors, color, controlHeight, focusRing, font, fontSize, motion, radius, shadow, space } from './tokens';
 
 const STYLESHEET_ID = 'yh-ui-styles';
@@ -6,8 +7,8 @@ const lift = `transform ${motion.duration} ${motion.ease}, box-shadow ${motion.d
 
 // Hover, focus, motion and narrow screens of the base components: what inline styles cannot express.
 export const UI_CSS = `
-.yh-btn, .yh-chip, .yh-token__remove, .yh-switch { font-family: ${font.family}; -webkit-font-smoothing: antialiased; }
-.yh-btn:focus-visible, .yh-chip:focus-visible, .yh-token__remove:focus-visible, .yh-switch:focus-visible, .yh-popover:focus-visible { outline: ${focusRing.outline}; outline-offset: ${focusRing.offset}; box-shadow: ${focusRing.halo}; }
+.yh-btn, .yh-chip, .yh-token__remove, .yh-switch, .yh-search__input { font-family: ${font.family}; -webkit-font-smoothing: antialiased; }
+.yh-btn:focus-visible, .yh-chip:focus-visible, .yh-token__remove:focus-visible, .yh-switch:focus-visible, .yh-popover:focus-visible, .yh-copy__button:focus-visible { outline: ${focusRing.outline}; outline-offset: ${focusRing.offset}; box-shadow: ${focusRing.halo}; }
 .yh-icon { flex: none; }
 
 .yh-btn { display: inline-flex; align-items: center; justify-content: center; gap: ${space.s}px; min-height: ${controlHeight.regular}px; margin: 0; padding: 0 18px; border: 1px solid ${color.lineStrong}; border-radius: ${radius.pill}px; background: ${color.paper}; color: ${color.ink}; font-size: ${fontSize.body}px; font-weight: 600; line-height: 1.2; white-space: nowrap; text-decoration: none; cursor: pointer; transition: ${lift}; }
@@ -40,10 +41,30 @@ export const UI_CSS = `
 .yh-popover__title { margin: 0 0 ${space.m}px; color: ${color.muted}; font-size: ${fontSize.small}px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 @keyframes yh-pop { from { opacity: 0; transform: scale(.94) translateY(-4px); } }
 
+.yh-search { position: relative; display: block; }
+.yh-search > .yh-icon { position: absolute; top: 50%; left: 14px; color: ${color.faint}; transform: translateY(-50%); pointer-events: none; }
+.yh-search__input { box-sizing: border-box; width: 100%; min-height: 44px; margin: 0; padding: 0 44px 0 42px; border: 1px solid ${color.lineStrong}; border-radius: ${radius.pill}px; background: ${color.canvas}; color: ${color.ink}; font-size: ${fontSize.body}px; transition: background-color ${motion.duration} ease, border-color ${motion.duration} ease; }
+.yh-search__input::placeholder { color: ${color.muted}; }
+.yh-search__input::-webkit-search-cancel-button { display: none; }
+.yh-search__input:focus { border-color: ${color.ink}; background: ${color.paper}; outline: none; box-shadow: ${focusRing.halo}; }
+.yh-search .yh-btn { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); }
+.yh-search .yh-btn:hover:not(:disabled) { transform: translateY(-50%); }
+
+.yh-copy { display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px 2px 10px; border: 1px dashed ${color.lineStrong}; border-radius: ${radius.pill}px; color: ${color.ink}; font-family: ${font.mono}; font-size: ${fontSize.small}px; font-weight: 600; letter-spacing: .04em; line-height: 1.6; }
+.yh-copy__button { display: grid; place-items: center; width: 24px; height: 24px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: ${color.muted}; cursor: pointer; transition: ${lift}; }
+.yh-copy__button:hover { background: ${color.sunk}; color: ${color.ink}; }
+
+.yh-menu { display: grid; gap: 2px; margin: -${space.s}px; }
+.yh-menu .yh-btn { justify-content: flex-start; width: 100%; border-radius: ${radius.field}px; }
+.yh-popover--menu { width: 260px; padding: ${space.s + 4}px; }
+
 .yh-card { padding: ${space.l}px; border: 1px solid ${color.line}; border-radius: ${radius.card}px; background: ${color.paper}; box-shadow: ${shadow.rest}; color: ${color.ink}; }
 .yh-block { padding: 18px; border-radius: ${radius.card - 4}px; background: ${color.sunk}; color: ${color.ink}; }
 .yh-block__title { display: flex; align-items: center; gap: ${space.s}px; margin: 0 0 ${space.m}px; color: ${color.ink}; font-size: ${fontSize.small}px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .yh-block__title .yh-icon { color: ${color.accent}; }
+.yh-block__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: ${space.s}px; margin: 0 0 ${space.m}px; }
+.yh-block__head .yh-block__title { margin: 0; }
+.yh-block--wide { grid-column: 1 / -1; }
 
 .yh-avatar { display: inline-grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: ${color.ink}; font-family: ${font.family}; font-size: 14px; font-weight: 700; line-height: 1; }
 .yh-avatar--small { width: 32px; height: 32px; font-size: 12px; }
@@ -83,7 +104,7 @@ ${avatarColors.map((background, index) => `.yh-avatar--tone-${index} { backgroun
   .yh-popover, .yh-popover--end { position: fixed; top: auto; right: 16px; bottom: 16px; left: 16px; width: auto; max-width: none; max-height: 70vh; overflow: auto; transform-origin: bottom center; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .yh-btn, .yh-chip, .yh-token__remove, .yh-switch, .yh-switch::after, .yh-choice { transition: none; }
+  .yh-btn, .yh-chip, .yh-token__remove, .yh-switch, .yh-switch::after, .yh-choice, .yh-search__input, .yh-copy__button { transition: none; }
   .yh-btn:hover:not(:disabled) { transform: none; }
   .yh-popover { animation: none; }
 }
@@ -91,12 +112,5 @@ ${avatarColors.map((background, index) => `.yh-avatar--tone-${index} { backgroun
 
 /** Adds the stylesheet once per page, before the first component paints, wherever the components are used. */
 export function ensureUiStyles() {
-  if (typeof document === 'undefined' || document.getElementById(STYLESHEET_ID)) {
-    return;
-  }
-
-  const style = document.createElement('style');
-  style.id = STYLESHEET_ID;
-  style.textContent = UI_CSS;
-  document.head.appendChild(style);
+  ensureStylesheet(STYLESHEET_ID, UI_CSS);
 }

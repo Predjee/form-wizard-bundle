@@ -28,7 +28,7 @@ same request every time. Close the dialog and open it again for another refund.
 - The payment provider sends the money back. Most refunds are done at once; some take a while, and the person shows
   "€ 45,00 is on its way to the customer." until the provider confirms it.
 - Each line shows how much of it is refunded ("1 of 2 refunded"), and the block shows the total refunded.
-- The order becomes *Partly refunded*, or *Refunded* once nothing is left. The *Refunded* filter chip finds them.
+- The order becomes *Partly refunded*, or *Refunded* once nothing is left. The *Refunded* view in the inbox finds them.
 - When the form sends invoices, a credit note is created for the refunded lines; see [Invoices](invoices.md).
 - When *Mail when money is refunded* is on (the form's *Payment* tab, off by default), the person gets a mail with a
   link to the credit note.

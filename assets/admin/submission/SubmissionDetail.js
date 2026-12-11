@@ -1,28 +1,18 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Button, Checkbox, Loader } from 'sulu-admin-bundle/components';
-import TextArea from 'sulu-admin-bundle/components/TextArea';
+import { Loader } from 'sulu-admin-bundle/components';
 import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
-import { color, fontSize, space } from '../shared/ui';
-import { loadSubmission, postAction, resendConfirmation, updateSubmission } from './inbox/inboxRequests';
+import { Avatar, Block, Button, CopyChip, Popover, visuallyHidden } from '../shared/ui';
 import CancelDialog from './inbox/CancelDialog';
+import RowBadge from './inbox/RowBadge';
+import { loadSubmission, postAction, resendConfirmation, updateSubmission } from './inbox/inboxRequests';
+import { rowTitle } from './inbox/inboxState';
 import PaneSections from './sections/PaneSections';
 
 const h = React.createElement;
 const t = (key) => translate(`yiggle_hive.submission.inbox.detail.${key}`);
 
-const styles = {
-  body: { display: 'grid', gap: 28 },
-  header: { display: 'grid', gap: space.m, paddingBottom: space.l, borderBottom: `1px solid ${color.line}` },
-  meta: { display: 'flex', flexWrap: 'wrap', gap: 24, color: color.ink },
-  actions: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: space.m },
-  spacer: { flex: '1 1 auto' },
-  handled: { display: 'grid', gap: space.xs },
-  hint: { color: color.muted, fontSize: fontSize.small },
-  noteLabel: { display: 'block', marginBottom: 6, fontSize: fontSize.body },
-  save: { marginTop: space.s },
-  error: { color: color.bad },
-};
+const NOTE_MAX_LENGTH = 10000;
 
 const notify = (type, text) => snackbarStore.add({ type, text }, 6000);
 
@@ -77,7 +67,7 @@ export default function SubmissionDetail({ id, name, editable, deletable, onChan
     refresh();
   }, [refresh]);
 
-  // `busy` blocks a second click before the request returns; the buttons show it as loading.
+  // `busy` blocks a second click before the request returns; the buttons stay disabled until then.
   const run = (key, request, onError) => {
     if (busy !== null) {
       return;
@@ -103,57 +93,71 @@ export default function SubmissionDetail({ id, name, editable, deletable, onChan
     );
 
   if (error) {
-    return h('p', { style: styles.error, role: 'alert' }, t('error'));
+    return h('p', { className: 'hive-detail__error', role: 'alert' }, t('error'));
   }
   if (!detail) {
     return h(Loader);
   }
 
   const noteId = `hive-internal-note-${id}`;
+  const title = name || rowTitle(detail.row);
+  const followsUp = detail.followUp === true;
+  const canCancel = editable && detail.cancellable === true;
 
-  return h(
-    'div',
-    { style: styles.body },
-    h('header', { style: styles.header },
-      h('div', { style: styles.meta },
-        h('span', null, `${t('reference')}: `, h('strong', null, detail.reference)),
-        h('span', null, `${t('status')}: `, h('strong', null, detail.status)),
-      ),
-      h('div', { style: styles.actions },
-        detail.followUp === true
-          ? h('div', { style: styles.handled },
-            h(Checkbox, {
-              checked: Boolean(detail.handled),
-              disabled: !editable || busy !== null,
-              onChange: toggleHandled,
-            }, t('handled')),
-            h('span', { style: styles.hint }, t('handled_hint')),
-          )
+  const noteBlock = h(Block, { key: 'note', title: t('note') },
+    h('label', { htmlFor: noteId, style: visuallyHidden }, t('internal_note')),
+    h('textarea', {
+      id: noteId,
+      className: 'hive-note',
+      value: note,
+      maxLength: NOTE_MAX_LENGTH,
+      disabled: !editable,
+      placeholder: t('note_placeholder'),
+      onChange: (event) => setNote(event.target.value),
+    }),
+    editable && note !== (detail.internalNote || '')
+      ? h('div', { className: 'hive-note__save' },
+        h(Button, { variant: 'primary', small: true, disabled: busy !== null, 'aria-busy': busy === 'save' ? 'true' : undefined, onClick: saveNote }, translate('sulu_admin.save')))
+      : null);
+
+  return h(React.Fragment, null,
+    h('header', { className: 'hive-detail__head' },
+      h('div', { className: 'hive-detail__who' },
+        h(Avatar, { name: title, colorKey: id }),
+        h('div', null,
+          h('h2', { className: 'hive-detail__name' }, title),
+          h('div', { className: 'hive-detail__tags' },
+            h(CopyChip, { text: detail.reference }),
+            h(RowBadge, { row: detail.row, followUp: followsUp })))),
+      h('div', { className: 'hive-detail__actions' },
+        followsUp && editable
+          ? h(Button, {
+            variant: detail.handled ? 'ghost' : 'accent',
+            icon: detail.handled ? null : 'check',
+            disabled: busy !== null,
+            'aria-busy': busy === 'save' ? 'true' : undefined,
+            onClick: () => toggleHandled(!detail.handled),
+          }, detail.handled ? t('mark_not_handled') : t('handled'))
           : null,
-        h('span', { style: styles.spacer }),
         editable
-          ? h(Button, { skin: 'secondary', icon: 'su-envelope', loading: busy === 'resend', disabled: busy !== null, onClick: resend }, translate('yiggle_hive.submission.inbox.resend.button'))
+          ? h(Button, { icon: 'mail', disabled: busy !== null, 'aria-busy': busy === 'resend' ? 'true' : undefined, onClick: resend }, translate('yiggle_hive.submission.inbox.resend.button'))
           : null,
-        editable && detail.cancellable === true
-          ? h(Button, { skin: 'secondary', icon: 'su-ban', disabled: busy !== null, onClick: () => setCancelOpen(true) }, t('cancel'))
-          : null,
-        deletable
-          ? h(Button, { skin: 'secondary', icon: 'su-trash-alt', disabled: busy !== null, onClick: onDelete }, t('delete'))
-          : null,
-      ),
-      h('div', null,
-        h('label', { htmlFor: noteId, style: styles.noteLabel }, t('internal_note')),
-        h(TextArea, { id: noteId, disabled: !editable, maxCharacters: 10000, onChange: (value) => setNote(value || ''), value: note }),
-        editable && note !== (detail.internalNote || '')
-          ? h('div', { style: styles.save }, h(Button, { skin: 'primary', loading: busy === 'save', disabled: busy !== null, onClick: saveNote }, translate('sulu_admin.save')))
-          : null,
-      ),
-    ),
-    h(PaneSections, { sections: detail.sections, post: postAction, onDone: actionDone }),
+        canCancel || deletable
+          ? h(Popover, { label: t('more'), icon: 'more', iconOnly: true, small: false, variant: 'ghost', align: 'end', menu: true }, ({ close }) => [
+            canCancel
+              ? h(Button, { key: 'cancel', variant: 'ghost', disabled: busy !== null, onClick: () => { close(); setCancelOpen(true); } }, t('cancel'))
+              : null,
+            deletable
+              ? h(Button, { key: 'delete', variant: 'ghost', disabled: busy !== null, onClick: () => { close(); onDelete(); } }, t('delete'))
+              : null,
+          ])
+          : null)),
+    h('div', { className: 'hive-detail__blocks' },
+      h(PaneSections, { sections: detail.sections, post: postAction, onDone: actionDone, beforeHistory: noteBlock })),
     cancelOpen
       ? h(CancelDialog, {
         id,
-        name: name ?? '',
+        name: title,
         onClose: () => setCancelOpen(false),
         onDone: (message) => {
           setCancelOpen(false);
