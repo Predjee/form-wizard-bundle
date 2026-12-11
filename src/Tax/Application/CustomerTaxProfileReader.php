@@ -77,7 +77,7 @@ final readonly class CustomerTaxProfileReader
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
                 $role = FieldRole::fromConfig($field->getConfig()['role'] ?? null);
-                if ($role !== null && $role->fitsType($field->getType()) && \array_key_exists($field->getName(), $stepData)) {
+                if ($role !== null && \array_key_exists($field->getName(), $stepData)) {
                     $answers[$role->value] ??= $stepData[$field->getName()];
                 }
             }

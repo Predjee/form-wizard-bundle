@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Form\Application\Condition;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FixedOptionsFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\FieldType\RowContainerFieldTypeInterface;
 
 /**
  * Per field type: the condition operators it supports and the kind of value a rule compares against
@@ -24,7 +25,7 @@ final readonly class ConditionFieldTypes
     /**
      * Types with options of their own (FixedOptionsFieldTypeInterface) list the stored values under `choices`.
      *
-     * @return array<string, array{operators: list<string>, values: string, choices?: list<string>}>
+     * @return array<string, array{operators: list<string>, values: string, answers: bool, rows: bool, choices?: list<string>}>
      */
     public function all(): array
     {
@@ -36,6 +37,8 @@ final readonly class ConditionFieldTypes
                     array_values($handler->getSupportedConditionOperators()),
                 ),
                 'values' => $handler->getValueKind()->value,
+                'answers' => $handler->takesAnswers(),
+                'rows' => $handler instanceof RowContainerFieldTypeInterface,
             ];
             if ($handler instanceof FixedOptionsFieldTypeInterface) {
                 $types[$key]['choices'] = $handler->getFixedOptionValues();

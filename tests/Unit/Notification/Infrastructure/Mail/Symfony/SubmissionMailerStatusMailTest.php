@@ -21,13 +21,13 @@ use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\Hive\Payment\Application\Mail\PaymentMailContextProvider;
 use Yiggle\Hive\Payment\Application\PaymentRetryUrlGeneratorInterface;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
-use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tests\Support\Notification\BuildsSubmissionMailer;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Payment\InMemorySubmissionPayments;
 use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
+use Yiggle\Hive\Tests\Support\Submission\FieldValueMappers;
 
 final class SubmissionMailerStatusMailTest extends TestCase
 {
@@ -116,7 +116,7 @@ final class SubmissionMailerStatusMailTest extends TestCase
         $urls = $this->createStub(PaymentRetryUrlGeneratorInterface::class);
         $urls->method('generate')->willReturn('https://example.test/_wizard/pay/sub?fw_sig=x');
 
-        $notifier = self::submissionMailer($mailer, new FieldValueMapper(), new IdentityTranslator(), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator, contextProviders: [
+        $notifier = self::submissionMailer($mailer, FieldValueMappers::core(), new IdentityTranslator(), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator, contextProviders: [
             new PaymentMailContextProvider(new InMemorySubmissionPayments(), PaymentProfiles::charges(new InMemoryFormPaymentSettings()), new IdentityTranslator(), $urls),
         ]);
         $result = $notifier->sendStatusMail($submission, StatusMailType::PaymentReminder);

@@ -79,7 +79,7 @@ final class TaxIdStepTypeExtension extends AbstractTypeExtension
     {
         foreach ($step->getStepFields() as $stepField) {
             $field = $stepField->getField();
-            if (FieldRole::fromConfig($field->getConfig()['role'] ?? null) === FieldRole::TaxId && FieldRole::TaxId->fitsType($field->getType())) {
+            if (FieldRole::fromConfig($field->getConfig()['role'] ?? null) === FieldRole::TaxId) {
                 return $field->getName();
             }
         }

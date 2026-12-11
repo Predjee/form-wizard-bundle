@@ -11,6 +11,7 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\EmailAnswerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
@@ -19,7 +20,7 @@ use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
  * @internal Built-in field type handler.
  */
 #[AsFieldType(self::KEY)]
-final class EmailFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface, PrefillableFieldTypeInterface
+final class EmailFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface, PrefillableFieldTypeInterface, EmailAnswerInterface
 {
     public const string KEY = CoreFieldType::EMAIL;
 

@@ -57,7 +57,7 @@ final readonly class PersonNameSubmissionListColumn implements SubmissionListCol
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
                 $role = FieldRole::fromConfig($field->getConfig()['role'] ?? null);
-                if ($role !== null && \in_array($role, self::NAME_ROLES, true) && $role->fitsType($field->getType())) {
+                if ($role !== null && \in_array($role, self::NAME_ROLES, true)) {
                     $byRole[$role->value] ??= [
                         'step' => $step->getUuid(),
                         'field' => $field->getName(),

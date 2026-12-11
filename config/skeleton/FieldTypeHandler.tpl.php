@@ -79,6 +79,11 @@ final class <?= $class_name ?> implements FieldTypeHandlerInterface, WebsiteFiel
         return FieldValueKind::Text;
     }
 
+    public function getFieldRoles(): array
+    {
+        return [];
+    }
+
     public function getAdminIcon(): string
     {
         return 'su-pen';

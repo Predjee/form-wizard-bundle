@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Unit\Form\Application\Validation;
 
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Translation\IdentityTranslator;
+use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
 use Yiggle\Hive\Form\Application\Validation\FormDefinitionValidator;
 use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
@@ -24,6 +26,8 @@ use Yiggle\Hive\Payment\Application\Validation\PaymentDefinitionCheck;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Pricing\Domain\FieldType\FieldPriceInterface;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\CountryFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\RepeatableGroupFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\TextFieldTypeHandler;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
 use Yiggle\Hive\Tests\Support\Pricing\FieldPrices;
@@ -325,11 +329,11 @@ final class FormDefinitionValidatorTest extends TestCase
         $plain = $this->createStub(FieldTypeHandlerInterface::class);
         $priced = $this->createStub(FieldTypeHandlerInterface::class);
         $handlers = [
-            'text' => $plain,
+            'text' => new TextFieldTypeHandler(),
             'email' => $plain,
             'choice' => $plain,
             CoreFieldType::COUNTRY => new CountryFieldTypeHandler(new IdentityTranslator()),
-            CoreFieldType::REPEATABLE_GROUP => $plain,
+            CoreFieldType::REPEATABLE_GROUP => new RepeatableGroupFieldTypeHandler(new FieldTypeRegistry(new ServiceLocator([])), new IdentityTranslator(), 50),
             'priced' => $priced,
         ];
 

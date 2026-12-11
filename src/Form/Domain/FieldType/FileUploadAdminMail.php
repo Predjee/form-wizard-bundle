@@ -9,7 +9,7 @@ use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 /**
  * How a file upload field hands its files to the admin mail: as a download link (default) or as attachments.
  *
- * @internal
+ * @api
  */
 enum FileUploadAdminMail: string
 {

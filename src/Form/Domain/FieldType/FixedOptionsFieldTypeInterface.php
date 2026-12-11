@@ -8,7 +8,7 @@ namespace Yiggle\Hive\Form\Domain\FieldType;
  * A field type whose options come with the type instead of from the editor, such as the country list. Conditions,
  * export filters and the definition check offer and accept exactly these values.
  *
- * @internal
+ * @api
  */
 interface FixedOptionsFieldTypeInterface
 {

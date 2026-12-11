@@ -3,6 +3,7 @@ import { toJS } from 'mobx';
 import { Checkbox, Dialog, Input, SingleSelect } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
 import { earlierSources, sourceKey } from '../../form/conditionSources';
+import { fieldType } from './mailVariables';
 import { isSatisfied } from '../../shared/condition_rules.js';
 import { color, fontSize, space } from '../../shared/ui/tokens';
 
@@ -10,7 +11,6 @@ const h = React.createElement;
 const t = (key) => translate(`yiggle_hive.mail.preview.${key}`);
 const tc = (key) => translate(`yiggle_hive.form.condition.${key}`);
 
-const YES_NO_TYPES = ['checkbox', 'checkbox_with_price', 'consent'];
 
 const styles = {
   intro: { margin: `0 0 ${space.l}px`, color: color.muted },
@@ -31,11 +31,12 @@ const strip = (html) => {
 const hasRules = (conditions) => conditions && Array.isArray(conditions.rules) && conditions.rules.length > 0;
 
 function AnswerInput({ source, value, onChange }) {
-  if (YES_NO_TYPES.includes(source.type)) {
+  const type = fieldType(source.type);
+  if (type?.operators?.includes('is_checked')) {
     return h(Checkbox, { checked: value === true, onChange: (checked) => onChange(checked) }, tc('yes'));
   }
 
-  const options = source.type === 'radio_with_price'
+  const options = type?.values === 'yes_no'
     ? [{ value: '1', label: source.data.yesLabel || tc('yes') }, { value: '0', label: source.data.noLabel || tc('no') }]
     : (Array.isArray(source.data.options) ? source.data.options : [])
       .filter((option) => option && option.value !== undefined && String(option.value) !== '')

@@ -9,13 +9,16 @@ use Symfony\Component\Intl\Countries;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AnswerDisplayInterface;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\FieldType\FieldValueKind;
 use Yiggle\Hive\Form\Domain\FieldType\FixedOptionsFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Shared\Domain\Country\EuMemberStates;
+use Yiggle\Hive\Submission\Application\FieldValue\CountryName;
 use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
@@ -25,7 +28,7 @@ use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
  * @internal Built-in field type handler.
  */
 #[AsFieldType(self::KEY)]
-final class CountryFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface, FixedOptionsFieldTypeInterface, PrefillableFieldTypeInterface
+final class CountryFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface, FixedOptionsFieldTypeInterface, PrefillableFieldTypeInterface, AnswerDisplayInterface
 {
     public const string KEY = CoreFieldType::COUNTRY;
 
@@ -38,6 +41,18 @@ final class CountryFieldTypeHandler extends AbstractFieldTypeHandler implements 
     public function getValueKind(): FieldValueKind
     {
         return FieldValueKind::Options;
+    }
+
+    #[\Override]
+    public function displayValue(array $config, mixed $value): mixed
+    {
+        return CountryName::fromValue($value);
+    }
+
+    #[\Override]
+    public function getFieldRoles(): array
+    {
+        return [FieldRole::BillingCountry];
     }
 
     #[\Override]

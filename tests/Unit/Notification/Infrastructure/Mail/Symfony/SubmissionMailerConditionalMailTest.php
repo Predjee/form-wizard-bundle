@@ -18,9 +18,9 @@ use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Form\Domain\Receipt\Receipt;
-use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Tests\Support\Notification\BuildsSubmissionMailer;
+use Yiggle\Hive\Tests\Support\Submission\FieldValueMappers;
 
 final class SubmissionMailerConditionalMailTest extends TestCase
 {
@@ -128,7 +128,7 @@ final class SubmissionMailerConditionalMailTest extends TestCase
         $calculator = $this->createStub(PriceCalculatorInterface::class);
         $calculator->method('getReceipt')->willReturn(new Receipt([], 0));
 
-        self::submissionMailer($mailer, new FieldValueMapper(), $this->createStub(TranslatorInterface::class), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator)
+        self::submissionMailer($mailer, FieldValueMappers::core(), $this->createStub(TranslatorInterface::class), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator)
             ->sendSubmissionMails($wizard, $submission);
 
         self::assertCount(2, $sent);

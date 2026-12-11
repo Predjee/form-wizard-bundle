@@ -22,10 +22,10 @@ use Yiggle\Hive\Submission\Application\Admin\SectionActionTone;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailBuilder;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailContributorInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
-use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Domain\Model\FormDefinitionRecord;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+use Yiggle\Hive\Tests\Support\Submission\FieldValueMappers;
 
 final class SubmissionDetailBuilderTest extends TestCase
 {
@@ -183,7 +183,7 @@ final class SubmissionDetailBuilderTest extends TestCase
 
         $fieldTypes = $this->createStub(FieldTypeRegistryInterface::class);
         $fieldTypes->method('takesAnswers')->willReturn(true);
-        $builder = new SubmissionDetailBuilder(new FieldValueMapper(), new ConditionEvaluator(), $fieldTypes, new IdentityTranslator(), $this->createStub(UrlGeneratorInterface::class));
+        $builder = new SubmissionDetailBuilder(FieldValueMappers::core(), new ConditionEvaluator(), $fieldTypes, new IdentityTranslator(), $this->createStub(UrlGeneratorInterface::class));
 
         self::assertSame([
             'label' => 'Participants',
@@ -230,7 +230,7 @@ final class SubmissionDetailBuilderTest extends TestCase
 
         $fieldTypes = $this->createStub(FieldTypeRegistryInterface::class);
         $fieldTypes->method('takesAnswers')->willReturn(true);
-        $builder = new SubmissionDetailBuilder(new FieldValueMapper(), new ConditionEvaluator(), $fieldTypes, new IdentityTranslator(), $this->createStub(UrlGeneratorInterface::class));
+        $builder = new SubmissionDetailBuilder(FieldValueMappers::core(), new ConditionEvaluator(), $fieldTypes, new IdentityTranslator(), $this->createStub(UrlGeneratorInterface::class));
 
         self::assertSame('First name', $builder->build($submission, 'en')['sections'][0]['steps'][0]['answers'][0]['label']);
     }
@@ -297,7 +297,7 @@ final class SubmissionDetailBuilderTest extends TestCase
                 : '/page',
         );
 
-        return new SubmissionDetailBuilder(new FieldValueMapper(), $conditions, $fieldTypes, new IdentityTranslator(), $urls, $contributors);
+        return new SubmissionDetailBuilder(FieldValueMappers::core(), $conditions, $fieldTypes, new IdentityTranslator(), $urls, $contributors);
     }
 
     /**

@@ -6,7 +6,6 @@ namespace Yiggle\Hive\Form\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
-use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 
 /**
  * @internal
@@ -132,13 +131,13 @@ final class Field
     }
 
     /**
-     * The key of the source a choice-with-price field takes its options from; other types have none.
+     * The key of the source the field takes its options from; only stored on a type that offers option sources.
      */
     public function getOptionSource(): ?string
     {
         $source = $this->config['optionSource'] ?? null;
 
-        return $this->type === CoreFieldType::CHOICE_WITH_PRICE && \is_string($source) && $source !== '' ? $source : null;
+        return \is_string($source) && $source !== '' ? $source : null;
     }
 
     /**

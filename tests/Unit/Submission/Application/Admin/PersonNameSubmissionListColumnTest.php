@@ -52,7 +52,7 @@ final class PersonNameSubmissionListColumnTest extends TestCase
         $form = new Form('form');
         $step = new Step('about');
         self::field($step, 'city', CoreFieldType::TEXT, null);
-        self::field($step, 'country', CoreFieldType::COUNTRY, 'first_name');
+        self::field($step, 'country', CoreFieldType::COUNTRY, null);
         $form->addStep($step);
 
         self::assertSame([], new PersonNameSubmissionListColumn()->columns([

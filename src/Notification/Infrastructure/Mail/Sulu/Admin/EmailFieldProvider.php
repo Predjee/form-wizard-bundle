@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Admin;
 
 use Symfony\Component\HttpFoundation\RequestStack;
+use Yiggle\Hive\Form\Domain\FieldType\EmailAnswerInterface;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 
 /**
@@ -15,6 +17,7 @@ final readonly class EmailFieldProvider
     public function __construct(
         private FormRepositoryInterface $repository,
         private RequestStack $requestStack,
+        private FieldTypeRegistryInterface $fieldTypes,
     ) {
     }
 
@@ -44,7 +47,7 @@ final readonly class EmailFieldProvider
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
 
-                if ($field->getType() !== 'email') {
+                if (! $this->fieldTypes->has($field->getType()) || ! $this->fieldTypes->get($field->getType()) instanceof EmailAnswerInterface) {
                     continue;
                 }
 

@@ -9,6 +9,7 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
@@ -20,6 +21,12 @@ use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 final class TextFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface, PrefillableFieldTypeInterface
 {
     public const string KEY = CoreFieldType::TEXT;
+
+    #[\Override]
+    public function getFieldRoles(): array
+    {
+        return [FieldRole::FirstName, FieldRole::LastName, FieldRole::CompanyName, FieldRole::TaxId, FieldRole::BillingRegion, FieldRole::BillingPostalCode];
+    }
 
     #[\Override]
     public function getSymfonyType(): string

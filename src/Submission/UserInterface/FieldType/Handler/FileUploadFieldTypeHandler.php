@@ -9,6 +9,7 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FileAnswerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FileUploadAdminMail;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Form\Domain\Model\FileKind;
@@ -19,7 +20,7 @@ use Yiggle\Hive\Submission\UserInterface\Form\Type\FileUploadType;
  * @internal Built-in field type handler.
  */
 #[AsFieldType(self::KEY)]
-final class FileUploadFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface
+final class FileUploadFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface, FileAnswerInterface
 {
     public const string KEY = CoreFieldType::FILE_UPLOAD;
 
@@ -27,6 +28,12 @@ final class FileUploadFieldTypeHandler extends AbstractFieldTypeHandler implemen
         #[Autowire(param: 'yiggle_hive.uploads.max_file_size_mb')]
         private readonly int $maxFileSizeMb = 10,
     ) {
+    }
+
+    #[\Override]
+    public function adminMail(array $config): FileUploadAdminMail
+    {
+        return FileUploadAdminMail::fromConfig($config);
     }
 
     #[\Override]

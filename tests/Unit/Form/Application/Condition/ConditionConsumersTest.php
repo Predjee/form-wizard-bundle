@@ -23,7 +23,6 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Pricing\Application\PriceCalculator;
 use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
-use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Application\Flow\SubmissionCreator;
 use Yiggle\Hive\Submission\Application\Flow\SubmissionFlowData;
 use Yiggle\Hive\Submission\Domain\Event\SubmissionCreatedEvent;
@@ -34,6 +33,7 @@ use Yiggle\Hive\Tests\Support\Payment\BuildsPaymentCompletionGate;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
 use Yiggle\Hive\Tests\Support\Pricing\FieldPrices;
+use Yiggle\Hive\Tests\Support\Submission\FieldValueMappers;
 use Yiggle\Hive\Tests\Support\Tax\EuVatTaxes;
 
 final class ConditionConsumersTest extends TestCase
@@ -76,7 +76,7 @@ final class ConditionConsumersTest extends TestCase
         $submission = new Submission($wizard, 'submission');
         $submission->recordAnswers($this->answers());
         $submission->complete();
-        $exporter = new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($this->calculator()), new FieldValueMapper(), $this->translator(), new ConditionEvaluator(), new \Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])), payments: PaymentProfiles::of($this->paymentSettings, FieldPrices::calculator()));
+        $exporter = new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($this->calculator()), FieldValueMappers::core(), $this->translator(), new ConditionEvaluator(), new \Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])), payments: PaymentProfiles::of($this->paymentSettings, FieldPrices::calculator()));
         $headers = $exporter->buildHeaders($wizard);
         $rows = $exporter->rowsForSubmission($wizard, $submission);
         self::assertContains('Extra', $headers);
@@ -109,7 +109,7 @@ final class ConditionConsumersTest extends TestCase
 
             return true;
         }));
-        $notifier = self::submissionMailer($mailer, new FieldValueMapper(), $this->translator(), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $this->createStub(\Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface::class));
+        $notifier = self::submissionMailer($mailer, FieldValueMappers::core(), $this->translator(), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $this->createStub(\Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface::class));
         $notifier->sendSubmissionMails($wizard, $submission);
     }
 

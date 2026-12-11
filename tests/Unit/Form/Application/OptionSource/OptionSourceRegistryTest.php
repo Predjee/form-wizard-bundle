@@ -51,24 +51,6 @@ final class OptionSourceRegistryTest extends TestCase
         self::assertSame('workshops', $field->getConfig()['optionSource']);
     }
 
-    public function testOnlyAChoiceWithPriceFieldTakesASource(): void
-    {
-        $field = $this->field([
-            'optionSource' => 'workshops',
-            'options' => [[
-                'value' => 'own',
-                'label' => 'Own',
-            ]],
-        ], CoreFieldType::TEXT);
-
-        $this->registry([
-            'workshops' => new WorkshopOptionSource(),
-        ])->applyTo($field);
-
-        self::assertNull($field->getOptionSource());
-        self::assertSame(['own'], array_column($field->getConfig()['options'], 'value'));
-    }
-
     public function testAnUnknownSourceOffersNothing(): void
     {
         $field = $this->field([

@@ -15,10 +15,11 @@ use Yiggle\Hive\Form\Application\Pricing\NullPriceCalculator;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Application\Pricing\TaxRatePercentagesInterface;
 use Yiggle\Hive\Form\Domain\FieldType\AdminFieldTypeInterface;
-use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\FieldType\FixedValueFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\FieldType\OptionSourceFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 
 /**
@@ -66,7 +67,7 @@ final readonly class FieldMetadataFactory
         $this->settings->addCommon($fieldType, $locale, $handler->takesAnswers());
 
         // Row fields are stored inside their group, not as fields of their own, so only a form's fields take sources.
-        $sources = $prefillable && $key === CoreFieldType::CHOICE_WITH_PRICE ? $this->optionSources->labels() : [];
+        $sources = $prefillable && $handler instanceof OptionSourceFieldTypeInterface ? $this->optionSources->labels() : [];
         $priced = $this->prices->pricesFieldType($key);
         foreach ($this->withoutAbsentParts($handler->getSuluProperties(), $key) as $propertyConfig) {
             if ($sources !== [] && ($propertyConfig['name'] ?? null) === 'options') {
@@ -81,7 +82,7 @@ final readonly class FieldMetadataFactory
         }
 
         $roles = array_values(array_filter(
-            FieldRole::forType($key),
+            $handler->getFieldRoles(),
             fn (FieldRole $role): bool => ! $role->isForPayments() || $this->payments->offersPayments(),
         ));
         if ($prefillable && $roles !== []) {
@@ -89,7 +90,7 @@ final readonly class FieldMetadataFactory
         }
 
         if ($prefillable && $handler instanceof PrefillableFieldTypeInterface) {
-            $this->settings->addPrefill($fieldType, $locale, $key !== CoreFieldType::HIDDEN);
+            $this->settings->addPrefill($fieldType, $locale, ! $handler instanceof FixedValueFieldTypeInterface);
         }
 
         return $fieldType;

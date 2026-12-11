@@ -6,6 +6,9 @@ namespace Yiggle\Hive\Form\Application\Admin;
 
 use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
 use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
+use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\FieldType\OptionSourceFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Shared\Application\Url\SubmissionFlowQuery;
 
@@ -21,6 +24,7 @@ final readonly class FormStructureRules
     private const string FIELD_NAME = '/^[A-Za-z0-9_][A-Za-z0-9_-]{0,63}$/D';
 
     public function __construct(
+        private FieldTypeRegistryInterface $fieldTypes,
         private FormKindRegistry $kinds = new FormKindRegistry(),
     ) {
     }
@@ -66,6 +70,31 @@ final readonly class FormStructureRules
         foreach ($kind->requiredSteps() as $required) {
             if (! isset($present[$required->key])) {
                 throw new InvalidFormDefinition(\sprintf('The step "%s" is needed for this kind of form and cannot be removed.', $required->title));
+            }
+        }
+    }
+
+    /**
+     * A role or an option source is only stored on a field whose type offers it, so readers can trust the config.
+     */
+    public function assertFieldCapabilities(FormInterface $form): void
+    {
+        foreach ($form->getSteps() as $step) {
+            foreach ($step->getStepFields() as $stepField) {
+                $field = $stepField->getField();
+                if (! $this->fieldTypes->has($field->getType())) {
+                    continue;
+                }
+                $type = $this->fieldTypes->get($field->getType());
+                $config = $field->getConfig();
+                $role = FieldRole::fromConfig($config['role'] ?? null);
+                $label = $field->getLabel() ?: $field->getName();
+                if ($role !== null && ! \in_array($role, $type->getFieldRoles(), true)) {
+                    throw new InvalidFormDefinition(\sprintf('The field "%s" cannot be used for these details.', $label), stepId: $step->getUuid(), fieldId: $stepField->getUuid());
+                }
+                if (\is_string($config['optionSource'] ?? null) && $config['optionSource'] !== '' && ! $type instanceof OptionSourceFieldTypeInterface) {
+                    throw new InvalidFormDefinition(\sprintf('The field "%s" cannot take its options from a list.', $label), stepId: $step->getUuid(), fieldId: $stepField->getUuid());
+                }
             }
         }
     }

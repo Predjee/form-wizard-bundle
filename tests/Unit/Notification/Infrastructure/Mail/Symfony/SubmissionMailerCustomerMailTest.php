@@ -11,9 +11,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Mail\MailBranding;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Model\MailSettings;
-use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Tests\Support\Notification\BuildsSubmissionMailer;
+use Yiggle\Hive\Tests\Support\Submission\FieldValueMappers;
 
 final class SubmissionMailerCustomerMailTest extends TestCase
 {
@@ -21,7 +21,7 @@ final class SubmissionMailerCustomerMailTest extends TestCase
 
     public function testItSendsCustomerMailWhenCustomerEmailFieldIsValid(): void
     {
-        $fieldValueMapper = new FieldValueMapper();
+        $fieldValueMapper = FieldValueMappers::core();
         $translationInterface = $this->createStub(TranslatorInterface::class);
         $mailer = $this->createMock(MailerInterface::class);
         $mailer->expects(self::once())
@@ -64,7 +64,7 @@ final class SubmissionMailerCustomerMailTest extends TestCase
 
     public function testItResendsTheCustomerMailOnRequest(): void
     {
-        $fieldValueMapper = new FieldValueMapper();
+        $fieldValueMapper = FieldValueMappers::core();
         $translationInterface = $this->createStub(TranslatorInterface::class);
         $mailer = $this->createMock(MailerInterface::class);
         $mailer->expects(self::once())

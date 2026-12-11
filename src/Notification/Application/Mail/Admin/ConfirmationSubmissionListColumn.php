@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Notification\Application\Mail\Admin;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\EmailAnswerInterface;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Notification\Application\Mail\MessageHandler\SendConfirmationMailsHandler;
 use Yiggle\Hive\Notification\Application\Mail\Port\CustomerMailerInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\SentMailQueryInterface;
@@ -24,6 +25,7 @@ final readonly class ConfirmationSubmissionListColumn implements SubmissionListC
         private CustomerMailerInterface $customerMailer,
         private SentMailQueryInterface $sentMails,
         private TranslatorInterface $translator,
+        private FieldTypeRegistryInterface $fieldTypes,
     ) {
     }
 
@@ -40,7 +42,7 @@ final readonly class ConfirmationSubmissionListColumn implements SubmissionListC
             $address = $this->customerMailer->customerAddress($submission);
             $mailed = $address !== null && ! $submission->getForm()->getMailSettings()->isDisableCustomerMails();
             $columns[$submission->getUuid()] = [
-                'email' => $address ?? self::firstEmailAnswer($submission),
+                'email' => $address ?? $this->firstEmailAnswer($submission),
                 'confirmation' => $this->confirmation($submission, $mailed ? $sentAt[$submission->getUuid()] ?? null : null, $mailed, $locale),
             ];
         }
@@ -68,14 +70,14 @@ final readonly class ConfirmationSubmissionListColumn implements SubmissionListC
     /**
      * Without a confirmation address the first e-mail answer still tells people apart in the list.
      */
-    private static function firstEmailAnswer(SubmissionInterface $submission): ?string
+    private function firstEmailAnswer(SubmissionInterface $submission): ?string
     {
         $data = $submission->getData();
         foreach ($submission->getForm()->getOrderedSteps() as $step) {
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
                 $answer = \is_array($data[$step->getUuid()] ?? null) ? ($data[$step->getUuid()][$field->getName()] ?? null) : null;
-                if ($field->getType() === CoreFieldType::EMAIL && \is_string($answer) && filter_var($answer, \FILTER_VALIDATE_EMAIL)) {
+                if ($this->fieldTypes->has($field->getType()) && $this->fieldTypes->get($field->getType()) instanceof EmailAnswerInterface && \is_string($answer) && filter_var($answer, \FILTER_VALIDATE_EMAIL)) {
                     return $answer;
                 }
             }

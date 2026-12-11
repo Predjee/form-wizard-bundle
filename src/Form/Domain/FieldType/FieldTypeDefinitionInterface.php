@@ -39,4 +39,11 @@ interface FieldTypeDefinitionInterface
      * What a condition or an export filter compares the answer with.
      */
     public function getValueKind(): FieldValueKind;
+
+    /**
+     * The roles a field of this type may hold, such as billing country or tax number.
+     *
+     * @return list<FieldRole>
+     */
+    public function getFieldRoles(): array;
 }

@@ -10,13 +10,22 @@ export const setGeneralVariables = (names) => {
 
 export const generalVariables = () => [...general];
 
-const DISPLAY_ONLY_TYPES = ['content_block'];
+let fieldTypes = {};
+
+// Set from the admin config (yiggle_hive_notification.fieldTypes): per field type whether it takes answers and repeats
+// row fields, so a type of a host package takes part like a bundle type.
+export const setFieldTypes = (types) => {
+  fieldTypes = types && typeof types === 'object' ? { ...types } : {};
+};
+
+export const fieldType = (type) => fieldTypes[type] ?? null;
+
+const takesAnswers = (type) => fieldTypes[type]?.answers !== false;
+const repeatsRows = (type) => fieldTypes[type]?.rows === true;
 
 export const token = (name) => `{{${name}}}`;
 
-const REPEATABLE_GROUP = 'wizard_repeatable_group';
-
-const named = (field) => field && typeof field.name === 'string' && field.name.trim() !== '' && !DISPLAY_ONLY_TYPES.includes(field.type);
+const named = (field) => field && typeof field.name === 'string' && field.name.trim() !== '' && takesAnswers(field.type);
 
 // {{#group}} … {{/group}} repeats its content once per row; inside it {{nr}} and the row fields are available.
 export const loopBlock = (name, rowFields) => [
@@ -51,7 +60,7 @@ export function mailVariables(steps, labels, blocks = false) {
     (Array.isArray(step?.fields) ? step.fields : []).filter(named).flatMap((field) => {
       const prefix = `${labels.step} ${index + 1}`;
 
-      return field.type === REPEATABLE_GROUP && labels.group
+      return repeatsRows(field.type) && labels.group
         ? groupVariables(field, prefix, labels, blocks)
         : [{ token: token(field.name), label: `${prefix} · ${field.label || field.name}` }];
     }),

@@ -8,7 +8,7 @@ import MailVariablePlugin from './MailVariablePlugin';
 import settingsSectionRegistry from '../../shared/settings/settingsSectionRegistry';
 import { MAIL_SETTINGS_EXTENSIONS } from './settings/mailSettingsExtensions';
 import TestMailToolbarAction from './TestMailToolbarAction';
-import { setGeneralVariables } from './mailVariables';
+import { setFieldTypes, setGeneralVariables } from './mailVariables';
 
 export function registerMail() {
   formToolbarActionRegistry.add('yiggle_hive.test_mail', TestMailToolbarAction);
@@ -18,5 +18,8 @@ export function registerMail() {
   ckeditorPluginRegistry.add(MailVariablePlugin);
   Object.entries(MAIL_SETTINGS_EXTENSIONS).forEach(([sectionKey, extension]) => settingsSectionRegistry.add(sectionKey, extension));
 
-  initializer.addUpdateConfigHook('yiggle_hive_notification', (config) => setGeneralVariables(config?.generalMailVariables));
+  initializer.addUpdateConfigHook('yiggle_hive_notification', (config) => {
+    setGeneralVariables(config?.generalMailVariables);
+    setFieldTypes(config?.fieldTypes);
+  });
 }

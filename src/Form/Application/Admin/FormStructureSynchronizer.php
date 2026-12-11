@@ -25,8 +25,8 @@ final readonly class FormStructureSynchronizer
     public function __construct(
         private FormRepositoryInterface $forms,
         private StepFieldRemoverInterface $stepFields,
+        private FormStructureRules $rules,
         private AdminConditionParser $conditions = new AdminConditionParser(),
-        private FormStructureRules $rules = new FormStructureRules(),
         private OptionSourceRegistry $optionSources = new OptionSourceRegistry(),
     ) {
     }
@@ -57,6 +57,7 @@ final readonly class FormStructureSynchronizer
         $this->removeDropped($form, $existingFields, $keep, $keptFields);
 
         $this->rules->assertKindRules($form);
+        $this->rules->assertFieldCapabilities($form);
     }
 
     /**

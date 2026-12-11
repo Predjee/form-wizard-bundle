@@ -10,9 +10,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Mail\MailBranding;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Model\MailSettings;
-use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Tests\Support\Notification\BuildsSubmissionMailer;
+use Yiggle\Hive\Tests\Support\Submission\FieldValueMappers;
 
 final class SubmissionMailerInvalidReceiversTest extends TestCase
 {
@@ -20,7 +20,7 @@ final class SubmissionMailerInvalidReceiversTest extends TestCase
 
     public function testItDoesNotSendAdminMailWhenAllReceiverEmailsAreInvalid(): void
     {
-        $fieldValueMapper = new FieldValueMapper();
+        $fieldValueMapper = FieldValueMappers::core();
         $translationInterface = $this->createStub(TranslatorInterface::class);
         $mailer = $this->createMock(MailerInterface::class);
         $mailer->expects(self::never())->method('send');

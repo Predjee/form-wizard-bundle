@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { generalVariables, insertAt, mailVariables, setGeneralVariables } from '../../assets/admin/notification/mail/mailVariables.js';
+import { generalVariables, insertAt, mailVariables, setFieldTypes, setGeneralVariables } from '../../assets/admin/notification/mail/mailVariables.js';
+
+setFieldTypes({ content_block: { answers: false, rows: false }, wizard_repeatable_group: { answers: true, rows: true }, acme_list: { answers: true, rows: true } });
 
 const labels = { step: 'Step', general: { reference: 'Reference', date: 'Date', total: 'Total', payment_status: 'Status', form: 'Form' } };
 
@@ -60,4 +62,12 @@ test('a row field with the same name as a form field is still offered inside the
 
   const tokens = mailVariables(steps, groupLabels, true).slice(5);
   assert.equal(tokens.filter((variable) => variable.token === '{{lastName}}').length, 2);
+});
+
+test('a host field type that repeats rows gets the same group variables as the bundle group', () => {
+  const steps = [{ fields: [{ name: 'team', label: 'Team', type: 'acme_list', rowFields: [{ name: 'member', label: 'Member' }] }] }];
+
+  const groupLabels = { ...labels, group: { repeat: 'Repeat', list: 'All', count: 'Count', all: 'all', in_block: 'in block' } };
+
+  assert.ok(mailVariables(steps, groupLabels).some((variable) => variable.token === '{{team.count}}'));
 });

@@ -27,6 +27,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Payment\InMemorySubmissionPayments;
 use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
+use Yiggle\Hive\Tests\Support\Submission\FieldValueMappers;
 
 final class SubmissionCsvExporterTest extends TestCase
 {
@@ -78,7 +79,7 @@ final class SubmissionCsvExporterTest extends TestCase
             ->expects(self::never())
             ->method('getReceipt');
 
-        $fieldValueMapper = new FieldValueMapper();
+        $fieldValueMapper = FieldValueMappers::core();
 
         $exporter = new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($priceCalculator), $fieldValueMapper, $translator, new \Yiggle\Hive\Form\Application\Condition\ConditionEvaluator(), new \Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])));
 
@@ -148,7 +149,7 @@ final class SubmissionCsvExporterTest extends TestCase
             ->method('getReceipt')
             ->willReturn($receipt);
 
-        $fieldValueMapper = new FieldValueMapper();
+        $fieldValueMapper = FieldValueMappers::core();
 
         $field = new Field();
         $field->rename('participants');
@@ -226,7 +227,7 @@ final class SubmissionCsvExporterTest extends TestCase
             ->expects(self::never())
             ->method('getReceipt');
 
-        $fieldValueMapper = new FieldValueMapper();
+        $fieldValueMapper = FieldValueMappers::core();
 
         $wizard = $this->createConfiguredStub(FormInterface::class, [
             'getSteps' => [],
@@ -253,7 +254,7 @@ final class SubmissionCsvExporterTest extends TestCase
             ->method('getReceipt')
             ->willReturn(new Receipt([], 500));
 
-        $fieldValueMapper = new FieldValueMapper();
+        $fieldValueMapper = FieldValueMappers::core();
 
         $wizard = $this->createConfiguredStub(FormInterface::class, [
             'getSteps' => [],

@@ -9,10 +9,10 @@ use Yiggle\Hive\Form\Application\OptionSource\OptionSourceRegistry;
 use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
-use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FixedOptionsFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\FieldType\RowContainerFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 
@@ -157,7 +157,7 @@ final readonly class FormDefinitionValidator
                 $rowNames[$row['name']] = $row;
             }
         }
-        $problems = $type === CoreFieldType::REPEATABLE_GROUP && $rowNames === [] ? [\sprintf('%s has no fields to repeat.', ucfirst($label))] : [];
+        $problems = $this->fieldTypes->get($type) instanceof RowContainerFieldTypeInterface && $rowNames === [] ? [\sprintf('%s has no fields to repeat.', ucfirst($label))] : [];
 
         foreach ($rowNames as $rowName => $row) {
             $rowLabel = \sprintf('row field "%s" of %s', $rowName, $label);
@@ -242,7 +242,7 @@ final readonly class FormDefinitionValidator
         }
 
         $role = FieldRole::fromConfig($value);
-        if ($role === null || ! $role->fitsType($type)) {
+        if ($role === null || ! \in_array($role, $this->fieldTypes->get($type)->getFieldRoles(), true)) {
             return [\sprintf('%s is used for details this kind of field cannot hold.', ucfirst($label))];
         }
         if (isset($roles[$role->value])) {

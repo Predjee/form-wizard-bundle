@@ -141,12 +141,20 @@ bin/console debug:hive
 
 ## Optional capabilities
 
-Implement these interfaces next to the handler when the field needs them. All live in `Form\Domain\FieldType`.
+Implement these interfaces next to the handler when the field needs them. All live in `Form\Domain\FieldType`. The
+bundle never asks which type a field is, only which of these it implements, so your type takes part in everything a
+bundle type does.
 
 | Interface | Implement it when |
 |-----------|-------------------|
 | `PrefillableFieldTypeInterface` | A page link may fill in the answer (`prefillValue()`). The link is untrusted: return only values the field itself could produce, else `null`. |
-| `FixedValueFieldTypeInterface` | The server always sets the value (`fixedValue()`); a posted value is ignored. |
+| `FixedValueFieldTypeInterface` | The server always sets the value (`fixedValue()`); a posted value is ignored, and a page link cannot lock it. |
+| `FixedOptionsFieldTypeInterface` | The field brings its own options, such as countries (`getFixedOptionValues()`, `getFixedOptionLabel()`); conditions and export filters offer them. |
+| `AnswerDisplayInterface` | The stored answer reads differently for people (`displayValue()`), such as a code shown as its name; the inbox, export, mails and webhook display values use it. |
+| `EmailAnswerInterface` | The answer is an e-mail address, so the confirmation can go to it. |
+| `FileAnswerInterface` | The answer is a list of uploaded files (`adminMail()` says whether the organisation's mail links or attaches them). |
+| `OptionSourceFieldTypeInterface` | The `options` may come from an [option source](option-sources.md) instead of the editor. |
+| `RowContainerFieldTypeInterface` | The field repeats the fields in its `rowFields`, like the repeatable group: it needs at least one, and mails offer a repeat block. |
 
 Override these defaults of `AbstractFieldTypeHandler` where they do not fit:
 
@@ -154,6 +162,8 @@ Override these defaults of `AbstractFieldTypeHandler` where they do not fit:
   and leaves no data in submissions, mails, webhooks or exports.
 - `isAllowedInsideRepeatableGroup()` returns `true`; return `false` when the field cannot repeat, such as a file
   upload.
+- `getFieldRoles()` returns `[]`; return the `FieldRole`s a field of this type may hold, such as
+  `FieldRole::BillingCountry` for a country picker. A role on another type is refused when the form is saved.
 - `getValueKind()` returns `FieldValueKind::Text`; return `Number`, `Date`, `Options` or `YesNo` so conditions and
   export filters offer a number, a date picker or the field's options instead of a text input.
 

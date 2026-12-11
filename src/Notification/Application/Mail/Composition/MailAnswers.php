@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Notification\Application\Mail\Composition;
 
-use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\FieldType\FileAnswerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FileUploadAdminMail;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Notification\Application\Mail\Template\MailVariableBuilder;
@@ -23,6 +24,7 @@ final readonly class MailAnswers
 {
     public function __construct(
         private MailVariableBuilder $variables,
+        private FieldTypeRegistryInterface $fieldTypes,
         private ?FileDownloadUrlGeneratorInterface $downloads = null,
     ) {
     }
@@ -71,7 +73,7 @@ final readonly class MailAnswers
         foreach ($wizard->getSteps() as $step) {
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
-                if ($field->getType() === CoreFieldType::FILE_UPLOAD && FileUploadAdminMail::fromConfig($field->getConfig()) === FileUploadAdminMail::Attachment) {
+                if ($this->fileAnswer($field->getType())?->adminMail($field->getConfig()) === FileUploadAdminMail::Attachment) {
                     $attachments = [...$attachments, ...FileReference::listFrom($visibleData[$step->getUuid()][$field->getName()] ?? null)];
                 }
             }
@@ -89,7 +91,8 @@ final readonly class MailAnswers
      */
     private function fileLinks(string $type, array $config, mixed $value, SubmissionInterface $submission, bool $isAdmin): ?array
     {
-        if ($type !== CoreFieldType::FILE_UPLOAD) {
+        $files = $this->fileAnswer($type);
+        if ($files === null) {
             return null;
         }
 
@@ -97,7 +100,14 @@ final readonly class MailAnswers
 
         return array_map(fn (FileReference $file): array => [
             'name' => $file->name,
-            'url' => $isAdmin && FileUploadAdminMail::fromConfig($config) !== FileUploadAdminMail::Attachment ? $this->downloads?->generate($submission->getUuid(), $file->id, $origin) : null,
+            'url' => $isAdmin && $files->adminMail($config) !== FileUploadAdminMail::Attachment ? $this->downloads?->generate($submission->getUuid(), $file->id, $origin) : null,
         ], FileReference::listFrom($value));
+    }
+
+    private function fileAnswer(string $type): ?FileAnswerInterface
+    {
+        $handler = $this->fieldTypes->has($type) ? $this->fieldTypes->get($type) : null;
+
+        return $handler instanceof FileAnswerInterface ? $handler : null;
     }
 }

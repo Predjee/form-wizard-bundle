@@ -363,7 +363,13 @@ a removed interface:
 | `Form\Domain\FieldType\PriceItem` | `Pricing\Domain\FieldType\PriceItem` |
 
 A handler that implements `FieldTypeHandlerInterface` directly also adds `takesAnswers()`, `getValueKind()`,
-`getAdminIcon()` and `getAdminCategory()`.
+`getFieldRoles()`, `getAdminIcon()` and `getAdminCategory()`.
+
+The bundle asks a field type what it can instead of comparing its key. Implement `AnswerDisplayInterface`,
+`EmailAnswerInterface`, `FileAnswerInterface`, `OptionSourceFieldTypeInterface` or `RowContainerFieldTypeInterface`
+where your type should behave like the bundle's country or date, e-mail, upload, choice or repeatable group field, and
+return its roles from `getFieldRoles()`. `FieldRole::forType()` and `FieldRole::fitsType()` are gone: ask the field
+type's `getFieldRoles()`.
 
 The settings screen no longer hides settings named `price` or `receiptLabel` by their name. Mark a setting only a
 price needs with `AdminFieldTypeInterface::PART => CoreFieldType::PRICE_PART` in `getSuluProperties()`; it is then

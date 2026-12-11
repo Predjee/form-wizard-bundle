@@ -57,6 +57,12 @@ abstract class AbstractFieldTypeHandler implements FieldTypeHandlerInterface
     }
 
     #[\Override]
+    public function getFieldRoles(): array
+    {
+        return [];
+    }
+
+    #[\Override]
     public function getAdminIcon(): string
     {
         return 'su-pen';

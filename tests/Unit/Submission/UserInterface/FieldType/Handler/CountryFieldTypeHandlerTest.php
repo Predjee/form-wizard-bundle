@@ -10,6 +10,7 @@ use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Shared\Domain\Country\EuMemberStates;
 use Yiggle\Hive\Submission\Application\FieldValue\CountryName;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\CountryFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\EmailFieldTypeHandler;
 
 final class CountryFieldTypeHandlerTest extends TestCase
 {
@@ -53,10 +54,9 @@ final class CountryFieldTypeHandlerTest extends TestCase
         self::assertNull($handler->prefillValue([], '<b>'));
     }
 
-    public function testOnlyACountryFieldCanBeTheBillingCountry(): void
+    public function testACountryFieldOffersTheBillingCountryRole(): void
     {
-        self::assertSame([FieldRole::BillingCountry], FieldRole::forType('country'));
-        self::assertSame([FieldRole::FirstName, FieldRole::LastName, FieldRole::BillingRegion, FieldRole::BillingPostalCode, FieldRole::CompanyName, FieldRole::TaxId], FieldRole::forType('text'));
-        self::assertSame([], FieldRole::forType('email'));
+        self::assertSame([FieldRole::BillingCountry], new CountryFieldTypeHandler(new IdentityTranslator())->getFieldRoles());
+        self::assertSame([], new EmailFieldTypeHandler(new IdentityTranslator())->getFieldRoles());
     }
 }

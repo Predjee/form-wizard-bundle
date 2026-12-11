@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\FieldValue;
 
 use Symfony\Component\Translation\TranslatableMessage;
-use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\AnswerDisplayInterface;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Submission\Domain\Answer\Answer;
 use Yiggle\Hive\Upload\Domain\Model\FileReference;
@@ -17,16 +18,19 @@ final readonly class FieldValueMapper
 {
     private const string DOMAIN = 'yiggle_hive';
 
+    public function __construct(
+        private FieldTypeRegistryInterface $fieldTypes,
+    ) {
+    }
+
     public function map(Field $field, mixed $value): mixed
     {
-        if ($field->getType() === CoreFieldType::COUNTRY) {
-            return CountryName::fromValue($value);
-        }
-        if ($field->getType() === CoreFieldType::DATE) {
-            return DateAnswer::fromStored($value) ?? $value;
+        $config = $field->getConfig();
+        $display = $this->displayType($field->getType());
+        if ($display !== null) {
+            return $display->displayValue($config, $value);
         }
 
-        $config = $field->getConfig();
         $options = is_array($config['options'] ?? null) ? $config['options'] : [];
         $rowFields = $config['rowFields'] ?? [];
 
@@ -60,11 +64,9 @@ final readonly class FieldValueMapper
      */
     public function mapFromConfig(mixed $value, array $config, array $options = [], array $rowFields = []): mixed
     {
-        if (($config['type'] ?? null) === CoreFieldType::COUNTRY) {
-            return CountryName::fromValue($value);
-        }
-        if (($config['type'] ?? null) === CoreFieldType::DATE) {
-            return DateAnswer::fromStored($value) ?? $value;
+        $display = $this->displayType($config['type'] ?? null);
+        if ($display !== null) {
+            return $display->displayValue($config, $value);
         }
 
         return $this->resolve($value, $config, $options, $rowFields);
@@ -104,6 +106,16 @@ final readonly class FieldValueMapper
         }
 
         return $value;
+    }
+
+    private function displayType(mixed $type): ?AnswerDisplayInterface
+    {
+        if (! \is_string($type) || ! $this->fieldTypes->has($type)) {
+            return null;
+        }
+        $handler = $this->fieldTypes->get($type);
+
+        return $handler instanceof AnswerDisplayInterface ? $handler : null;
     }
 
     /**
@@ -186,8 +198,9 @@ final readonly class FieldValueMapper
             $rawValue = $entry[$name];
             $options = is_array($fieldConfig['options'] ?? null) ? $fieldConfig['options'] : [];
 
+            $display = $this->displayType($fieldConfig['type'] ?? null);
             $displayValue = match (true) {
-                ($fieldConfig['type'] ?? null) === CoreFieldType::DATE => DateAnswer::fromStored($rawValue) ?? $rawValue,
+                $display !== null => $display->displayValue($fieldConfig, $rawValue),
                 is_array($rawValue) => $this->renderValueSafe($rawValue),
                 default => $this->mapScalar($rawValue, $fieldConfig, $options),
             };
