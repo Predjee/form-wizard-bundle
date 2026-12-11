@@ -106,9 +106,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->get(ReturnUrlService::class)
         ->arg('$uriSigner', service('yiggle_hive.uri_signer'));
 
-    // Commerce replaces this alias with its payment gate.
+    // Payment replaces this alias with its payment gate.
     $services->alias(CompletionGateInterface::class, DirectCompletionGate::class);
-    // Commerce replaces this alias with its orders.
+    // Ordering replaces this alias with its orders.
     $services->alias(StoredReceiptsInterface::class, NoStoredReceipts::class);
 
     if ($config['enable_sulu']) {

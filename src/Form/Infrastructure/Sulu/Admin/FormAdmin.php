@@ -58,8 +58,8 @@ final class FormAdmin extends Admin
     ) {
     }
 
-    // Sulu runs admins by descending priority. Order: Form 40, Submission 30, Webhook 20, Commerce 10, Processing 5;
-    // it fixes the tab order of the form and the order of the permission list.
+    // Sulu runs admins by descending priority: Form 40, Submission 30, Webhook 20, the money contexts 10, Processing 5.
+    // It fixes the tab order of the form and the order of the permission list.
     #[\Override]
     public static function getPriority(): int
     {

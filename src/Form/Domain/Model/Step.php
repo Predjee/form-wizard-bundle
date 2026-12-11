@@ -21,7 +21,7 @@ final class Step
     #[ORM\Column(name: 'uuid', type: 'string', length: 36)]
     private string $uuid;
 
-    #[ORM\ManyToOne(targetEntity: FormInterface::class, inversedBy: 'steps')] // Interface!
+    #[ORM\ManyToOne(targetEntity: FormInterface::class, inversedBy: 'steps')]
     #[ORM\JoinColumn(name: 'form_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
     private FormInterface $form;
 

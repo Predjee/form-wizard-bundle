@@ -75,7 +75,7 @@ final class SubmissionAdminController extends AbstractController implements Secu
         $limit = min(self::MAX_LIMIT, max(1, $request->query->getInt('limit', self::DEFAULT_LIMIT)));
         $search = trim($request->query->getString('search'));
         $search = $search !== '' ? $search : null;
-        // The inbox sends a chip; Sulu-style `filter[...]` stays for other callers of this endpoint.
+        // The inbox sends a chip; other API callers filter by status, period and handled with `filter[...]`.
         $chip = $request->query->getString('chip');
         $filter = $chip !== ''
             ? $this->inboxFilters->filterFor($chip, $form->getUuid())

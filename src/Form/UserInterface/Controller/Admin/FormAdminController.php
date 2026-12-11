@@ -198,7 +198,7 @@ final class FormAdminController extends AbstractController implements SecuredCon
             ? $exception->getMessage()
             : $this->translator->trans($exception->getMessage(), [], 'admin', $request->getLocale());
 
-        // Sulu's form view shows `detail` in its toolbar error; `message` stays for existing API clients. The visual
+        // Sulu's form view shows `detail` in its toolbar error; `message` is the error of every admin endpoint. The visual
         // builder uses `location` to point to the step or field, `property` names the form setting.
         return $this->json(array_filter([
             'message' => $message,

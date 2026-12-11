@@ -1,4 +1,4 @@
-// Amounts arrive as integer minor units (cents) with the server's currency and locale; no float ever holds money.
+// Amounts arrive as integer minor units with the server's currency and locale; no float ever holds money.
 
 const formatters = new Map();
 
