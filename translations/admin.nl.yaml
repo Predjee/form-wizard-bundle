@@ -344,10 +344,14 @@ yiggle_hive:
       text_block_text: Tekst
       receivers: 'Stuur een mail naar'
       receivers_info: 'Voeg een of meer adressen toe. Een ontvanger kan de mail ook alleen krijgen als een regel klopt.'
-      receiver_type: 'Type ontvanger'
       receiver_email: 'E-mailadres ontvanger'
       receiver_email_invalid: 'Elke ontvanger heeft een geldig e-mailadres nodig.'
       receiver_name: 'Naam ontvanger'
+      recipient_title: 'Ontvanger {number}'
+      recipient_add: 'Ontvanger toevoegen'
+      recipient_remove: 'Deze ontvanger verwijderen'
+      recipients_empty: 'Nog niemand ontvangt deze mail. Voeg het adres toe dat hem moet krijgen.'
+      recipient_receives: 'Ontvangt hem als'
       admin_email_text: Tekst
       customer_email_text: Tekst
       choices:

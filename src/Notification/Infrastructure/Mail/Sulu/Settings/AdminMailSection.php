@@ -11,7 +11,6 @@ use Yiggle\Hive\Form\Application\Admin\AdminConditionParser;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
-use Yiggle\Hive\Form\Application\Admin\Settings\SettingsBlockType;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsPayload;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
@@ -76,21 +75,9 @@ final readonly class AdminMailSection implements FormSettingsSectionInterface, F
         $section->switch('sendAdminMails', 'yiggle_hive.form.switches.send_admin_mails');
 
         $fieldTypes = json_encode($this->conditionFieldTypes->all(), \JSON_THROW_ON_ERROR);
-        $section->blocks('receivers', 'yiggle_hive.form.email.receivers')
+        $section->field('receivers', 'hive_recipients', 'yiggle_hive.form.email.receivers')
             ->help('yiggle_hive.form.email.receivers_info')
-            ->blockType('receiver', null, static function (SettingsBlockType $receiver) use ($fieldTypes): void {
-                $receiver->singleSelect('receiverType', 'yiggle_hive.form.email.receiver_type')->required()->colspan(4)
-                    ->choices([
-                        'to' => 'yiggle_hive.form.email.choices.to',
-                        'cc' => 'yiggle_hive.form.email.choices.cc',
-                        'bcc' => 'yiggle_hive.form.email.choices.bcc',
-                    ]);
-                $receiver->email('email', 'yiggle_hive.form.email.receiver_email')->required()->colspan(4);
-                $receiver->text('name', 'yiggle_hive.form.email.receiver_name')->colspan(4);
-                $receiver->field('conditions', 'hive_condition', 'yiggle_hive.form.condition.receiver_title')
-                    ->param('field_types', $fieldTypes)
-                    ->param('scope', 'receiver');
-            });
+            ->param('field_types', $fieldTypes);
 
         $section->field('subject', 'hive_mail_subject', 'yiggle_hive.form.email.subject_admin');
         $section->field('mailTextAdmin', 'hive_mail_text', 'yiggle_hive.form.email.admin_email_text');

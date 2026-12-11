@@ -5,6 +5,7 @@ import MailPreviewToolbarAction from './MailPreviewToolbarAction';
 import MailSubjectField from './MailSubjectField';
 import MailTextField from './MailTextField';
 import MailVariablePlugin from './MailVariablePlugin';
+import RecipientsField from './RecipientsField';
 import settingsSectionRegistry from '../../shared/settings/settingsSectionRegistry';
 import { MAIL_SETTINGS_EXTENSIONS } from './settings/mailSettingsExtensions';
 import TestMailToolbarAction from './TestMailToolbarAction';
@@ -15,6 +16,7 @@ export function registerMail() {
   formToolbarActionRegistry.add('yiggle_hive.mail_preview', MailPreviewToolbarAction);
   fieldRegistry.add('hive_mail_subject', MailSubjectField);
   fieldRegistry.add('hive_mail_text', MailTextField);
+  fieldRegistry.add('hive_recipients', RecipientsField);
   ckeditorPluginRegistry.add(MailVariablePlugin);
   Object.entries(MAIL_SETTINGS_EXTENSIONS).forEach(([sectionKey, extension]) => settingsSectionRegistry.add(sectionKey, extension));
 

@@ -344,10 +344,14 @@ yiggle_hive:
       text_block_text: Text
       receivers: 'Send a mail to'
       receivers_info: 'Add one or more addresses. A receiver can get the mail only when a rule is met.'
-      receiver_type: 'Receiver type'
       receiver_email: 'Receiver email address'
       receiver_email_invalid: 'Every receiver needs a valid email address.'
       receiver_name: 'Receiver name'
+      recipient_title: 'Recipient {number}'
+      recipient_add: 'Add recipient'
+      recipient_remove: 'Remove this recipient'
+      recipients_empty: 'Nobody receives this mail yet. Add the address that should get it.'
+      recipient_receives: 'Receives it as'
       admin_email_text: Text
       customer_email_text: Text
       choices:
