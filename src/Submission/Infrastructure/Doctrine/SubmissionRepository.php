@@ -87,7 +87,6 @@ final class SubmissionRepository extends ServiceEntityRepository implements Subm
             ->toIterable([], AbstractQuery::HYDRATE_ARRAY);
 
         foreach ($rows as $row) {
-            /** @var array{data: array<string, mixed>} $row */
             yield $row['data'];
         }
     }

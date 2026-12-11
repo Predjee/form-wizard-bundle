@@ -29,10 +29,8 @@ final readonly class MergingSessionDataStorage implements DataStorageInterface
         $postedSteps = $this->requestStack->getCurrentRequest()?->request->all('wizard_flow') ?? [];
 
         if (is_array($existing) && is_array($data)) {
-            /** @var array<string|int, mixed> $merged */
             $merged = $existing;
 
-            /** @var array<string|int, mixed> $data */
             foreach ($data as $key => $value) {
                 if ($key === 'currentStep') {
                     $merged[$key] = $value;
@@ -60,7 +58,6 @@ final readonly class MergingSessionDataStorage implements DataStorageInterface
             return $default;
         }
 
-        /** @var object|array<mixed>|null $data */
         $data = $this->requestStack->getSession()->get($this->key, $default);
 
         return $data;

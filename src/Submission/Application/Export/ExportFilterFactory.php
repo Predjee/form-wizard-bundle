@@ -145,7 +145,6 @@ final readonly class ExportFilterFactory
                         continue;
                     }
                     $rowLabel = \is_string($rowField['label'] ?? null) && $rowField['label'] !== '' ? $rowField['label'] : $rowField['name'];
-                    /** @var array<string, mixed> $rowField */
                     $this->addField($fields, $types, $locale, $step->getUuid(), $step->getTitle(), $field->getName(), $label, $rowField['name'], $label . ' › ' . $rowLabel, $rowField['type'], $rowField);
                 }
             }

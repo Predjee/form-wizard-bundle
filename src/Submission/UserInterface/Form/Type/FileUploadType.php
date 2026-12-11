@@ -43,7 +43,6 @@ final class FileUploadType extends AbstractType
     #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        /** @var list<FileKind> $kinds */
         $kinds = FileKind::listFrom($options['kinds']);
         $maxFiles = max(1, (int) $options['max_files']);
         $maxBytes = min(max(1, (int) $options['max_size_mb']), $this->maxFileSizeMb) * 1024 * 1024;

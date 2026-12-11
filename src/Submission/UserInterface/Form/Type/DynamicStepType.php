@@ -45,8 +45,8 @@ final class DynamicStepType extends AbstractType
     #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        /** @var Step $step */
         $step = $options['wizard_step'];
+        $step instanceof Step || throw new \LogicException('The "wizard_step" option holds a step.');
         $stepFields = $this->orderedStepFields($step);
         $definitions = [];
 
@@ -139,8 +139,8 @@ final class DynamicStepType extends AbstractType
             $options['data'] = $suggested[$name];
         }
 
-        /** @var class-string<FormTypeInterface<mixed>> $type */
         $type = $handler->getSymfonyType();
+        is_a($type, FormTypeInterface::class, true) || throw new \LogicException(\sprintf('"%s" is not a form type.', $type));
 
         return [$type, $options];
     }
@@ -188,9 +188,8 @@ final class DynamicStepType extends AbstractType
      */
     private function fieldOptions(Step $step, StepField $stepField, string $type, array $fieldOptions, ConditionContext $context, bool $hidden): array
     {
-        /** @var array<string, mixed> $rowAttr */
         $rowAttr = $fieldOptions['row_attr'] ?? [];
-        $fieldOptions['row_attr'] = array_replace($rowAttr, $this->conditionRowAttributes->build($step->getUuid(), $stepField, $context->answers, $hidden));
+        $fieldOptions['row_attr'] = array_replace(\is_array($rowAttr) ? $rowAttr : [], $this->conditionRowAttributes->build($step->getUuid(), $stepField, $context->answers, $hidden));
 
         if (is_a($type, RepeatableGroupType::class, true)) {
             $fieldOptions['condition_context'] = $context;

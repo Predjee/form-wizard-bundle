@@ -59,7 +59,6 @@ final readonly class ConditionRowAttributes
             }
 
             try {
-                /** @var array<string, mixed> $data */
                 $data = $option['conditions'];
                 $conditions = ConditionSet::fromArray($data);
             } catch (\InvalidArgumentException) {

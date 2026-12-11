@@ -43,7 +43,6 @@ final readonly class FieldValueMapper
         $rowFields = [];
         foreach (\is_array($config['rowFields'] ?? null) ? $config['rowFields'] : [] as $rowField) {
             if (\is_array($rowField)) {
-                /** @var array<string, mixed> $rowField */
                 $rowFields[] = $rowField;
             }
         }
@@ -93,7 +92,6 @@ final readonly class FieldValueMapper
                     $value
                 );
             }
-            /** @var array<string, mixed> $value */
             return $this->mapEntry($rowFields, $value);
         }
 

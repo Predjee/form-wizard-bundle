@@ -66,7 +66,7 @@ final class WebhookIntegrationsAdminController extends AbstractController implem
         } catch (WebhookNotFound) {
             throw new NotFoundHttpException();
         }
-        \assert($result instanceof WebhookDeliveryResult);
+        $result instanceof WebhookDeliveryResult || throw new \LogicException('A webhook test returns its delivery result.');
 
         return new JsonResponse([
             'succeeded' => $result->isSuccessful(),
@@ -87,7 +87,7 @@ final class WebhookIntegrationsAdminController extends AbstractController implem
         } catch (WebhookNotFound) {
             throw new NotFoundHttpException();
         }
-        \assert(\is_string($secret));
+        \is_string($secret) || throw new \LogicException('Rotating a webhook secret returns the new secret.');
 
         return new JsonResponse([
             'secret' => $secret,

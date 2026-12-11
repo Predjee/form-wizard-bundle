@@ -167,7 +167,6 @@ final readonly class FieldMetadataFactory
             }
             foreach (\is_array($property['types'] ?? null) ? $property['types'] : [] as $typeName => $type) {
                 if (\is_array($type) && \is_array($type['properties'] ?? null)) {
-                    /** @var array<int, array<string, mixed>> $typeProperties */
                     $typeProperties = $type['properties'];
                     $property['types'][$typeName]['properties'] = $this->withoutAbsentParts($typeProperties, $key);
                 }

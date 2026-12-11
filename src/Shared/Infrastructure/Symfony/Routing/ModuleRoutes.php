@@ -25,14 +25,14 @@ final class ModuleRoutes
      */
     public static function add(ContainerBuilder $builder, array $website = [], array $admin = []): void
     {
-        /** @var array<string, list<string>> $directories */
         $directories = $builder->hasParameter(self::PARAMETER) ? $builder->getParameter(self::PARAMETER) : [];
+        $directories = \is_array($directories) ? $directories : [];
         foreach ([
             'website' => $website,
             'admin' => $admin,
         ] as $routeSet => $added) {
             if ($added !== []) {
-                $directories[$routeSet] = [...$directories[$routeSet] ?? [], ...$added];
+                $directories[$routeSet] = [...(\is_array($directories[$routeSet] ?? null) ? $directories[$routeSet] : []), ...$added];
             }
         }
 

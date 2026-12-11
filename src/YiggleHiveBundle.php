@@ -105,9 +105,8 @@ final class YiggleHiveBundle extends AbstractBundle
      */
     private static function resolveEnableSulu(mixed $configured, ContainerBuilder $builder): bool
     {
-        /** @var array<string, class-string> $bundles */
         $bundles = $builder->getParameter('kernel.bundles');
-        $suluRegistered = \in_array(SuluAdminBundle::class, $bundles, true);
+        $suluRegistered = \is_array($bundles) && \in_array(SuluAdminBundle::class, $bundles, true);
 
         if ($configured === true && ! $suluRegistered) {
             throw new InvalidConfigurationException(\sprintf('"yiggle_hive.enable_sulu" is true but %s is not registered in config/bundles.php. Register it, or remove the option to detect Sulu automatically.', SuluAdminBundle::class));

@@ -19,6 +19,7 @@ use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Kind\FormKindInterface;
+use Yiggle\Hive\Form\Application\Kind\FormKindNavigation;
 use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
 
 /**
@@ -85,9 +86,7 @@ final class FormAdmin extends Admin
         $manage->setChildViews(self::FORM_DETAIL_VIEWS);
         $parent->addChild($manage);
 
-        foreach ($this->navigableKinds() as $key => $kind) {
-            $navigation = $kind->navigation();
-            \assert($navigation !== null);
+        foreach ($this->kindNavigations() as $key => $navigation) {
             $item = new NavigationItem($navigation->label);
             $item->setIcon($navigation->icon);
             $item->setPosition($navigation->position);
@@ -245,7 +244,7 @@ final class FormAdmin extends Admin
      */
     private function configureKindViews(ViewCollection $viewCollection): void
     {
-        foreach ($this->navigableKinds() as $key => $kind) {
+        foreach (array_intersect_key($this->kinds->all(), $this->kindNavigations()) as $key => $kind) {
             $viewCollection->add(
                 $this->viewBuilderFactory
                     ->createListViewBuilder(self::kindListView($key), '/form-kinds/' . $key)
@@ -288,11 +287,11 @@ final class FormAdmin extends Admin
     }
 
     /**
-     * @return array<string, FormKindInterface>
+     * @return array<string, FormKindNavigation>
      */
-    private function navigableKinds(): array
+    private function kindNavigations(): array
     {
-        return array_filter($this->kinds->all(), static fn (FormKindInterface $kind): bool => $kind->navigation() !== null);
+        return array_filter(array_map(static fn (FormKindInterface $kind): ?FormKindNavigation => $kind->navigation(), $this->kinds->all()));
     }
 
     private static function kindListView(string $key): string

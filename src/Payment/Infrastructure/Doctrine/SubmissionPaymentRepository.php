@@ -50,7 +50,6 @@ final class SubmissionPaymentRepository extends ServiceEntityRepository implemen
             static fn (object $entity): bool => $entity instanceof SubmissionPayment && $entity->getSubmission() === $submission,
         ));
 
-        /** @var list<SubmissionPaymentInterface> $pending */
         return [...$stored, ...$pending];
     }
 

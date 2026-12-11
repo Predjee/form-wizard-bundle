@@ -75,10 +75,10 @@ final readonly class SubmissionFlow
             return $before;
         }
 
-        /** @var FormFlowInterface<mixed> $flow */
         $flow = $this->formFactory->create(SubmissionFlowType::class, [], [
             'wizard' => $wizard,
         ]);
+        $flow instanceof FormFlowInterface || throw new \LogicException(\sprintf('%s builds a form flow.', SubmissionFlowType::class));
         if (! $preview && ! $this->gate->admits($request, $id)) {
             return $this->rateLimited($flow, $wizard);
         }

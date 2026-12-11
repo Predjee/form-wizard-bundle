@@ -79,7 +79,11 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // One tag per part the class implements, so other contexts add parts under a key without the core knowing them.
     $builder->registerAttributeForAutoconfiguration(
         AsFieldType::class,
-        static function (ChildDefinition $definition, AsFieldType $attribute, \ReflectionClass $class): void {
+        static function (ChildDefinition $definition, AsFieldType $attribute, \Reflector $class): void {
+            if (! $class instanceof \ReflectionClass) {
+                return;
+            }
+
             foreach ($class->getInterfaces() as $interface) {
                 foreach ($interface->getAttributes(FieldTypePart::class) as $part) {
                     $tag = $part->newInstance()->tag;

@@ -103,7 +103,6 @@ final class FormRepository extends ServiceEntityRepository implements FormReposi
     {
         $qb = $this->getEntityManager()->createQueryBuilder();
 
-        /** @var FormInterface|null $form */
         $form = $qb
             ->select('f', 's', 'sf', 'field')
             ->from($this->getEntityName(), 'f')

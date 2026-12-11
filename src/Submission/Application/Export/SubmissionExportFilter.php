@@ -45,7 +45,6 @@ final readonly class SubmissionExportFilter
             $set = new ConditionSet('all', [$field->rule]);
 
             if (! $field->isRowFilter()) {
-                /** @var array<string, array<string, mixed>> $data */
                 if (! $evaluator->isSatisfied($set, $data)) {
                     return false;
                 }
@@ -55,7 +54,6 @@ final readonly class SubmissionExportFilter
             $rows = $data[$field->stepUuid][$field->group] ?? [];
             $matching = [];
             foreach (\is_array($rows) ? array_values($rows) : [] as $index => $row) {
-                /** @var array<string, array<string, mixed>> $context */
                 $context = [
                     ...$data,
                     ConditionFieldReference::CURRENT_ROW => \is_array($row) ? $row : [],

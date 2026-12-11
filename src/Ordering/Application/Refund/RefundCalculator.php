@@ -190,12 +190,15 @@ final class RefundCalculator
                 foreach ($atRate as $id => $item) {
                     $share = $id === $last ? $total - $assigned : self::proportion($total, $item->getGrossMinor(), $base);
                     $assigned += $share;
-                    $shares[$id][$amount] = ($shares[$id][$amount] ?? 0) + $share;
+                    $shares[$id] ??= [
+                        'grossMinor' => 0,
+                        'taxMinor' => 0,
+                    ];
+                    $shares[$id][$amount] += $share;
                 }
             }
         }
 
-        /** @var array<int, array{grossMinor: int, taxMinor: int}> $shares */
         return $shares;
     }
 

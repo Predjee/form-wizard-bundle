@@ -150,7 +150,6 @@ final readonly class ExportFieldCells
      */
     private static function rowFields(FieldDefinition $field): array
     {
-        /** @var array{rowFields?: array<int, array{name: string, label?: string, options?: array<int, mixed>}>} $config */
         $config = $field->config;
 
         return array_values($config['rowFields'] ?? []);

@@ -6,7 +6,6 @@ namespace Yiggle\Hive\Upload\Infrastructure\Flysystem;
 
 use League\Flysystem\FilesystemException;
 use League\Flysystem\FilesystemOperator;
-use League\Flysystem\StorageAttributes;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Upload\Application\Storage\FileStorageInterface;
 use Yiggle\Hive\Upload\Domain\Model\FileReference;
@@ -72,7 +71,6 @@ final readonly class FlysystemFileStorage implements FileStorageInterface
         $deleted = 0;
         foreach ($this->filesystem->listContents(self::TEMPORARY, false) as $item) {
             if ($item->isFile() && ($item->lastModified() ?? 0) < $before->getTimestamp()) {
-                /** @var StorageAttributes $item */
                 $this->filesystem->delete($item->path());
                 ++$deleted;
             }

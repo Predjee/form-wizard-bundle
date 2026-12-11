@@ -42,8 +42,7 @@ final readonly class PriceChangeWatch
         $memoKey = self::REQUEST_KEY . $wizard->getUuid();
         $memo = $request->attributes->get($memoKey);
         if (\is_array($memo)) {
-            /** @var list<OrderSummaryNotice> $memo */
-            return $memo;
+            return array_values(array_filter($memo, static fn (mixed $notice): bool => $notice instanceof OrderSummaryNotice));
         }
 
         $session = $request->getSession();

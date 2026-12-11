@@ -182,7 +182,6 @@ final readonly class ConditionEvaluator implements ConditionEvaluatorInterface
         }
 
         try {
-            /** @var array<string, mixed> $data */
             return ConditionSet::fromArray($data);
         } catch (\InvalidArgumentException) {
             return null;

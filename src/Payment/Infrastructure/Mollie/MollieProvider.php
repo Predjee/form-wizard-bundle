@@ -91,7 +91,6 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
         }
 
         try {
-            /** @var Payment $molliePayment */
             $molliePayment = $this->client()->send($this->paymentRequest($submission, $cents, $currency, $redirectUrl, $webhookUrl));
         } catch (ApiException|LogicException|MollieException $exception) {
             $this->logger->error('Mollie refused to start a payment.', [
@@ -148,7 +147,6 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
         try {
             $client = $this->client();
             $client->setIdempotencyKey($idempotencyKey);
-            /** @var Refund $refund */
             $refund = $client->send(new CreatePaymentRefundRequest(
                 $paymentId,
                 '',
@@ -167,7 +165,6 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
         $paymentId = $payment->getProviderReference() ?? throw new \RuntimeException('The payment has no Mollie payment id.');
 
         try {
-            /** @var Refund $refund */
             $refund = $this->client()->send(new GetPaymentRefundRequest($paymentId, $refundReference));
 
             return $this->refundStatus($refund);

@@ -293,7 +293,6 @@ final readonly class FormDefinitionValidator
         }
 
         try {
-            /** @var array<string, mixed> $data */
             return ConditionSet::fromArray($data);
         } catch (\InvalidArgumentException) {
             return null;

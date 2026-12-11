@@ -51,7 +51,6 @@ final readonly class SendWebhookTestMessageHandler
 
         $event = $webhook->events[0] ?? WebhookEvent::Completed;
         $deliveryId = hash('sha256', 'test|' . Uuid::v7()->toRfc4122());
-        /** @var array<string, mixed> $payload */
         $payload = $this->locale->run($form, fn (): array => $this->payloads->build(
             $this->samples->create($form, self::SAMPLE_EMAIL, null),
             $event,

@@ -72,12 +72,10 @@ final readonly class StepDefinition
         $fields = [];
         foreach (\is_array($data['fields'] ?? null) ? $data['fields'] : [] as $field) {
             if (\is_array($field)) {
-                /** @var array<string, mixed> $field */
                 $fields[] = FieldDefinition::fromArray($field);
             }
         }
         $conditions = $data['conditions'] ?? null;
-        /** @var array<string, mixed>|null $conditions */
         $conditions = \is_array($conditions) ? $conditions : null;
 
         return new self(

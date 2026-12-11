@@ -70,7 +70,6 @@ final readonly class FormDefinition
         $steps = [];
         foreach (\is_array($data['steps'] ?? null) ? $data['steps'] : [] as $step) {
             if (\is_array($step)) {
-                /** @var array<string, mixed> $step */
                 $steps[] = StepDefinition::fromArray($step);
             }
         }

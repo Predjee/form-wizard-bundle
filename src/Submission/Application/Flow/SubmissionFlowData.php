@@ -30,7 +30,6 @@ final class SubmissionFlowData
 
         unset($data['currentStep']);
 
-        /** @var SubmittedData $data */
         $instance->steps = $data;
 
         return $instance;
@@ -48,7 +47,6 @@ final class SubmissionFlowData
                 continue;
             }
 
-            /** @var array<string, mixed> $value */
             $clone->steps[$key] = $value;
         }
 

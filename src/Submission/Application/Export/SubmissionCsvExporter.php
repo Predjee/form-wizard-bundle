@@ -213,7 +213,6 @@ final readonly class SubmissionCsvExporter
             }
 
             if (ExportFieldCells::isGroupAnswer($answer)) {
-                /** @var array<mixed> $rows */
                 $rows = $answer->value;
                 $groupRows = array_replace_recursive($groupRows, $this->fieldCells->groupRows($column, $answer->field, $rows, $receipt === null ? null : self::group($receipt, $answer->field->name), Currency::of($receipt?->getCurrency() ?? $submission->getCurrency())));
             } else {

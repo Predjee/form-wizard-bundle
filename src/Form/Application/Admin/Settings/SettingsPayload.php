@@ -79,7 +79,6 @@ final readonly class SettingsPayload
             throw $this->invalid($key);
         }
 
-        /** @var array<string, mixed> $value */
         return $value;
     }
 
@@ -101,7 +100,6 @@ final readonly class SettingsPayload
             if (! \is_array($row) || ($row !== [] && array_is_list($row))) {
                 throw $this->invalid($key);
             }
-            /** @var array<string, mixed> $row */
             $rows[] = $row;
         }
 

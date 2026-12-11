@@ -63,7 +63,6 @@ final class SubmissionFlowType extends AbstractFlowType
     #[\Override]
     public function buildFormFlow(FormFlowBuilderInterface $builder, array $options): void
     {
-        /** @var FormInterface $wizard */
         $wizard = $options['wizard'];
 
         $steps = $this->sortedSteps($wizard);
@@ -97,7 +96,6 @@ final class SubmissionFlowType extends AbstractFlowType
     #[\Override]
     public function buildViewFlow(FormView $view, FormFlowInterface $form, array $options): void
     {
-        /** @var FormInterface $wizard */
         $wizard = $options['wizard'];
         $view->vars['step_conditions'] = $this->laterStepConditions($form->getCursor(), $this->sortedSteps($wizard), $form->getViewData());
     }

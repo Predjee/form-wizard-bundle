@@ -36,8 +36,7 @@ final class RepeatableRowType extends AbstractType
     #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        /** @var list<array<string, mixed>> $rowFieldConfigs */
-        $rowFieldConfigs = $options['row_fields_config'];
+        $rowFieldConfigs = array_values(array_filter(\is_array($options['row_fields_config']) ? $options['row_fields_config'] : [], \is_array(...)));
         $definitions = $this->addFields($builder, $rowFieldConfigs);
 
         $context = $options['condition_context'];
@@ -117,8 +116,8 @@ final class RepeatableRowType extends AbstractType
                 'data-yw-width' => $width,
             ]);
 
-            /** @var class-string<FormTypeInterface<mixed>> $symfonyType */
             $symfonyType = $handler->getSymfonyType();
+            is_a($symfonyType, FormTypeInterface::class, true) || throw new \LogicException(\sprintf('"%s" is not a form type.', $symfonyType));
             $definitions[$name] = [$symfonyType, $opts, $fieldConfig];
             $builder->add($name, $symfonyType, $opts);
         }
@@ -150,9 +149,8 @@ final class RepeatableRowType extends AbstractType
                 ConditionFieldReference::CURRENT_ROW => $rowAnswers,
             ];
 
-            /** @var array<string, mixed> $rowAttr */
             $rowAttr = $opts['row_attr'];
-            $opts['row_attr'] = array_replace($rowAttr, $this->attributes->forRowField($step, $name, $this->conditionsOf($fieldConfig), $context->answers, $isHidden));
+            $opts['row_attr'] = array_replace(\is_array($rowAttr) ? $rowAttr : [], $this->attributes->forRowField($step, $name, $this->conditionsOf($fieldConfig), $context->answers, $isHidden));
 
             if ($isHidden) {
                 $opts = $this->fieldOptions->hidden($opts, $fieldConfig, ConditionFieldReference::CURRENT_ROW, $context->answers);
@@ -207,7 +205,6 @@ final class RepeatableRowType extends AbstractType
         }
 
         try {
-            /** @var array<string, mixed> $data */
             return ConditionSet::fromArray($data);
         } catch (\InvalidArgumentException) {
             return null;

@@ -48,7 +48,6 @@ final readonly class AdminConditionParser
                     continue;
                 }
 
-                /** @var array<string, mixed> $item */
                 $itemOwner = sprintf('%s / %s', $owner, (string) ($item['label'] ?? $item['name'] ?? $item['value'] ?? $index));
                 $item = $this->configWithConditions($item, $itemOwner);
                 $conditions = $this->parse(\is_array($item['conditions'] ?? null) ? $item['conditions'] : null, $itemOwner);

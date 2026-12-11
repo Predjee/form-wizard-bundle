@@ -77,7 +77,6 @@ final class DebugHiveCommand extends Command
     {
         foreach ($config as $key => $value) {
             if (\is_array($value)) {
-                /** @var array<string, mixed> $value */
                 $config[$key] = $this->masked($value);
             } elseif (\in_array($key, ['api_key', 'secret'], true) && \is_string($value) && $value !== '') {
                 $config[$key] = '******';

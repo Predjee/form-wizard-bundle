@@ -11,7 +11,6 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Yiggle\Hive\Form\Application\Validation\FormDefinitionValidator;
-use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 
 /**
@@ -48,7 +47,6 @@ final class ValidateFormsCommand extends Command
 
         $invalid = 0;
         foreach ($forms as $form) {
-            /** @var FormInterface $form */
             $problems = $this->validator->validate($form);
             if ($problems === []) {
                 $io->writeln(\sprintf('<info>✔</info> %s <comment>(%s)</comment>', $form->getTitle(), $form->getUuid()));

@@ -38,9 +38,7 @@ final readonly class FormStructureSynchronizer
     {
         $this->rules->assertInput($stepInputs);
 
-        /** @var array<string, Step> $existingByUuid */
         $existingByUuid = [];
-        /** @var array<string, StepField> $existingFields */
         $existingFields = [];
         foreach ($form->getSteps() as $existingStep) {
             $existingByUuid[$existingStep->getUuid()] = $existingStep;
@@ -48,10 +46,8 @@ final readonly class FormStructureSynchronizer
                 $existingFields[$existingSf->getUuid()] = $existingSf;
             }
         }
-        /** @var array<string, true> $keptFields */
         $keptFields = [];
 
-        /** @var array<string, true> $keep */
         $keep = [];
 
         foreach ($stepInputs as $index => $stepInput) {

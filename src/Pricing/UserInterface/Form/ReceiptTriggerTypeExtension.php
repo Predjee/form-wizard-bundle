@@ -39,7 +39,6 @@ final class ReceiptTriggerTypeExtension extends AbstractTypeExtension
             }
 
             if ($this->decider->shouldAttach($type, $config)) {
-                /** @var array<string, mixed> $attr */
                 $attr = $child->vars['attr'] ?? [];
                 $child->vars['attr'] = $this->decider->withReceiptTriggerAttr($attr);
             }
@@ -67,7 +66,6 @@ final class ReceiptTriggerTypeExtension extends AbstractTypeExtension
         $rowFields = $options['row_fields_config'] ?? [];
         foreach (\is_array($rowFields) ? $rowFields : [] as $fieldConfig) {
             if (\is_array($fieldConfig) && \is_string($fieldConfig['name'] ?? null) && \is_string($fieldConfig['type'] ?? null)) {
-                /** @var array<string, mixed> $fieldConfig */
                 $configs[$fieldConfig['name']] = [$fieldConfig['type'], $fieldConfig];
             }
         }
