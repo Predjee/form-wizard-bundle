@@ -149,7 +149,7 @@ Override these defaults of `AbstractFieldTypeHandler` where they do not fit:
 
 ### Palette icon and group
 
-The visual form builder (`yiggle_hive.admin.form_editor: builder`) lists field types by their translated
+The visual form builder lists field types by their translated
 name in groups. By default a field type appears under *Advanced* with a pen icon. To place it elsewhere:
 
 ```php
@@ -211,7 +211,7 @@ final readonly class RatingPrice implements FieldPriceInterface
 
 ### Settings panel
 
-The builder's settings panel renders the same properties as the block editor, from `getSuluProperties()`, with
+The builder's settings panel renders the properties from `getSuluProperties()`, with
 Sulu's own form fields: no JavaScript is needed. The properties are grouped as *General* (label, required,
 width), *Options* (every property of your type, plus VAT when the type has a price), *Mail* and *Advanced* (name,
 prefill). Keys

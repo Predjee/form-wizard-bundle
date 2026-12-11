@@ -94,12 +94,6 @@ selected field. After moving, adding, duplicating or deleting, the keyboard stay
 item, on the new or copied field, or on the next item after a delete. *Escape* closes the list of field types. Screen
 readers announce every change, for example "Field "Email" moved to position 2 of 5".
 
-### Switching back to the block editor
-
-Your developer can switch the *Steps & fields* tab back to the older block editor for a while; see
-[Form editor](configuration.md#form-editor). Both editors read and save the same forms, so nothing is lost either
-way. The block editor will disappear in a later major version.
-
 ## Fields
 
 | Field type | Use it for |

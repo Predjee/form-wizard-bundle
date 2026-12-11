@@ -6,7 +6,6 @@ namespace Yiggle\Hive\Tests\Unit\Form\Infrastructure\Sulu\Settings;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SchemaMetadataProvider;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SectionMetadata;
@@ -90,15 +89,6 @@ final class SettingsFormMetadataLoaderTest extends TestCase
         self::assertSame(['retentionMonths', 'captchaEnabled'], array_keys($privacy->getItems()));
         self::assertNull($privacy->getItems()['retentionMonths']->getVisibleCondition());
         self::assertSame(SettingsMetadataFactory::disabledFor('form.privacy'), $privacy->getItems()['retentionMonths']->getDisabledCondition());
-    }
-
-    public function testAnOpenSectionHasNoToggle(): void
-    {
-        $form = $this->load('hive_form_settings', new FormGeneralSection());
-
-        self::assertInstanceOf(FormMetadata::class, $form);
-        $types = array_map(static fn (FieldMetadata $field): string => $field->getType(), $form->getFlatFieldMetadata());
-        self::assertNotContains(SettingsMetadataFactory::TOGGLE_TYPE, $types);
     }
 
     public function testTwoSectionsWithTheSameNameOnOneTabFail(): void

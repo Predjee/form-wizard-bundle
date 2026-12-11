@@ -8,7 +8,6 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadataVisitorInterface;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\TagMetadata;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
@@ -26,14 +25,7 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
 final readonly class FieldMetadataVisitor implements FormMetadataVisitorInterface
 {
     /**
-     * @deprecated since 1.0, the block editor is removed in 2.0 at the earliest
-     */
-    public const string EDITOR_BLOCKS = 'blocks';
-
-    public const string EDITOR_BUILDER = 'builder';
-
-    /**
-     * The builder component receives the same step and field types as the block editor through `schema.types`.
+     * The builder component receives the step and field types through `schema.types`.
      */
     public const string BUILDER_FIELD_TYPE = 'fw_steps_builder';
 
@@ -49,8 +41,6 @@ final readonly class FieldMetadataVisitor implements FormMetadataVisitorInterfac
         private FieldMetadataFactory $fieldFactory,
         private TranslatorInterface $translator,
         private ConditionFieldMetadataFactory $conditionFields,
-        #[Autowire(param: 'yiggle_hive.admin.form_editor')]
-        private string $formEditor = self::EDITOR_BUILDER,
         private ?FormRepositoryInterface $forms = null,
         private FormKindRegistry $kinds = new FormKindRegistry(),
         private PriceCalculatorInterface $prices = new NullPriceCalculator(),
@@ -65,7 +55,7 @@ final readonly class FieldMetadataVisitor implements FormMetadataVisitorInterfac
         }
 
         $stepsBlock = new FieldMetadata('steps');
-        $stepsBlock->setType($this->formEditor === self::EDITOR_BUILDER ? self::BUILDER_FIELD_TYPE : 'block');
+        $stepsBlock->setType(self::BUILDER_FIELD_TYPE);
         $stepsBlock->setLabel($this->translator->trans('yiggle_hive.form.steps', [], 'admin', $locale), $locale);
         $stepsBlock->setDefaultType('step');
         $stepsBlock->setMinOccurs(1);

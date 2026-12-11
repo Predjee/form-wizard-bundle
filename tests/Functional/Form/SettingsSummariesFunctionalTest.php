@@ -8,38 +8,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
-/**
- * The retired section toggle: a client that still sends its payload key changes nothing, and the
- * resource carries the summary of every section.
- */
-final class CollapsedSectionsFunctionalTest extends FunctionalTestCase
+final class SettingsSummariesFunctionalTest extends FunctionalTestCase
 {
-    public function testSavingWithAClosedSectionKeepsItsStoredValues(): void
-    {
-        $this->send('POST', '/admin/api/hive/forms', [
-            'title' => 'Collapsed',
-            'retentionMonths' => '24',
-            'captchaEnabled' => true,
-        ]);
-        self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
-        $form = $this->json();
-        $id = $form['id'];
-        self::assertIsString($id);
-
-        $this->send('PUT', '/admin/api/hive/forms/' . $id, [
-            ...$form,
-            'title' => 'Renamed',
-            FormSettingsSections::toggleName('form.privacy') => false,
-        ]);
-
-        self::assertResponseIsSuccessful();
-        $form = $this->json();
-        self::assertSame('Renamed', $form['title']);
-        self::assertSame('24', $form['retentionMonths']);
-        self::assertTrue($form['captchaEnabled']);
-        self::assertArrayNotHasKey(FormSettingsSections::toggleName('form.privacy'), $form);
-    }
-
     public function testTheResourceCarriesTheSummaryOfEverySection(): void
     {
         $this->send('POST', '/admin/api/hive/forms', [

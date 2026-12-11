@@ -22,12 +22,6 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
  */
 final readonly class SettingsMetadataFactory
 {
-    /**
-     * @deprecated since 0.6, the field type of the retired section toggle; the admin draws nothing for it. Removed
-     *             in 2.0.
-     */
-    public const string TOGGLE_TYPE = 'fw_section_toggle';
-
     private const string DOMAIN = 'admin';
 
     public function __construct(

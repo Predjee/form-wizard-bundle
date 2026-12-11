@@ -179,16 +179,6 @@ before anything is stored.
   `webhook_url_base` to its public URL and use a Mollie test key. Without a tunnel, starting a Mollie payment on
   `localhost` fails with a clear error.
 
-## Form editor
-
-| Option | Default | Change it when |
-|--------|---------|----------------|
-| `admin.form_editor` | `builder` | Your editors need the old block editor on the *Steps & fields* tab for a while: set it to `blocks`. That value is deprecated and removed in 2.0 at the earliest. |
-
-Rebuild the Sulu admin after changing it (`bin/adminconsole sulu:admin:update-build`); `yiggle:hive:check`
-reports an admin build that does not contain the builder yet. Both editors read and save the same form, so you can
-switch at any time.
-
 ## Developer options
 
 `enable_sulu` switches the Sulu admin integration. Leave it out: it is on when `SuluAdminBundle` is registered and

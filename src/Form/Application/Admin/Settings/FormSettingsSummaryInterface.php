@@ -7,8 +7,8 @@ namespace Yiggle\Hive\Form\Application\Admin\Settings;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * Optional next to FormSettingsSectionInterface: the sentence a collapsed section and the form overview show about
- * its state. Plain words for an editor, no technical terms.
+ * Optional next to FormSettingsSectionInterface: the sentence the settings index and the form overview show about
+ * a section's state. Plain words for an editor, no technical terms.
  *
  * @api
  */

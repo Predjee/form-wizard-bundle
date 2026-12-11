@@ -57,25 +57,6 @@ final class SettingsSectionBuilder extends SettingsFields
     }
 
     /**
-     * @deprecated since 0.6, every section shows open on the settings document; call technical() for a
-     *             section meant for administrators. Does nothing; removed in 2.0.
-     */
-    public function collapsed(): self
-    {
-        trigger_deprecation('yiggle/hive-bundle', '0.6', '"%s::collapsed()" does nothing, every settings section shows open; call technical() for a section meant for administrators. It will be removed in 2.0.', self::class);
-
-        return $this;
-    }
-
-    /**
-     * @deprecated since 0.6, a section never collapses; removed in 2.0.
-     */
-    public function isCollapsed(): bool
-    {
-        return false;
-    }
-
-    /**
      * Rarely changed and meant for administrators, such as connections to other systems: listed apart in
      * the settings index and drawn quieter.
      */

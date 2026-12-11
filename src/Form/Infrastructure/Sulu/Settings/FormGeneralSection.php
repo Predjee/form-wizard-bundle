@@ -33,8 +33,7 @@ final readonly class FormGeneralSection implements FormSettingsSectionInterface
     #[\Override]
     public static function payloadKeys(): array
     {
-        // `published` and `enabled` stay accepted on write for API clients that send them instead of `status`.
-        return ['title', 'status', 'published', 'locale'];
+        return ['title', 'status', 'locale'];
     }
 
     #[\Override]
@@ -91,9 +90,8 @@ final readonly class FormGeneralSection implements FormSettingsSectionInterface
     {
         $values = new SettingsPayload($payload);
         $status = $values->string('status');
-        $published = $values->bool('published');
-        $online = $this->published($status, $published, $form->isPublished());
-        if ($online && ($status !== null || $published !== null) && ! $this->hasQuestions($form)) {
+        $online = $this->online($status, $form->isPublished());
+        if ($online && $status !== null && ! $this->hasQuestions($form)) {
             throw InvalidFormDefinition::forSetting('status', 'yiggle_hive.form.status_needs_questions');
         }
 
@@ -101,12 +99,12 @@ final readonly class FormGeneralSection implements FormSettingsSectionInterface
         $form->changeLocale($this->locale($values->string('locale'), $form->getLocale()));
     }
 
-    private function published(?string $status, ?bool $published, bool $current): bool
+    private function online(?string $status, bool $current): bool
     {
         return match ($status) {
             self::STATUS_ONLINE => true,
             self::STATUS_DRAFT => false,
-            null => $published ?? $current,
+            null => $current,
             default => throw new InvalidFormDefinition(\sprintf('"%s" is not a status.', $status), property: 'status'),
         };
     }

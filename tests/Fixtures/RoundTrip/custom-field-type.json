@@ -1,5 +1,5 @@
 {
-    "description": "A host's own field type, and config keys the admin does not know on fields, row fields and options.",
+    "description": "A host's own field type and option source, and config keys the admin does not know on fields, row fields and options.",
     "form": {
         "title": "Custom field type",
         "steps": [
@@ -17,7 +17,10 @@
                         "acme": {
                             "centsPerStar": 150,
                             "theme": "gold",
-                            "flags": ["animated", "half-stars"]
+                            "flags": [
+                                "animated",
+                                "half-stars"
+                            ]
                         },
                         "acmeLegacyId": 42
                     },
@@ -55,6 +58,12 @@
                                 }
                             }
                         ]
+                    },
+                    {
+                        "type": "choice_with_price",
+                        "name": "session",
+                        "label": "Session",
+                        "optionSource": "workshops"
                     },
                     {
                         "type": "wizard_repeatable_group",
@@ -110,7 +119,8 @@
                         "score": 2,
                         "comment": "Meh"
                     }
-                ]
+                ],
+                "session": "morning"
             }
         },
         {}

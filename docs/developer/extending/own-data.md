@@ -120,7 +120,7 @@ final readonly class CostCenterSection implements FormSettingsSectionInterface
 - **`key()`** is unique and prefixed by its owner (`app.`); the part after the first dot names the section on its
   tab. **`payloadKeys()`** lists the top-level admin payload keys the section reads and writes. Both are static: the
   container build fails, naming both services, when two sections share a key or a payload key.
-- **`tab()`** is `FormSettingsTab::SETTINGS`, `EMAILS` or `PAYMENT` (`INTEGRATIONS` is deprecated and no longer shown), or a key of your own: a tab `billing` is served
+- **`tab()`** is `FormSettingsTab::SETTINGS`, `EMAILS` or `PAYMENT`, or a key of your own: a tab `billing` is served
   as the Sulu form `hive_form_billing` for a form view you add in your own `Admin` class.
 - **`position()`** orders the sections of a tab. The bundle's use steps of 100 (*Settings*: general 100,
   registering 200, after sending 300, privacy 400, advanced 500, connections 600; *Emails*: admin mail 100, customer
@@ -174,10 +174,6 @@ without it keeps working.
 
 **A section for administrators.** Call `technical()` in `build()` for a section only administrators change, such as
 a connection to another system. The *Settings* tab lists it apart, under *For administrators*, and draws it quieter.
-
-**Collapsed sections are retired.** Every section shows open on the settings document (ADR 024), so `collapsed()` is
-deprecated and does nothing; call `technical()` for a section meant for administrators. The `fw_section_toggle` field
-type draws nothing and payload keys starting with `_open_` are still stripped before `write()`; both go in 2.0.
 
 **Replacing or removing a bundle section.** Decorate its service with your own section that keeps the same `key()`;
 return `false` from `isAvailable()` to remove it. `bin/console debug:container --tag=yiggle_hive.admin.settings_section`

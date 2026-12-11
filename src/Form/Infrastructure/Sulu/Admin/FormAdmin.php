@@ -134,13 +134,6 @@ final class FormAdmin extends Admin
      */
     private function configureListViews(ViewCollection $viewCollection): void
     {
-        // Saved links and bookmarks to /form-wizard open the list of forms.
-        $viewCollection->add(
-            $this->viewBuilderFactory
-                ->createViewBuilder(FormAdminKeys::ROOT_VIEW, '/form-wizard', 'yiggle_hive.redirect')
-                ->setOption('view', FormAdminKeys::LIST_VIEW)
-        );
-
         $viewCollection->add(
             $this->viewBuilderFactory
                 ->createListViewBuilder(FormAdminKeys::LIST_VIEW, '/form-wizard/forms')

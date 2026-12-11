@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Unit\Form\Infrastructure\Sulu\Metadata;
 
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
@@ -23,21 +22,11 @@ use Yiggle\Hive\Tests\Support\Pricing\FieldPrices;
 
 final class FieldMetadataVisitorTest extends TestCase
 {
-    /**
-     * @return iterable<string, array{string, string}>
-     */
-    public static function editors(): iterable
+    public function testTheStepsFieldIsTheFormBuilderWithStepAndFieldTypes(): void
     {
-        yield 'block editor' => [FieldMetadataVisitor::EDITOR_BLOCKS, 'block'];
-        yield 'form builder' => [FieldMetadataVisitor::EDITOR_BUILDER, 'fw_steps_builder'];
-    }
+        $steps = $this->visit();
 
-    #[DataProvider('editors')]
-    public function testTheEditorOnlyChangesTheTypeOfTheStepsField(string $editor, string $expectedType): void
-    {
-        $steps = $this->visit($editor);
-
-        self::assertSame($expectedType, $steps->getType());
+        self::assertSame(FieldMetadataVisitor::BUILDER_FIELD_TYPE, $steps->getType());
         self::assertSame('step', $steps->getDefaultType());
         self::assertSame(1, $steps->getMinOccurs());
 
@@ -48,31 +37,10 @@ final class FieldMetadataVisitorTest extends TestCase
         self::assertSame('block', $fields->getType());
     }
 
-    public function testTheBuilderIsTheDefaultEditor(): void
-    {
-        $registry = new FieldTypeRegistry(new ServiceLocator([]));
-        $translator = $this->createStub(TranslatorInterface::class);
-        $conditionFields = new ConditionFieldMetadataFactory(new ConditionFieldTypes($registry), $translator);
-        $visitor = new FieldMetadataVisitor(
-            $registry,
-            new FieldMetadataFactory($registry, $translator, $conditionFields, new NoPaymentProfile()),
-            $translator,
-            $conditionFields,
-        );
-        $form = new FormMetadata();
-        $form->setKey('hive_form_steps');
-
-        $visitor->visitFormMetadata($form, 'en');
-
-        $steps = $form->getItems()['steps'];
-        self::assertInstanceOf(FieldMetadata::class, $steps);
-        self::assertSame(FieldMetadataVisitor::BUILDER_FIELD_TYPE, $steps->getType());
-    }
-
     public function testEveryFieldTypeCarriesItsPaletteIconAndCategory(): void
     {
         $translator = $this->createStub(TranslatorInterface::class);
-        $steps = $this->visit(FieldMetadataVisitor::EDITOR_BUILDER, [
+        $steps = $this->visit([
             EmailFieldTypeHandler::KEY => static fn (): EmailFieldTypeHandler => new EmailFieldTypeHandler($translator),
             RatingFieldTypeHandler::KEY => static fn (): RatingFieldTypeHandler => new RatingFieldTypeHandler(),
             QuantityWithPriceFieldTypeHandler::KEY => static fn (): QuantityWithPriceFieldTypeHandler => new QuantityWithPriceFieldTypeHandler($translator),
@@ -101,7 +69,7 @@ final class FieldMetadataVisitorTest extends TestCase
         $form = new FormMetadata();
         $form->setKey('hive_form_settings');
 
-        $this->visitor(FieldMetadataVisitor::EDITOR_BUILDER)->visitFormMetadata($form, 'en');
+        $this->visitor()->visitFormMetadata($form, 'en');
 
         self::assertSame([], $form->getItems());
     }
@@ -109,12 +77,12 @@ final class FieldMetadataVisitorTest extends TestCase
     /**
      * @param array<string, callable(): object> $handlers
      */
-    private function visit(string $editor, array $handlers = []): FieldMetadata
+    private function visit(array $handlers = []): FieldMetadata
     {
         $form = new FormMetadata();
         $form->setKey('hive_form_steps');
 
-        $this->visitor($editor, $handlers)->visitFormMetadata($form, 'en');
+        $this->visitor($handlers)->visitFormMetadata($form, 'en');
 
         $steps = $form->getItems()['steps'];
         self::assertInstanceOf(FieldMetadata::class, $steps);
@@ -125,7 +93,7 @@ final class FieldMetadataVisitorTest extends TestCase
     /**
      * @param array<string, callable(): object> $handlers
      */
-    private function visitor(string $editor, array $handlers = []): FieldMetadataVisitor
+    private function visitor(array $handlers = []): FieldMetadataVisitor
     {
         $registry = new FieldTypeRegistry(new ServiceLocator($handlers));
         $translator = $this->createStub(TranslatorInterface::class);
@@ -136,7 +104,6 @@ final class FieldMetadataVisitorTest extends TestCase
             new FieldMetadataFactory($registry, $translator, $conditionFields, new NoPaymentProfile()),
             $translator,
             $conditionFields,
-            $editor,
             prices: FieldPrices::calculator([
                 RatingFieldTypeHandler::KEY => new RatingFieldTypeHandler(),
             ]),

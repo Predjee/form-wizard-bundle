@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Unit\Payment\Application;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -40,21 +39,6 @@ final class PaymentConfigurationTest extends TestCase
         ];
 
         self::assertSame($expected, $this->load($debug, $payment)->hasDefinition(FakePaymentProvider::class));
-    }
-
-    #[IgnoreDeprecations]
-    public function testLegacyPaymentKeyStillConfiguresPayments(): void
-    {
-        $builder = $this->loadConfig(false, [
-            'payment' => [
-                'mollie' => [
-                    'api_key' => 'test_key',
-                ],
-            ],
-        ]);
-
-        self::assertNull($builder->getParameter('yiggle_hive.payment.mollie.enabled'));
-        self::assertSame('test_key', $builder->getParameter('yiggle_hive.payment.mollie.api_key'));
     }
 
     public function testCommerceIsEnabledByDefaultAndHoldsForPayment(): void

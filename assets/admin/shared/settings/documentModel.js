@@ -2,7 +2,7 @@
 // /admin/api/hive/settings-schema/{screen}: sections in order, each with its fields.
 
 // Fields that show something and hold no value of their own.
-export const DISPLAY_TYPES = ['fw_view_link', 'fw_section_toggle', 'fw_invoice_number_preview', 'hive_tax_rates'];
+export const DISPLAY_TYPES = ['fw_view_link', 'fw_invoice_number_preview', 'hive_tax_rates'];
 
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 

@@ -39,13 +39,6 @@ final readonly class FormSettingsSections
     public const string SUMMARIES_KEY = '_summaries';
 
     /**
-     * Prefix of the payload keys of the retired section toggle; still stripped from the payload, never stored.
-     *
-     * @deprecated since 0.6, no screen sends these keys any more; removed in 2.0.
-     */
-    public const string TOGGLE_PREFIX = '_open_';
-
-    /**
      * @param iterable<FormSettingsSectionInterface> $sections
      * @param iterable<PublishBlockerInterface> $publishBlockers
      */
@@ -118,11 +111,6 @@ final readonly class FormSettingsSections
      */
     public function write(FormInterface $form, array $payload): void
     {
-        $payload = array_filter(
-            $payload,
-            static fn (string|int $key): bool => ! str_starts_with((string) $key, self::TOGGLE_PREFIX),
-            \ARRAY_FILTER_USE_KEY,
-        );
 
         $editable = [];
         foreach ($this->available() as $section) {
@@ -184,16 +172,6 @@ final readonly class FormSettingsSections
         $dot = strpos($key, '.');
 
         return $dot === false ? $key : substr($key, $dot + 1);
-    }
-
-    /**
-     * Payload key of the toggle that opened a collapsed section.
-     *
-     * @deprecated since 0.6, sections no longer collapse; removed in 2.0.
-     */
-    public static function toggleName(string $sectionKey): string
-    {
-        return self::TOGGLE_PREFIX . preg_replace('/[^A-Za-z0-9_]/', '_', $sectionKey);
     }
 
     /**

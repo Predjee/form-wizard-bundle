@@ -72,10 +72,9 @@ use Yiggle\Hive\Form\UserInterface\Admin\List\FormList;
  * Form context: form definitions, steps, fields and field types.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
-    /** @var array{enable_sulu: bool, admin: array{form_editor: string}, limits: array{max_repeatable_rows: int}} $config */
+    /** @var array{enable_sulu: bool, limits: array{max_repeatable_rows: int}} $config */
     $config = $builder->getParameter('yiggle_hive.config');
     $builder->setParameter('yiggle_hive.limits.max_repeatable_rows', $config['limits']['max_repeatable_rows']);
-    $builder->setParameter('yiggle_hive.admin.form_editor', $config['admin']['form_editor']);
 
     // One tag per part the class implements, so other contexts add parts under a key without the core knowing them.
     $builder->registerAttributeForAutoconfiguration(

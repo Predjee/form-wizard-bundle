@@ -3,7 +3,8 @@
 ## 0.5 to 0.6: steps
 
 0.6 adds tables but changes no Messenger message, and every configuration option keeps its default except the sender
-name (*Yiggle Hive* instead of *Yiggle Form Wizard* while `default_from_name` is unset). The bundle now
+name (*Yiggle Hive* instead of *Yiggle Form Wizard* while `default_from_name` is unset); `admin.form_editor`,
+`payment` and `notifiers.payment` are gone. The bundle now
 requires `symfony/lock`, plus `symfony/intl`, `symfony/expression-language` and `cmsig/seal`, which Sulu 3 already
 installs. Editors get the visual form builder and the reorganised form tabs once you rebuild the Sulu admin. Code that
 only uses `@api` types needs no change unless it hooks into the admin screens; see
@@ -14,8 +15,8 @@ only uses `@api` types needs no change unless it hooks into the admin screens; s
    shows 0).
 3. **Composer.** The package is now `yiggle/hive-bundle`: follow [Yiggle Hive](#05-to-06-yiggle-hive) for the
    package, the bundle class and the admin package path.
-4. **Configuration.** Nothing is required. To keep the block editor for now, set `admin.form_editor: blocks`
-   (see [form editor](#05-to-06-form-editor)).
+4. **Configuration.** Remove `admin.form_editor`, and move `payment` or `notifiers.payment` under
+   `commerce.payment`: Symfony rejects an option it does not know (see [form editor](#05-to-06-form-editor)).
 5. **Database.** Run `bin/console doctrine:migrations:migrate`. The one bundle migration of this release,
    `Version20261215120000`, in order:
    - adds the new permissions to the roles that had the matching access (see
@@ -27,8 +28,8 @@ only uses `@api` types needs no change unless it hooks into the admin screens; s
      keep working unchanged. There is no backfill: submissions placed before the update keep recalculating their
      receipt from the current form (see [PHP API](#05-to-06-php-api));
    - rewrites the *VAT rate* of price fields from `21`/`9`/`0` to `standard`/`reduced`/`zero` (`exempt` stays).
-     Totals do not change; imports and code that still use the old values keep working until 2.0 (see
-     [PHP API](#05-to-06-php-api));
+     Totals do not change; the old values are no longer read, so imports and code that still send them need the
+     category (see [PHP API](#05-to-06-php-api));
    - moves the payment mode to how visitors pay (ADR 025): `none` becomes `offline`, `required`, `afterward` and the
      0.4 `fixed` become `online`. Every form keeps what it did: a form without prices stays free, a form with prices
      and no payment keeps showing them and now says visitors pay in cash or by transfer. A development database that
@@ -99,14 +100,18 @@ security contexts and admin API paths are renamed (see [Yiggle Hive](#05-to-06-y
   ([availability](docs/developer/extending/availability.md)).
 - The `Commerce`, `Mail` and `Webhook` namespaces are gone: their types live in `Pricing`, `Discount`, `Tax`,
   `Payment`, `Ordering` and `Notification`, and their templates moved with them ([contexts](#05-to-06-contexts)).
-- The admin view `yiggle_hive.root` is no longer a tab container but forwards to the forms list
-  `yiggle_hive.forms_list`, which has no parent. A view that used `yiggle_hive.root` as its parent to add a
-  tab next to the forms list no longer shows; give it a menu item of its own instead.
+- The admin view `yiggle_hive.root` (`/form-wizard`) is gone; the forms list `yiggle_hive.forms_list` has no parent.
+  A view that used `yiggle_hive.root` as its parent to add a tab next to the forms list no longer shows; give it a
+  menu item of its own instead. The addresses of former screens no longer forward: `/form-wizard/discount-codes`,
+  `/discount-code-series`, `/forms/{id}/integrations` and `/forms/{id}/webhook-log` (views
+  `yiggle_hive.discount_codes_list.legacy`, `yiggle_hive.discount_code_series_list`,
+  `yiggle_hive.form_edit.integrations` and `yiggle_hive.webhook_log_redirect`), so update bookmarks and links to
+  them.
+- The options `admin.form_editor`, `payment` and `notifiers.payment` are removed: the visual form builder is the
+  only editor of the *Steps & fields* tab, and payment options live under `commerce.payment`.
 
 ### 0.5 to 0.6: recovery
 
-- **The builder does not suit your editors yet.** Set `admin.form_editor: blocks` and rebuild the admin; both editors
-  read and save the same forms.
 - **Something else goes wrong.** Restore the database backup, run `composer remove yiggle/hive-bundle` and
   `composer require yiggle/form-wizard-bundle:^0.5`, put the old bundle class back in `config/bundles.php`,
   refresh the admin package and rebuild the admin. The 0.6 migration has no `down()` step: the backup is the way
@@ -435,20 +440,10 @@ whatever the specificity:
 
 ## 0.5 to 0.6: form editor
 
-**The visual form builder is the default.** The *Steps* tab opens the builder instead of the block editor once
-you rebuild the Sulu admin (`bin/adminconsole sulu:admin:update-build`); no configuration is needed.
-`bin/console yiggle:hive:check` reports an admin build without the builder. Both editors read and save the
-same forms, so stored forms, submissions and the admin API do not change and nothing needs migrating.
-
-**Switching back.** To keep the block editor for now, set the option and rebuild the admin:
-
-```yaml
-yiggle_hive:
-    admin:
-        form_editor: blocks
-```
-
-This value is deprecated and triggers a deprecation notice; the block editor is removed in 2.0 at the earliest.
+**The visual form builder replaces the block editor.** The *Steps* tab opens the builder once you rebuild the Sulu
+admin (`bin/adminconsole sulu:admin:update-build`). `bin/console yiggle:hive:check` reports an admin build without
+the builder. The builder reads and saves the same forms, so stored forms, submissions and the admin API do not change
+and nothing needs migrating. The option `admin.form_editor` is removed: delete it from `config/packages/yiggle_hive.yaml`.
 
 ## 0.5 to 0.6: form settings
 
@@ -468,9 +463,10 @@ instead of parts of a sentence; a host that overrides them should reword its ove
 (`/shop-settings/details`) follow too; their VAT status uses the new label
 `yiggle_hive.commerce.shop_settings.vat.charges`. So do the details of discount codes, series and series codes.
 
-**Collapsed sections are retired** (ADR 024). Replace `->collapsed()` in your settings sections with `->technical()`
-when the section is meant for administrators, or drop it; it does nothing now and is removed in 2.0. The
-translations `yiggle_hive.form.settings.section_change` and `.section_close` are removed. Errors of the general, registering, advanced and
+**Collapsed sections are retired** (ADR 024). `SettingsSectionBuilder::collapsed()` and `isCollapsed()` are removed:
+replace `->collapsed()` in your settings sections with `->technical()` when the section is meant for administrators,
+or drop it. The admin field type `fw_section_toggle` is removed, and a payload key starting with `_open_` is no
+longer stripped. The translations `yiggle_hive.form.settings.section_change` and `.section_close` are removed. Errors of the general, registering, advanced and
 connection settings now carry `property`.
 
 **Adding a form asks only for the title.** The add view uses the new form key `fw_form_add`; after saving, the form
@@ -499,10 +495,9 @@ The tab belongs to the payments module, so it does not exist with `commerce.enab
 **Webhooks are the *Connections* section of *Settings*.** The `webhooks` property stays on the *Settings* tab
 (form key `fw_form_settings`) as its last section, `webhook.webhooks` at position 600, shown as one card per webhook
 (admin field type `fw_webhooks`). The stored webhooks, the `fw_forms` resource, the admin payload and the payload
-receivers get do not change. There is no *Integrations* tab: the form key `fw_form_integrations` is not served, and
-`FormSettingsTab::INTEGRATIONS` is deprecated and will be removed in 2.0; a host section on it is not shown, so move it to
-another tab. The *Webhook log* tab is gone as well: the addresses `/forms/{id}/webhook-log` and `/forms/{id}/integrations`
-forward to the *Settings* tab, and the log shows per webhook on its card. The Sulu
+receivers get do not change. There is no *Integrations* tab: the form key `fw_form_integrations` is not served and
+`FormSettingsTab::INTEGRATIONS` is removed, so move a host section on it to another tab. The *Webhook log* tab is gone
+as well, and the log shows per webhook on its card. The Sulu
 resource and list `fw_webhook_attempts` / `fw_webhook_attempts_list`, the route `GET /admin/api/fw/forms/{id}/webhook-attempts`
 and the translation keys `yiggle_form_wizard.webhook.attempts.*` and `yiggle_form_wizard.webhook.settings.{webhook,url,events,event_created,event_completed,secret,secret_info}`
 are removed; use `GET /admin/api/fw/forms/{id}/webhook-deliveries` instead. Rebuild the admin
@@ -665,15 +660,13 @@ protected against overwriting someone else's changes.
 orphan removal. Removing a step field from its step only detaches it; code that deletes step fields itself must also
 remove them from the entity manager.
 
-**One status (no database change).** *Published* and *Enabled* are one setting *Status*. The form payload has
-`status` (`draft` or `online`), read from and written to `published`; `GET /admin/api/fw/forms/{id}` no longer returns
-`published` or `enabled`. A `PUT` still accepts `published` and `enabled`; when `status` is sent as well, it wins.
-The forms list column `enabled` is now `status`, so a host list visitor or saved column setting for `enabled` needs
-updating. `FormInterface::isEnabled()` and `setEnabled()` are deprecated: `enabled` never had an effect, so
-use `isPublished()`. They and the `enabled` column are removed in 2.0.
+**One status.** *Published* and *Enabled* are one setting *Status*. The form payload has `status` (`draft` or
+`online`), read from and written to `published`; `GET /admin/api/fw/forms/{id}` no longer returns `published` or
+`enabled`, and a `PUT` no longer reads them: send `status`. The forms list column `enabled` is now `status`, so a host
+list visitor or saved column setting for `enabled` needs updating. `FormInterface::isEnabled()` and `setEnabled()`
+are removed and the migration drops the `enabled` column: `enabled` never had an effect, so use `isPublished()`.
 
-**New forms start as a draft.** `POST /admin/api/fw/forms` creates a draft unless it sends `status: online` (or
-`published: true`). Setting a form online while no step has a field is refused with a 422 on `status`; a save that
+**New forms start as a draft.** `POST /admin/api/fw/forms` creates a draft unless it sends `status: online`. Setting a form online while no step has a field is refused with a 422 on `status`; a save that
 does not send a status keeps the current one, and existing forms in the database do not change. Forms created in
 PHP with `new Form()` are still online by default.
 

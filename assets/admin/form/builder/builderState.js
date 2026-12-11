@@ -93,7 +93,7 @@ export function canRemoveStep(state) {
 }
 
 /**
- * Removes a step; a form keeps at least one step, like the block editor (`minOccurs` 1).
+ * Removes a step; a form keeps at least one step (`minOccurs` 1).
  */
 export function removeStep(state, index) {
   if (!canRemoveStep(state) || !Number.isInteger(index) || index < 0 || index >= state.steps.length) {

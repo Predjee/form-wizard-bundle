@@ -17,11 +17,6 @@ final class DiscountAdminKeys
 
     public const string DISCOUNT_LIST_VIEW = 'yiggle_hive.discount_codes_list';
 
-    /**
-     * The former address of the list as a tab under *Forms*; forwards to the list.
-     */
-    public const string LEGACY_DISCOUNT_LIST_VIEW = 'yiggle_hive.discount_codes_list.legacy';
-
     public const string DISCOUNT_ADD_VIEW = 'yiggle_hive.discount_code_add';
 
     public const string DISCOUNT_EDIT_VIEW = 'yiggle_hive.discount_code_edit';
@@ -52,8 +47,6 @@ final class DiscountAdminKeys
     public const string FORM_DISCOUNT_SERIES = 'hive_discount_code_series_details';
 
     public const string FORM_SERIES_CODE = 'hive_discount_series_code_details';
-
-    public const string SERIES_LIST_VIEW = 'yiggle_hive.discount_code_series_list';
 
     public const string SERIES_ADD_VIEW = 'yiggle_hive.discount_code_series_add';
 

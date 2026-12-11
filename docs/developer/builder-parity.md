@@ -1,10 +1,10 @@
 # Builder parity matrix
 
 > **Who is this for:** contributors working on the visual form builder.
-> **What you will know:** which capability of the block editor on the *Steps* tab the builder covers.
+> **What you will know:** which capabilities of the *Steps & fields* tab the builder covers and how each is tested.
 
-The visual builder ([ADR 014](../adr/014-visual-form-builder.md)) replaces the block editor as the default only
-when every row below is **Done**. A row is done when the builder can create, edit and remove it, and an existing
+The visual builder ([ADR 014](../adr/014-visual-form-builder.md)) replaced the block editor once every row below was
+**Done**. A row is done when the builder can create, edit and remove it, and an existing
 form that uses it survives an unchanged open and save (the round-trip test). Mark a row done in the change that
 delivers it; never without that test.
 
@@ -83,7 +83,7 @@ per change of the `steps` value, not on every render; keep new derived data in t
 | Text / image (`content_block`) | `content`, `image`, `imageAlt`, `showLabel`; no required or mail flags | Done |
 | File upload (`file_upload`) | `kinds`, `maxSizeMb`, `maxFiles`, `adminMail`, `help` | Done |
 | Choice with price (`choice_with_price`) | `presentation`, `multiple`, `receiptLabel`, `options` (`label`, `value`, `price`, `capacity`) | Done |
-| Choice with price from an option source | `optionSource`; options read-only, never stored | Open |
+| Choice with price from an option source | `optionSource`; options read-only, never stored | Done |
 | Checkbox with price (`checkbox_with_price`) | `price`, `defaultChecked`, `receiptLabel` | Done |
 | Yes/no with price (`radio_with_price`) | `yesLabel`, `noLabel`, `receiptLabelYes`, `receiptLabelNo`, `price` | Done |
 | Quantity with price (`quantity_with_price`) | `price`, quantity limits, `receiptLabel` | Done |

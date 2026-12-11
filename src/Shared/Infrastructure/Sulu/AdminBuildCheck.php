@@ -30,7 +30,7 @@ final readonly class AdminBuildCheck implements SetupCheckInterface
     private const string FIX = 'Import the bundle in assets/admin/app.js and run bin/adminconsole sulu:admin:update-build.';
 
     /**
-     * @param array{enable_sulu: bool, admin: array{form_editor: string}} $config
+     * @param array{enable_sulu: bool} $config
      */
     public function __construct(
         #[Autowire(param: 'kernel.project_dir')]
@@ -64,14 +64,10 @@ final readonly class AdminBuildCheck implements SetupCheckInterface
             return [CheckResult::error(self::LABEL, 'The admin build does not contain the bundle admin. ' . self::FIX)];
         }
 
-        $builder = $this->config['admin']['form_editor'] === 'builder';
-        if ($builder && ! str_contains($script, self::BUILDER_MARKER)) {
-            return [CheckResult::error(self::LABEL, 'admin.form_editor is "builder", but the admin build has no form builder yet. ' . self::FIX)];
+        if (! str_contains($script, self::BUILDER_MARKER)) {
+            return [CheckResult::error(self::LABEL, 'The admin build has no form builder yet. ' . self::FIX)];
         }
 
-        return [CheckResult::ok(self::LABEL, \sprintf(
-            'The admin build contains the bundle admin (Steps tab: %s); rebuild it after a bundle update that changes assets/admin.',
-            $builder ? 'form builder' : 'block editor',
-        ))];
+        return [CheckResult::ok(self::LABEL, 'The admin build contains the bundle admin; rebuild it after a bundle update that changes assets/admin.')];
     }
 }

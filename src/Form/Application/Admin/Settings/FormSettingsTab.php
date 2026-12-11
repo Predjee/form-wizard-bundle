@@ -18,11 +18,6 @@ final class FormSettingsTab
 
     public const string PAYMENT = 'payment';
 
-    /**
-     * @deprecated since 1.0, the webhooks are a section of the settings tab; removed in 2.0.
-     */
-    public const string INTEGRATIONS = 'integrations';
-
     private const string FORM_KEY_PREFIX = 'hive_form_';
 
     private function __construct()

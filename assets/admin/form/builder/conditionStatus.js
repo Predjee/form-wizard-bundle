@@ -29,7 +29,7 @@ const statusKey = (step, field, row, option) => `${step}/${field ?? ''}/${row ??
 export function conditionStatuses(steps, fieldTypes) {
   const statuses = new Map();
 
-  // A step's conditions may use the fields of earlier steps only, like the block editor's `/steps/i/conditions`.
+  // A step's conditions may use the fields of earlier steps only.
   walkConditionOwners(steps, fieldTypes, (owner, location, sourcesByKey) => {
     const rules = Array.isArray(owner?.conditions?.rules) ? owner.conditions.rules : [];
     if (rules.length === 0) {

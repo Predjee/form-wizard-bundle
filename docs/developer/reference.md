@@ -99,7 +99,7 @@ Templates, form-theme blocks and the `yw-*` element keys are listed in [Template
 
 | Command | Does |
 |---------|------|
-| `yiggle:hive:check` | Checks the host setup: migrations, Messenger, admin build (including the form builder with `admin.form_editor: builder`), uploads, mailer and Commerce. |
+| `yiggle:hive:check` | Checks the host setup: migrations, Messenger, admin build (including the form builder), uploads, mailer and Commerce. |
 | `yiggle:hive:validate` | Checks every form for empty steps, fields without a label, broken or contradicting rules, groups without fields, missing receivers and invalid prices. |
 | `debug:hive` | Shows the registered field types, module sections such as payment providers, and the configuration. |
 | `yiggle:hive:purge` | Deletes or anonymises submissions older than their retention period. |

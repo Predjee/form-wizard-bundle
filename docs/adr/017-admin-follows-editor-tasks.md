@@ -3,6 +3,8 @@
 ## Status
 
 Accepted (2026-12-02). Point 3 (collapsed sections with a toggle field) superseded by [ADR 024](024-own-settings-screens.md) (2026-12-07).
+Amended (2026-12-11): point 6 no longer keeps `enabled` until after 1.0; 0.6 drops the column and the methods
+([ADR 030](030-target-architecture-before-1-0.md)).
 
 Replaces point 1 of [ADR 015](015-settings-screens-for-editors.md) (the tab list); its other points stay.
 

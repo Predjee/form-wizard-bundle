@@ -35,8 +35,6 @@ final class FormAdminKeys
 
     public const string FORM_STEPS = 'hive_form_steps';
 
-    public const string ROOT_VIEW = 'yiggle_hive.root';
-
     public const string LIST_VIEW = 'yiggle_hive.forms_list';
 
     public const string ADD_VIEW = 'yiggle_hive.form_add';

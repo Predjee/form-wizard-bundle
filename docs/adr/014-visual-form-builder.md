@@ -3,6 +3,8 @@
 ## Status
 
 Accepted (2026-11-30). Since 0.6 every parity row is done and `builder` is the default; `blocks` is deprecated.
+Amended (2026-12-11): the block editor and `admin.form_editor` are removed in 0.6, not kept until 2.0
+([ADR 030](030-target-architecture-before-1-0.md): no compatibility layers before 1.0).
 
 ## Context
 

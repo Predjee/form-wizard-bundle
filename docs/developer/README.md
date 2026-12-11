@@ -9,7 +9,7 @@
 | [Extending](extending/README.md) | One page per extension point, each with a runnable example |
 | [Reference](reference.md) | Events, messages, services, tags, Twig functions, console commands, translation domains, routes |
 | [Testing your extension](testing.md) | Testing extensions, and how the bundle's own tests are set up |
-| [Builder parity](builder-parity.md) | What the visual form builder must cover before it becomes the default editor |
+| [Builder parity](builder-parity.md) | What the visual form builder covers, each with its round-trip test |
 
 Start with [Extending](extending/README.md) to add behaviour, or [Architecture](architecture.md) to change the
 bundle itself. Installing and configuring is in the [user guide](../user/README.md); why things are built this way

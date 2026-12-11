@@ -5,6 +5,8 @@
 Accepted (2026-12-07). Supersedes [ADR 017](017-admin-follows-editor-tasks.md) point 3 (collapsed sections with a
 toggle field) and the part of [ADR 015](015-settings-screens-for-editors.md) that renders settings through Sulu's form
 view.
+Amended (2026-12-11): the deprecated `collapsed()` and toggle field are removed in 0.6 instead of kept until 2.0
+([ADR 030](030-target-architecture-before-1-0.md)).
 
 ## Context
 

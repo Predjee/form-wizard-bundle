@@ -20,7 +20,7 @@ final class FormStatusFunctionalTest extends FunctionalTestCase
 {
     private const string ID = '0b9e3c1a-6f2d-4c7e-9a51-3d8f2b6e4a10';
 
-    public function testTheStatusTakesTheFormOfflineAndTheOldKeyBringsItBack(): void
+    public function testTheStatusTakesTheFormOfflineAndBringsItBack(): void
     {
         $this->createWizard();
         $form = $this->detail();
@@ -44,12 +44,9 @@ final class FormStatusFunctionalTest extends FunctionalTestCase
             $this->client->catchExceptions(true);
         }
 
-        $form = $this->detail();
-        unset($form['status']);
         $this->send('PUT', '/admin/api/hive/forms/' . self::ID, [
-            ...$form,
-            'published' => true,
-            'enabled' => false,
+            ...$this->detail(),
+            'status' => 'online',
         ]);
         self::assertResponseIsSuccessful();
         self::assertSame('online', $this->json()['status']);

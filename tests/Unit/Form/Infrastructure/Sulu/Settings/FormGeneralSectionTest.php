@@ -77,16 +77,6 @@ final class FormGeneralSectionTest extends TestCase
         yield 'online' => [false, [
             'status' => 'online',
         ], true];
-        yield 'status wins over a stale published' => [true, [
-            'status' => 'draft',
-            'published' => true,
-        ], false];
-        yield 'old key unpublishes' => [true, [
-            'published' => false,
-        ], false];
-        yield 'old key publishes' => [false, [
-            'published' => true,
-        ], true];
         yield 'retain online' => [true, [], true];
         yield 'retain draft' => [false, [], false];
     }
@@ -108,7 +98,7 @@ final class FormGeneralSectionTest extends TestCase
         $this->expectException(InvalidFormDefinition::class);
 
         new FormGeneralSection()->write(new Form('wizard'), [
-            'published' => 'yes',
+            'status' => true,
         ]);
     }
 
@@ -140,9 +130,6 @@ final class FormGeneralSectionTest extends TestCase
     {
         yield 'status online' => [false, [
             'status' => 'online',
-        ]];
-        yield 'old key publishes' => [false, [
-            'published' => true,
         ]];
         yield 'an online form without questions is saved as online' => [true, [
             'status' => 'online',

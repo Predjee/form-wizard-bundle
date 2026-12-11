@@ -108,11 +108,6 @@ final class DiscountAdmin extends Admin
                 ->setEditView(DiscountAdminKeys::DISCOUNT_OPEN_VIEW)
                 ->disableColumnOptions()
         );
-        $viewCollection->add(
-            $this->viewBuilderFactory
-                ->createViewBuilder(DiscountAdminKeys::LEGACY_DISCOUNT_LIST_VIEW, '/form-wizard/discount-codes', 'yiggle_hive.redirect')
-                ->setOption('view', DiscountAdminKeys::DISCOUNT_LIST_VIEW)
-        );
         $this->configureListRouting($viewCollection);
 
         foreach ([
@@ -180,16 +175,10 @@ final class DiscountAdmin extends Admin
 
     /**
      * Series of single-use codes: a series with its settings and its codes, and one code of a series, which can only
-     * be switched off. The old address of the series list leads to the one list.
+     * be switched off.
      */
     private function configureSeries(ViewCollection $viewCollection, bool $canEdit): void
     {
-        $viewCollection->add(
-            $this->viewBuilderFactory
-                ->createViewBuilder(DiscountAdminKeys::SERIES_LIST_VIEW, '/discount-code-series', 'yiggle_hive.redirect')
-                ->setOption('view', DiscountAdminKeys::DISCOUNT_LIST_VIEW)
-        );
-
         foreach ([
             DiscountAdminKeys::SERIES_ADD_VIEW => ['/discount-code-series/add', DiscountAdminKeys::FORM_DISCOUNT_SERIES_ADD],
             DiscountAdminKeys::SERIES_EDIT_VIEW => ['/discount-code-series/:id', DiscountAdminKeys::FORM_DISCOUNT_SERIES],

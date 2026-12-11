@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Unit\Form\Infrastructure\Sulu\Settings;
 
-use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\TestCase;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SectionMetadata;
 use Symfony\Component\Translation\IdentityTranslator;
@@ -12,18 +11,14 @@ use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
 
 /**
- * A collapsed section in an admin form that is no settings tab, such as the shop settings.
+ * The sections of an admin form that is no settings tab, such as the shop settings.
  */
 final class SettingsMetadataFactoryFormTest extends TestCase
 {
-    /**
-     * `collapsed()` is deprecated and does nothing: a host section calling it renders open.
-     */
-    #[IgnoreDeprecations]
-    public function testACollapsedSectionOfAnAdminFormRendersOpen(): void
+    public function testEverySectionOfAnAdminFormRendersOpenWithItsFields(): void
     {
         $builder = new AdminFormBuilder();
-        $business = $builder->section('business')->collapsed();
+        $business = $builder->section('business');
         $business->text('companyName', 'company');
         $business->text('city', 'city');
         $builder->section('notes')->text('note', 'note');

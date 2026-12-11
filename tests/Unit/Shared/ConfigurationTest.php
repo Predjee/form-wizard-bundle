@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Unit\Shared;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\ArrayNode;
 use Symfony\Component\Config\Definition\BaseNode;
@@ -28,75 +27,6 @@ final class ConfigurationTest extends TestCase
         $this->collectUndocumented($this->tree(), $undocumented);
 
         self::assertSame([], $undocumented, 'Add an info() to these options in config/definition.php.');
-    }
-
-    public function testTheVisualBuilderIsTheDefaultFormEditor(): void
-    {
-        self::assertSame('builder', $this->process([])['admin']['form_editor']);
-    }
-
-    #[IgnoreDeprecations]
-    public function testTheDeprecatedBlockEditorCanStillBeChosen(): void
-    {
-        $this->expectUserDeprecationMessageMatches('/"blocks" value of "yiggle_hive\.admin\.form_editor" is deprecated/');
-
-        self::assertSame('blocks', $this->process([
-            'admin' => [
-                'form_editor' => 'blocks',
-            ],
-        ])['admin']['form_editor']);
-    }
-
-    #[IgnoreDeprecations]
-    public function testRecipe02PaymentUnderNotifiersMovesToCommerce(): void
-    {
-        $this->expectUserDeprecationMessage('Since yiggle/hive-bundle 0.5: The "yiggle_hive.notifiers.payment" option is deprecated, move it to "yiggle_hive.commerce.payment"; it will be removed in 0.6.');
-
-        $config = $this->process([
-            'notifiers' => [
-                'email' => [
-                    'default_from_email' => 'forms@example.com',
-                ],
-                'payment' => [
-                    'mollie' => [
-                        'enabled' => false,
-                        'api_key' => '',
-                        'webhook_url_base' => 'https://example.com',
-                    ],
-                ],
-            ],
-        ]);
-
-        self::assertSame([
-            'enabled' => false,
-            'api_key' => '',
-            'webhook_url_base' => 'https://example.com',
-        ], $config['commerce']['payment']['mollie']);
-        self::assertSame('forms@example.com', $config['notifiers']['email']['default_from_email']);
-        self::assertArrayNotHasKey('payment', $config['notifiers']);
-    }
-
-    #[IgnoreDeprecations]
-    public function testExplicitCommercePaymentWinsOverNotifiersPayment(): void
-    {
-        $config = $this->process([
-            'notifiers' => [
-                'payment' => [
-                    'mollie' => [
-                        'api_key' => 'test_old',
-                    ],
-                ],
-            ],
-            'commerce' => [
-                'payment' => [
-                    'mollie' => [
-                        'api_key' => 'test_new',
-                    ],
-                ],
-            ],
-        ]);
-
-        self::assertSame('test_new', $config['commerce']['payment']['mollie']['api_key']);
     }
 
     public function testEnableSuluDefaultsToAutomaticDetection(): void

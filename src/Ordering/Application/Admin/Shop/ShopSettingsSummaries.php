@@ -9,7 +9,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 
 /**
- * The sentence each collapsed section of the shop settings shows, and which business details an invoice
+ * The sentence the shop settings index shows for each section, and which business details an invoice
  * still lacks.
  *
  * @internal

@@ -187,7 +187,13 @@ final class FormRoundTripFunctionalTest extends FunctionalTestCase
             self::assertIsArray($step);
             foreach (\is_array($step['fields']) ? $step['fields'] : [] as $field) {
                 self::assertIsArray($field);
-                $configs[$step['uuid'] . '/' . $field['name']] = $field['config'];
+                $config = $field['config'];
+                // Options of an option source are read from the source, never stored.
+                if (\is_array($config) && isset($config['optionSource'])) {
+                    unset($config['options']);
+                }
+
+                $configs[$step['uuid'] . '/' . $field['name']] = $config;
             }
         }
 

@@ -58,8 +58,6 @@ final class ContextAdminsTest extends TestCase
         foreach ([
             FormAdminKeys::EDIT_VIEW . '.steps',
             FormAdminKeys::EDIT_VIEW . '.submissions',
-            WebhookAdminKeys::INTEGRATIONS_VIEW,
-            WebhookAdminKeys::LEGACY_LOG_VIEW,
             PaymentAdminKeys::PAYMENT_VIEW,
         ] as $view) {
             self::assertContains($view, $childViews);
@@ -82,8 +80,6 @@ final class ContextAdminsTest extends TestCase
         $views = $this->views();
         self::assertNull($views[DiscountAdminKeys::DISCOUNT_LIST_VIEW]->getParent());
         self::assertNull($views[FormAdminKeys::LIST_VIEW]->getParent());
-        self::assertSame(DiscountAdminKeys::DISCOUNT_LIST_VIEW, $views[DiscountAdminKeys::LEGACY_DISCOUNT_LIST_VIEW]->getOption('view'));
-        self::assertSame(FormAdminKeys::LIST_VIEW, $views[FormAdminKeys::ROOT_VIEW]->getOption('view'));
     }
 
     public function testDiscountCodesAreHiddenFromTheMenuWithoutThePaymentPermission(): void
@@ -195,27 +191,6 @@ final class ContextAdminsTest extends TestCase
         $views = $this->views($this->denying(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::SECURITY));
 
         self::assertArrayNotHasKey(FormAdminKeys::EDIT_VIEW . '.permissions', $views);
-    }
-
-    public function testTheOldIntegrationsAndLogAddressesForwardToTheSettingsTab(): void
-    {
-        $views = $this->views();
-
-        foreach ([
-            WebhookAdminKeys::INTEGRATIONS_VIEW => '/forms/:id/integrations',
-            WebhookAdminKeys::LEGACY_LOG_VIEW => '/forms/:id/webhook-log',
-        ] as $view => $path) {
-            $redirect = $views[$view];
-            self::assertSame($path, $redirect->getPath());
-            self::assertSame('yiggle_hive.redirect', $redirect->getType());
-            self::assertSame(FormAdminKeys::SETTINGS_VIEW, $redirect->getOption('view'));
-            self::assertNull($redirect->getParent());
-        }
-    }
-
-    public function testTheOldAddressesForwardWithoutIntegrationsView(): void
-    {
-        self::assertArrayHasKey(WebhookAdminKeys::INTEGRATIONS_VIEW, $this->views($this->denying(WebhookAdminKeys::SECURITY_CONTEXT)));
     }
 
     public function testThePaymentTabEditsTheFormResourceThroughItsOwnMetadata(): void
@@ -331,7 +306,7 @@ final class ContextAdminsTest extends TestCase
             new PaymentAdmin($views, $security),
             new DiscountAdmin($views, $security),
             new OrderingAdmin($views, $security),
-            new WebhookAdmin($views, $security),
+            new WebhookAdmin(),
             new SubmissionAdmin($views, $security),
             new FormAdmin($views, $security),
         ];
