@@ -129,6 +129,13 @@ yiggle_hive:
       joiner_any: of
       choose_value: 'Kies een waarde'
       choose_values: 'Kies een of meer waarden'
+      choose_field: 'Kies een veld'
+      choose_operator: 'Kies een voorwaarde'
+      part_field: Veld
+      part_operator: Voorwaarde
+      part_value: Waarde
+      mode_legend: 'Wanneer tonen'
+      send_mode_legend: 'Wanneer versturen'
       add_rule: 'Nog een voorwaarde'
       remove_rule: Verwijderen
       step: Stap
@@ -178,7 +185,6 @@ yiggle_hive:
         step: 'Instellingen van stap {number}'
         field: 'Instellingen van dit veld'
         row_field: 'Instellingen van een veld in "{group}"'
-      field_type: 'Veldtype'
       condition_broken: 'Controleer de zichtbaarheidsregel: die gebruikt een veld of optie die niet meer eerder in het formulier staat.'
       field_type_fixed: 'Het type van een veld kun je niet wijzigen. Wil je een ander type, voeg dan een nieuw veld toe.'
       unknown_field_type: 'Dit veldtype is niet beschikbaar. De instellingen blijven bewaard zoals ze zijn.'
@@ -350,6 +356,7 @@ yiggle_hive:
       width: Breedte
       name: 'Naam (key)'
       label: Label
+      question: 'Vraag zoals bezoekers hem zien'
       value: Waarde
       required: Verplicht
       include_in_admin_mail: 'In mail aan beheerder'

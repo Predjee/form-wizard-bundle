@@ -84,7 +84,9 @@ with *Previous*; answers are kept when they go back. The progress bar only count
   another step to move them there, or use *Move up* / *Move down* and *Move to step*. *Duplicate* copies a field;
   deleting one first lists the rules, mails and prefill link that use it.
 - **Settings.** Selecting a step or field opens its settings, grouped as *General*, *Options*, *Mail* and
-  *Advanced*. The type of an existing field cannot be changed: add a new field instead.
+  *Advanced*. *Question as visitors see it* is the text above the field on the website. Prices show the currency of
+  the form (from the *Payment* tab) and take a comma or a dot; yes/no settings are switches. The type of an existing
+  field cannot be changed: add a new field instead.
 - **Repeatable groups** show their fields nested inside them; *Add field to group* only offers types that work in a
   group.
 
@@ -151,8 +153,10 @@ admin only.
 ## Conditions: when is a field or step shown?
 
 Every field, every step, every option of a choice field and every field inside a repeatable group has a **When to
-show?** section. Choose *Always show* or *Only show if…* and build a rule as a sentence: *[field] [is] [value]*. Only
-fields that come earlier in the form are offered. With two or more rules, choose whether *all* or *any* must match.
+show?** section. Choose *Always show* or *Only show if…* and build a rule as a sentence: *Show if [field] [is]
+[value]*. Only fields that come earlier in the form are offered, grouped per step. For *is one of* and *is none of*,
+tick the values; a long list, such as countries, opens behind a button. With two or more rules, choose whether *all*
+or *any* must match.
 Inside a repeatable group, *In this row* lets a participant's *Class* depend on the *School* of the same row.
 
 The builder warns when a rule points to a deleted field or option, or can never match. Fields and steps with a rule show an *Only

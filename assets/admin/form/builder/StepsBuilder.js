@@ -30,7 +30,7 @@ import { memoizeLast } from './memoizeLast';
 import { onSaveResult } from '../../shared/saveErrors';
 import { fieldTypeSchema } from './settingsGroups';
 import { uuidV7 } from './uuid';
-import { Badge, Icon as HiveIcon, SectionHeader, buttonAttributes } from '../../shared/ui';
+import { Badge, Icon as HiveIcon, SectionHeader, buttonAttributes, formatDecimalMoney } from '../../shared/ui';
 import { color, visuallyHidden } from '../../shared/ui/tokens';
 import { ensureBuilderStyles } from './builderStyles';
 import { EmptyState, FieldTile } from './BuilderVisuals';
@@ -1026,6 +1026,10 @@ class StepsBuilder extends React.Component {
       h(Icon, { name: status.broken ? 'su-exclamation-triangle' : 'su-eye' }));
   }
 
+  get currency() {
+    return this.props.schemaOptions?.currency?.value;
+  }
+
   get locale() {
     return this.props.router?.attributes?.locale || document.documentElement.lang || undefined;
   }
@@ -1043,7 +1047,7 @@ class StepsBuilder extends React.Component {
   }
 
   renderBadges(field, status) {
-    const amount = (value) => numberFormat(this.locale).format(value);
+    const amount = (value) => formatDecimalMoney(value, this.currency, this.locale) ?? numberFormat(this.locale).format(value);
     const badges = fieldBadges(field).map((badge) => {
       if (badge.kind === 'required') {
         return h(Badge, { key: 'required', tone: 'info' }, t('badge.required'));
@@ -1083,7 +1087,9 @@ class StepsBuilder extends React.Component {
     return h(FieldSettings, {
       key: row.key,
       field,
-      typeLabel: row.typeLabel,
+      type: row,
+      currency: this.currency,
+      locale: this.locale,
       notice: this.priceNotice(field?.type),
       schema: fieldTypeSchema(types, field?.type),
       schemaPath: `${schemaPath}/types/step/form/fields/types/${field?.type}/form`,
@@ -1113,7 +1119,9 @@ class StepsBuilder extends React.Component {
     return h(FieldSettings, {
       key: `${fieldIndex}-${rowIndex}`,
       field: rowField,
-      typeLabel: row.typeLabel,
+      type: row,
+      currency: this.currency,
+      locale: this.locale,
       backLabel: t('back_to_group'),
       notice: this.priceNotice(rowField?.type),
       schema: rowFieldTypeSchema(types, group?.type, rowField?.type),

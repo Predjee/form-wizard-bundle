@@ -7,7 +7,7 @@ const lift = `transform ${motion.duration} ${motion.ease}, box-shadow ${motion.d
 
 // Hover, focus, motion and narrow screens of the base components: what inline styles cannot express.
 export const UI_CSS = `
-.yh-btn, .yh-chip, .yh-token__remove, .yh-switch, .yh-search__input { font-family: ${font.family}; -webkit-font-smoothing: antialiased; }
+.yh-btn, .yh-chip, .yh-token__remove, .yh-switch, .yh-search__input, .yh-input, .yh-select__control, .yh-pill { font-family: ${font.family}; -webkit-font-smoothing: antialiased; }
 .yh-btn:focus-visible, .yh-chip:focus-visible, .yh-token__remove:focus-visible, .yh-switch:focus-visible, .yh-popover:focus-visible, .yh-copy__button:focus-visible { outline: ${focusRing.outline}; outline-offset: ${focusRing.offset}; box-shadow: ${focusRing.halo}; }
 .yh-icon { flex: none; }
 
@@ -85,6 +85,43 @@ ${avatarColors.map((background, index) => `.yh-avatar--tone-${index} { backgroun
 .yh-switch[aria-checked="true"]::after { transform: translateX(18px); }
 .yh-switch:disabled { cursor: not-allowed; opacity: .55; }
 
+.yh-input, .yh-select__control { box-sizing: border-box; width: 100%; min-height: ${controlHeight.regular}px; margin: 0; padding: 0 14px; border: 1px solid ${color.lineStrong}; border-radius: ${radius.field}px; background: ${color.paper}; color: ${color.ink}; font-size: ${fontSize.body}px; transition: border-color ${motion.duration} ease, box-shadow ${motion.duration} ease; }
+.yh-input::placeholder { color: ${color.muted}; }
+.yh-input:hover:not(:disabled), .yh-select__control:hover:not(:disabled) { border-color: ${color.muted}; }
+.yh-input:focus, .yh-select__control:focus { border-color: ${color.ink}; outline: none; box-shadow: ${focusRing.halo}; }
+.yh-input[aria-invalid="true"], .yh-select__control[aria-invalid="true"] { border-color: ${color.bad}; }
+.yh-input:disabled, .yh-select__control:disabled { background: ${color.sunk}; cursor: not-allowed; }
+.yh-input--pill { min-height: ${controlHeight.small + 2}px; border-radius: ${radius.pill}px; font-weight: 600; }
+
+.yh-select { position: relative; display: inline-flex; align-items: center; width: 100%; max-width: 100%; vertical-align: middle; }
+.yh-select__control { padding-right: 40px; appearance: none; text-overflow: ellipsis; cursor: pointer; }
+.yh-select > .yh-icon { position: absolute; right: 14px; color: ${color.muted}; pointer-events: none; }
+.yh-select--pill { width: auto; }
+.yh-select--pill .yh-select__control { field-sizing: content; min-width: 7em; min-height: ${controlHeight.small + 2}px; padding: 0 34px 0 14px; border-radius: ${radius.pill}px; font-weight: 600; }
+.yh-select--pill > .yh-icon { right: 12px; }
+
+.yh-money { position: relative; display: flex; align-items: center; }
+.yh-money__symbol { position: absolute; left: 14px; color: ${color.muted}; pointer-events: none; }
+.yh-money__input { padding-left: 34px; font-variant-numeric: tabular-nums; }
+.yh-money--after .yh-money__symbol { right: 14px; left: auto; }
+.yh-money--after .yh-money__input { padding-right: 34px; padding-left: 14px; }
+
+.yh-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: ${space.m}px; min-height: ${controlHeight.regular}px; padding: 10px 14px; border-radius: ${radius.field}px; background: ${color.sunk}; color: ${color.ink}; }
+.yh-toggle-row__label { font-weight: 600; cursor: pointer; }
+.yh-toggle-row .yh-switch { margin-top: 0; }
+
+.yh-pills { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.yh-pills__legend { margin-bottom: ${space.s}px; padding: 0; font-weight: 600; }
+.yh-pill { position: relative; display: inline-flex; }
+.yh-pill input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.yh-pill span { display: inline-flex; align-items: center; gap: 6px; min-height: ${controlHeight.small}px; padding: 0 14px; border: 1px solid ${color.lineStrong}; border-radius: ${radius.pill}px; background: ${color.paper}; color: ${color.ink}; font-size: 14px; font-weight: 600; transition: ${lift}; }
+.yh-pill:hover span { border-color: ${color.ink}; }
+.yh-pill input:checked + span { border-color: ${color.ink}; background: ${color.ink}; color: ${color.paper}; }
+.yh-pill input[type="checkbox"]:checked + span::before { content: "✓"; color: ${color.accent}; font-weight: 800; }
+.yh-pill input:focus-visible + span { outline: ${focusRing.outline}; outline-offset: ${focusRing.offset}; box-shadow: ${focusRing.halo}; }
+.yh-pill input:disabled { cursor: not-allowed; }
+.yh-pill input:disabled + span { opacity: .5; }
+
 .yh-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: ${space.m}px; margin: 0; padding: 0; border: 0; }
 .yh-choices legend { padding: 0; }
 .yh-choice { position: relative; display: block; margin: 0; padding: 14px 16px 14px 44px; border: 1px solid ${color.lineStrong}; border-radius: ${radius.field}px; background: ${color.paper}; cursor: pointer; transition: ${lift}; }
@@ -104,7 +141,7 @@ ${avatarColors.map((background, index) => `.yh-avatar--tone-${index} { backgroun
   .yh-popover, .yh-popover--end { position: fixed; top: auto; right: 16px; bottom: 16px; left: 16px; width: auto; max-width: none; max-height: 70vh; overflow: auto; transform-origin: bottom center; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .yh-btn, .yh-chip, .yh-token__remove, .yh-switch, .yh-switch::after, .yh-choice, .yh-search__input, .yh-copy__button { transition: none; }
+  .yh-btn, .yh-chip, .yh-token__remove, .yh-switch, .yh-switch::after, .yh-choice, .yh-search__input, .yh-copy__button, .yh-input, .yh-select__control, .yh-pill span { transition: none; }
   .yh-btn:hover:not(:disabled) { transform: none; }
   .yh-popover { animation: none; }
 }

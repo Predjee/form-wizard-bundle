@@ -42,7 +42,7 @@ final class CheckboxWithPriceFieldTypeHandler extends AbstractFieldTypeHandler i
             [
                 'name' => 'price',
                 AdminFieldTypeInterface::PART => CoreFieldType::PRICE_PART,
-                'type' => 'number',
+                'type' => AdminFieldTypeInterface::MONEY_TYPE,
                 'meta' => [
                     'title' => 'yiggle_hive.form.field.checkbox_with_price.price',
                 ],

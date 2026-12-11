@@ -12,6 +12,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
 use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
 use Yiggle\Hive\Form\Application\Pricing\NoPaymentProfile;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\ConditionFieldMetadataFactory;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FieldMetadataFactory;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FieldMetadataVisitor;
@@ -64,6 +66,17 @@ final class FieldMetadataVisitorTest extends TestCase
         self::assertSame('true', $presentation(QuantityWithPriceFieldTypeHandler::KEY)['priced'] ?? null);
     }
 
+    public function testTheBuilderGetsTheCurrencyPricesOfTheFormAreEnteredIn(): void
+    {
+        $forms = $this->createStub(FormRepositoryInterface::class);
+        $forms->method('findByUuid')->willReturn($this->createStub(FormInterface::class));
+
+        $known = $this->visit(forms: $forms, formId: 'f1')->getOptions()['currency'] ?? null;
+
+        self::assertSame(NoPaymentProfile::CURRENCY, $known?->getValue());
+        self::assertArrayNotHasKey('currency', $this->visit()->getOptions());
+    }
+
     public function testOtherFormsAreLeftAlone(): void
     {
         $form = new FormMetadata();
@@ -77,12 +90,14 @@ final class FieldMetadataVisitorTest extends TestCase
     /**
      * @param array<string, callable(): object> $handlers
      */
-    private function visit(array $handlers = []): FieldMetadata
+    private function visit(array $handlers = [], ?FormRepositoryInterface $forms = null, ?string $formId = null): FieldMetadata
     {
         $form = new FormMetadata();
         $form->setKey('hive_form_steps');
 
-        $this->visitor($handlers)->visitFormMetadata($form, 'en');
+        $this->visitor($handlers, $forms)->visitFormMetadata($form, 'en', $formId === null ? [] : [
+            'id' => $formId,
+        ]);
 
         $steps = $form->getItems()['steps'];
         self::assertInstanceOf(FieldMetadata::class, $steps);
@@ -93,7 +108,7 @@ final class FieldMetadataVisitorTest extends TestCase
     /**
      * @param array<string, callable(): object> $handlers
      */
-    private function visitor(array $handlers = []): FieldMetadataVisitor
+    private function visitor(array $handlers = [], ?FormRepositoryInterface $forms = null): FieldMetadataVisitor
     {
         $registry = new FieldTypeRegistry(new ServiceLocator($handlers));
         $translator = $this->createStub(TranslatorInterface::class);
@@ -104,6 +119,7 @@ final class FieldMetadataVisitorTest extends TestCase
             new FieldMetadataFactory($registry, $translator, $conditionFields, new NoPaymentProfile()),
             $translator,
             $conditionFields,
+            forms: $forms,
             prices: FieldPrices::calculator([
                 RatingFieldTypeHandler::KEY => new RatingFieldTypeHandler(),
             ]),

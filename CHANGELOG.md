@@ -148,7 +148,11 @@ from 1.0 on it only breaks in a major release.
   belong to and kept in view while scrolling. Fields are cards with an icon coloured by field type group and badges
   for *Required*, the price, the fields per row of a group and the visibility rule in words ("Only if Distance is
   10 km or 15 km"). *Add field* is a large dashed target below the fields that opens the field types; empty steps and
-  forms say what to do next. Arrow keys move between steps.
+  forms say what to do next. Arrow keys move between steps. In the settings of a field, the label of a question reads
+  *Question as visitors see it*, prices show the form's currency and take a comma or a dot, yes/no settings are
+  switches, and a visibility rule is a sentence of pill-shaped choices ("Show if [Distance] [is one of] [10 km]
+  [15 km]") with its fields grouped per step; the same rule editor serves steps, mail receivers and extra texts. A
+  field type declares an amount with the property type `AdminFieldTypeInterface::MONEY_TYPE` to get the currency.
 - **BC break:** the visual form builder replaces Sulu's block editor on the *Steps & fields* tab. Rebuild the Sulu admin after upgrading; stored forms and submissions do not change.
 - A step field moved to another step keeps its uuid and settings on save. `Step::removeStepField()` no longer deletes the step field through orphan removal; see [UPGRADE.md](UPGRADE.md).
 - **BC break:** every form settings section is a `FormSettingsSectionInterface` service (ADR 016), for the bundle and for hosts alike. The tabs use the form keys `hive_form_settings`, `hive_form_emails` and `hive_form_payment`; the XML files `fw_form_details.xml`, `fw_form_email.xml` and `fw_form_payment.xml`, host XML for those tabs and `WizardFormAdminSectionInterface` are gone. Editors see the same screens; stored values, the admin API and the database do not change. See [UPGRADE.md](UPGRADE.md).

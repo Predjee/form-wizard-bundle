@@ -7,15 +7,19 @@ namespace Yiggle\Hive\Form\Infrastructure\Sulu\Metadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadataVisitorInterface;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\OptionMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\TagMetadata;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
+use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
+use Yiggle\Hive\Form\Application\Pricing\NoPaymentProfile;
 use Yiggle\Hive\Form\Application\Pricing\NullPriceCalculator;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Domain\FieldType\AdminFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
 
@@ -25,7 +29,8 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
 final readonly class FieldMetadataVisitor implements FormMetadataVisitorInterface
 {
     /**
-     * The builder component receives the step and field types through `schema.types`.
+     * The builder component receives the step and field types through `schema.types`, and the currency prices of the
+     * form are entered in through its `currency` option.
      */
     public const string BUILDER_FIELD_TYPE = 'hive_steps_builder';
 
@@ -44,6 +49,7 @@ final readonly class FieldMetadataVisitor implements FormMetadataVisitorInterfac
         private ?FormRepositoryInterface $forms = null,
         private FormKindRegistry $kinds = new FormKindRegistry(),
         private PriceCalculatorInterface $prices = new NullPriceCalculator(),
+        private FormPaymentProfileInterface $payments = new NoPaymentProfile(),
     ) {
     }
 
@@ -61,6 +67,15 @@ final readonly class FieldMetadataVisitor implements FormMetadataVisitorInterfac
         $stepsBlock->setMinOccurs(1);
         $stepsBlock->setDisabledCondition(SettingsMetadataFactory::disabledFor(FormSettingsSections::STEPS));
 
+        $formId = $metadataOptions['id'] ?? null;
+        $form = \is_string($formId) && $formId !== '' ? $this->forms?->findByUuid($formId) : null;
+        if ($form !== null) {
+            $currency = new OptionMetadata();
+            $currency->setName('currency');
+            $currency->setValue($this->payments->currency($form));
+            $stepsBlock->addOption($currency);
+        }
+
         $stepType = new FormMetadata();
         $stepType->setKey('step');
         $stepType->setTitle($this->translator->trans('yiggle_hive.form.step', [], 'admin', $locale), $locale);
@@ -71,7 +86,7 @@ final readonly class FieldMetadataVisitor implements FormMetadataVisitorInterfac
         $fieldsBlock->setType('block');
         $fieldsBlock->setLabel($this->translator->trans('yiggle_hive.form.fields', [], 'admin', $locale), $locale);
 
-        $handlers = $this->handlersFor($metadataOptions['id'] ?? null);
+        $handlers = $this->handlersFor($form);
         if (! empty($handlers)) {
             $firstHandlerKey = array_key_first($handlers);
             $fieldsBlock->setDefaultType((string) $firstHandlerKey);
@@ -93,10 +108,9 @@ final readonly class FieldMetadataVisitor implements FormMetadataVisitorInterfac
      *
      * @return array<string, FieldTypeHandlerInterface>
      */
-    private function handlersFor(mixed $formId): array
+    private function handlersFor(?FormInterface $form): array
     {
         $handlers = $this->registry->all();
-        $form = \is_string($formId) && $formId !== '' ? $this->forms?->findByUuid($formId) : null;
         if ($form === null) {
             return $handlers;
         }

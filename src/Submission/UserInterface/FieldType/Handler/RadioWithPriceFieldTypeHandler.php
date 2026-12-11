@@ -86,7 +86,7 @@ final class RadioWithPriceFieldTypeHandler extends AbstractFieldTypeHandler impl
             [
                 'name' => 'price',
                 AdminFieldTypeInterface::PART => CoreFieldType::PRICE_PART,
-                'type' => 'number',
+                'type' => AdminFieldTypeInterface::MONEY_TYPE,
                 'meta' => [
                     'title' => 'yiggle_hive.form.field.radio_with_price.price_cents',
                 ],

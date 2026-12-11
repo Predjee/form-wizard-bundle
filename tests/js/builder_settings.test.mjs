@@ -15,7 +15,7 @@ const priceSchema = {
   includeInAdminMail: entry('checkbox', 4),
   includeInCustomerMail: entry('checkbox', 4),
   presentation: entry('single_select'),
-  options: { type: 'block', colSpan: 12, types: { option: { form: { label: entry('text_line', 3), price: entry('text_line', 3) } } } },
+  options: { type: 'block', colSpan: 12, types: { option: { form: { label: entry('text_line', 3), price: entry('hive_money', 3), hidden: entry('checkbox', 3) } } } },
   taxCategory: entry('single_select'),
   pricesExcludeTax: entry('checkbox'),
   prefillParam: entry('text_line'),
@@ -68,6 +68,20 @@ test('every entry spans the full panel width, nested block types included, witho
   assert.equal(options.options.types.option.form.price.colSpan, 12);
   assert.equal(priceSchema.presentation.colSpan, 6);
   assert.equal(priceSchema.options.types.option.form.price.colSpan, 3);
+});
+
+test('checkboxes show as switches and amounts get the currency of the form, also inside blocks', () => {
+  const groups = settingsGroups(priceSchema, { currency: 'EUR', locale: 'nl' });
+  const schemaOf = (key) => groups.find((group) => group.key === key).schema;
+  const option = schemaOf('options').options.types.option.form;
+
+  assert.equal(schemaOf('general').required.type, 'hive_switch');
+  assert.equal(schemaOf('mail').includeInAdminMail.type, 'hive_switch');
+  assert.equal(option.hidden.type, 'hive_switch');
+  assert.deepEqual(option.price.options, { currency: { name: 'currency', value: 'EUR' }, locale: { name: 'locale', value: 'nl' } });
+  assert.equal(schemaOf('general').width.type, 'single_select');
+  assert.equal(priceSchema.required.type, 'checkbox');
+  assert.equal(priceSchema.options.types.option.form.price.options, undefined);
 });
 
 test('a type without metadata has no schema', () => {

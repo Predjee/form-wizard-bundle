@@ -1,47 +1,42 @@
 import React from 'react';
 import { observer } from 'mobx-react';
 import { toJS } from 'mobx';
-import { Button, Icon, Input, MultiSelect, SingleSelect } from 'sulu-admin-bundle/components';
-import { Radio } from 'sulu-admin-bundle/components/Radio';
 import { translate } from 'sulu-admin-bundle/utils';
-import { Card, SentenceRow, buttonAttributes, color, fontSize, radius } from '../shared/ui';
+import {
+  Button, Icon, PillChoices, Popover, Select, color, ensureStylesheet, fontSize, radius, space,
+} from '../shared/ui';
 import { VALUE_INPUT, canNeverMatch, earlierSources, emptyRule, locate, optionsOf, ruleIssue, sourceKey } from './conditionSources';
 
 const h = React.createElement;
 const t = (key) => translate(`yiggle_hive.form.condition.${key}`);
 
-// HTML collapses leading spaces, so the field list is indented with non-breaking ones.
-const INDENT = '    ';
-const SELECT_HEIGHT = 30;
+const LABEL_LENGTH = 70;
+// More values than fit as pills in a narrow panel go behind a button.
+const PILL_LIMIT = 12;
 
-// Spacing rhythm: 8px inside a row, 12px inside a card and between rows, 16px between sections.
-const styles = {
-  choice: { display: 'flex', flexWrap: 'wrap', gap: '8px 24px', marginBottom: 16 },
-  // The field picker gets its own row; operator and value share a row and wrap below each other
-  // when a nested block is too narrow, so no select gets squeezed into a truncated label.
-  ruleSource: { flex: '1 1 calc(100% - 40px)', minWidth: 0 },
-  ruleRemove: { flex: `0 0 ${SELECT_HEIGHT + 2}px`, height: SELECT_HEIGHT, display: 'flex', alignItems: 'center', justifyContent: 'center' },
-  rulePart: { flex: '1 1 180px', minWidth: 0 },
-  ruleFull: { flex: '1 1 100%', minWidth: 0 },
-  // A thin line links consecutive cards; the AND/OR label sits on it like a badge.
-  joiner: { position: 'relative', display: 'flex', justifyContent: 'center', height: 32 },
-  joinerLine: { position: 'absolute', top: 0, bottom: 0, left: '50%', borderLeft: `1px solid ${color.line}` },
-  joinerLabel: {
-    position: 'relative', alignSelf: 'center', padding: '0 8px', border: `1px solid ${color.line}`, borderRadius: radius.pill,
-    background: color.paper, color: color.muted, fontSize: 11, fontWeight: 700, lineHeight: '18px', letterSpacing: '0.04em',
-    textTransform: 'uppercase',
-  },
-  match: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 12 },
-  matchPrefix: { lineHeight: `${SELECT_HEIGHT}px` },
-  matchSelect: { flex: '0 1 260px', minWidth: 180 },
-  issue: { display: 'flex', gap: 6, alignItems: 'baseline', color: color.bad, fontSize: fontSize.small, margin: '8px 0 0' },
-  hint: { color: color.muted, fontSize: fontSize.small, margin: '0 0 12px' },
-  footer: { marginTop: 12 },
-};
+const CONDITION_CSS = `
+.hive-condition { display: flex; flex-direction: column; gap: ${space.m}px; }
+.hive-condition__match { display: flex; flex-wrap: wrap; gap: ${space.s}px; align-items: center; }
+.hive-condition__sentence { display: flex; flex-wrap: wrap; gap: ${space.s}px; align-items: center; padding: ${space.m}px 14px; border: 1px dashed ${color.lineStrong}; border-radius: ${radius.field}px; background: ${color.paper}; }
+.hive-condition__sentence > .yh-select, .hive-condition__sentence > .yh-input { flex: 0 1 auto; max-width: 100%; }
+.hive-condition__sentence > .yh-input { width: 14em; }
+.hive-condition__values { flex: 1 1 100%; }
+.hive-condition__values .yh-popover .yh-pills { max-height: 280px; overflow-y: auto; }
+.hive-condition__remove { margin-left: auto; }
+.hive-condition__joiner { align-self: center; padding: 0 10px; border: 1px solid ${color.line}; border-radius: ${radius.pill}px; background: ${color.paper}; color: ${color.muted}; font-size: 11px; font-weight: 700; line-height: 20px; letter-spacing: .04em; text-transform: uppercase; }
+.hive-condition__issue { display: flex; flex: 1 1 100%; gap: 6px; align-items: flex-start; margin: 0; color: ${color.bad}; font-size: ${fontSize.small}px; }
+.hive-condition__hint { margin: 0; color: ${color.muted}; font-size: ${fontSize.small}px; }
+`;
+
+const truncate = (label) => (label.length > LABEL_LENGTH ? `${label.slice(0, LABEL_LENGTH - 1)}…` : label);
 
 const issueLine = (text, extra = {}) =>
-  h('p', { style: styles.issue, ...extra }, h(Icon, { name: 'su-exclamation-triangle' }), h('span', null, text));
+  h('p', { className: 'hive-condition__issue', ...extra }, h(Icon, { name: 'alert', size: 16 }), h('span', null, text));
 
+/**
+ * A visibility rule as sentences of pill-shaped selects: "Show if [Distance] [is one of] [10 km] [15 km]". Only
+ * earlier fields, the operators of their type and their own values are offered.
+ */
 class ConditionBuilder extends React.Component {
   get conditions() {
     const value = toJS(this.props.value);
@@ -116,150 +111,155 @@ class ConditionBuilder extends React.Component {
   }
 
   renderModeChoice(onlyIf, canUseRules = true) {
-    const name = `${this.props.dataPath}-mode`;
-    const radio = (checked, mode, label, disabled = false) =>
-      h(Radio, { checked, disabled, name, onChange: () => this.handleMode(mode), value: mode ? 'only_if' : 'always' }, label);
-
-    return h(
-      'div',
-      { role: 'radiogroup', style: styles.choice },
-      radio(!onlyIf, false, this.label('always')),
-      radio(onlyIf, true, this.label('only_if'), !onlyIf && !canUseRules),
-    );
+    return h(PillChoices, {
+      name: `${this.props.dataPath}-mode`,
+      legend: this.label('mode_legend'),
+      hideLegend: true,
+      value: onlyIf,
+      disabled: !!this.props.disabled,
+      choices: [
+        { value: false, label: this.label('always') },
+        { value: true, label: this.label('only_if'), disabled: !onlyIf && !canUseRules },
+      ],
+      onChange: this.handleMode,
+    });
   }
 
   renderSourceSelect(index, rule, groups, sourcesByKey) {
     const selected = sourceKey(rule.field);
 
-    return h(
-      SingleSelect,
-      { onChange: (key) => this.handleSource(index, key, sourcesByKey), value: sourcesByKey.has(selected) ? selected : undefined },
-      groups.flatMap((group) => [
-        h(
-          SingleSelect.Option,
-          { disabled: true, key: `group-${group.row ? 'row' : group.stepIndex}`, value: `group-${group.row ? 'row' : group.stepIndex}` },
-          group.row ? t('this_row') : `${t('step')} ${group.stepIndex + 1}${group.title ? `: ${group.title}` : ''}`,
-        ),
-        ...group.sources.map((source) => h(SingleSelect.Option, { key: source.key, value: source.key }, `${INDENT}${source.label.length > 70 ? `${source.label.slice(0, 69)}…` : source.label}`)),
-      ]),
-    );
+    return h(Select, {
+      shape: 'pill',
+      'aria-label': t('part_field'),
+      placeholder: t('choose_field'),
+      value: sourcesByKey.has(selected) ? selected : undefined,
+      items: groups.map((group) => ({
+        label: group.row ? t('this_row') : `${t('step')} ${group.stepIndex + 1}${group.title ? `: ${truncate(group.title)}` : ''}`,
+        options: group.sources.map((source) => ({ value: source.key, label: truncate(source.label) })),
+      })),
+      onChange: (key) => this.handleSource(index, key, sourcesByKey),
+    });
   }
 
   renderOperatorSelect(index, rule, source) {
-    const operators = this.fieldTypes[source?.type]?.operators ?? [];
+    const operators = this.fieldTypes[source.type]?.operators ?? [];
 
-    return h(
-      SingleSelect,
-      { disabled: !source, onChange: (operator) => this.handleOperator(index, operator), value: rule.operator ?? undefined },
-      operators.map((operator) => h(SingleSelect.Option, { key: operator, value: operator }, t(`operator.${operator}`))),
-    );
+    return h(Select, {
+      shape: 'pill',
+      'aria-label': t('part_operator'),
+      placeholder: t('choose_operator'),
+      value: rule.operator ?? undefined,
+      items: operators.map((operator) => ({ value: operator, label: t(`operator.${operator}`) })),
+      onChange: (operator) => this.handleOperator(index, operator),
+    });
   }
 
   renderValueInput(index, rule, source) {
     const input = VALUE_INPUT[rule.operator];
-    if (!source || !input) {
-      return h('span');
-    }
-
     const valueKind = this.fieldTypes[source.type]?.values;
     const options = optionsOf(source, valueKind, this.labels, this.fieldTypes[source.type]?.choices);
     const onChange = (value) => this.changeRule(index, { value });
 
     if (options.length > 0 && input === 'multiple') {
-      return h(
-        MultiSelect,
-        { noneSelectedText: t('choose_values'), onChange, values: Array.isArray(rule.value) ? rule.value : [] },
-        options.map((option) => h(MultiSelect.Option, { key: option.value, value: option.value }, option.label)),
-      );
+      return this.renderValueChoices(index, rule, options, onChange);
     }
 
     if (options.length > 0) {
-      return h(
-        SingleSelect,
-        { onChange, value: rule.value ?? undefined },
-        options.map((option) => h(SingleSelect.Option, { key: option.value, value: option.value }, option.label)),
-      );
+      return h(Select, {
+        shape: 'pill',
+        'aria-label': t('part_value'),
+        placeholder: t('choose_value'),
+        value: rule.value ?? undefined,
+        items: options,
+        onChange,
+      });
     }
 
     const type = valueKind === 'number' ? 'number' : valueKind === 'date' ? 'date' : 'text';
     const toValue = (value) =>
       input === 'multiple' ? String(value ?? '').split(',').map((part) => part.trim()).filter(Boolean) : value ?? null;
 
-    return h(Input, {
-      onChange: (value) => onChange(toValue(value)),
-      placeholder: t('choose_value'),
+    return h('input', {
+      className: 'yh-input yh-input--pill',
       type,
+      'aria-label': t('part_value'),
+      placeholder: t('choose_value'),
       value: Array.isArray(rule.value) ? rule.value.join(', ') : rule.value ?? '',
+      onChange: (event) => onChange(toValue(event.target.value)),
     });
   }
 
-  renderRule(rule, index, groups, sourcesByKey, issue) {
-    const source = sourcesByKey.get(sourceKey(rule.field));
-    const hasValue = Boolean(source && VALUE_INPUT[rule.operator]);
-    const removeLabel = t('remove_rule');
+  renderValueChoices(index, rule, options, onChange) {
+    const values = Array.isArray(rule.value) ? rule.value : [];
+    const pills = h(PillChoices, {
+      name: `${this.props.dataPath}-values-${index}`,
+      legend: t('part_value'),
+      hideLegend: true,
+      multiple: true,
+      value: values,
+      choices: options,
+      onChange,
+    });
+    if (options.length <= PILL_LIMIT) {
+      return h('div', { className: 'hive-condition__values' }, pills);
+    }
 
-    return h(
-      Card,
-      { key: index },
-      h(
-        SentenceRow,
-        null,
-        h('div', { style: styles.ruleSource }, this.renderSourceSelect(index, rule, groups, sourcesByKey)),
-        h('div', { style: styles.ruleRemove }, h(Button, { buttonRef: buttonAttributes({ 'aria-label': removeLabel, title: removeLabel }), icon: 'su-trash-alt', onClick: () => this.handleRemoveRule(index), skin: 'icon' })),
-        h('div', { style: hasValue ? styles.rulePart : styles.ruleFull }, this.renderOperatorSelect(index, rule, source)),
-        hasValue && h('div', { style: styles.rulePart }, this.renderValueInput(index, rule, source)),
-      ),
-      issue && issueLine(t(issue)),
-    );
+    const chosen = options.filter((option) => values.includes(option.value)).map((option) => option.label);
+
+    return h('div', { className: 'hive-condition__values' },
+      h(Popover, { label: chosen.length > 0 ? truncate(chosen.join(', ')) : t('choose_values'), title: t('choose_values'), icon: 'chevronDown' }, pills));
+  }
+
+  renderRule(rule, index, prefix, groups, sourcesByKey, issue) {
+    const source = sourcesByKey.get(sourceKey(rule.field));
+
+    return h('div', { key: index, className: 'hive-condition__sentence' },
+      prefix ? h('span', null, prefix) : null,
+      this.renderSourceSelect(index, rule, groups, sourcesByKey),
+      source ? this.renderOperatorSelect(index, rule, source) : null,
+      source && VALUE_INPUT[rule.operator] ? this.renderValueInput(index, rule, source) : null,
+      h('span', { className: 'hive-condition__remove' },
+        h(Button, { variant: 'ghost', small: true, iconOnly: true, icon: 'x', onClick: () => this.handleRemoveRule(index) }, t('remove_rule'))),
+      issue ? issueLine(t(issue)) : null);
   }
 
   render() {
+    ensureStylesheet('hive-condition-styles', CONDITION_CSS);
     const conditions = this.conditions;
     const groups = this.groups;
     if (!conditions) {
       // Nothing earlier to point at (e.g. the first field): offer the choice only once it can be used.
-      return groups.length > 0
-        ? this.renderModeChoice(false)
-        : h('div', null, this.renderModeChoice(false, false), h('p', { style: styles.hint }, t('no_sources')));
+      return h('div', { className: 'hive-condition' },
+        this.renderModeChoice(false, groups.length > 0),
+        groups.length === 0 ? h('p', { className: 'hive-condition__hint' }, t('no_sources')) : null);
     }
 
     const sourcesByKey = new Map(groups.flatMap((group) => group.sources.map((source) => [source.key, source])));
     const issues = conditions.rules.map((rule) => ruleIssue(rule, sourcesByKey, this.fieldTypes, this.labels));
+    const several = conditions.rules.length > 1;
 
-    return h(
-      'div',
-      null,
+    return h('div', { className: 'hive-condition' },
       this.renderModeChoice(true),
-      groups.length === 0 && h('p', { style: styles.hint }, t('no_sources')),
-      conditions.rules.length > 1 &&
-        h(
-          'div',
-          { style: styles.match },
-          h('span', { style: styles.matchPrefix }, this.label('match_prefix')),
-          h(
-            'div',
-            { style: styles.matchSelect },
-            h(
-              SingleSelect,
-              { onChange: this.handleMatch, value: conditions.match },
-              h(SingleSelect.Option, { value: 'all' }, t('match_all')),
-              h(SingleSelect.Option, { value: 'any' }, t('match_any')),
-            ),
-          ),
-        ),
+      groups.length === 0 ? h('p', { className: 'hive-condition__hint' }, t('no_sources')) : null,
+      several
+        ? h('div', { className: 'hive-condition__match' },
+          h('span', null, this.label('match_prefix')),
+          h(Select, {
+            shape: 'pill',
+            'aria-label': this.label('match_prefix'),
+            value: conditions.match,
+            items: [{ value: 'all', label: t('match_all') }, { value: 'any', label: t('match_any') }],
+            onChange: this.handleMatch,
+          }))
+        : null,
       ...conditions.rules.flatMap((rule, index) => [
-        index > 0 &&
-          h(
-            'div',
-            { key: `joiner-${index}`, style: styles.joiner, 'aria-hidden': true },
-            h('span', { style: styles.joinerLine }),
-            h('span', { style: styles.joinerLabel }, t(conditions.match === 'any' ? 'joiner_any' : 'joiner_all')),
-          ),
-        this.renderRule(rule, index, groups, sourcesByKey, issues[index]),
+        index > 0
+          ? h('span', { key: `joiner-${index}`, className: 'hive-condition__joiner', 'aria-hidden': true }, t(conditions.match === 'any' ? 'joiner_any' : 'joiner_all'))
+          : null,
+        this.renderRule(rule, index, several ? null : this.label('match_prefix'), groups, sourcesByKey, issues[index]),
       ]),
-      canNeverMatch(conditions, issues) && issueLine(this.label('never_visible'), { role: 'alert' }),
-      h('div', { style: styles.footer }, h(Button, { icon: 'su-plus', onClick: this.handleAddRule, skin: 'link' }, t('add_rule'))),
-    );
+      canNeverMatch(conditions, issues) ? issueLine(this.label('never_visible'), { role: 'alert' }) : null,
+      h('div', null, h(Button, { variant: 'ghost', small: true, icon: 'plus', onClick: this.handleAddRule }, t('add_rule'))));
   }
 }
 

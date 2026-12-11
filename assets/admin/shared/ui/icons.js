@@ -30,5 +30,6 @@ export const ICONS = {
   ],
   chevronDown: [['path', { d: 'm6 9 6 6 6-6' }]],
   chevronLeft: [['path', { d: 'm15 6-6 6 6 6' }]],
+  alert: [['path', { d: 'M12 3.5 2.5 20h19Z' }], ['path', { d: 'M12 10v4.5M12 17.5h.01' }]],
   mail: [['rect', { x: 3, y: 5, width: 18, height: 14, rx: 3 }], ['path', { d: 'm4 7 8 6 8-6' }]],
 };

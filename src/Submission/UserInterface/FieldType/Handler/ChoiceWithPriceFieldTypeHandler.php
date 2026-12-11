@@ -121,7 +121,7 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractFieldTypeHandler imp
                             [
                                 'name' => 'price',
                                 AdminFieldTypeInterface::PART => CoreFieldType::PRICE_PART,
-                                'type' => 'number',
+                                'type' => AdminFieldTypeInterface::MONEY_TYPE,
                                 'mandatory' => false,
                                 'colspan' => 4,
                                 'meta' => [

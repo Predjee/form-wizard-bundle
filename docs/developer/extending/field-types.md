@@ -206,6 +206,8 @@ field is an ordinary input that costs nothing.
 - A setting only the price needs, such as a price or a receipt label, carries
   `AdminFieldTypeInterface::PART => CoreFieldType::PRICE_PART` in `getSuluProperties()`, also inside a block. The
   settings screen shows it only where a price part is registered for the key, so without payments it stays out.
+- An amount of money uses the property type `AdminFieldTypeInterface::MONEY_TYPE` instead of `number`: the builder
+  shows it with the form's currency and stores the decimal the editor typed, which `Currency::toMinor()` reads.
 
 ```php
 // src/HiveForm/RatingPrice.php
@@ -232,9 +234,9 @@ final readonly class RatingPrice implements FieldPriceInterface
 ### Settings panel
 
 The builder's settings panel renders the properties from `getSuluProperties()`, with
-Sulu's own form fields: no JavaScript is needed. The properties are grouped as *General* (label, required,
-width), *Options* (every property of your type, plus VAT when the type has a price), *Mail* and *Advanced* (name,
-prefill). Keys
+Sulu's own form fields: no JavaScript is needed. A `checkbox` property shows as a switch. The properties are grouped as
+*General* (label, required, width), *Options* (every property of your type, plus VAT when the type has a price), *Mail*
+and *Advanced* (name, prefill). Keys
 in a field's configuration that your properties do not declare are saved back unchanged.
 
 ## Rendering

@@ -36,6 +36,12 @@ interface AdminFieldTypeInterface
     public const string PART = 'part';
 
     /**
+     * Property type of an amount of money, as a decimal (`12.5` for € 12,50): the form builder shows it with the
+     * form's currency.
+     */
+    public const string MONEY_TYPE = 'hive_money';
+
+    /**
      * @return array<int, array<string, mixed>> Sulu property configurations of the field's settings; a setting
      *                                           of an optional part carries `self::PART`
      */

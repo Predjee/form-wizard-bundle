@@ -47,10 +47,14 @@ final readonly class FieldSettingsMetadata
         $width = $this->select('width', 'yiggle_hive.form.field.width', self::WIDTHS, $locale, 12, translateTitles: false);
         $typeForm->addItem($width);
 
-        foreach (['name', 'label'] as $name) {
+        $labels = [
+            'name' => 'yiggle_hive.form.field.name',
+            'label' => $takesInput ? 'yiggle_hive.form.field.question' : 'yiggle_hive.form.field.label',
+        ];
+        foreach ($labels as $name => $labelKey) {
             $field = new FieldMetadata($name);
             $field->setType('text_line');
-            $field->setLabel($this->trans('yiggle_hive.form.field.' . $name, $locale), $locale);
+            $field->setLabel($this->trans($labelKey, $locale), $locale);
             $field->setRequired(true);
             $field->setColSpan(6);
             $typeForm->addItem($field);

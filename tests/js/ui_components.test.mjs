@@ -4,6 +4,7 @@ import {
     buttonClassName, colorIndexOf, countText, focusAfterRemoval, initialsOf, isOutside,
 } from '../../assets/admin/shared/ui/components.js';
 import { ICONS } from '../../assets/admin/shared/ui/icons.js';
+import { keyOfValue, selectEntries, valueOfKey } from '../../assets/admin/shared/ui/selectOptions.js';
 
 test('a button is a secondary pill unless told otherwise', () => {
     assert.equal(buttonClassName(), 'yh-btn yh-btn--secondary');
@@ -58,4 +59,21 @@ test('every icon is drawn from known shapes', () => {
     const shapes = Object.values(ICONS).flat().map(([tag]) => tag);
 
     assert.deepEqual([...new Set(shapes)].sort(), ['circle', 'path', 'rect']);
+});
+
+test('a select keeps the type of its values and shows the placeholder without a match', () => {
+    const { entries, sections } = selectEntries([
+        { value: 12, label: '100%' },
+        { label: 'Step 1', options: [{ value: true, label: 'Yes' }, { value: 'b', label: 'B', disabled: true }] },
+    ]);
+
+    assert.deepEqual(entries.map((entry) => entry.key), ['0', '1', '2']);
+    assert.equal(sections[1].options[0].key, '1');
+    assert.equal(keyOfValue(entries, 12), '0');
+    assert.equal(keyOfValue(entries, '12'), '0');
+    assert.equal(keyOfValue(entries, true), '1');
+    assert.equal(keyOfValue(entries, 'missing'), '');
+    assert.equal(keyOfValue(entries, null), '');
+    assert.equal(valueOfKey(entries, '1'), true);
+    assert.equal(valueOfKey(entries, ''), undefined);
 });

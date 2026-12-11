@@ -18,6 +18,10 @@ const HIDDEN_KEYS = ['id', 'type', 'name', 'rowFields'];
 
 const FULL_WIDTH = 12;
 
+/** Field types of the panel: a checkbox shows as a switch, an amount with the form's currency. */
+export const SWITCH_SETTING = 'hive_switch';
+export const MONEY_SETTING = 'hive_money';
+
 /**
  * The Sulu form metadata of a field type from the steps field's `types`, or `null` for a type that is not
  * registered (its settings are then kept as they are).
@@ -30,9 +34,11 @@ export function fieldTypeSchema(types, type) {
 
 /**
  * The entries of a field type's form, grouped for the panel. Every entry spans the full width of the narrow
- * panel; empty groups are left out. `name` marks the group that shows the builder's own name setting.
+ * panel, checkboxes become switches and amounts get the form's `currency` and the admin `locale`; empty groups are
+ * left out. `name` marks the group that shows the builder's own name setting.
  */
-export function settingsGroups(schema) {
+export function settingsGroups(schema, { currency, locale } = {}) {
+  const shown = (entry) => panelEntry(entry, { currency, locale });
   const keys = Object.keys(schema ?? {}).filter((key) => !HIDDEN_KEYS.includes(key));
   const known = Object.values(GROUPED_KEYS).flat();
   const hasName = Object.hasOwn(schema ?? {}, 'name');
@@ -46,26 +52,33 @@ export function settingsGroups(schema) {
       return {
         key: group,
         name: group === 'advanced' && hasName,
-        schema: Object.fromEntries(groupKeys.map((key) => [key, fullWidth(schema[key])])),
+        schema: Object.fromEntries(groupKeys.map((key) => [key, shown(schema[key])])),
       };
     })
     .filter((group) => group.name || Object.keys(group.schema).length > 0);
 }
 
-function fullWidth(entry) {
+function panelEntry(entry, context) {
   if (!entry || typeof entry !== 'object') {
     return entry;
   }
 
-  const widened = { ...entry, colSpan: FULL_WIDTH };
+  const shown = { ...entry, colSpan: FULL_WIDTH };
+  const nested = (child) => panelEntry(child, context);
+  if (entry.type === 'checkbox') {
+    shown.type = SWITCH_SETTING;
+  }
+  if (entry.type === MONEY_SETTING) {
+    shown.options = { ...entry.options, currency: { name: 'currency', value: context.currency }, locale: { name: 'locale', value: context.locale } };
+  }
   if (entry.items && typeof entry.items === 'object') {
-    widened.items = mapValues(entry.items, fullWidth);
+    shown.items = mapValues(entry.items, nested);
   }
   if (entry.types && typeof entry.types === 'object') {
-    widened.types = mapValues(entry.types, (type) => (type?.form ? { ...type, form: mapValues(type.form, fullWidth) } : type));
+    shown.types = mapValues(entry.types, (type) => (type?.form ? { ...type, form: mapValues(type.form, nested) } : type));
   }
 
-  return widened;
+  return shown;
 }
 
 function mapValues(object, map) {

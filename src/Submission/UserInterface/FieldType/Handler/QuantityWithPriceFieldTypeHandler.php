@@ -76,7 +76,10 @@ final class QuantityWithPriceFieldTypeHandler extends AbstractFieldTypeHandler i
         ];
 
         return [
-            $number('price', 'price', '0', '0.01', 4),
+            [
+                ...$number('price', 'price', '0', '0.01', 4),
+                'type' => AdminFieldTypeInterface::MONEY_TYPE,
+            ],
             [
                 'name' => 'receiptLabel',
                 AdminFieldTypeInterface::PART => CoreFieldType::PRICE_PART,

@@ -129,6 +129,13 @@ yiggle_hive:
       joiner_any: or
       choose_value: 'Choose a value'
       choose_values: 'Choose one or more values'
+      choose_field: 'Choose a field'
+      choose_operator: 'Choose a condition'
+      part_field: Field
+      part_operator: Condition
+      part_value: Value
+      mode_legend: 'When to show'
+      send_mode_legend: 'When to send'
       add_rule: 'Add condition'
       remove_rule: Remove
       step: Step
@@ -178,7 +185,6 @@ yiggle_hive:
         step: 'Settings of step {number}'
         field: 'Settings of this field'
         row_field: 'Settings of a field in "{group}"'
-      field_type: 'Field type'
       condition_broken: 'Check the visibility rule: it uses a field or option that no longer comes earlier in the form.'
       field_type_fixed: 'The type of a field cannot be changed. To use another type, add a new field.'
       unknown_field_type: 'This field type is not available. Its settings are kept as they are.'
@@ -350,6 +356,7 @@ yiggle_hive:
       width: Width
       name: 'Name (key)'
       label: Label
+      question: 'Question as visitors see it'
       value: Value
       required: Required
       include_in_admin_mail: 'Include in admin email'

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { decimalString, formatMoney } from '../../assets/admin/shared/ui/money.js';
+import {
+  amountText, currencyAffix, decimalString, formatDecimalMoney, formatMoney, parseAmount,
+} from '../../assets/admin/shared/ui/money.js';
 
 // Intl separates the symbol with a no-break space; compare on plain spaces.
 const plain = (value) => value?.replace(/[  ]/g, ' ');
@@ -37,4 +39,38 @@ test('anything but an integer amount with a currency code is refused', () => {
   assert.equal(formatMoney(4500, 'eur', 'nl-NL'), null);
   assert.equal(formatMoney(4500, '', 'nl-NL'), null);
   assert.equal(formatMoney(4500, 'EUR', 'not a locale!'), null);
+});
+
+test('a builder price is formatted exactly in the form currency', () => {
+  assert.equal(plain(formatDecimalMoney(2.5, 'EUR', 'nl-NL')), '€ 2,50');
+  assert.equal(plain(formatDecimalMoney(1500, 'JPY', 'en-US')), '¥1,500');
+  assert.equal(formatDecimalMoney(2.5, 'eur', 'nl-NL'), null);
+  assert.equal(formatDecimalMoney(Number.NaN, 'EUR', 'nl-NL'), null);
+  assert.equal(formatDecimalMoney('2.50', 'EUR', 'nl-NL'), null);
+});
+
+test('an amount input knows where its currency symbol goes and how many decimals it takes', () => {
+  assert.deepEqual(currencyAffix('EUR', 'nl-NL'), { symbol: '€', after: false, digits: 2 });
+  assert.deepEqual(currencyAffix('EUR', 'de-DE'), { symbol: '€', after: true, digits: 2 });
+  assert.deepEqual(currencyAffix('JPY', 'en-US'), { symbol: '¥', after: false, digits: 0 });
+  assert.equal(currencyAffix(undefined, 'nl-NL'), null);
+});
+
+test('a typed amount accepts a comma or a dot as decimal mark', () => {
+  assert.equal(parseAmount('2,50'), 2.5);
+  assert.equal(parseAmount('2.50'), 2.5);
+  assert.equal(parseAmount('1.250,50'), 1250.5);
+  assert.equal(parseAmount('1,250.50'), 1250.5);
+  assert.equal(parseAmount(' 3 '), 3);
+  assert.equal(parseAmount(',5'), 0.5);
+  assert.equal(parseAmount(''), undefined);
+  assert.equal(parseAmount('abc'), null);
+  assert.equal(parseAmount('2,5x'), null);
+});
+
+test('a stored amount reads in the input with the decimals of the currency', () => {
+  assert.equal(amountText(2.5, 'nl-NL', 2), '2,50');
+  assert.equal(amountText(1250.5, 'en-GB', 2), '1250.50');
+  assert.equal(amountText(1500, 'en-US', 0), '1500');
+  assert.equal(amountText(undefined, 'nl-NL', 2), '');
 });

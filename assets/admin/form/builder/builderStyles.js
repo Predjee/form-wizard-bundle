@@ -106,6 +106,15 @@ const BUILDER_CSS = `
 .hive-palette--row { padding: 14px; box-shadow: ${shadow.rest}; }
 @keyframes hive-palette-in { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
 
+.hive-settings { padding: ${space.s}px ${space.l}px ${space.l}px; }
+.hive-settings__back { margin: 0 0 ${space.s}px -${space.s}px; }
+.hive-settings__type { display: flex; gap: ${space.m}px; align-items: center; margin: 0 0 ${space.l}px; }
+.hive-settings__type-text { display: flex; flex-direction: column; min-width: 0; margin: 0; }
+.hive-settings__type-name { font-size: ${fontSize.body}px; font-weight: 700; }
+.hive-settings__type-hint { color: ${color.muted}; font-size: ${fontSize.small}px; }
+.hive-settings__group { margin: 0 0 ${space.s}px; padding: ${space.l}px 0 0; border-top: 1px solid ${color.line}; }
+.hive-settings .yh-note { margin: 0 0 ${space.l}px; }
+
 .hive-empty { display: flex; flex-direction: column; align-items: center; gap: ${space.s}px; margin: 0; padding: ${space.xl}px ${space.l}px; color: ${color.muted}; text-align: center; }
 .hive-empty__title { margin: 0; color: ${color.ink}; font-size: ${fontSize.body}px; font-weight: 700; }
 .hive-empty__text { max-width: 360px; margin: 0; }
