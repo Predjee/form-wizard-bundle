@@ -13,12 +13,13 @@ use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
  * @internal Built-in field type handler.
  */
 #[AsFieldType(self::KEY)]
-final class CheckboxWithPriceFieldTypeHandler extends AbstractFieldTypeHandler implements PrefillableFieldTypeInterface
+final class CheckboxWithPriceFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface, PrefillableFieldTypeInterface
 {
     public const string KEY = CoreFieldType::CHECKBOX_WITH_PRICE;
 

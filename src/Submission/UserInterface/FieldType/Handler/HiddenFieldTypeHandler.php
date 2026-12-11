@@ -11,6 +11,7 @@ use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FixedValueFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
  * A value the visitor never sees or changes: a fixed value, or the value of the field's link parameter
@@ -19,7 +20,7 @@ use Yiggle\Hive\Form\Domain\Model\FieldConfig;
  * @internal
  */
 #[AsFieldType(self::KEY)]
-final class HiddenFieldTypeHandler extends AbstractFieldTypeHandler implements FixedValueFieldTypeInterface
+final class HiddenFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface, FixedValueFieldTypeInterface
 {
     public const string KEY = CoreFieldType::HIDDEN;
 

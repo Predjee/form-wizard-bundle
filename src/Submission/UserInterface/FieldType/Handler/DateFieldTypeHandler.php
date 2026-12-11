@@ -10,19 +10,27 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FieldValueKind;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
  * @internal Built-in field type handler.
  */
 #[AsFieldType(self::KEY)]
-final class DateFieldTypeHandler extends AbstractFieldTypeHandler
+final class DateFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface
 {
     public const string KEY = CoreFieldType::DATE;
 
     public function __construct(
         private readonly TranslatorInterface $translator,
     ) {
+    }
+
+    #[\Override]
+    public function getValueKind(): FieldValueKind
+    {
+        return FieldValueKind::Date;
     }
 
     #[\Override]

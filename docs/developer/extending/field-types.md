@@ -11,11 +11,12 @@ fill in and its place in the builder's palette). A price is an optional part of 
 | `@api` type | Role |
 |-------------|------|
 | `Form\Domain\FieldType\AsFieldType` | Attribute that registers the handler, or another part, under its key. |
-| `Form\Domain\FieldType\FieldTypeHandlerInterface` | The contract every handler implements: the three parts below. |
-| `Form\Domain\FieldType\FieldTypeDefinitionInterface` | Condition operators, constraints, use inside a repeating group, whether it takes answers. |
-| `Form\Domain\FieldType\WebsiteFieldTypeInterface` | The Symfony form type and its options. |
+| `Form\Domain\FieldType\FieldTypeHandlerInterface` | The contract every handler implements: the definition and admin parts below. |
+| `Form\Domain\FieldType\FieldTypeDefinitionInterface` | Condition operators, constraints, use inside a repeating group, whether it takes answers, what kind of value it holds. |
+| `Form\Domain\FieldType\FieldValueKind` | What a condition or export filter compares the answer with: text, number, date, options or yes/no. |
+| `Submission\UserInterface\FieldType\WebsiteFieldTypeInterface` | Every handler implements it too: the Symfony form type and its options. A handler without it fails the container build. |
 | `Form\Domain\FieldType\AdminFieldTypeInterface` | The settings properties, the palette icon and category. |
-| `Form\Domain\FieldType\AbstractFieldTypeHandler` | Base class with the defaults of every part. |
+| `Form\Domain\FieldType\AbstractFieldTypeHandler` | Base class with the defaults of the definition and admin parts. |
 | `Form\Domain\Condition\ConditionOperator` | The operators conditions on this field may use. |
 | `Pricing\Domain\FieldType\FieldPriceInterface` | Optional: what an answer costs. |
 
@@ -45,11 +46,18 @@ use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FieldValueKind;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 #[AsFieldType(self::KEY)]
-final class RatingFieldTypeHandler extends AbstractFieldTypeHandler
+final class RatingFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface
 {
     public const string KEY = 'rating';
+
+    public function getValueKind(): FieldValueKind
+    {
+        return FieldValueKind::Options;
+    }
 
     public function getSymfonyType(): string
     {
@@ -146,6 +154,8 @@ Override these defaults of `AbstractFieldTypeHandler` where they do not fit:
   and leaves no data in submissions, mails, webhooks or exports.
 - `isAllowedInsideRepeatableGroup()` returns `true`; return `false` when the field cannot repeat, such as a file
   upload.
+- `getValueKind()` returns `FieldValueKind::Text`; return `Number`, `Date`, `Options` or `YesNo` so conditions and
+  export filters offer a number, a date picker or the field's options instead of a text input.
 
 ### Palette icon and group
 

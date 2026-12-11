@@ -11,10 +11,12 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FieldValueKind;
 use Yiggle\Hive\Form\Domain\FieldType\FixedOptionsFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Shared\Domain\Country\EuMemberStates;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
  * A country from the ISO 3166 list, stored as its two-letter code and shown in the visitor's language with the
@@ -23,13 +25,19 @@ use Yiggle\Hive\Shared\Domain\Country\EuMemberStates;
  * @internal Built-in field type handler.
  */
 #[AsFieldType(self::KEY)]
-final class CountryFieldTypeHandler extends AbstractFieldTypeHandler implements FixedOptionsFieldTypeInterface, PrefillableFieldTypeInterface
+final class CountryFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface, FixedOptionsFieldTypeInterface, PrefillableFieldTypeInterface
 {
     public const string KEY = CoreFieldType::COUNTRY;
 
     public function __construct(
         private readonly TranslatorInterface $translator,
     ) {
+    }
+
+    #[\Override]
+    public function getValueKind(): FieldValueKind
+    {
+        return FieldValueKind::Options;
     }
 
     #[\Override]

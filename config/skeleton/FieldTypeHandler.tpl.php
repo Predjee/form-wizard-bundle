@@ -9,9 +9,11 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FieldValueKind;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 #[AsFieldType(self::KEY)]
-final class <?= $class_name ?> implements FieldTypeHandlerInterface
+final class <?= $class_name ?> implements FieldTypeHandlerInterface, WebsiteFieldTypeInterface
 {
     public const string KEY = '<?= $key ?>';
 
@@ -70,6 +72,11 @@ final class <?= $class_name ?> implements FieldTypeHandlerInterface
     public function takesAnswers(): bool
     {
         return true;
+    }
+
+    public function getValueKind(): FieldValueKind
+    {
+        return FieldValueKind::Text;
     }
 
     public function getAdminIcon(): string

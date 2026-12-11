@@ -10,13 +10,14 @@ use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 use Yiggle\Hive\Submission\UserInterface\Form\Type\ContentBlockType;
 
 /**
  * @internal Built-in field type handler.
  */
 #[AsFieldType(self::KEY)]
-final class ContentBlockFieldTypeHandler extends AbstractFieldTypeHandler
+final class ContentBlockFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface
 {
     public const string KEY = CoreFieldType::CONTENT_BLOCK;
 

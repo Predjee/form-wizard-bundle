@@ -10,13 +10,14 @@ use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Pricing\Domain\FieldType\FieldPriceInterface;
 use Yiggle\Hive\Pricing\Domain\FieldType\PriceItem;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
  * A host's own field type whose config keys (`acme`, `stars`) the bundle and its admin do not know, priced by the
  * same class.
  */
 #[AsFieldType(self::KEY)]
-final class RatingFieldTypeHandler extends AbstractFieldTypeHandler implements FieldPriceInterface
+final class RatingFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface, FieldPriceInterface
 {
     public const string KEY = 'acme_rating';
 

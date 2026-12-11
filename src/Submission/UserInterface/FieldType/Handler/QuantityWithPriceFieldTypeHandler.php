@@ -12,10 +12,12 @@ use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AdminFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FieldValueKind;
 use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\QuantityRange;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Submission\UserInterface\FieldType\NumberRangeConstraint;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
  * "Quantity × price", e.g. three tickets at € 15. The price always comes from the configuration and is
@@ -24,13 +26,19 @@ use Yiggle\Hive\Submission\UserInterface\FieldType\NumberRangeConstraint;
  * @internal
  */
 #[AsFieldType(self::KEY)]
-final class QuantityWithPriceFieldTypeHandler extends AbstractFieldTypeHandler implements PrefillableFieldTypeInterface
+final class QuantityWithPriceFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface, PrefillableFieldTypeInterface
 {
     public const string KEY = CoreFieldType::QUANTITY_WITH_PRICE;
 
     public function __construct(
         private readonly TranslatorInterface $translator,
     ) {
+    }
+
+    #[\Override]
+    public function getValueKind(): FieldValueKind
+    {
+        return FieldValueKind::Number;
     }
 
     #[\Override]

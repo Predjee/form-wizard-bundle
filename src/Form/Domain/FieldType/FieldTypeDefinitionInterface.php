@@ -34,4 +34,9 @@ interface FieldTypeDefinitionInterface
      * webhooks and exports.
      */
     public function takesAnswers(): bool;
+
+    /**
+     * What a condition or an export filter compares the answer with.
+     */
+    public function getValueKind(): FieldValueKind;
 }

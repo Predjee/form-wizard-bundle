@@ -12,13 +12,14 @@ use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FileUploadAdminMail;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Form\Domain\Model\FileKind;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 use Yiggle\Hive\Submission\UserInterface\Form\Type\FileUploadType;
 
 /**
  * @internal Built-in field type handler.
  */
 #[AsFieldType(self::KEY)]
-final class FileUploadFieldTypeHandler extends AbstractFieldTypeHandler
+final class FileUploadFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface
 {
     public const string KEY = CoreFieldType::FILE_UPLOAD;
 

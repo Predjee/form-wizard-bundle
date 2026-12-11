@@ -51,6 +51,12 @@ abstract class AbstractFieldTypeHandler implements FieldTypeHandlerInterface
     }
 
     #[\Override]
+    public function getValueKind(): FieldValueKind
+    {
+        return FieldValueKind::Text;
+    }
+
+    #[\Override]
     public function getAdminIcon(): string
     {
         return 'su-pen';

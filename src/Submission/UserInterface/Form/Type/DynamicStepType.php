@@ -18,6 +18,7 @@ use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Submission\Application\Flow\SubmissionFlowData;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypes;
 use Yiggle\Hive\Submission\UserInterface\Flow\FlowPrefill;
 use Yiggle\Hive\Submission\UserInterface\Form\Condition\ConditionalFieldOptions;
 use Yiggle\Hive\Submission\UserInterface\Form\Condition\ConditionContext;
@@ -33,6 +34,7 @@ final class DynamicStepType extends AbstractType
 {
     public function __construct(
         private readonly FieldTypeRegistryInterface $registry,
+        private readonly WebsiteFieldTypes $websiteTypes,
         private readonly RequestStack $requestStack,
         private readonly ConditionEvaluatorInterface $conditionEvaluator,
         private readonly ConditionRowAttributes $conditionRowAttributes,
@@ -118,8 +120,9 @@ final class DynamicStepType extends AbstractType
         $name = $field->getName();
         $config = $field->getConfig();
         $handler = $this->registry->get($field->getType());
+        $website = $this->websiteTypes->get($field->getType());
 
-        $options = $handler->buildSymfonyOptions($config);
+        $options = $website->buildSymfonyOptions($config);
         $options['label'] = $config['label'] ?? $field->getLabel();
         $options['required'] = $stepField->isRequired();
         $options['constraints'] = $handler->getConstraints([
@@ -139,10 +142,7 @@ final class DynamicStepType extends AbstractType
             $options['data'] = $suggested[$name];
         }
 
-        $type = $handler->getSymfonyType();
-        is_a($type, FormTypeInterface::class, true) || throw new \LogicException(\sprintf('"%s" is not a form type.', $type));
-
-        return [$type, $options];
+        return [$website->getSymfonyType(), $options];
     }
 
     /**

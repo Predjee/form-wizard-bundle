@@ -11,6 +11,6 @@ namespace Yiggle\Hive\Form\Domain\FieldType;
  * @api
  */
 #[FieldTypePart(AsFieldType::TAG)]
-interface FieldTypeHandlerInterface extends FieldTypeDefinitionInterface, WebsiteFieldTypeInterface, AdminFieldTypeInterface
+interface FieldTypeHandlerInterface extends FieldTypeDefinitionInterface, AdminFieldTypeInterface
 {
 }

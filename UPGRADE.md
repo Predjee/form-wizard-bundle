@@ -345,8 +345,12 @@ visitors.
 ## 0.5 to 0.6: field types
 
 A field type is built from parts ([ADR 034](docs/adr/034-field-type-parts.md),
-[Field types](docs/developer/extending/field-types.md)). Own field types that extend `AbstractFieldTypeHandler`
-change only where they used a removed interface:
+[Field types](docs/developer/extending/field-types.md)). Every own field type adds
+`implements Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface` for its `getSymfonyType()` and
+`buildSymfonyOptions()`; one without it stops the container build with its name. If conditions on it should offer a
+number, a date or its options instead of a text input, override `getValueKind()` (`FieldValueKind`): 0.5 guessed this
+from the Symfony form type. Beyond that, field types that extend `AbstractFieldTypeHandler` change only where they used
+a removed interface:
 
 | 0.5 | 0.6 |
 |-----|-----|
@@ -358,8 +362,8 @@ change only where they used a removed interface:
 | `ReceiptTriggeringFieldTypeHandlerInterface::shouldTriggerReceiptUpdate()` | `FieldPriceInterface::triggersReceiptUpdate()` |
 | `Form\Domain\FieldType\PriceItem` | `Pricing\Domain\FieldType\PriceItem` |
 
-A handler that implements `FieldTypeHandlerInterface` directly also adds `takesAnswers()`, `getAdminIcon()` and
-`getAdminCategory()`.
+A handler that implements `FieldTypeHandlerInterface` directly also adds `takesAnswers()`, `getValueKind()`,
+`getAdminIcon()` and `getAdminCategory()`.
 
 The settings screen no longer hides settings named `price` or `receiptLabel` by their name. Mark a setting only a
 price needs with `AdminFieldTypeInterface::PART => CoreFieldType::PRICE_PART` in `getSuluProperties()`; it is then

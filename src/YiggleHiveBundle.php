@@ -23,6 +23,7 @@ use Yiggle\Hive\Pricing\Domain\FieldType\FieldPriceInterface;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\RegisterIntlExtensionPass;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\SetupCheckFactsPass;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\UniqueTaggedKeysPass;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsitePartPass;
 use Yiggle\Hive\Tax\Application\Regime\AsTaxRegime;
 
 /**
@@ -49,6 +50,7 @@ final class YiggleHiveBundle extends AbstractBundle
         $container->addCompilerPass(new RegisterIntlExtensionPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 5);
         $container->addCompilerPass(new SetupCheckFactsPass());
         $container->addCompilerPass(new OrderLineSourceKindsPass());
+        $container->addCompilerPass(new WebsitePartPass());
         // After decoration, so a decorator that replaces a bundle section is the one checked.
         $container->addCompilerPass(new SettingsSectionKeysPass(), PassConfig::TYPE_BEFORE_REMOVING);
         $container->addCompilerPass(new AdminMetadataKeysPass(), PassConfig::TYPE_BEFORE_REMOVING);

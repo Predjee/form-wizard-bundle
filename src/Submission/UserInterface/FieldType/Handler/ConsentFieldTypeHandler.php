@@ -11,6 +11,7 @@ use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
  * Consent (GDPR, terms): a checkbox that is never ticked beforehand, with a link to the privacy statement
@@ -19,7 +20,7 @@ use Yiggle\Hive\Form\Domain\Model\FieldConfig;
  * @internal
  */
 #[AsFieldType(self::KEY)]
-final class ConsentFieldTypeHandler extends AbstractFieldTypeHandler
+final class ConsentFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface
 {
     public const string KEY = CoreFieldType::CONSENT;
 

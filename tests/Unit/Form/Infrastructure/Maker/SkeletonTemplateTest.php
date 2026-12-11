@@ -10,6 +10,7 @@ use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
 use Yiggle\Hive\Payment\Application\AsPaymentProvider;
 use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
  * The makers only pass variables to these templates; what can break is the generated code drifting away
@@ -33,6 +34,7 @@ final class SkeletonTemplateTest extends TestCase
 
         $handler = new $class();
         self::assertInstanceOf(FieldTypeHandlerInterface::class, $handler);
+        self::assertInstanceOf(WebsiteFieldTypeInterface::class, $handler);
         self::assertNotEmpty(array_filter(
             $handler->getConstraints([
                 'required' => true,

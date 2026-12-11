@@ -4,13 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Form\Application\Condition;
 
-use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
-use Symfony\Component\Form\Extension\Core\Type\DateType;
-use Symfony\Component\Form\Extension\Core\Type\IntegerType;
-use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
-use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FixedOptionsFieldTypeInterface;
 
@@ -41,7 +35,7 @@ final readonly class ConditionFieldTypes
                     static fn (ConditionOperator $operator): string => $operator->value,
                     array_values($handler->getSupportedConditionOperators()),
                 ),
-                'values' => $this->valueKind($key, $handler),
+                'values' => $handler->getValueKind()->value,
             ];
             if ($handler instanceof FixedOptionsFieldTypeInterface) {
                 $types[$key]['choices'] = $handler->getFixedOptionValues();
@@ -67,18 +61,5 @@ final readonly class ConditionFieldTypes
             'value' => $value,
             'label' => $handler->getFixedOptionLabel($value, $locale),
         ], $handler->getFixedOptionValues());
-    }
-
-    private function valueKind(string $key, FieldTypeHandlerInterface $handler): string
-    {
-        $symfonyType = $handler->getSymfonyType();
-
-        return match (true) {
-            $key === CoreFieldType::RADIO_WITH_PRICE => 'yes_no',
-            is_a($symfonyType, ChoiceType::class, true) => 'options',
-            is_a($symfonyType, NumberType::class, true), is_a($symfonyType, IntegerType::class, true) => 'number',
-            is_a($symfonyType, DateType::class, true) => 'date',
-            default => 'text',
-        };
     }
 }

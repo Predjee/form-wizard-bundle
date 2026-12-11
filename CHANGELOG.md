@@ -161,6 +161,8 @@ from 1.0 on it only breaks in a major release.
 - **BC break:** the options `payment` and `notifiers.payment`, deprecated in 0.5, are removed: use `commerce.payment`.
   The admin addresses `#/form-wizard` and `#/forms/{id}/webhook-log` no longer lead anywhere.
 
+- **BC break:** a field type's website part is `Submission\UserInterface\FieldType\WebsiteFieldTypeInterface`, implemented next to `FieldTypeHandlerInterface`; a field type without it fails the container build. What conditions and export filters compare comes from the new `FieldTypeDefinitionInterface::getValueKind()` (`FieldValueKind`, text by default in `AbstractFieldTypeHandler`) instead of the Symfony form type. See [UPGRADE.md](UPGRADE.md#05-to-06-field-types).
+
 ### Fixed
 - The export refuses a date that does not exist (such as 30 February, which became 2 March) and a period that ends before it starts; the export dialog says so beside the end date instead of downloading an empty file.
 - A display-only field type of your own (`DisplayOnlyFieldTypeInterface`) no longer gets an empty column in the export; the export used to skip only the bundle's text block. Test mails and test webhook messages use the form's currency instead of always EUR.

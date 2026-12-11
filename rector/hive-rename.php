@@ -38,6 +38,7 @@ return static function (RectorConfig $rectorConfig): void {
         'Yiggle\\FormWizardBundle\\Form\\Application\\Admin\\WizardFormListColumnInterface' => 'Yiggle\\Hive\\Form\\Application\\Admin\\FormListColumnInterface',
         'Yiggle\\FormWizardBundle\\Form\\Application\\Validation\\InvalidWizardDefinition' => 'Yiggle\\Hive\\Form\\Application\\Validation\\InvalidFormDefinition',
         'Yiggle\\FormWizardBundle\\Form\\Domain\\FieldType\\WizardFieldTypeHandlerInterface' => 'Yiggle\\Hive\\Form\\Domain\\FieldType\\FieldTypeHandlerInterface',
+        'Yiggle\\Hive\\Form\\Domain\\FieldType\\WebsiteFieldTypeInterface' => 'Yiggle\\Hive\\Submission\\UserInterface\\FieldType\\WebsiteFieldTypeInterface',
         'Yiggle\\FormWizardBundle\\Form\\Domain\\Model\\WizardField' => 'Yiggle\\Hive\\Form\\Domain\\Model\\Field',
         'Yiggle\\FormWizardBundle\\Form\\Domain\\Model\\WizardFormInterface' => 'Yiggle\\Hive\\Form\\Domain\\Model\\FormInterface',
         'Yiggle\\FormWizardBundle\\Form\\Domain\\Model\\WizardRenderVariant' => 'Yiggle\\Hive\\Form\\Domain\\Model\\RenderVariant',

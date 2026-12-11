@@ -14,6 +14,7 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
 use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypes;
 use Yiggle\Hive\Submission\UserInterface\Form\Condition\ConditionalFieldOptions;
 use Yiggle\Hive\Submission\UserInterface\Form\Condition\ConditionContext;
 use Yiggle\Hive\Submission\UserInterface\Form\Condition\ConditionRowAttributes;
@@ -27,6 +28,7 @@ final class RepeatableRowType extends AbstractType
 {
     public function __construct(
         private readonly FieldTypeRegistryInterface $registry,
+        private readonly WebsiteFieldTypes $websiteTypes,
         private readonly ConditionEvaluatorInterface $evaluator,
         private readonly ConditionRowAttributes $attributes,
         private readonly ConditionalFieldOptions $fieldOptions,
@@ -103,7 +105,8 @@ final class RepeatableRowType extends AbstractType
             }
 
             $handler = $this->registry->get($type);
-            $opts = $handler->buildSymfonyOptions($fieldConfig);
+            $website = $this->websiteTypes->get($type);
+            $opts = $website->buildSymfonyOptions($fieldConfig);
             $opts['label'] = $fieldConfig['label'] ?? $opts['label'] ?? $name;
             $opts['required'] = (bool) ($fieldConfig['required'] ?? $opts['required'] ?? false);
             $opts['constraints'] = $handler->getConstraints($fieldConfig);
@@ -116,8 +119,7 @@ final class RepeatableRowType extends AbstractType
                 'data-yw-width' => $width,
             ]);
 
-            $symfonyType = $handler->getSymfonyType();
-            is_a($symfonyType, FormTypeInterface::class, true) || throw new \LogicException(\sprintf('"%s" is not a form type.', $symfonyType));
+            $symfonyType = $website->getSymfonyType();
             $definitions[$name] = [$symfonyType, $opts, $fieldConfig];
             $builder->add($name, $symfonyType, $opts);
         }
