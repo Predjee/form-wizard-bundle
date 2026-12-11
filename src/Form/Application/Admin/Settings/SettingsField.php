@@ -157,6 +157,27 @@ final class SettingsField
     }
 
     /**
+     * Choices drawn side by side as cards; the `cards` option lists each card's explanation (title) and icon (value).
+     *
+     * @param array<string|int, SettingsChoiceCard> $cards stored value => card
+     */
+    public function cards(array $cards): self
+    {
+        $details = [];
+        foreach ($cards as $value => $card) {
+            $details[] = [
+                'name' => $value,
+                'value' => $card->icon,
+                'title' => $card->help,
+            ];
+        }
+
+        return $this->param('display', 'cards')
+            ->choices(array_map(static fn (SettingsChoiceCard $card): string => $card->label, $cards))
+            ->option(SettingsFieldOption::collection('cards', $details));
+    }
+
+    /**
      * Choices from a public service with a `getValues(): list<array{name: string, title: string}>` method, read
      * while the admin loads the tab.
      */

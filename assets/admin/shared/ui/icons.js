@@ -32,4 +32,13 @@ export const ICONS = {
   chevronLeft: [['path', { d: 'm15 6-6 6 6 6' }]],
   alert: [['path', { d: 'M12 3.5 2.5 20h19Z' }], ['path', { d: 'M12 10v4.5M12 17.5h.01' }]],
   mail: [['rect', { x: 3, y: 5, width: 18, height: 14, rx: 3 }], ['path', { d: 'm4 7 8 6 8-6' }]],
+  banknote: [['rect', { x: 2.5, y: 6, width: 19, height: 12, rx: 2.5 }], ['circle', { cx: 12, cy: 12, r: 2.5 }], ['path', { d: 'M6 12h.01M18 12h.01' }]],
+  card: [['rect', { x: 2.5, y: 5, width: 19, height: 14, rx: 2.5 }], ['path', { d: 'M2.5 10h19M6.5 15h4' }]],
+  home: [['path', { d: 'M3.5 11 12 4l8.5 7' }], ['path', { d: 'M5.5 9.5V20h13V9.5' }], ['path', { d: 'M10 20v-5h4v5' }]],
+  globe: [['circle', { cx: 12, cy: 12, r: 9 }], ['path', { d: 'M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9S14.5 18.5 12 21c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3Z' }]],
+  ticket: [['path', { d: 'M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4Z' }], ['path', { d: 'M14 6v2M14 11v2M14 16v2' }]],
+  truck: [['path', { d: 'M2.5 6h11v10h-11ZM13.5 10h4l3 3v3h-7' }], ['circle', { cx: 7, cy: 17.5, r: 1.8 }], ['circle', { cx: 17, cy: 17.5, r: 1.8 }]],
+  bag: [['path', { d: 'M5 8h14l-1 12H6Z' }], ['path', { d: 'M9 10V7a3 3 0 0 1 6 0v3' }]],
+  download: [['path', { d: 'M12 4v11m-4.5-4.5L12 15l4.5-4.5' }], ['path', { d: 'M4.5 19.5h15' }]],
+  video: [['rect', { x: 2.5, y: 6, width: 13, height: 12, rx: 2.5 }], ['path', { d: 'm15.5 10.5 6-3.5v10l-6-3.5' }]],
 };

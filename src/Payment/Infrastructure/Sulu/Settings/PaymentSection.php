@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Payment\Infrastructure\Sulu\Settings;
 
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SecuredFormSettingsSectionInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsChoiceCard;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
@@ -79,11 +80,10 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
             ->help('yiggle_hive.commerce.payment.costs_nothing');
         $section->singleSelect('paymentMode', 'yiggle_hive.commerce.payment.how')->required()
             ->visibleIf(PaymentConditions::COSTS_MONEY)
-            ->param('display', 'cards')
             ->defaultValue(PaymentMode::Offline->value)
-            ->choices([
-                PaymentMode::Offline->value => 'yiggle_hive.commerce.payment.offline',
-                PaymentMode::Online->value => 'yiggle_hive.commerce.payment.online',
+            ->cards([
+                PaymentMode::Offline->value => new SettingsChoiceCard('yiggle_hive.commerce.payment.offline', 'yiggle_hive.commerce.payment.offline_info', 'banknote'),
+                PaymentMode::Online->value => new SettingsChoiceCard('yiggle_hive.commerce.payment.online', 'yiggle_hive.commerce.payment.online_info', 'card'),
             ]);
         $section->number('fixedAmount', 'yiggle_hive.commerce.payment.amount')->colspan(4)
             ->help('yiggle_hive.commerce.payment.amount_info');

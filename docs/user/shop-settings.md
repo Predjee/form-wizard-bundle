@@ -13,8 +13,8 @@ the bank account on every invoice. The shop setup check on a form's overview als
 
 The settings are one page with a list of its parts on the left; each part says how it stands, *Business details* is
 marked *Needs attention* while a form paid online sends invoices and they still lack details, and a click jumps to a
-part. Save with the button in
-the toolbar; *Undo changes* goes back to what was saved. With *View* only, the page reads and offers no button.
+part. Save with the bar at the bottom
+of the page; *Undo changes* goes back to what was saved. With *View* only, the page reads and offers no button.
 
 ## Business details
 

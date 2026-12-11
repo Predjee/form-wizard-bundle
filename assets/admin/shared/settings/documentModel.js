@@ -190,14 +190,30 @@ const listOf = (value) => {
   return value !== null && typeof value === 'object' && Number.isInteger(value.length) ? Array.from(value) : [];
 };
 
-/** The cards of a `display: cards` select: the settings schema's own values first, Sulu's form schema second. */
-export function choicesOf(field, suluEntry) {
-  const own = listOf(field?.options?.values);
-  const entries = own.length > 0 ? own : listOf(suluEntry?.options?.values?.value);
+const namedEntries = (field, suluEntry, option) => {
+  const own = listOf(field?.options?.[option]);
 
-  return entries
-    .filter((entry) => entry !== null && typeof entry === 'object' && entry.name !== undefined && entry.name !== null)
-    .map((entry) => ({ value: entry.name, label: entry.title ?? String(entry.name) }));
+  return (own.length > 0 ? own : listOf(suluEntry?.options?.[option]?.value))
+    .filter((entry) => entry !== null && typeof entry === 'object' && entry.name !== undefined && entry.name !== null);
+};
+
+/**
+ * The cards of a `display: cards` select: the settings schema's own values first, Sulu's form schema second. The
+ * `cards` option adds each card's explanation (title) and icon (value).
+ */
+export function choicesOf(field, suluEntry) {
+  const details = new Map(namedEntries(field, suluEntry, 'cards').map((entry) => [String(entry.name), entry]));
+
+  return namedEntries(field, suluEntry, 'values').map((entry) => {
+    const detail = details.get(String(entry.name));
+
+    return {
+      value: entry.name,
+      label: entry.title ?? String(entry.name),
+      ...(detail?.title ? { help: detail.title } : {}),
+      ...(detail?.value ? { icon: detail.value } : {}),
+    };
+  });
 }
 
 /** A Sulu checkbox field drawn as a switch, or a two-way select asked to be one (`display: switch`). */
@@ -218,7 +234,7 @@ export function switchValue(field, value) {
   return { checked: value === on, valueOf: (checked) => (checked ? on : field.options.off_value) };
 }
 
-/** What the toolbar says about unsaved work: a translation key and its parameters. */
+/** What the save bar says about unsaved work: a translation key and its parameters. */
 export function saveState(changedCount) {
   return changedCount === 0
     ? { key: 'yiggle_hive.settings.all_saved', parameters: {} }

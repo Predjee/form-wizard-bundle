@@ -249,6 +249,15 @@ test('choice cards come from the settings schema, and from Sulu\'s observable sc
   assert.deepEqual(choicesOf({ options: { values: [{ name: 'fixed' }, null, { title: 'no name' }] } }, null), [{ value: 'fixed', label: 'fixed' }]);
 });
 
+test('a choice card takes its explanation and icon from the cards option, in either schema', () => {
+  const values = [{ name: 'offline', title: 'Themselves' }, { name: 12, title: 'Online' }];
+  const cards = [{ name: 'offline', value: 'banknote', title: 'You collect the money yourself.' }, { name: '12', value: null, title: null }];
+  const expected = [{ value: 'offline', label: 'Themselves', help: 'You collect the money yourself.', icon: 'banknote' }, { value: 12, label: 'Online' }];
+
+  assert.deepEqual(choicesOf({ options: { display: 'cards', values, cards } }, null), expected);
+  assert.deepEqual(choicesOf({ options: { display: 'cards' } }, { options: { values: { value: observableArrayLike(values) }, cards: { value: observableArrayLike(cards) } } }), expected);
+});
+
 test('errors show for fields the editor left, and all of them after a save attempt', () => {
   const errors = { code: { keyword: 'required' }, value: { keyword: 'required' }, note: null };
 

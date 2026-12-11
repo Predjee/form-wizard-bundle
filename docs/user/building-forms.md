@@ -23,7 +23,8 @@ existing form as well. The tabs follow the work: steps and fields, settings, mai
 
 The *Settings* tab holds what applies to the whole form, grouped by task, as one page. The list on the left names
 every part with a sentence on how it stands, marks parts you changed or that have an error, and jumps to a part when
-you click it. *Save* is only on while something changed, *Undo changes* goes back to what was saved, and a refused save
+you click it. The bar at the bottom says how many parts changed; its *Save* is only on while something changed, *Undo
+changes* goes back to what was saved, and a refused save
 marks the field and its part and puts the cursor in it. Some settings say what they will do beside the field, such
 as keeping answers forever or a closing date that has passed. Without edit permission the page only reads.
 
@@ -66,7 +67,7 @@ attention and an eye icon when it has a visibility rule. Everything under the ro
   step 2* or *Settings of this field*, and they stay in view while you scroll through a long list of fields.
 
 Click the step at the top of the left column, or its card in the route, to return to the step's own settings. Use the
-arrow keys to move between steps. Save with the toolbar, as on every other tab.
+arrow keys to move between steps. Save with the toolbar.
 
 Each field is a card with an icon coloured by its group of field types, its label and type, and badges: *Required*, its
 price (or the lowest and highest price of its choices), the number of fields per row of a repeatable group and its

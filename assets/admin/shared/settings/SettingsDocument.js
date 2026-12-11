@@ -14,6 +14,7 @@ import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
 import { formToolbarActionRegistry } from 'sulu-admin-bundle/views';
 import { takeOpenRequestAmong } from '../sectionRequest';
+import SaveBar from './SaveBar';
 import SettingsField from './SettingsField';
 import SettingsIndex from './SettingsIndex';
 import settingsSectionRegistry from './settingsSectionRegistry';
@@ -41,6 +42,7 @@ const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.settings.${key}`, parameters);
 const SCROLL_OFFSET = 120;
 const SAVE_ACTION = 'sulu_admin.save';
+const SAVED_TICK_MS = 1800;
 const extensionOf = (sectionKey) => settingsSectionRegistry.get(sectionKey);
 
 const evaluate = (expression, data) => jexl.evalSync(expression, data);
@@ -91,6 +93,7 @@ class SettingsDocument extends React.Component {
       errors: [],
       showAllErrors: false,
       finished: [],
+      justSaved: false,
     });
 
     const { resourceStore, router } = props;
@@ -152,6 +155,7 @@ class SettingsDocument extends React.Component {
     this.snapshotDisposer?.();
     this.routeHookDisposer?.();
     this.scrollTarget?.removeEventListener('scroll', this.spy);
+    clearTimeout(this.savedTimer);
     this.toolbarActions.forEach((toolbarAction) => toolbarAction.destroy());
     this.formStore.destroy();
   }
@@ -241,6 +245,7 @@ class SettingsDocument extends React.Component {
     return this.formStore.save()
       .then(() => {
         this.snapshot();
+        this.showSaved();
         snackbarStore.add({ type: 'success', text: t('saved') }, 4000);
         if (editView && resourceStore.id) {
           router.navigate(editView, { id: resourceStore.id, locale: resourceStore.locale?.get() });
@@ -265,6 +270,14 @@ class SettingsDocument extends React.Component {
         snackbarStore.add({ type: 'error', text: (error && error.detail) || translate('sulu_admin.form_save_server_error') }, 6000);
       });
   };
+
+  showSaved = action(() => {
+    clearTimeout(this.savedTimer);
+    this.justSaved = true;
+    this.savedTimer = setTimeout(action(() => {
+      this.justSaved = false;
+    }), SAVED_TICK_MS);
+  });
 
   undo = () => {
     this.setServerError(null);
@@ -403,11 +416,17 @@ class SettingsDocument extends React.Component {
       h('div', { className: single ? 'yh-doc yh-doc--single' : 'yh-doc' },
         single ? null : h(SettingsIndex, { entries, current: this.current ?? entries[0]?.id, onJump: this.jumpTo }),
         h('div', null,
+          this.sections.map((section, index) => this.renderSection(section, index, notes)),
           this.canSave
-            ? h('p', { className: 'yh-status', role: 'status', 'aria-live': 'polite', 'data-dirty': changed.size > 0 ? 'true' : 'false' },
-              translate(state.key, state.parameters))
-            : null,
-          this.sections.map((section, index) => this.renderSection(section, index, notes)))),
+            ? h(SaveBar, {
+              state,
+              changedCount: changed.size,
+              saving: this.formStore.saving,
+              justSaved: this.justSaved,
+              onSave: this.save,
+              onUndo: this.undo,
+            })
+            : null)),
       this.toolbarActions.map((toolbarAction, index) => toolbarAction.getNode(index)),
       h(Dialog, {
         cancelText: translate('sulu_admin.cancel'),
@@ -420,36 +439,12 @@ class SettingsDocument extends React.Component {
   }
 }
 
+// Saving lives in the document's save bar; the toolbar keeps the screen's other actions and Sulu's error list.
 export default withToolbar(observer(SettingsDocument), function () {
-  const changed = this.schema ? this.changed.size : 0;
-  const saving = this.formStore.saving;
-  const others = this.toolbarActions
-    .map((toolbarAction) => toolbarAction.getToolbarItemConfig())
-    .filter((item) => item != null);
-
-  if (!this.canSave) {
-    return { errors: this.errors, items: others };
-  }
-
   return {
     errors: this.errors,
-    items: [
-      {
-        type: 'button',
-        label: translate('sulu_admin.save'),
-        icon: 'su-save',
-        disabled: changed === 0 || saving,
-        loading: saving,
-        onClick: this.save,
-      },
-      ...(changed > 0 && !saving ? [{
-        type: 'button',
-        label: t('undo'),
-        icon: 'su-process',
-        onClick: this.undo,
-      }] : []),
-      ...others,
-    ],
+    items: this.toolbarActions
+      .map((toolbarAction) => toolbarAction.getToolbarItemConfig())
+      .filter((item) => item != null),
   };
 });
-

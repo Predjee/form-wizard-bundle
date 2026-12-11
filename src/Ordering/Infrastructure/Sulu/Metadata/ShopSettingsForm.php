@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Ordering\Infrastructure\Sulu\Metadata;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsChoiceCard;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsDataMapper;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsSummaries;
@@ -87,11 +88,10 @@ final readonly class ShopSettingsForm implements AdminFormInterface
             ->visibleIf(\sprintf('taxStatus == "%s"', ShopSettingsDataMapper::TAX_CHARGED));
         $vat->singleSelect('euThreshold', self::LABEL . 'vat.eu_threshold')
             ->help(self::LABEL . 'vat.eu_threshold_info')
-            ->param('display', 'cards')
             ->visibleIf(\sprintf('taxStatus == "%s" && %s && sellsAcrossBorders == true', ShopSettingsDataMapper::TAX_CHARGED, self::EU_VAT))
-            ->choices([
-                ShopSettingsDataMapper::BELOW_THRESHOLD => self::LABEL . 'vat.eu_threshold_below',
-                ShopSettingsDataMapper::ABOVE_THRESHOLD => self::LABEL . 'vat.eu_threshold_above',
+            ->cards([
+                ShopSettingsDataMapper::BELOW_THRESHOLD => new SettingsChoiceCard(self::LABEL . 'vat.eu_threshold_below', self::LABEL . 'vat.eu_threshold_below_info', 'home'),
+                ShopSettingsDataMapper::ABOVE_THRESHOLD => new SettingsChoiceCard(self::LABEL . 'vat.eu_threshold_above', self::LABEL . 'vat.eu_threshold_above_info', 'globe'),
             ]);
         $vat->select('vatRegistrations', self::LABEL . 'vat.registrations_outside_eu')
             ->help(self::LABEL . 'vat.registrations_outside_eu_info')

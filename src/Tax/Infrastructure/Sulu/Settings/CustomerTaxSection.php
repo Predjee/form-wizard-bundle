@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tax\Infrastructure\Sulu\Settings;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SecuredFormSettingsSectionInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsChoiceCard;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
@@ -89,11 +90,10 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
             ->help(self::PREFIX . 'info');
         $section->singleSelect('supplyKind', self::PREFIX . 'supply_kind')->required()
             ->visibleIf(self::SHOWN)
-            ->param('display', 'cards')
             ->defaultValue(SupplyKind::Admission->value)
-            ->choices(array_combine(
+            ->cards(array_combine(
                 array_map(static fn (SupplyKind $kind): string => $kind->value, SupplyKind::cases()),
-                array_map(static fn (SupplyKind $kind): string => self::PREFIX . 'supply_kind_' . $kind->value, SupplyKind::cases()),
+                array_map(self::supplyKindCard(...), SupplyKind::cases()),
             ));
         $section->singleSelect('buyers', self::PREFIX . 'buyers')->required()->colspan(6)
             ->visibleIf(self::SHOWN)
@@ -175,5 +175,19 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
 
         return (\is_string($value) ? SupplyKind::tryFrom($value) : null)
             ?? throw InvalidFormDefinition::forSetting('supplyKind', self::PREFIX . 'supply_kind_invalid');
+    }
+
+    private static function supplyKindCard(SupplyKind $kind): SettingsChoiceCard
+    {
+        $key = self::PREFIX . 'supply_kind_' . $kind->value;
+
+        return new SettingsChoiceCard($key, $key . '_info', match ($kind) {
+            SupplyKind::Admission => 'ticket',
+            SupplyKind::Service => 'users',
+            SupplyKind::GoodsSent => 'truck',
+            SupplyKind::GoodsCollected => 'bag',
+            SupplyKind::Digital => 'download',
+            SupplyKind::VirtualEvent => 'video',
+        });
     }
 }

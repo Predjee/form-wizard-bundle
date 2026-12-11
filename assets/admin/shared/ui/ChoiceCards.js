@@ -1,13 +1,15 @@
 import React from 'react';
+import Icon from './Icon';
+import { ICONS } from './icons';
 import { ensureUiStyles } from './uiStyles';
 
 const h = React.createElement;
 
 /**
- * A few choices with consequences, side by side, each with a line of explanation. Native radio buttons, so arrow
- * keys move between them.
+ * A few choices with consequences, side by side as cards, each with an icon and a line of explanation. Native radio
+ * buttons, so arrow keys move between them.
  *
- * @param {{name: string, legend: string, value: *, choices: Array<{value: *, label: string, help?: string}>}} props
+ * @param {{name: string, legend: string, value: *, choices: Array<{value: *, label: string, help?: string, icon?: string}>}} props
  */
 export default function ChoiceCards({ name, legend, value, choices, disabled = false, describedBy, onChange }) {
   ensureUiStyles();
@@ -22,6 +24,8 @@ export default function ChoiceCards({ name, legend, value, choices, disabled = f
         disabled,
         onChange: () => onChange(choice.value),
       }),
-      h('strong', null, choice.label),
-      choice.help ? h('span', null, choice.help) : null)));
+      ICONS[choice.icon] ? h('span', { className: 'yh-choice__icon' }, h(Icon, { name: choice.icon, size: 20 })) : null,
+      h('span', { className: 'yh-choice__check' }, h(Icon, { name: 'check', size: 14 })),
+      h('strong', { className: 'yh-choice__label' }, choice.label),
+      choice.help ? h('span', { className: 'yh-choice__help' }, choice.help) : null)));
 }

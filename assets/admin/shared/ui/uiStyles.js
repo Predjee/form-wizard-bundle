@@ -122,16 +122,21 @@ ${avatarColors.map((background, index) => `.yh-avatar--tone-${index} { backgroun
 .yh-pill input:disabled { cursor: not-allowed; }
 .yh-pill input:disabled + span { opacity: .5; }
 
-.yh-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: ${space.m}px; margin: 0; padding: 0; border: 0; }
+.yh-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 0; padding: 0; border: 0; }
 .yh-choices legend { padding: 0; }
-.yh-choice { position: relative; display: block; margin: 0; padding: 14px 16px 14px 44px; border: 1px solid ${color.lineStrong}; border-radius: ${radius.field}px; background: ${color.paper}; cursor: pointer; transition: ${lift}; }
-.yh-choice:hover { border-color: ${color.ink}; }
-.yh-choice input { position: absolute; top: 17px; left: 16px; width: 16px; height: 16px; margin: 0; accent-color: ${color.ink}; }
-.yh-choice strong { display: block; }
-.yh-choice span { color: ${color.muted}; font-size: 14px; }
-.yh-choice:has(input:checked) { border-color: ${color.accent}; background: ${color.accentWash}; }
-.yh-choice:has(input:checked) span { color: ${color.ink}; }
+.yh-choice { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 0; padding: 18px 20px 20px; border: 1.5px solid ${color.line}; border-radius: ${radius.card}px; background: ${color.paper}; cursor: pointer; transition: ${lift}; }
+.yh-choice:hover { border-color: ${color.lineStrong}; transform: translateY(-1px); box-shadow: ${shadow.rest}; }
+.yh-choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.yh-choice__icon { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 6px; border-radius: ${radius.field}px; background: ${color.sunk}; color: ${color.ink}; transition: ${lift}; }
+.yh-choice__check { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 22px; height: 22px; border: 1.5px solid ${color.lineStrong}; border-radius: 50%; background: ${color.paper}; color: transparent; transition: ${lift}; }
+.yh-choice__label { display: block; padding-right: 28px; font-size: ${fontSize.body}px; }
+.yh-choice__help { color: ${color.muted}; font-size: 14px; line-height: 1.45; }
+.yh-choice:has(input:checked) { border-color: ${color.accent}; background: ${color.accentWash}; box-shadow: 0 0 0 1px ${color.accent}; }
+.yh-choice:has(input:checked) .yh-choice__icon { background: ${color.accent}; }
+.yh-choice:has(input:checked) .yh-choice__check { border-color: ${color.ink}; background: ${color.ink}; color: ${color.paper}; }
+.yh-choice:has(input:checked) .yh-choice__help { color: ${color.ink}; }
 .yh-choice:has(input:focus-visible) { outline: ${focusRing.outline}; outline-offset: ${focusRing.offset}; box-shadow: ${focusRing.halo}; }
+.yh-choice:has(input:disabled) { cursor: not-allowed; opacity: .6; transform: none; box-shadow: none; }
 
 .yh-note { display: flex; gap: 10px; margin-top: 16px; padding: ${space.m}px 16px; border-radius: ${radius.field}px; font-size: 14.5px; }
 .yh-note--info { background: ${color.infoWash}; color: ${color.info}; }
@@ -141,8 +146,8 @@ ${avatarColors.map((background, index) => `.yh-avatar--tone-${index} { backgroun
   .yh-popover, .yh-popover--end { position: fixed; top: auto; right: 16px; bottom: 16px; left: 16px; width: auto; max-width: none; max-height: 70vh; overflow: auto; transform-origin: bottom center; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .yh-btn, .yh-chip, .yh-token__remove, .yh-switch, .yh-switch::after, .yh-choice, .yh-search__input, .yh-copy__button, .yh-input, .yh-select__control, .yh-pill span { transition: none; }
-  .yh-btn:hover:not(:disabled) { transform: none; }
+  .yh-btn, .yh-chip, .yh-token__remove, .yh-switch, .yh-switch::after, .yh-choice, .yh-choice__icon, .yh-choice__check, .yh-search__input, .yh-copy__button, .yh-input, .yh-select__control, .yh-pill span { transition: none; }
+  .yh-btn:hover:not(:disabled), .yh-choice:hover { transform: none; }
   .yh-popover { animation: none; }
 }
 `;

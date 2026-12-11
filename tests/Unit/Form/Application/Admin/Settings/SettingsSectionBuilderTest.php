@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tests\Unit\Form\Application\Admin\Settings;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsBlockType;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsChoiceCard;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsField;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsFieldOption;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
@@ -177,6 +178,41 @@ final class SettingsSectionBuilderTest extends TestCase
         [$expression] = $served->options();
         self::assertSame(SettingsFieldOption::EXPRESSION, $expression->type);
         self::assertSame("service('App\\\\Admin\\\\Locales').getValues()", $expression->value);
+    }
+
+    public function testCardsCarryTheirExplanationAndIconBesideTheChoices(): void
+    {
+        $field = (new SettingsSectionBuilder('s'))->singleSelect('mode', 'l')->cards([
+            'offline' => new SettingsChoiceCard('k.offline', 'k.offline_info', 'banknote'),
+            'online' => new SettingsChoiceCard('k.online'),
+        ]);
+
+        $options = [];
+        foreach ($field->options() as $option) {
+            $options[$option->name] = $option;
+        }
+
+        self::assertSame('cards', $options['display']->value);
+        self::assertSame(['k.offline', 'k.online'], array_column($options['values']->entries, 'title'));
+        self::assertSame([
+            [
+                'name' => 'offline',
+                'value' => 'banknote',
+                'title' => 'k.offline_info',
+            ],
+            [
+                'name' => 'online',
+                'value' => null,
+                'title' => null,
+            ],
+        ], $options['cards']->entries);
+    }
+
+    public function testACardIconIsAName(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        new SettingsChoiceCard('k.label', null, '<svg>');
     }
 
     public function testBlocksTakeTheirFirstTypeAsDefault(): void

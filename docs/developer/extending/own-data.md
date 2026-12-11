@@ -132,7 +132,10 @@ final readonly class CostCenterSection implements FormSettingsSectionInterface
   domain. Field kinds: `text`, `textArea`, `richText`, `number`, `email`, `url`, `link`, `dateTime`, `color`,
   `image`, `switch`, `checkbox`, `singleSelect`, `select`, `blocks` (with `blockType()`) and `field()` for any other
   Sulu field type. Each field takes `colspan()`, `required()`, `help()`, `visibleWhen('aSwitch')`,
-  `visibleIf('jexl condition')`, `choices([...])`, `choicesFrom(ServiceWithGetValues::class)` and `param()`.
+  `visibleIf('jexl condition')`, `choices([...])`, `choicesFrom(ServiceWithGetValues::class)` and `param()`. A
+  `singleSelect` with a few choices that have consequences takes `cards([...])` instead of `choices()`: each value
+  maps to a `SettingsChoiceCard` with a label, a one-line explanation and an icon of the admin icon set, drawn as
+  cards side by side.
 - **`read()`** returns values merged into the form resource; **`write()`** takes them from the raw payload, keeps the
   stored value for a missing key, and the caller flushes. Throw `InvalidFormDefinition` for a readable 422. Pass
   `stepId` and `fieldId` (and `row` for a field inside a repeatable group) when the problem belongs to one part of the
