@@ -79,6 +79,19 @@ final class InMemoryFormPaymentSettings implements FormPaymentSettingsRepository
     }
 
     #[\Override]
+    public function discountCodeCurrency(): ?string
+    {
+        $currencies = [];
+        foreach ($this->settings as $settings) {
+            if ($settings->isDiscountCodesEnabled()) {
+                $currencies[$settings->getCurrency()] = true;
+            }
+        }
+
+        return \count($currencies) === 1 ? array_key_first($currencies) : null;
+    }
+
+    #[\Override]
     public function save(FormInterface $form, PaymentSettings $settings): void
     {
         $this->settings[$form] = $settings;

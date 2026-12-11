@@ -17,6 +17,11 @@ final readonly class DiscountCodeSeriesForm implements AdminFormInterface
 {
     private const string LABEL = 'yiggle_hive.commerce.discount_series.';
 
+    public function __construct(
+        private DiscountAmountFields $amount,
+    ) {
+    }
+
     #[\Override]
     public static function key(): string
     {
@@ -29,6 +34,6 @@ final readonly class DiscountCodeSeriesForm implements AdminFormInterface
         $form->text('usage', self::LABEL . 'usage')->colspan(6)->readOnly();
         $form->number('addCodes', self::LABEL . 'add_codes')->colspan(6)->help(self::LABEL . 'add_codes_info')
             ->param('min', 0);
-        DiscountCodeSeriesTerms::build($form);
+        DiscountCodeSeriesTerms::build($form, $this->amount);
     }
 }

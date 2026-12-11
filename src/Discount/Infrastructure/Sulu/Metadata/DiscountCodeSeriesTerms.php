@@ -21,19 +21,10 @@ final class DiscountCodeSeriesTerms
     {
     }
 
-    public static function build(AdminFormBuilder $form): void
+    public static function build(AdminFormBuilder $form, DiscountAmountFields $amount): void
     {
         $form->text('name', self::SERIES . 'name')->colspan(6)->required()->help(self::SERIES . 'name_info');
-        $form->singleSelect('type', self::CODE . 'type')->required()
-            ->param('display', 'cards')
-            ->defaultValue('percentage')
-            ->choices([
-                'percentage' => self::CODE . 'type_percentage',
-                'fixed' => self::CODE . 'type_fixed',
-            ]);
-        $form->number('value', self::CODE . 'value')->colspan(6)->required()
-            ->param('min', 0)
-            ->param('step', '0.01');
+        $amount->build($form);
         $form->dateTime('validFrom', self::CODE . 'valid_from')->colspan(6);
         $form->dateTime('validUntil', self::CODE . 'valid_until')->colspan(6);
         $form->field('forms', 'hive_form_selection', self::CODE . 'forms')->help(self::CODE . 'forms_info')

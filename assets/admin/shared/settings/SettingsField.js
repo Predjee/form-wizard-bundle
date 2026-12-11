@@ -3,6 +3,7 @@ import { fieldRegistry } from 'sulu-admin-bundle/containers';
 import { translate } from 'sulu-admin-bundle/utils';
 import ChoiceCards from '../ui/ChoiceCards';
 import Note from '../ui/Note';
+import PillChoices from '../ui/PillChoices';
 import Switch from '../ui/Switch';
 import { choicesOf, isSwitch, switchValue, toSchemaOptions } from './documentModel';
 
@@ -20,7 +21,7 @@ function clientErrorText(error) {
 }
 
 /**
- * One setting: our own switch and choice cards, any other type through its Sulu field component with the
+ * One setting: our own switch, choice cards and pills, any other type through its Sulu field component with the
  * label, help and error around it, and below it a consequence note and a context's add-on. Read-only fields stay
  * visible and say nothing they cannot do.
  */
@@ -67,6 +68,13 @@ export default function SettingsField({ field, suluEntry, formStore, formInspect
   if (field.options?.display === 'cards') {
     return h('div', { className, style, 'data-field': field.name },
       h(ChoiceCards, { name: field.name, legend: field.label, value, choices: choicesOf(field, suluEntry), disabled, describedBy, onChange: change }),
+      field.help ? h('span', { id: helpId, className: 'yh-hint' }, field.help) : null,
+      ...after);
+  }
+
+  if (field.options?.display === 'pills') {
+    return h('div', { className, style, 'data-field': field.name },
+      h(PillChoices, { name: field.name, legend: field.label, value, choices: choicesOf(field, suluEntry), disabled, onChange: change }),
       field.help ? h('span', { id: helpId, className: 'yh-hint' }, field.help) : null,
       ...after);
   }

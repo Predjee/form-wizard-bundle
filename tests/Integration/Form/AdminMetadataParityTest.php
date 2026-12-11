@@ -11,6 +11,7 @@ use Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata\PropertyMetadataMapperRegist
 use Sulu\Component\Rest\ListBuilder\Doctrine\FieldDescriptor\DoctrineFieldDescriptor;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Translation\IdentityTranslator;
+use Yiggle\Hive\Discount\Infrastructure\Sulu\Metadata\DiscountAmountFields;
 use Yiggle\Hive\Discount\Infrastructure\Sulu\Metadata\DiscountCodeForm;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface;
@@ -146,7 +147,7 @@ final class AdminMetadataParityTest extends TestCase
 
     private function formLoader(): AdminFormMetadataLoader
     {
-        $forms = [new FormAddForm(), new FormStepsForm(), new DiscountCodeForm()];
+        $forms = [new FormAddForm(), new FormStepsForm(), new DiscountCodeForm(new DiscountAmountFields(new InMemoryFormPaymentSettings()))];
 
         return new AdminFormMetadataLoader(
             new ServiceLocator(array_combine(

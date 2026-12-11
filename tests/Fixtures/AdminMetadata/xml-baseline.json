@@ -592,7 +592,7 @@
                         {
                             "name": "display",
                             "type": "string",
-                            "value": "cards",
+                            "value": "pills",
                             "title": null
                         },
                         {
@@ -626,28 +626,15 @@
                 {
                     "name": "value",
                     "kind": "field",
-                    "label": "yiggle_hive.commerce.discount_codes.value",
+                    "label": null,
                     "description": null,
                     "colspan": 6,
                     "visibleCondition": null,
                     "disabledCondition": null,
-                    "type": "number",
+                    "type": "hive_discount_amount",
                     "required": true,
                     "defaultType": null,
-                    "options": [
-                        {
-                            "name": "min",
-                            "type": "string",
-                            "value": 0,
-                            "title": null
-                        },
-                        {
-                            "name": "step",
-                            "type": "string",
-                            "value": "0.01",
-                            "title": null
-                        }
-                    ],
+                    "options": [],
                     "types": []
                 },
                 {

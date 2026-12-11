@@ -75,6 +75,20 @@ final class FormPaymentSettingsRepository extends ServiceEntityRepository implem
     }
 
     #[\Override]
+    public function discountCodeCurrency(): ?string
+    {
+        /** @var list<string> $currencies */
+        $currencies = $this->createQueryBuilder('entry')
+            ->select('DISTINCT entry.settings.currency')
+            ->where('entry.settings.discountCodesEnabled = true')
+            ->setMaxResults(2)
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        return \count($currencies) === 1 ? $currencies[0] : null;
+    }
+
+    #[\Override]
     public function save(FormInterface $form, PaymentSettings $settings): void
     {
         $entry = $this->entry($form);

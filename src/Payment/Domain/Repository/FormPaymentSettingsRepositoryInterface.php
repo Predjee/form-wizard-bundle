@@ -38,6 +38,12 @@ interface FormPaymentSettingsRepositoryInterface
     public function anySellsWhereRegisteredOutsideEu(): bool;
 
     /**
+     * The one currency every form with discount codes switched on charges in, or null when no form or forms in
+     * different currencies take codes.
+     */
+    public function discountCodeCurrency(): ?string;
+
+    /**
      * Persists the settings; the caller flushes.
      */
     public function save(FormInterface $form, PaymentSettings $settings): void;

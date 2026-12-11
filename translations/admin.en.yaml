@@ -999,7 +999,8 @@ yiggle_hive:
       type: 'Kind of discount'
       type_percentage: 'Percentage of the total'
       type_fixed: 'Fixed amount'
-      value: 'Discount (% or amount)'
+      amount_percentage: Percentage
+      amount_fixed: Amount
       discount: Discount
       valid_from: 'Valid from'
       valid_until: 'Valid until'

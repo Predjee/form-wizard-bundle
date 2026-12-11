@@ -999,7 +999,8 @@ yiggle_hive:
       type: 'Soort korting'
       type_percentage: 'Percentage van het totaal'
       type_fixed: 'Vast bedrag'
-      value: 'Korting (% of bedrag)'
+      amount_percentage: Percentage
+      amount_fixed: Bedrag
       discount: Korting
       valid_from: 'Geldig vanaf'
       valid_until: 'Geldig tot'
