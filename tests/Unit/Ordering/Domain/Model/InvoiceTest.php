@@ -128,8 +128,6 @@ final class InvoiceTest extends TestCase
 
     private function submission(): Submission
     {
-        $submission = new Submission(new Form('form'), 'submission');
-
-        return $submission;
+        return new Submission(new Form('form'), 'submission');
     }
 }

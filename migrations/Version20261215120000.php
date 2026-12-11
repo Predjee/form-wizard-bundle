@@ -1625,7 +1625,7 @@ final class Version20261215120000 extends AbstractMigration
         ]);
         $to = $this->migrateTo($schema, $to);
 
-        $now = (new \DateTimeImmutable())->format('Y-m-d H:i:s');
+        $now = new \DateTimeImmutable()->format('Y-m-d H:i:s');
         foreach ($this->connection->fetchFirstColumn(\sprintf('SELECT DISTINCT form_uuid FROM %ssubmission', $prefix)) as $formUuid) {
             $definition = FormDefinition::fromArray([
                 'formUuid' => (string) $formUuid,

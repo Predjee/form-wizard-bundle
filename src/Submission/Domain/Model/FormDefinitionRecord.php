@@ -30,12 +30,10 @@ final class FormDefinitionRecord
     #[ORM\Column(name: 'definition', type: 'json')]
     private array $definition;
 
-    #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
-    private \DateTimeImmutable $createdAt;
-
     public function __construct(
         FormDefinition $definition,
-        \DateTimeImmutable $createdAt,
+        #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
+        private \DateTimeImmutable $createdAt,
         /**
          * Built from the form as it was when 0.6 was installed, not when the submission was placed.
          */
@@ -45,7 +43,6 @@ final class FormDefinitionRecord
         $this->hash = $definition->hash();
         $this->formUuid = $definition->formUuid;
         $this->definition = $definition->toArray();
-        $this->createdAt = $createdAt;
     }
 
     public function getHash(): string

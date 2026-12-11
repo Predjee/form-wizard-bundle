@@ -21,10 +21,6 @@ final class Submission implements SubmissionInterface
     #[ORM\Column(name: 'uuid', type: 'string', length: 36)]
     private string $uuid;
 
-    #[ORM\ManyToOne(targetEntity: FormInterface::class)]
-    #[ORM\JoinColumn(name: 'form_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
-    private FormInterface $form;
-
     /**
      * @var array<string, mixed> $data
      */
@@ -64,9 +60,12 @@ final class Submission implements SubmissionInterface
     #[ORM\Column(name: 'internal_note', type: 'text', nullable: true)]
     private ?string $internalNote = null;
 
-    public function __construct(FormInterface $form, ?string $uuid = null)
-    {
-        $this->form = $form;
+    public function __construct(
+        #[ORM\ManyToOne(targetEntity: FormInterface::class)]
+        #[ORM\JoinColumn(name: 'form_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
+        private FormInterface $form,
+        ?string $uuid = null
+    ) {
         $this->uuid = $uuid ?: Uuid::v7()->toRfc4122();
         $this->createdAt = new \DateTimeImmutable();
         $this->status = SubmissionStatus::Submitted;
