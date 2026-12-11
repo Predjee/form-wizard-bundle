@@ -16,7 +16,7 @@ const lift = `transform ${motion.duration} ${motion.ease}, box-shadow ${motion.d
 // The route of steps, field cards, the add targets, the palette and the panels of the builder: what inline styles
 // cannot express. The host admin may reset outlines on native controls, so focus is drawn here.
 const BUILDER_CSS = `
-.hive-steps-builder { color: ${color.ink}; font-family: ${font.family}; font-size: 14px; line-height: 1.45; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
+.hive-steps-builder { min-width: 0; max-width: 100%; color: ${color.ink}; white-space: normal; font-family: ${font.family}; font-size: 14px; line-height: 1.45; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
 .hive-steps-builder button:focus-visible, .hive-steps-builder select:focus-visible { outline: ${focusRing.outline}; outline-offset: ${focusRing.offset}; box-shadow: ${focusRing.halo}; }
 .hive-builder-card { container: hive-builder / inline-size; border: 1px solid ${color.line}; border-radius: ${radius.card}px; background: ${color.paper}; box-shadow: ${shadow.rest}; }
 
@@ -64,16 +64,16 @@ const BUILDER_CSS = `
 .hive-step-head[data-selected] .hive-step-head__eyebrow, .hive-step-head[data-selected] .hive-step-head__hint { color: ${color.ink}; }
 .hive-step-head__title { max-width: 100%; overflow: hidden; font-size: ${fontSize.title}px; font-weight: 800; letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
 .hive-step-head__hint { display: inline-flex; gap: 6px; align-items: center; color: ${color.muted}; font-size: ${fontSize.small}px; }
-.hive-builder-actions { display: flex; flex: none; align-items: center; padding-right: ${space.xs}px; }
+.hive-builder-actions { display: flex; flex: none; gap: 2px; align-items: center; padding-right: ${space.xs}px; }
 
 .hive-builder-fields { display: flex; flex-direction: column; gap: ${space.m}px; }
 .hive-builder-heading { margin: ${space.xs}px 0 0; color: ${color.muted}; font-size: ${fontSize.small}px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .hive-fields { display: flex; flex-direction: column; gap: ${space.s}px; margin: 0; padding: 0; list-style: none; }
-.hive-field { border: 1px solid ${color.line}; border-radius: ${radius.card - 4}px; background: ${color.paper}; transition: ${lift}; }
+.hive-field { min-width: 0; border: 1px solid ${color.line}; border-radius: ${radius.card - 4}px; background: ${color.paper}; transition: ${lift}; }
 .hive-field:hover { border-color: ${color.lineStrong}; box-shadow: ${shadow.rest}; }
 .hive-field[data-selected] { border-color: ${color.accent}; box-shadow: 0 0 0 3px ${color.accentWash}; }
 .hive-field[data-drop] { box-shadow: 0 -3px 0 ${color.accent}; }
-.hive-field__row { display: flex; align-items: center; gap: ${space.xs}px; min-height: 56px; padding-left: ${space.s}px; }
+.hive-field__row { display: flex; align-items: center; gap: ${space.xs}px; min-width: 0; min-height: 56px; padding-left: ${space.s}px; }
 .hive-field__grip { display: grid; flex: none; place-items: center; color: ${color.faint}; cursor: grab; }
 .hive-field__button { display: flex; flex: 1 1 auto; gap: ${space.m}px; align-items: center; min-width: 0; padding: 10px ${space.s}px; border: 0; border-radius: ${radius.field}px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .hive-field__tile { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: ${radius.field - 2}px; }
@@ -127,6 +127,13 @@ const BUILDER_CSS = `
   .hive-route__item + .hive-route__item::before, .hive-route__add::before { display: none; }
   .hive-group { margin-left: ${space.m}px; }
   .hive-field__toolbar { padding-left: ${space.m}px; }
+  .hive-builder-structure { padding: ${space.m}px; }
+  .hive-step-head { flex-wrap: wrap; }
+  .hive-step-head__button { flex-basis: 100%; }
+  .hive-step-head .hive-builder-actions { padding: 0 ${space.s}px ${space.s}px; }
+  .hive-field__row { padding-left: ${space.xs}px; }
+  .hive-field__button { gap: ${space.s}px; padding-inline: ${space.xs}px; }
+  .hive-field .hive-builder-actions { flex-direction: column; gap: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hive-route__step, .hive-add, .hive-field, .hive-step-head, .hive-palette__type { transition: none; }

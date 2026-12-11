@@ -30,7 +30,7 @@ import { memoizeLast } from './memoizeLast';
 import { onSaveResult } from '../../shared/saveErrors';
 import { fieldTypeSchema } from './settingsGroups';
 import { uuidV7 } from './uuid';
-import { Badge, EmptyState, Icon as HiveIcon, SectionHeader, buttonAttributes, formatDecimalMoney } from '../../shared/ui';
+import { Badge, Button as HiveButton, EmptyState, Icon as HiveIcon, SectionHeader, buttonAttributes, formatDecimalMoney } from '../../shared/ui';
 import { color, visuallyHidden } from '../../shared/ui/tokens';
 import { ensureBuilderStyles } from './builderStyles';
 import { FieldTile } from './BuilderVisuals';
@@ -50,7 +50,7 @@ const styles = {
   warningText: { flex: '1 1 auto', minWidth: 0 },
   warningParagraph: { margin: '0 0 4px' },
   settings: { padding: 20 },
-  liveForm: { margin: '0 0 16px', padding: '12px 16px', border: `1px solid ${color.waitLine}`, borderRadius: 12, background: color.accentWash },
+  liveForm: { margin: '0 0 16px', padding: '12px 16px', whiteSpace: 'normal', overflowWrap: 'anywhere', border: `1px solid ${color.waitLine}`, borderRadius: 12, background: color.accentWash },
   problems: { marginBottom: 16, border: `1px solid ${color.waitLine}`, borderRadius: 12, background: color.waitWash },
   problemsToggle: {
     display: 'flex', gap: 10, alignItems: 'center', width: '100%', padding: '12px 16px', border: 0, borderRadius: 12, background: 'transparent',
@@ -68,13 +68,16 @@ const tabId = (key) => `hive-builder-tab-${key}`;
 // Sulu's Icon labels itself with its icon name, so decorative icons are wrapped and hidden from screen readers.
 const icon = (name, style) => h('span', { 'aria-hidden': true, style }, h(Icon, { name }));
 
-const iconButton = (name, label, onClick, disabled = false, focus = undefined) => h(Button, {
-  skin: 'icon',
+const iconButton = (name, label, onClick, disabled = false, focus = undefined) => h(HiveButton, {
+  variant: 'ghost',
+  small: true,
+  iconOnly: true,
   icon: name,
   disabled,
-  buttonRef: buttonAttributes({ 'aria-label': label, title: label, 'data-hive-focus': focus }),
+  title: label,
+  'data-hive-focus': focus,
   onClick,
-});
+}, label);
 
 const plus = (size = 16) => h('span', { className: 'hive-add__plus', 'aria-hidden': true }, h(HiveIcon, { name: 'plus', size }));
 const grip = (className) => h('span', { className, 'aria-hidden': true }, h(HiveIcon, { name: 'grip', size: 16 }));
@@ -747,9 +750,9 @@ class StepsBuilder extends React.Component {
       h('span', { className: 'hive-step-head__hint' }, icon('su-cog'), t('step_settings')),
       this.renderBadges(null, this.analysisOf(builder.steps).statuses.of(index))),
       this.readOnly ? null : h('span', { className: 'hive-builder-actions' },
-        iconButton('su-angle-left', t('move_left', { title }), () => this.handleMove(index, index - 1, 'up'), index === 0, focusId('step-up', key)),
-        iconButton('su-angle-right', t('move_right', { title }), () => this.handleMove(index, index + 1, 'down'), index === count - 1, focusId('step-down', key)),
-        iconButton('su-trash-alt', removable ? t('delete_step', { title }) : t('last_step'), () => this.setState({ deleteIndex: index }), !removable, focusId('step-delete', key))),
+        iconButton('chevronLeft', t('move_left', { title }), () => this.handleMove(index, index - 1, 'up'), index === 0, focusId('step-up', key)),
+        iconButton('chevronRight', t('move_right', { title }), () => this.handleMove(index, index + 1, 'down'), index === count - 1, focusId('step-down', key)),
+        iconButton('trash', removable ? t('delete_step', { title }) : t('last_step'), () => this.setState({ deleteIndex: index }), !removable, focusId('step-delete', key))),
     );
   }
 
@@ -812,8 +815,8 @@ class StepsBuilder extends React.Component {
           h('span', { className: 'hive-field__type' }, row.typeLabel),
           this.renderBadges(fields[index], statuses.of(builder.selectedStep, index)))),
         this.readOnly ? null : h('span', { className: 'hive-builder-actions' },
-          iconButton('su-angle-up', t('move_up', { title: label }), () => move(index - 1, 'up'), index === 0, focusId('field-up', row.key)),
-          iconButton('su-angle-down', t('move_down', { title: label }), () => move(index + 1, 'down'), index === last, focusId('field-down', row.key)))),
+          iconButton('chevronUp', t('move_up', { title: label }), () => move(index - 1, 'up'), index === 0, focusId('field-up', row.key)),
+          iconButton('chevronDown', t('move_down', { title: label }), () => move(index + 1, 'down'), index === last, focusId('field-down', row.key)))),
       selected && !this.readOnly ? this.renderFieldActions(builder, index, label, row.key) : null,
       this.renderRowFields(builder, index, label),
       );
@@ -879,8 +882,8 @@ class StepsBuilder extends React.Component {
               h('span', { className: 'hive-field__type' }, row.typeLabel),
               this.renderBadges(rowFields[rowIndex], statuses.of(builder.selectedStep, fieldIndex, rowIndex)))),
             this.readOnly ? null : h('span', { className: 'hive-builder-actions' },
-              iconButton('su-angle-up', t('move_up', { title: label }), () => this.handleRowMove(fieldIndex, rowIndex, rowIndex - 1, 'up'), rowIndex === 0, focusId('row-up', key)),
-              iconButton('su-angle-down', t('move_down', { title: label }), () => this.handleRowMove(fieldIndex, rowIndex, rowIndex + 1, 'down'), rowIndex === last, focusId('row-down', key)))),
+              iconButton('chevronUp', t('move_up', { title: label }), () => this.handleRowMove(fieldIndex, rowIndex, rowIndex - 1, 'up'), rowIndex === 0, focusId('row-up', key)),
+              iconButton('chevronDown', t('move_down', { title: label }), () => this.handleRowMove(fieldIndex, rowIndex, rowIndex + 1, 'down'), rowIndex === last, focusId('row-down', key)))),
           selected && !this.readOnly
             ? h('div', { role: 'toolbar', 'aria-label': t('field_actions', { label }), className: 'hive-field__toolbar' },
               h(Button, { skin: 'link', icon: 'su-copy', onClick: () => this.handleRowDuplicate(fieldIndex, rowIndex) }, t('duplicate_field')),
@@ -950,7 +953,7 @@ class StepsBuilder extends React.Component {
         warning.sources.length > 0 ? h('p', { style: styles.warningParagraph }, t('move_warning_sources', { label: warning.label })) : null,
         warning.sources.length > 0 ? list(warning.sources) : null,
         warning.mail ? h('p', { style: styles.warningParagraph }, t('move_warning_mail', { label: warning.label })) : null),
-      iconButton('su-times', t('dismiss_warning'), this.handleWarningDismiss),
+      iconButton('x', t('dismiss_warning'), this.handleWarningDismiss),
     );
   }
 

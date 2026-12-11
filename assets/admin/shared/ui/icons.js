@@ -32,6 +32,8 @@ export const ICONS = {
   refresh: [['path', { d: 'M20 11a8 8 0 0 0-14.6-4.5M4 13a8 8 0 0 0 14.6 4.5' }], ['path', { d: 'M4 3v4h4M20 21v-4h-4' }]],
   chevronDown: [['path', { d: 'm6 9 6 6 6-6' }]],
   chevronLeft: [['path', { d: 'm15 6-6 6 6 6' }]],
+  chevronRight: [['path', { d: 'm9 6 6 6-6 6' }]],
+  chevronUp: [['path', { d: 'm6 15 6-6 6 6' }]],
   alert: [['path', { d: 'M12 3.5 2.5 20h19Z' }], ['path', { d: 'M12 10v4.5M12 17.5h.01' }]],
   mail: [['rect', { x: 3, y: 5, width: 18, height: 14, rx: 3 }], ['path', { d: 'm4 7 8 6 8-6' }]],
   banknote: [['rect', { x: 2.5, y: 6, width: 19, height: 12, rx: 2.5 }], ['circle', { cx: 12, cy: 12, r: 2.5 }], ['path', { d: 'M6 12h.01M18 12h.01' }]],
