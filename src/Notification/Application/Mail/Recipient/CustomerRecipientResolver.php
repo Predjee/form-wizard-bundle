@@ -31,26 +31,26 @@ final readonly class CustomerRecipientResolver
     ) {
     }
 
-    public function address(FormInterface $wizard, SubmissionInterface $submission): ?string
+    public function address(FormInterface $form, SubmissionInterface $submission): ?string
     {
-        $toFieldKey = $wizard->getMailSettings()->getCustomerEmailToField();
+        $toFieldKey = $form->getMailSettings()->getCustomerEmailToField();
         if (! $toFieldKey) {
             return null;
         }
 
-        $customerEmail = $this->findValueRecursive($this->conditions->visibleData($wizard, $submission), $toFieldKey);
+        $customerEmail = $this->findValueRecursive($this->conditions->visibleData($form, $submission), $toFieldKey);
 
         return \is_string($customerEmail) && filter_var($customerEmail, \FILTER_VALIDATE_EMAIL) ? $customerEmail : null;
     }
 
-    public function mayMail(FormInterface $wizard, SubmissionInterface $submission): bool
+    public function mayMail(FormInterface $form, SubmissionInterface $submission): bool
     {
-        $address = $this->address($wizard, $submission);
+        $address = $this->address($form, $submission);
         if ($address === null || $this->limiter === null || $this->limiter->attempt('customer_mail', mb_strtolower($address), $this->maxCustomerMails, $this->interval)) {
             return true;
         }
 
-        $this->logger->warning('Form wizard: customer mail not sent, too many mails to this address.', [
+        $this->logger->warning('Yiggle Hive: customer mail not sent, too many mails to this address.', [
             'submission' => $submission->getUuid(),
         ]);
 

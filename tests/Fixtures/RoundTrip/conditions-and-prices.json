@@ -121,7 +121,7 @@
                         "prefillParam": "campaign"
                     },
                     {
-                        "type": "wizard_repeatable_group",
+                        "type": "repeatable_group",
                         "name": "children",
                         "label": "Children",
                         "maxRows": 5,

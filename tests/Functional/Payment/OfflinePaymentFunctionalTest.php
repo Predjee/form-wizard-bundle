@@ -32,11 +32,11 @@ final class OfflinePaymentFunctionalTest extends FunctionalTestCase
     {
         $this->pricedWizard(new PaymentSettings());
 
-        $crawler = $this->client->request('GET', '/_wizard/' . self::ID);
+        $crawler = $this->client->request('GET', '/_hive/form/' . self::ID);
         self::assertResponseIsSuccessful();
         $this->client->submit($crawler->filter('button[name$="[finish]"]')->form([
-            'wizard_flow[0193a1b2-0000-7000-8000-0000000000a2][name]' => 'Ann',
-            'wizard_flow[0193a1b2-0000-7000-8000-0000000000a2][medal]' => '1',
+            'hive_flow[0193a1b2-0000-7000-8000-0000000000a2][name]' => 'Ann',
+            'hive_flow[0193a1b2-0000-7000-8000-0000000000a2][medal]' => '1',
         ]));
 
         $this->em->clear();
@@ -141,14 +141,14 @@ final class OfflinePaymentFunctionalTest extends FunctionalTestCase
     private function pricedWizard(PaymentSettings $payment, bool $published = true): void
     {
         $this->client->disableReboot();
-        $wizard = new Form(self::ID);
-        $wizard->rename('Evening walk');
-        $published ? $wizard->publish() : $wizard->unpublish();
-        $this->em->persist(new FormPaymentSettings($wizard, $payment));
-        $wizard->changeMailSettings($wizard->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true));
+        $hiveForm = new Form(self::ID);
+        $hiveForm->rename('Evening walk');
+        $published ? $hiveForm->publish() : $hiveForm->unpublish();
+        $this->em->persist(new FormPaymentSettings($hiveForm, $payment));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true));
         $step = new Step('0193a1b2-0000-7000-8000-0000000000a2');
         $step->retitle('Only');
-        $wizard->addStep($step);
+        $hiveForm->addStep($step);
 
         $position = 0;
         foreach ([
@@ -168,7 +168,7 @@ final class OfflinePaymentFunctionalTest extends FunctionalTestCase
             $this->em->persist($field);
         }
 
-        $this->em->persist($wizard);
+        $this->em->persist($hiveForm);
         $this->em->flush();
     }
 }

@@ -48,17 +48,17 @@ final class SubmissionMailerReceiptTest extends TestCase
         $calculator = $this->createStub(PriceCalculatorInterface::class);
         $calculator->method('getReceipt')->willReturn(new Receipt([new ReceiptLine('Fee', 1000)], 1000));
 
-        $wizard = new Form('form');
-        $wizard->rename('Registration');
-        $paymentSettings = InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00'));
-        $wizard->changeMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
-        $wizard->changeMailSettings($wizard->getMailSettings()->withIncludeReceiptInAdminMail($enabled));
-        $wizard->changeMailSettings($wizard->getMailSettings()->withReceivers([[
+        $form = new Form('form');
+        $form->rename('Registration');
+        $paymentSettings = InMemoryFormPaymentSettings::with($form, new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00'));
+        $form->changeMailSettings($form->getMailSettings()->withDisableCustomerMails(true));
+        $form->changeMailSettings($form->getMailSettings()->withIncludeReceiptInAdminMail($enabled));
+        $form->changeMailSettings($form->getMailSettings()->withReceivers([[
             'type' => 'receiver',
             'email' => 'office@example.test',
         ]]));
 
-        $submission = Submissions::make($wizard, 'ref-1', status: SubmissionStatus::Completed, totalMinor: 1000);
+        $submission = Submissions::make($form, 'ref-1', status: SubmissionStatus::Completed, totalMinor: 1000);
         $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test');
         $payment->transitionTo(PaymentStatus::Completed);
 
@@ -67,7 +67,7 @@ final class SubmissionMailerReceiptTest extends TestCase
         self::submissionMailer($mailer, FieldValueMappers::core(), $translator, 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator, contextProviders: [
             new PaymentMailContextProvider(InMemorySubmissionPayments::with($payment), $charges, $translator),
         ])
-            ->sendSubmissionMails($wizard, $submission);
+            ->sendSubmissionMails($form, $submission);
 
         self::assertCount(1, $sent);
         self::assertInstanceOf(TemplatedEmail::class, $sent[0]);
@@ -85,17 +85,17 @@ final class SubmissionMailerReceiptTest extends TestCase
             $sent[] = $message;
         });
 
-        $wizard = new Form('form');
-        $wizard->rename('Registration');
-        $wizard->changeMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
-        $wizard->changeMailSettings($wizard->getMailSettings()->withSubject('Thanks {{first_name}} ({{referentie}})'));
-        $wizard->changeMailSettings($wizard->getMailSettings()->withMailTextAdmin('<p>Hello {{first_name}}, {{nickname|friend}}</p>'));
-        $wizard->changeMailSettings($wizard->getMailSettings()->withReceivers([[
+        $form = new Form('form');
+        $form->rename('Registration');
+        $form->changeMailSettings($form->getMailSettings()->withDisableCustomerMails(true));
+        $form->changeMailSettings($form->getMailSettings()->withSubject('Thanks {{first_name}} ({{referentie}})'));
+        $form->changeMailSettings($form->getMailSettings()->withMailTextAdmin('<p>Hello {{first_name}}, {{nickname|friend}}</p>'));
+        $form->changeMailSettings($form->getMailSettings()->withReceivers([[
             'type' => 'receiver',
             'email' => 'office@example.test',
         ]]));
         $step = new Step('contact');
-        $wizard->addStep($step);
+        $form->addStep($step);
         $field = new Field('first-name');
         $field->rename('first_name');
         $field->changeType('text');
@@ -117,7 +117,7 @@ final class SubmissionMailerReceiptTest extends TestCase
         $calculator->method('getReceipt')->willReturn(new Receipt([], 0));
 
         self::submissionMailer($mailer, FieldValueMappers::core(), $this->createStub(TranslatorInterface::class), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator)
-            ->sendSubmissionMails($wizard, $submission);
+            ->sendSubmissionMails($form, $submission);
 
         self::assertInstanceOf(TemplatedEmail::class, $sent[0]);
         self::assertSame('Thanks <b>Ann</b> (ref-1)', $sent[0]->getSubject());
@@ -133,17 +133,17 @@ final class SubmissionMailerReceiptTest extends TestCase
             $sent[] = $message;
         });
 
-        $wizard = new Form('form');
-        $wizard->rename('Registration');
-        $wizard->changeMailSettings($wizard->getMailSettings()->withSubject('New registration'));
-        $wizard->changeMailSettings($wizard->getMailSettings()->withCustomerSubject($customerSubject));
-        $wizard->changeMailSettings($wizard->getMailSettings()->withCustomerEmailToField('email'));
-        $wizard->changeMailSettings($wizard->getMailSettings()->withReceivers([[
+        $form = new Form('form');
+        $form->rename('Registration');
+        $form->changeMailSettings($form->getMailSettings()->withSubject('New registration'));
+        $form->changeMailSettings($form->getMailSettings()->withCustomerSubject($customerSubject));
+        $form->changeMailSettings($form->getMailSettings()->withCustomerEmailToField('email'));
+        $form->changeMailSettings($form->getMailSettings()->withReceivers([[
             'type' => 'receiver',
             'email' => 'office@example.test',
         ]]));
         $step = new Step('contact');
-        $wizard->addStep($step);
+        $form->addStep($step);
         $field = new Field('email-field');
         $field->rename('email');
         $field->changeType('email');
@@ -163,7 +163,7 @@ final class SubmissionMailerReceiptTest extends TestCase
         $calculator->method('getReceipt')->willReturn(new Receipt([], 0));
 
         self::submissionMailer($mailer, FieldValueMappers::core(), $this->createStub(TranslatorInterface::class), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator)
-            ->sendSubmissionMails($wizard, $submission);
+            ->sendSubmissionMails($form, $submission);
 
         self::assertCount(2, $sent);
         [$admin, $customer] = $sent;

@@ -36,7 +36,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
 {
     public function testABelgianBusinessWithAVatNumberIsReverseChargedOnEveryLine(): void
     {
-        $this->wizard(Buyers::ConsumersAndBusinesses);
+        $this->hiveForm(Buyers::ConsumersAndBusinesses);
 
         $this->post([
             'country' => 'BE',
@@ -58,7 +58,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
 
     public function testAVatNumberInTheWrongFormatStopsTheStep(): void
     {
-        $this->wizard(Buyers::ConsumersAndBusinesses);
+        $this->hiveForm(Buyers::ConsumersAndBusinesses);
 
         $this->post([
             'country' => 'BE',
@@ -70,7 +70,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
 
     public function testAVatNumberTheRegisterConfirmsIsReverseCharged(): void
     {
-        $this->wizard(Buyers::Businesses, checkVatNumbers: true);
+        $this->hiveForm(Buyers::Businesses, checkVatNumbers: true);
         $this->registry()->registered = ['BE0123456789'];
 
         $this->post([
@@ -85,7 +85,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
 
     public function testAVatNumberTheRegisterDoesNotKnowStopsTheStep(): void
     {
-        $this->wizard(Buyers::Businesses, checkVatNumbers: true);
+        $this->hiveForm(Buyers::Businesses, checkVatNumbers: true);
 
         $this->post([
             'country' => 'BE',
@@ -97,7 +97,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
 
     public function testWhileTheRegisterIsDownTheOrderGoesThroughWithVatAndIsMarkedToBeChecked(): void
     {
-        $this->wizard(Buyers::Businesses, checkVatNumbers: true);
+        $this->hiveForm(Buyers::Businesses, checkVatNumbers: true);
         $this->registry()->down = true;
 
         $this->post([
@@ -116,7 +116,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
 
     public function testABelgianConsumerPaysTheBelgianRates(): void
     {
-        $this->wizard(Buyers::ConsumersAndBusinesses);
+        $this->hiveForm(Buyers::ConsumersAndBusinesses);
 
         $this->post([
             'country' => 'BE',
@@ -133,7 +133,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
 
     public function testAFormForConsumersIgnoresAVatNumber(): void
     {
-        $this->wizard(Buyers::Consumers);
+        $this->hiveForm(Buyers::Consumers);
 
         $this->post([
             'country' => 'BE',
@@ -153,7 +153,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
      */
     public function testATicketFormChargesTheSellersVatToABusinessAbroad(): void
     {
-        $this->wizard(Buyers::ConsumersAndBusinesses, supplyKind: SupplyKind::Admission);
+        $this->hiveForm(Buyers::ConsumersAndBusinesses, supplyKind: SupplyKind::Admission);
 
         $this->post([
             'country' => 'BE',
@@ -187,14 +187,14 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
      */
     private function post(array $answers, bool $accepted = true): void
     {
-        $crawler = $this->client->request('GET', '/_wizard/tickets');
+        $crawler = $this->client->request('GET', '/_hive/form/tickets');
         self::assertResponseIsSuccessful();
         $form = $crawler->filter('button[name$="[finish]"]')->form();
         $values = $form->getPhpValues();
-        self::assertIsArray($values['wizard_flow']);
-        self::assertIsArray($values['wizard_flow']['only']);
-        $values['wizard_flow']['only'] = [
-            ...$values['wizard_flow']['only'],
+        self::assertIsArray($values['hive_flow']);
+        self::assertIsArray($values['hive_flow']['only']);
+        $values['hive_flow']['only'] = [
+            ...$values['hive_flow']['only'],
             'ticket' => 'day',
             'drink' => 'coffee',
             ...$answers,
@@ -235,24 +235,24 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
      * Products sent by a seller above the EU threshold unless a test says otherwise: the sale where the customer's
      * country and VAT number decide the VAT.
      */
-    private function wizard(Buyers $buyers, bool $checkVatNumbers = false, SupplyKind $supplyKind = SupplyKind::GoodsSent): void
+    private function hiveForm(Buyers $buyers, bool $checkVatNumbers = false, SupplyKind $supplyKind = SupplyKind::GoodsSent): void
     {
         $this->client->disableReboot();
         $shop = new ShopSettings();
         $shop->changeVatNumberCheck($checkVatNumbers);
         $shop->changeEuThreshold(true);
         $this->em->persist($shop);
-        $wizard = new Form('tickets');
-        $wizard->rename('Tickets');
+        $hiveForm = new Form('tickets');
+        $hiveForm->rename('Tickets');
         $settings = new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)
             ->withBuyers($buyers)
             ->withSalesRegion(SalesRegion::Abroad)
             ->withSupplyKind($supplyKind);
-        $this->em->persist(new FormPaymentSettings($wizard, $settings));
-        $wizard->changeMailSettings($wizard->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true)->withFromEmail('shop@example.test'));
+        $this->em->persist(new FormPaymentSettings($hiveForm, $settings));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true)->withFromEmail('shop@example.test'));
         $step = new Step('only');
         $step->retitle('Only');
-        $wizard->addStep($step);
+        $hiveForm->addStep($step);
 
         $position = 0;
         foreach ([
@@ -279,7 +279,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
             $this->em->persist($field);
         }
 
-        $this->em->persist($wizard);
+        $this->em->persist($hiveForm);
         $this->em->flush();
     }
 

@@ -32,7 +32,7 @@ final class FormPreviewFunctionalTest extends FunctionalTestCase
             false,
         ];
         yield 'granted for another form' => [
-            static fn (): string => '/_wizard/form-preview/other-form',
+            static fn (): string => '/_hive/form-preview/other-form',
             true,
         ];
     }
@@ -70,8 +70,8 @@ final class FormPreviewFunctionalTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
         self::assertResponseHeaderSame('X-Robots-Tag', 'noindex, nofollow');
         self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
-        self::assertCount(1, $crawler->filter('.yw-preview-banner'));
-        self::assertGreaterThan(0, $crawler->filter('[name="wizard_flow[contact][email]"]')->count());
+        self::assertCount(1, $crawler->filter('.hive-preview-banner'));
+        self::assertGreaterThan(0, $crawler->filter('[name="hive_flow[contact][email]"]')->count());
     }
 
     public function testFinishingThePreviewStoresAndSendsNothing(): void
@@ -82,7 +82,7 @@ final class FormPreviewFunctionalTest extends FunctionalTestCase
         $crawler = $this->client->request('GET', self::PATH);
         $form = $crawler->filter('button[name$="[finish]"]')->form();
         $values = $form->getPhpValues();
-        $values['wizard_flow']['contact']['email'] = 'ada@example.test';
+        $values['hive_flow']['contact']['email'] = 'ada@example.test';
         $this->client->request('POST', $form->getUri(), $values);
 
         self::assertResponseRedirects('http://localhost' . self::PATH, 303);
@@ -91,7 +91,7 @@ final class FormPreviewFunctionalTest extends FunctionalTestCase
 
         $crawler = $this->client->followRedirect();
         self::assertResponseIsSuccessful();
-        self::assertCount(1, $crawler->filter('.yw-preview-banner'));
+        self::assertCount(1, $crawler->filter('.hive-preview-banner'));
         self::assertCount(0, $crawler->filter('button[name$="[finish]"]'));
     }
 
@@ -116,6 +116,6 @@ final class FormPreviewFunctionalTest extends FunctionalTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSame($formLocale, $crawler->filter('html')->attr('lang'));
-        self::assertSame($label, $crawler->filter('.yw-preview-banner strong')->text());
+        self::assertSame($label, $crawler->filter('.hive-preview-banner strong')->text());
     }
 }

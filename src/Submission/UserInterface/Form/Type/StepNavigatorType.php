@@ -67,10 +67,10 @@ final class StepNavigatorType extends AbstractType
             'priority' => -100,
             'translation_domain' => 'yiggle_hive',
 
-            'label_reset' => 'yiggle_hive.submission.wizard.reset',
-            'label_back' => 'yiggle_hive.submission.wizard.prev',
-            'label_next' => 'yiggle_hive.submission.wizard.next',
-            'label_finish' => 'yiggle_hive.submission.wizard.finish',
+            'label_reset' => 'yiggle_hive.submission.flow.reset',
+            'label_back' => 'yiggle_hive.submission.flow.prev',
+            'label_next' => 'yiggle_hive.submission.flow.next',
+            'label_finish' => 'yiggle_hive.submission.flow.finish',
             'is_last_step' => static fn (FormFlowCursor $cursor): bool => $cursor->isLastStep(),
             'can_move_back' => static fn (FormFlowCursor $cursor): bool => ! $cursor->isFirstStep(),
             'finish_hint' => static fn (FormFlowCursor $cursor): ?string => null,
@@ -91,6 +91,6 @@ final class StepNavigatorType extends AbstractType
     #[\Override]
     public function getBlockPrefix(): string
     {
-        return 'wizard_navigator';
+        return 'hive_navigator';
     }
 }

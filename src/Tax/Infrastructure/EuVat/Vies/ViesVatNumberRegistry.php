@@ -55,7 +55,7 @@ final readonly class ViesVatNumberRegistry implements VatNumberRegistryInterface
     #[\Override]
     public function lookup(VatNumber $number): VatNumberRegistration
     {
-        $item = $this->cache->getItem('yiggle_fw_vies_' . hash('sha256', $number->value));
+        $item = $this->cache->getItem('yiggle_hive_vies_' . hash('sha256', $number->value));
         $cached = $item->isHit() ? $item->get() : null;
         if (\is_string($cached) && \array_key_exists($cached, self::CACHE_SECONDS)) {
             return self::registration($cached);
@@ -90,7 +90,7 @@ final readonly class ViesVatNumberRegistry implements VatNumberRegistryInterface
                 'max_redirects' => 0,
             ])->toArray();
         } catch (ExceptionInterface $exception) {
-            $this->logger->warning('Form wizard: the EU VAT register (VIES) could not be reached.', [
+            $this->logger->warning('Yiggle Hive: the EU VAT register (VIES) could not be reached.', [
                 'exception' => $exception,
             ]);
 
@@ -105,7 +105,7 @@ final readonly class ViesVatNumberRegistry implements VatNumberRegistryInterface
             return 'not_registered';
         }
 
-        $this->logger->warning('Form wizard: the EU VAT register (VIES) gave no answer.', [
+        $this->logger->warning('Yiggle Hive: the EU VAT register (VIES) gave no answer.', [
             'error' => \is_string($error) ? $error : null,
         ]);
 

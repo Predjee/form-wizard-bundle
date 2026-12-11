@@ -11,7 +11,7 @@ final readonly class FormMount
 {
     public function __construct(
         public string $key,
-        public string $wizardUuid,
+        public string $formUuid,
     ) {
     }
 }

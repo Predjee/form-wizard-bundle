@@ -34,7 +34,7 @@ final class SubmissionCreatorTest extends TestCase
 
         $bus = $this->createMock(EventDispatcherInterface::class);
 
-        $wizard = new Form('w-1');
+        $form = new Form('w-1');
 
         $data = new SubmissionFlowData();
         $data->steps = [
@@ -66,10 +66,10 @@ final class SubmissionCreatorTest extends TestCase
             completionGate: $this->paymentCompletionGate($this->createStub(PaymentInitiatorInterface::class), new InMemoryFormPaymentSettings()),
         );
 
-        $result = $creator->create($wizard, $data, 'EUR');
+        $result = $creator->create($form, $data, 'EUR');
 
         $submission = $result['submission'];
-        self::assertSame($wizard, $submission->getForm());
+        self::assertSame($form, $submission->getForm());
         self::assertSame($data->steps, $submission->getData());
         self::assertSame(0, $submission->getTotalAmountMinor());
         self::assertSame('EUR', $submission->getCurrency());
@@ -87,8 +87,8 @@ final class SubmissionCreatorTest extends TestCase
 
         $bus = $this->createStub(EventDispatcherInterface::class);
 
-        $wizard = new Form('w-2');
-        $paymentSettings = InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Online, 'mollie'));
+        $form = new Form('w-2');
+        $paymentSettings = InMemoryFormPaymentSettings::with($form, new PaymentSettings(PaymentMode::Online, 'mollie'));
 
         $data = new SubmissionFlowData();
         $data->steps = [
@@ -113,7 +113,7 @@ final class SubmissionCreatorTest extends TestCase
             completionGate: $this->paymentCompletionGate($this->createStub(PaymentInitiatorInterface::class), $paymentSettings),
         );
 
-        $result = $creator->create($wizard, $data, 'EUR');
+        $result = $creator->create($form, $data, 'EUR');
 
         self::assertSame(500, $result['submission']->getTotalAmountMinor());
         self::assertSame(SubmissionStatus::AwaitingPayment, $result['submission']->getStatus());

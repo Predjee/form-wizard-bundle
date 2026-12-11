@@ -42,7 +42,7 @@ final readonly class FriendlyCaptchaVerifier implements CaptchaVerifierInterface
 
     public function widgetTemplate(): string
     {
-        return 'form_wizard/captcha.html.twig';
+        return 'hive/captcha.html.twig';
     }
 
     public function siteKey(): string
@@ -79,13 +79,13 @@ The template receives `site_key`. Put the widget inside an element with `hive_cl
 posts its token in the field `responseField()` names.
 
 ```twig
-{# templates/form_wizard/captcha.html.twig #}
+{# templates/hive/captcha.html.twig #}
 <div class="{{ hive_class('captcha') }}">
     <div class="frc-captcha" data-sitekey="{{ site_key }}"></div>
 </div>
 ```
 
-The wizard updates through a Turbo frame, so a script that scans the page once on load misses a widget rendered
+The form updates through a Turbo frame, so a script that scans the page once on load misses a widget rendered
 later. Start the widget from a Stimulus controller's `connect()`, the way the bundle's Turnstile controller does,
 see [Stimulus controllers](stimulus.md).
 

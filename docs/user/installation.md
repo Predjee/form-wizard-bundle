@@ -45,7 +45,7 @@ composer require yiggle/hive-bundle
 
 Symfony Flex registers the bundle in `config/bundles.php`; without Flex, add
 `Yiggle\Hive\YiggleHiveBundle::class => ['all' => true]` yourself. The bundle has no Flex recipe: one command adds
-the website routes (`/_wizard/…`), the admin routes and the Stimulus controllers:
+the website routes (`/_hive/…`), the admin routes and the Stimulus controllers:
 
 ```bash
 bin/console yiggle:hive:install
@@ -117,7 +117,7 @@ run `npm install` in `assets/admin` first so the copy in `node_modules` is refre
 
 ## 4. Enable the website controllers
 
-The wizard uses Stimulus controllers for conditional fields, live validation, the receipt and repeatable groups. With
+The form uses Stimulus controllers for conditional fields, live validation, the receipt and repeatable groups. With
 `symfony/stimulus-bundle` and AssetMapper they need no build step. `bin/console yiggle:hive:install` (step 1) adds
 them to `assets/controllers.json`, keeping any setting you changed; the result looks like this:
 
@@ -140,15 +140,15 @@ them to `assets/controllers.json`, keeping any setting you changed; the result l
 `lazy` loads a controller only on pages that show a form, so the rest of your site loads none of the bundle's
 JavaScript.
 
-The optional stylesheet gives the wizard a neutral look to build on. The bundle maps it for AssetMapper; link it in
+The optional stylesheet gives the form a neutral look to build on. The bundle maps it for AssetMapper; link it in
 your base template:
 
 ```twig
 {# templates/base.html.twig #}
-<link rel="stylesheet" href="{{ asset('yiggle/hive-bundle/form_wizard.css') }}">
+<link rel="stylesheet" href="{{ asset('yiggle/hive-bundle/hive.css') }}">
 ```
 
-To use the classes of your own CSS framework instead, see [Look of the wizard](configuration.md#look-of-the-wizard).
+To use the classes of your own CSS framework instead, see [Look of the form](configuration.md#look-of-the-form).
 
 ## 5. Route the background messages
 
@@ -234,7 +234,7 @@ was installed or updated, index them once with `bin/adminconsole cmsig:seal:rein
 
 ### Place a form on a page
 
-The bundle ships the field type `single_wizard_selection`, not a block: add it to a block or page template of your
+The bundle ships the field type `single_hive_form_selection`, not a block: add it to a block or page template of your
 own, so the form sits in your layout. For example `config/templates/blocks/form.xml`:
 
 ```xml
@@ -247,7 +247,7 @@ own, so the form sits in your layout. For example `config/templates/blocks/form.
         <title lang="en">Form</title>
     </meta>
     <properties>
-        <property name="form" type="single_wizard_selection">
+        <property name="form" type="single_hive_form_selection">
             <meta>
                 <title lang="en">Form</title>
             </meta>
@@ -276,8 +276,8 @@ To place a form in any Twig template, for example on the page of your own contro
 {{ hive_form('0193f5c2-…') }}
 
 {# or, with symfony/ux-twig-component #}
-<twig:HiveForm id="0193f5c2-…" class="my-wizard" />
+<twig:HiveForm id="0193f5c2-…" class="my-form" />
 ```
 
-The form posts to `/_wizard/{id}` inside its Turbo frame, so the page needs no code for it. After finishing, the
+The form posts to `/_hive/form/{id}` inside its Turbo frame, so the page needs no code for it. After finishing, the
 visitor returns to the page the form is on.

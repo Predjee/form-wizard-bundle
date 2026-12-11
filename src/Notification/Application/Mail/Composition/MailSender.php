@@ -28,13 +28,13 @@ final readonly class MailSender
     /**
      * @return array{email: string, name: string}|null null when neither the form nor the bundle has a valid address
      */
-    public function of(FormInterface $wizard): ?array
+    public function of(FormInterface $form): ?array
     {
-        $settings = $wizard->getMailSettings();
+        $settings = $form->getMailSettings();
         $email = $settings->getFromEmail() ?: $this->defaultFromEmail;
         if (! filter_var($email, \FILTER_VALIDATE_EMAIL)) {
             $this->logger->warning('A mail of form "{form}" is not sent: neither the form nor the bundle has a valid sender address.', [
-                'form' => $wizard->getUuid(),
+                'form' => $form->getUuid(),
             ]);
 
             return null;

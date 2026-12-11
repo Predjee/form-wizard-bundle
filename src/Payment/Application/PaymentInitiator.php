@@ -54,11 +54,11 @@ final readonly class PaymentInitiator implements PaymentInitiatorInterface
      *
      * @throws \RuntimeException when payment initiation fails.
      */
-    public function startPayment(FormInterface $wizard, SubmissionInterface $submission): string
+    public function startPayment(FormInterface $form, SubmissionInterface $submission): string
     {
-        $alias = $this->paymentSettings->settingsFor($wizard)->getPaymentProvider();
+        $alias = $this->paymentSettings->settingsFor($form)->getPaymentProvider();
         if (! $alias) {
-            throw new \RuntimeException('Wizard has no payment provider configured.');
+            throw new \RuntimeException('The form has no payment provider configured.');
         }
         if ($submission->getStatus()->isFinal()) {
             throw new \RuntimeException('The submission is already completed or cancelled.');
@@ -69,8 +69,8 @@ final readonly class PaymentInitiator implements PaymentInitiatorInterface
             $provider = $this->providers->get($alias);
 
             // The place is reserved before the payment starts, outside the lock so the provider call never holds it.
-            $reserve = fn (): SubmissionPaymentInterface => $this->reserve($wizard, $submission, $alias);
-            $payment = $this->capacity?->guard($wizard, $submission->getData(), $reserve, $submission->getUuid()) ?? $reserve();
+            $reserve = fn (): SubmissionPaymentInterface => $this->reserve($form, $submission, $alias);
+            $payment = $this->capacity?->guard($form, $submission->getData(), $reserve, $submission->getUuid()) ?? $reserve();
 
             $paymentUrl = $provider->startPayment($payment);
             if (! is_string($paymentUrl) || trim($paymentUrl) === '') {
@@ -88,21 +88,21 @@ final readonly class PaymentInitiator implements PaymentInitiatorInterface
             if (! $exception instanceof CapacityExceeded) {
                 $this->reservations?->release($submission);
             }
-            $this->eventDispatcher->dispatch(new PaymentFailedEvent($wizard, $submission, $exception, $payment instanceof SubmissionPayment ? $payment : null));
+            $this->eventDispatcher->dispatch(new PaymentFailedEvent($form, $submission, $exception, $payment instanceof SubmissionPayment ? $payment : null));
 
             throw $exception;
         }
 
         $this->submissions->save($submission);
 
-        $this->eventDispatcher->dispatch(new PaymentInitiatedEvent($wizard, $submission, $paymentUrl, $payment));
+        $this->eventDispatcher->dispatch(new PaymentInitiatedEvent($form, $submission, $paymentUrl, $payment));
 
-        $this->scheduleReminder($wizard, $submission);
+        $this->scheduleReminder($form, $submission);
 
         return $paymentUrl;
     }
 
-    private function reserve(FormInterface $wizard, SubmissionInterface $submission, string $alias): SubmissionPaymentInterface
+    private function reserve(FormInterface $form, SubmissionInterface $submission, string $alias): SubmissionPaymentInterface
     {
         $this->discountHolds?->renew($submission->getData());
         $payment = new SubmissionPayment(Submission::of($submission), $submission->getTotalAmountMinor() ?? 0, $submission->getCurrency(), $alias);
@@ -113,15 +113,15 @@ final readonly class PaymentInitiator implements PaymentInitiatorInterface
         $submission->startHold($now);
         $submission->awaitPayment();
         $this->submissions->save($submission);
-        $this->reservations?->hold($wizard, $submission, $submission->getData());
+        $this->reservations?->hold($form, $submission, $submission->getData());
 
         return $payment;
     }
 
     // The handler checks the age again, so a transport that ignores the delay cannot send it early.
-    private function scheduleReminder(FormInterface $wizard, SubmissionInterface $submission): void
+    private function scheduleReminder(FormInterface $form, SubmissionInterface $submission): void
     {
-        $reminder = $wizard->getMailSettings()->getStatusMail(StatusMailType::PaymentReminder);
+        $reminder = $form->getMailSettings()->getStatusMail(StatusMailType::PaymentReminder);
         if (! $reminder->enabled) {
             return;
         }

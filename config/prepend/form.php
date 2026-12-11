@@ -48,7 +48,7 @@ return static function (ContainerBuilder $builder): void {
     $builder->prependExtensionConfig('sulu_admin', [
         'field_type_options' => [
             'selection' => [
-                'wizard_selection' => [
+                'hive_form_selection' => [
                     'default_type' => 'list_overlay',
                     'resource_key' => FormAdminKeys::RESOURCE_KEY,
                     'types' => [
@@ -64,7 +64,7 @@ return static function (ContainerBuilder $builder): void {
                 ],
             ],
             'single_selection' => [
-                'single_wizard_selection' => [
+                'single_hive_form_selection' => [
                     'default_type' => 'list_overlay',
                     'resource_key' => FormAdminKeys::RESOURCE_KEY,
                     'view' => [

@@ -48,7 +48,7 @@ test('locates row field and option paths', () => {
 });
 
 test('offers earlier fields of the same row inside a repeatable group', () => {
-  const form = [{ id: 'one', fields: [{ name: 'email', type: 'email' }, { name: 'participants', type: 'wizard_repeatable_group', rowFields: [{ name: 'school', label: 'School', type: 'choice_with_price' }, { name: 'class', type: 'choice_with_price' }] }] }];
+  const form = [{ id: 'one', fields: [{ name: 'email', type: 'email' }, { name: 'participants', type: 'repeatable_group', rowFields: [{ name: 'school', label: 'School', type: 'choice_with_price' }, { name: 'class', type: 'choice_with_price' }] }] }];
   const groups = earlierSources(form, locate('/steps/0/fields/1/rowFields/1/options/0/conditions'));
   assert.deepEqual(groups.map((group) => [Boolean(group.row), group.sources.map((source) => source.key)]), [[false, ['one::email']], [true, ['@row::school']]]);
 });

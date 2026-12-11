@@ -2,8 +2,8 @@
 <div class="{{ hive_class('status') }}" role="status">
     <div class="{{ hive_class('status_card') }}">
         <{{ hive_heading() }} class="{{ hive_class('status_title') }}">{{ ('yiggle_hive.submission.capacity.' ~ reason ~ '_title')|trans }}</{{ hive_heading() }}>
-        {% if reason != 'sold_out' and wizard.availabilitySettings.closedMessage %}
-            <div class="{{ hive_class('status_text') }}">{{ wizard.availabilitySettings.closedMessage|sanitize_html('yiggle_hive.admin_html') }}</div>
+        {% if reason != 'sold_out' and hiveForm.availabilitySettings.closedMessage %}
+            <div class="{{ hive_class('status_text') }}">{{ hiveForm.availabilitySettings.closedMessage|sanitize_html('yiggle_hive.admin_html') }}</div>
         {% else %}
             <p class="{{ hive_class('status_text') }}">{{ ('yiggle_hive.submission.capacity.' ~ reason ~ '_text')|trans }}</p>
         {% endif %}

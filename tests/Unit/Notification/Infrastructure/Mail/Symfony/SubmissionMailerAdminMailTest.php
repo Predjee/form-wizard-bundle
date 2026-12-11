@@ -30,9 +30,9 @@ final class SubmissionMailerAdminMailTest extends TestCase
 
         $notifier = self::submissionMailer($mailer, $fieldValueMapper, $translationInterface, 'noreply@example.com', 'No Reply', new \Yiggle\Hive\Form\Application\Condition\ConditionEvaluator(), $this->createStub(\Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface::class));
 
-        $wizard = $this->createStub(FormInterface::class);
+        $form = $this->createStub(FormInterface::class);
 
-        $wizard->method('getMailSettings')->willReturn(new MailSettings()
+        $form->method('getMailSettings')->willReturn(new MailSettings()
             ->withMailBranding(new MailBranding())
             ->withDisableAdminMails(false)
             ->withDisableCustomerMails(true)
@@ -49,14 +49,14 @@ final class SubmissionMailerAdminMailTest extends TestCase
             ->withSubject(null)
             ->withMailTextAdmin(null)
             ->withIncludeFormCopyInCustomerMail(false));
-        $wizard->method('getSteps')->willReturn([]);
-        $wizard->method('getTitle')->willReturn('Test Wizard');
+        $form->method('getSteps')->willReturn([]);
+        $form->method('getTitle')->willReturn('Test Wizard');
 
         $submission = $this->createStub(SubmissionInterface::class);
 
         $submission->method('answeredForm')->willReturnArgument(0);
         $submission->method('getData')->willReturn([]);
 
-        $notifier->sendSubmissionMails($wizard, $submission);
+        $notifier->sendSubmissionMails($form, $submission);
     }
 }

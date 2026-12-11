@@ -20,7 +20,7 @@ final class TwigRawOutputTest extends TestCase
      * Template path => unescaped lines, each with the reason it is safe.
      */
     private const array ALLOWLIST = [
-        'submission/form/wizard_theme.html.twig' => [
+        'submission/form/form_theme.html.twig' => [
             // help_html is only set by ConsentFieldTypeHandler, which builds the link with htmlspecialchars().
             '{{- help|trans(help_translation_parameters, translation_domain)|raw -}}',
         ],

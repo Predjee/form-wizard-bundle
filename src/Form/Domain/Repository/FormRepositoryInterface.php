@@ -15,17 +15,17 @@ interface FormRepositoryInterface
     /**
      * Registers a new form without writing it, so other contexts can attach their data before save().
      */
-    public function add(FormInterface $wizardForm): void;
+    public function add(FormInterface $form): void;
 
     /**
      * Registers and writes the form immediately.
      */
-    public function save(FormInterface $wizardForm): void;
+    public function save(FormInterface $form): void;
 
     /**
      * Marks the form for removal without writing; the caller flushes (the admin through Sulu's flush middleware).
      */
-    public function remove(FormInterface $wizardForm): void;
+    public function remove(FormInterface $form): void;
 
     /*
      * The finders below skip trashed forms: they serve the admin, the website and content selection.

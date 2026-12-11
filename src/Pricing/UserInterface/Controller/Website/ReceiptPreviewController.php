@@ -11,6 +11,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\UX\Turbo\TurboStreamResponse;
 use Yiggle\Hive\Discount\UserInterface\DiscountCodeCheck;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Session\SubmissionFlowSession;
 use Yiggle\Hive\Submission\Application\Receipt\ReceiptResolver;
 use Yiggle\Hive\Submission\UserInterface\Flow\FlowPrefill;
 use Yiggle\Hive\Submission\UserInterface\Preview\FormPreviewAccess;
@@ -19,11 +20,11 @@ use Yiggle\Hive\Submission\UserInterface\Security\SpamGuard;
 /**
  * @internal Controller that returns a Turbo Stream updating the receipt preview.
  */
-#[Route('/_wizard/preview/{id}', name: 'fw_wizard_preview', methods: ['POST'])]
+#[Route('/_hive/receipt-preview/{id}', name: 'hive_receipt_preview', methods: ['POST'])]
 final class ReceiptPreviewController extends AbstractController
 {
     public function __construct(
-        private readonly FormRepositoryInterface $wizardFormRepository,
+        private readonly FormRepositoryInterface $formRepository,
         private readonly ReceiptResolver $receiptResolver,
         private readonly FlowPrefill $prefill,
         private readonly DiscountCodeCheck $discountCodes,
@@ -34,9 +35,9 @@ final class ReceiptPreviewController extends AbstractController
 
     public function __invoke(Request $request, string $id): Response
     {
-        $wizard = $this->wizardFormRepository->findByUuid($id) ?? throw $this->createNotFoundException();
+        $form = $this->formRepository->findByUuid($id) ?? throw $this->createNotFoundException();
 
-        if (! $wizard->isPublished() && ! $this->previewAccess->allows($request, $wizard->getUuid())) {
+        if (! $form->isPublished() && ! $this->previewAccess->allows($request, $form->getUuid())) {
             throw $this->createNotFoundException();
         }
 
@@ -44,23 +45,23 @@ final class ReceiptPreviewController extends AbstractController
             return new Response('', Response::HTTP_TOO_MANY_REQUESTS);
         }
 
-        $savedArray = $request->getSession()->get('wizard_' . $wizard->getUuid());
-        $postData = $request->request->all('wizard_flow');
+        $savedArray = $request->getSession()->get(SubmissionFlowSession::answersKey($form->getUuid()));
+        $postData = $request->request->all('hive_flow');
         // Locked and hidden fields are disabled, so the browser does not post them.
-        foreach ($this->prefill->enforced($request, $wizard) as $stepUuid => $values) {
+        foreach ($this->prefill->enforced($request, $form) as $stepUuid => $values) {
             $posted = $postData[$stepUuid] ?? [];
             $postData[$stepUuid] = array_replace(\is_array($posted) ? $posted : [], $values);
         }
 
         $receipt = $this->receiptResolver->fromSessionWithPost(
-            wizard: $wizard,
+            form: $form,
             savedArray: is_array($savedArray) ? $savedArray : null,
-            postData: $this->discountCodes->withoutRejectedCodes($wizard, $postData),
+            postData: $this->discountCodes->withoutRejectedCodes($form, $postData),
         );
 
         return $this->render('@YiggleHive/pricing/streams/receipt/update.stream.html.twig', [
             'receipt' => $receipt,
-            'wizard' => $wizard,
+            'hiveForm' => $form,
         ], new TurboStreamResponse());
     }
 }

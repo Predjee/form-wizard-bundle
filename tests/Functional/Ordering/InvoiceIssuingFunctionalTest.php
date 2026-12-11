@@ -97,7 +97,7 @@ final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
 
     private function webhook(): void
     {
-        $this->client->request('POST', '/wizard/webhook/test', [
+        $this->client->request('POST', '/_hive/webhook/test', [
             'id' => 'tr_invoice',
         ]);
         self::assertResponseIsSuccessful();

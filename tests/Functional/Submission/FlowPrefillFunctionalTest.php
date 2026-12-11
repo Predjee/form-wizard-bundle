@@ -17,13 +17,13 @@ final class FlowPrefillFunctionalTest extends FunctionalTestCase
     public function testLinkValuesOverrulePostedValuesAndPriceComesFromConfiguration(): void
     {
         $this->createWizard();
-        $crawler = $this->client->request('GET', '/_wizard/prefill?package=gold&utm=newsletter');
+        $crawler = $this->client->request('GET', '/_hive/form/prefill?package=gold&utm=newsletter');
         self::assertResponseIsSuccessful();
 
         $form = $crawler->filter('button[name$="[finish]"]')->form();
         $values = $form->getPhpValues();
-        $values['wizard_flow']['order']['package'] = 'silver';
-        $values['wizard_flow']['order']['utm'] = 'tampered';
+        $values['hive_flow']['order']['package'] = 'silver';
+        $values['hive_flow']['order']['utm'] = 'tampered';
         $this->client->request('POST', $form->getUri(), $values);
         self::assertResponseRedirects();
 
@@ -39,21 +39,21 @@ final class FlowPrefillFunctionalTest extends FunctionalTestCase
     public function testUnknownOptionInTheLinkLeavesTheFieldEmpty(): void
     {
         $this->createWizard();
-        $crawler = $this->client->request('GET', '/_wizard/prefill?package=platinum');
+        $crawler = $this->client->request('GET', '/_hive/form/prefill?package=platinum');
         self::assertResponseIsSuccessful();
 
-        self::assertGreaterThan(0, $crawler->filter('[name="wizard_flow[order][package]"]')->count());
-        self::assertCount(0, $crawler->filter('[name="wizard_flow[order][package]"][checked], [name="wizard_flow[order][package]"] option[selected]'));
+        self::assertGreaterThan(0, $crawler->filter('[name="hive_flow[order][package]"]')->count());
+        self::assertCount(0, $crawler->filter('[name="hive_flow[order][package]"][checked], [name="hive_flow[order][package]"] option[selected]'));
     }
 
     private function createWizard(): void
     {
         $this->client->disableReboot();
-        $wizard = new Form('prefill');
-        $wizard->rename('Prefill wizard');
+        $hiveForm = new Form('prefill');
+        $hiveForm->rename('Prefill wizard');
         $step = new Step('order');
         $step->retitle('Order');
-        $wizard->addStep($step);
+        $hiveForm->addStep($step);
 
         $this->addField($step, 'package', 'choice_with_price', [
             FlowPrefill::PARAM => 'package',
@@ -73,7 +73,7 @@ final class FlowPrefillFunctionalTest extends FunctionalTestCase
             'value' => 'direct',
         ]);
 
-        $this->em->persist($wizard);
+        $this->em->persist($hiveForm);
         $this->em->flush();
     }
 

@@ -182,7 +182,7 @@
                         "help": "A recent photo"
                     },
                     {
-                        "type": "wizard_repeatable_group",
+                        "type": "repeatable_group",
                         "name": "participants",
                         "label": "Participants",
                         "width": 100,

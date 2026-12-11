@@ -44,7 +44,7 @@ final class SubmissionMailerStatusMailTest extends TestCase
         $context = $sent[0]->getContext();
         self::assertStringStartsWith('<p>Please pay', $context['introText']);
         self::assertStringNotContainsString('Extra', $context['introText']);
-        self::assertSame('https://example.test/_wizard/pay/sub?fw_sig=x', $context['paymentUrl']);
+        self::assertSame('https://example.test/_hive/pay/sub?hive_sig=x', $context['paymentUrl']);
         self::assertFalse($context['showData']);
         self::assertNotNull($context['receipt']);
     }
@@ -77,16 +77,16 @@ final class SubmissionMailerStatusMailTest extends TestCase
             $sent[] = $message;
         });
 
-        $wizard = new Form('form');
-        $wizard->rename('Walk');
-        $wizard->changeMailSettings($wizard->getMailSettings()->withCustomerEmailToField('email'));
-        $wizard->changeMailSettings($wizard->getMailSettings()->withMailTextCustomer('<p>Confirmation</p>'));
-        $wizard->changeMailSettings($wizard->getMailSettings()->withCustomerTextBlocks([[
+        $form = new Form('form');
+        $form->rename('Walk');
+        $form->changeMailSettings($form->getMailSettings()->withCustomerEmailToField('email'));
+        $form->changeMailSettings($form->getMailSettings()->withMailTextCustomer('<p>Confirmation</p>'));
+        $form->changeMailSettings($form->getMailSettings()->withCustomerTextBlocks([[
             'text' => '<p>Extra</p>',
         ]]));
-        $wizard->changeMailSettings($wizard->getMailSettings()->withStatusMail(StatusMailType::PaymentReminder, $settings));
+        $form->changeMailSettings($form->getMailSettings()->withStatusMail(StatusMailType::PaymentReminder, $settings));
         $step = new Step('contact');
-        $wizard->addStep($step);
+        $form->addStep($step);
         foreach ([
             'name' => 'text',
             'email' => 'email',
@@ -100,7 +100,7 @@ final class SubmissionMailerStatusMailTest extends TestCase
         $submission = $this->createStub(SubmissionInterface::class);
 
         $submission->method('answeredForm')->willReturnArgument(0);
-        $submission->method('getForm')->willReturn($wizard);
+        $submission->method('getForm')->willReturn($form);
         $submission->method('getData')->willReturn([
             'contact' => [
                 'name' => 'Ann',
@@ -114,7 +114,7 @@ final class SubmissionMailerStatusMailTest extends TestCase
         $calculator = $this->createStub(PriceCalculatorInterface::class);
         $calculator->method('getReceipt')->willReturn(new Receipt([new ReceiptLine('Fee', 1000)], 1000));
         $urls = $this->createStub(PaymentRetryUrlGeneratorInterface::class);
-        $urls->method('generate')->willReturn('https://example.test/_wizard/pay/sub?fw_sig=x');
+        $urls->method('generate')->willReturn('https://example.test/_hive/pay/sub?hive_sig=x');
 
         $notifier = self::submissionMailer($mailer, FieldValueMappers::core(), new IdentityTranslator(), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator, contextProviders: [
             new PaymentMailContextProvider(new InMemorySubmissionPayments(), PaymentProfiles::charges(new InMemoryFormPaymentSettings()), new IdentityTranslator(), $urls),

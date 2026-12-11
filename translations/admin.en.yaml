@@ -358,7 +358,7 @@ yiggle_hive:
         choice_with_price: 'Choice field (with price)'
         quantity_with_price: 'Quantity (with price)'
         radio_with_price: 'Radio (with price)'
-        wizard_repeatable_group: 'Repeatable group'
+        repeatable_group: 'Repeatable group'
         file_upload: 'File upload'
         content_block: 'Text / image'
         hidden: 'Hidden value'

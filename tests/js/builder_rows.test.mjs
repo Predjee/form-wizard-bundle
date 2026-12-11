@@ -16,7 +16,7 @@ const steps = () => [
     id: 'step-a', type: 'step', title: 'People', fields: [
       { id: 'f-intro', type: 'text', name: 'intro', label: 'Intro' },
       {
-        id: 'f-people', type: 'wizard_repeatable_group', name: 'people', label: 'People', minRows: 1, acmeMode: 'compact', rowFields: [
+        id: 'f-people', type: 'repeatable_group', name: 'people', label: 'People', minRows: 1, acmeMode: 'compact', rowFields: [
           { type: 'text', name: 'child', label: 'Child', acme: { kept: true } },
           { type: 'text', name: 'school', label: 'School', conditions: { match: 'all', rules: [rowRule('child')] } },
           { type: 'choice', name: 'meal', label: 'Meal', options: [{ label: 'Veggie', value: 'v', conditions: { match: 'all', rules: [rowRule('child')] } }] },
@@ -32,7 +32,7 @@ const atGroup = (row = null) => selectRow(selectField(selectStep(load(steps()), 
 const types = {
   step: { form: { fields: { types: {
     text: { title: 'Text', form: { label: {} } },
-    wizard_repeatable_group: { title: 'Group', form: { label: {}, minRows: {}, rowFields: { type: 'block', types: {
+    repeatable_group: { title: 'Group', form: { label: {}, minRows: {}, rowFields: { type: 'block', types: {
       text: { title: 'Text', form: { label: {}, conditions: {} } },
       checkbox: { title: 'Checkbox', form: { label: {} } },
     } } } },
@@ -49,14 +49,14 @@ test('a row field can only be selected inside the selected group', () => {
 test('only the types allowed inside a group are offered there', () => {
   const catalog = [{ key: 'text', title: 'Text' }, { key: 'checkbox', title: 'Checkbox' }, { key: 'file_upload', title: 'Upload' }];
 
-  assert.deepEqual(rowTypeCatalog(catalog, types, 'wizard_repeatable_group').map((type) => type.key), ['text', 'checkbox']);
+  assert.deepEqual(rowTypeCatalog(catalog, types, 'repeatable_group').map((type) => type.key), ['text', 'checkbox']);
   assert.deepEqual(rowTypeCatalog(catalog, types, 'text'), []);
-  assert.deepEqual(rowFieldTypeSchema(types, 'wizard_repeatable_group', 'text'), { label: {}, conditions: {} });
-  assert.equal(rowFieldTypeSchema(types, 'wizard_repeatable_group', 'file_upload'), null);
+  assert.deepEqual(rowFieldTypeSchema(types, 'repeatable_group', 'text'), { label: {}, conditions: {} });
+  assert.equal(rowFieldTypeSchema(types, 'repeatable_group', 'file_upload'), null);
 });
 
 test('the group panel leaves the row fields to the canvas but keeps min and max rows', () => {
-  const keys = settingsGroups(types.step.form.fields.types.wizard_repeatable_group.form).flatMap((g) => Object.keys(g.schema));
+  const keys = settingsGroups(types.step.form.fields.types.repeatable_group.form).flatMap((g) => Object.keys(g.schema));
 
   assert.deepEqual(keys, ['label', 'minRows']);
 });

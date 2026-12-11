@@ -64,7 +64,7 @@ final class UpgradedDatabaseFunctionalTest extends FunctionalTestCase
 
         $this->client->request('GET', '/admin/api/hive/forms/' . $id);
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
-        $this->client->request('GET', '/_wizard/' . $id);
+        $this->client->request('GET', '/_hive/form/' . $id);
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
     }
 
@@ -81,7 +81,7 @@ final class UpgradedDatabaseFunctionalTest extends FunctionalTestCase
             $answers = $fixture['answers'][0];
             $id = $this->formIdByTitle($fixture['form']['title']);
 
-            self::assertStringEndsWith('/_wizard/' . $id, $walker->complete($id, $answers), basename($file));
+            self::assertStringEndsWith('/_hive/form/' . $id, $walker->complete($id, $answers), basename($file));
         }
 
         $checkout = $walker->complete($this->formIdByTitle('Paid event'), [

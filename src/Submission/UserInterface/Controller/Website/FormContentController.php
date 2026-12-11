@@ -30,7 +30,7 @@ final class FormContentController extends ContentController
      * @internal
      */
     public function __construct(
-        private readonly SubmissionFlow $wizardRuntime,
+        private readonly SubmissionFlow $submissionFlow,
         private readonly HybridFormMountResolver $mountResolver,
         private readonly RequestStack $requestStack,
         private readonly FormPageCacheLifetime $cacheLifetime,
@@ -48,12 +48,12 @@ final class FormContentController extends ContentController
         bool $preview = false,
         bool $partial = false,
     ): Response {
-        if ($request->isMethod('POST') && $request->request->has('wizard_flow')) {
-            $payload = $request->request->all('wizard_flow');
-            $wizardId = $payload[SubmissionFlowType::WIZARD_ID_FIELD] ?? null;
+        if ($request->isMethod('POST') && $request->request->has('hive_flow')) {
+            $payload = $request->request->all('hive_flow');
+            $formId = $payload[SubmissionFlowType::FORM_ID_FIELD] ?? null;
 
-            if (\is_string($wizardId) && $wizardId !== '') {
-                $result = $this->wizardRuntime->run($request, $wizardId);
+            if (\is_string($formId) && $formId !== '') {
+                $result = $this->submissionFlow->run($request, $formId);
 
                 if ($result->response) {
                     return $result->response;
@@ -61,13 +61,13 @@ final class FormContentController extends ContentController
 
                 if ($request->headers->has('Turbo-Frame')) {
                     return $this->render(
-                        '@YiggleHive/submission/wizard/_widget.html.twig',
+                        '@YiggleHive/submission/flow/_widget.html.twig',
                         $result->viewData,
                         new Response(null, $result->status),
                     );
                 }
 
-                $request->attributes->set($this->attrKey($wizardId), $result->viewData);
+                $request->attributes->set($this->attrKey($formId), $result->viewData);
             }
         }
 
@@ -84,7 +84,7 @@ final class FormContentController extends ContentController
     {
         $params = parent::resolveSuluParameters($object, $webspaceKey, $normalize);
 
-        $params['wizard_views'] = [];
+        $params['hive_form_views'] = [];
 
         $mounts = $this->mountResolver->resolve($params);
         if (! $mounts) {
@@ -96,36 +96,36 @@ final class FormContentController extends ContentController
             return $params;
         }
 
-        $wizardViews = [];
+        $formViews = [];
 
         foreach ($mounts as $mount) {
-            $uuid = $mount->wizardUuid;
+            $uuid = $mount->formUuid;
             $key = $mount->key;
             $attrKey = $this->attrKey($uuid);
 
             if ($request->attributes->has($attrKey)) {
-                $wizardViews[$key] = $request->attributes->get($attrKey);
+                $formViews[$key] = $request->attributes->get($attrKey);
             } else {
-                $result = $this->wizardRuntime->run($request, $uuid);
+                $result = $this->submissionFlow->run($request, $uuid);
                 if ($result->notFound || $result->response) {
                     continue;
                 }
-                $wizardViews[$key] = $result->viewData;
+                $formViews[$key] = $result->viewData;
             }
 
-            $wizard = $wizardViews[$key]['wizard'] ?? null;
-            if ($wizard instanceof FormInterface) {
-                $this->cacheLifetime->limitTo($wizard);
+            $form = $formViews[$key]['hiveForm'] ?? null;
+            if ($form instanceof FormInterface) {
+                $this->cacheLifetime->limitTo($form);
             }
         }
 
-        $params['wizard_views'] = $wizardViews;
+        $params['hive_form_views'] = $formViews;
 
         return $params;
     }
 
-    private function attrKey(string $wizardId): string
+    private function attrKey(string $formId): string
     {
-        return '_fw_wizard_view_' . $wizardId;
+        return '_hive_form_view_' . $formId;
     }
 }

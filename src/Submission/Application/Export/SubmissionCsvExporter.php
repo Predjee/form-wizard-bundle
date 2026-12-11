@@ -58,35 +58,35 @@ final readonly class SubmissionCsvExporter
      *
      * @param list<FormDefinition> $answeredAgainst newest first
      */
-    public function questions(FormInterface $wizard, array $answeredAgainst): ExportQuestions
+    public function questions(FormInterface $form, array $answeredAgainst): ExportQuestions
     {
-        return ExportQuestions::of([FormDefinition::of($wizard), ...$answeredAgainst], $this->fieldTypes->takesAnswers(...));
+        return ExportQuestions::of([FormDefinition::of($form), ...$answeredAgainst], $this->fieldTypes->takesAnswers(...));
     }
 
     /**
      * @return list<string>
      */
-    public function buildHeaders(FormInterface $wizard, ?ExportQuestions $questions = null): array
+    public function buildHeaders(FormInterface $form, ?ExportQuestions $questions = null): array
     {
         $headers = [
             $this->trans('submission.csv.date'),
             $this->trans('submission.csv.reference_id'),
         ];
 
-        if ($this->payments->costsMoney($wizard)) {
-            $headers[] = $this->totalHeader($wizard);
+        if ($this->payments->costsMoney($form)) {
+            $headers[] = $this->totalHeader($form);
             $headers[] = $this->trans('submission.csv.total_excl_vat');
             $headers[] = $this->trans('submission.csv.vat');
         }
-        if ($this->payments->collectsPayment($wizard)) {
+        if ($this->payments->collectsPayment($form)) {
             $headers[] = $this->trans('submission.csv.status');
         }
         foreach ($this->columns as $columns) {
-            array_push($headers, ...$columns->headers($wizard));
+            array_push($headers, ...$columns->headers($form));
         }
 
-        foreach (($questions ?? $this->questions($wizard, []))->all() as [, $field]) {
-            array_push($headers, ...$this->fieldCells->columns($field, $this->payments->costsMoney($wizard)));
+        foreach (($questions ?? $this->questions($form, []))->all() as [, $field]) {
+            array_push($headers, ...$this->fieldCells->columns($field, $this->payments->costsMoney($form)));
         }
 
         return $headers;
@@ -97,15 +97,15 @@ final readonly class SubmissionCsvExporter
      *
      * @return array<int, array<string, string>>
      */
-    public function rowsForSubmission(FormInterface $wizard, SubmissionInterface $submission): array
+    public function rowsForSubmission(FormInterface $form, SubmissionInterface $submission): array
     {
-        if ($this->payments->collectsPayment($wizard) && $submission->getStatus() !== SubmissionStatus::Completed) {
+        if ($this->payments->collectsPayment($form) && $submission->getStatus() !== SubmissionStatus::Completed) {
             return [];
         }
 
         return array_map(
             static fn (array $row): array => array_map(self::formatCell(...), $row),
-            $this->exportRows($wizard, $submission, new SubmissionExportFilter()),
+            $this->exportRows($form, $submission, new SubmissionExportFilter()),
         );
     }
 
@@ -115,9 +115,9 @@ final readonly class SubmissionCsvExporter
      *
      * @return array<int, array<string, string|\DateTimeImmutable|ExportAmount>>
      */
-    public function exportRows(FormInterface $wizard, SubmissionInterface $submission, SubmissionExportFilter $filter): array
+    public function exportRows(FormInterface $form, SubmissionInterface $submission, SubmissionExportFilter $filter): array
     {
-        return iterator_to_array($this->exportBatch($wizard, [$submission], $filter, $this->questions($wizard, [$submission->getDefinition()])), false);
+        return iterator_to_array($this->exportBatch($form, [$submission], $filter, $this->questions($form, [$submission->getDefinition()])), false);
     }
 
     /**
@@ -127,19 +127,19 @@ final readonly class SubmissionCsvExporter
      *
      * @return \Generator<int, array<string, string|\DateTimeImmutable|ExportAmount>>
      */
-    public function exportBatch(FormInterface $wizard, array $submissions, SubmissionExportFilter $filter, ExportQuestions $questions): \Generator
+    public function exportBatch(FormInterface $form, array $submissions, SubmissionExportFilter $filter, ExportQuestions $questions): \Generator
     {
         $extraCells = [];
         foreach ($this->columns as $columns) {
-            foreach ($columns->cells($wizard, $submissions) as $uuid => $cells) {
+            foreach ($columns->cells($form, $submissions) as $uuid => $cells) {
                 $extraCells[$uuid] = [...$extraCells[$uuid] ?? [], ...$cells];
             }
         }
 
-        $storedReceipts = $this->payments->costsMoney($wizard) ? $this->receipts->storedOf($submissions) : [];
+        $storedReceipts = $this->payments->costsMoney($form) ? $this->receipts->storedOf($submissions) : [];
 
         foreach ($submissions as $submission) {
-            yield from $this->rowsOf($wizard, $submission, $filter, $questions, $extraCells[$submission->getUuid()] ?? [], $storedReceipts);
+            yield from $this->rowsOf($form, $submission, $filter, $questions, $extraCells[$submission->getUuid()] ?? [], $storedReceipts);
         }
     }
 
@@ -161,10 +161,10 @@ final readonly class SubmissionCsvExporter
      *
      * @return array<int, array<string, string|\DateTimeImmutable|ExportAmount>>
      */
-    private function rowsOf(FormInterface $wizard, SubmissionInterface $submission, SubmissionExportFilter $filter, ExportQuestions $questions, array $extraCells, array $storedReceipts): array
+    private function rowsOf(FormInterface $form, SubmissionInterface $submission, SubmissionExportFilter $filter, ExportQuestions $questions, array $extraCells, array $storedReceipts): array
     {
-        $costsMoney = $this->payments->costsMoney($wizard);
-        $visibility = $this->conditionEvaluator->visibleFields($submission->answeredForm($wizard), $submission->getData());
+        $costsMoney = $this->payments->costsMoney($form);
+        $visibility = $this->conditionEvaluator->visibleFields($submission->answeredForm($form), $submission->getData());
         $data = $visibility->filter($submission->getData());
 
         $allowedRows = $filter->matchingRows($this->conditionEvaluator, $data);
@@ -174,7 +174,7 @@ final readonly class SubmissionCsvExporter
 
         $receipt = $costsMoney ? $this->receipts->of($submission, $data, $storedReceipts) : null;
         [$answers, $groupRows] = $this->answerCells($questions, $submission, $visibility, $data, $receipt, $costsMoney);
-        $row = [...$this->summaryCells($wizard, $submission, $receipt), ...$extraCells, ...$answers];
+        $row = [...$this->summaryCells($form, $submission, $receipt), ...$extraCells, ...$answers];
 
         if ($allowedRows !== null) {
             $groupRows = array_intersect_key($groupRows, array_flip($allowedRows));
@@ -228,7 +228,7 @@ final readonly class SubmissionCsvExporter
      *
      * @return array<string, string|\DateTimeImmutable|ExportAmount>
      */
-    private function summaryCells(FormInterface $wizard, SubmissionInterface $submission, ?ReceiptInterface $receipt): array
+    private function summaryCells(FormInterface $form, SubmissionInterface $submission, ?ReceiptInterface $receipt): array
     {
         $cells = [
             $this->trans('submission.csv.date') => $submission->getCreatedAt(),
@@ -236,11 +236,11 @@ final readonly class SubmissionCsvExporter
         ];
         if ($receipt !== null) {
             $currency = Currency::of($receipt->getCurrency());
-            $cells[$this->totalHeader($wizard)] = new ExportAmount($receipt->getTotalMinor(), $currency);
+            $cells[$this->totalHeader($form)] = new ExportAmount($receipt->getTotalMinor(), $currency);
             $cells[$this->trans('submission.csv.total_excl_vat')] = new ExportAmount($receipt->getSubtotalMinor(), $currency);
             $cells[$this->trans('submission.csv.vat')] = new ExportAmount($receipt->getVatMinor(), $currency);
         }
-        if ($this->payments->collectsPayment($wizard)) {
+        if ($this->payments->collectsPayment($form)) {
             $cells[$this->trans('submission.csv.status')] = $this->trans('submission.status.' . $submission->getStatus()->value);
         }
 
@@ -270,8 +270,8 @@ final readonly class SubmissionCsvExporter
     /**
      * Paid online, the total is what was paid; paid in cash or by transfer, it is what is owed.
      */
-    private function totalHeader(FormInterface $wizard): string
+    private function totalHeader(FormInterface $form): string
     {
-        return $this->trans($this->payments->collectsPayment($wizard) ? 'submission.csv.total_paid' : 'submission.csv.total');
+        return $this->trans($this->payments->collectsPayment($form) ? 'submission.csv.total_paid' : 'submission.csv.total');
     }
 }

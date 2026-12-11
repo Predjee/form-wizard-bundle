@@ -223,7 +223,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
         $services->get(FormSelectionPropertyResolver::class)
             ->tag('sulu.property_resolver', [
-                'type' => 'single_wizard_selection',
+                'type' => 'single_hive_form_selection',
             ]);
         $services->get(FormResourceLoader::class)
             ->tag('sulu.resource_loader', [

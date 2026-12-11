@@ -23,7 +23,7 @@ use Yiggle\Hive\Upload\Domain\Model\FileReference;
  */
 final readonly class ExportFieldCells
 {
-    private const string REPEATABLE_GROUP = 'wizard_repeatable_group';
+    private const string REPEATABLE_GROUP = 'repeatable_group';
 
     private const string FILE_UPLOAD = 'file_upload';
 

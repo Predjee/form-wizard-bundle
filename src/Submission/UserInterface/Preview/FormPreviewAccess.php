@@ -19,7 +19,7 @@ final readonly class FormPreviewAccess
 
     public const int SESSION_LIFETIME = 3600;
 
-    private const string SESSION_PREFIX = 'fw_form_preview_';
+    private const string SESSION_PREFIX = 'hive_form_preview_';
 
     public function __construct(
         private ClockInterface $clock = new NativeClock(),

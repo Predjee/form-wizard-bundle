@@ -65,7 +65,7 @@ yiggle_hive:
       captcha: 'Please confirm that you are not a robot and try again.'
       option_unavailable: 'This choice is not available for your earlier answers.'
       required: 'This field is required.'
-    wizard:
+    flow:
       prev: Previous
       next: Next
       finish: Submit

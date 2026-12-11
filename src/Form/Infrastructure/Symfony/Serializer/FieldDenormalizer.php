@@ -16,7 +16,7 @@ final class FieldDenormalizer implements DenormalizerInterface, DenormalizerAwar
 {
     use DenormalizerAwareTrait;
 
-    public const string CONTEXT_ALREADY_CALLED = 'yiggle_wizard_field_denormalizer_called';
+    public const string CONTEXT_ALREADY_CALLED = 'yiggle_hive_field_denormalizer_called';
 
     #[\Override]
     public function denormalize(mixed $data, string $type, ?string $format = null, array $context = []): mixed
@@ -24,7 +24,7 @@ final class FieldDenormalizer implements DenormalizerInterface, DenormalizerAwar
         $context[self::CONTEXT_ALREADY_CALLED] = true;
 
         if (! is_array($data)) {
-            throw new \InvalidArgumentException('Wizard field data must be an array.');
+            throw new \InvalidArgumentException('Field data must be an array.');
         }
 
         $baseKeys = ['id', 'type', 'name', 'label', 'width', 'required', 'includeInAdminMail', 'includeInCustomerMail', 'conditions'];

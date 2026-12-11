@@ -17,12 +17,12 @@ final class RowConditionFunctionalTest extends FunctionalTestCase
     {
         $this->participantsWizard();
 
-        $crawler = $this->client->request('GET', '/_wizard/participants');
+        $crawler = $this->client->request('GET', '/_hive/form/participants');
 
-        $class = $crawler->filter('[data-yw-condition-row][data-yw-condition-name="class"]')->first();
+        $class = $crawler->filter('[data-hive-condition-row][data-hive-condition-name="class"]')->first();
         self::assertNotNull($class->attr('hidden'));
-        self::assertStringContainsString('"step":"@row"', (string) $class->attr('data-yw-condition'));
-        self::assertCount(2, $class->filter('[data-yw-option-condition]'));
+        self::assertStringContainsString('"step":"@row"', (string) $class->attr('data-hive-condition'));
+        self::assertCount(2, $class->filter('[data-hive-option-condition]'));
     }
 
     public function testClassOfAnotherSchoolIsRejected(): void
@@ -72,12 +72,12 @@ final class RowConditionFunctionalTest extends FunctionalTestCase
      */
     private function submit(array $row): void
     {
-        $crawler = $this->client->request('GET', '/_wizard/participants');
+        $crawler = $this->client->request('GET', '/_hive/form/participants');
         $values = $crawler->filter('button[name$="[finish]"]')->form()->getPhpValues();
-        $values['wizard_flow']['step']['participants'] = [$row];
-        $values['wizard_flow']['navigator']['finish'] = '';
+        $values['hive_flow']['step']['participants'] = [$row];
+        $values['hive_flow']['navigator']['finish'] = '';
 
-        $this->client->request('POST', '/_wizard/participants', $values);
+        $this->client->request('POST', '/_hive/form/participants', $values);
     }
 
     /**
@@ -94,16 +94,16 @@ final class RowConditionFunctionalTest extends FunctionalTestCase
     private function participantsWizard(): void
     {
         $this->client->disableReboot();
-        $wizard = new Form('participants');
-        $wizard->rename('Participants');
+        $hiveForm = new Form('participants');
+        $hiveForm->rename('Participants');
         $step = new Step('step');
         $step->retitle('Step');
-        $wizard->addStep($step);
+        $hiveForm->addStep($step);
 
         $field = new Field('participants-field');
         $field->rename('participants');
         $field->relabel('Participants');
-        $field->changeType('wizard_repeatable_group');
+        $field->changeType('repeatable_group');
         $field->configure([
             'rowFields' => [
                 [
@@ -140,7 +140,7 @@ final class RowConditionFunctionalTest extends FunctionalTestCase
         ]);
         $step->addStepField(new StepField($step, $field));
         $this->em->persist($field);
-        $this->em->persist($wizard);
+        $this->em->persist($hiveForm);
         $this->em->flush();
     }
 

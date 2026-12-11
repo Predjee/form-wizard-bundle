@@ -22,11 +22,11 @@ final class ReceiptMailFunctionalTest extends FunctionalTestCase
         $twig = self::getContainer()->get('twig');
         self::assertInstanceOf(Environment::class, $twig);
 
-        $wizard = new Form('receipt-mail');
-        $wizard->rename('Registration');
+        $form = new Form('receipt-mail');
+        $form->rename('Registration');
 
-        $html = $twig->render('@YiggleHive/notification/mail/wizard_mail.html.twig', [
-            'wizard' => $wizard,
+        $html = $twig->render('@YiggleHive/notification/mail/form_mail.html.twig', [
+            'hiveForm' => $form,
             'fields' => [],
             'introText' => null,
             'showData' => false,
@@ -52,11 +52,11 @@ final class ReceiptMailFunctionalTest extends FunctionalTestCase
         $twig = self::getContainer()->get('twig');
         self::assertInstanceOf(Environment::class, $twig);
 
-        $wizard = new Form('plain-mail');
-        $wizard->rename('Contact');
+        $form = new Form('plain-mail');
+        $form->rename('Contact');
 
-        $html = $twig->render('@YiggleHive/notification/mail/wizard_mail.html.twig', [
-            'wizard' => $wizard,
+        $html = $twig->render('@YiggleHive/notification/mail/form_mail.html.twig', [
+            'hiveForm' => $form,
             'fields' => [],
             'introText' => null,
             'showData' => false,
@@ -82,8 +82,8 @@ final class ReceiptMailFunctionalTest extends FunctionalTestCase
         ], 2210);
 
         foreach (['html', 'txt'] as $format) {
-            $mail = html_entity_decode($twig->render('@YiggleHive/notification/mail/wizard_mail.' . $format . '.twig', [
-                'wizard' => new Form('vat-mail'),
+            $mail = html_entity_decode($twig->render('@YiggleHive/notification/mail/form_mail.' . $format . '.twig', [
+                'hiveForm' => new Form('vat-mail'),
                 'fields' => [],
                 'introText' => null,
                 'showData' => false,

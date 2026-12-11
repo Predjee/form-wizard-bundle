@@ -56,14 +56,14 @@ final class WebhookDeliveryFunctionalTest extends FunctionalTestCase
 
         $headers = $this->headers($options);
         self::assertSame('application/json', $headers['content-type']);
-        self::assertSame('submission.completed', $headers['x-form-wizard-event']);
+        self::assertSame('submission.completed', $headers['x-hive-event']);
         $deliveryId = hash('sha256', 'submission|hook|submission.completed');
-        self::assertSame($deliveryId, $headers['x-form-wizard-delivery']);
+        self::assertSame($deliveryId, $headers['x-hive-delivery']);
 
         $body = $options['body'];
         self::assertIsString($body);
-        self::assertSame(1, preg_match('/^t=(\d+),v1=[0-9a-f]{64}$/', $headers['x-form-wizard-signature'], $match));
-        self::assertSame(WebhookSender::sign(self::SECRET, (int) $match[1], $body), $headers['x-form-wizard-signature']);
+        self::assertSame(1, preg_match('/^t=(\d+),v1=[0-9a-f]{64}$/', $headers['x-hive-signature'], $match));
+        self::assertSame(WebhookSender::sign(self::SECRET, (int) $match[1], $body), $headers['x-hive-signature']);
 
         /** @var array<string, mixed> $payload */
         $payload = json_decode($body, true, flags: \JSON_THROW_ON_ERROR);

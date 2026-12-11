@@ -30,7 +30,7 @@ final class OrderSummaryFunctionalTest extends FunctionalTestCase
         self::assertSame(['Ticket', 'Subtotaal excl. btw', 'Btw 21%', 'Totaal'], self::labels($summary));
         self::assertStringContainsString('€ 100,00', self::normalized($summary->text()));
         self::assertStringContainsString('€ 21,00', self::normalized($summary->text()));
-        self::assertSame('€ 121,00', self::normalized($summary->filter('.yw-receipt-total-value')->text()));
+        self::assertSame('€ 121,00', self::normalized($summary->filter('.hive-receipt-total-value')->text()));
     }
 
     public function testASellerOutsideTheEuShowsTheTaxByItsOwnName(): void
@@ -43,10 +43,10 @@ final class OrderSummaryFunctionalTest extends FunctionalTestCase
     public function testAmountsHaveTheDecimalsOfTheirCurrency(): void
     {
         $yen = $this->render(new Receipt([new ReceiptLine('Ticket', 1500)], 1500, 'JPY'), 'en');
-        self::assertSame('¥1,500', self::normalized($yen->filter('.yw-receipt-total-value')->text()));
+        self::assertSame('¥1,500', self::normalized($yen->filter('.hive-receipt-total-value')->text()));
 
         $dinar = $this->render(new Receipt([new ReceiptLine('Ticket', 12500)], 12500, 'KWD'), 'en');
-        self::assertSame('KWD 12.500', self::normalized($dinar->filter('.yw-receipt-total-value')->text()));
+        self::assertSame('KWD 12.500', self::normalized($dinar->filter('.hive-receipt-total-value')->text()));
     }
 
     public function testConsumerInAnotherEuCountryPaysThatCountrysRate(): void
@@ -54,8 +54,8 @@ final class OrderSummaryFunctionalTest extends FunctionalTestCase
         $summary = $this->render(self::receipt(self::line('Ticket', 11900, new TaxDecision(TaxCategory::Standard, 190000, TaxJurisdiction::country('DE'), TaxScheme::Destination, taxName: 'vat'))), 'en');
 
         self::assertContains('VAT 19% (Germany)', self::labels($summary));
-        self::assertSame('€119.00', $summary->filter('.yw-receipt-total-value')->text());
-        self::assertCount(0, $summary->filter('.yw-order-summary-note'));
+        self::assertSame('€119.00', $summary->filter('.hive-receipt-total-value')->text());
+        self::assertCount(0, $summary->filter('.hive-order-summary-note'));
     }
 
     public function testReverseChargeNamesItInsteadOfAZeroRate(): void
@@ -64,8 +64,8 @@ final class OrderSummaryFunctionalTest extends FunctionalTestCase
 
         self::assertContains('VAT reverse-charged', self::labels($summary));
         self::assertNotContains('VAT 0%', self::labels($summary));
-        self::assertStringContainsString('you account for the VAT in your own country', $summary->filter('.yw-order-summary-note')->text());
-        self::assertSame('€100.00', $summary->filter('.yw-receipt-total-value')->text());
+        self::assertStringContainsString('you account for the VAT in your own country', $summary->filter('.hive-order-summary-note')->text());
+        self::assertSame('€100.00', $summary->filter('.hive-receipt-total-value')->text());
     }
 
     public function testDiscountSitsBetweenTheLinesAndTheSubtotal(): void
@@ -77,8 +77,8 @@ final class OrderSummaryFunctionalTest extends FunctionalTestCase
         ), 'en');
 
         self::assertSame(['Ticket', 'Discount (SPRING)', 'Subtotal excl. VAT', 'VAT 21%', 'Total'], self::labels($summary));
-        self::assertSame('-€24.20', $summary->filter('.yw-order-summary-discount .yw-receipt-line span')->last()->text());
-        self::assertSame('€96.80', $summary->filter('.yw-receipt-total-value')->text());
+        self::assertSame('-€24.20', $summary->filter('.hive-order-summary-discount .hive-receipt-line span')->last()->text());
+        self::assertSame('€96.80', $summary->filter('.hive-receipt-total-value')->text());
     }
 
     public function testStatesAreSpelledOutAndASoldOutItemTakesFocus(): void
@@ -90,14 +90,14 @@ final class OrderSummaryFunctionalTest extends FunctionalTestCase
             new OrderSummaryNotice(OrderSummaryNoticeKind::PriceChanged),
         ]);
 
-        $notices = $summary->filter('.yw-order-summary-notice');
+        $notices = $summary->filter('.hive-order-summary-notice');
         self::assertCount(4, $notices);
         self::assertSame('status', $notices->eq(0)->attr('role'));
         self::assertStringContainsString('Checking your VAT number', $notices->eq(0)->text());
         self::assertSame('alert', $notices->eq(1)->attr('role'));
         self::assertSame('Lunch is sold out. Choose something else to continue.', $notices->eq(2)->text());
         self::assertSame('-1', $notices->eq(2)->attr('tabindex'));
-        self::assertNotNull($notices->eq(2)->attr('data-yw-error-summary'));
+        self::assertNotNull($notices->eq(2)->attr('data-hive-error-summary'));
         self::assertStringContainsString('A price changed', $notices->eq(3)->text());
     }
 
@@ -128,7 +128,7 @@ final class OrderSummaryFunctionalTest extends FunctionalTestCase
             'notices' => $notices,
         ]);
 
-        return new Crawler($html)->filter('.yw-order-summary');
+        return new Crawler($html)->filter('.hive-order-summary');
     }
 
     private static function line(string $label, int $grossMinor, TaxDecision $tax): ReceiptLine
@@ -146,7 +146,7 @@ final class OrderSummaryFunctionalTest extends FunctionalTestCase
      */
     private static function labels(Crawler $summary): array
     {
-        return $summary->filter('.yw-receipt-line > :first-child, .yw-receipt-total > :first-child')->each(
+        return $summary->filter('.hive-receipt-line > :first-child, .hive-receipt-total > :first-child')->each(
             static fn (Crawler $label): string => $label->text()
         );
     }

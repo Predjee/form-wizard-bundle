@@ -16,7 +16,7 @@ final readonly class FormResourceLoader implements ResourceLoaderInterface
     public const string RESOURCE_LOADER_KEY = FormContentKeys::RESOURCE_LOADER;
 
     public function __construct(
-        private FormRepositoryInterface $wizardFormRepository,
+        private FormRepositoryInterface $formRepository,
     ) {
     }
 
@@ -29,11 +29,11 @@ final readonly class FormResourceLoader implements ResourceLoaderInterface
             return [];
         }
 
-        $results = $this->wizardFormRepository->findByUuids($cleanIds);
+        $results = $this->formRepository->findByUuids($cleanIds);
 
         $mappedResults = [];
-        foreach ($results as $wizard) {
-            $mappedResults[$wizard->getUuid()] = $wizard;
+        foreach ($results as $form) {
+            $mappedResults[$form->getUuid()] = $form;
         }
 
         return $mappedResults;

@@ -19,9 +19,9 @@ use Yiggle\Hive\Submission\Application\Security\AttemptLimiter;
  */
 final readonly class SpamGuard
 {
-    public const string HONEYPOT = '_fw_hp';
+    public const string HONEYPOT = '_hive_hp';
 
-    public const string OPENED = '_fw_opened';
+    public const string OPENED = '_hive_opened';
 
     public function __construct(
         private AttemptLimiter $limiter,
@@ -47,41 +47,41 @@ final readonly class SpamGuard
     }
 
     /**
-     * Call on every request of a wizard: remembers when it was opened and whether a bot filled the honeypot.
+     * Call on every request of a form: remembers when it was opened and whether a bot filled the honeypot.
      */
-    public function observe(Request $request, string $wizardId): void
+    public function observe(Request $request, string $formId): void
     {
         // The first view writes nothing so it can be shared-cached; the form carries its opening time.
         if ($request->isMethodSafe() || ! $request->hasSession()) {
             return;
         }
         $session = $request->getSession();
-        $started = $session->get($this->key('started', $wizardId));
+        $started = $session->get($this->key('started', $formId));
         $now = $this->now();
-        $session->set($this->key('started', $wizardId), min(
+        $session->set($this->key('started', $formId), min(
             \is_int($started) ? $started : $now,
-            $this->openedAt($request, $wizardId) ?? $now,
+            $this->openedAt($request, $formId) ?? $now,
         ));
 
-        $posted = $request->request->all('wizard_flow');
+        $posted = $request->request->all('hive_flow');
         if ($this->honeypot && \is_string($posted[self::HONEYPOT] ?? null) && trim($posted[self::HONEYPOT]) !== '') {
-            $session->set($this->key('trapped', $wizardId), true);
+            $session->set($this->key('trapped', $formId), true);
         }
     }
 
     /**
      * Returns the reason when finishing now looks automated, null when it looks human.
      */
-    public function suspicion(Request $request, string $wizardId): ?string
+    public function suspicion(Request $request, string $formId): ?string
     {
         if (! $request->hasSession()) {
             return 'no session';
         }
         $session = $request->getSession();
-        if ($session->get($this->key('trapped', $wizardId)) === true) {
+        if ($session->get($this->key('trapped', $formId)) === true) {
             return 'honeypot filled';
         }
-        $started = $session->get($this->key('started', $wizardId));
+        $started = $session->get($this->key('started', $formId));
         if ($this->minSeconds > 0 && (! \is_int($started) || $this->now() - $started < $this->minSeconds)) {
             return 'finished too fast';
         }
@@ -89,11 +89,11 @@ final readonly class SpamGuard
         return null;
     }
 
-    public function forget(Request $request, string $wizardId): void
+    public function forget(Request $request, string $formId): void
     {
         if ($request->hasSession()) {
-            $request->getSession()->remove($this->key('started', $wizardId));
-            $request->getSession()->remove($this->key('trapped', $wizardId));
+            $request->getSession()->remove($this->key('started', $formId));
+            $request->getSession()->remove($this->key('trapped', $formId));
         }
     }
 
@@ -129,23 +129,23 @@ final readonly class SpamGuard
     /**
      * Signed so a bot cannot claim to have opened the form long ago without fetching it.
      */
-    public function openedStamp(string $wizardId): string
+    public function openedStamp(string $formId): string
     {
         $time = (string) $this->now();
 
-        return $time . '.' . $this->sign($wizardId, $time);
+        return $time . '.' . $this->sign($formId, $time);
     }
 
-    private function openedAt(Request $request, string $wizardId): ?int
+    private function openedAt(Request $request, string $formId): ?int
     {
-        $stamp = $request->request->all('wizard_flow')[self::OPENED] ?? null;
+        $stamp = $request->request->all('hive_flow')[self::OPENED] ?? null;
         if (! \is_string($stamp) || preg_match('/^(\d{1,12})\.([0-9a-f]{64})$/', $stamp, $parts) !== 1) {
             return null;
         }
 
         $time = (int) $parts[1];
 
-        return $time <= $this->now() && hash_equals($this->sign($wizardId, $parts[1]), $parts[2]) ? $time : null;
+        return $time <= $this->now() && hash_equals($this->sign($formId, $parts[1]), $parts[2]) ? $time : null;
     }
 
     private function now(): int
@@ -153,13 +153,13 @@ final readonly class SpamGuard
         return $this->clock->now()->getTimestamp();
     }
 
-    private function sign(string $wizardId, string $time): string
+    private function sign(string $formId, string $time): string
     {
-        return hash_hmac('sha256', 'fw_opened|' . $wizardId . '|' . $time, $this->secret);
+        return hash_hmac('sha256', 'hive_opened|' . $formId . '|' . $time, $this->secret);
     }
 
-    private function key(string $name, string $wizardId): string
+    private function key(string $name, string $formId): string
     {
-        return 'yiggle_fw_' . $name . '_' . $wizardId;
+        return 'yiggle_hive_' . $name . '_' . $formId;
     }
 }

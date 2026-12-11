@@ -39,7 +39,7 @@ final class PaymentReturnFunctionalTest extends FunctionalTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h2', $title);
-        self::assertSelectorCount($retry ? 1 : 0, 'button[name="fw_retry"]');
+        self::assertSelectorCount($retry ? 1 : 0, 'button[name="hive_retry"]');
         self::assertSame($status, $this->payments()->latestOf($submission)?->getStatus());
         // Only a completed payment completes the submission; a refund seen before "paid" sends no confirmation.
         self::assertSame($status === PaymentStatus::Completed ? SubmissionStatus::Completed : SubmissionStatus::AwaitingPayment, $submission->getStatus());
@@ -81,7 +81,7 @@ final class PaymentReturnFunctionalTest extends FunctionalTestCase
         $this->client->request('GET', $this->returnUrl($submission));
         $this->client->followRedirect();
         $this->client->request('POST', '/test-wizard/payment-wizard', [
-            'fw_retry' => '1',
+            'hive_retry' => '1',
             '_token' => 'invalid',
         ]);
 
@@ -98,7 +98,7 @@ final class PaymentReturnFunctionalTest extends FunctionalTestCase
         $this->client->request('GET', $this->returnUrl($submission));
         $this->client->followRedirect();
         self::assertSelectorTextContains('h2', 'Your payment is being processed');
-        self::assertSelectorNotExists('button[name="fw_retry"]');
+        self::assertSelectorNotExists('button[name="hive_retry"]');
 
         $provider->failFetch = false;
         $provider->status = PaymentStatus::Completed;
@@ -109,9 +109,9 @@ final class PaymentReturnFunctionalTest extends FunctionalTestCase
     public function testUnsignedStatusCannotDisplaySuccess(): void
     {
         $this->createSubmission();
-        $this->client->request('GET', '/test-wizard/payment-wizard?fw_status=success&fw_wizard_id=payment-wizard');
+        $this->client->request('GET', '/test-wizard/payment-wizard?hive_status=success&hive_form_id=payment-wizard');
         self::assertSelectorExists('button[name$="[finish]"]');
-        self::assertSelectorNotExists('.yw-success');
+        self::assertSelectorNotExists('.hive-success');
     }
 
     public function testPaymentInitiationFailureShowsErrorAndCanBeRetried(): void
@@ -123,7 +123,7 @@ final class PaymentReturnFunctionalTest extends FunctionalTestCase
         $provider->failStart = true;
         $crawler = $this->client->request('GET', '/test-wizard/payment-wizard');
         $this->client->submit($crawler->filter('button[name$="[finish]"]')->form([
-            'wizard_flow[contact][name]' => 'Ada',
+            'hive_flow[contact][name]' => 'Ada',
         ]));
 
         self::assertResponseIsSuccessful();
@@ -143,30 +143,30 @@ final class PaymentReturnFunctionalTest extends FunctionalTestCase
     public function testCustomPaymentMessagesArePersistedAndEscaped(): void
     {
         $submission = $this->createSubmission();
-        $wizard = $submission->getForm();
-        $wizard->changeCompletionMessages($wizard->getCompletionMessages()->withPaymentPendingTitle('Checking payment'));
-        $wizard->changeCompletionMessages($wizard->getCompletionMessages()->withPaymentPendingText('<script>alert(1)</script>'));
-        $wizard->changeCompletionMessages($wizard->getCompletionMessages()->withPaymentFailedTitle('Please try again'));
-        $wizard->changeCompletionMessages($wizard->getCompletionMessages()->withPaymentFailedText('Your submission is saved.'));
+        $hiveForm = $submission->getForm();
+        $hiveForm->changeCompletionMessages($hiveForm->getCompletionMessages()->withPaymentPendingTitle('Checking payment'));
+        $hiveForm->changeCompletionMessages($hiveForm->getCompletionMessages()->withPaymentPendingText('<script>alert(1)</script>'));
+        $hiveForm->changeCompletionMessages($hiveForm->getCompletionMessages()->withPaymentFailedTitle('Please try again'));
+        $hiveForm->changeCompletionMessages($hiveForm->getCompletionMessages()->withPaymentFailedText('Your submission is saved.'));
         $this->em->flush();
-        $this->em->refresh($wizard);
-        self::assertSame('Please try again', $wizard->getCompletionMessages()->getPaymentFailedTitle());
-        self::assertSame('Your submission is saved.', $wizard->getCompletionMessages()->getPaymentFailedText());
+        $this->em->refresh($hiveForm);
+        self::assertSame('Please try again', $hiveForm->getCompletionMessages()->getPaymentFailedTitle());
+        self::assertSame('Your submission is saved.', $hiveForm->getCompletionMessages()->getPaymentFailedText());
 
         $this->client->request('GET', $this->returnUrl($submission));
         $this->client->followRedirect();
         self::assertSelectorTextContains('h2', 'Checking payment');
-        self::assertSelectorTextContains('.yw-success-text', '<script>alert(1)</script>');
-        self::assertSelectorNotExists('.yw-success script');
+        self::assertSelectorTextContains('.hive-success-text', '<script>alert(1)</script>');
+        self::assertSelectorNotExists('.hive-success script');
     }
 
     public function testTamperedSubmissionReferenceIsRejected(): void
     {
         $submission = $this->createSubmission();
-        $url = str_replace('fw_submission=payment-submission', 'fw_submission=other-submission', $this->returnUrl($submission));
+        $url = str_replace('hive_submission=payment-submission', 'hive_submission=other-submission', $this->returnUrl($submission));
         $this->client->request('GET', $url);
         self::assertResponseIsSuccessful();
-        self::assertSelectorNotExists('.yw-success');
+        self::assertSelectorNotExists('.hive-success');
         self::assertSame(SubmissionStatus::AwaitingPayment, $submission->getStatus());
         self::assertSame(PaymentStatus::Open, $this->payments()->latestOf($submission)?->getStatus());
     }
@@ -211,12 +211,12 @@ final class PaymentReturnFunctionalTest extends FunctionalTestCase
         $this->em->flush();
         $crawler = $this->client->request('GET', '/test-wizard/payment-wizard');
         $this->client->submit($crawler->filter('button[name$="[finish]"]')->form([
-            'wizard_flow[contact][name]' => 'Ada',
+            'hive_flow[contact][name]' => 'Ada',
         ]));
         self::assertResponseRedirects('https://payments.example/checkout');
 
         $this->client->request('GET', '/test-wizard/payment-wizard');
-        self::assertSelectorNotExists('.yw-success');
+        self::assertSelectorNotExists('.hive-success');
     }
 
     private function provider(): TestPaymentProvider
@@ -230,23 +230,23 @@ final class PaymentReturnFunctionalTest extends FunctionalTestCase
     private function createSubmission(): Submission
     {
         $this->client->disableReboot();
-        $wizard = new Form('payment-wizard');
-        $wizard->rename('Payment wizard');
-        $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: 'test', fixedAmount: '10.00')));
+        $hiveForm = new Form('payment-wizard');
+        $hiveForm->rename('Payment wizard');
+        $this->em->persist(new FormPaymentSettings($hiveForm, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: 'test', fixedAmount: '10.00')));
         $step = new Step('contact');
         $step->retitle('Contact');
-        $wizard->addStep($step);
+        $hiveForm->addStep($step);
         $field = new Field('name');
         $field->rename('name');
         $field->relabel('Name');
         $field->changeType('text');
         $step->addStepField(new StepField($step, $field, 'contact-name'));
-        $submission = new Submission($wizard, 'payment-submission');
+        $submission = new Submission($hiveForm, 'payment-submission');
         $submission->price(1000, 'EUR');
         $submission->awaitPayment();
         $this->em->persist(new SubmissionPayment($submission, 1000, 'EUR', 'test')->recordCheckout('transaction-original'));
         $this->em->persist($field);
-        $this->em->persist($wizard);
+        $this->em->persist($hiveForm);
         $this->em->persist($submission);
         $this->em->flush();
 
@@ -255,9 +255,9 @@ final class PaymentReturnFunctionalTest extends FunctionalTestCase
 
     private function returnUrl(Submission $submission): string
     {
-        return new UriSigner('test', 'fw_sig')->sign('http://localhost/test-wizard/payment-wizard?' . http_build_query([
-            'fw_submission' => $submission->getUuid(),
-            'fw_wizard_id' => $submission->getForm()->getUuid(),
+        return new UriSigner('test', 'hive_sig')->sign('http://localhost/test-wizard/payment-wizard?' . http_build_query([
+            'hive_submission' => $submission->getUuid(),
+            'hive_form_id' => $submission->getForm()->getUuid(),
         ]), new \DateInterval('PT24H'));
     }
 }

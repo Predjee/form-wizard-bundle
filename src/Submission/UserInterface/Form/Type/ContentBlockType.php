@@ -47,6 +47,6 @@ final class ContentBlockType extends AbstractType
     #[\Override]
     public function getBlockPrefix(): string
     {
-        return 'wizard_content_block';
+        return 'hive_content_block';
     }
 }

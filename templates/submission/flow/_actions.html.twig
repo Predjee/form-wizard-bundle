@@ -1,6 +1,6 @@
 {% set nav = form.navigator ?? null %}
 {% set finishHint = nav.vars.finish_hint ?? null %}
-{% set captcha = nav.finish is defined or finishHint ? hive_captcha(wizard ?? null) : null %}
+{% set captcha = nav.finish is defined or finishHint ? hive_captcha(hiveForm ?? null) : null %}
 {% if captcha %}
     {% include captcha.template with { site_key: captcha.site_key } only %}
 {% endif %}
@@ -15,9 +15,9 @@
             {% set nextAttr = nav.next.vars.attr|merge({ class: hive_class('button_primary') }) %}
             {% if finishHint %}
                 {% set nextAttr = nextAttr|merge({
-                    'data-yw-finish-hint': finishHint,
-                    'data-yw-finish-label': nav.vars.label_finish|trans({}, 'yiggle_hive'),
-                    'data-yw-next-label': nav.next.vars.label|trans({}, 'yiggle_hive'),
+                    'data-hive-finish-hint': finishHint,
+                    'data-hive-finish-label': nav.vars.label_finish|trans({}, 'yiggle_hive'),
+                    'data-hive-next-label': nav.next.vars.label|trans({}, 'yiggle_hive'),
                 }) %}
             {% endif %}
             {{ form_widget(nav.next, { attr: nextAttr }) }}

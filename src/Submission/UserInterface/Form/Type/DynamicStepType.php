@@ -17,6 +17,7 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Shared\Application\Session\SubmissionFlowSession;
 use Yiggle\Hive\Submission\Application\Flow\SubmissionFlowData;
 use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypes;
 use Yiggle\Hive\Submission\UserInterface\Flow\FlowPrefill;
@@ -47,8 +48,8 @@ final class DynamicStepType extends AbstractType
     #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $step = $options['wizard_step'];
-        $step instanceof Step || throw new \LogicException('The "wizard_step" option holds a step.');
+        $step = $options['step'];
+        $step instanceof Step || throw new \LogicException('The "step" option holds a step.');
         $stepFields = $this->orderedStepFields($step);
         $definitions = [];
 
@@ -89,7 +90,7 @@ final class DynamicStepType extends AbstractType
     #[\Override]
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setRequired('wizard_step');
+        $resolver->setRequired('step');
         $resolver->setDefaults([
             'data_class' => null,
         ]);
@@ -101,7 +102,7 @@ final class DynamicStepType extends AbstractType
     #[\Override]
     public function getBlockPrefix(): string
     {
-        return 'dynamic_wizard_step';
+        return 'hive_step';
     }
 
     /**
@@ -130,8 +131,8 @@ final class DynamicStepType extends AbstractType
             'required' => $stepField->isRequired(),
         ]);
         $options['row_attr'] = array_replace($options['row_attr'] ?? [], [
-            'class' => trim(($options['row_attr']['class'] ?? '') . ' yw-field'),
-            'data-yw-width' => $stepField->getWidth() ?: 12,
+            'class' => trim(($options['row_attr']['class'] ?? '') . ' hive-field'),
+            'data-hive-width' => $stepField->getWidth() ?: 12,
         ]);
 
         $saved = $savedAnswers[$step->getUuid()] ?? [];
@@ -219,11 +220,11 @@ final class DynamicStepType extends AbstractType
             return [[], []];
         }
 
-        $wizard = $step->getForm();
+        $hiveForm = $step->getForm();
 
         return [
-            $this->prefill->suggested($request, $wizard)[$step->getUuid()] ?? [],
-            $this->prefill->enforced($request, $wizard)[$step->getUuid()] ?? [],
+            $this->prefill->suggested($request, $hiveForm)[$step->getUuid()] ?? [],
+            $this->prefill->enforced($request, $hiveForm)[$step->getUuid()] ?? [],
         ];
     }
 
@@ -248,7 +249,7 @@ final class DynamicStepType extends AbstractType
             return [];
         }
 
-        $saved = $request->getSession()->get('wizard_' . $step->getForm()->getUuid(), []);
+        $saved = $request->getSession()->get(SubmissionFlowSession::answersKey($step->getForm()->getUuid()), []);
 
         return SubmissionFlowData::fromArray(\is_array($saved) ? $saved : [])->steps;
     }

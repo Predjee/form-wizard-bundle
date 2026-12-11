@@ -15,7 +15,7 @@ use Yiggle\Hive\Form\Domain\Model\StepField;
  */
 trait OpensFormPreview
 {
-    private const string PATH = '/_wizard/form-preview/preview-form';
+    private const string PATH = '/_hive/form-preview/preview-form';
 
     private function openPreview(): void
     {
@@ -34,14 +34,14 @@ trait OpensFormPreview
     private function createWizard(?string $locale = null): void
     {
         $this->client->disableReboot();
-        $wizard = new Form('preview-form');
-        $wizard->rename('Preview wizard');
-        $wizard->changeLocale($locale);
-        $wizard->unpublish();
-        $wizard->changeMailSettings($wizard->getMailSettings()->withFromEmail('office@example.test'));
+        $form = new Form('preview-form');
+        $form->rename('Preview wizard');
+        $form->changeLocale($locale);
+        $form->unpublish();
+        $form->changeMailSettings($form->getMailSettings()->withFromEmail('office@example.test'));
         $step = new Step('contact');
         $step->retitle('Contact');
-        $wizard->addStep($step);
+        $form->addStep($step);
 
         $field = new Field('email-field');
         $field->rename('email');
@@ -52,7 +52,7 @@ trait OpensFormPreview
         ]);
         $step->addStepField(new StepField($step, $field, 'contact-email'));
         $this->em->persist($field);
-        $this->em->persist($wizard);
+        $this->em->persist($form);
         $this->em->flush();
     }
 }

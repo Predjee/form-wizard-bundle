@@ -66,7 +66,7 @@
                         "optionSource": "workshops"
                     },
                     {
-                        "type": "wizard_repeatable_group",
+                        "type": "repeatable_group",
                         "name": "reviews",
                         "label": "Reviews",
                         "acmeGroupMode": "compact",

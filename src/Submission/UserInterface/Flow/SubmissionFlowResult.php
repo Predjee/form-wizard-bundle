@@ -61,30 +61,30 @@ final readonly class SubmissionFlowResult
     /**
      * The steps of the wizard with the given form view.
      */
-    public static function steps(FormInterface $wizard, FormView $form, ?ReceiptInterface $receipt, bool $showReceipt, int $status = Response::HTTP_OK): self
+    public static function steps(FormInterface $hiveForm, FormView $form, ?ReceiptInterface $receipt, bool $showReceipt, int $status = Response::HTTP_OK): self
     {
-        return self::render($wizard, $wizard->getUuid(), $form, $receipt, false, $wizard->getRenderVariant()->template(), $showReceipt, $status);
+        return self::render($hiveForm, $hiveForm->getUuid(), $form, $receipt, false, $hiveForm->getRenderVariant()->template(), $showReceipt, $status);
     }
 
     /**
      * The success page, with the receipt of what was ordered when there is one to show.
      */
-    public static function completed(FormInterface $wizard, ?ReceiptInterface $summary, bool $showReceipt, ?CompletionStatus $status = null, ?string $retryToken = null): self
+    public static function completed(FormInterface $hiveForm, ?ReceiptInterface $summary, bool $showReceipt, ?CompletionStatus $status = null, ?string $retryToken = null): self
     {
-        return self::render($wizard, $wizard->getUuid(), null, $summary, true, $wizard->getRenderVariant()->template(), $showReceipt, completionStatus: $status, retryToken: $retryToken);
+        return self::render($hiveForm, $hiveForm->getUuid(), null, $summary, true, $hiveForm->getRenderVariant()->template(), $showReceipt, completionStatus: $status, retryToken: $retryToken);
     }
 
     /**
      * The reason the form takes no answers now, instead of its steps.
      */
-    public static function unavailable(FormInterface $wizard, string $reason, int $status = Response::HTTP_OK): self
+    public static function unavailable(FormInterface $hiveForm, string $reason, int $status = Response::HTTP_OK): self
     {
-        return self::render($wizard, $wizard->getUuid(), null, null, false, $wizard->getRenderVariant()->template(), false, $status, unavailable: $reason);
+        return self::render($hiveForm, $hiveForm->getUuid(), null, null, false, $hiveForm->getRenderVariant()->template(), false, $status, unavailable: $reason);
     }
 
     public static function render(
-        mixed $wizard,
-        string $wizardId,
+        mixed $hiveForm,
+        string $formId,
         ?FormView $form,
         ?ReceiptInterface $receipt,
         bool $isCompleted,
@@ -96,8 +96,8 @@ final readonly class SubmissionFlowResult
         ?string $unavailable = null,
     ): self {
         return new self(false, null, [
-            'wizard' => $wizard,
-            'wizardId' => $wizardId,
+            'hiveForm' => $hiveForm,
+            'formId' => $formId,
             'form' => $form,
             'receipt' => $receipt,
             'isCompleted' => $isCompleted,

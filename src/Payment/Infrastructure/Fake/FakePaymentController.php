@@ -31,7 +31,7 @@ final class FakePaymentController extends AbstractController
     ) {
     }
 
-    #[Route('/_wizard/fake-payment/{reference}', name: 'fw_fake_payment', methods: ['GET', 'POST'])]
+    #[Route('/_hive/fake-payment/{reference}', name: 'hive_fake_payment', methods: ['GET', 'POST'])]
     public function __invoke(Request $request, string $reference): Response
     {
         $payment = $this->uriSigner->checkRequest($request)
@@ -57,7 +57,7 @@ final class FakePaymentController extends AbstractController
         }
 
         return $this->render('@YiggleHive/payment/fake.html.twig', [
-            'wizard' => $submission->getForm(),
+            'hiveForm' => $submission->getForm(),
             'submission' => $submission,
             'outcomes' => array_keys(FakePaymentProvider::OUTCOMES),
             'action' => $request->getUri(),

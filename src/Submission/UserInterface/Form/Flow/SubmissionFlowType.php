@@ -20,6 +20,7 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
 use Yiggle\Hive\Form\Domain\Condition\VisibilityMap;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Shared\Application\Session\SubmissionFlowSession;
 use Yiggle\Hive\Submission\Application\Flow\SubmissionFlowData;
 use Yiggle\Hive\Submission\UserInterface\Form\Condition\ConditionRowAttributes;
 use Yiggle\Hive\Submission\UserInterface\Form\Type\DynamicStepType;
@@ -34,7 +35,7 @@ final class SubmissionFlowType extends AbstractFlowType
     /**
      * The posted field that names the wizard, so a page with several wizards knows which one was sent.
      */
-    public const string WIZARD_ID_FIELD = '_wizard_id';
+    public const string FORM_ID_FIELD = '_hive_form_id';
 
     public function __construct(
         private readonly RequestStack $requestStack,
@@ -47,14 +48,14 @@ final class SubmissionFlowType extends AbstractFlowType
     #[\Override]
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setRequired(['wizard']);
-        $resolver->setAllowedTypes('wizard', FormInterface::class);
+        $resolver->setRequired(['hive_form']);
+        $resolver->setAllowedTypes('hive_form', FormInterface::class);
 
         $resolver->setDefaults([
             'data_class' => null,
             'step_property_path' => '[currentStep]',
             'data_storage' => fn (Options $options): MergingSessionDataStorage => new MergingSessionDataStorage(
-                'wizard_' . $options['wizard']->getUuid(),
+                SubmissionFlowSession::answersKey($options['hive_form']->getUuid()),
                 $this->requestStack
             ),
         ]);
@@ -63,9 +64,9 @@ final class SubmissionFlowType extends AbstractFlowType
     #[\Override]
     public function buildFormFlow(FormFlowBuilderInterface $builder, array $options): void
     {
-        $wizard = $options['wizard'];
+        $hiveForm = $options['hive_form'];
 
-        $steps = $this->sortedSteps($wizard);
+        $steps = $this->sortedSteps($hiveForm);
 
         foreach ($steps as $stepEntity) {
             $uuid = $stepEntity->getUuid();
@@ -74,21 +75,21 @@ final class SubmissionFlowType extends AbstractFlowType
                 'label' => $stepEntity->getTitle(),
                 'help' => $stepEntity->getStepInstruction(),
                 'translation_domain' => 'yiggle_hive',
-                'wizard_step' => $stepEntity,
+                'step' => $stepEntity,
                 'property_path' => '[' . $uuid . ']',
-            ], skip: fn (mixed $data): bool => ! $this->visibility($wizard, $data)->isStepVisible($uuid));
+            ], skip: fn (mixed $data): bool => ! $this->visibility($hiveForm, $data)->isStepVisible($uuid));
         }
 
-        $this->addSpamChecks($builder, $wizard);
-        $builder->add(self::WIZARD_ID_FIELD, HiddenType::class, [
-            'data' => $wizard->getUuid(),
+        $this->addSpamChecks($builder, $hiveForm);
+        $builder->add(self::FORM_ID_FIELD, HiddenType::class, [
+            'data' => $hiveForm->getUuid(),
             'mapped' => false,
         ]);
 
         $builder->add('navigator', StepNavigatorType::class, [
-            'label_finish' => $wizard->getCompletionMessages()->getSubmitLabel() ?: 'yiggle_hive.submission.wizard.finish',
+            'label_finish' => $hiveForm->getCompletionMessages()->getSubmitLabel() ?: 'yiggle_hive.submission.flow.finish',
             'is_last_step' => fn (FormFlowCursor $cursor): bool => $this->isLastVisibleStep($cursor, $steps, $options['data_storage']),
-            'can_move_back' => fn (FormFlowCursor $cursor): bool => $this->hasVisiblePreviousStep($cursor, $wizard, $options['data_storage']),
+            'can_move_back' => fn (FormFlowCursor $cursor): bool => $this->hasVisiblePreviousStep($cursor, $hiveForm, $options['data_storage']),
             'finish_hint' => fn (FormFlowCursor $cursor): ?string => $this->finishHint($cursor, $steps, $options['data_storage']),
         ]);
     }
@@ -96,8 +97,8 @@ final class SubmissionFlowType extends AbstractFlowType
     #[\Override]
     public function buildViewFlow(FormView $view, FormFlowInterface $form, array $options): void
     {
-        $wizard = $options['wizard'];
-        $view->vars['step_conditions'] = $this->laterStepConditions($form->getCursor(), $this->sortedSteps($wizard), $form->getViewData());
+        $hiveForm = $options['hive_form'];
+        $view->vars['step_conditions'] = $this->laterStepConditions($form->getCursor(), $this->sortedSteps($hiveForm), $form->getViewData());
     }
 
     /**
@@ -106,13 +107,13 @@ final class SubmissionFlowType extends AbstractFlowType
     #[\Override]
     public function getBlockPrefix(): string
     {
-        return 'wizard_flow';
+        return 'hive_flow';
     }
 
     /**
      * @param FormFlowBuilderInterface<mixed> $builder
      */
-    private function addSpamChecks(FormFlowBuilderInterface $builder, FormInterface $wizard): void
+    private function addSpamChecks(FormFlowBuilderInterface $builder, FormInterface $hiveForm): void
     {
         if ($this->spamGuard?->usesHoneypot() === true) {
             // Hidden from people (and screen readers); bots that fill every field reveal themselves.
@@ -134,7 +135,7 @@ final class SubmissionFlowType extends AbstractFlowType
         if ($this->spamGuard?->usesTimeCheck() === true) {
             $builder->add(SpamGuard::OPENED, HiddenType::class, [
                 'mapped' => false,
-                'data' => $this->spamGuard->openedStamp($wizard->getUuid()),
+                'data' => $this->spamGuard->openedStamp($hiveForm->getUuid()),
             ]);
         }
     }
@@ -142,9 +143,9 @@ final class SubmissionFlowType extends AbstractFlowType
     /**
      * @return list<Step>
      */
-    private function sortedSteps(FormInterface $wizard): array
+    private function sortedSteps(FormInterface $hiveForm): array
     {
-        $steps = \iterator_to_array($wizard->getSteps(), false);
+        $steps = \iterator_to_array($hiveForm->getSteps(), false);
         usort($steps, static fn (Step $a, Step $b): int => $a->getPosition() <=> $b->getPosition());
 
         return $steps;
@@ -174,9 +175,9 @@ final class SubmissionFlowType extends AbstractFlowType
         return $conditions;
     }
 
-    private function visibility(FormInterface $wizard, mixed $data): VisibilityMap
+    private function visibility(FormInterface $hiveForm, mixed $data): VisibilityMap
     {
-        return $this->conditionEvaluator->visibleFields($wizard, SubmissionFlowData::fromArray(\is_array($data) ? $data : [])->steps);
+        return $this->conditionEvaluator->visibleFields($hiveForm, SubmissionFlowData::fromArray(\is_array($data) ? $data : [])->steps);
     }
 
     /**
@@ -233,9 +234,9 @@ final class SubmissionFlowType extends AbstractFlowType
         return $this->conditionRowAttributes->forLaterSteps($steps[$current]->getUuid(), $conditions, $answers);
     }
 
-    private function hasVisiblePreviousStep(FormFlowCursor $cursor, FormInterface $wizard, DataStorageInterface $storage): bool
+    private function hasVisiblePreviousStep(FormFlowCursor $cursor, FormInterface $hiveForm, DataStorageInterface $storage): bool
     {
-        $visibility = $this->visibility($wizard, $storage->load());
+        $visibility = $this->visibility($hiveForm, $storage->load());
         return array_any(\array_slice($cursor->getSteps(), 0, $cursor->getStepIndex()), fn ($stepUuid): bool => $visibility->isStepVisible($stepUuid));
     }
 }

@@ -14,7 +14,7 @@ enum RenderVariant: string
 
     public function template(): string
     {
-        return sprintf('@YiggleHive/submission/wizard/variants/%s.html.twig', $this->value);
+        return sprintf('@YiggleHive/submission/flow/variants/%s.html.twig', $this->value);
     }
 
     public function label(): string

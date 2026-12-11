@@ -3,9 +3,9 @@ import { isSatisfied } from './condition_rules.js';
 import { laterStepVisibility } from './stepper.js';
 
 const CURRENT_ROW = '@row';
-const TOP_LEVEL_SELECTOR = '[data-yw-condition-name]:not([data-yw-condition-row])';
-const ROW_FIELD_SELECTOR = '[data-yw-condition-row]';
-const REPEATABLE_ROW_SELECTOR = '[data-yw-repeatable-target="row"]';
+const TOP_LEVEL_SELECTOR = '[data-hive-condition-name]:not([data-hive-condition-row])';
+const ROW_FIELD_SELECTOR = '[data-hive-condition-row]';
+const REPEATABLE_ROW_SELECTOR = '[data-hive-repeatable-target="row"]';
 const INPUT_SELECTOR = 'input, select, textarea';
 
 export default class extends Controller {
@@ -22,8 +22,8 @@ export default class extends Controller {
   refresh({ initial = false } = {}) {
     const answers = {};
     this.element
-      .querySelectorAll('[data-yw-condition], [data-yw-option-condition]')
-      .forEach((element) => this.mergeExternal(answers, this.parse(element.dataset.ywCondition ?? element.dataset.ywOptionCondition)));
+      .querySelectorAll('[data-hive-condition], [data-hive-option-condition]')
+      .forEach((element) => this.mergeExternal(answers, this.parse(element.dataset.hiveCondition ?? element.dataset.hiveOptionCondition)));
 
     let changed = false;
     this.element.querySelectorAll(TOP_LEVEL_SELECTOR).forEach((row) => {
@@ -36,9 +36,9 @@ export default class extends Controller {
       changed = this.refreshRepeatableRows(row, answers) || changed;
       changed = this.applyOptions(row, answers) || changed;
 
-      const step = row.dataset.ywConditionStep;
+      const step = row.dataset.hiveConditionStep;
       answers[step] ??= {};
-      answers[step][row.dataset.ywConditionName] = this.valueOf(row);
+      answers[step][row.dataset.hiveConditionName] = this.valueOf(row);
     });
 
     this.updateNextLabel(answers);
@@ -49,10 +49,10 @@ export default class extends Controller {
     }
   }
 
-  // "Next" finishes the wizard when every later step is skipped; the server decides, this only shows it.
+  // "Next" finishes the form when every later step is skipped; the server decides, this only shows it.
   updateNextLabel(answers) {
-    this.element.querySelectorAll('[data-yw-finish-hint]').forEach((button) => {
-      const hint = this.parse(button.dataset.ywFinishHint);
+    this.element.querySelectorAll('[data-hive-finish-hint]').forEach((button) => {
+      const hint = this.parse(button.dataset.hiveFinishHint);
       if (!hint || !Array.isArray(hint.steps)) {
         return;
       }
@@ -60,7 +60,7 @@ export default class extends Controller {
       const context = { ...answers };
       this.mergeExternal(context, hint);
       const finishes = hint.steps.every((conditions) => !isSatisfied(conditions, context));
-      const label = finishes ? button.dataset.ywFinishLabel : button.dataset.ywNextLabel;
+      const label = finishes ? button.dataset.hiveFinishLabel : button.dataset.hiveNextLabel;
       if (label && button.textContent.trim() !== label) {
         button.textContent = label;
       }
@@ -69,19 +69,19 @@ export default class extends Controller {
 
   // Shows the later steps the current answers lead to; the server decides again on every step.
   updateStepper(answers, initial) {
-    const header = this.element.querySelector('[data-yw-stepper]');
+    const header = this.element.querySelector('[data-hive-stepper]');
     if (!header) {
       return;
     }
 
-    const items = [...header.querySelectorAll('li[data-yw-step-condition]')];
+    const items = [...header.querySelectorAll('li[data-hive-step-condition]')];
     const visibility = laterStepVisibility(
-      items.map((item) => ({ uuid: item.dataset.ywStep, conditions: this.parse(item.dataset.ywStepCondition) ?? {} })),
+      items.map((item) => ({ uuid: item.dataset.hiveStep, conditions: this.parse(item.dataset.hiveStepCondition) ?? {} })),
       answers,
     );
 
-    header.querySelectorAll('[data-yw-step]').forEach((element) => {
-      const visible = visibility.get(element.dataset.ywStep);
+    header.querySelectorAll('[data-hive-step]').forEach((element) => {
+      const visible = visibility.get(element.dataset.hiveStep);
       if (visible === undefined || element.hidden === !visible) {
         return;
       }
@@ -93,9 +93,9 @@ export default class extends Controller {
       }
     });
 
-    const visibleItems = [...header.querySelectorAll('li[data-yw-step]')].filter((item) => !item.hidden);
+    const visibleItems = [...header.querySelectorAll('li[data-hive-step]')].filter((item) => !item.hidden);
     visibleItems.forEach((item, index) => {
-      const number = item.querySelector('[data-yw-step-number]');
+      const number = item.querySelector('[data-hive-step-number]');
       if (number && number.textContent !== String(index + 1)) {
         number.textContent = String(index + 1);
       }
@@ -104,7 +104,7 @@ export default class extends Controller {
     const count = String(visibleItems.length);
     header.hidden = visibleItems.length < 2;
     // Only write changed text: the MutationObserver would otherwise refresh again on every write.
-    header.querySelectorAll('[data-yw-stepper-total]').forEach((total) => {
+    header.querySelectorAll('[data-hive-stepper-total]').forEach((total) => {
       if (total.textContent !== count) {
         total.textContent = count;
       }
@@ -113,7 +113,7 @@ export default class extends Controller {
     const bar = header.querySelector('[role="progressbar"]');
     if (bar) {
       bar.setAttribute('aria-valuemax', count);
-      bar.setAttribute('aria-valuetext', (header.dataset.ywProgressText ?? '').replace('__count__', count));
+      bar.setAttribute('aria-valuetext', (header.dataset.hiveProgressText ?? '').replace('__count__', count));
     }
   }
 
@@ -130,7 +130,7 @@ export default class extends Controller {
 
         if (visible) {
           changed = this.applyOptions(field, context) || changed;
-          rowAnswers[field.dataset.ywConditionName] = this.valueOf(field);
+          rowAnswers[field.dataset.hiveConditionName] = this.valueOf(field);
         }
       });
     });
@@ -147,12 +147,12 @@ export default class extends Controller {
   applyOptions(row, answers) {
     let changed = false;
 
-    row.querySelectorAll('[data-yw-option-condition]').forEach((option) => {
+    row.querySelectorAll('[data-hive-option-condition]').forEach((option) => {
       if (option.closest(ROW_FIELD_SELECTOR) !== row.closest(ROW_FIELD_SELECTOR)) {
         return;
       }
 
-      const conditions = this.parse(option.dataset.ywOptionCondition);
+      const conditions = this.parse(option.dataset.hiveOptionCondition);
       const visible = conditions === null || isSatisfied(conditions, answers);
       const target = option.tagName === 'OPTION' ? option : option.closest('label') ?? option.parentElement;
 
@@ -170,7 +170,7 @@ export default class extends Controller {
   }
 
   conditionsFor(row) {
-    return this.parse(row.dataset.ywCondition);
+    return this.parse(row.dataset.hiveCondition);
   }
 
   parse(json) {
@@ -198,10 +198,10 @@ export default class extends Controller {
     row.querySelectorAll(INPUT_SELECTOR).forEach((input) => {
       if (!visible && !input.disabled) {
         input.disabled = true;
-        input.dataset.ywConditionDisabled = '1';
-      } else if (visible && input.dataset.ywConditionDisabled) {
+        input.dataset.hiveConditionDisabled = '1';
+      } else if (visible && input.dataset.hiveConditionDisabled) {
         input.disabled = false;
-        delete input.dataset.ywConditionDisabled;
+        delete input.dataset.hiveConditionDisabled;
       }
     });
 
@@ -210,9 +210,9 @@ export default class extends Controller {
 
   // Mirrors the model value Symfony produces after reverse-transforming the submitted value.
   valueOf(row) {
-    const repeatable = row.querySelector('[data-controller~="yw-repeatable"]');
+    const repeatable = row.querySelector('[data-controller~="hive-repeatable"]');
     if (repeatable) {
-      return [...repeatable.querySelectorAll('[data-yw-repeatable-target="row"]')].map(() => ({}));
+      return [...repeatable.querySelectorAll('[data-hive-repeatable-target="row"]')].map(() => ({}));
     }
 
     const inputs = [...row.querySelectorAll(INPUT_SELECTOR)].filter((input) => input.type !== 'hidden' && input.type !== 'submit');

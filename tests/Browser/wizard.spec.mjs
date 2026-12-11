@@ -9,7 +9,7 @@ test('a visitor completes a two-step form inside its Turbo frame', async ({ page
   await page.context().clearCookies();
 
   const cspViolations = await withStrictCsp(page);
-  const wizard = `turbo-frame#wizard-frame-${id}`;
+  const wizard = `turbo-frame#hive-frame-${id}`;
   await page.goto(`/fw-browser-smoke/${id}`);
   const frame = page.locator(wizard);
   await expect(frame).toBeVisible();
@@ -27,7 +27,7 @@ test('a visitor completes a two-step form inside its Turbo frame', async ({ page
   // Without the browser's own check the server answers, as it does for a visitor without JavaScript.
   await city.evaluate((input) => input.removeAttribute('required'));
   await frame.getByRole('button', { name: 'Submit' }).click();
-  await expect(frame.locator('[data-yw-error-summary]')).toBeFocused();
+  await expect(frame.locator('[data-hive-error-summary]')).toBeFocused();
   await expectAccessible(page, wizard, 'step 2 with errors');
 
   await city.fill('London');
@@ -46,19 +46,19 @@ test('the order summary announces a new total without breaking the CSP', async (
   await page.context().clearCookies();
 
   const cspViolations = await withStrictCsp(page);
-  const wizard = `turbo-frame#wizard-frame-${id}`;
+  const wizard = `turbo-frame#hive-frame-${id}`;
   await page.goto(`/fw-browser-smoke/${id}`);
   const frame = page.locator(wizard);
-  await expect(frame.locator('.yw-order-summary').first()).toBeVisible();
+  await expect(frame.locator('.hive-order-summary').first()).toBeVisible();
 
   await frame.getByLabel('Adult').check();
-  const announcer = page.locator('#wizard-receipt-announcer');
+  const announcer = page.locator('#hive-receipt-announcer');
   await expect(announcer).toHaveAttribute('aria-live', 'polite');
   await expect(announcer).toContainText('25.00');
 
   await frame.getByLabel('Child').check();
   await expect(announcer).toContainText('12.50');
-  await expect(frame.locator('#wizard-receipt-container .yw-receipt-total-value')).toContainText('12.50');
+  await expect(frame.locator('#hive-receipt-container .hive-receipt-total-value')).toContainText('12.50');
   await expectAccessible(page, wizard, 'the order summary after a live update');
   expect(cspViolations).toEqual([]);
 });

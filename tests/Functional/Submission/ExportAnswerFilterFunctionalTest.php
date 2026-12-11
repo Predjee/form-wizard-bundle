@@ -114,7 +114,7 @@ final class ExportAnswerFilterFunctionalTest extends FunctionalTestCase
         $participants = new Field('export-filter-participants');
         $participants->rename('participants');
         $participants->relabel('Participants');
-        $participants->changeType('wizard_repeatable_group');
+        $participants->changeType('repeatable_group');
         $participants->configure([
             'rowFields' => [
                 [

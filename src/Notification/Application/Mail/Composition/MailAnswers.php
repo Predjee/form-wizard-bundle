@@ -34,10 +34,10 @@ final readonly class MailAnswers
      *
      * @return list<array{label: string, value: string, width: int, files: list<array{name: string, url: string|null}>|null}>
      */
-    public function fields(FormInterface $wizard, SubmissionInterface $submission, array $visibleData, bool $isAdmin): array
+    public function fields(FormInterface $form, SubmissionInterface $submission, array $visibleData, bool $isAdmin): array
     {
         $fields = [];
-        foreach ($wizard->getSteps() as $step) {
+        foreach ($form->getSteps() as $step) {
             $stepData = $visibleData[$step->getUuid()] ?? [];
             if (! \is_array($stepData)) {
                 continue;
@@ -67,10 +67,10 @@ final readonly class MailAnswers
      *
      * @return list<FileReference>
      */
-    public function attachments(FormInterface $wizard, array $visibleData): array
+    public function attachments(FormInterface $form, array $visibleData): array
     {
         $attachments = [];
-        foreach ($wizard->getSteps() as $step) {
+        foreach ($form->getSteps() as $step) {
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
                 if ($this->fileAnswer($field->getType())?->adminMail($field->getConfig()) === FileUploadAdminMail::Attachment) {

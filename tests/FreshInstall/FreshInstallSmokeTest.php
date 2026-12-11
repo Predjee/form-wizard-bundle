@@ -61,7 +61,7 @@ final class FreshInstallSmokeTest extends SuluTestCase
                 'email' => 'ada@example.com',
             ],
         ]);
-        self::assertStringEndsWith('/_wizard/' . $formId, $target);
+        self::assertStringEndsWith('/_hive/form/' . $formId, $target);
 
         /** @var EntityManagerInterface $em */
         $em = self::getContainer()->get('doctrine.orm.entity_manager');

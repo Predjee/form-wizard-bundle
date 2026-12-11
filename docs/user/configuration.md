@@ -62,12 +62,12 @@ yiggle_hive:
 ```
 
 To change the default template for the whole site, override it the standard Symfony way: copy
-`templates/notification/mail/wizard_mail.html.twig` (and `wizard_mail.txt.twig`) from the bundle to
-`templates/bundles/YiggleHiveBundle/notification/mail/`. A template receives `wizard`, `branding` (`brandColor`,
+`templates/notification/mail/form_mail.html.twig` (and `form_mail.txt.twig`) from the bundle to
+`templates/bundles/YiggleHiveBundle/notification/mail/`. A template receives `hiveForm`, `branding` (`brandColor`,
 `logoUrl`, `footerText`), `senderName`, `introText`, `introPlain`, `fields`, `showData`, `receipt`, `currency` and
 `reference`; with payments also `paymentStatus` and `paymentUrl` (use `|default(null)`, they are absent otherwise).
 
-## Look of the wizard
+## Look of the form
 
 | Option | Default | Change it when |
 |--------|---------|----------------|
@@ -87,7 +87,7 @@ Developers who want to change the markup itself: see the [developer guide](../de
 
 | Option | Default | Change it when |
 |--------|---------|----------------|
-| `uploads.directory` | `%kernel.project_dir%/var/form_wizard_uploads` | The default is not writable or not kept between deploys. Keep it outside the web root. |
+| `uploads.directory` | `%kernel.project_dir%/var/hive_uploads` | The default is not writable or not kept between deploys. Keep it outside the web root. |
 | `uploads.filesystem` | `null` | Files must go to S3 or another storage. Set the service id of a `League\Flysystem\FilesystemOperator`; `directory` is then ignored. |
 | `uploads.max_file_size_mb` | `10` | You allow larger or want smaller files. Editors can only choose a lower limit per field. |
 

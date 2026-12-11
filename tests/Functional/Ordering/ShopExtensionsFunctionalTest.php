@@ -37,7 +37,7 @@ final class ShopExtensionsFunctionalTest extends FunctionalTestCase
 {
     public function testTheCartsLinesArePricedStoredAndReservedWithTheChosenOption(): void
     {
-        $this->wizard(WorkshopFormKind::KEY);
+        $this->hiveForm(WorkshopFormKind::KEY);
         $this->cart()->fillWithMaterials();
 
         $this->post('morning');
@@ -64,7 +64,7 @@ final class ShopExtensionsFunctionalTest extends FunctionalTestCase
     #[DataProvider('misbehavingCarts')]
     public function testAMisbehavingCartAddsNothing(\Closure $misbehave): void
     {
-        $this->wizard(WorkshopFormKind::KEY);
+        $this->hiveForm(WorkshopFormKind::KEY);
         $misbehave($this->cart());
         $this->expectOutputRegex('/Order line source "workshop_cart" .*; it adds no lines to the order/');
 
@@ -98,7 +98,7 @@ final class ShopExtensionsFunctionalTest extends FunctionalTestCase
 
     public function testFormsOfAnotherKindGetNoCartLines(): void
     {
-        $this->wizard(DefaultFormKind::KEY);
+        $this->hiveForm(DefaultFormKind::KEY);
         $this->cart()->fillWithMaterials();
 
         $this->post('evening');
@@ -134,13 +134,13 @@ final class ShopExtensionsFunctionalTest extends FunctionalTestCase
 
     private function post(string $session): void
     {
-        $crawler = $this->client->request('GET', '/_wizard/workshops');
+        $crawler = $this->client->request('GET', '/_hive/form/workshops');
         $form = $crawler->filter('button[name$="[finish]"]')->form();
         $values = $form->getPhpValues();
-        self::assertIsArray($values['wizard_flow']);
-        self::assertIsArray($values['wizard_flow']['only']);
-        $values['wizard_flow']['only'] = [
-            ...$values['wizard_flow']['only'],
+        self::assertIsArray($values['hive_flow']);
+        self::assertIsArray($values['hive_flow']['only']);
+        $values['hive_flow']['only'] = [
+            ...$values['hive_flow']['only'],
             'session' => $session,
         ];
         $this->client->request('POST', $form->getUri(), $values);
@@ -165,17 +165,17 @@ final class ShopExtensionsFunctionalTest extends FunctionalTestCase
         return $submissions[0];
     }
 
-    private function wizard(string $kind): void
+    private function hiveForm(string $kind): void
     {
         $this->client->disableReboot();
         $this->em->persist(new ShopSettings());
-        $wizard = new Form('workshops', $kind);
-        $wizard->rename('Workshops');
-        $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)));
-        $wizard->changeMailSettings($wizard->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true)->withFromEmail('shop@example.test'));
+        $hiveForm = new Form('workshops', $kind);
+        $hiveForm->rename('Workshops');
+        $this->em->persist(new FormPaymentSettings($hiveForm, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true)->withFromEmail('shop@example.test'));
         $step = new Step('only');
         $step->retitle('Only');
-        $wizard->addStep($step);
+        $hiveForm->addStep($step);
 
         $field = new Field('session-field');
         $field->rename('session');
@@ -187,7 +187,7 @@ final class ShopExtensionsFunctionalTest extends FunctionalTestCase
         ]);
         $step->addStepField(new StepField($step, $field));
         $this->em->persist($field);
-        $this->em->persist($wizard);
+        $this->em->persist($hiveForm);
         $this->em->flush();
         // Forms are read fresh, as on a real request, so the source fills the options.
         $this->em->clear();

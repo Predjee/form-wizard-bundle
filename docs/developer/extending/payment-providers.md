@@ -68,7 +68,7 @@ final readonly class AcmePayProvider implements PaymentProviderInterface
             'currency' => $payment->getCurrency(),
             'description' => $submission->getForm()->getTitle(),
             'redirect_url' => $this->returnUrls->buildSignedFinalUrl($returnUrl, $submission->getUuid(), $submission->getForm()->getUuid()),
-            'webhook_url' => $this->urls->generate('fw_wizard_payment_webhook', ['provider' => self::ALIAS], UrlGeneratorInterface::ABSOLUTE_URL),
+            'webhook_url' => $this->urls->generate('hive_payment_webhook', ['provider' => self::ALIAS], UrlGeneratorInterface::ABSOLUTE_URL),
         ]])->toArray();
 
         $payment->recordCheckout((string) $response['id'], (string) $response['checkout_url']);
@@ -106,7 +106,7 @@ key; `isEnabled()` may return `false` when the key is missing, which hides the p
   with a retry.
 - **`fetchStatus()`** returns the provider's current status. Throw on API errors instead of guessing: the webhook
   then answers 500 and the provider retries, rather than a paid submission being marked failed.
-- **Webhook.** The provider posts to `fw_wizard_payment_webhook` (`/wizard/webhook/{provider}`) with the transaction
+- **Webhook.** The provider posts to `hive_payment_webhook` (`/_hive/webhook/{provider}`) with the transaction
   id as `id` in the form body, the query or a JSON body. The bundle never trusts the request: it calls
   `fetchStatus()` and applies the result.
 - **Return.** Send the visitor back to the signed URL from `buildSignedFinalUrl()`. The return page also calls
@@ -142,7 +142,7 @@ public function fetchRefundStatus(SubmissionPaymentInterface $payment, string $r
 - **The idempotency key** is the same when the bundle retries a refund it could not deliver. Pass it on, so a retry
   never sends money twice. Throw when the provider cannot be reached: the refund stays pending and is sent again.
 - **Status.** Return `Pending` while the money is on its way. The bundle asks `fetchRefundStatus()` again when your
-  webhook calls `/wizard/webhook/{provider}` for the payment; only `Refunded` issues the credit note and the mail.
+  webhook calls `/_hive/webhook/{provider}` for the payment; only `Refunded` issues the credit note and the mail.
 
 ## What the bundle guarantees
 

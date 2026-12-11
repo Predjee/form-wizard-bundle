@@ -29,9 +29,9 @@ final readonly class DiscountCodeField
     /**
      * @return array{0: class-string<TextType>, 1: array<string, mixed>}|null null when the form takes no codes
      */
-    public function definition(FormInterface $wizard): ?array
+    public function definition(FormInterface $form): ?array
     {
-        if (! $this->discounts->acceptsCodes($wizard)) {
+        if (! $this->discounts->acceptsCodes($form)) {
             return null;
         }
 
@@ -41,8 +41,8 @@ final readonly class DiscountCodeField
             'translation_domain' => 'yiggle_hive',
             'required' => false,
             'row_attr' => [
-                'class' => 'yw-field',
-                'data-yw-width' => 6,
+                'class' => 'hive-field',
+                'data-hive-width' => 6,
             ],
             'attr' => [
                 'autocomplete' => 'off',
@@ -52,13 +52,13 @@ final readonly class DiscountCodeField
             ],
             'constraints' => [
                 new Assert\Length(max: 64),
-                new Assert\Callback(fn (mixed $code, ExecutionContextInterface $context) => $this->validate($wizard, $code, $context)),
+                new Assert\Callback(fn (mixed $code, ExecutionContextInterface $context) => $this->validate($form, $code, $context)),
             ],
         ]];
     }
 
     // The same message for unknown, expired and used-up codes, so trying codes reveals nothing.
-    private function validate(FormInterface $wizard, mixed $code, ExecutionContextInterface $context): void
+    private function validate(FormInterface $form, mixed $code, ExecutionContextInterface $context): void
     {
         if (! \is_string($code) || trim($code) === '') {
             return;
@@ -70,7 +70,7 @@ final readonly class DiscountCodeField
             return;
         }
 
-        if ($this->codes->usable($wizard, $code) === null) {
+        if ($this->codes->usable($form, $code) === null) {
             $context->addViolation($this->translator->trans(DiscountResolver::INVALID_MESSAGE, [], 'yiggle_hive'));
         }
     }

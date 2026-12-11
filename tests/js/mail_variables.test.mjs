@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { generalVariables, insertAt, mailVariables, setFieldTypes, setGeneralVariables } from '../../assets/admin/notification/mail/mailVariables.js';
 
-setFieldTypes({ content_block: { answers: false, rows: false }, wizard_repeatable_group: { answers: true, rows: true }, acme_list: { answers: true, rows: true } });
+setFieldTypes({ content_block: { answers: false, rows: false }, repeatable_group: { answers: true, rows: true }, acme_list: { answers: true, rows: true } });
 
 const labels = { step: 'Step', general: { reference: 'Reference', date: 'Date', total: 'Total', payment_status: 'Status', form: 'Form' } };
 
@@ -35,7 +35,7 @@ test('text blocks are not offered as variables', () => {
 });
 
 test('repeatable groups offer a repeat block, a list, the count and their row fields', () => {
-  const steps = [{ fields: [{ name: 'participants', label: 'Participants', type: 'wizard_repeatable_group', rowFields: [{ name: 'firstName', label: 'First name' }, { name: 'distance' }] }] }];
+  const steps = [{ fields: [{ name: 'participants', label: 'Participants', type: 'repeatable_group', rowFields: [{ name: 'firstName', label: 'First name' }, { name: 'distance' }] }] }];
   const groupLabels = { ...labels, group: { repeat: 'repeat', list: 'list', count: 'count', all: 'all', in_block: 'in block' } };
 
   const texts = mailVariables(steps, groupLabels, true).slice(5).map((variable) => variable.token);
@@ -56,7 +56,7 @@ test('repeatable groups offer a repeat block, a list, the count and their row fi
 test('a row field with the same name as a form field is still offered inside the repeat block', () => {
   const steps = [
     { fields: [{ name: 'lastName', label: 'Last name' }] },
-    { fields: [{ name: 'participants', type: 'wizard_repeatable_group', rowFields: [{ name: 'lastName', label: 'Last name' }] }] },
+    { fields: [{ name: 'participants', type: 'repeatable_group', rowFields: [{ name: 'lastName', label: 'Last name' }] }] },
   ];
   const groupLabels = { ...labels, group: { repeat: 'repeat', list: 'list', count: 'count', all: 'all', in_block: 'in block' } };
 

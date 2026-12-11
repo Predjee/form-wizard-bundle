@@ -6,13 +6,13 @@
             <{{ hive_heading() }} class="{{ hive_class('status_title') }}">{{ 'yiggle_hive.commerce.payment.refunded_title'|trans }}</{{ hive_heading() }}>
             <p class="{{ hive_class('status_text') }}">{{ 'yiggle_hive.commerce.payment.refunded_text'|trans }}</p>
         {% else %}
-            <{{ hive_heading() }} class="{{ hive_class('status_title') }}">{{ pending ? (wizard.completionMessages.paymentPendingTitle ?: 'yiggle_hive.commerce.payment.pending_title'|trans) : (wizard.completionMessages.paymentFailedTitle ?: 'yiggle_hive.commerce.payment.failed_title'|trans) }}</{{ hive_heading() }}>
-            <p class="{{ hive_class('status_text') }}">{{ pending ? (wizard.completionMessages.paymentPendingText ?: 'yiggle_hive.commerce.payment.pending_text'|trans) : (wizard.completionMessages.paymentFailedText ?: 'yiggle_hive.commerce.payment.failed_text'|trans) }}</p>
+            <{{ hive_heading() }} class="{{ hive_class('status_title') }}">{{ pending ? (hiveForm.completionMessages.paymentPendingTitle ?: 'yiggle_hive.commerce.payment.pending_title'|trans) : (hiveForm.completionMessages.paymentFailedTitle ?: 'yiggle_hive.commerce.payment.failed_title'|trans) }}</{{ hive_heading() }}>
+            <p class="{{ hive_class('status_text') }}">{{ pending ? (hiveForm.completionMessages.paymentPendingText ?: 'yiggle_hive.commerce.payment.pending_text'|trans) : (hiveForm.completionMessages.paymentFailedText ?: 'yiggle_hive.commerce.payment.failed_text'|trans) }}</p>
         {% endif %}
         {% if retryToken %}
             <form method="post" class="{{ hive_class('status_actions') }}">
                 <input type="hidden" name="_token" value="{{ retryToken }}">
-                <button class="{{ hive_class('button_primary') }}" type="submit" name="fw_retry" value="1">{{ 'yiggle_hive.commerce.payment.retry'|trans }}</button>
+                <button class="{{ hive_class('button_primary') }}" type="submit" name="hive_retry" value="1">{{ 'yiggle_hive.commerce.payment.retry'|trans }}</button>
             </form>
         {% endif %}
     </div>

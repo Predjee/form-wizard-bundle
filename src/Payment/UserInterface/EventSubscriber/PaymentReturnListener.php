@@ -61,14 +61,14 @@ final readonly class PaymentReturnListener
      */
     private function returningSubmission(Request $request): ?SubmissionInterface
     {
-        $wizardId = $request->query->getString(SubmissionFlowQuery::WIZARD_ID);
+        $formId = $request->query->getString(SubmissionFlowQuery::FORM_ID);
         $submissionUuid = $request->query->getString(SubmissionFlowQuery::SUBMISSION);
-        if ($wizardId === '' || $submissionUuid === '' || ! $this->returnUrlService->isValidSignedReturnUrl($request->getUri(), $request->getHost())) {
+        if ($formId === '' || $submissionUuid === '' || ! $this->returnUrlService->isValidSignedReturnUrl($request->getUri(), $request->getHost())) {
             return null;
         }
         $submission = $this->submissions->findByUuid($submissionUuid);
 
-        return $submission !== null && $submission->getForm()->getUuid() === $wizardId ? $submission : null;
+        return $submission !== null && $submission->getForm()->getUuid() === $formId ? $submission : null;
     }
 
     /**
@@ -77,7 +77,7 @@ final readonly class PaymentReturnListener
      */
     private function withoutReturnParameters(Request $request): string
     {
-        $params = array_diff_key($request->query->all(), array_flip([SubmissionFlowQuery::SUBMISSION, SubmissionFlowQuery::WIZARD_ID, SubmissionFlowQuery::SIGNATURE, SubmissionFlowQuery::EXPIRATION]));
+        $params = array_diff_key($request->query->all(), array_flip([SubmissionFlowQuery::SUBMISSION, SubmissionFlowQuery::FORM_ID, SubmissionFlowQuery::SIGNATURE, SubmissionFlowQuery::EXPIRATION]));
         $url = $request->getSchemeAndHttpHost() . $request->getBaseUrl() . $request->getPathInfo();
 
         return $params === [] ? $url : $url . '?' . http_build_query($params);

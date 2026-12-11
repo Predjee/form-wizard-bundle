@@ -27,16 +27,16 @@ final readonly class PaymentCompletionGate implements CompletionGateInterface
     ) {
     }
 
-    public function holds(FormInterface $wizard, SubmissionInterface $submission): bool
+    public function holds(FormInterface $form, SubmissionInterface $submission): bool
     {
-        return $this->paymentSettings->settingsFor($wizard)->getPaymentMode() === PaymentMode::Online
+        return $this->paymentSettings->settingsFor($form)->getPaymentMode() === PaymentMode::Online
             && ($submission->getTotalAmountMinor() ?? 0) > 0;
     }
 
-    public function start(FormInterface $wizard, SubmissionInterface $submission): string
+    public function start(FormInterface $form, SubmissionInterface $submission): string
     {
         try {
-            return $this->paymentInitiator->startPayment($wizard, $submission);
+            return $this->paymentInitiator->startPayment($form, $submission);
         } catch (\Throwable $e) {
             // The initiator has marked the attempt failed and dispatched PaymentFailedEvent.
             throw new CompletionStartFailed($submission->getUuid(), $e);

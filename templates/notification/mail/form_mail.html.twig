@@ -24,9 +24,9 @@
                 <tr>
                     <td style="padding:32px 40px;">
                         {% if branding.logoUrl|default(null) %}
-                            <p style="margin:0 0 24px;"><img src="{{ branding.logoUrl }}" alt="{{ senderName|default(wizard.title) }}" style="max-width:200px; max-height:80px; height:auto; border:0;"></p>
+                            <p style="margin:0 0 24px;"><img src="{{ branding.logoUrl }}" alt="{{ senderName|default(hiveForm.title) }}" style="max-width:200px; max-height:80px; height:auto; border:0;"></p>
                         {% endif %}
-                        <h1 style="margin:0 0 20px; font-size:22px; color:{{ c.text }};">{{ wizard.title }}</h1>
+                        <h1 style="margin:0 0 20px; font-size:22px; color:{{ c.text }};">{{ hiveForm.title }}</h1>
 
                         {% if introText %}
                             <p style="font-size:15px; color:{{ c.body }}; line-height:1.7; white-space:pre-wrap;">{{ introText|sanitize_html('yiggle_hive.admin_html') }}</p>
@@ -172,7 +172,7 @@
                             {% if branding.footerText|default(null) %}
                                 {{ branding.footerText|nl2br }}
                             {% else %}
-                                &copy; {{ "now"|date("Y") }} {{ senderName|default(wizard.mailSettings.fromName) }}
+                                &copy; {{ "now"|date("Y") }} {{ senderName|default(hiveForm.mailSettings.fromName) }}
                             {% endif %}
                         </p>
                     </td>

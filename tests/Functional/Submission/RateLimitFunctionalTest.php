@@ -51,7 +51,7 @@ final class RateLimitFunctionalTest extends FunctionalTestCase
         $this->finish($lastStep, 'wizard-second');
 
         self::assertResponseStatusCodeSame(Response::HTTP_TOO_MANY_REQUESTS);
-        self::assertSelectorTextContains('[data-yw-error-summary]', self::RATE_LIMITED);
+        self::assertSelectorTextContains('[data-hive-error-summary]', self::RATE_LIMITED);
         self::assertSame(RateLimitTestKernel::MAX_COMPLETIONS, $this->submissions());
     }
 
@@ -62,7 +62,7 @@ final class RateLimitFunctionalTest extends FunctionalTestCase
         $crawler = $this->next($this->open('wizard-second'), 'wizard-second');
 
         self::assertResponseStatusCodeSame(Response::HTTP_TOO_MANY_REQUESTS);
-        self::assertSelectorTextContains('[data-yw-error-summary]', self::RATE_LIMITED);
+        self::assertSelectorTextContains('[data-hive-error-summary]', self::RATE_LIMITED);
         self::assertCount(1, $crawler->filter('input[name="' . self::fieldName('wizard-second', 'contact', 'name') . '"]'));
         self::assertCount(0, $crawler->filter('[name="' . self::fieldName('wizard-second', 'details', 'comment') . '"]'));
     }
@@ -73,39 +73,39 @@ final class RateLimitFunctionalTest extends FunctionalTestCase
         return RateLimitTestKernel::class;
     }
 
-    private function complete(string $wizard): void
+    private function complete(string $hiveForm): void
     {
-        $lastStep = $this->next($this->open($wizard), $wizard);
+        $lastStep = $this->next($this->open($hiveForm), $hiveForm);
         self::assertResponseIsSuccessful();
 
-        $this->finish($lastStep, $wizard);
+        $this->finish($lastStep, $hiveForm);
     }
 
-    private function finish(Crawler $lastStep, string $wizard): void
+    private function finish(Crawler $lastStep, string $hiveForm): void
     {
         $this->client->submit($lastStep->filter('button[name$="[finish]"]')->form([
-            self::fieldName($wizard, 'details', 'comment') => 'Hello',
+            self::fieldName($hiveForm, 'details', 'comment') => 'Hello',
         ]));
     }
 
-    private function open(string $wizard): Crawler
+    private function open(string $hiveForm): Crawler
     {
-        $crawler = $this->client->request('GET', '/test-wizard/' . $wizard);
+        $crawler = $this->client->request('GET', '/test-wizard/' . $hiveForm);
         self::assertResponseIsSuccessful();
 
         return $crawler;
     }
 
-    private function next(Crawler $firstStep, string $wizard): Crawler
+    private function next(Crawler $firstStep, string $hiveForm): Crawler
     {
         return $this->client->submit($firstStep->filter('button[name$="[next]"]')->form([
-            self::fieldName($wizard, 'contact', 'name') => 'Ada',
+            self::fieldName($hiveForm, 'contact', 'name') => 'Ada',
         ]));
     }
 
-    private static function fieldName(string $wizard, string $step, string $field): string
+    private static function fieldName(string $hiveForm, string $step, string $field): string
     {
-        return 'wizard_flow[' . $wizard . '-' . $step . '][' . $field . ']';
+        return 'hive_flow[' . $hiveForm . '-' . $step . '][' . $field . ']';
     }
 
     private function submissions(): int
@@ -115,22 +115,22 @@ final class RateLimitFunctionalTest extends FunctionalTestCase
 
     private function createWizard(string $uuid): void
     {
-        $wizard = new Form($uuid);
-        $wizard->rename('Rate limit ' . $uuid);
+        $hiveForm = new Form($uuid);
+        $hiveForm->rename('Rate limit ' . $uuid);
 
         $contact = new Step($uuid . '-contact');
         $contact->retitle('Contact');
         $contact->placeAt(0);
-        $wizard->addStep($contact);
+        $hiveForm->addStep($contact);
         $this->addTextField($contact, $uuid . '-name', 'name', 'Name');
 
         $details = new Step($uuid . '-details');
         $details->retitle('Details');
         $details->placeAt(1);
-        $wizard->addStep($details);
+        $hiveForm->addStep($details);
         $this->addTextField($details, $uuid . '-comment', 'comment', 'Comment');
 
-        $this->em->persist($wizard);
+        $this->em->persist($hiveForm);
         $this->em->flush();
     }
 

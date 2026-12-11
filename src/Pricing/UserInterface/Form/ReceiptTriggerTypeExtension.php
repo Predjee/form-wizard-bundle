@@ -53,7 +53,7 @@ final class ReceiptTriggerTypeExtension extends AbstractTypeExtension
     {
         $configs = [];
 
-        $step = $options['wizard_step'] ?? null;
+        $step = $options['step'] ?? null;
         if ($step instanceof Step) {
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();

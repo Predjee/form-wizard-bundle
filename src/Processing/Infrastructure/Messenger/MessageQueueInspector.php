@@ -74,7 +74,7 @@ final readonly class MessageQueueInspector implements MessageQueueInterface
 
             return $messages;
         } catch (\Throwable $exception) {
-            $this->logger->warning('Form wizard: could not list failed messages.', [
+            $this->logger->warning('Yiggle Hive: could not list failed messages.', [
                 'exception' => $exception,
             ]);
 
@@ -164,7 +164,7 @@ final readonly class MessageQueueInspector implements MessageQueueInterface
         try {
             return $receiver->getMessageCount();
         } catch (\Throwable $exception) {
-            $this->logger->warning('Form wizard: could not count messages on transport "{transport}".', [
+            $this->logger->warning('Yiggle Hive: could not count messages on transport "{transport}".', [
                 'transport' => $transport,
                 'exception' => $exception,
             ]);

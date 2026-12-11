@@ -61,6 +61,6 @@ final class RepeatableGroupType extends AbstractType
     #[\Override]
     public function getBlockPrefix(): string
     {
-        return 'wizard_repeatable_group';
+        return 'hive_repeatable_group';
     }
 }

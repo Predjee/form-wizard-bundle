@@ -11,7 +11,7 @@ use Twig\Extension\RuntimeExtensionInterface;
 use Yiggle\Hive\Submission\UserInterface\Flow\SubmissionFlow;
 
 /**
- * Renders a wizard anywhere in Twig, outside Sulu content. The form posts to `/_wizard/{id}` inside its
+ * Renders a wizard anywhere in Twig, outside Sulu content. The form posts to `/_hive/form/{id}` inside its
  * Turbo frame, so the page that embeds it needs no controller code.
  *
  * @internal
@@ -38,9 +38,9 @@ final readonly class HiveFormRenderer implements RuntimeExtensionInterface
             return '';
         }
 
-        return $this->twig->render('@YiggleHive/submission/wizard/_widget.html.twig', [
+        return $this->twig->render('@YiggleHive/submission/flow/_widget.html.twig', [
             ...$result->viewData,
-            'formAction' => $this->urls->generate('fw_wizard', [
+            'formAction' => $this->urls->generate('hive_form', [
                 'id' => $id,
             ]),
         ]);

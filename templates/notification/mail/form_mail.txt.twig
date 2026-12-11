@@ -1,5 +1,5 @@
 {%- trans_default_domain 'yiggle_hive' -%}
-{{ wizard.title }}
+{{ hiveForm.title }}
 
 {% if introPlain|default('') %}{{ introPlain }}
 
@@ -47,5 +47,5 @@
 
 {% endif %}
 --
-{% if branding.footerText|default(null) %}{{ branding.footerText }}{% else %}© {{ "now"|date("Y") }} {{ senderName|default(wizard.mailSettings.fromName) }}{% endif %}
+{% if branding.footerText|default(null) %}{{ branding.footerText }}{% else %}© {{ "now"|date("Y") }} {{ senderName|default(hiveForm.mailSettings.fromName) }}{% endif %}
 

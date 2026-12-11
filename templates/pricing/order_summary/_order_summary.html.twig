@@ -38,7 +38,7 @@
                     {% set kind = notice.kind.value %}
                     {% set key = kind == 'sold_out' and notice.subject is not null ? 'sold_out_named' : kind %}
                     <p class="{{ hive_class(notice.kind.blocking ? 'order_summary_notice_blocking' : 'order_summary_notice') }}"
-                        {%- if kind == 'sold_out' %} tabindex="-1" data-yw-error-summary
+                        {%- if kind == 'sold_out' %} tabindex="-1" data-hive-error-summary
                         {%- elseif notice.kind.blocking %} role="alert"
                         {%- else %} role="status"{% endif %}>
                         {{- ('yiggle_hive.form.order_summary.notice.' ~ key)|trans({'%item%': notice.subject ?? ''}) -}}

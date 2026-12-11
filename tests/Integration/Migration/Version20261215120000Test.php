@@ -189,6 +189,21 @@ final class Version20261215120000Test extends TestCase
         ], $this->connection->fetchAllKeyValue('SELECT uuid, config FROM hive_fields ORDER BY uuid'));
     }
 
+    public function testTheRepeatableGroupGetsItsNewTypeKeyAlsoInTheDefinition(): void
+    {
+        $this->connection->update('fw_fields', [
+            'type' => 'wizard_repeatable_group',
+        ], [
+            'uuid' => 'field',
+        ]);
+
+        $this->migrate();
+
+        self::assertSame('repeatable_group', $this->connection->fetchOne("SELECT type FROM hive_fields WHERE uuid = 'field'"));
+        $definition = FormDefinition::fromArray(json_decode((string) $this->connection->fetchOne('SELECT definition FROM hive_form_definitions'), true, flags: \JSON_THROW_ON_ERROR));
+        self::assertSame('repeatable_group', $definition->fields()[0]->type);
+    }
+
     public function testPaymentModesBecomeHowVisitorsPay(): void
     {
         foreach ([

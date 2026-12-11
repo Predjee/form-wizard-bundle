@@ -16,7 +16,7 @@ use Yiggle\Hive\Submission\Application\Completion\CompletionStatus;
  */
 final readonly class SessionCompletionState implements CompletionStateInterface
 {
-    private const string SESSION_PREFIX = 'fw_completed_';
+    private const string SESSION_PREFIX = 'hive_completed_';
 
     private const string DATA_SUFFIX = '_data';
 
@@ -25,39 +25,39 @@ final readonly class SessionCompletionState implements CompletionStateInterface
     ) {
     }
 
-    public function markCompleted(string $wizardId, ?ReceiptInterface $receipt = null): void
+    public function markCompleted(string $formId, ?ReceiptInterface $receipt = null): void
     {
         $session = $this->requestStack->getSession();
-        $session->set($this->key($wizardId), true);
+        $session->set($this->key($formId), true);
 
         if ($receipt !== null) {
-            $this->storeSummary($wizardId, $receipt);
+            $this->storeSummary($formId, $receipt);
         }
     }
 
-    public function storeSummary(string $wizardId, ReceiptInterface $receipt): void
+    public function storeSummary(string $formId, ReceiptInterface $receipt): void
     {
-        $this->requestStack->getSession()->set($this->key($wizardId) . self::DATA_SUFFIX, $receipt);
+        $this->requestStack->getSession()->set($this->key($formId) . self::DATA_SUFFIX, $receipt);
     }
 
-    public function markHeldResult(string $wizardId, string $submissionUuid, CompletionStatus $status): void
+    public function markHeldResult(string $formId, string $submissionUuid, CompletionStatus $status): void
     {
         $session = $this->requestStack->getSession();
-        $session->set($this->key($wizardId) . '_submission', $submissionUuid);
-        $session->set($this->key($wizardId) . '_status', $status->value);
+        $session->set($this->key($formId) . '_submission', $submissionUuid);
+        $session->set($this->key($formId) . '_status', $status->value);
     }
 
-    public function getSubmissionUuid(string $wizardId): ?string
+    public function getSubmissionUuid(string $formId): ?string
     {
-        $uuid = $this->existingSession()?->get($this->key($wizardId) . '_submission');
+        $uuid = $this->existingSession()?->get($this->key($formId) . '_submission');
 
         return \is_string($uuid) ? $uuid : null;
     }
 
-    public function getRetryToken(string $wizardId): string
+    public function getRetryToken(string $formId): string
     {
         $session = $this->requestStack->getSession();
-        $key = $this->key($wizardId) . '_retry_token';
+        $key = $this->key($formId) . '_retry_token';
         $token = $session->get($key);
         if (! \is_string($token)) {
             $token = bin2hex(random_bytes(32));
@@ -67,24 +67,24 @@ final readonly class SessionCompletionState implements CompletionStateInterface
         return $token;
     }
 
-    public function consumeHeldStatus(string $wizardId): ?CompletionStatus
+    public function consumeHeldStatus(string $formId): ?CompletionStatus
     {
-        $status = $this->existingSession()?->remove($this->key($wizardId) . '_status');
+        $status = $this->existingSession()?->remove($this->key($formId) . '_status');
 
         return \is_string($status) ? CompletionStatus::tryFrom($status) : null;
     }
 
-    public function getSummary(string $wizardId): ?ReceiptInterface
+    public function getSummary(string $formId): ?ReceiptInterface
     {
-        $data = $this->existingSession()?->get($this->key($wizardId) . self::DATA_SUFFIX);
+        $data = $this->existingSession()?->get($this->key($formId) . self::DATA_SUFFIX);
 
         return $data instanceof ReceiptInterface ? $data : null;
     }
 
-    public function consume(string $wizardId): bool
+    public function consume(string $formId): bool
     {
         $session = $this->existingSession();
-        $key = $this->key($wizardId);
+        $key = $this->key($formId);
 
         if ($session === null || $session->get($key) !== true) {
             return false;
@@ -95,17 +95,17 @@ final readonly class SessionCompletionState implements CompletionStateInterface
         return true;
     }
 
-    public function clear(string $wizardId): void
+    public function clear(string $formId): void
     {
         $session = $this->existingSession();
         if ($session === null) {
             return;
         }
-        $session->remove($this->key($wizardId) . '_submission');
-        $session->remove($this->key($wizardId) . '_retry_token');
-        $session->remove($this->key($wizardId) . '_status');
-        $session->remove($this->key($wizardId));
-        $session->remove($this->key($wizardId) . self::DATA_SUFFIX);
+        $session->remove($this->key($formId) . '_submission');
+        $session->remove($this->key($formId) . '_retry_token');
+        $session->remove($this->key($formId) . '_status');
+        $session->remove($this->key($formId));
+        $session->remove($this->key($formId) . self::DATA_SUFFIX);
     }
 
     /**
@@ -123,8 +123,8 @@ final readonly class SessionCompletionState implements CompletionStateInterface
         return $request->hasPreviousSession() || $session->isStarted() ? $session : null;
     }
 
-    private function key(string $wizardId): string
+    private function key(string $formId): string
     {
-        return self::SESSION_PREFIX . $wizardId;
+        return self::SESSION_PREFIX . $formId;
     }
 }

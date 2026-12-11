@@ -32,7 +32,7 @@ final readonly class PaymentRetryUrlGenerator implements PaymentRetryUrlGenerato
             return null;
         }
 
-        $path = $this->urlGenerator->generate('fw_wizard_pay', [
+        $path = $this->urlGenerator->generate('hive_pay', [
             'submission' => $submission->getUuid(),
         ]);
 

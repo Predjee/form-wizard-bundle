@@ -25,11 +25,11 @@ final readonly class MailConditions
     /**
      * @return array<string, array<string, mixed>>
      */
-    public function visibleData(FormInterface $wizard, SubmissionInterface $submission): array
+    public function visibleData(FormInterface $form, SubmissionInterface $submission): array
     {
         $data = $submission->getData();
 
-        return $this->conditionEvaluator->visibleFields($wizard, $data)->filter($data);
+        return $this->conditionEvaluator->visibleFields($form, $data)->filter($data);
     }
 
     /**

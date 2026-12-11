@@ -358,7 +358,7 @@ yiggle_hive:
         choice_with_price: 'Keuzeveld (met prijs)'
         quantity_with_price: 'Aantal (met prijs)'
         radio_with_price: 'Radio (met prijs)'
-        wizard_repeatable_group: 'Herhaalbare groep'
+        repeatable_group: 'Herhaalbare groep'
         file_upload: 'Bestand uploaden'
         content_block: 'Tekst / afbeelding'
         hidden: 'Verborgen waarde'

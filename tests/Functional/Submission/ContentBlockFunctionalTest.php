@@ -20,19 +20,19 @@ final class ContentBlockFunctionalTest extends FunctionalTestCase
 {
     public function testBlockIsShownSanitizedAndLeavesNoData(): void
     {
-        $wizard = $this->wizard();
+        $hiveForm = $this->hiveForm();
 
-        $crawler = $this->client->request('GET', '/_wizard/content');
-        $block = $crawler->filter('.yw-content-block');
+        $crawler = $this->client->request('GET', '/_hive/form/content');
+        $block = $crawler->filter('.hive-content-block');
 
         self::assertCount(1, $block);
-        self::assertSame('Please read this', trim($block->filter('.yw-content-block-text strong')->text()));
+        self::assertSame('Please read this', trim($block->filter('.hive-content-block-text strong')->text()));
         self::assertCount(0, $block->filter('script'));
         self::assertCount(0, $block->filter('input'));
-        self::assertSame('Terms', trim($block->filter('.yw-content-block-title')->text()));
+        self::assertSame('Terms', trim($block->filter('.hive-content-block-title')->text()));
 
         $this->client->submit($crawler->filter('button[name$="[finish]"]')->form([
-            'wizard_flow[only][name]' => 'Ann',
+            'hive_flow[only][name]' => 'Ann',
         ]));
 
         $submission = $this->em->getRepository(Submission::class)->findAll()[0];
@@ -44,30 +44,30 @@ final class ContentBlockFunctionalTest extends FunctionalTestCase
 
         $exporter = self::getContainer()->get(SubmissionCsvExporter::class);
         self::assertInstanceOf(SubmissionCsvExporter::class, $exporter);
-        self::assertNotContains('Terms', $exporter->buildHeaders($wizard));
+        self::assertNotContains('Terms', $exporter->buildHeaders($hiveForm));
     }
 
     public function testBlockCanBeConditional(): void
     {
-        $this->wizard(new ConditionSet(rules: [new ConditionRule(new ConditionFieldReference('only', 'name'), ConditionOperator::IsFilled)]));
+        $this->hiveForm(new ConditionSet(rules: [new ConditionRule(new ConditionFieldReference('only', 'name'), ConditionOperator::IsFilled)]));
 
-        $crawler = $this->client->request('GET', '/_wizard/content');
-        $block = $crawler->filter('.yw-content-block');
+        $crawler = $this->client->request('GET', '/_hive/form/content');
+        $block = $crawler->filter('.hive-content-block');
 
         self::assertSame('hidden', $block->attr('hidden'));
-        self::assertNotNull($block->attr('data-yw-condition'));
+        self::assertNotNull($block->attr('data-hive-condition'));
     }
 
-    private function wizard(?ConditionSet $blockRule = null): Form
+    private function hiveForm(?ConditionSet $blockRule = null): Form
     {
         $this->client->disableReboot();
-        $wizard = new Form('content');
-        $wizard->rename('Content');
-        $wizard->changeMailSettings($wizard->getMailSettings()->withDisableAdminMails(true));
-        $wizard->changeMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
+        $hiveForm = new Form('content');
+        $hiveForm->rename('Content');
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableAdminMails(true));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableCustomerMails(true));
         $step = new Step('only');
         $step->retitle('Only');
-        $wizard->addStep($step);
+        $hiveForm->addStep($step);
 
         $name = new Field('name-field');
         $name->rename('name');
@@ -93,9 +93,9 @@ final class ContentBlockFunctionalTest extends FunctionalTestCase
 
         $this->em->persist($name);
         $this->em->persist($block);
-        $this->em->persist($wizard);
+        $this->em->persist($hiveForm);
         $this->em->flush();
 
-        return $wizard;
+        return $hiveForm;
     }
 }

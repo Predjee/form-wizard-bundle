@@ -85,7 +85,7 @@ final class RepeatableRowType extends AbstractType
     #[\Override]
     public function getBlockPrefix(): string
     {
-        return 'wizard_repeatable_row';
+        return 'hive_repeatable_row';
     }
 
     /**
@@ -112,11 +112,11 @@ final class RepeatableRowType extends AbstractType
             $opts['constraints'] = $handler->getConstraints($fieldConfig);
             $width = (int) ($fieldConfig['width'] ?? 12);
             $opts['row_attr'] = array_merge($opts['row_attr'] ?? [], [
-                'data-yw-width' => $width,
-                'class' => trim(($opts['row_attr']['class'] ?? '') . ' yw-field-wrapper'),
+                'data-hive-width' => $width,
+                'class' => trim(($opts['row_attr']['class'] ?? '') . ' hive-field-wrapper'),
             ]);
             $opts['attr'] = array_merge($opts['attr'] ?? [], [
-                'data-yw-width' => $width,
+                'data-hive-width' => $width,
             ]);
 
             $symfonyType = $website->getSymfonyType();

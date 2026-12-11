@@ -30,9 +30,9 @@ final class CaptchaExtension extends AbstractExtension
     /**
      * @return array{template: string, site_key: string}|null
      */
-    public function captcha(mixed $wizard): ?array
+    public function captcha(mixed $form): ?array
     {
-        if ($this->captcha === null || ! $wizard instanceof FormInterface || ! $wizard->isCaptchaEnabled()) {
+        if ($this->captcha === null || ! $form instanceof FormInterface || ! $form->isCaptchaEnabled()) {
             return null;
         }
 

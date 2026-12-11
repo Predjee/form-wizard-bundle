@@ -12,31 +12,31 @@ const frame = (elements) => ({
   querySelectorAll: (selector) => [elements[selector] ?? []].flat(),
 });
 
-const heading = element({ 'data-yw-step-heading': '', 'data-yw-step-announcement': 'Step 2 of 3: Your details' });
-const summary = element({ 'data-yw-error-summary': '' });
+const heading = element({ 'data-hive-step-heading': '', 'data-hive-step-announcement': 'Step 2 of 3: Your details' });
+const summary = element({ 'data-hive-error-summary': '' });
 
 test('after a step change focus goes to the step heading', () => {
-  const root = frame({ '[data-yw-step-heading]': heading });
+  const root = frame({ '[data-hive-step-heading]': heading });
 
   assert.equal(stepFocusTarget(root), heading);
 });
 
 test('after a failed validation focus goes to the error summary', () => {
-  const root = frame({ '[data-yw-step-heading]': heading, '[data-yw-error-summary]': summary });
+  const root = frame({ '[data-hive-step-heading]': heading, '[data-hive-error-summary]': summary });
 
   assert.equal(stepFocusTarget(root), summary);
 });
 
 test('a sold-out message in the hidden sidebar gives way to the shown one', () => {
-  const hiddenSoldOut = element({ 'data-yw-error-summary': '' }, false);
-  const shownSoldOut = element({ 'data-yw-error-summary': '' });
-  const root = frame({ '[data-yw-step-heading]': heading, '[data-yw-error-summary]': [hiddenSoldOut, shownSoldOut] });
+  const hiddenSoldOut = element({ 'data-hive-error-summary': '' }, false);
+  const shownSoldOut = element({ 'data-hive-error-summary': '' });
+  const root = frame({ '[data-hive-step-heading]': heading, '[data-hive-error-summary]': [hiddenSoldOut, shownSoldOut] });
 
   assert.equal(stepFocusTarget(root), shownSoldOut);
 });
 
 test('a sold-out message nobody can see leaves focus on the step heading', () => {
-  const root = frame({ '[data-yw-step-heading]': heading, '[data-yw-error-summary]': [element({}, false)] });
+  const root = frame({ '[data-hive-step-heading]': heading, '[data-hive-error-summary]': [element({}, false)] });
 
   assert.equal(stepFocusTarget(root), heading);
 });

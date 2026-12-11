@@ -82,7 +82,7 @@ final class FormAdmin extends Admin
         $manage = new NavigationItem(FormAdminKeys::NAVIGATION_MANAGE);
         $manage->setPosition(10);
         $manage->setView(FormAdminKeys::LIST_VIEW);
-        // Adding and editing a form live outside /form-wizard, so the path prefix does not cover them.
+        // Adding and editing a form live outside /hive, so the path prefix does not cover them.
         $manage->setChildViews(self::FORM_DETAIL_VIEWS);
         $parent->addChild($manage);
 
@@ -135,7 +135,7 @@ final class FormAdmin extends Admin
     {
         $viewCollection->add(
             $this->viewBuilderFactory
-                ->createListViewBuilder(FormAdminKeys::LIST_VIEW, '/form-wizard/forms')
+                ->createListViewBuilder(FormAdminKeys::LIST_VIEW, '/hive/forms')
                 ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
                 ->setListKey(FormAdminKeys::LIST_KEY)
                 ->setTitle('yiggle_hive.form.forms')

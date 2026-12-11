@@ -1,4 +1,4 @@
-// Row index in names like `wizard[rows][3][email]`: the last numeric segment before the field name.
+// Row index in names like `hive_flow[rows][3][email]`: the last numeric segment before the field name.
 const ROW_INDEX = /\[(\d+)\](?=\[[^\]]+\]$)/
 
 // Next free row index; indexes of removed rows are never reused, so posted rows keep their keys.

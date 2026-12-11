@@ -65,7 +65,7 @@ yiggle_hive:
       captcha: 'Bevestig dat je geen robot bent en probeer het opnieuw.'
       option_unavailable: 'Deze keuze is niet beschikbaar bij je eerdere antwoorden.'
       required: 'Dit veld is verplicht.'
-    wizard:
+    flow:
       prev: Vorige
       next: Volgende
       finish: Verzenden

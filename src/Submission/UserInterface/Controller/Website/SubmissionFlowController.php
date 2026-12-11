@@ -13,17 +13,17 @@ use Yiggle\Hive\Submission\UserInterface\Flow\SubmissionFlow;
 /**
  * @internal Controller responsible for rendering and processing wizard flows.
  */
-#[Route('/_wizard/{id}', name: 'fw_wizard', methods: ['GET', 'POST'])]
+#[Route('/_hive/form/{id}', name: 'hive_form', methods: ['GET', 'POST'])]
 final class SubmissionFlowController extends AbstractController
 {
     public function __construct(
-        private readonly SubmissionFlow $wizardRuntime,
+        private readonly SubmissionFlow $submissionFlow,
     ) {
     }
 
     public function __invoke(Request $request, string $id): Response
     {
-        $result = $this->wizardRuntime->run($request, $id);
+        $result = $this->submissionFlow->run($request, $id);
 
         if ($result->notFound) {
             throw $this->createNotFoundException();
@@ -34,12 +34,12 @@ final class SubmissionFlowController extends AbstractController
         }
 
         $template = $request->headers->has('Turbo-Frame')
-            ? '@YiggleHive/submission/wizard/_widget.html.twig'
-            : '@YiggleHive/submission/wizard/_widget_inner.html.twig';
+            ? '@YiggleHive/submission/flow/_widget.html.twig'
+            : '@YiggleHive/submission/flow/_widget_inner.html.twig';
 
         return $this->render($template, [
             ...$result->viewData,
-            'formAction' => $this->generateUrl('fw_wizard', [
+            'formAction' => $this->generateUrl('hive_form', [
                 'id' => $id,
             ]),
         ], new Response(null, $result->status));

@@ -112,7 +112,7 @@ final readonly class OrderRefunds
                     $this->settle($refund, $provider->fetchRefundStatus($refund->getPayment(), $reference), null);
                 }
             } catch (\Throwable $exception) {
-                $this->logger->warning('Form wizard: the status of refund {refund} could not be refreshed.', [
+                $this->logger->warning('Yiggle Hive: the status of refund {refund} could not be refreshed.', [
                     'refund' => $refund->getId(),
                     'exception' => $exception,
                 ]);
@@ -159,7 +159,7 @@ final readonly class OrderRefunds
         try {
             $answer = $provider->refund($refund->getPayment(), $refund->getAmount(), $refund->getIdempotencyKey());
         } catch (\Throwable $exception) {
-            $this->logger->error('Form wizard: refund {refund} could not be sent to the payment provider.', [
+            $this->logger->error('Yiggle Hive: refund {refund} could not be sent to the payment provider.', [
                 'refund' => $refund->getId(),
                 'exception' => $exception,
             ]);
@@ -188,7 +188,7 @@ final readonly class OrderRefunds
             $this->events->dispatch(new OrderRefundedEvent($order, 'refund:' . $refund->getId(), $refund));
         }
         if ($changed && $status === RefundStatus::Failed) {
-            $this->logger->warning('Form wizard: the payment provider did not make refund {refund}.', [
+            $this->logger->warning('Yiggle Hive: the payment provider did not make refund {refund}.', [
                 'refund' => $refund->getId(),
             ]);
         }

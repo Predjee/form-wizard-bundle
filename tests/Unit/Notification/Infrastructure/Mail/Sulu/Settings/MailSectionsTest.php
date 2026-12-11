@@ -22,31 +22,31 @@ final class MailSectionsTest extends TestCase
 {
     public function testANewFormSendsBothMails(): void
     {
-        $wizard = new Form('wizard');
+        $form = new Form('wizard');
 
-        self::assertTrue($this->adminMail()->read($wizard)['sendAdminMails']);
-        self::assertTrue($this->customerMail()->read($wizard)['sendCustomerMails']);
+        self::assertTrue($this->adminMail()->read($form)['sendAdminMails']);
+        self::assertTrue($this->customerMail()->read($form)['sendCustomerMails']);
     }
 
     #[DataProvider('mailSwitches')]
     public function testMailSwitchesAreTheInverseOfTheStoredDisableFlags(bool $stored, ?bool $disable, ?bool $send, bool $expectedDisabled): void
     {
-        $wizard = new Form('wizard');
-        $wizard->changeMailSettings($wizard->getMailSettings()->withDisableAdminMails($stored)->withDisableCustomerMails($stored));
+        $form = new Form('wizard');
+        $form->changeMailSettings($form->getMailSettings()->withDisableAdminMails($stored)->withDisableCustomerMails($stored));
 
-        $this->adminMail()->write($wizard, [
+        $this->adminMail()->write($form, [
             'disableAdminMails' => $disable,
             'sendAdminMails' => $send,
         ]);
-        $this->customerMail()->write($wizard, [
+        $this->customerMail()->write($form, [
             'disableCustomerMails' => $disable,
             'sendCustomerMails' => $send,
         ]);
 
-        self::assertSame($expectedDisabled, $wizard->getMailSettings()->isDisableAdminMails());
-        self::assertSame($expectedDisabled, $wizard->getMailSettings()->isDisableCustomerMails());
-        self::assertSame(! $expectedDisabled, $this->adminMail()->read($wizard)['sendAdminMails']);
-        self::assertSame(! $expectedDisabled, $this->customerMail()->read($wizard)['sendCustomerMails']);
+        self::assertSame($expectedDisabled, $form->getMailSettings()->isDisableAdminMails());
+        self::assertSame($expectedDisabled, $form->getMailSettings()->isDisableCustomerMails());
+        self::assertSame(! $expectedDisabled, $this->adminMail()->read($form)['sendAdminMails']);
+        self::assertSame(! $expectedDisabled, $this->customerMail()->read($form)['sendCustomerMails']);
     }
 
     /**
@@ -65,9 +65,9 @@ final class MailSectionsTest extends TestCase
 
     public function testReceiversAreStoredAndReadBack(): void
     {
-        $wizard = new Form('wizard');
+        $form = new Form('wizard');
 
-        $this->adminMail()->write($wizard, [
+        $this->adminMail()->write($form, [
             'receivers' => [[
                 'type' => 'receiver',
                 'receiverType' => 'cc',
@@ -82,7 +82,7 @@ final class MailSectionsTest extends TestCase
             'name' => 'Office',
             'receiverType' => 'cc',
             'conditions' => null,
-        ]], $this->adminMail()->read($wizard)['receivers']);
+        ]], $this->adminMail()->read($form)['receivers']);
     }
 
     #[DataProvider('invalidEmails')]
@@ -111,9 +111,9 @@ final class MailSectionsTest extends TestCase
 
     public function testEmptyTextBlocksAreDropped(): void
     {
-        $wizard = new Form('wizard');
+        $form = new Form('wizard');
 
-        $this->customerMail()->write($wizard, [
+        $this->customerMail()->write($form, [
             'customerTextBlocks' => [[
                 'type' => 'text_block',
                 'text' => '<p> </p>',
@@ -125,29 +125,29 @@ final class MailSectionsTest extends TestCase
 
         self::assertSame([[
             'text' => '<p>Route</p>',
-        ]], $wizard->getMailSettings()->getCustomerTextBlocks());
+        ]], $form->getMailSettings()->getCustomerTextBlocks());
     }
 
     public function testMissingTextsKeepWhatIsStoredAndNullClearsThem(): void
     {
-        $wizard = new Form('wizard');
-        $wizard->changeMailSettings($wizard->getMailSettings()->withSubject('Stored')->withCustomerSubject('Stored'));
+        $form = new Form('wizard');
+        $form->changeMailSettings($form->getMailSettings()->withSubject('Stored')->withCustomerSubject('Stored'));
 
-        $this->adminMail()->write($wizard, []);
-        $this->customerMail()->write($wizard, [
+        $this->adminMail()->write($form, []);
+        $this->customerMail()->write($form, [
             'customerSubject' => null,
         ]);
 
-        self::assertSame('Stored', $wizard->getMailSettings()->getSubject());
-        self::assertNull($wizard->getMailSettings()->getCustomerSubject());
+        self::assertSame('Stored', $form->getMailSettings()->getSubject());
+        self::assertNull($form->getMailSettings()->getCustomerSubject());
     }
 
     public function testATemplateThatIsNotRegisteredFallsBackToTheDefault(): void
     {
-        $wizard = new Form('wizard');
+        $form = new Form('wizard');
         $section = new MailBrandingSection(new MailTemplateRegistry());
 
-        $section->write($wizard, [
+        $section->write($form, [
             'mailBrandColor' => '#ff0000',
             'mailLogo' => [
                 'id' => 7,
@@ -162,7 +162,7 @@ final class MailSectionsTest extends TestCase
             ],
             'mailFooterText' => null,
             'mailTemplate' => null,
-        ], $section->read($wizard));
+        ], $section->read($form));
     }
 
     private function adminMail(): AdminMailSection

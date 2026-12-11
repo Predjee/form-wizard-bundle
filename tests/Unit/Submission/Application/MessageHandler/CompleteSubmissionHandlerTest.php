@@ -28,18 +28,18 @@ final class CompleteSubmissionHandlerTest extends TestCase
         $gate = $this->createMock(CompletionGateInterface::class);
         $events = $this->createMock(EventDispatcherInterface::class);
         $bus = $this->createMock(MessageBusInterface::class);
-        $wizard = new \Yiggle\Hive\Form\Domain\Model\Form('wizard');
-        $submission = new \Yiggle\Hive\Submission\Domain\Model\Submission($wizard, 'submission');
+        $form = new \Yiggle\Hive\Form\Domain\Model\Form('wizard');
+        $submission = new \Yiggle\Hive\Submission\Domain\Model\Submission($form, 'submission');
         $creator->method('create')->willReturn([
             'submission' => $submission,
             'held' => true,
         ]);
-        $gate->expects(self::once())->method('start')->with($wizard, $submission)->willReturn('https://pay.example/checkout');
+        $gate->expects(self::once())->method('start')->with($form, $submission)->willReturn('https://pay.example/checkout');
         $bus->expects(self::never())->method('dispatch');
         $events->expects(self::never())->method('dispatch');
         $handler = new CompleteSubmissionHandler($creator, $gate, $bus, $events);
 
-        $result = $handler(new CompleteSubmission($wizard, new SubmissionFlowData(), 'EUR'));
+        $result = $handler(new CompleteSubmission($form, new SubmissionFlowData(), 'EUR'));
 
         self::assertSame('https://pay.example/checkout', $result->redirectUrl);
         self::assertTrue($result->requiresRedirect());
@@ -52,7 +52,7 @@ final class CompleteSubmissionHandlerTest extends TestCase
         $bus = $this->createMock(MessageBusInterface::class);
         $events = $this->createMock(EventDispatcherInterface::class);
 
-        $wizard = $this->createStub(FormInterface::class);
+        $form = $this->createStub(FormInterface::class);
         $submission = $this->createStub(SubmissionInterface::class);
 
         $submission->method('getUuid')->willReturn('sub-123');
@@ -78,7 +78,7 @@ final class CompleteSubmissionHandlerTest extends TestCase
             ->with(self::callback(
                 static fn ($event): bool =>
                     $event instanceof SubmissionCompletedEvent
-                    && $event->wizard === $wizard
+                    && $event->form === $form
                     && $event->submission === $submission
             ));
 
@@ -99,7 +99,7 @@ final class CompleteSubmissionHandlerTest extends TestCase
             $events
         );
 
-        $result = $handler(new CompleteSubmission($wizard, $data, 'EUR'));
+        $result = $handler(new CompleteSubmission($form, $data, 'EUR'));
 
         self::assertNull($result->redirectUrl);
         self::assertFalse($result->requiresRedirect());

@@ -51,7 +51,7 @@ final class ProcessingAdmin extends Admin
         $navigationItemCollection->get(FormAdminKeys::NAVIGATION_ITEM)->addChild($item);
     }
 
-    // Outside the /form-wizard path, so the "manage forms" item is not marked active on the dashboard.
+    // Outside the /hive path, so the "manage forms" item is not marked active on the dashboard.
     #[\Override]
     public function configureViews(ViewCollection $viewCollection): void
     {

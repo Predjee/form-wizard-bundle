@@ -19,7 +19,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 final readonly class PaymentFailedEvent
 {
     public function __construct(
-        public FormInterface $wizard,
+        public FormInterface $form,
         public SubmissionInterface $submission,
         public \Throwable $error,
         /**

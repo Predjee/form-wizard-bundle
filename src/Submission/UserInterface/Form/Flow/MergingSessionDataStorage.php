@@ -26,7 +26,7 @@ final readonly class MergingSessionDataStorage implements DataStorageInterface
     public function save(object|array $data): void
     {
         $existing = $this->load();
-        $postedSteps = $this->requestStack->getCurrentRequest()?->request->all('wizard_flow') ?? [];
+        $postedSteps = $this->requestStack->getCurrentRequest()?->request->all('hive_flow') ?? [];
 
         if (is_array($existing) && is_array($data)) {
             $merged = $existing;

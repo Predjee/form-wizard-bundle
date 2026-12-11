@@ -22,7 +22,7 @@ abstract class FormPageHttpCacheTestCase extends FunctionalTestCase
     {
         $crawler = $this->client->request('GET', self::PAGE);
         $this->client->submit($crawler->filter('button[name$="[next]"]')->form([
-            'wizard_flow[step-contact][name]' => 'Ada',
+            'hive_flow[step-contact][name]' => 'Ada',
         ]));
 
         return $this->client->getResponse();
@@ -44,15 +44,15 @@ abstract class FormPageHttpCacheTestCase extends FunctionalTestCase
     protected function createWizard(): void
     {
         $this->client->disableReboot();
-        $wizard = new Form('wizard-cache');
-        $wizard->rename('Cached wizard');
+        $hiveForm = new Form('wizard-cache');
+        $hiveForm->rename('Cached wizard');
         foreach ([
             'contact' => 'name',
             'extra' => 'note',
         ] as $stepKey => $name) {
             $step = new Step('step-' . $stepKey);
             $step->retitle(ucfirst($stepKey));
-            $wizard->addStep($step);
+            $hiveForm->addStep($step);
             $field = new Field('field-' . $name);
             $field->rename($name);
             $field->relabel(ucfirst($name));
@@ -60,7 +60,7 @@ abstract class FormPageHttpCacheTestCase extends FunctionalTestCase
             $step->addStepField(new StepField($step, $field, 'step-field-' . $name));
             $this->em->persist($field);
         }
-        $this->em->persist($wizard);
+        $this->em->persist($hiveForm);
         $this->em->flush();
     }
 }

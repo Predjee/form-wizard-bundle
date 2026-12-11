@@ -37,7 +37,7 @@ use Yiggle\Hive\Submission\UserInterface\Preview\SuluPreviewPageResolver;
 use Yiggle\Hive\Submission\UserInterface\Twig\Component\HiveForm;
 
 /*
- * Submission context: running a wizard, completion, capacity, retention, spam protection and the website theme.
+ * Submission context: running a form, completion, capacity, retention, spam protection and the website theme.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
     /**

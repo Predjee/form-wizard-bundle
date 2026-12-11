@@ -24,7 +24,7 @@ final class FakePaymentFunctionalTest extends FunctionalTestCase
     {
         $this->createSubmission();
         $this->expectOutputString('[error] Uncaught PHP Exception Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException: "" at FakePaymentController.php line 41' . PHP_EOL);
-        $this->client->request('GET', '/_wizard/fake-payment/' . self::REFERENCE);
+        $this->client->request('GET', '/_hive/fake-payment/' . self::REFERENCE);
 
         self::assertResponseStatusCodeSame(404);
     }
@@ -61,8 +61,8 @@ final class FakePaymentFunctionalTest extends FunctionalTestCase
         $location = (string) $this->client->getResponse()->headers->get('Location');
         self::assertStringStartsWith('http://localhost/test-wizard/fake-wizard?', $location);
         parse_str((string) parse_url($location, PHP_URL_QUERY), $query);
-        self::assertSame('fake-submission', $query['fw_submission'] ?? null);
-        self::assertSame('fake-wizard', $query['fw_wizard_id'] ?? null);
+        self::assertSame('fake-submission', $query['hive_submission'] ?? null);
+        self::assertSame('fake-wizard', $query['hive_form_id'] ?? null);
         self::assertTrue($this->signer()->check($location));
         $this->em->clear();
         self::assertSame($expected, $this->payments()->findByProviderReference(self::REFERENCE)?->getStatus());
@@ -81,14 +81,14 @@ final class FakePaymentFunctionalTest extends FunctionalTestCase
     private function createSubmission(string $provider = FakePaymentProvider::ALIAS): Submission
     {
         $this->client->disableReboot();
-        $wizard = new Form('fake-wizard');
-        $wizard->rename('Fake wizard');
-        $submission = new Submission($wizard, 'fake-submission');
+        $hiveForm = new Form('fake-wizard');
+        $hiveForm->rename('Fake wizard');
+        $submission = new Submission($hiveForm, 'fake-submission');
         $submission->price(1000, 'EUR');
         $submission->returnTo('http://localhost/test-wizard/fake-wizard');
         $submission->awaitPayment();
         $this->em->persist(new SubmissionPayment($submission, 1000, 'EUR', $provider)->recordCheckout(self::REFERENCE));
-        $this->em->persist($wizard);
+        $this->em->persist($hiveForm);
         $this->em->persist($submission);
         $this->em->flush();
 
@@ -97,11 +97,11 @@ final class FakePaymentFunctionalTest extends FunctionalTestCase
 
     private function checkoutUrl(): string
     {
-        return $this->signer()->sign('http://localhost/_wizard/fake-payment/' . self::REFERENCE, new \DateInterval('PT1H'));
+        return $this->signer()->sign('http://localhost/_hive/fake-payment/' . self::REFERENCE, new \DateInterval('PT1H'));
     }
 
     private function signer(): UriSigner
     {
-        return new UriSigner('test', 'fw_sig');
+        return new UriSigner('test', 'hive_sig');
     }
 }

@@ -40,11 +40,11 @@ final class PaymentCompletionGateTest extends TestCase
     #[DataProvider('holdCases')]
     public function testHoldsOnlyAPositiveTotalOnAFormThatTakesPayments(PaymentMode $mode, ?int $total, bool $expected): void
     {
-        [$wizard, $submission] = $this->submission($mode, $total);
+        [$form, $submission] = $this->submission($mode, $total);
         $gate = $this->paymentCompletionGate($this->createStub(PaymentInitiatorInterface::class), $this->paymentSettings);
 
-        self::assertSame($expected, $gate->holds($wizard, $submission));
-        self::assertFalse(new DirectCompletionGate()->holds($wizard, $submission));
+        self::assertSame($expected, $gate->holds($form, $submission));
+        self::assertFalse(new DirectCompletionGate()->holds($form, $submission));
     }
 
     /**
@@ -61,22 +61,22 @@ final class PaymentCompletionGateTest extends TestCase
 
     public function testStartReturnsTheCheckoutUrl(): void
     {
-        [$wizard, $submission] = $this->submission(PaymentMode::Online, 500);
+        [$form, $submission] = $this->submission(PaymentMode::Online, 500);
         $initiator = $this->createMock(PaymentInitiatorInterface::class);
-        $initiator->expects(self::once())->method('startPayment')->with($wizard, $submission)->willReturn('https://pay.example');
+        $initiator->expects(self::once())->method('startPayment')->with($form, $submission)->willReturn('https://pay.example');
 
-        self::assertSame('https://pay.example', $this->paymentCompletionGate($initiator, $this->paymentSettings)->start($wizard, $submission));
+        self::assertSame('https://pay.example', $this->paymentCompletionGate($initiator, $this->paymentSettings)->start($form, $submission));
     }
 
     public function testStartFailureIsWrappedWithTheSubmissionReference(): void
     {
-        [$wizard, $submission] = $this->submission(PaymentMode::Online, 500);
+        [$form, $submission] = $this->submission(PaymentMode::Online, 500);
         $failure = new \RuntimeException('Provider unavailable.');
         $initiator = $this->createStub(PaymentInitiatorInterface::class);
         $initiator->method('startPayment')->willThrowException($failure);
 
         try {
-            $this->paymentCompletionGate($initiator, $this->paymentSettings)->start($wizard, $submission);
+            $this->paymentCompletionGate($initiator, $this->paymentSettings)->start($form, $submission);
             self::fail('Expected payment initiation to fail.');
         } catch (CompletionStartFailed $exception) {
             self::assertSame('submission', $exception->submissionUuid);
@@ -121,13 +121,13 @@ final class PaymentCompletionGateTest extends TestCase
      */
     private function submission(PaymentMode $mode, ?int $total): array
     {
-        $wizard = new Form('wizard');
-        $this->paymentSettings->save($wizard, new PaymentSettings(paymentMode: $mode));
-        $submission = new Submission($wizard, 'submission');
+        $form = new Form('wizard');
+        $this->paymentSettings->save($form, new PaymentSettings(paymentMode: $mode));
+        $submission = new Submission($form, 'submission');
         if ($total !== null) {
             $submission->price($total, 'EUR');
         }
 
-        return [$wizard, $submission];
+        return [$form, $submission];
     }
 }

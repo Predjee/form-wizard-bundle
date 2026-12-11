@@ -100,11 +100,11 @@ final class MailBrandingFunctionalTest extends FunctionalTestCase
     {
         $twig = self::getContainer()->get('twig');
         self::assertInstanceOf(Environment::class, $twig);
-        $wizard = new Form('branded');
-        $wizard->rename('Registration');
+        $hiveForm = new Form('branded');
+        $hiveForm->rename('Registration');
 
-        return $twig->render('@YiggleHive/notification/mail/wizard_mail.' . $format . '.twig', [
-            'wizard' => $wizard,
+        return $twig->render('@YiggleHive/notification/mail/form_mail.' . $format . '.twig', [
+            'hiveForm' => $hiveForm,
             'branding' => $branding,
             'senderName' => 'Walking club',
             'fields' => [[

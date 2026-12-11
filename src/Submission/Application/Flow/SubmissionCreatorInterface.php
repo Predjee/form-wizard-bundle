@@ -23,7 +23,7 @@ interface SubmissionCreatorInterface
      * }
      */
     public function create(
-        FormInterface $wizard,
+        FormInterface $form,
         SubmissionFlowData $data,
         string $currency,
         ?string $returnUrl = null,

@@ -16,7 +16,7 @@ interface PaymentInitiatorInterface
      * @return string the checkout URL to redirect the visitor to
      */
     public function startPayment(
-        FormInterface $wizard,
+        FormInterface $form,
         SubmissionInterface $submission
     ): string;
 }

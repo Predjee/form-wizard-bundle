@@ -23,7 +23,7 @@
       },
       "repeatable": {
         "main": "controllers/submission/repeatable_controller.js",
-        "name": "yw-repeatable",
+        "name": "hive-repeatable",
         "fetch": "lazy",
         "enabled": true
       },

@@ -19,7 +19,7 @@ final readonly class CompleteSubmission
      * @internal
      */
     public function __construct(
-        public FormInterface $wizard,
+        public FormInterface $form,
         public SubmissionFlowData $data,
         public string $currency = 'EUR',
         public ?string $returnUrl = null,

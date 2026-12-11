@@ -46,27 +46,27 @@ final readonly class SubmissionMailComposer
      * @param array{subject: string, text: string}|null $statusMail replaces subject and intro of a status mail
      * @return ComposedMail|null null when there is no valid sender address
      */
-    public function compose(FormInterface $wizard, SubmissionInterface $submission, bool $isAdmin, ?array $statusMail = null): ?ComposedMail
+    public function compose(FormInterface $form, SubmissionInterface $submission, bool $isAdmin, ?array $statusMail = null): ?ComposedMail
     {
         // The questions the person answered, also when the form changed since; settings stay the form's own.
-        $wizard = $submission->answeredForm($wizard);
-        $sender = $this->sender->of($wizard);
+        $form = $submission->answeredForm($form);
+        $sender = $this->sender->of($form);
         if ($sender === null) {
             return null;
         }
 
-        $settings = $wizard->getMailSettings();
+        $settings = $form->getMailSettings();
         $fromEmail = $sender['email'];
         $fromName = $sender['name'];
-        $submissionData = $this->conditions->visibleData($wizard, $submission);
-        $displayFields = $this->answers->fields($wizard, $submission, $submissionData, $isAdmin);
+        $submissionData = $this->conditions->visibleData($form, $submission);
+        $displayFields = $this->answers->fields($form, $submission, $submissionData, $isAdmin);
         $receipt = $this->receipts->of($submission, $submissionData);
-        $variables = $this->variables->variables($wizard, $submission, $submissionData, $receipt);
-        $lists = $this->variables->lists($wizard, $submissionData);
+        $variables = $this->variables->variables($form, $submission, $submissionData, $receipt);
+        $lists = $this->variables->lists($form, $submissionData);
         $introText = $statusMail['text'] ?? ($isAdmin ? $settings->getMailTextAdmin() : $settings->getMailTextCustomer());
-        $subject = $statusMail['subject'] ?? $this->subjectFor($wizard, $isAdmin);
-        $branding = $this->branding->resolve($wizard, UrlOrigin::of($submission->getReturnUrl()), $this->locale->of($wizard));
-        $intro = $this->introText($wizard, $introText, $variables, $lists, $submissionData, $isAdmin || $statusMail !== null);
+        $subject = $statusMail['subject'] ?? $this->subjectFor($form, $isAdmin);
+        $branding = $this->branding->resolve($form, UrlOrigin::of($submission->getReturnUrl()), $this->locale->of($form));
+        $intro = $this->introText($form, $introText, $variables, $lists, $submissionData, $isAdmin || $statusMail !== null);
 
         return new ComposedMail(
             fromEmail: $fromEmail,
@@ -75,19 +75,19 @@ final readonly class SubmissionMailComposer
             htmlTemplate: $branding->htmlTemplate,
             textTemplate: $branding->textTemplate,
             context: [
-                'wizard' => $wizard,
+                'hiveForm' => $form,
                 'branding' => $branding,
                 'senderName' => $fromName,
                 'fields' => $displayFields,
                 'introText' => $intro,
                 'introPlain' => self::plain($intro),
                 'showData' => $statusMail === null && ($isAdmin ? $settings->isIncludeFormCopyInAdminMail() : ($settings->isIncludeFormCopyInCustomerMail() || \count($displayFields) > 0)),
-                'receipt' => $statusMail === null ? $this->receiptFor($wizard, $receipt, $isAdmin) : ($receipt->isEmpty() ? null : $receipt),
+                'receipt' => $statusMail === null ? $this->receiptFor($form, $receipt, $isAdmin) : ($receipt->isEmpty() ? null : $receipt),
                 'currency' => $submission->getCurrency(),
                 'reference' => $submission->getUuid(),
-                ...$this->providedContext($wizard, $submission, $statusMail !== null),
+                ...$this->providedContext($form, $submission, $statusMail !== null),
             ],
-            attachments: $isAdmin && $statusMail === null ? $this->answers->attachments($wizard, $submissionData) : [],
+            attachments: $isAdmin && $statusMail === null ? $this->answers->attachments($form, $submissionData) : [],
         );
     }
 
@@ -96,11 +96,11 @@ final readonly class SubmissionMailComposer
      * @param array<string, list<array<string, string>>> $lists
      * @param array<string, array<string, mixed>> $visibleData
      */
-    private function introText(FormInterface $wizard, ?string $mainText, array $variables, array $lists, array $visibleData, bool $mainTextOnly): string
+    private function introText(FormInterface $form, ?string $mainText, array $variables, array $lists, array $visibleData, bool $mainTextOnly): string
     {
         $parts = [$this->templateRenderer->render($mainText, $variables, true, $lists)];
         if (! $mainTextOnly) {
-            foreach ($wizard->getMailSettings()->getCustomerTextBlocks() as $block) {
+            foreach ($form->getMailSettings()->getCustomerTextBlocks() as $block) {
                 if ($this->conditions->meets($block['conditions'] ?? null, $visibleData)) {
                     $parts[] = $this->templateRenderer->render($block['text'], $variables, true, $lists);
                 }
@@ -113,26 +113,26 @@ final readonly class SubmissionMailComposer
     /**
      * @return array<string, mixed>
      */
-    private function providedContext(FormInterface $wizard, SubmissionInterface $submission, bool $statusMail): array
+    private function providedContext(FormInterface $form, SubmissionInterface $submission, bool $statusMail): array
     {
         $context = [];
         foreach ($this->contextProviders as $provider) {
-            $context = [...$context, ...$provider->context($wizard, $submission, $statusMail)];
+            $context = [...$context, ...$provider->context($form, $submission, $statusMail)];
         }
 
         return $context;
     }
 
-    private function subjectFor(FormInterface $wizard, bool $isAdmin): string
+    private function subjectFor(FormInterface $form, bool $isAdmin): string
     {
-        $customerSubject = $isAdmin ? null : $wizard->getMailSettings()->getCustomerSubject();
+        $customerSubject = $isAdmin ? null : $form->getMailSettings()->getCustomerSubject();
 
-        return ($customerSubject ?: $wizard->getMailSettings()->getSubject()) ?: $wizard->getTitle();
+        return ($customerSubject ?: $form->getMailSettings()->getSubject()) ?: $form->getTitle();
     }
 
-    private function receiptFor(FormInterface $wizard, ReceiptInterface $receipt, bool $isAdmin): ?ReceiptInterface
+    private function receiptFor(FormInterface $form, ReceiptInterface $receipt, bool $isAdmin): ?ReceiptInterface
     {
-        $enabled = $isAdmin ? $wizard->getMailSettings()->isIncludeReceiptInAdminMail() : $wizard->getMailSettings()->isIncludeReceiptInCustomerMail();
+        $enabled = $isAdmin ? $form->getMailSettings()->isIncludeReceiptInAdminMail() : $form->getMailSettings()->isIncludeReceiptInCustomerMail();
 
         return $enabled && ! $receipt->isEmpty() ? $receipt : null;
     }

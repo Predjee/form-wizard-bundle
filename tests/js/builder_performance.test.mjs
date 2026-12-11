@@ -14,9 +14,9 @@ const fieldTypes = {
   integer: { operators: ['is', 'greater_than', 'less_than'], values: 'text' },
   quantity_with_price: { operators: ['is', 'greater_than', 'less_than'], values: 'text' },
   choice_with_price: { operators: ['is', 'is_not', 'is_one_of', 'is_none_of', 'is_filled'], values: 'options' },
-  wizard_repeatable_group: { operators: [], values: 'none' },
+  repeatable_group: { operators: [], values: 'none' },
 };
-const types = { step: { form: { fields: { types: { wizard_repeatable_group: { form: { rowFields: { types: { text: {} } } } } } } } } };
+const types = { step: { form: { fields: { types: { repeatable_group: { form: { rowFields: { types: { text: {} } } } } } } } } };
 
 const largeForm = () => structuredClone(roundTripFixtures().find(({ name }) => name === 'large-form').form);
 

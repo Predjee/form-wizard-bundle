@@ -24,8 +24,8 @@ final class HiveFormTwigFunctionTest extends IntegrationTestCase
 
         $html = $this->render('{{ hive_form("twig-wizard") }}');
 
-        self::assertStringContainsString('action="/_wizard/twig-wizard"', $html);
-        self::assertStringContainsString('wizard_flow[step-contact][name]', $html);
+        self::assertStringContainsString('action="/_hive/form/twig-wizard"', $html);
+        self::assertStringContainsString('hive_flow[step-contact][name]', $html);
     }
 
     public function testUnknownFormRendersNothing(): void
@@ -62,12 +62,12 @@ final class HiveFormTwigFunctionTest extends IntegrationTestCase
 
     private function createWizard(string $uuid): void
     {
-        $wizard = new Form($uuid);
-        $wizard->rename('Twig wizard');
+        $form = new Form($uuid);
+        $form->rename('Twig wizard');
 
         $step = new Step('step-contact');
         $step->retitle('Contact');
-        $wizard->addStep($step);
+        $form->addStep($step);
 
         $field = new Field('field-name');
         $field->rename('name');
@@ -76,7 +76,7 @@ final class HiveFormTwigFunctionTest extends IntegrationTestCase
         $step->addStepField(new StepField($step, $field, 'step-field-name'));
 
         $this->em->persist($field);
-        $this->em->persist($wizard);
+        $this->em->persist($form);
         $this->em->flush();
     }
 }

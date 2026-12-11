@@ -34,7 +34,7 @@ final class RepeatableGroupExportTest extends TestCase
         $step = new Step('step');
         $form->addStep($step);
         self::field($step, 'team', 'Team', 'text', [], 0);
-        self::field($step, 'people', 'People', 'wizard_repeatable_group', [
+        self::field($step, 'people', 'People', 'repeatable_group', [
             'rowFields' => [[
                 'name' => 'name',
                 'label' => 'Name',

@@ -37,7 +37,7 @@ final readonly class InvoiceLinkGenerator implements InvoiceLinkGeneratorInterfa
             return null;
         }
 
-        $path = $this->urlGenerator->generate('fw_wizard_invoice', [
+        $path = $this->urlGenerator->generate('hive_invoice', [
             'invoice' => $invoice->getId(),
             'order' => $order->getId(),
         ]);

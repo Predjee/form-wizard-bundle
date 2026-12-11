@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
 use Rector\Renaming\Rector\Name\RenameClassRector;
+use Rector\Renaming\Rector\PropertyFetch\RenamePropertyRector;
+use Rector\Renaming\ValueObject\RenameProperty;
 
 /*
- * Renames the class names from before Yiggle Hive in a host, once, when upgrading to 0.6: add this set to the host's
+ * Renames the class and property names from before Yiggle Hive in a host, once, when upgrading to 0.6: add this set to the host's
  * rector.php with $rectorConfig->sets([__DIR__ . '/vendor/yiggle/hive-bundle/rector/hive-rename.php']).
  */
 return static function (RectorConfig $rectorConfig): void {
@@ -71,4 +73,16 @@ return static function (RectorConfig $rectorConfig): void {
     }
 
     $rectorConfig->ruleWithConfiguration(RenameClassRector::class, [...$renames, ...$moved]);
+
+    // The form a message or event carries, under the old and the new class name as the class rename may run first.
+    $formProperties = [];
+    foreach ([
+        'Yiggle\\FormWizardBundle\\Submission\\Domain\\Event\\WizardSubmissionCompletedEvent' => 'Yiggle\\Hive\\Submission\\Domain\\Event\\SubmissionCompletedEvent',
+        'Yiggle\\FormWizardBundle\\Commerce\\Domain\\Event\\WizardPaymentFailedEvent' => 'Yiggle\\Hive\\Payment\\Domain\\Event\\PaymentFailedEvent',
+        'Yiggle\\FormWizardBundle\\Submission\\Application\\Message\\CompleteWizard' => 'Yiggle\\Hive\\Submission\\Application\\Message\\CompleteSubmission',
+    ] as $old => $new) {
+        $formProperties[] = new RenameProperty($old, 'wizard', 'form');
+        $formProperties[] = new RenameProperty($new, 'wizard', 'form');
+    }
+    $rectorConfig->ruleWithConfiguration(RenamePropertyRector::class, $formProperties);
 };

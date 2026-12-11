@@ -19,8 +19,8 @@ final class ConditionRowAttributesTest extends TestCase
     public function testUnconditionalVisibleFieldOnlyCarriesItsReference(): void
     {
         self::assertSame([
-            'data-yw-condition-step' => 'current',
-            'data-yw-condition-name' => 'target',
+            'data-hive-condition-step' => 'current',
+            'data-hive-condition-name' => 'target',
         ], new ConditionRowAttributes()->build('current', $this->stepField(null), [], false));
     }
 
@@ -51,7 +51,7 @@ final class ConditionRowAttributesTest extends TestCase
         ], true);
 
         self::assertTrue($attributes['hidden']);
-        $decoded = json_decode((string) $attributes['data-yw-condition'], true, flags: \JSON_THROW_ON_ERROR);
+        $decoded = json_decode((string) $attributes['data-hive-condition'], true, flags: \JSON_THROW_ON_ERROR);
         self::assertSame([
             'earlier' => [
                 'date' => '2026-10-30',

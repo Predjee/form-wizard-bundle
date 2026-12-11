@@ -34,11 +34,11 @@ final class FormSettingsSwitchesTest extends TestCase
 
     public function testAnExistingFormOpensWithTheSwitchesOfItsStoredValues(): void
     {
-        $wizard = new Form('wizard');
-        $wizard->changeAvailability(new AvailabilitySettings(50, new \DateTimeImmutable('2027-01-01 12:00'), 'Full'));
-        $wizard->changeCompletionMessages(new CompletionMessages(successLink: self::LINK));
+        $form = new Form('wizard');
+        $form->changeAvailability(new AvailabilitySettings(50, new \DateTimeImmutable('2027-01-01 12:00'), 'Full'));
+        $form->changeCompletionMessages(new CompletionMessages(successLink: self::LINK));
 
-        $values = $this->read($wizard);
+        $values = $this->read($form);
 
         self::assertTrue($values['limitRegistrations']);
         self::assertTrue($values['closeOnDate']);
@@ -48,13 +48,13 @@ final class FormSettingsSwitchesTest extends TestCase
 
     public function testAnEmptyStoredLinkIsShownAsSwitchedOff(): void
     {
-        $wizard = new Form('wizard');
-        $wizard->changeCompletionMessages(new CompletionMessages(successLink: [
+        $form = new Form('wizard');
+        $form->changeCompletionMessages(new CompletionMessages(successLink: [
             'href' => '',
             'provider' => null,
         ]));
 
-        self::assertFalse($this->read($wizard)['redirectAfterSending']);
+        self::assertFalse($this->read($form)['redirectAfterSending']);
     }
 
     /**
@@ -63,7 +63,7 @@ final class FormSettingsSwitchesTest extends TestCase
     #[DataProvider('valueSwitches')]
     public function testValueSwitchesMapOntoTheStoredValues(?bool $switch, ?int $expectedMax, ?string $expectedOpenUntil, ?array $expectedLink): void
     {
-        $wizard = $this->write([
+        $form = $this->write([
             'successLink' => self::LINK,
             'openUntil' => '2027-01-01T12:00:00',
             'maxRegistrations' => 50,
@@ -72,9 +72,9 @@ final class FormSettingsSwitchesTest extends TestCase
             'redirectAfterSending' => $switch,
         ]);
 
-        self::assertSame($expectedMax, $wizard->getAvailabilitySettings()->getMaxRegistrations());
-        self::assertSame($expectedOpenUntil, $wizard->getAvailabilitySettings()->getOpenUntil()?->format('Y-m-d H:i'));
-        self::assertSame($expectedLink, $wizard->getCompletionMessages()->getSuccessLink());
+        self::assertSame($expectedMax, $form->getAvailabilitySettings()->getMaxRegistrations());
+        self::assertSame($expectedOpenUntil, $form->getAvailabilitySettings()->getOpenUntil()?->format('Y-m-d H:i'));
+        self::assertSame($expectedLink, $form->getCompletionMessages()->getSuccessLink());
     }
 
     /**
@@ -89,28 +89,28 @@ final class FormSettingsSwitchesTest extends TestCase
 
     public function testValuesWithoutSwitchesAreStoredAsBefore(): void
     {
-        $wizard = $this->write([
+        $form = $this->write([
             'successLink' => [],
             'maxRegistrations' => 0,
         ]);
 
-        self::assertNull($wizard->getAvailabilitySettings()->getMaxRegistrations());
-        self::assertSame([], $wizard->getCompletionMessages()->getSuccessLink());
+        self::assertNull($form->getAvailabilitySettings()->getMaxRegistrations());
+        self::assertSame([], $form->getCompletionMessages()->getSuccessLink());
     }
 
     public function testMissingValuesKeepWhatIsStored(): void
     {
-        $wizard = new Form('wizard');
-        $wizard->changeAvailability(new AvailabilitySettings(50, new \DateTimeImmutable('2027-01-01 12:00'), 'Full'));
-        $wizard->changeCompletionMessages(new CompletionMessages(successTitle: 'Thanks', successLink: self::LINK));
+        $form = new Form('wizard');
+        $form->changeAvailability(new AvailabilitySettings(50, new \DateTimeImmutable('2027-01-01 12:00'), 'Full'));
+        $form->changeCompletionMessages(new CompletionMessages(successTitle: 'Thanks', successLink: self::LINK));
 
-        new FormRegisteringSection()->write($wizard, []);
-        new FormAfterSendingSection()->write($wizard, []);
+        new FormRegisteringSection()->write($form, []);
+        new FormAfterSendingSection()->write($form, []);
 
-        self::assertSame(50, $wizard->getAvailabilitySettings()->getMaxRegistrations());
-        self::assertSame('Full', $wizard->getAvailabilitySettings()->getClosedMessage());
-        self::assertSame('Thanks', $wizard->getCompletionMessages()->getSuccessTitle());
-        self::assertSame(self::LINK, $wizard->getCompletionMessages()->getSuccessLink());
+        self::assertSame(50, $form->getAvailabilitySettings()->getMaxRegistrations());
+        self::assertSame('Full', $form->getAvailabilitySettings()->getClosedMessage());
+        self::assertSame('Thanks', $form->getCompletionMessages()->getSuccessTitle());
+        self::assertSame(self::LINK, $form->getCompletionMessages()->getSuccessLink());
     }
 
     /**
@@ -158,7 +158,7 @@ final class FormSettingsSwitchesTest extends TestCase
     #[DataProvider('closedMessageSwitches')]
     public function testTheClosedMessageIsClearedOnlyWhenNothingCanCloseTheForm(?bool $limit, ?bool $date, ?string $expected): void
     {
-        $wizard = $this->write([
+        $form = $this->write([
             'openUntil' => '2027-01-01T12:00:00',
             'closedMessage' => 'Full',
             'maxRegistrations' => 50,
@@ -166,7 +166,7 @@ final class FormSettingsSwitchesTest extends TestCase
             'closeOnDate' => $date,
         ]);
 
-        self::assertSame($expected, $wizard->getAvailabilitySettings()->getClosedMessage());
+        self::assertSame($expected, $form->getAvailabilitySettings()->getClosedMessage());
     }
 
     /**
@@ -184,9 +184,9 @@ final class FormSettingsSwitchesTest extends TestCase
     /**
      * @return array<string, mixed>
      */
-    private function read(Form $wizard): array
+    private function read(Form $form): array
     {
-        return [...new FormRegisteringSection()->read($wizard), ...new FormAfterSendingSection()->read($wizard)];
+        return [...new FormRegisteringSection()->read($form), ...new FormAfterSendingSection()->read($form)];
     }
 
     /**
@@ -194,10 +194,10 @@ final class FormSettingsSwitchesTest extends TestCase
      */
     private function write(array $payload): Form
     {
-        $wizard = new Form('wizard');
-        new FormRegisteringSection()->write($wizard, $payload);
-        new FormAfterSendingSection()->write($wizard, $payload);
+        $form = new Form('wizard');
+        new FormRegisteringSection()->write($form, $payload);
+        new FormAfterSendingSection()->write($form, $payload);
 
-        return $wizard;
+        return $form;
     }
 }

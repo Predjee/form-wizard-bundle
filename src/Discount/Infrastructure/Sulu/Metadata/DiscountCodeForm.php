@@ -39,7 +39,7 @@ final readonly class DiscountCodeForm implements AdminFormInterface
         $form->dateTime('validUntil', self::LABEL . 'valid_until')->colspan(6);
         $form->number('maxUses', self::LABEL . 'max_uses')->colspan(6)->help(self::LABEL . 'max_uses_info')
             ->param('min', 1);
-        $form->field('forms', 'wizard_selection', self::LABEL . 'forms')->help(self::LABEL . 'forms_info')
+        $form->field('forms', 'hive_form_selection', self::LABEL . 'forms')->help(self::LABEL . 'forms_info')
             ->paramList('request_parameters', [
                 'editable' => 'true',
             ]);

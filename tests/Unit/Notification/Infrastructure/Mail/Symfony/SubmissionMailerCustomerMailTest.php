@@ -30,9 +30,9 @@ final class SubmissionMailerCustomerMailTest extends TestCase
 
         $notifier = self::submissionMailer($mailer, $fieldValueMapper, $translationInterface, 'noreply@example.com', 'No Reply', new \Yiggle\Hive\Form\Application\Condition\ConditionEvaluator(), $this->createStub(\Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface::class));
 
-        $wizard = $this->createStub(FormInterface::class);
+        $form = $this->createStub(FormInterface::class);
 
-        $wizard->method('getMailSettings')->willReturn(new MailSettings()
+        $form->method('getMailSettings')->willReturn(new MailSettings()
             ->withMailBranding(new MailBranding())
             ->withDisableAdminMails(true)
             ->withDisableCustomerMails(false)
@@ -47,8 +47,8 @@ final class SubmissionMailerCustomerMailTest extends TestCase
         $field->changeType('email');
         $step = new \Yiggle\Hive\Form\Domain\Model\Step('contact');
         $step->addStepField(new \Yiggle\Hive\Form\Domain\Model\StepField($step, $field));
-        $wizard->method('getSteps')->willReturn([$step]);
-        $wizard->method('getTitle')->willReturn('Test Wizard');
+        $form->method('getSteps')->willReturn([$step]);
+        $form->method('getTitle')->willReturn('Test Wizard');
 
         $submission = $this->createStub(SubmissionInterface::class);
 
@@ -59,7 +59,7 @@ final class SubmissionMailerCustomerMailTest extends TestCase
             ],
         ]);
 
-        $notifier->sendSubmissionMails($wizard, $submission);
+        $notifier->sendSubmissionMails($form, $submission);
     }
 
     public function testItResendsTheCustomerMailOnRequest(): void
@@ -73,9 +73,9 @@ final class SubmissionMailerCustomerMailTest extends TestCase
 
         $notifier = self::submissionMailer($mailer, $fieldValueMapper, $translationInterface, 'noreply@example.com', 'No Reply', new \Yiggle\Hive\Form\Application\Condition\ConditionEvaluator(), $this->createStub(\Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface::class));
 
-        $wizard = $this->createStub(FormInterface::class);
+        $form = $this->createStub(FormInterface::class);
 
-        $wizard->method('getMailSettings')->willReturn(new MailSettings()
+        $form->method('getMailSettings')->willReturn(new MailSettings()
             ->withMailBranding(new MailBranding())
             ->withDisableAdminMails(true)
             ->withDisableCustomerMails(false)
@@ -90,8 +90,8 @@ final class SubmissionMailerCustomerMailTest extends TestCase
         $field->changeType('email');
         $step = new \Yiggle\Hive\Form\Domain\Model\Step('contact');
         $step->addStepField(new \Yiggle\Hive\Form\Domain\Model\StepField($step, $field));
-        $wizard->method('getSteps')->willReturn([$step]);
-        $wizard->method('getTitle')->willReturn('Test Wizard');
+        $form->method('getSteps')->willReturn([$step]);
+        $form->method('getTitle')->willReturn('Test Wizard');
 
         $submission = $this->createStub(SubmissionInterface::class);
 
@@ -102,7 +102,7 @@ final class SubmissionMailerCustomerMailTest extends TestCase
             ],
         ]);
 
-        $submission->method('getForm')->willReturn($wizard);
+        $submission->method('getForm')->willReturn($form);
 
         self::assertSame('customer@example.com', $notifier->customerAddress($submission));
         self::assertTrue($notifier->sendCustomerMail($submission));

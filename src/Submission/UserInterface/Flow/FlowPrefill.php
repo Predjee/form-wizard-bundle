@@ -33,14 +33,14 @@ final readonly class FlowPrefill
     ) {
     }
 
-    public function capture(Request $request, FormInterface $wizard): void
+    public function capture(Request $request, FormInterface $form): void
     {
         if (! $request->isMethod('GET') || $request->query->count() === 0 || ! $request->hasSession()) {
             return;
         }
 
-        $values = $this->fromSession($request, $wizard);
-        foreach ($this->stepFields($wizard) as $stepUuid => $stepFields) {
+        $values = $this->fromSession($request, $form);
+        foreach ($this->stepFields($form) as $stepUuid => $stepFields) {
             foreach ($stepFields as $stepField) {
                 $field = $stepField->getField();
                 $param = $this->param($field->getConfig());
@@ -57,13 +57,13 @@ final readonly class FlowPrefill
             }
         }
 
-        $request->getSession()->set($this->key($wizard), $values);
+        $request->getSession()->set($this->key($form), $values);
     }
 
-    public function forget(Request $request, FormInterface $wizard): void
+    public function forget(Request $request, FormInterface $form): void
     {
         if (VisitorSession::exists($request)) {
-            $request->getSession()->remove($this->key($wizard));
+            $request->getSession()->remove($this->key($form));
         }
     }
 
@@ -72,9 +72,9 @@ final readonly class FlowPrefill
      *
      * @return SubmittedData
      */
-    public function suggested(Request $request, FormInterface $wizard): array
+    public function suggested(Request $request, FormInterface $form): array
     {
-        return $this->fromSession($request, $wizard);
+        return $this->fromSession($request, $form);
     }
 
     /**
@@ -82,12 +82,12 @@ final readonly class FlowPrefill
      *
      * @return SubmittedData
      */
-    public function enforced(Request $request, FormInterface $wizard): array
+    public function enforced(Request $request, FormInterface $form): array
     {
-        $prefilled = $this->fromSession($request, $wizard);
+        $prefilled = $this->fromSession($request, $form);
         $enforced = [];
 
-        foreach ($this->stepFields($wizard) as $stepUuid => $stepFields) {
+        foreach ($this->stepFields($form) as $stepUuid => $stepFields) {
             foreach ($stepFields as $stepField) {
                 $field = $stepField->getField();
                 $name = $field->getName();
@@ -119,13 +119,13 @@ final readonly class FlowPrefill
     /**
      * @return SubmittedData
      */
-    private function fromSession(Request $request, FormInterface $wizard): array
+    private function fromSession(Request $request, FormInterface $form): array
     {
         if (! VisitorSession::exists($request)) {
             return [];
         }
 
-        $values = $request->getSession()->get($this->key($wizard), []);
+        $values = $request->getSession()->get($this->key($form), []);
 
         return \is_array($values) ? $values : [];
     }
@@ -133,18 +133,18 @@ final readonly class FlowPrefill
     /**
      * @return array<string, list<StepField>>
      */
-    private function stepFields(FormInterface $wizard): array
+    private function stepFields(FormInterface $form): array
     {
         $fields = [];
-        foreach ($wizard->getSteps() as $step) {
+        foreach ($form->getSteps() as $step) {
             $fields[$step->getUuid()] = array_values($step->getStepFields());
         }
 
         return $fields;
     }
 
-    private function key(FormInterface $wizard): string
+    private function key(FormInterface $form): string
     {
-        return 'fw_prefill_' . $wizard->getUuid();
+        return 'hive_prefill_' . $form->getUuid();
     }
 }

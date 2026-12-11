@@ -123,7 +123,7 @@ final class FileUploadType extends AbstractType
     #[\Override]
     public function getBlockPrefix(): string
     {
-        return 'wizard_file_upload';
+        return 'hive_file_upload';
     }
 
     /**

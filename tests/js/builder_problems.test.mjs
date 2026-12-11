@@ -7,9 +7,9 @@ const fieldTypes = {
   text: { operators: ['is', 'is_not', 'is_filled', 'is_empty'], values: 'text' },
   choice: { operators: ['is', 'is_not', 'is_one_of'], values: 'options' },
   checkbox: { operators: ['is_checked', 'is_not_checked'], values: 'none' },
-  wizard_repeatable_group: { operators: [], values: 'none' },
+  repeatable_group: { operators: [], values: 'none' },
 };
-const types = { step: { form: { fields: { types: { wizard_repeatable_group: { form: { rowFields: { types: { text: {} } } } } } } } } };
+const types = { step: { form: { fields: { types: { repeatable_group: { form: { rowFields: { types: { text: {} } } } } } } } } };
 
 const rule = (step, name, operator = 'is_filled', value = null) => ({ field: { step, name }, operator, value });
 const all = (...rules) => ({ match: 'all', rules });
@@ -18,7 +18,7 @@ const valid = () => [
   { id: 's1', title: 'One', fields: [
     { id: 'f1', type: 'choice', name: 'size', label: 'Size', options: [{ label: 'Small', value: 's' }, { label: 'Large', value: 'l' }] },
     { id: 'f2', type: 'text', name: 'note', label: 'Note', required: true, conditions: all(rule('s1', 'size', 'is', 's')) },
-    { id: 'f3', type: 'wizard_repeatable_group', name: 'people', label: 'People', rowFields: [
+    { id: 'f3', type: 'repeatable_group', name: 'people', label: 'People', rowFields: [
       { type: 'text', name: 'child', label: 'Child' },
       { type: 'text', name: 'age', label: 'Age', conditions: all(rule('@row', 'child')) },
     ] },

@@ -284,7 +284,7 @@ final class XlsxWriter
 
     private function tempFile(): string
     {
-        $path = tempnam(sys_get_temp_dir(), 'fw_xlsx_');
+        $path = tempnam(sys_get_temp_dir(), 'hive_xlsx_');
         if ($path === false) {
             throw new \RuntimeException('Unable to create a temporary file for the XLSX export.');
         }

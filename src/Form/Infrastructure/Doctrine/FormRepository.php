@@ -74,22 +74,22 @@ final class FormRepository extends ServiceEntityRepository implements FormReposi
     }
 
     #[\Override]
-    public function add(FormInterface $wizardForm): void
+    public function add(FormInterface $hiveForm): void
     {
-        $this->getEntityManager()->persist($this->entity($wizardForm));
+        $this->getEntityManager()->persist($this->entity($hiveForm));
     }
 
     #[\Override]
-    public function save(FormInterface $wizardForm): void
+    public function save(FormInterface $hiveForm): void
     {
-        $this->getEntityManager()->persist($this->entity($wizardForm));
+        $this->getEntityManager()->persist($this->entity($hiveForm));
         $this->getEntityManager()->flush();
     }
 
     #[\Override]
-    public function remove(FormInterface $wizardForm): void
+    public function remove(FormInterface $hiveForm): void
     {
-        $this->getEntityManager()->remove($this->entity($wizardForm));
+        $this->getEntityManager()->remove($this->entity($hiveForm));
     }
 
     #[\Override]
@@ -116,12 +116,12 @@ final class FormRepository extends ServiceEntityRepository implements FormReposi
             ->getOneOrNullResult();
     }
 
-    private function entity(FormInterface $wizardForm): Form
+    private function entity(FormInterface $hiveForm): Form
     {
-        if (! $wizardForm instanceof Form) {
-            throw new \InvalidArgumentException(sprintf('Expected a %s, got %s.', Form::class, $wizardForm::class));
+        if (! $hiveForm instanceof Form) {
+            throw new \InvalidArgumentException(sprintf('Expected a %s, got %s.', Form::class, $hiveForm::class));
         }
 
-        return $wizardForm;
+        return $hiveForm;
     }
 }

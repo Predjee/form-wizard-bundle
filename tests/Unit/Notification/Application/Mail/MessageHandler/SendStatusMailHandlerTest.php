@@ -122,9 +122,9 @@ final class SendStatusMailHandlerTest extends TestCase
 
     private function submission(StatusMailType $type, bool $enabled, PaymentStatus $status, string $age): SubmissionInterface
     {
-        $wizard = new Form('form');
-        $wizard->changeMailSettings($wizard->getMailSettings()->withStatusMail($type, new StatusMail($enabled)));
-        $submission = Submissions::make($wizard, status: $status === PaymentStatus::Completed ? SubmissionStatus::Completed : SubmissionStatus::AwaitingPayment);
+        $form = new Form('form');
+        $form->changeMailSettings($form->getMailSettings()->withStatusMail($type, new StatusMail($enabled)));
+        $submission = Submissions::make($form, status: $status === PaymentStatus::Completed ? SubmissionStatus::Completed : SubmissionStatus::AwaitingPayment);
         $payment = new SubmissionPayment(Submission::of($submission), 1000, 'EUR', 'test');
         $payment->transitionTo($status);
         $this->payments->add($payment);

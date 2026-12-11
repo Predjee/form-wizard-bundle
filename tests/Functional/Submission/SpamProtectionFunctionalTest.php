@@ -25,7 +25,7 @@ final class SpamProtectionFunctionalTest extends FunctionalTestCase
         $crawler = $this->client->request('GET', '/test-wizard/wizard-spam');
 
         self::assertResponseIsSuccessful();
-        $honeypot = $crawler->filter('input[name="wizard_flow[' . SpamGuard::HONEYPOT . ']"]');
+        $honeypot = $crawler->filter('input[name="hive_flow[' . SpamGuard::HONEYPOT . ']"]');
         self::assertCount(1, $honeypot);
         self::assertSame('-1', $honeypot->attr('tabindex'));
     }
@@ -55,20 +55,20 @@ final class SpamProtectionFunctionalTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
 
         $form = $crawler->filter('button[name$="[finish]"]')->form([
-            'wizard_flow[step-contact][name]' => 'Ada',
-            'wizard_flow[' . SpamGuard::HONEYPOT . ']' => $honeypot,
+            'hive_flow[step-contact][name]' => 'Ada',
+            'hive_flow[' . SpamGuard::HONEYPOT . ']' => $honeypot,
         ]);
         $this->client->submit($form);
     }
 
     private function createWizard(): void
     {
-        $wizard = new Form('wizard-spam');
-        $wizard->rename('Spam wizard');
+        $hiveForm = new Form('wizard-spam');
+        $hiveForm->rename('Spam wizard');
 
         $step = new Step('step-contact');
         $step->retitle('Contact');
-        $wizard->addStep($step);
+        $hiveForm->addStep($step);
 
         $field = new Field('field-name');
         $field->rename('name');
@@ -77,7 +77,7 @@ final class SpamProtectionFunctionalTest extends FunctionalTestCase
         $step->addStepField(new StepField($step, $field, 'step-field-name'));
 
         $this->em->persist($field);
-        $this->em->persist($wizard);
+        $this->em->persist($hiveForm);
         $this->em->flush();
     }
 }

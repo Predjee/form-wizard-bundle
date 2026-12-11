@@ -24,13 +24,13 @@ use Yiggle\Hive\Submission\UserInterface\Preview\PreviewPageResolverInterface;
  *
  * @internal
  */
-#[Route(self::PATH . '{id}', name: 'fw_wizard_form_preview', methods: ['GET', 'POST'])]
+#[Route(self::PATH . '{id}', name: 'hive_form_preview', methods: ['GET', 'POST'])]
 final class FormPreviewController extends AbstractController
 {
-    public const string PATH = '/_wizard/form-preview/';
+    public const string PATH = '/_hive/form-preview/';
 
     public function __construct(
-        private readonly SubmissionFlow $wizardRuntime,
+        private readonly SubmissionFlow $submissionFlow,
         private readonly FormPreviewAccess $access,
         #[Autowire(service: 'yiggle_hive.uri_signer')]
         private readonly UriSigner $uriSigner,
@@ -42,7 +42,7 @@ final class FormPreviewController extends AbstractController
 
     public function __invoke(Request $request, string $id): Response
     {
-        $url = $this->generateUrl('fw_wizard_form_preview', [
+        $url = $this->generateUrl('hive_form_preview', [
             'id' => $id,
         ]);
 
@@ -70,7 +70,7 @@ final class FormPreviewController extends AbstractController
 
     private function preview(Request $request, string $id, string $url): Response
     {
-        $result = $this->wizardRuntime->run($request, $id, preview: true);
+        $result = $this->submissionFlow->run($request, $id, preview: true);
         if ($result->notFound) {
             throw $this->createNotFoundException();
         }
@@ -87,7 +87,7 @@ final class FormPreviewController extends AbstractController
 
         if ($request->headers->has('Turbo-Frame')) {
             return $this->withPreviewHeaders(
-                $this->render('@YiggleHive/submission/wizard/_widget.html.twig', $parameters, $response),
+                $this->render('@YiggleHive/submission/flow/_widget.html.twig', $parameters, $response),
             );
         }
 

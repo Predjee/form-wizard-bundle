@@ -32,11 +32,11 @@ final class CommercePaidFlowFunctionalTest extends FunctionalTestCase
         self::assertInstanceOf(PaymentCompletionGate::class, self::getContainer()->get(CompletionGateInterface::class));
         $this->paidWizard();
 
-        $crawler = $this->client->request('GET', '/_wizard/priced');
+        $crawler = $this->client->request('GET', '/_hive/form/priced');
         self::assertResponseIsSuccessful();
         $this->client->submit($crawler->filter('button[name$="[finish]"]')->form([
-            'wizard_flow[only][name]' => 'Ann',
-            'wizard_flow[only][tshirt]' => '1',
+            'hive_flow[only][name]' => 'Ann',
+            'hive_flow[only][tshirt]' => '1',
         ]));
 
         $submission = $this->onlySubmission();
@@ -45,14 +45,14 @@ final class CommercePaidFlowFunctionalTest extends FunctionalTestCase
         self::assertSame(PaymentStatus::Open, $this->payments()->latestOf($submission)?->getStatus());
 
         $checkoutUrl = (string) $this->client->getResponse()->headers->get('Location');
-        self::assertStringContainsString('/_wizard/fake-payment/', $checkoutUrl);
+        self::assertStringContainsString('/_hive/fake-payment/', $checkoutUrl);
         $crawler = $this->client->request('GET', $checkoutUrl);
         self::assertResponseIsSuccessful();
         $this->client->submit($crawler->selectButton('Paid')->form());
         self::assertResponseStatusCodeSame(303);
 
         $this->client->followRedirect();
-        self::assertResponseRedirects('http://localhost/_wizard/priced');
+        self::assertResponseRedirects('http://localhost/_hive/form/priced');
         $this->client->followRedirect();
         self::assertResponseIsSuccessful();
         self::assertSelectorNotExists('button[name$="[finish]"]');
@@ -75,14 +75,14 @@ final class CommercePaidFlowFunctionalTest extends FunctionalTestCase
     private function paidWizard(): void
     {
         $this->client->disableReboot();
-        $wizard = new Form('priced');
-        $wizard->rename('Priced');
-        $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)));
-        $wizard->changeMailSettings($wizard->getMailSettings()->withDisableAdminMails(true));
-        $wizard->changeMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
+        $hiveForm = new Form('priced');
+        $hiveForm->rename('Priced');
+        $this->em->persist(new FormPaymentSettings($hiveForm, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableAdminMails(true));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableCustomerMails(true));
         $step = new Step('only');
         $step->retitle('Only');
-        $wizard->addStep($step);
+        $hiveForm->addStep($step);
 
         $position = 0;
         foreach ([
@@ -102,7 +102,7 @@ final class CommercePaidFlowFunctionalTest extends FunctionalTestCase
             $this->em->persist($field);
         }
 
-        $this->em->persist($wizard);
+        $this->em->persist($hiveForm);
         $this->em->flush();
     }
 }

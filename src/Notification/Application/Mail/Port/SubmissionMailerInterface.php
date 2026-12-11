@@ -16,7 +16,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  */
 interface SubmissionMailerInterface
 {
-    public function sendSubmissionMails(FormInterface $wizard, SubmissionInterface $submission): void;
+    public function sendSubmissionMails(FormInterface $form, SubmissionInterface $submission): void;
 
     /**
      * Sends the organisation and the customer mail of a sample submission to one address.

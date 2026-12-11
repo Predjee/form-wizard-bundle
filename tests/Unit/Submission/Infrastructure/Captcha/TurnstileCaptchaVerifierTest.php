@@ -94,6 +94,6 @@ final class TurnstileCaptchaVerifierTest extends TestCase
 
         self::assertSame('cf-turnstile-response', $verifier->responseField());
         self::assertSame('site-key', $verifier->siteKey());
-        self::assertSame('@YiggleHive/submission/wizard/captcha/_turnstile.html.twig', $verifier->widgetTemplate());
+        self::assertSame('@YiggleHive/submission/flow/captcha/_turnstile.html.twig', $verifier->widgetTemplate());
     }
 }

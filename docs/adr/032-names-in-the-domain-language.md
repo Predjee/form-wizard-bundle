@@ -4,7 +4,7 @@
 
 Accepted (2026-12-10). Carries out point 5 of [ADR 030](030-target-architecture-before-1-0.md) as its step 3, and
 moves the end of the names from before the rename ([ADR 023](023-one-package-with-catalog-and-shop.md)) from 2.0
-to 1.0.
+to 1.0. Point 4 is superseded by [ADR 039](039-no-old-names-in-0-6.md).
 
 ## Context
 
@@ -27,7 +27,7 @@ for hosts, so renaming the types now costs hosts one Rector run instead of two.
    `hive_page_template()`, `hive_form_attributes()`, `hive_captcha()`. The component is `<twig:HiveForm>`.
 3. **Makers** are `make:hive-field-type`, `make:hive-form-kind`, `make:hive-option-source`,
    `make:hive-order-line-source` and `make:hive-payment-provider`.
-4. **What keeps its name.** Tables, routes and their names, URL and session parameters, translation keys, CSS
+4. **What keeps its name** (superseded by ADR 039). Tables, routes and their names, URL and session parameters, translation keys, CSS
    classes, Stimulus identifiers, template paths, form theme blocks and the posted field names (`wizard_flow[…]`):
    stored data, links in mails already sent, host template overrides and the website scripts depend on them. The
    renamed form types pin their block prefix for that reason.

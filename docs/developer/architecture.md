@@ -10,8 +10,8 @@ This page names internal classes so you can find your way in `src/`. Extensions 
 
 | Concept | In code | What it is |
 |---------|---------|------------|
-| Form | `FormInterface` | The wizard an editor builds in the Sulu admin: steps, fields, mails, webhooks. One language per form ([ADR 001](../adr/001-one-language-per-form.md)). |
-| Step | `Step` | One page of the wizard, grouping fields. |
+| Form | `FormInterface` | The form an editor builds in the Sulu admin: steps, fields, mails, webhooks. One language per form ([ADR 001](../adr/001-one-language-per-form.md)). |
+| Step | `Step` | One page of the form, grouping fields. |
 | Field | `Field` | One input or content block. Its type is a field type handler, looked up by key. |
 | Submission | `SubmissionInterface` | What one visitor sent, with its `SubmissionStatus`. |
 | Payment | `SubmissionPayment` | One payment attempt for a submission, with its `PaymentStatus`. Only with commerce on. |
@@ -62,7 +62,7 @@ those cycles are known debt ([ADR 031](../adr/031-contexts-after-the-commerce-sp
 |---------|------|
 | `Shared` | Model replacement, compiler passes, setup checks, migration helpers, money and the neutral tax core. |
 | `Form` | The form definition: steps, fields, field types, conditions, mail and webhook settings, the form admin. |
-| `Submission` | The website wizard, completion, the submissions admin, export, retention and privacy. |
+| `Submission` | The website form, completion, the submissions admin, export, retention and privacy. |
 | `Upload` | Files sent through file fields, and their storage. |
 | `Notification` | Confirmation, notification and lifecycle mails (`…\Mail\…`), outgoing webhooks and their attempts (`…\Webhook\…`). |
 | `Processing` | Monitoring the asynchronous work after completion. |
@@ -82,7 +82,7 @@ with the Rector set `rector/hive-rename.php` and UPGRADE.md. `PublicApiTest` fai
 
 ## Website request
 
-The wizard renders inside a Turbo frame. Every step posts back to the same URL; the visitor's answers stay in the
+The form renders inside a Turbo frame. Every step posts back to the same URL; the visitor's answers stay in the
 session until the last step.
 
 ```mermaid
@@ -93,7 +93,7 @@ sequenceDiagram
     participant SubmissionFlowType
     participant Conditions as ConditionEvaluatorInterface
     participant CompletionService
-    Visitor->>SubmissionFlowController: GET or POST /_wizard/{id}
+    Visitor->>SubmissionFlowController: GET or POST /_hive/form/{id}
     SubmissionFlowController->>SubmissionFlow: run(request, form id)
     SubmissionFlow->>SubmissionFlowType: build the step from field type handlers
     SubmissionFlowType->>Conditions: visible steps, fields and options
@@ -106,7 +106,7 @@ sequenceDiagram
     end
 ```
 
-`FormContentController` does the same for a wizard placed on a Sulu page. Spam checks (`SpamGuard`) run before
+`FormContentController` does the same for a form placed on a Sulu page. Spam checks (`SpamGuard`) run before
 completion. One condition evaluator decides visibility on the server, and the JavaScript mirrors it
 ([ADR 011](../adr/011-one-condition-evaluator.md)).
 
@@ -214,7 +214,7 @@ stores the document, so the row lock serialises parallel payments and a rollback
 `InvoiceRendererInterface` (`@api`) renders a document: `HtmlInvoiceRenderer` from the overridable template
 `@YiggleHive/ordering/invoice/invoice.html.twig`, and `PdfInvoiceRenderer` (dompdf with remote resources, PHP
 and JavaScript off) when `dompdf/dompdf` is installed. Customers open it through a signed link bound to invoice and
-order (`fw_wizard_invoice`, 30 days); editors through `hive_invoice_download` with per-form access.
+order (`hive_invoice`, 30 days); editors through `hive_invoice_download` with per-form access.
 
 `OrderPlacedEvent` follows the submission's created event. `PaymentStatusProcessor` changes the order in the same
 flush as the payment and the submission.

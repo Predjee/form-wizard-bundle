@@ -93,7 +93,7 @@ final class MySqlMigrationTest extends TestCase
     {
         MigrationDatabase::load($this->connection, MigrationDatabase::V050);
         $tables = MigrationDatabase::bundleTables($this->connection, 'fw_');
-        $before = self::withoutEnabledFlag(self::withPaymentModesOf025(MigrationDatabase::rows($this->connection, $tables)));
+        $before = self::withRenamedFieldTypes(self::withoutEnabledFlag(self::withPaymentModesOf025(MigrationDatabase::rows($this->connection, $tables))));
         $grants = $this->keyValue("SELECT CONCAT(idRoles, ' ', context), permissions FROM se_permissions WHERE context LIKE 'yiggle.%'");
         $references = $this->keyValue('SELECT id, resourceKey FROM re_references');
 
@@ -156,7 +156,23 @@ final class MySqlMigrationTest extends TestCase
     }
 
     /**
-     * The one value 0.6 changes on purpose: how visitors pay.
+     * The field type key 0.6 renames.
+     *
+     * @param array<string, list<array<string, mixed>>> $rows
+     * @return array<string, list<array<string, mixed>>>
+     */
+    private static function withRenamedFieldTypes(array $rows): array
+    {
+        $rows['fw_fields'] = array_map(static fn (array $row): array => [
+            ...$row,
+            'type' => $row['type'] === 'wizard_repeatable_group' ? 'repeatable_group' : $row['type'],
+        ], $rows['fw_fields'] ?? []);
+
+        return $rows;
+    }
+
+    /**
+     * How visitors pay, which 0.6 changes on purpose.
      *
      * @param array<string, list<array<string, mixed>>> $rows
      * @return array<string, list<array<string, mixed>>>

@@ -707,7 +707,7 @@
                     "colspan": 12,
                     "visibleCondition": null,
                     "disabledCondition": null,
-                    "type": "wizard_selection",
+                    "type": "hive_form_selection",
                     "required": false,
                     "defaultType": null,
                     "options": [

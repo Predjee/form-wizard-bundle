@@ -11,7 +11,7 @@ use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
  *
  * @internal
  */
-#[AsTwigComponent('HiveForm', template: '@YiggleHive/submission/wizard/HiveForm.html.twig')]
+#[AsTwigComponent('HiveForm', template: '@YiggleHive/submission/flow/HiveForm.html.twig')]
 final class HiveForm
 {
     public string $id = '';

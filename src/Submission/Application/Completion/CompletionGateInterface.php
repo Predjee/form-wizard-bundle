@@ -17,7 +17,7 @@ interface CompletionGateInterface
     /**
      * Called before the submission is stored. A held submission keeps its place but does not complete yet.
      */
-    public function holds(FormInterface $wizard, SubmissionInterface $submission): bool;
+    public function holds(FormInterface $form, SubmissionInterface $submission): bool;
 
     /**
      * Called after a held submission is stored. Starts what it waits for and returns the URL to send the
@@ -26,7 +26,7 @@ interface CompletionGateInterface
      *
      * @throws CompletionStartFailed
      */
-    public function start(FormInterface $wizard, SubmissionInterface $submission): ?string;
+    public function start(FormInterface $form, SubmissionInterface $submission): ?string;
 
     /**
      * Refreshes and returns the state of a held submission.

@@ -40,7 +40,7 @@ final class CoreFieldType
 
     public const string RADIO_WITH_PRICE = 'radio_with_price';
 
-    public const string REPEATABLE_GROUP = 'wizard_repeatable_group';
+    public const string REPEATABLE_GROUP = 'repeatable_group';
 
     public const string TEL = 'tel';
 

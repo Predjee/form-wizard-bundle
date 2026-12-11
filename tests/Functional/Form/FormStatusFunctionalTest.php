@@ -37,7 +37,7 @@ final class FormStatusFunctionalTest extends FunctionalTestCase
 
         $this->client->catchExceptions(false);
         try {
-            $this->client->request('GET', '/_wizard/' . self::ID);
+            $this->client->request('GET', '/_hive/form/' . self::ID);
             self::fail('A draft form is shown on the website.');
         } catch (NotFoundHttpException) {
         } finally {
@@ -51,7 +51,7 @@ final class FormStatusFunctionalTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
         self::assertSame('online', $this->json()['status']);
 
-        $this->client->request('GET', '/_wizard/' . self::ID);
+        $this->client->request('GET', '/_hive/form/' . self::ID);
         self::assertResponseIsSuccessful();
     }
 
@@ -107,21 +107,21 @@ final class FormStatusFunctionalTest extends FunctionalTestCase
     private function createWizard(): Form
     {
         $this->client->disableReboot();
-        $wizard = new Form(self::ID);
-        $wizard->rename('Status form');
+        $hiveForm = new Form(self::ID);
+        $hiveForm->rename('Status form');
         $step = new Step('5c2a7e41-0d3b-4f6a-8e19-7b4c2d9f1a03');
         $step->retitle('Contact');
-        $wizard->addStep($step);
+        $hiveForm->addStep($step);
         $field = new Field('9e4f1b27-3a6c-4d8e-b250-6f1a3c7d2e84');
         $field->rename('name');
         $field->relabel('Name');
         $field->changeType('text');
         $step->addStepField(new StepField($step, $field, 'c71d3e5a-8b2f-4a69-9d04-2e6b8f1c5a37'));
         $this->em->persist($field);
-        $this->em->persist($wizard);
+        $this->em->persist($hiveForm);
         $this->em->flush();
 
-        return $wizard;
+        return $hiveForm;
     }
 
     /**

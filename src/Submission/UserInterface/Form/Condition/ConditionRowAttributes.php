@@ -39,7 +39,7 @@ final readonly class ConditionRowAttributes
     {
         return [
             ...$this->forField(ConditionFieldReference::CURRENT_ROW, $name, $conditions, $this->withoutStep($visibleAnswers, $stepUuid), $hidden),
-            'data-yw-condition-row' => true,
+            'data-hive-condition-row' => true,
         ];
     }
 
@@ -66,7 +66,7 @@ final readonly class ConditionRowAttributes
             }
 
             $attributes[(string) $option['value']] = [
-                'data-yw-option-condition' => $this->encode($ownStep, $conditions, $visibleAnswers),
+                'data-hive-option-condition' => $this->encode($ownStep, $conditions, $visibleAnswers),
             ];
         }
 
@@ -109,12 +109,12 @@ final readonly class ConditionRowAttributes
     private function forField(string $stepUuid, string $name, ?ConditionSet $conditions, array $visibleAnswers, bool $hidden): array
     {
         $attributes = [
-            'data-yw-condition-step' => $stepUuid,
-            'data-yw-condition-name' => $name,
+            'data-hive-condition-step' => $stepUuid,
+            'data-hive-condition-name' => $name,
         ];
 
         if ($conditions !== null) {
-            $attributes['data-yw-condition'] = $this->encode($stepUuid, $conditions, $visibleAnswers);
+            $attributes['data-hive-condition'] = $this->encode($stepUuid, $conditions, $visibleAnswers);
         }
 
         if ($hidden) {

@@ -40,7 +40,7 @@ final class InvoiceDownloadFunctionalTest extends FunctionalTestCase
         $this->expectOutputRegex('/NotFoundHttpException/');
         $link = $this->link($this->issue('first'));
 
-        $this->client->request('GET', preg_replace('/fw_sig=[^&]+/', 'fw_sig=' . str_repeat('A', 43), $link) ?? '');
+        $this->client->request('GET', preg_replace('/hive_sig=[^&]+/', 'hive_sig=' . str_repeat('A', 43), $link) ?? '');
 
         self::assertResponseStatusCodeSame(404);
     }
@@ -69,7 +69,7 @@ final class InvoiceDownloadFunctionalTest extends FunctionalTestCase
         $invoice = $this->issue('first');
         $signer = self::getContainer()->get('yiggle_hive.uri_signer');
         self::assertInstanceOf(UriSigner::class, $signer);
-        $expired = $signer->sign('http://localhost/_wizard/invoice/' . $invoice->getId() . '?order=' . $invoice->getOrder()?->getId(), new \DateTimeImmutable('-1 minute'));
+        $expired = $signer->sign('http://localhost/_hive/invoice/' . $invoice->getId() . '?order=' . $invoice->getOrder()?->getId(), new \DateTimeImmutable('-1 minute'));
 
         $this->client->request('GET', $expired);
 

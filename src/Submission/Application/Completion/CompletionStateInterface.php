@@ -13,24 +13,24 @@ use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
  */
 interface CompletionStateInterface
 {
-    public function markCompleted(string $wizardId, ?ReceiptInterface $receipt = null): void;
+    public function markCompleted(string $formId, ?ReceiptInterface $receipt = null): void;
 
-    public function storeSummary(string $wizardId, ReceiptInterface $receipt): void;
+    public function storeSummary(string $formId, ReceiptInterface $receipt): void;
 
-    public function markHeldResult(string $wizardId, string $submissionUuid, CompletionStatus $status): void;
+    public function markHeldResult(string $formId, string $submissionUuid, CompletionStatus $status): void;
 
-    public function getSubmissionUuid(string $wizardId): ?string;
+    public function getSubmissionUuid(string $formId): ?string;
 
-    public function getRetryToken(string $wizardId): string;
+    public function getRetryToken(string $formId): string;
 
-    public function consumeHeldStatus(string $wizardId): ?CompletionStatus;
+    public function consumeHeldStatus(string $formId): ?CompletionStatus;
 
-    public function getSummary(string $wizardId): ?ReceiptInterface;
+    public function getSummary(string $formId): ?ReceiptInterface;
 
     /**
      * Whether the wizard was just completed; forgets that it was.
      */
-    public function consume(string $wizardId): bool;
+    public function consume(string $formId): bool;
 
-    public function clear(string $wizardId): void;
+    public function clear(string $formId): void;
 }

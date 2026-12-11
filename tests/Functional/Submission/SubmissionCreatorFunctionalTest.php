@@ -18,10 +18,10 @@ final class SubmissionCreatorFunctionalTest extends FunctionalTestCase
 
     public function testItCreatesAndPersistsSubmission(): void
     {
-        $wizard = new Form('wizard-1');
-        $wizard->rename('Test');
+        $form = new Form('wizard-1');
+        $form->rename('Test');
 
-        $this->em->persist($wizard);
+        $this->em->persist($form);
         $this->em->flush();
 
         $data = new SubmissionFlowData();
@@ -34,7 +34,7 @@ final class SubmissionCreatorFunctionalTest extends FunctionalTestCase
         /** @var SubmissionCreator $creator */
         $creator = static::getContainer()->get(SubmissionCreator::class);
 
-        $result = $creator->create($wizard, $data, 'EUR');
+        $result = $creator->create($form, $data, 'EUR');
 
         self::assertArrayHasKey('submission', $result);
         self::assertArrayHasKey('held', $result);
@@ -54,14 +54,14 @@ final class SubmissionCreatorFunctionalTest extends FunctionalTestCase
 
     public function testItStoresTheGivenReturnUrl(): void
     {
-        $wizard = new Form('wizard-return');
-        $wizard->rename('Test');
-        $this->em->persist($wizard);
+        $form = new Form('wizard-return');
+        $form->rename('Test');
+        $this->em->persist($form);
         $this->em->flush();
 
         /** @var SubmissionCreator $creator */
         $creator = static::getContainer()->get(SubmissionCreator::class);
-        $result = $creator->create($wizard, new SubmissionFlowData(), 'EUR', 'https://example.com/pagina');
+        $result = $creator->create($form, new SubmissionFlowData(), 'EUR', 'https://example.com/pagina');
 
         self::assertSame('https://example.com/pagina', $result['submission']->getReturnUrl());
     }

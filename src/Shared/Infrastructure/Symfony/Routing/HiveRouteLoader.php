@@ -45,7 +45,7 @@ final class HiveRouteLoader extends Loader
     public function load(mixed $resource, ?string $type = null): RouteCollection
     {
         if (! \is_string($resource) || ! isset(self::DIRECTORIES[$resource])) {
-            throw new \InvalidArgumentException(\sprintf('Unknown form wizard route set "%s", use "website" or "admin".', \is_string($resource) ? $resource : get_debug_type($resource)));
+            throw new \InvalidArgumentException(\sprintf('Unknown Yiggle Hive route set "%s", use "website" or "admin".', \is_string($resource) ? $resource : get_debug_type($resource)));
         }
 
         $routes = new RouteCollection();

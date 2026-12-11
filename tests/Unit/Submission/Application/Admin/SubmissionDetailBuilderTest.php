@@ -138,7 +138,7 @@ final class SubmissionDetailBuilderTest extends TestCase
         $group = new Field('group');
         $group->rename('participants');
         $group->relabel('Participants');
-        $group->changeType('wizard_repeatable_group');
+        $group->changeType('repeatable_group');
         $group->configure([
             'rowFields' => [
                 [

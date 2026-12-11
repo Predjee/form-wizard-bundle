@@ -27,7 +27,7 @@ final class MakeFormKind extends AbstractMaker
 
     public static function getCommandDescription(): string
     {
-        return 'Create a form wizard form kind skeleton.';
+        return 'Create a Yiggle Hive form kind skeleton.';
     }
 
     #[\Override]

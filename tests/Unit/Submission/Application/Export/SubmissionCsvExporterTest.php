@@ -92,14 +92,14 @@ final class SubmissionCsvExporterTest extends TestCase
         $step = new Step('step-1');
         $step->addStepField(new StepField($step, $field));
 
-        $wizard = $this->createConfiguredStub(FormInterface::class, [
+        $form = $this->createConfiguredStub(FormInterface::class, [
             'getSteps' => [$step],
             'getOrderedSteps' => [$step],
         ]);
 
         $submission = $this->createConfiguredStub(SubmissionInterface::class, [
-            'getDefinition' => FormDefinition::of($wizard),
-            'answeredForm' => $wizard,
+            'getDefinition' => FormDefinition::of($form),
+            'answeredForm' => $form,
             'getData' => [
                 'step-1' => [
                     'first_name' => 'Michel',
@@ -109,8 +109,8 @@ final class SubmissionCsvExporterTest extends TestCase
             'getUuid' => 'sub-123',
         ]);
 
-        $headers = $exporter->buildHeaders($wizard);
-        $rows = $exporter->rowsForSubmission($wizard, $submission);
+        $headers = $exporter->buildHeaders($form);
+        $rows = $exporter->rowsForSubmission($form, $submission);
 
         self::assertSame(
             ['Submission Date', 'Reference ID', 'First name'],
@@ -154,7 +154,7 @@ final class SubmissionCsvExporterTest extends TestCase
         $field = new Field();
         $field->rename('participants');
         $field->relabel('Participants');
-        $field->changeType('wizard_repeatable_group');
+        $field->changeType('repeatable_group');
         $field->configure([
             'rowFields' => [
                 [
@@ -167,16 +167,16 @@ final class SubmissionCsvExporterTest extends TestCase
         $step = new Step('step-1');
         $step->addStepField(new StepField($step, $field));
 
-        $wizard = $this->createConfiguredStub(FormInterface::class, [
+        $form = $this->createConfiguredStub(FormInterface::class, [
             'getSteps' => [$step],
             'getOrderedSteps' => [$step],
         ]);
 
-        $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00')));
+        $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, InMemoryFormPaymentSettings::with($form, new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00')));
 
         $submission = $this->createConfiguredStub(SubmissionInterface::class, [
-            'getDefinition' => FormDefinition::of($wizard),
-            'answeredForm' => $wizard,
+            'getDefinition' => FormDefinition::of($form),
+            'answeredForm' => $form,
             'getStatus' => SubmissionStatus::Completed,
             'getData' => [
                 'step-1' => [
@@ -191,8 +191,8 @@ final class SubmissionCsvExporterTest extends TestCase
             'getUuid' => 'sub-456',
         ]);
 
-        $headers = $exporter->buildHeaders($wizard);
-        $rows = $exporter->rowsForSubmission($wizard, $submission);
+        $headers = $exporter->buildHeaders($form);
+        $rows = $exporter->rowsForSubmission($form, $submission);
 
         self::assertSame(
             [
@@ -229,19 +229,19 @@ final class SubmissionCsvExporterTest extends TestCase
 
         $fieldValueMapper = FieldValueMappers::core();
 
-        $wizard = $this->createConfiguredStub(FormInterface::class, [
+        $form = $this->createConfiguredStub(FormInterface::class, [
             'getSteps' => [],
         ]);
 
-        $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00')));
+        $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, InMemoryFormPaymentSettings::with($form, new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00')));
 
         $submission = $this->createConfiguredStub(SubmissionInterface::class, [
-            'getDefinition' => FormDefinition::of($wizard),
-            'answeredForm' => $wizard,
+            'getDefinition' => FormDefinition::of($form),
+            'answeredForm' => $form,
             'getStatus' => SubmissionStatus::AwaitingPayment,
         ]);
 
-        self::assertSame([], $exporter->rowsForSubmission($wizard, $submission));
+        self::assertSame([], $exporter->rowsForSubmission($form, $submission));
     }
 
     public function testItAlsoExportsAfterwardPaymentsWhenCompleted(): void
@@ -256,23 +256,23 @@ final class SubmissionCsvExporterTest extends TestCase
 
         $fieldValueMapper = FieldValueMappers::core();
 
-        $wizard = $this->createConfiguredStub(FormInterface::class, [
+        $form = $this->createConfiguredStub(FormInterface::class, [
             'getSteps' => [],
         ]);
 
-        $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00')));
+        $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, InMemoryFormPaymentSettings::with($form, new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00')));
 
         $submission = $this->createConfiguredStub(SubmissionInterface::class, [
-            'getDefinition' => FormDefinition::of($wizard),
-            'answeredForm' => $wizard,
+            'getDefinition' => FormDefinition::of($form),
+            'answeredForm' => $form,
             'getStatus' => SubmissionStatus::Completed,
             'getData' => [],
             'getCreatedAt' => new \DateTimeImmutable('2026-04-01 10:00:00'),
             'getUuid' => 'sub-789',
         ]);
 
-        $headers = $exporter->buildHeaders($wizard);
-        $rows = $exporter->rowsForSubmission($wizard, $submission);
+        $headers = $exporter->buildHeaders($form);
+        $rows = $exporter->rowsForSubmission($form, $submission);
 
         self::assertSame(
             ['Submission Date', 'Reference ID', 'Total Paid', 'Total excl. VAT', 'VAT', 'Status', 'Payment status'],

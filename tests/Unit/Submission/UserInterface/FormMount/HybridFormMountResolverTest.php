@@ -19,18 +19,18 @@ final class HybridFormMountResolverTest extends TestCase
         $mounts = new HybridFormMountResolver()->resolve([
             'content' => [
                 'title' => 'Walk',
-                'wizard' => $signUp,
+                'form' => $signUp,
                 'blocks' => [
                     [
                         '_id' => 'block-1',
-                        'type' => 'wizard',
-                        'wizard' => $signUp,
+                        'type' => 'form',
+                        'form' => $signUp,
                     ],
                     [
                         '_id' => 'block-2',
-                        'type' => 'wizard',
+                        'type' => 'form',
                         'settings' => [
-                            'wizard' => $feedback,
+                            'form' => $feedback,
                         ],
                     ],
                 ],
@@ -38,7 +38,7 @@ final class HybridFormMountResolverTest extends TestCase
         ]);
 
         self::assertEquals([
-            new FormMount('wizard', 'sign-up'),
+            new FormMount('form', 'sign-up'),
             new FormMount('block-1', 'sign-up'),
             new FormMount('block-2', 'feedback'),
         ], $mounts);
@@ -62,14 +62,14 @@ final class HybridFormMountResolverTest extends TestCase
 
     public function testMountsAWizardOncePerPlace(): void
     {
-        $wizard = new Form('sign-up');
+        $form = new Form('sign-up');
 
         $mounts = new HybridFormMountResolver()->resolve([
             'content' => [
                 [
                     '_id' => 'block-1',
-                    'a' => $wizard,
-                    'b' => $wizard,
+                    'a' => $form,
+                    'b' => $form,
                 ],
             ],
         ]);

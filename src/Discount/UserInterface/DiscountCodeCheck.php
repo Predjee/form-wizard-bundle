@@ -22,7 +22,7 @@ final readonly class DiscountCodeCheck
 {
     private const string BUCKET = 'discount';
 
-    private const string LAST_MISS = 'yiggle_fw_discount_miss_';
+    private const string LAST_MISS = 'yiggle_hive_discount_miss_';
 
     public function __construct(
         private DiscountResolver $discounts,

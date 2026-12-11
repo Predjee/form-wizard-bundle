@@ -36,6 +36,6 @@ final readonly class FormSelectionPropertyResolver implements PropertyResolverIn
     #[\Override]
     public static function getType(): string
     {
-        return 'single_wizard_selection';
+        return 'single_hive_form_selection';
     }
 }

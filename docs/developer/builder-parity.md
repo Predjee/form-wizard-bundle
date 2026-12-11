@@ -87,7 +87,7 @@ per change of the `steps` value, not on every render; keep new derived data in t
 | Checkbox with price (`checkbox_with_price`) | `price`, `defaultChecked`, `receiptLabel` | Done |
 | Yes/no with price (`radio_with_price`) | `yesLabel`, `noLabel`, `receiptLabelYes`, `receiptLabelNo`, `price` | Done |
 | Quantity with price (`quantity_with_price`) | `price`, quantity limits, `receiptLabel` | Done |
-| Repeatable group (`wizard_repeatable_group`) | `minRows`, `maxRows`, `addLabel`, `removeLabel`, `rowFields` | Done |
+| Repeatable group (`repeatable_group`) | `minRows`, `maxRows`, `addLabel`, `removeLabel`, `rowFields` | Done |
 
 ## Repeatable groups and options
 

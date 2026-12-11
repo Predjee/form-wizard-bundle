@@ -36,14 +36,14 @@ final readonly class EmailFieldProvider
             return [];
         }
 
-        $wizard = $this->repository->findByUuid($id);
-        if (! $wizard) {
+        $form = $this->repository->findByUuid($id);
+        if (! $form) {
             return [];
         }
 
         $choices = [];
 
-        foreach ($wizard->getSteps() as $step) {
+        foreach ($form->getSteps() as $step) {
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
 

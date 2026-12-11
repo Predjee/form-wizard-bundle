@@ -17,17 +17,17 @@ final class RepeatableGroupLimitFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
 
-        $wizard = new Form('wizard-repeatable-limit');
-        $wizard->rename('Registration');
+        $hiveForm = new Form('wizard-repeatable-limit');
+        $hiveForm->rename('Registration');
 
         $step = new Step('step-participants');
         $step->retitle('Participants');
-        $wizard->addStep($step);
+        $hiveForm->addStep($step);
 
         $field = new Field('field-participants');
         $field->rename('participants');
         $field->relabel('Participants');
-        $field->changeType('wizard_repeatable_group');
+        $field->changeType('repeatable_group');
         $field->configure([
             'maxRows' => 2,
             'rowFields' => [
@@ -43,7 +43,7 @@ final class RepeatableGroupLimitFunctionalTest extends FunctionalTestCase
         $step->addStepField($stepField);
 
         $this->em->persist($field);
-        $this->em->persist($wizard);
+        $this->em->persist($hiveForm);
         $this->em->flush();
 
         $crawler = $this->client->request('GET', '/test-wizard/wizard-repeatable-limit');
@@ -51,7 +51,7 @@ final class RepeatableGroupLimitFunctionalTest extends FunctionalTestCase
 
         $form = $crawler->filter('button[name$="[finish]"]')->form();
         $values = $form->getPhpValues();
-        $values['wizard_flow']['step-participants']['participants'] = [
+        $values['hive_flow']['step-participants']['participants'] = [
             [
                 'name' => 'Ada',
             ],

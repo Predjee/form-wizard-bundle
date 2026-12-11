@@ -56,7 +56,7 @@ final readonly class FakePaymentProvider implements PaymentProviderInterface, Re
         $payment->recordCheckout($reference);
 
         return $this->uriSigner->sign(
-            $this->urlGenerator->generate('fw_fake_payment', [
+            $this->urlGenerator->generate('hive_fake_payment', [
                 'reference' => $reference,
             ], UrlGeneratorInterface::ABSOLUTE_URL),
             new \DateInterval('PT24H'),

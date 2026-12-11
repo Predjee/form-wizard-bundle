@@ -15,12 +15,12 @@ use Yiggle\Hive\Submission\UserInterface\Flow\SubmissionFlow;
 final class TestFlowController extends AbstractController
 {
     #[Route('/test-wizard/{id}', name: 'test_wizard', methods: ['GET', 'POST'])]
-    public function __invoke(Request $request, string $id, SubmissionFlow $wizardRuntime): Response
+    public function __invoke(Request $request, string $id, SubmissionFlow $submissionFlow): Response
     {
         if (! $request->hasSession()) {
             $request->setSession(new Session(new MockArraySessionStorage()));
         }
-        $result = $wizardRuntime->run($request, $id);
+        $result = $submissionFlow->run($request, $id);
         if ($result->notFound) {
             return new Response(null, Response::HTTP_NOT_FOUND);
         }
@@ -30,13 +30,13 @@ final class TestFlowController extends AbstractController
         }
 
         return $this->render(
-            '@YiggleHive/submission/wizard/_widget_inner.html.twig',
+            '@YiggleHive/submission/flow/_widget_inner.html.twig',
             $result->viewData,
             new Response(null, $result->status)
         );
     }
 
-    #[Route('/test-wizard-preview/{id}', name: 'fw_wizard_preview', methods: ['POST'])]
+    #[Route('/test-wizard-preview/{id}', name: 'hive_receipt_preview', methods: ['POST'])]
     public function preview(): Response
     {
         return new Response();

@@ -10,10 +10,10 @@
 
 ## How the gate decides
 
-The gate decides whether a finished wizard completes right away or is *held* until something else happens:
+The gate decides whether a finished form completes right away or is *held* until something else happens:
 
-- `holds($wizard, $submission)` runs before the submission is stored. Return `true` to store it as `awaiting_payment` instead of `completed`.
-- `start($wizard, $submission)` runs after a held submission is stored. Start what it waits for and return the URL to send the visitor to, or `null` to show the regular finish page.
+- `holds($form, $submission)` runs before the submission is stored. Return `true` to store it as `awaiting_payment` instead of `completed`.
+- `start($form, $submission)` runs after a held submission is stored. Start what it waits for and return the URL to send the visitor to, or `null` to show the regular finish page.
 
 Core aliases it to a gate that never holds. The commerce module aliases it to the payment gate, which holds a submission with a positive total on a form that takes payments and starts the payment. To hold submissions for something else (an approval, an external check), alias the interface to your own service and complete the submission later from your own code:
 

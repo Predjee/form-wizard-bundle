@@ -32,7 +32,7 @@ final readonly class InvoiceDownloadController
     ) {
     }
 
-    #[Route('/_wizard/invoice/{invoice}', name: 'fw_wizard_invoice', methods: ['GET'])]
+    #[Route('/_hive/invoice/{invoice}', name: 'hive_invoice', methods: ['GET'])]
     public function __invoke(Request $request, string $invoice): Response
     {
         $found = $this->uriSigner->checkRequest($request) ? $this->invoices->find($invoice) : null;

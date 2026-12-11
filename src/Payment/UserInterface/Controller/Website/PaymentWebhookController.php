@@ -28,7 +28,7 @@ final readonly class PaymentWebhookController
     ) {
     }
 
-    #[Route('/wizard/webhook/{provider}', name: 'fw_wizard_payment_webhook', methods: ['POST'])]
+    #[Route('/_hive/webhook/{provider}', name: 'hive_payment_webhook', methods: ['POST'])]
     public function __invoke(Request $request, string $provider): Response
     {
         $transactionId = $this->transactionId($request);

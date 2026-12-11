@@ -23,17 +23,17 @@ final class SubmissionFlowHardeningFunctionalTest extends FunctionalTestCase
     #[DataProvider('unpublishedRequests')]
     public function testUnpublishedWizardIsNotAccessible(string $method, string $path): void
     {
-        $wizard = $this->createWizard();
-        $wizard->unpublish();
+        $hiveForm = $this->createWizard();
+        $hiveForm->unpublish();
         $this->em->flush();
-        $this->em->refresh($wizard);
-        self::assertFalse($wizard->isPublished());
+        $this->em->refresh($hiveForm);
+        self::assertFalse($hiveForm->isPublished());
         $this->client->catchExceptions(false);
 
         $this->expectException(NotFoundHttpException::class);
         try {
             $this->client->request($method, $path, [
-                'wizard_flow' => [
+                'hive_flow' => [
                     'contact' => [
                         'name' => 'Ada',
                     ],
@@ -49,32 +49,32 @@ final class SubmissionFlowHardeningFunctionalTest extends FunctionalTestCase
      */
     public static function unpublishedRequests(): iterable
     {
-        yield 'form GET' => ['GET', '/_wizard/hardened'];
-        yield 'form POST' => ['POST', '/_wizard/hardened'];
-        yield 'receipt POST' => ['POST', '/_wizard/preview/hardened'];
+        yield 'form GET' => ['GET', '/_hive/form/hardened'];
+        yield 'form POST' => ['POST', '/_hive/form/hardened'];
+        yield 'receipt POST' => ['POST', '/_hive/receipt-preview/hardened'];
     }
 
     public function testPublishedReceiptPreviewIsAccessible(): void
     {
         $this->createWizard();
-        $this->client->request('POST', '/_wizard/preview/hardened');
+        $this->client->request('POST', '/_hive/receipt-preview/hardened');
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('turbo-stream');
-        self::assertSelectorExists('turbo-stream[target="wizard-receipt-announcer"]');
+        self::assertSelectorExists('turbo-stream[target="hive-receipt-announcer"]');
     }
 
     public function testPublishedWizardSanitizesInstructionsAndSuccessText(): void
     {
-        $wizard = $this->createWizard();
-        self::assertTrue($wizard->isPublished());
-        $crawler = $this->client->request('GET', '/_wizard/hardened');
+        $hiveForm = $this->createWizard();
+        self::assertTrue($hiveForm->isPublished());
+        $crawler = $this->client->request('GET', '/_hive/form/hardened');
         self::assertResponseIsSuccessful();
         $this->assertSafeHtml($crawler);
 
         $this->client->submit($crawler->filter('button[name$="[finish]"]')->form([
-            'wizard_flow[contact][name]' => '<img src=x onerror=alert(4)>',
+            'hive_flow[contact][name]' => '<img src=x onerror=alert(4)>',
         ]));
-        self::assertResponseRedirects('http://localhost/_wizard/hardened');
+        self::assertResponseRedirects('http://localhost/_hive/form/hardened');
         $crawler = $this->client->followRedirect();
         self::assertResponseIsSuccessful();
         $this->assertSafeHtml($crawler);
@@ -83,14 +83,14 @@ final class SubmissionFlowHardeningFunctionalTest extends FunctionalTestCase
     #[DataProvider('emailAudiences')]
     public function testEmailEditorHtmlIsSanitizedAndSubmissionValuesAreEscaped(bool $admin): void
     {
-        $wizard = $this->createWizard();
-        $wizard->changeMailSettings($wizard->getMailSettings()->withMailTextAdmin(self::EDITOR_HTML));
-        $wizard->changeMailSettings($wizard->getMailSettings()->withMailTextCustomer(self::EDITOR_HTML));
+        $hiveForm = $this->createWizard();
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withMailTextAdmin(self::EDITOR_HTML));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withMailTextCustomer(self::EDITOR_HTML));
         $twig = self::getContainer()->get('twig');
         self::assertInstanceOf(Environment::class, $twig);
-        $html = $twig->render('@YiggleHive/notification/mail/wizard_mail.html.twig', [
-            'wizard' => $wizard,
-            'introText' => $admin ? $wizard->getMailSettings()->getMailTextAdmin() : $wizard->getMailSettings()->getMailTextCustomer(),
+        $html = $twig->render('@YiggleHive/notification/mail/form_mail.html.twig', [
+            'hiveForm' => $hiveForm,
+            'introText' => $admin ? $hiveForm->getMailSettings()->getMailTextAdmin() : $hiveForm->getMailSettings()->getMailTextCustomer(),
             'fields' => [[
                 'label' => '<script>label</script>',
                 'value' => '<img src=x onerror=alert(5)>',
@@ -115,14 +115,14 @@ final class SubmissionFlowHardeningFunctionalTest extends FunctionalTestCase
 
     public function testExpiredReturnUrlDoesNotShowCompletionOrUpdateSubmission(): void
     {
-        $wizard = $this->createWizard();
-        $submission = new Submission($wizard, 'submission');
+        $hiveForm = $this->createWizard();
+        $submission = new Submission($hiveForm, 'submission');
         $this->em->persist($submission);
         $this->em->flush();
-        $url = new UriSigner('test', 'fw_sig')->sign('http://localhost/_wizard/hardened?fw_submission=submission&fw_wizard_id=hardened', time() - 1);
+        $url = new UriSigner('test', 'hive_sig')->sign('http://localhost/_hive/form/hardened?hive_submission=submission&hive_form_id=hardened', time() - 1);
         $this->client->request('GET', $url);
         self::assertResponseIsSuccessful();
-        self::assertSelectorNotExists('.yw-success');
+        self::assertSelectorNotExists('.hive-success');
         self::assertSelectorExists('button[name$="[finish]"]');
         $this->em->refresh($submission);
         self::assertSame(\Yiggle\Hive\Submission\Domain\Model\SubmissionStatus::Submitted, $submission->getStatus());
@@ -138,22 +138,22 @@ final class SubmissionFlowHardeningFunctionalTest extends FunctionalTestCase
     private function createWizard(): Form
     {
         $this->client->disableReboot();
-        $wizard = new Form('hardened');
-        $wizard->rename('Hardened wizard');
-        $wizard->changeCompletionMessages($wizard->getCompletionMessages()->withSuccessText(self::EDITOR_HTML));
+        $hiveForm = new Form('hardened');
+        $hiveForm->rename('Hardened wizard');
+        $hiveForm->changeCompletionMessages($hiveForm->getCompletionMessages()->withSuccessText(self::EDITOR_HTML));
         $step = new Step('contact');
         $step->retitle('Contact');
         $step->instruct(self::EDITOR_HTML);
-        $wizard->addStep($step);
+        $hiveForm->addStep($step);
         $field = new Field('name');
         $field->rename('name');
         $field->relabel('Name');
         $field->changeType('text');
         $step->addStepField(new StepField($step, $field, 'contact-name'));
         $this->em->persist($field);
-        $this->em->persist($wizard);
+        $this->em->persist($hiveForm);
         $this->em->flush();
 
-        return $wizard;
+        return $hiveForm;
     }
 }

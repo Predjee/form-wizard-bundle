@@ -34,7 +34,7 @@ final readonly class TurnstileCaptchaVerifier implements CaptchaVerifierInterfac
     #[\Override]
     public function widgetTemplate(): string
     {
-        return '@YiggleHive/submission/wizard/captcha/_turnstile.html.twig';
+        return '@YiggleHive/submission/flow/captcha/_turnstile.html.twig';
     }
 
     #[\Override]
@@ -60,7 +60,7 @@ final readonly class TurnstileCaptchaVerifier implements CaptchaVerifierInterfac
                 'timeout' => 5,
             ])->toArray(false);
         } catch (ExceptionInterface $exception) {
-            $this->logger->error('Form wizard: the captcha could not be verified.', [
+            $this->logger->error('Yiggle Hive: the captcha could not be verified.', [
                 'exception' => $exception,
             ]);
 

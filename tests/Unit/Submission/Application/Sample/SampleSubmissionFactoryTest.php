@@ -34,7 +34,7 @@ final class SampleSubmissionFactoryTest extends TestCase
                 ]],
             ], 'Distance'],
             'terms' => ['checkbox', [], 'Terms'],
-            'walkers' => ['wizard_repeatable_group', [
+            'walkers' => ['repeatable_group', [
                 'rowFields' => [[
                     'name' => 'first_name',
                     'type' => 'text',

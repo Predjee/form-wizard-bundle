@@ -40,7 +40,7 @@ final readonly class SubmissionFlow
 
     public function __construct(
         private FormFactoryInterface $formFactory,
-        private FormRepositoryInterface $wizardFormRepository,
+        private FormRepositoryInterface $formRepository,
         private ReceiptResolver $receiptResolver,
         private CompletionService $completion,
         private CompletionStateInterface $completionState,
@@ -60,67 +60,67 @@ final readonly class SubmissionFlow
      */
     public function run(Request $request, string $id, ?string $currency = null, bool $preview = false): SubmissionFlowResult
     {
-        $wizard = $this->wizardFormRepository->findByUuid($id);
-        if (! $wizard || (! $preview && ! $wizard->isPublished())) {
+        $hiveForm = $this->formRepository->findByUuid($id);
+        if (! $hiveForm || (! $preview && ! $hiveForm->isPublished())) {
             return SubmissionFlowResult::notFound();
         }
 
         if (! $preview) {
             $this->returnUrl->remember($request, $id);
         }
-        $this->prefill->capture($request, $wizard);
+        $this->prefill->capture($request, $hiveForm);
 
-        $before = $this->beforeTheFlow($request, $wizard, $preview);
+        $before = $this->beforeTheFlow($request, $hiveForm, $preview);
         if ($before !== null) {
             return $before;
         }
 
         $flow = $this->formFactory->create(SubmissionFlowType::class, [], [
-            'wizard' => $wizard,
+            'hive_form' => $hiveForm,
         ]);
         $flow instanceof FormFlowInterface || throw new \LogicException(\sprintf('%s builds a form flow.', SubmissionFlowType::class));
         if (! $preview && ! $this->gate->admits($request, $id)) {
-            return $this->rateLimited($flow, $wizard);
+            return $this->rateLimited($flow, $hiveForm);
         }
 
         $submittedStep = $flow->getCursor()->getCurrentStep();
         $flow->handleRequest($request);
-        $receipt = $this->receiptResolver->fromFlow($flow, $wizard);
+        $receipt = $this->receiptResolver->fromFlow($flow, $hiveForm);
 
-        if ($flow->isSubmitted() && $flow->isValid() && ($flow->isFinished() || $this->movedPastLastVisibleStep($flow, $wizard, $submittedStep))) {
+        if ($flow->isSubmitted() && $flow->isValid() && ($flow->isFinished() || $this->movedPastLastVisibleStep($flow, $hiveForm, $submittedStep))) {
             return $preview
-                ? $this->finishPreview($request, $flow, $wizard, $receipt)
-                : $this->finish($request, $flow, $wizard, $receipt, $currency ?? $this->payments->currency($wizard));
+                ? $this->finishPreview($request, $flow, $hiveForm, $receipt)
+                : $this->finish($request, $flow, $hiveForm, $receipt, $currency ?? $this->payments->currency($hiveForm));
         }
 
         $status = ($flow->getStepForm()->isSubmitted() && ! $flow->getStepForm()->isValid())
             ? Response::HTTP_UNPROCESSABLE_ENTITY
             : Response::HTTP_OK;
 
-        return $this->page($wizard, $flow->getStepForm()->createView(), $receipt, $status);
+        return $this->page($hiveForm, $flow->getStepForm()->createView(), $receipt, $status);
     }
 
     /**
      * A page that replaces the steps: the result of a held submission, the success page right after finishing, or
      * the reason the form takes no answers now.
      */
-    private function beforeTheFlow(Request $request, FormInterface $wizard, bool $preview): ?SubmissionFlowResult
+    private function beforeTheFlow(Request $request, FormInterface $hiveForm, bool $preview): ?SubmissionFlowResult
     {
-        $held = $preview ? null : $this->heldResult($request, $wizard);
+        $held = $preview ? null : $this->heldResult($request, $hiveForm);
         if ($held !== null) {
             return $held;
         }
 
-        $id = $wizard->getUuid();
+        $id = $hiveForm->getUuid();
         if ($this->completionState->consume($id)) {
             $summary = $this->completionState->getSummary($id);
 
-            return SubmissionFlowResult::completed($wizard, $summary, $summary !== null && $wizard->getShowSummary());
+            return SubmissionFlowResult::completed($hiveForm, $summary, $summary !== null && $hiveForm->getShowSummary());
         }
 
-        $unavailable = $preview ? null : $this->completion->unavailability($wizard);
+        $unavailable = $preview ? null : $this->completion->unavailability($hiveForm);
 
-        return $unavailable === null ? null : SubmissionFlowResult::unavailable($wizard, $unavailable);
+        return $unavailable === null ? null : SubmissionFlowResult::unavailable($hiveForm, $unavailable);
     }
 
     /**
@@ -128,16 +128,16 @@ final readonly class SubmissionFlow
      *
      * @param FormFlowInterface<mixed> $flow
      */
-    private function finish(Request $request, FormFlowInterface $flow, FormInterface $wizard, ReceiptInterface $receipt, string $currency): SubmissionFlowResult
+    private function finish(Request $request, FormFlowInterface $flow, FormInterface $hiveForm, ReceiptInterface $receipt, string $currency): SubmissionFlowResult
     {
-        $refused = $this->refusedByGate($request, $flow, $wizard, $receipt);
+        $refused = $this->refusedByGate($request, $flow, $hiveForm, $receipt);
         if ($refused !== null) {
             return $refused;
         }
 
-        $id = $wizard->getUuid();
+        $id = $hiveForm->getUuid();
         $outcome = $this->completion->complete(
-            wizard: $wizard,
+            form: $hiveForm,
             data: $this->answers($flow),
             currency: $currency,
             returnUrl: $this->returnUrl->of($request, $id),
@@ -145,31 +145,31 @@ final readonly class SubmissionFlow
         );
 
         if ($outcome->type === CompletionOutcomeType::OptionFull || $outcome->type === CompletionOutcomeType::Rejected) {
-            [$message, $parameters] = $this->refusalMessage($wizard, $outcome);
-            $this->logger->notice('Form wizard: submission refused.', [
-                'wizard' => $id,
+            [$message, $parameters] = $this->refusalMessage($hiveForm, $outcome);
+            $this->logger->notice('Yiggle Hive: submission refused.', [
+                'form' => $id,
                 'reason' => $message,
             ]);
             $flow->addError(new FormError($this->translator?->trans($message, $parameters, 'yiggle_hive') ?? $message));
 
-            return $this->page($wizard, $flow->createView(), $receipt, Response::HTTP_CONFLICT);
+            return $this->page($hiveForm, $flow->createView(), $receipt, Response::HTTP_CONFLICT);
         }
 
         $flow->getConfig()->getDataStorage()->clear();
 
         if ($outcome->type === CompletionOutcomeType::Unavailable) {
-            $this->logger->notice('Form wizard: submission refused, no places left.', [
-                'wizard' => $id,
+            $this->logger->notice('Yiggle Hive: submission refused, no places left.', [
+                'form' => $id,
                 'reason' => $outcome->unavailableReason,
             ]);
 
-            return SubmissionFlowResult::unavailable($wizard, (string) $outcome->unavailableReason, Response::HTTP_CONFLICT);
+            return SubmissionFlowResult::unavailable($hiveForm, (string) $outcome->unavailableReason, Response::HTTP_CONFLICT);
         }
 
-        $this->prefill->forget($request, $wizard);
+        $this->prefill->forget($request, $hiveForm);
 
         return match ($outcome->type) {
-            CompletionOutcomeType::Held => $this->heldResult($request, $wizard) ?? SubmissionFlowResult::notFound(),
+            CompletionOutcomeType::Held => $this->heldResult($request, $hiveForm) ?? SubmissionFlowResult::notFound(),
             CompletionOutcomeType::Redirect => SubmissionFlowResult::redirectOutOfFrame($request, (string) $outcome->redirectUrl),
             default => SubmissionFlowResult::redirect($this->returnUrl->afterFinishing($request, $id)),
         };
@@ -181,21 +181,21 @@ final readonly class SubmissionFlow
      *
      * @param FormFlowInterface<mixed> $flow
      */
-    private function refusedByGate(Request $request, FormFlowInterface $flow, FormInterface $wizard, ReceiptInterface $receipt): ?SubmissionFlowResult
+    private function refusedByGate(Request $request, FormFlowInterface $flow, FormInterface $hiveForm, ReceiptInterface $receipt): ?SubmissionFlowResult
     {
-        switch ($this->gate->verdict($request, $wizard)) {
+        switch ($this->gate->verdict($request, $hiveForm)) {
             case SubmitVerdict::CaptchaFailed:
                 $flow->addError(new FormError($this->translator?->trans('yiggle_hive.submission.validation.captcha', [], 'yiggle_hive') ?? 'Please confirm that you are not a robot.'));
 
-                return $this->page($wizard, $flow->createView(), $receipt, Response::HTTP_UNPROCESSABLE_ENTITY);
+                return $this->page($hiveForm, $flow->createView(), $receipt, Response::HTTP_UNPROCESSABLE_ENTITY);
             case SubmitVerdict::Spam:
                 $flow->getConfig()->getDataStorage()->clear();
-                $this->prefill->forget($request, $wizard);
-                $this->completion->discard($wizard);
+                $this->prefill->forget($request, $hiveForm);
+                $this->completion->discard($hiveForm);
 
-                return SubmissionFlowResult::redirect($this->returnUrl->afterFinishing($request, $wizard->getUuid()));
+                return SubmissionFlowResult::redirect($this->returnUrl->afterFinishing($request, $hiveForm->getUuid()));
             case SubmitVerdict::RateLimited:
-                return $this->rateLimited($flow, $wizard);
+                return $this->rateLimited($flow, $hiveForm);
             case SubmitVerdict::Accepted:
                 return null;
         }
@@ -220,11 +220,11 @@ final readonly class SubmissionFlow
      *
      * @param FormFlowInterface<mixed> $flow
      */
-    private function finishPreview(Request $request, FormFlowInterface $flow, FormInterface $wizard, ReceiptInterface $receipt): SubmissionFlowResult
+    private function finishPreview(Request $request, FormFlowInterface $flow, FormInterface $hiveForm, ReceiptInterface $receipt): SubmissionFlowResult
     {
         $flow->getConfig()->getDataStorage()->clear();
-        $this->prefill->forget($request, $wizard);
-        $this->completionState->markCompleted($wizard->getUuid(), $receipt);
+        $this->prefill->forget($request, $hiveForm);
+        $this->completionState->markCompleted($hiveForm->getUuid(), $receipt);
 
         return SubmissionFlowResult::redirect($request->getSchemeAndHttpHost() . $request->getPathInfo());
     }
@@ -232,31 +232,31 @@ final readonly class SubmissionFlow
     /**
      * The steps of the wizard with the given form view; the receipt shows once it has lines.
      */
-    private function page(FormInterface $wizard, FormView $form, ReceiptInterface $receipt, int $status = Response::HTTP_OK): SubmissionFlowResult
+    private function page(FormInterface $hiveForm, FormView $form, ReceiptInterface $receipt, int $status = Response::HTTP_OK): SubmissionFlowResult
     {
-        return SubmissionFlowResult::steps($wizard, $form, $receipt, \count($receipt->getLines()) > 0, $status);
+        return SubmissionFlowResult::steps($hiveForm, $form, $receipt, \count($receipt->getLines()) > 0, $status);
     }
 
     /**
      * @param FormFlowInterface<mixed> $flow
      */
-    private function rateLimited(FormFlowInterface $flow, FormInterface $wizard): SubmissionFlowResult
+    private function rateLimited(FormFlowInterface $flow, FormInterface $hiveForm): SubmissionFlowResult
     {
         $flow->addError(new FormError($this->translator?->trans('yiggle_hive.submission.validation.rate_limited', [], 'yiggle_hive') ?? 'Too many submissions, please try again later.'));
 
-        return SubmissionFlowResult::steps($wizard, $flow->createView(), $this->receiptResolver->fromFlow($flow, $wizard), false, Response::HTTP_TOO_MANY_REQUESTS);
+        return SubmissionFlowResult::steps($hiveForm, $flow->createView(), $this->receiptResolver->fromFlow($flow, $hiveForm), false, Response::HTTP_TOO_MANY_REQUESTS);
     }
 
     /**
      * Result page of a submission held by the completion gate, for example while a payment is open.
      */
-    private function heldResult(Request $request, FormInterface $wizard): ?SubmissionFlowResult
+    private function heldResult(Request $request, FormInterface $hiveForm): ?SubmissionFlowResult
     {
         $isPost = $request->isMethod('POST');
         $held = $this->completion->heldResult(
-            $wizard,
+            $hiveForm,
             refresh: $isPost,
-            retryToken: $isPost && $request->request->has('fw_retry') ? $request->request->getString('_token') : null,
+            retryToken: $isPost && $request->request->has('hive_retry') ? $request->request->getString('_token') : null,
         );
 
         return match ($held?->type) {
@@ -264,8 +264,8 @@ final readonly class SubmissionFlow
             HeldResultType::NotFound => SubmissionFlowResult::notFound(),
             HeldResultType::Forbidden => SubmissionFlowResult::response(new Response('', Response::HTTP_FORBIDDEN)),
             HeldResultType::Redirect => SubmissionFlowResult::redirectOutOfFrame($request, (string) $held->redirectUrl),
-            HeldResultType::SoldOut => SubmissionFlowResult::unavailable($wizard, self::SOLD_OUT, Response::HTTP_CONFLICT),
-            HeldResultType::Show => SubmissionFlowResult::completed($wizard, $held->summary, $wizard->getShowSummary(), $held->status, $held->retryToken),
+            HeldResultType::SoldOut => SubmissionFlowResult::unavailable($hiveForm, self::SOLD_OUT, Response::HTTP_CONFLICT),
+            HeldResultType::Show => SubmissionFlowResult::completed($hiveForm, $held->summary, $hiveForm->getShowSummary(), $held->status, $held->retryToken),
         };
     }
 
@@ -275,12 +275,12 @@ final readonly class SubmissionFlow
      *
      * @return array{string, array<string, string>}
      */
-    private function refusalMessage(FormInterface $wizard, CompletionOutcome $outcome): array
+    private function refusalMessage(FormInterface $hiveForm, CompletionOutcome $outcome): array
     {
         if ($outcome->rejectionMessage !== null) {
             return [$outcome->rejectionMessage, []];
         }
-        foreach ($wizard->getSteps() as $step) {
+        foreach ($hiveForm->getSteps() as $step) {
             if ($outcome->stepUuid !== null && $step->getUuid() === $outcome->stepUuid && $step->getTitle() !== '') {
                 return ['yiggle_hive.submission.capacity.option_full_on_step', [
                     '%step%' => $step->getTitle(),
@@ -296,7 +296,7 @@ final readonly class SubmissionFlow
      *
      * @param FormFlowInterface<mixed> $flow
      */
-    private function movedPastLastVisibleStep(FormFlowInterface $flow, FormInterface $wizard, string $submittedStep): bool
+    private function movedPastLastVisibleStep(FormFlowInterface $flow, FormInterface $hiveForm, string $submittedStep): bool
     {
         $button = $flow->getClickedButton();
         if (! $button instanceof ButtonFlowInterface || $button->getName() !== 'next') {
@@ -304,7 +304,7 @@ final readonly class SubmissionFlow
         }
 
         $data = $flow->getData();
-        $visibility = $this->conditionEvaluator->visibleFields($wizard, SubmissionFlowData::fromArray(\is_array($data) ? $data : [])->steps);
+        $visibility = $this->conditionEvaluator->visibleFields($hiveForm, SubmissionFlowData::fromArray(\is_array($data) ? $data : [])->steps);
         $steps = $flow->getCursor()->getSteps();
         $later = \array_slice($steps, (int) array_search($submittedStep, $steps, true) + 1);
 

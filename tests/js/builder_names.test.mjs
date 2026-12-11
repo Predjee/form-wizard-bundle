@@ -10,7 +10,7 @@ const steps = () => [
   {
     id: 'step-a', type: 'step', title: 'Details', fields: [
       { id: 'f-name', type: 'text', name: 'first_name', label: 'First name' },
-      { id: 'f-people', type: 'wizard_repeatable_group', name: 'people', label: 'People', rowFields: [{ type: 'text', name: 'child', label: 'Child' }] },
+      { id: 'f-people', type: 'repeatable_group', name: 'people', label: 'People', rowFields: [{ type: 'text', name: 'child', label: 'Child' }] },
     ],
   },
 ];

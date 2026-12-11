@@ -35,11 +35,11 @@ final class StoredOrderLinesFunctionalTest extends FunctionalTestCase
     {
         $this->pricedWizard();
 
-        $crawler = $this->client->request('GET', '/_wizard/meals');
+        $crawler = $this->client->request('GET', '/_hive/form/meals');
         self::assertResponseIsSuccessful();
         $this->client->submit($crawler->filter('button[name$="[finish]"]')->form([
-            'wizard_flow[only][name]' => 'Ann',
-            'wizard_flow[only][meal]' => 'fish',
+            'hive_flow[only][name]' => 'Ann',
+            'hive_flow[only][meal]' => 'fish',
         ]));
         $crawler = $this->client->request('GET', (string) $this->client->getResponse()->headers->get('Location'));
         $this->client->submit($crawler->selectButton('Paid')->form());
@@ -119,12 +119,12 @@ final class StoredOrderLinesFunctionalTest extends FunctionalTestCase
      */
     private function post(array $answers): void
     {
-        $crawler = $this->client->request('GET', '/_wizard/meals');
+        $crawler = $this->client->request('GET', '/_hive/form/meals');
         $form = $crawler->filter('button[name$="[finish]"]')->form();
         $values = $form->getPhpValues();
-        self::assertIsArray($values['wizard_flow']);
-        self::assertIsArray($values['wizard_flow']['only']);
-        $values['wizard_flow']['only'] = [...$values['wizard_flow']['only'], ...$answers];
+        self::assertIsArray($values['hive_flow']);
+        self::assertIsArray($values['hive_flow']['only']);
+        $values['hive_flow']['only'] = [...$values['hive_flow']['only'], ...$answers];
         $this->client->request('POST', $form->getUri(), $values);
     }
 
@@ -172,13 +172,13 @@ final class StoredOrderLinesFunctionalTest extends FunctionalTestCase
     private function pricedWizard(): void
     {
         $this->client->disableReboot();
-        $wizard = new Form('meals');
-        $wizard->rename('Meals');
-        $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)));
-        $wizard->changeMailSettings($wizard->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true)->withIncludeReceiptInAdminMail(true)->withFromEmail('shop@example.test'));
+        $hiveForm = new Form('meals');
+        $hiveForm->rename('Meals');
+        $this->em->persist(new FormPaymentSettings($hiveForm, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true)->withIncludeReceiptInAdminMail(true)->withFromEmail('shop@example.test'));
         $step = new Step('only');
         $step->retitle('Only');
-        $wizard->addStep($step);
+        $hiveForm->addStep($step);
 
         $position = 0;
         foreach ([
@@ -206,7 +206,7 @@ final class StoredOrderLinesFunctionalTest extends FunctionalTestCase
             $this->em->persist($field);
         }
 
-        $this->em->persist($wizard);
+        $this->em->persist($hiveForm);
         $this->em->flush();
     }
 }

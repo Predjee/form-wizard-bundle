@@ -41,7 +41,7 @@ final class PaymentRetryController extends AbstractController
     ) {
     }
 
-    #[Route('/_wizard/pay/{submission}', name: 'fw_wizard_pay', methods: ['GET', 'POST'])]
+    #[Route('/_hive/pay/{submission}', name: 'hive_pay', methods: ['GET', 'POST'])]
     public function __invoke(Request $request, string $submission): Response
     {
         $found = $this->uriSigner->checkRequest($request) ? $this->submissions->findByUuid($submission) : null;
@@ -49,8 +49,8 @@ final class PaymentRetryController extends AbstractController
             throw new NotFoundHttpException();
         }
 
-        $wizard = $found->getForm();
-        $payable = $this->paymentSettings->settingsFor($wizard)->getPaymentProvider() !== null
+        $form = $found->getForm();
+        $payable = $this->paymentSettings->settingsFor($form)->getPaymentProvider() !== null
             && ($this->mailTypes->appliesToSubmission(StatusMailType::PaymentFailed, $found) || $this->mailTypes->appliesToSubmission(StatusMailType::PaymentReminder, $found));
         $failed = false;
         $soldOut = false;
@@ -62,7 +62,7 @@ final class PaymentRetryController extends AbstractController
 
         if ($payable && $request->isMethod('POST')) {
             try {
-                return $this->redirect($this->paymentInitiator->startPayment($wizard, $found), Response::HTTP_SEE_OTHER);
+                return $this->redirect($this->paymentInitiator->startPayment($form, $found), Response::HTTP_SEE_OTHER);
             } catch (CapacityExceeded) {
                 // Checked again on retry: the places were taken while the payment was open.
                 $soldOut = true;
@@ -76,7 +76,7 @@ final class PaymentRetryController extends AbstractController
         }
 
         return $this->render('@YiggleHive/payment/retry.html.twig', [
-            'wizard' => $wizard,
+            'hiveForm' => $form,
             'submission' => $found,
             'receipt' => $payable ? $this->receipts->find($found) : null,
             'payable' => $payable,

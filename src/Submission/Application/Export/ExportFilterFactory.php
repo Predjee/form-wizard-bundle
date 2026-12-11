@@ -24,7 +24,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
  */
 final readonly class ExportFilterFactory
 {
-    private const string REPEATABLE_GROUP = 'wizard_repeatable_group';
+    private const string REPEATABLE_GROUP = 'repeatable_group';
 
     public function __construct(
         private ConditionFieldTypes $conditionFields,

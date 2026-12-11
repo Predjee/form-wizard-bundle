@@ -20,7 +20,7 @@ final class PaymentWebhookFunctionalTest extends FunctionalTestCase
 
     public function testUnknownTransactionIsAcknowledgedWithEmptyBody(): void
     {
-        $this->client->request('POST', '/wizard/webhook/test', [
+        $this->client->request('POST', '/_hive/webhook/test', [
             'id' => 'unknown',
         ]);
         self::assertResponseIsSuccessful();
@@ -30,7 +30,7 @@ final class PaymentWebhookFunctionalTest extends FunctionalTestCase
     public function testProviderMismatchReturnsNotFoundWithoutUpdatingSubmission(): void
     {
         $submission = $this->createSubmission();
-        $this->client->request('POST', '/wizard/webhook/other', [
+        $this->client->request('POST', '/_hive/webhook/other', [
             'id' => 'tr_123',
         ]);
         self::assertResponseStatusCodeSame(404);
@@ -47,7 +47,7 @@ final class PaymentWebhookFunctionalTest extends FunctionalTestCase
         $provider->failFetch = true;
         $this->expectOutputString('[error] Payment webhook: Processing failed' . PHP_EOL);
 
-        $this->client->request('POST', '/wizard/webhook/test', [
+        $this->client->request('POST', '/_hive/webhook/test', [
             'id' => 'tr_123',
         ]);
         self::assertResponseStatusCodeSame(500);
@@ -63,7 +63,7 @@ final class PaymentWebhookFunctionalTest extends FunctionalTestCase
         self::assertInstanceOf(TestPaymentProvider::class, $provider);
         $provider->status = PaymentStatus::Failed;
 
-        $this->client->request('POST', '/wizard/webhook/test', [
+        $this->client->request('POST', '/_hive/webhook/test', [
             'id' => 'tr_123',
         ]);
         self::assertResponseIsSuccessful();
@@ -80,7 +80,7 @@ final class PaymentWebhookFunctionalTest extends FunctionalTestCase
         self::assertInstanceOf(TestPaymentProvider::class, $provider);
         $provider->status = PaymentStatus::Refunded;
 
-        $this->client->jsonRequest('POST', '/wizard/webhook/test', [
+        $this->client->jsonRequest('POST', '/_hive/webhook/test', [
             'id' => 'tr_123',
         ]);
         self::assertResponseIsSuccessful();
@@ -95,14 +95,14 @@ final class PaymentWebhookFunctionalTest extends FunctionalTestCase
     private function createSubmission(): Submission
     {
         $this->client->disableReboot();
-        $wizard = new Form('webhook-wizard');
-        $wizard->rename('Webhook wizard');
-        $submission = new Submission($wizard, 'webhook-submission');
+        $form = new Form('webhook-wizard');
+        $form->rename('Webhook wizard');
+        $submission = new Submission($form, 'webhook-submission');
         $submission->complete();
         $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test')->recordCheckout('tr_123');
         $payment->transitionTo(PaymentStatus::Completed);
         $this->em->persist($payment);
-        $this->em->persist($wizard);
+        $this->em->persist($form);
         $this->em->persist($submission);
         $this->em->flush();
 

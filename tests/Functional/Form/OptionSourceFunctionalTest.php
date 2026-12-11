@@ -31,9 +31,9 @@ final class OptionSourceFunctionalTest extends FunctionalTestCase
 {
     public function testTheSourcesOptionsAreChargedTaxedAndReserved(): void
     {
-        $this->wizard();
+        $this->hiveForm();
 
-        $page = $this->client->request('GET', '/_wizard/workshops');
+        $page = $this->client->request('GET', '/_hive/form/workshops');
         self::assertResponseIsSuccessful();
         self::assertStringNotContainsString('<b>session</b>', (string) $this->client->getResponse()->getContent());
         self::assertSame(['', 'morning', 'evening'], $page->filter('select[name$="[session]"] option')->extract(['value']));
@@ -66,7 +66,7 @@ final class OptionSourceFunctionalTest extends FunctionalTestCase
 
     public function testAnOptionTheSourceDoesNotOfferIsRefused(): void
     {
-        $this->wizard();
+        $this->hiveForm();
 
         $this->post([
             'session' => 'lobster',
@@ -122,12 +122,12 @@ final class OptionSourceFunctionalTest extends FunctionalTestCase
      */
     private function post(array $answers): void
     {
-        $crawler = $this->client->request('GET', '/_wizard/workshops');
+        $crawler = $this->client->request('GET', '/_hive/form/workshops');
         $form = $crawler->filter('button[name$="[finish]"]')->form();
         $values = $form->getPhpValues();
-        self::assertIsArray($values['wizard_flow']);
-        self::assertIsArray($values['wizard_flow']['only']);
-        $values['wizard_flow']['only'] = [...$values['wizard_flow']['only'], ...$answers];
+        self::assertIsArray($values['hive_flow']);
+        self::assertIsArray($values['hive_flow']['only']);
+        $values['hive_flow']['only'] = [...$values['hive_flow']['only'], ...$answers];
         $this->client->request('POST', $form->getUri(), $values);
     }
 
@@ -150,17 +150,17 @@ final class OptionSourceFunctionalTest extends FunctionalTestCase
         return $submissions[0];
     }
 
-    private function wizard(): void
+    private function hiveForm(): void
     {
         $this->client->disableReboot();
         $this->em->persist(new ShopSettings());
-        $wizard = new Form('workshops');
-        $wizard->rename('Workshops');
-        $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)));
-        $wizard->changeMailSettings($wizard->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true)->withFromEmail('shop@example.test'));
+        $hiveForm = new Form('workshops');
+        $hiveForm->rename('Workshops');
+        $this->em->persist(new FormPaymentSettings($hiveForm, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true)->withFromEmail('shop@example.test'));
         $step = new Step('only');
         $step->retitle('Only');
-        $wizard->addStep($step);
+        $hiveForm->addStep($step);
 
         $field = new Field('session-field');
         $field->rename('session');
@@ -172,7 +172,7 @@ final class OptionSourceFunctionalTest extends FunctionalTestCase
         ]);
         $step->addStepField(new StepField($step, $field));
         $this->em->persist($field);
-        $this->em->persist($wizard);
+        $this->em->persist($hiveForm);
         $this->em->flush();
         // Forms are read fresh, as on a real request, so the source fills the options.
         $this->em->clear();

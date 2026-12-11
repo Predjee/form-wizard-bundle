@@ -73,12 +73,12 @@ final class SubmissionMailerConditionalMailTest extends TestCase
             $sent[] = $message;
         });
 
-        $wizard = new Form('form');
-        $wizard->rename('Walk');
-        $wizard->changeMailSettings($wizard->getMailSettings()->withCustomerEmailToField('email'));
-        $wizard->changeMailSettings($wizard->getMailSettings()->withMailTextAdmin('<p>Welcome</p>'));
-        $wizard->changeMailSettings($wizard->getMailSettings()->withMailTextCustomer('<p>Welcome</p>'));
-        $wizard->changeMailSettings($wizard->getMailSettings()->withReceivers([
+        $form = new Form('form');
+        $form->rename('Walk');
+        $form->changeMailSettings($form->getMailSettings()->withCustomerEmailToField('email'));
+        $form->changeMailSettings($form->getMailSettings()->withMailTextAdmin('<p>Welcome</p>'));
+        $form->changeMailSettings($form->getMailSettings()->withMailTextCustomer('<p>Welcome</p>'));
+        $form->changeMailSettings($form->getMailSettings()->withReceivers([
             [
                 'type' => 'receiver',
                 'email' => 'office@example.test',
@@ -89,7 +89,7 @@ final class SubmissionMailerConditionalMailTest extends TestCase
                 'conditions' => $routeRule ?? self::distanceIs('10'),
             ],
         ]));
-        $wizard->changeMailSettings($wizard->getMailSettings()->withCustomerTextBlocks([
+        $form->changeMailSettings($form->getMailSettings()->withCustomerTextBlocks([
             [
                 'text' => '<p>Long route for {{name}}</p>',
                 'conditions' => self::distanceIs('10'),
@@ -101,7 +101,7 @@ final class SubmissionMailerConditionalMailTest extends TestCase
         ]));
 
         $step = new Step('route');
-        $wizard->addStep($step);
+        $form->addStep($step);
         foreach ([
             'name' => 'text',
             'email' => 'email',
@@ -129,7 +129,7 @@ final class SubmissionMailerConditionalMailTest extends TestCase
         $calculator->method('getReceipt')->willReturn(new Receipt([], 0));
 
         self::submissionMailer($mailer, FieldValueMappers::core(), $this->createStub(TranslatorInterface::class), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator)
-            ->sendSubmissionMails($wizard, $submission);
+            ->sendSubmissionMails($form, $submission);
 
         self::assertCount(2, $sent);
         self::assertInstanceOf(TemplatedEmail::class, $sent[0]);

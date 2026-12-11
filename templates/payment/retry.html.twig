@@ -2,12 +2,12 @@
 {% extends hive_page_template() ?? '@YiggleHive/shared/pages/_standalone.html.twig' %}
 {% trans_default_domain 'yiggle_hive' %}
 
-{% block title %}{{ wizard.title }}{% endblock %}
+{% block title %}{{ hiveForm.title }}{% endblock %}
 
 {% block body %}
 <main class="{{ hive_class('page') }}">
     <div class="{{ hive_class('page_card') }}">
-        <h1 class="{{ hive_class('page_title') }}">{{ wizard.title }}</h1>
+        <h1 class="{{ hive_class('page_title') }}">{{ hiveForm.title }}</h1>
 
         {% if failed %}
             <p class="{{ hive_class('alert_error') }}" role="alert">{{ 'yiggle_hive.commerce.payment_retry.error'|trans }}</p>
@@ -18,9 +18,9 @@
         {% elseif payable %}
             <p class="{{ hive_class('status_text') }}">{{ 'yiggle_hive.commerce.payment_retry.intro'|trans }}</p>
             {% if receipt is not null and not receipt.isEmpty() %}
-                {% include '@YiggleHive/pricing/order_summary/_order_summary.html.twig' with { receipt: receipt, locale: hive_form_locale(wizard) } only %}
+                {% include '@YiggleHive/pricing/order_summary/_order_summary.html.twig' with { receipt: receipt, locale: hive_form_locale(hiveForm) } only %}
             {% elseif submission.totalAmountMinor %}
-                <p class="{{ hive_class('page_amount') }}">{{ submission.totalAmountMinor|hive_money(submission.currency, hive_form_locale(wizard)) }}</p>
+                <p class="{{ hive_class('page_amount') }}">{{ submission.totalAmountMinor|hive_money(submission.currency, hive_form_locale(hiveForm)) }}</p>
             {% endif %}
             <form method="post" action="{{ action }}">
                 <button type="submit" class="{{ hive_class('button_primary') }}">{{ 'yiggle_hive.commerce.payment_retry.button'|trans }}</button>

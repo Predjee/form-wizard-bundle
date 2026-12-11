@@ -43,7 +43,7 @@ final class CaptchaFunctionalTest extends FunctionalTestCase
 
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
         self::assertSelectorTextContains('body', 'Please confirm that you are not a robot');
-        self::assertSame('Ada', $crawler->filter('input[name="wizard_flow[step-contact][name]"]')->attr('value'));
+        self::assertSame('Ada', $crawler->filter('input[name="hive_flow[step-contact][name]"]')->attr('value'));
         self::assertSame(0, $this->em->getRepository(Submission::class)->count([]));
         self::assertSame(0, $this->completed);
     }
@@ -86,20 +86,20 @@ final class CaptchaFunctionalTest extends FunctionalTestCase
     private function finish(Crawler $page, string $token): Crawler
     {
         return $this->client->submit($page->filter('button[name$="[finish]"]')->form([
-            'wizard_flow[step-contact][name]' => 'Ada',
+            'hive_flow[step-contact][name]' => 'Ada',
             FakeCaptchaVerifier::FIELD => $token,
         ]));
     }
 
     private function createWizard(): void
     {
-        $wizard = new Form('wizard-captcha');
-        $wizard->rename('Captcha wizard');
-        $wizard->requireCaptcha(true);
+        $hiveForm = new Form('wizard-captcha');
+        $hiveForm->rename('Captcha wizard');
+        $hiveForm->requireCaptcha(true);
 
         $step = new Step('step-contact');
         $step->retitle('Contact');
-        $wizard->addStep($step);
+        $hiveForm->addStep($step);
 
         $field = new Field('field-name');
         $field->rename('name');
@@ -108,7 +108,7 @@ final class CaptchaFunctionalTest extends FunctionalTestCase
         $step->addStepField(new StepField($step, $field, 'step-field-name'));
 
         $this->em->persist($field);
-        $this->em->persist($wizard);
+        $this->em->persist($hiveForm);
         $this->em->flush();
     }
 }

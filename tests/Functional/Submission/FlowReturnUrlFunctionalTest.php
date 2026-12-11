@@ -17,12 +17,12 @@ final class FlowReturnUrlFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
 
-        $wizard = new Form('wizard-return-url');
-        $wizard->rename('Test wizard');
+        $hiveForm = new Form('wizard-return-url');
+        $hiveForm->rename('Test wizard');
 
         $step = new Step('step-contact');
         $step->retitle('Contact');
-        $wizard->addStep($step);
+        $hiveForm->addStep($step);
 
         $field = new Field('field-name');
         $field->rename('name');
@@ -33,7 +33,7 @@ final class FlowReturnUrlFunctionalTest extends FunctionalTestCase
         $step->addStepField($stepField);
 
         $this->em->persist($field);
-        $this->em->persist($wizard);
+        $this->em->persist($hiveForm);
         $this->em->flush();
 
         $crawler = $this->client->request(
@@ -43,7 +43,7 @@ final class FlowReturnUrlFunctionalTest extends FunctionalTestCase
 
         self::assertResponseIsSuccessful();
         $form = $crawler->filter('button[name$="[finish]"]')->form([
-            'wizard_flow[step-contact][name]' => 'Ada',
+            'hive_flow[step-contact][name]' => 'Ada',
         ]);
 
         $this->client->submit($form);

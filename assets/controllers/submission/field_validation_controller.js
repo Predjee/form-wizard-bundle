@@ -44,7 +44,7 @@ export default class extends Controller {
       return this.validateGroup(field, input)
     }
 
-    const field = input.closest(".yw-field")
+    const field = input.closest(".hive-field")
     if (!field || !this.element.contains(field)) return true
 
     const hasValue = (input.value ?? "").trim() !== ""
@@ -60,7 +60,7 @@ export default class extends Controller {
     const valid = input.checkValidity()
 
     input.toggleAttribute("aria-invalid", !valid)
-    input.classList.toggle("yw-input--valid", showsValid(valid, hasValue))
+    input.classList.toggle("hive-input--valid", showsValid(valid, hasValue))
 
     return this.markField(field, valid, hasValue)
   }
@@ -90,8 +90,8 @@ export default class extends Controller {
   }
 
   markField(field, valid, hasValue) {
-    field.classList.toggle("yw-field--invalid", !valid)
-    field.classList.toggle("yw-field--valid", showsValid(valid, hasValue))
+    field.classList.toggle("hive-field--invalid", !valid)
+    field.classList.toggle("hive-field--valid", showsValid(valid, hasValue))
 
     if (valid) {
       this.clearFieldErrors(field)
@@ -102,9 +102,9 @@ export default class extends Controller {
 
   getGroupField(input) {
     return (
-      input.closest("fieldset.yw-field[data-required-group]") ||
-      input.closest("fieldset.yw-field") ||
-      input.closest(".yw-field")
+      input.closest("fieldset.hive-field[data-required-group]") ||
+      input.closest("fieldset.hive-field") ||
+      input.closest(".hive-field")
     )
   }
 
@@ -114,18 +114,18 @@ export default class extends Controller {
     ).filter((el) => el.name === input.name)
   }
 
-  // Inputs of a wizard field, whatever classes the theme gives them.
+  // Inputs of a form field, whatever classes the theme gives them.
   isFieldInput(element) {
-    return element.matches("input, select, textarea") && element.closest(".yw-field") !== null
+    return element.matches("input, select, textarea") && element.closest(".hive-field") !== null
   }
 
   hasErrors(field) {
-    return Array.from(field.querySelectorAll(".yw-errors")).some((el) => el.children.length > 0 || el.textContent.trim() !== "")
+    return Array.from(field.querySelectorAll(".hive-errors")).some((el) => el.children.length > 0 || el.textContent.trim() !== "")
   }
 
   // Empty the container instead of removing it, so server-side validation streams can fill it again.
   clearFieldErrors(field) {
-    field.querySelectorAll(".yw-errors").forEach((el) => el.replaceChildren())
+    field.querySelectorAll(".hive-errors").forEach((el) => el.replaceChildren())
   }
 
   isCheckboxGroup(input) {

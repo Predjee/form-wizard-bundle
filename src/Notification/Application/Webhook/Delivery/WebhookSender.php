@@ -21,9 +21,9 @@ use Yiggle\Hive\Form\Domain\Webhook\WebhookUrlPolicy;
  */
 final readonly class WebhookSender
 {
-    public const string SIGNATURE_HEADER = 'X-Form-Wizard-Signature';
+    public const string SIGNATURE_HEADER = 'X-Hive-Signature';
 
-    public const string TEST_HEADER = 'X-Form-Wizard-Test';
+    public const string TEST_HEADER = 'X-Hive-Test';
 
     private HttpClientInterface $httpClient;
 
@@ -56,9 +56,9 @@ final readonly class WebhookSender
                 'max_redirects' => 0,
                 'headers' => [
                     'Content-Type' => 'application/json',
-                    'User-Agent' => 'yiggle-form-wizard-webhook/1',
-                    'X-Form-Wizard-Event' => $event->value,
-                    'X-Form-Wizard-Delivery' => $deliveryId,
+                    'User-Agent' => 'yiggle-hive-webhook/1',
+                    'X-Hive-Event' => $event->value,
+                    'X-Hive-Delivery' => $deliveryId,
                     self::SIGNATURE_HEADER => self::sign($webhook->secret, $timestamp, $body),
                     ...$extraHeaders,
                 ],

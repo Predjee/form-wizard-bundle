@@ -43,7 +43,7 @@ final class TaxIdStepTypeExtension extends AbstractTypeExtension
     #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $step = $options['wizard_step'];
+        $step = $options['step'];
         if (! $step instanceof Step) {
             return;
         }

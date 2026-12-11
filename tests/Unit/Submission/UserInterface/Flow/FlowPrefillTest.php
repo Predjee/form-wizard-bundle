@@ -23,7 +23,7 @@ final class FlowPrefillTest extends TestCase
 {
     private FlowPrefill $prefill;
 
-    private Form $wizard;
+    private Form $form;
 
     private Session $session;
 
@@ -35,9 +35,9 @@ final class FlowPrefillTest extends TestCase
         ])));
         $this->session = new Session(new MockArraySessionStorage());
 
-        $this->wizard = new Form('prefill');
+        $this->form = new Form('prefill');
         $step = new Step('order');
-        $this->wizard->addStep($step);
+        $this->form->addStep($step);
         $this->addField($step, 'utm', HiddenFieldTypeHandler::KEY, [
             FlowPrefill::PARAM => 'utm',
             'value' => 'direct',
@@ -75,47 +75,47 @@ final class FlowPrefillTest extends TestCase
             'package' => 'platinum',
             'locked' => 'gold',
             'unprefillable' => 'gold',
-        ]), $this->wizard);
+        ]), $this->form);
 
         self::assertSame([
             'order' => [
                 'utm' => 'newsletter',
                 'locked' => 'gold',
             ],
-        ], $this->prefill->suggested($this->request('GET'), $this->wizard));
+        ], $this->prefill->suggested($this->request('GET'), $this->form));
     }
 
     public function testCaptureIgnoresPostsRequestsWithoutQueryAndArrayParameters(): void
     {
         $this->prefill->capture($this->request('POST', [
             'utm' => 'newsletter',
-        ]), $this->wizard);
-        $this->prefill->capture($this->request('GET'), $this->wizard);
+        ]), $this->form);
+        $this->prefill->capture($this->request('GET'), $this->form);
         $this->prefill->capture($this->request('GET', [
             'utm' => ['newsletter'],
-        ]), $this->wizard);
+        ]), $this->form);
         $this->prefill->capture(Request::create('/', 'GET', [
             'utm' => 'newsletter',
-        ]), $this->wizard);
+        ]), $this->form);
 
-        self::assertSame([], $this->prefill->suggested($this->request('GET'), $this->wizard));
+        self::assertSame([], $this->prefill->suggested($this->request('GET'), $this->form));
     }
 
     public function testLaterLinkKeepsEarlierValues(): void
     {
         $this->prefill->capture($this->request('GET', [
             'utm' => 'newsletter',
-        ]), $this->wizard);
+        ]), $this->form);
         $this->prefill->capture($this->request('GET', [
             'package' => 'silver',
-        ]), $this->wizard);
+        ]), $this->form);
 
         self::assertSame([
             'order' => [
                 'utm' => 'newsletter',
                 'package' => 'silver',
             ],
-        ], $this->prefill->suggested($this->request('GET'), $this->wizard));
+        ], $this->prefill->suggested($this->request('GET'), $this->form));
     }
 
     public function testHiddenFieldsAndLockedFieldsAreEnforced(): void
@@ -124,14 +124,14 @@ final class FlowPrefillTest extends TestCase
             'utm' => 'newsletter',
             'package' => 'silver',
             'locked' => 'gold',
-        ]), $this->wizard);
+        ]), $this->form);
 
         self::assertSame([
             'order' => [
                 'utm' => 'newsletter',
                 'locked' => 'gold',
             ],
-        ], $this->prefill->enforced($this->request('POST'), $this->wizard));
+        ], $this->prefill->enforced($this->request('POST'), $this->form));
     }
 
     public function testHiddenFieldFallsBackToItsFixedValue(): void
@@ -140,17 +140,17 @@ final class FlowPrefillTest extends TestCase
             'order' => [
                 'utm' => 'direct',
             ],
-        ], $this->prefill->enforced($this->request('POST'), $this->wizard));
+        ], $this->prefill->enforced($this->request('POST'), $this->form));
     }
 
     public function testForgetClearsTheLinkValues(): void
     {
         $this->prefill->capture($this->request('GET', [
             'package' => 'gold',
-        ]), $this->wizard);
-        $this->prefill->forget($this->request('GET'), $this->wizard);
+        ]), $this->form);
+        $this->prefill->forget($this->request('GET'), $this->form);
 
-        self::assertSame([], $this->prefill->suggested($this->request('GET'), $this->wizard));
+        self::assertSame([], $this->prefill->suggested($this->request('GET'), $this->form));
     }
 
     /**

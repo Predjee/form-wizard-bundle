@@ -1,7 +1,7 @@
 # Building forms
 
 > **Who is this for:** editors building forms in the Sulu admin.
-> **What you will know:** how to set up steps, fields, conditions, mails, payments and webhooks, and how a visitor moves through the wizard.
+> **What you will know:** how to set up steps, fields, conditions, mails, payments and webhooks, and how a visitor moves through the form.
 
 Forms live under *Yiggle Hive > Forms*. A form has steps, a step has fields, and every finished form becomes a
 submission:
@@ -70,7 +70,7 @@ move between tabs. Save with the toolbar, as on every other tab.
 
 <!-- screenshot: builder overview with steps, fields and settings panel -->
 
-Each step is one page of the wizard, with a title and optional instructions. Visitors move forward with *Next* and back
+Each step is one page of the form, with a title and optional instructions. Visitors move forward with *Next* and back
 with *Previous*; answers are kept when they go back. The progress bar only counts steps the visitor will see and updates while they answer.
 
 - **Steps.** *Add step* adds one after the selected step. Drag a step tab, or use *Move left* / *Move right* next to the

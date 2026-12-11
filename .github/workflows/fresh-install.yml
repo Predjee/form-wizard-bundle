@@ -132,8 +132,8 @@ jobs:
       - name: 'Docs 4: enable the website controllers'
         working-directory: project
         run: |
-          sed -i "s|^    {% block style %}{% endblock %}|    <link rel=\"stylesheet\" href=\"{{ asset('yiggle/hive-bundle/form_wizard.css') }}\">\n&|" templates/base.html.twig
-          grep -q 'form_wizard.css' templates/base.html.twig
+          sed -i "s|^    {% block style %}{% endblock %}|    <link rel=\"stylesheet\" href=\"{{ asset('yiggle/hive-bundle/hive.css') }}\">\n&|" templates/base.html.twig
+          grep -q 'hive.css' templates/base.html.twig
 
       - name: 'Docs 5: route the background messages'
         working-directory: project
@@ -166,7 +166,7 @@ jobs:
 
       # In a real browser: a visitor completes a two-step form inside its Turbo frame on a host page, and an
       # editor adds a field in the admin builder. The host page and its route come from tests/Browser/host.
-      - name: 'Browser: Turbo wizard and admin builder'
+      - name: 'Browser: Turbo form and admin builder'
         working-directory: project
         env:
           FW_BROWSER_BASE_URL: http://127.0.0.1:8000

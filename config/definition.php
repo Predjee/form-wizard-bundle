@@ -90,8 +90,8 @@ return static function (DefinitionConfigurator $definition): void {
         ->example([
             'newsletter' => [
                 'label' => 'Newsletter',
-                'html' => 'mail/form_wizard/newsletter.html.twig',
-                'text' => 'mail/form_wizard/newsletter.txt.twig',
+                'html' => 'mail/hive/newsletter.html.twig',
+                'text' => 'mail/hive/newsletter.txt.twig',
             ],
         ])
         ->useAttributeAsKey('name')
@@ -133,7 +133,7 @@ return static function (DefinitionConfigurator $definition): void {
         ->end()
         ->scalarNode('directory')
         ->info('Local directory for uploads when no filesystem service is set; keep it outside the webroot.')
-        ->defaultValue('%kernel.project_dir%/var/form_wizard_uploads')
+        ->defaultValue('%kernel.project_dir%/var/hive_uploads')
         ->cannotBeEmpty()
         ->end()
         ->integerNode('max_file_size_mb')
@@ -155,7 +155,7 @@ return static function (DefinitionConfigurator $definition): void {
         ->end()
         ->end()
         ->arrayNode('theme')
-        ->info('Framework-agnostic styling of the wizard templates; see docs/developer/extending/templates.md.')
+        ->info('Framework-agnostic styling of the form templates; see docs/developer/extending/templates.md.')
         ->addDefaultsIfNotSet()
         ->children()
         ->arrayNode('classes')
@@ -235,7 +235,7 @@ return static function (DefinitionConfigurator $definition): void {
         ->end()
         ->end()
         ->arrayNode('spam_protection')
-        ->info('Guards of the public wizard; limits count per IP address, so configure framework.trusted_proxies behind a proxy.')
+        ->info('Guards of the public forms; limits count per IP address, so configure framework.trusted_proxies behind a proxy.')
         ->addDefaultsIfNotSet()
         ->children()
         ->booleanNode('honeypot')
@@ -243,12 +243,12 @@ return static function (DefinitionConfigurator $definition): void {
         ->defaultTrue()
         ->end()
         ->integerNode('min_seconds')
-        ->info('Minimum seconds between opening and finishing a wizard; 0 disables the check.')
+        ->info('Minimum seconds between opening and finishing a form; 0 disables the check.')
         ->defaultValue(3)
         ->min(0)
         ->end()
         ->integerNode('max_completions')
-        ->info('Finished wizards per IP address per interval; 0 disables the limit.')
+        ->info('Finished forms per IP address per interval; 0 disables the limit.')
         ->defaultValue(20)
         ->min(0)
         ->end()

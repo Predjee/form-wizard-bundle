@@ -96,12 +96,12 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
         self::assertSame('POST', $method);
         self::assertSame(self::URL, $url);
         $headers = $this->headers($options);
-        self::assertSame('1', $headers['x-form-wizard-test']);
-        self::assertSame('submission.created', $headers['x-form-wizard-event']);
+        self::assertSame('1', $headers['x-hive-test']);
+        self::assertSame('submission.created', $headers['x-hive-event']);
         $body = $options['body'];
         self::assertIsString($body);
-        self::assertSame(1, preg_match('/^t=(\d+),v1=[0-9a-f]{64}$/', $headers['x-form-wizard-signature'], $match));
-        self::assertSame(WebhookSender::sign(self::SECRET, (int) $match[1], $body), $headers['x-form-wizard-signature']);
+        self::assertSame(1, preg_match('/^t=(\d+),v1=[0-9a-f]{64}$/', $headers['x-hive-signature'], $match));
+        self::assertSame(WebhookSender::sign(self::SECRET, (int) $match[1], $body), $headers['x-hive-signature']);
 
         /** @var array<string, mixed> $payload */
         $payload = json_decode($body, true, flags: \JSON_THROW_ON_ERROR);

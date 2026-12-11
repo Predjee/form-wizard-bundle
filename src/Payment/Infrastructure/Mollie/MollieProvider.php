@@ -244,7 +244,7 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
     {
         if ($this->webhookUrlBase) {
             $path = $this->urlGenerator->generate(
-                'fw_wizard_payment_webhook',
+                'hive_payment_webhook',
                 [
                     'provider' => self::ALIAS,
                 ],
@@ -255,7 +255,7 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
         }
 
         $absolute = $this->urlGenerator->generate(
-            'fw_wizard_payment_webhook',
+            'hive_payment_webhook',
             [
                 'provider' => self::ALIAS,
             ],

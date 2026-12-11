@@ -20,7 +20,7 @@ final class FakePaymentProviderTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->signer = new UriSigner('test', 'fw_sig');
+        $this->signer = new UriSigner('test', 'hive_sig');
     }
 
     public function testFreeSubmissionStartsNoPayment(): void
@@ -40,7 +40,7 @@ final class FakePaymentProviderTest extends TestCase
         $reference = (string) $payment->getProviderReference();
         self::assertMatchesRegularExpression('/^fake_[0-9a-f]{24}$/', $reference);
         self::assertNotNull($url);
-        self::assertStringStartsWith('http://localhost/_wizard/fake-payment/' . $reference, $url);
+        self::assertStringStartsWith('http://localhost/_hive/fake-payment/' . $reference, $url);
         self::assertTrue($this->signer->checkRequest(Request::create($url)));
     }
 
@@ -63,7 +63,7 @@ final class FakePaymentProviderTest extends TestCase
     {
         $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
         $urlGenerator->method('generate')->willReturnCallback(
-            static fn (string $name, array $parameters): string => 'http://localhost/_wizard/fake-payment/' . $parameters['reference'],
+            static fn (string $name, array $parameters): string => 'http://localhost/_hive/fake-payment/' . $parameters['reference'],
         );
 
         return new FakePaymentProvider($urlGenerator, $this->signer, new ArrayAdapter());

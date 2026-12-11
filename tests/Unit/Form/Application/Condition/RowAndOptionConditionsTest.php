@@ -15,7 +15,7 @@ final class RowAndOptionConditionsTest extends TestCase
 {
     public function testHiddenRowFieldsAndOptionsAreRemovedPerRow(): void
     {
-        $data = new ConditionEvaluator()->visibleFields($this->wizard(), [
+        $data = new ConditionEvaluator()->visibleFields($this->form(), [
             'step' => [
                 'participants' => [
                     0 => [
@@ -97,18 +97,18 @@ final class RowAndOptionConditionsTest extends TestCase
         ]));
     }
 
-    private function wizard(): Form
+    private function form(): Form
     {
-        $wizard = new Form('form');
+        $form = new Form('form');
         $step = new Step('step');
-        $wizard->addStep($step);
+        $form->addStep($step);
         $field = new Field('participants-field');
         $field->rename('participants');
-        $field->changeType('wizard_repeatable_group');
+        $field->changeType('repeatable_group');
         $field->configure($this->participantsConfig());
         $step->addStepField(new StepField($step, $field));
 
-        return $wizard;
+        return $form;
     }
 
     /**

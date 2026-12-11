@@ -29,9 +29,9 @@ final readonly class ConditionEvaluator implements ConditionEvaluatorInterface
         return $conditions->match === 'all' ? ! \in_array(false, $matches, true) : \in_array(true, $matches, true);
     }
 
-    public function visibleFields(FormInterface $wizard, array $submittedData): VisibilityMap
+    public function visibleFields(FormInterface $form, array $submittedData): VisibilityMap
     {
-        $steps = iterator_to_array($wizard->getSteps(), false);
+        $steps = iterator_to_array($form->getSteps(), false);
         usort($steps, static fn (Step $a, Step $b): int => $a->getPosition() <=> $b->getPosition());
         $visibility = [];
         $stepVisibility = [];

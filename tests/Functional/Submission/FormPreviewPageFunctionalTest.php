@@ -25,11 +25,11 @@ final class FormPreviewPageFunctionalTest extends FunctionalTestCase
         self::assertSame('example', $crawler->filter('body')->attr('data-webspace'));
         self::assertCount(1, $crawler->filter('header.site-header'));
         self::assertSame('noindex', $crawler->filter('meta[name="robots"]')->attr('content'));
-        self::assertCount(1, $crawler->filter('link[href$="yiggle/hive-bundle/form_wizard.css"]'));
+        self::assertCount(1, $crawler->filter('link[href$="yiggle/hive-bundle/hive.css"]'));
         self::assertCount(1, $crawler->filter('script[type="importmap"]'));
-        self::assertCount(1, $crawler->filter('main .yw-preview-banner'));
-        self::assertCount(1, $crawler->filter('main turbo-frame[id="wizard-frame-preview-form"]'));
-        self::assertGreaterThan(0, $crawler->filter('[name="wizard_flow[contact][email]"]')->count());
+        self::assertCount(1, $crawler->filter('main .hive-preview-banner'));
+        self::assertCount(1, $crawler->filter('main turbo-frame[id="hive-frame-preview-form"]'));
+        self::assertGreaterThan(0, $crawler->filter('[name="hive_flow[contact][email]"]')->count());
     }
 
     public function testFinishingThePreviewInsideThePageStoresAndSendsNothing(): void
@@ -40,7 +40,7 @@ final class FormPreviewPageFunctionalTest extends FunctionalTestCase
         $crawler = $this->client->request('GET', self::PATH);
         $form = $crawler->filter('button[name$="[finish]"]')->form();
         $values = $form->getPhpValues();
-        $values['wizard_flow']['contact']['email'] = 'ada@example.test';
+        $values['hive_flow']['contact']['email'] = 'ada@example.test';
         $this->client->request('POST', $form->getUri(), $values);
 
         self::assertResponseRedirects('http://localhost' . self::PATH, 303);

@@ -17,9 +17,9 @@ use Yiggle\Hive\Submission\UserInterface\Flow\SubmissionFlow;
 final class TestCachedPageController extends AbstractController
 {
     #[Route('/test-cached-page/{id}', name: 'test_cached_page', methods: ['GET', 'POST'])]
-    public function __invoke(Request $request, string $id, SubmissionFlow $wizardRuntime): Response
+    public function __invoke(Request $request, string $id, SubmissionFlow $submissionFlow): Response
     {
-        $result = $wizardRuntime->run($request, $id);
+        $result = $submissionFlow->run($request, $id);
         if ($result->notFound) {
             return new Response(null, Response::HTTP_NOT_FOUND);
         }
@@ -28,7 +28,7 @@ final class TestCachedPageController extends AbstractController
             return $result->response;
         }
 
-        $response = $this->render('@YiggleHive/submission/wizard/_widget.html.twig', $result->viewData, new Response(null, $result->status));
+        $response = $this->render('@YiggleHive/submission/flow/_widget.html.twig', $result->viewData, new Response(null, $result->status));
         $response->setPublic();
         $response->setSharedMaxAge(3600);
 

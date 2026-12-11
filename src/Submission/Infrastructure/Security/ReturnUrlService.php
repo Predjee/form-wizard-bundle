@@ -62,13 +62,13 @@ final readonly class ReturnUrlService implements ReturnUrlServiceInterface
         return null;
     }
 
-    public function buildSignedFinalUrl(string $returnUrl, string $submissionUuid, string $wizardId): string
+    public function buildSignedFinalUrl(string $returnUrl, string $submissionUuid, string $formId): string
     {
         $url = $returnUrl
             . (str_contains($returnUrl, '?') ? '&' : '?')
             . http_build_query([
                 SubmissionFlowQuery::SUBMISSION => $submissionUuid,
-                SubmissionFlowQuery::WIZARD_ID => $wizardId,
+                SubmissionFlowQuery::FORM_ID => $formId,
             ]);
 
         return $this->uriSigner->sign($url, new \DateInterval('PT24H'));

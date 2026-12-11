@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shared\Application\Url;
 
 /**
- * The query parameters the website wizard reads itself. Links in mails already sent carry them, so they keep their
- * names.
+ * The query parameters the website flow reads itself.
  *
  * @internal
  */
@@ -20,17 +19,17 @@ final class SubmissionFlowQuery
     /**
      * The submission a payment provider returns to.
      */
-    public const string SUBMISSION = 'fw_submission';
+    public const string SUBMISSION = 'hive_submission';
 
     /**
-     * The wizard a payment provider returns to.
+     * The form a payment provider returns to.
      */
-    public const string WIZARD_ID = 'fw_wizard_id';
+    public const string FORM_ID = 'hive_form_id';
 
     /**
      * The signature of a signed link.
      */
-    public const string SIGNATURE = 'fw_sig';
+    public const string SIGNATURE = 'hive_sig';
 
     /**
      * When a signed link expires; Symfony's UriSigner names it.
@@ -40,7 +39,7 @@ final class SubmissionFlowQuery
     /**
      * Names a form field's link parameter cannot take.
      */
-    public const array RESERVED = [self::RETURN_TO, self::SUBMISSION, self::WIZARD_ID, self::SIGNATURE, self::EXPIRATION, 'id'];
+    public const array RESERVED = [self::RETURN_TO, self::SUBMISSION, self::FORM_ID, self::SIGNATURE, self::EXPIRATION, 'id'];
 
     private function __construct()
     {

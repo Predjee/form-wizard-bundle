@@ -74,12 +74,12 @@ final class SingleUseDiscountCodeFunctionalTest extends FunctionalTestCase
 
     private function finish(string $code): void
     {
-        $crawler = $this->client->request('GET', '/_wizard/priced');
+        $crawler = $this->client->request('GET', '/_hive/form/priced');
         self::assertResponseIsSuccessful();
         $this->client->submit($crawler->filter('button[name$="[finish]"]')->form([
-            'wizard_flow[only][name]' => 'Ann',
-            'wizard_flow[only][tshirt]' => '1',
-            'wizard_flow[only][fw:discount_code]' => $code,
+            'hive_flow[only][name]' => 'Ann',
+            'hive_flow[only][tshirt]' => '1',
+            'hive_flow[only][fw:discount_code]' => $code,
         ]));
     }
 
@@ -116,18 +116,18 @@ final class SingleUseDiscountCodeFunctionalTest extends FunctionalTestCase
     private function paidWizardWithSeriesCode(string $code): void
     {
         $this->client->disableReboot();
-        $wizard = new Form('priced');
-        $wizard->rename('Priced');
-        $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(
+        $hiveForm = new Form('priced');
+        $hiveForm->rename('Priced');
+        $this->em->persist(new FormPaymentSettings($hiveForm, new PaymentSettings(
             paymentMode: PaymentMode::Online,
             paymentProvider: FakePaymentProvider::ALIAS,
             discountCodesEnabled: true,
         )));
-        $wizard->changeMailSettings($wizard->getMailSettings()->withDisableAdminMails(true));
-        $wizard->changeMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableAdminMails(true));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableCustomerMails(true));
         $step = new Step('only');
         $step->retitle('Only');
-        $wizard->addStep($step);
+        $hiveForm->addStep($step);
 
         $position = 0;
         foreach ([
@@ -150,7 +150,7 @@ final class SingleUseDiscountCodeFunctionalTest extends FunctionalTestCase
         $series = new DiscountCodeSeries()->rename('Members')->changeType(DiscountType::Fixed)->changeValue(250);
         $this->em->persist($series);
         $this->em->persist($series->newCode($code));
-        $this->em->persist($wizard);
+        $this->em->persist($hiveForm);
         $this->em->flush();
     }
 }

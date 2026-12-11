@@ -15,7 +15,7 @@ use Yiggle\Hive\Discount\Application\DiscountHolderInterface;
  */
 final class SessionDiscountHolder implements DiscountHolderInterface
 {
-    private const string KEY = 'yiggle_fw_discount_holder';
+    private const string KEY = 'yiggle_hive_discount_holder';
 
     private ?string $fallback = null;
 

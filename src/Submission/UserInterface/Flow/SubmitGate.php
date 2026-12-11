@@ -13,7 +13,7 @@ use Yiggle\Hive\Submission\Application\Completion\CompletionService;
 use Yiggle\Hive\Submission\UserInterface\Security\SpamGuard;
 
 /**
- * Keeps abuse out of a public wizard: the rate limit on every post, and before a finished wizard is completed the
+ * Keeps abuse out of a public form: the rate limit on every post, and before a finished wizard is completed the
  * captcha, the spam checks and the limit on completions. Every refusal is logged with the visitor's network only.
  *
  * @internal
@@ -30,11 +30,11 @@ final readonly class SubmitGate
     /**
      * Records the request and tells whether a post may be handled at all.
      */
-    public function admits(Request $request, string $wizardId): bool
+    public function admits(Request $request, string $formId): bool
     {
-        $this->spamGuard?->observe($request, $wizardId);
+        $this->spamGuard?->observe($request, $formId);
         if ($request->isMethod('POST') && $this->spamGuard?->isLimited($request) === true) {
-            $this->logRateLimited($request, $wizardId);
+            $this->logRateLimited($request, $formId);
 
             return false;
         }
@@ -42,23 +42,23 @@ final readonly class SubmitGate
         return true;
     }
 
-    public function verdict(Request $request, FormInterface $wizard): SubmitVerdict
+    public function verdict(Request $request, FormInterface $form): SubmitVerdict
     {
-        $wizardId = $wizard->getUuid();
-        if (! $this->passesCaptcha($request, $wizard)) {
-            $this->logger->warning('Form wizard: captcha failed, submission not processed.', [
-                'wizard' => $wizardId,
+        $formId = $form->getUuid();
+        if (! $this->passesCaptcha($request, $form)) {
+            $this->logger->warning('Yiggle Hive: captcha failed, submission not processed.', [
+                'form' => $formId,
                 'network' => self::network($request),
             ]);
 
             return SubmitVerdict::CaptchaFailed;
         }
 
-        $suspicion = $this->spamGuard?->suspicion($request, $wizardId);
-        $this->spamGuard?->forget($request, $wizardId);
+        $suspicion = $this->spamGuard?->suspicion($request, $formId);
+        $this->spamGuard?->forget($request, $formId);
         if ($suspicion !== null) {
-            $this->logger->warning('Form wizard: submission blocked as spam.', [
-                'wizard' => $wizardId,
+            $this->logger->warning('Yiggle Hive: submission blocked as spam.', [
+                'form' => $formId,
                 'reason' => $suspicion,
                 'network' => self::network($request),
             ]);
@@ -67,7 +67,7 @@ final readonly class SubmitGate
         }
 
         if ($this->spamGuard?->claimCompletion($request) === false) {
-            $this->logRateLimited($request, $wizardId);
+            $this->logRateLimited($request, $formId);
 
             return SubmitVerdict::RateLimited;
         }
@@ -75,18 +75,18 @@ final readonly class SubmitGate
         return SubmitVerdict::Accepted;
     }
 
-    private function passesCaptcha(Request $request, FormInterface $wizard): bool
+    private function passesCaptcha(Request $request, FormInterface $form): bool
     {
-        $field = $this->completion->captchaResponseField($wizard);
+        $field = $this->completion->captchaResponseField($form);
         $token = $field !== null ? $request->request->get($field) : null;
 
-        return $this->completion->passesCaptcha($wizard, \is_string($token) ? $token : null, $request->getClientIp());
+        return $this->completion->passesCaptcha($form, \is_string($token) ? $token : null, $request->getClientIp());
     }
 
-    private function logRateLimited(Request $request, string $wizardId): void
+    private function logRateLimited(Request $request, string $formId): void
     {
-        $this->logger->warning('Form wizard: rate limit reached, request not processed.', [
-            'wizard' => $wizardId,
+        $this->logger->warning('Yiggle Hive: rate limit reached, request not processed.', [
+            'form' => $formId,
             'network' => self::network($request),
         ]);
     }

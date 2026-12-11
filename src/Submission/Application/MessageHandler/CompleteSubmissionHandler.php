@@ -32,19 +32,19 @@ final readonly class CompleteSubmissionHandler
 
     public function __invoke(CompleteSubmission $message): CompletionResult
     {
-        $result = $this->submissionCreator->create($message->wizard, $message->data, $message->currency, $message->returnUrl);
+        $result = $this->submissionCreator->create($message->form, $message->data, $message->currency, $message->returnUrl);
         $submission = $result['submission'];
 
         if (! $result['held']) {
-            $this->eventDispatcher->dispatch(new SubmissionCompletedEvent($message->wizard, $submission));
+            $this->eventDispatcher->dispatch(new SubmissionCompletedEvent($message->form, $submission));
             $this->bus->dispatch(new ProcessSubmission($submission->getUuid()));
 
-            return new CompletionResult($message->wizard->getUuid(), null);
+            return new CompletionResult($message->form->getUuid(), null);
         }
 
         return new CompletionResult(
-            $message->wizard->getUuid(),
-            $this->completionGate->start($message->wizard, $submission),
+            $message->form->getUuid(),
+            $this->completionGate->start($message->form, $submission),
         );
     }
 }

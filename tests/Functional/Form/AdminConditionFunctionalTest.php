@@ -100,7 +100,7 @@ final class AdminConditionFunctionalTest extends FunctionalTestCase
         $payload = $this->payload(null);
         $payload['steps'][1]['fields'][] = [
             'id' => '0192e7a0-0000-7000-8000-0000000000f2',
-            'type' => 'wizard_repeatable_group',
+            'type' => 'repeatable_group',
             'name' => 'people',
             'label' => 'People',
             'rowFields' => [[
@@ -272,7 +272,7 @@ final class AdminConditionFunctionalTest extends FunctionalTestCase
     {
         $payload = $this->payload(null);
         $payload['steps'][0]['fields'][] = [
-            'type' => 'wizard_repeatable_group',
+            'type' => 'repeatable_group',
             'name' => 'participants',
             'label' => 'Participants',
             'rowFields' => [

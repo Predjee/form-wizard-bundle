@@ -13,6 +13,6 @@ final class FormNotFound extends \RuntimeException
 {
     public static function withUuid(string $uuid): self
     {
-        return new self(\sprintf('Wizard form "%s" not found.', $uuid));
+        return new self(\sprintf('Form "%s" not found.', $uuid));
     }
 }

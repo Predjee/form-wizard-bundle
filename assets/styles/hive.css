@@ -1,7 +1,7 @@
 /* ==========================================================================
-   Yiggle Form Wizard – framework-agnostic styles (Bootstrap-safe)
+   Yiggle Hive – framework-agnostic styles (Bootstrap-safe)
    Notes:
-   - Everything is scoped to .yw-shell to prevent Bootstrap (or other CSS) from overriding.
+   - Everything is scoped to .hive-shell to prevent Bootstrap (or other CSS) from overriding.
    - Avoids heavy "*" font forcing; only sets font on the shell root.
    - Adds "reset-proof" button/input styling.
    ==========================================================================
@@ -29,33 +29,33 @@
 
 @layer yiggle.tokens {
     :root {
-        --yw-bg: #f8fafc;
-        --yw-card: #ffffff;
-        --yw-text: #0f172a;
-        --yw-muted: #64748b;
-        --yw-border: #e2e8f0;
+        --hive-bg: #f8fafc;
+        --hive-card: #ffffff;
+        --hive-text: #0f172a;
+        --hive-muted: #64748b;
+        --hive-border: #e2e8f0;
 
-        --yw-primary: #a3c644;
-        --yw-primary-dark: #8fb134;
-        --yw-primary-soft: rgba(163, 198, 68, 0.12);
-        --yw-primary-text: #4d7c0f;
-        --yw-on-primary: #0f172a;
+        --hive-primary: #a3c644;
+        --hive-primary-dark: #8fb134;
+        --hive-primary-soft: rgba(163, 198, 68, 0.12);
+        --hive-primary-text: #4d7c0f;
+        --hive-on-primary: #0f172a;
 
-        --yw-danger: #be123c;
-        --yw-danger-bg: rgba(190, 18, 60, 0.08);
-        --yw-danger-border: rgba(190, 18, 60, 0.25);
+        --hive-danger: #be123c;
+        --hive-danger-bg: rgba(190, 18, 60, 0.08);
+        --hive-danger-border: rgba(190, 18, 60, 0.25);
 
-        --yw-radius-xl: 24px;
-        --yw-radius-lg: 16px;
-        --yw-radius-md: 12px;
+        --hive-radius-xl: 24px;
+        --hive-radius-lg: 16px;
+        --hive-radius-md: 12px;
 
-        --yw-shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.05);
+        --hive-shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.05);
 
-        --yw-gap: 1rem;
-        --yw-radius: 16px;
-        --yw-padding: 1.25rem;
+        --hive-gap: 1rem;
+        --hive-radius: 16px;
+        --hive-padding: 1.25rem;
 
-        --yw-target-min: 24px;
+        --hive-target-min: 24px;
     }
 }
 
@@ -64,18 +64,18 @@
        Base scope
        ========================================================================== */
 
-    .yw-shell,
-    .yw-shell * {
+    .hive-shell,
+    .hive-shell * {
         box-sizing: border-box;
     }
 
-    .yw-shell {
+    .hive-shell {
         font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-        background: var(--yw-bg);
+        background: var(--hive-bg);
         padding: 0;
     }
 
-    .yw-sr-only {
+    .hive-sr-only {
         position: absolute;
         width: 1px;
         height: 1px;
@@ -90,52 +90,52 @@
 
 @layer yiggle.components {
     /* ##########################################################################
-       Submission – wizard shell, steps, fields, actions, summary
+       Submission – form shell, steps, fields, actions, summary
        ########################################################################## */
 
     /* ==========================================================================
        Card / layout
        ========================================================================== */
 
-    .yw-shell .yw-card {
+    .hive-shell .hive-card {
         max-width: 100%;
         margin: 0;
-        background: var(--yw-card);
+        background: var(--hive-card);
         display: flex;
         flex-direction: column;
     }
 
     @media (min-width: 1024px) {
-        .yw-shell {
+        .hive-shell {
             padding: 40px 20px;
         }
 
-        .yw-shell .yw-card {
+        .hive-shell .hive-card {
             max-width: 1200px;
             margin: 0 auto;
-            border-radius: var(--yw-radius-xl);
-            box-shadow: var(--yw-shadow-lg);
-            border: 1px solid var(--yw-border);
+            border-radius: var(--hive-radius-xl);
+            box-shadow: var(--hive-shadow-lg);
+            border: 1px solid var(--hive-border);
             /* clip, not hidden: hidden makes the card a scroll container and stops the sticky receipt. */
             overflow: clip;
         }
 
-        .yw-shell .yw-layout.yw-has-receipt .yw-aside {
-            border-bottom-right-radius: var(--yw-radius-xl);
+        .hive-shell .hive-layout.hive-has-receipt .hive-aside {
+            border-bottom-right-radius: var(--hive-radius-xl);
         }
 
-        .yw-shell .yw-layout.yw-has-receipt .yw-main {
-            border-bottom-left-radius: var(--yw-radius-xl);
+        .hive-shell .hive-layout.hive-has-receipt .hive-main {
+            border-bottom-left-radius: var(--hive-radius-xl);
         }
     }
 
-    .yw-shell .yw-header {
+    .hive-shell .hive-header {
         padding: 24px 20px;
-        border-bottom: 1px solid var(--yw-border);
+        border-bottom: 1px solid var(--hive-border);
     }
 
     @media (min-width: 1024px) {
-        .yw-shell .yw-header {
+        .hive-shell .hive-header {
             padding: 32px 40px;
         }
     }
@@ -144,7 +144,7 @@
        Progress + stepper
        ========================================================================== */
 
-    .yw-shell .yw-progress {
+    .hive-shell .hive-progress {
         display: flex;
         align-items: center;
         gap: 16px;
@@ -152,31 +152,31 @@
         margin-bottom: 20px;
     }
 
-    .yw-shell .yw-progress-track {
+    .hive-shell .hive-progress-track {
         flex-grow: 1;
         display: flex;
         gap: 4px;
     }
 
-    .yw-shell .yw-progress-segment {
+    .hive-shell .hive-progress-segment {
         flex: 1;
         height: 8px;
         border-radius: 999px;
-        background: var(--yw-border);
+        background: var(--hive-border);
         transition: background 0.3s ease;
     }
 
-    .yw-shell .yw-progress-segment.is-done {
-        background: var(--yw-primary);
+    .hive-shell .hive-progress-segment.is-done {
+        background: var(--hive-primary);
     }
 
-    .yw-shell .yw-progress-meta {
+    .hive-shell .hive-progress-meta {
         font-weight: 700;
         font-size: 14px;
-        color: var(--yw-text);
+        color: var(--hive-text);
     }
 
-    .yw-shell .yw-stepper {
+    .hive-shell .hive-stepper {
         display: none;
         list-style: none;
         padding: 0;
@@ -185,38 +185,38 @@
     }
 
     @media (min-width: 1024px) {
-        .yw-shell .yw-stepper {
+        .hive-shell .hive-stepper {
             display: flex;
         }
     }
 
-    .yw-shell .yw-stepper-item {
+    .hive-shell .hive-stepper-item {
         display: flex;
         align-items: center;
         gap: 12px;
-        color: var(--yw-muted);
+        color: var(--hive-muted);
         font-weight: 600;
         font-size: 14px;
     }
 
-    .yw-shell .yw-header[hidden],
-    .yw-shell .yw-progress-segment[hidden],
-    .yw-shell .yw-stepper-item[hidden] {
+    .hive-shell .hive-header[hidden],
+    .hive-shell .hive-progress-segment[hidden],
+    .hive-shell .hive-stepper-item[hidden] {
         display: none;
     }
 
-    .yw-shell .yw-stepper-item.is-entering {
-        animation: yw-step-enter 0.25s ease-out;
+    .hive-shell .hive-stepper-item.is-entering {
+        animation: hive-step-enter 0.25s ease-out;
     }
 
-    @keyframes yw-step-enter {
+    @keyframes hive-step-enter {
         from {
             opacity: 0;
             transform: translateY(-4px);
         }
     }
 
-    .yw-shell .yw-stepper-dot {
+    .hive-shell .hive-stepper-dot {
         width: 28px;
         height: 28px;
         border-radius: 50%;
@@ -224,54 +224,54 @@
         align-items: center;
         justify-content: center;
         background: #fff;
-        border: 2px solid var(--yw-border);
+        border: 2px solid var(--hive-border);
     }
 
-    .yw-shell .yw-stepper-item.is-current {
-        color: var(--yw-text);
+    .hive-shell .hive-stepper-item.is-current {
+        color: var(--hive-text);
     }
 
-    .yw-shell .yw-stepper-item.is-current .yw-stepper-dot {
-        border-color: var(--yw-primary);
-        background: var(--yw-primary-soft);
-        color: var(--yw-primary-text);
+    .hive-shell .hive-stepper-item.is-current .hive-stepper-dot {
+        border-color: var(--hive-primary);
+        background: var(--hive-primary-soft);
+        color: var(--hive-primary-text);
     }
 
     /* ==========================================================================
        Main/aside grid
        ========================================================================== */
 
-    .yw-shell .yw-layout {
+    .hive-shell .hive-layout {
         display: grid;
         grid-template-columns: 1fr;
     }
 
     @media (min-width: 1024px) {
-        .yw-shell .yw-layout.yw-has-receipt {
+        .hive-shell .hive-layout.hive-has-receipt {
             grid-template-columns: 1fr 380px;
         }
     }
 
-    .yw-shell .yw-main {
+    .hive-shell .hive-main {
         padding: 24px 20px 100px;
     }
 
     @media (min-width: 1024px) {
-        .yw-shell .yw-main {
+        .hive-shell .hive-main {
             padding: 40px;
         }
     }
 
-    .yw-shell .yw-title {
+    .hive-shell .hive-title {
         margin: 0 0 8px;
         font-size: 28px;
         font-weight: 800;
-        color: var(--yw-text);
+        color: var(--hive-text);
     }
 
-    .yw-shell .yw-lead {
+    .hive-shell .hive-lead {
         margin: 0 0 32px;
-        color: var(--yw-muted);
+        color: var(--hive-muted);
         line-height: 1.6;
     }
 
@@ -279,69 +279,69 @@
        Field grid
        ========================================================================== */
 
-    .yw-shell .yw-field-grid {
+    .hive-shell .hive-field-grid {
         display: flex;
         flex-direction: column;
         gap: 20px;
         width: 100%;
     }
 
-    .yw-shell .yw-field[hidden] {
+    .hive-shell .hive-field[hidden] {
         display: none;
     }
 
-    .yw-shell .yw-field {
+    .hive-shell .hive-field {
         width: 100%;
         max-width: 100%;
     }
 
     @media (min-width: 768px) {
-        .yw-shell .yw-field-grid {
+        .hive-shell .hive-field-grid {
             display: grid;
             grid-template-columns: repeat(12, 1fr);
             gap: 24px;
         }
 
-        .yw-shell .yw-field {
-            grid-column: span min(12, var(--yw-col, 12));
+        .hive-shell .hive-field {
+            grid-column: span min(12, var(--hive-col, 12));
         }
     }
 
-    .yw-shell .yw-label {
+    .hive-shell .hive-label {
         display: block;
         margin-bottom: 8px;
         font-weight: 600;
         font-size: 14px;
-        color: var(--yw-text);
+        color: var(--hive-text);
     }
 
-    .yw-shell .yw-required {
+    .hive-shell .hive-required {
         margin-left: 4px;
-        color: var(--yw-danger);
+        color: var(--hive-danger);
         font-weight: 600;
     }
 
-    .yw-shell .yw-col-1 { --yw-col: 1; }
-    .yw-shell .yw-col-2 { --yw-col: 2; }
-    .yw-shell .yw-col-3 { --yw-col: 3; }
-    .yw-shell .yw-col-4 { --yw-col: 4; }
-    .yw-shell .yw-col-5 { --yw-col: 5; }
-    .yw-shell .yw-col-6 { --yw-col: 6; }
-    .yw-shell .yw-col-7 { --yw-col: 7; }
-    .yw-shell .yw-col-8 { --yw-col: 8; }
-    .yw-shell .yw-col-9 { --yw-col: 9; }
-    .yw-shell .yw-col-10 { --yw-col: 10; }
-    .yw-shell .yw-col-11 { --yw-col: 11; }
-    .yw-shell .yw-col-12 { --yw-col: 12; }
+    .hive-shell .hive-col-1 { --hive-col: 1; }
+    .hive-shell .hive-col-2 { --hive-col: 2; }
+    .hive-shell .hive-col-3 { --hive-col: 3; }
+    .hive-shell .hive-col-4 { --hive-col: 4; }
+    .hive-shell .hive-col-5 { --hive-col: 5; }
+    .hive-shell .hive-col-6 { --hive-col: 6; }
+    .hive-shell .hive-col-7 { --hive-col: 7; }
+    .hive-shell .hive-col-8 { --hive-col: 8; }
+    .hive-shell .hive-col-9 { --hive-col: 9; }
+    .hive-shell .hive-col-10 { --hive-col: 10; }
+    .hive-shell .hive-col-11 { --hive-col: 11; }
+    .hive-shell .hive-col-12 { --hive-col: 12; }
 
-    .yw-shell .yw-fieldset {
+    .hive-shell .hive-fieldset {
         margin: 0;
         padding: 0;
         border: 0;
         min-width: 0;
     }
 
-    .yw-shell .yw-legend {
+    .hive-shell .hive-legend {
         float: none;
         width: 100%;
         padding: 0;
@@ -351,12 +351,12 @@
        Inputs (Bootstrap-safe)
        ========================================================================== */
 
-    .yw-shell .yw-input {
+    .hive-shell .hive-input {
         width: 100%;
         min-height: 52px;
         padding: 12px 16px;
-        border-radius: var(--yw-radius-md);
-        border: 1px solid var(--yw-border);
+        border-radius: var(--hive-radius-md);
+        border: 1px solid var(--hive-border);
         background: #fff;
         font-size: 16px;
         line-height: 1.25;
@@ -367,27 +367,27 @@
         outline: none;
     }
 
-    .yw-shell .yw-input:focus {
+    .hive-shell .hive-input:focus {
         border-color: rgba(163, 198, 68, 0.75);
         box-shadow: 0 0 0 4px rgba(163, 198, 68, 0.14);
     }
 
-    .yw-shell .yw-input:invalid {
+    .hive-shell .hive-input:invalid {
         box-shadow: none !important;
     }
 
-    .yw-shell .yw-input--valid {
-        border-color: var(--yw-primary) !important;
-        box-shadow: 0 0 0 4px var(--yw-primary-soft);
+    .hive-shell .hive-input--valid {
+        border-color: var(--hive-primary) !important;
+        box-shadow: 0 0 0 4px var(--hive-primary-soft);
     }
 
-    .yw-shell textarea.yw-input {
+    .hive-shell textarea.hive-input {
         height: auto;
         min-height: 120px;
         resize: vertical;
     }
 
-    .yw-shell select.yw-input {
+    .hive-shell select.hive-input {
         appearance: none;
         -webkit-appearance: none;
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
@@ -396,37 +396,37 @@
         background-size: 1.25rem;
         padding-right: 2.5rem;
         cursor: pointer;
-        color: var(--yw-text);
+        color: var(--hive-text);
     }
 
-    .yw-shell select.yw-input:invalid,
-    .yw-shell select.yw-input option[value=""] {
-        color: var(--yw-muted);
+    .hive-shell select.hive-input:invalid,
+    .hive-shell select.hive-input option[value=""] {
+        color: var(--hive-muted);
     }
 
     /* ==========================================================================
        Selection list / cards
        ========================================================================== */
 
-    .yw-shell .yw-selection-list {
+    .hive-shell .hive-selection-list {
         display: flex;
         flex-direction: column;
         gap: 0.5rem;
     }
 
-    .yw-shell .yw-selection-cards-container {
+    .hive-shell .hive-selection-cards-container {
         display: flex;
         flex-direction: column;
         gap: 12px;
         width: 100%;
     }
 
-    .yw-shell .yw-selection-card {
+    .hive-shell .hive-selection-card {
         display: flex;
         align-items: center;
-        background: var(--yw-card);
-        border: 1px solid var(--yw-border);
-        border-radius: var(--yw-radius-md);
+        background: var(--hive-card);
+        border: 1px solid var(--hive-border);
+        border-radius: var(--hive-radius-md);
         padding: 12px 16px;
         min-height: 52px;
         cursor: pointer;
@@ -435,32 +435,32 @@
         margin: 0;
     }
 
-    .yw-shell .yw-selection-card:hover {
-        border-color: var(--yw-primary);
-        background: var(--yw-primary-soft);
+    .hive-shell .hive-selection-card:hover {
+        border-color: var(--hive-primary);
+        background: var(--hive-primary-soft);
     }
 
-    .yw-shell .yw-selection-card:has(.yw-selection-input:checked) {
-        border-color: var(--yw-primary);
-        background: var(--yw-primary-soft);
-        box-shadow: 0 0 0 1px var(--yw-primary);
+    .hive-shell .hive-selection-card:has(.hive-selection-input:checked) {
+        border-color: var(--hive-primary);
+        background: var(--hive-primary-soft);
+        box-shadow: 0 0 0 1px var(--hive-primary);
     }
 
-    .yw-shell .yw-selection-card .yw-selection-input {
+    .hive-shell .hive-selection-card .hive-selection-input {
         width: 20px;
         height: 20px;
         margin: 0 14px 0 0;
         cursor: pointer;
-        accent-color: var(--yw-primary);
-        border: 2px solid var(--yw-border);
+        accent-color: var(--hive-primary);
+        border: 2px solid var(--hive-border);
         flex-shrink: 0;
     }
 
-    .yw-shell .yw-selection-card .yw-selection-label {
+    .hive-shell .hive-selection-card .hive-selection-label {
         margin: 0;
         font-weight: 500;
         font-size: 16px;
-        color: var(--yw-text);
+        color: var(--hive-text);
         cursor: pointer;
         line-height: 1.4;
     }
@@ -469,14 +469,14 @@
        Help + errors
        ========================================================================== */
 
-    .yw-shell .yw-help {
+    .hive-shell .hive-help {
         margin-top: 6px;
         font-size: 0.875rem;
         line-height: 1.3;
-        color: var(--yw-muted);
+        color: var(--hive-muted);
     }
 
-    .yw-shell .yw-errors {
+    .hive-shell .hive-errors {
         margin: 6px 0 0;
         padding: 0;
         list-style: none;
@@ -485,26 +485,26 @@
         gap: 0.25rem;
     }
 
-    .yw-shell .yw-error {
+    .hive-shell .hive-error {
         display: flex;
         align-items: center;
         gap: 0.5rem;
         padding: 0.75rem 1rem;
-        background: var(--yw-danger-bg);
-        border: 1px solid var(--yw-danger-border);
-        border-radius: var(--yw-radius-md);
-        color: var(--yw-danger);
+        background: var(--hive-danger-bg);
+        border: 1px solid var(--hive-danger-border);
+        border-radius: var(--hive-radius-md);
+        color: var(--hive-danger);
         font-size: 0.875rem;
         font-weight: 500;
     }
 
-    .yw-shell .yw-error-icon {
+    .hive-shell .hive-error-icon {
         display: flex;
         align-items: center;
         justify-content: center;
         width: 18px;
         height: 18px;
-        background: var(--yw-danger);
+        background: var(--hive-danger);
         color: #fff;
         border-radius: 50%;
         font-size: 0.75rem;
@@ -512,40 +512,40 @@
         flex-shrink: 0;
     }
 
-    .yw-shell .yw-errors:empty {
+    .hive-shell .hive-errors:empty {
         display: none;
     }
 
-    .yw-shell .yw-error-summary {
+    .hive-shell .hive-error-summary {
         margin: 0 0 1.5rem;
         padding: 1rem 1.25rem;
-        background: var(--yw-danger-bg);
-        border: 1px solid var(--yw-danger-border);
-        border-radius: var(--yw-radius-md);
-        color: var(--yw-danger);
+        background: var(--hive-danger-bg);
+        border: 1px solid var(--hive-danger-border);
+        border-radius: var(--hive-radius-md);
+        color: var(--hive-danger);
     }
 
-    .yw-shell .yw-error-summary-title {
+    .hive-shell .hive-error-summary-title {
         margin: 0 0 0.5rem;
         font-weight: 600;
     }
 
-    .yw-shell .yw-error-summary-list {
+    .hive-shell .hive-error-summary-list {
         margin: 0;
         padding-left: 1.25rem;
         font-size: 0.875rem;
     }
 
-    .yw-shell .yw-error-summary-list a {
+    .hive-shell .hive-error-summary-list a {
         display: inline-block;
-        min-height: var(--yw-target-min);
+        min-height: var(--hive-target-min);
         color: inherit;
         text-decoration: underline;
     }
 
     /* Focus moves here after a step change; only keyboard users need the outline. */
-    .yw-shell [data-yw-step-heading]:focus:not(:focus-visible),
-    .yw-shell .yw-error-summary:focus:not(:focus-visible) {
+    .hive-shell [data-hive-step-heading]:focus:not(:focus-visible),
+    .hive-shell .hive-error-summary:focus:not(:focus-visible) {
         outline: none;
     }
 
@@ -553,72 +553,72 @@
        Field error states
        ========================================================================== */
 
-    .yw-shell .yw-field:has(> .yw-errors:not(:empty)) .yw-label,
-    .yw-shell .yw-field:has(> .yw-control + .yw-errors:not(:empty)) .yw-label,
-    .yw-shell .yw-field:has(> .yw-control ~ .yw-errors:not(:empty)) .yw-label {
-        color: var(--yw-danger);
+    .hive-shell .hive-field:has(> .hive-errors:not(:empty)) .hive-label,
+    .hive-shell .hive-field:has(> .hive-control + .hive-errors:not(:empty)) .hive-label,
+    .hive-shell .hive-field:has(> .hive-control ~ .hive-errors:not(:empty)) .hive-label {
+        color: var(--hive-danger);
     }
 
-    .yw-shell .yw-field:has(> .yw-control + .yw-errors:not(:empty)) .yw-input,
-    .yw-shell .yw-field:has(> .yw-control ~ .yw-errors:not(:empty)) .yw-input {
-        border-color: var(--yw-danger) !important;
+    .hive-shell .hive-field:has(> .hive-control + .hive-errors:not(:empty)) .hive-input,
+    .hive-shell .hive-field:has(> .hive-control ~ .hive-errors:not(:empty)) .hive-input {
+        border-color: var(--hive-danger) !important;
     }
 
-    .yw-shell .yw-field:has(> .yw-errors:not(:empty)) .yw-selection-card {
-        border-color: var(--yw-danger) !important;
-        background: var(--yw-danger-bg);
+    .hive-shell .hive-field:has(> .hive-errors:not(:empty)) .hive-selection-card {
+        border-color: var(--hive-danger) !important;
+        background: var(--hive-danger-bg);
     }
 
-    .yw-shell .yw-field.yw-field--invalid .yw-label {
-        color: var(--yw-danger);
+    .hive-shell .hive-field.hive-field--invalid .hive-label {
+        color: var(--hive-danger);
     }
 
-    .yw-shell .yw-field.yw-field--invalid .yw-input {
-        border-color: var(--yw-danger) !important;
+    .hive-shell .hive-field.hive-field--invalid .hive-input {
+        border-color: var(--hive-danger) !important;
         box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.08);
     }
 
-    .yw-shell .yw-field.yw-field--invalid .yw-selection-card {
-        border-color: var(--yw-danger) !important;
-        background: var(--yw-danger-bg);
+    .hive-shell .hive-field.hive-field--invalid .hive-selection-card {
+        border-color: var(--hive-danger) !important;
+        background: var(--hive-danger-bg);
     }
 
-    .yw-shell .yw-field.yw-field--valid .yw-input {
-        border-color: var(--yw-primary) !important;
-        box-shadow: 0 0 0 4px var(--yw-primary-soft);
+    .hive-shell .hive-field.hive-field--valid .hive-input {
+        border-color: var(--hive-primary) !important;
+        box-shadow: 0 0 0 4px var(--hive-primary-soft);
     }
 
-    .yw-shell .yw-field.yw-field--valid .yw-selection-card:has(.yw-selection-input:checked) {
-        border-color: var(--yw-primary) !important;
-        background: var(--yw-primary-soft);
-        box-shadow: 0 0 0 1px var(--yw-primary);
+    .hive-shell .hive-field.hive-field--valid .hive-selection-card:has(.hive-selection-input:checked) {
+        border-color: var(--hive-primary) !important;
+        background: var(--hive-primary-soft);
+        box-shadow: 0 0 0 1px var(--hive-primary);
     }
 
     /* ==========================================================================
        Row actions: suppress errors on add/remove
        ========================================================================== */
 
-    .yw-shell turbo-frame[data-row-action="true"] .yw-errors {
+    .hive-shell turbo-frame[data-row-action="true"] .hive-errors {
         display: none;
     }
 
-    .yw-shell turbo-frame[data-row-action="true"] .yw-input,
-    .yw-shell turbo-frame[data-row-action="true"] .yw-field:has(.yw-control + .yw-errors:not(:empty)) .yw-input,
-    .yw-shell turbo-frame[data-row-action="true"] .yw-field:has(.yw-control ~ .yw-errors:not(:empty)) .yw-input {
-        border-color: var(--yw-border) !important;
+    .hive-shell turbo-frame[data-row-action="true"] .hive-input,
+    .hive-shell turbo-frame[data-row-action="true"] .hive-field:has(.hive-control + .hive-errors:not(:empty)) .hive-input,
+    .hive-shell turbo-frame[data-row-action="true"] .hive-field:has(.hive-control ~ .hive-errors:not(:empty)) .hive-input {
+        border-color: var(--hive-border) !important;
     }
 
-    .yw-shell turbo-frame[data-row-action="true"] .yw-label,
-    .yw-shell turbo-frame[data-row-action="true"] .yw-field:has(> .yw-errors:not(:empty)) .yw-label,
-    .yw-shell turbo-frame[data-row-action="true"] .yw-field:has(> .yw-control + .yw-errors:not(:empty)) .yw-label,
-    .yw-shell turbo-frame[data-row-action="true"] .yw-field:has(> .yw-control ~ .yw-errors:not(:empty)) .yw-label {
-        color: var(--yw-text) !important;
+    .hive-shell turbo-frame[data-row-action="true"] .hive-label,
+    .hive-shell turbo-frame[data-row-action="true"] .hive-field:has(> .hive-errors:not(:empty)) .hive-label,
+    .hive-shell turbo-frame[data-row-action="true"] .hive-field:has(> .hive-control + .hive-errors:not(:empty)) .hive-label,
+    .hive-shell turbo-frame[data-row-action="true"] .hive-field:has(> .hive-control ~ .hive-errors:not(:empty)) .hive-label {
+        color: var(--hive-text) !important;
     }
 
-    .yw-shell turbo-frame[data-row-action="true"] .yw-selection-card,
-    .yw-shell turbo-frame[data-row-action="true"] .yw-field .yw-selection-card:has(.yw-errors:not(:empty)) {
-        border-color: var(--yw-border) !important;
-        background: var(--yw-card) !important;
+    .hive-shell turbo-frame[data-row-action="true"] .hive-selection-card,
+    .hive-shell turbo-frame[data-row-action="true"] .hive-field .hive-selection-card:has(.hive-errors:not(:empty)) {
+        border-color: var(--hive-border) !important;
+        background: var(--hive-card) !important;
         box-shadow: none !important;
     }
 
@@ -626,26 +626,26 @@
        Actions + buttons (Bootstrap-safe)
        ========================================================================== */
 
-    .yw-shell .yw-actions {
+    .hive-shell .hive-actions {
         margin-top: 32px;
         padding-top: 24px;
-        border-top: 1px solid var(--yw-border);
+        border-top: 1px solid var(--hive-border);
         display: flex;
         flex-direction: column-reverse;
         gap: 12px;
     }
 
-    .yw-shell .yw-actions-left,
-    .yw-shell .yw-actions-right {
+    .hive-shell .hive-actions-left,
+    .hive-shell .hive-actions-right {
         display: flex;
         flex-direction: column;
         gap: 12px;
     }
 
-    .yw-shell .yw-btn {
+    .hive-shell .hive-btn {
         width: 100%;
         padding: 14px 24px;
-        border-radius: var(--yw-radius-md);
+        border-radius: var(--hive-radius-md);
         font-weight: 700;
         cursor: pointer;
         text-align: center;
@@ -660,54 +660,54 @@
         line-height: 1.1;
     }
 
-    .yw-shell .yw-btn:active {
+    .hive-shell .hive-btn:active {
         transform: translateY(1px);
     }
 
-    .yw-shell .yw-btn-primary {
-        background: var(--yw-primary);
-        color: var(--yw-on-primary);
+    .hive-shell .hive-btn-primary {
+        background: var(--hive-primary);
+        color: var(--hive-on-primary);
     }
 
-    .yw-shell .yw-btn-primary:hover {
-        background: var(--yw-primary-dark);
+    .hive-shell .hive-btn-primary:hover {
+        background: var(--hive-primary-dark);
     }
 
-    .yw-shell .yw-btn-secondary {
+    .hive-shell .hive-btn-secondary {
         background: #f1f5f9;
-        color: var(--yw-text);
+        color: var(--hive-text);
         border-color: transparent;
     }
 
     @media (min-width: 768px) {
-        .yw-shell .yw-actions {
+        .hive-shell .hive-actions {
             flex-direction: row;
             justify-content: space-between;
         }
 
-        .yw-shell .yw-actions-left,
-        .yw-shell .yw-actions-right {
+        .hive-shell .hive-actions-left,
+        .hive-shell .hive-actions-right {
             flex-direction: row;
             width: auto;
         }
 
-        .yw-shell .yw-btn {
+        .hive-shell .hive-btn {
             width: auto;
             min-width: 140px;
         }
     }
 
-    .yw-shell .yw-reset-wrapper {
+    .hive-shell .hive-reset-wrapper {
         text-align: center;
         margin-top: 24px;
     }
 
-    .yw-shell .yw-btn-link-muted {
-        min-height: var(--yw-target-min);
+    .hive-shell .hive-btn-link-muted {
+        min-height: var(--hive-target-min);
         background: none;
         border: none;
         padding: 0;
-        color: var(--yw-muted);
+        color: var(--hive-muted);
         font-size: 13px;
         text-decoration: underline;
         cursor: pointer;
@@ -715,34 +715,34 @@
         -webkit-appearance: none;
     }
 
-    .yw-shell .yw-btn-link-muted:hover {
-        color: var(--yw-danger);
+    .hive-shell .hive-btn-link-muted:hover {
+        color: var(--hive-danger);
     }
 
     /* ==========================================================================
        Repeatable groups
        ========================================================================== */
 
-    .yw-shell .yw-repeatable-group {
+    .hive-shell .hive-repeatable-group {
         display: block;
         width: 100%;
     }
 
-    .yw-shell .yw-repeatable-container {
+    .hive-shell .hive-repeatable-container {
         display: flex;
         flex-direction: column;
         gap: 16px;
     }
 
-    .yw-shell .yw-repeatable-row {
+    .hive-shell .hive-repeatable-row {
         background: #fff;
-        border: 1px solid var(--yw-border);
-        border-radius: var(--yw-radius-lg);
+        border: 1px solid var(--hive-border);
+        border-radius: var(--hive-radius-lg);
         padding: 16px;
         box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
     }
 
-    .yw-shell .yw-repeatable-row-head {
+    .hive-shell .hive-repeatable-row-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -752,65 +752,65 @@
         border-bottom: 1px solid rgba(226, 232, 240, 0.8);
     }
 
-    .yw-shell .yw-repeatable-row-title {
+    .hive-shell .hive-repeatable-row-title {
         font-weight: 800;
-        color: var(--yw-text);
+        color: var(--hive-text);
         font-size: 14px;
     }
 
-    .yw-shell .yw-repeatable-row-actions {
+    .hive-shell .hive-repeatable-row-actions {
         display: flex;
         align-items: center;
         gap: 10px;
     }
 
-    .yw-shell .yw-btn-remove,
-    .yw-shell .yw-repeatable-row-actions button {
+    .hive-shell .hive-btn-remove,
+    .hive-shell .hive-repeatable-row-actions button {
         appearance: none;
         -webkit-appearance: none;
         border: 1px solid transparent;
         background: transparent;
-        color: var(--yw-danger);
+        color: var(--hive-danger);
         font-weight: 700;
         font-size: 14px;
         padding: 8px 10px;
-        border-radius: var(--yw-radius-md);
+        border-radius: var(--hive-radius-md);
         cursor: pointer;
         line-height: 1;
         box-shadow: none;
     }
 
-    .yw-shell .yw-btn-remove:hover,
-    .yw-shell .yw-repeatable-row-actions button:hover {
-        background: var(--yw-danger-bg);
-        border-color: var(--yw-danger-border);
+    .hive-shell .hive-btn-remove:hover,
+    .hive-shell .hive-repeatable-row-actions button:hover {
+        background: var(--hive-danger-bg);
+        border-color: var(--hive-danger-border);
     }
 
-    .yw-shell .yw-repeatable-row .yw-field-grid {
+    .hive-shell .hive-repeatable-row .hive-field-grid {
         gap: 16px;
     }
 
     @media (min-width: 768px) {
-        .yw-shell .yw-repeatable-row .yw-field-grid {
+        .hive-shell .hive-repeatable-row .hive-field-grid {
             gap: 20px;
         }
     }
 
-    .yw-shell .yw-repeatable-actions {
+    .hive-shell .hive-repeatable-actions {
         margin-top: 14px;
     }
 
-    .yw-shell .yw-btn-add,
-    .yw-shell .yw-repeatable-actions button,
-    .yw-shell .yw-repeatable-actions input[type="submit"],
-    .yw-shell .yw-repeatable-actions input[type="button"] {
+    .hive-shell .hive-btn-add,
+    .hive-shell .hive-repeatable-actions button,
+    .hive-shell .hive-repeatable-actions input[type="submit"],
+    .hive-shell .hive-repeatable-actions input[type="button"] {
         appearance: none;
         -webkit-appearance: none;
-        border: 1px solid var(--yw-border);
+        border: 1px solid var(--hive-border);
         background: #fff;
-        color: var(--yw-text);
+        color: var(--hive-text);
         font-weight: 800;
-        border-radius: var(--yw-radius-md);
+        border-radius: var(--hive-radius-md);
         padding: 12px 14px;
         cursor: pointer;
         transition: background-color 0.2s, border-color 0.2s, transform 0.1s;
@@ -823,55 +823,55 @@
         line-height: 1.1;
     }
 
-    .yw-shell .yw-btn-add:active,
-    .yw-shell .yw-repeatable-actions button:active,
-    .yw-shell .yw-repeatable-actions input[type="submit"]:active,
-    .yw-shell .yw-repeatable-actions input[type="button"]:active {
+    .hive-shell .hive-btn-add:active,
+    .hive-shell .hive-repeatable-actions button:active,
+    .hive-shell .hive-repeatable-actions input[type="submit"]:active,
+    .hive-shell .hive-repeatable-actions input[type="button"]:active {
         transform: translateY(1px);
     }
 
-    .yw-shell .yw-btn-add:hover,
-    .yw-shell .yw-repeatable-actions button:hover,
-    .yw-shell .yw-repeatable-actions input[type="submit"]:hover,
-    .yw-shell .yw-repeatable-actions input[type="button"]:hover {
+    .hive-shell .hive-btn-add:hover,
+    .hive-shell .hive-repeatable-actions button:hover,
+    .hive-shell .hive-repeatable-actions input[type="submit"]:hover,
+    .hive-shell .hive-repeatable-actions input[type="button"]:hover {
         background: #f8fafc;
         border-color: rgba(226, 232, 240, 0.9);
     }
 
     @media (min-width: 768px) {
-        .yw-shell .yw-btn-add,
-        .yw-shell .yw-repeatable-actions button,
-        .yw-shell .yw-repeatable-actions input[type="submit"],
-        .yw-shell .yw-repeatable-actions input[type="button"] {
+        .hive-shell .hive-btn-add,
+        .hive-shell .hive-repeatable-actions button,
+        .hive-shell .hive-repeatable-actions input[type="submit"],
+        .hive-shell .hive-repeatable-actions input[type="button"] {
             width: auto;
             min-width: 200px;
         }
     }
 
     /* Error coloring inside repeatables (framework overrides) */
-    .yw-shell .yw-repeatable-row .form-error-message,
-    .yw-shell .yw-repeatable-row .invalid-feedback,
-    .yw-shell .yw-repeatable-row ul li {
-        color: var(--yw-danger);
+    .hive-shell .hive-repeatable-row .form-error-message,
+    .hive-shell .hive-repeatable-row .invalid-feedback,
+    .hive-shell .hive-repeatable-row ul li {
+        color: var(--hive-danger);
     }
 
     /* ==========================================================================
        Checkbox card
        ========================================================================== */
 
-    .yw-shell .yw-checkbox-card {
+    .hive-shell .hive-checkbox-card {
         display: flex;
         gap: 12px;
         align-items: center;
         padding: 14px;
-        border: 1px solid var(--yw-border);
-        border-radius: var(--yw-radius-md);
+        border: 1px solid var(--hive-border);
+        border-radius: var(--hive-radius-md);
         background: #fff;
     }
 
-    .yw-shell .yw-checkbox-label {
+    .hive-shell .hive-checkbox-label {
         font-weight: 700;
-        color: var(--yw-text);
+        color: var(--hive-text);
         cursor: pointer;
     }
 
@@ -879,57 +879,57 @@
        Variants: inline + minimal
        ========================================================================== */
 
-    .yw-shell .yw-variant-inline {
+    .hive-shell .hive-variant-inline {
         background: transparent;
     }
 
-    .yw-shell .yw-inline {
+    .hive-shell .hive-inline {
         max-width: 100%;
         margin: 0;
         background: transparent;
     }
 
     @media (min-width: 1024px) {
-        .yw-shell .yw-inline {
+        .hive-shell .hive-inline {
             max-width: 1200px;
             margin: 0 auto;
         }
     }
 
-    .yw-shell .yw-inline__body {
+    .hive-shell .hive-inline__body {
         padding: 24px 20px 60px;
     }
 
     @media (min-width: 1024px) {
-        .yw-shell .yw-inline__body {
+        .hive-shell .hive-inline__body {
             padding: 32px 40px 80px;
         }
     }
 
-    .yw-shell .yw-inline__receipt {
+    .hive-shell .hive-inline__receipt {
         margin-top: 24px;
         padding-top: 24px;
-        border-top: 1px solid var(--yw-border);
+        border-top: 1px solid var(--hive-border);
     }
 
-    .yw-shell .yw-inline__actions {
+    .hive-shell .hive-inline__actions {
         margin-top: 1rem;
     }
 
-    .yw-shell .yw-minimal {
+    .hive-shell .hive-minimal {
         max-width: 100%;
         margin: 0;
         background: transparent;
     }
 
     @media (min-width: 1024px) {
-        .yw-shell .yw-minimal {
+        .hive-shell .hive-minimal {
             max-width: 680px;
             margin: 0 auto;
         }
     }
 
-    .yw-shell .yw-minimal__actions {
+    .hive-shell .hive-minimal__actions {
         margin-top: 24px;
     }
 
@@ -937,7 +937,7 @@
        Success / summary
        ========================================================================== */
 
-    .yw-shell .yw-success-card {
+    .hive-shell .hive-success-card {
         background: #fff;
         border-radius: 20px;
         padding: 3rem;
@@ -947,37 +947,37 @@
         box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
     }
 
-    .yw-shell .yw-success-actions {
+    .hive-shell .hive-success-actions {
         display: flex;
         justify-content: center;
         margin-top: 2rem;
     }
 
-    .yw-shell .yw-success-actions .yw-btn,
-    .yw-shell .yw-success-actions sulu-link {
+    .hive-shell .hive-success-actions .hive-btn,
+    .hive-shell .hive-success-actions sulu-link {
         width: auto !important;
         display: inline-flex !important;
         min-width: 200px;
     }
 
-    .yw-shell .yw-summary-body {
+    .hive-shell .hive-summary-body {
         margin-top: 24px;
         display: grid;
         gap: 18px;
     }
 
-    .yw-shell .yw-summary-section {
-        border: 1px solid var(--yw-border);
-        border-radius: var(--yw-radius-lg);
+    .hive-shell .hive-summary-section {
+        border: 1px solid var(--hive-border);
+        border-radius: var(--hive-radius-lg);
         background: #fff;
         padding: 16px;
     }
 
-    .yw-shell .yw-summary-list {
+    .hive-shell .hive-summary-list {
         margin: 0;
     }
 
-    .yw-shell .yw-summary-row {
+    .hive-shell .hive-summary-row {
         display: grid;
         grid-template-columns: 1fr auto;
         gap: 16px;
@@ -986,57 +986,57 @@
         border-top: 1px solid rgba(226, 232, 240, 0.8);
     }
 
-    .yw-shell .yw-summary-row:first-child {
+    .hive-shell .hive-summary-row:first-child {
         border-top: 0;
         padding-top: 0;
     }
 
-    .yw-shell .yw-summary-row dt {
+    .hive-shell .hive-summary-row dt {
         margin: 0;
         font-weight: 700;
-        color: var(--yw-text);
+        color: var(--hive-text);
     }
 
-    .yw-shell .yw-summary-row dd {
+    .hive-shell .hive-summary-row dd {
         margin: 0;
         font-weight: 800;
         font-variant-numeric: tabular-nums;
-        color: var(--yw-text);
+        color: var(--hive-text);
     }
 
-    .yw-shell .yw-summary-group-title {
+    .hive-shell .hive-summary-group-title {
         margin: 0 0 12px;
         font-size: 16px;
         font-weight: 900;
-        color: var(--yw-text);
+        color: var(--hive-text);
     }
 
-    .yw-shell .yw-summary-item {
+    .hive-shell .hive-summary-item {
         padding-top: 12px;
         margin-top: 12px;
         border-top: 1px solid rgba(226, 232, 240, 0.8);
     }
 
-    .yw-shell .yw-summary-item:first-of-type {
+    .hive-shell .hive-summary-item:first-of-type {
         border-top: 0;
         margin-top: 0;
         padding-top: 0;
     }
 
-    .yw-shell .yw-summary-item-label {
+    .hive-shell .hive-summary-item-label {
         margin: 0 0 10px;
         font-size: 14px;
         font-weight: 800;
-        color: var(--yw-text);
+        color: var(--hive-text);
     }
 
-    .yw-shell .yw-summary-item-details {
+    .hive-shell .hive-summary-item-details {
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
     }
 
-    .yw-shell .yw-summary-badge {
+    .hive-shell .hive-summary-badge {
         display: inline-flex;
         align-items: center;
         gap: 8px;
@@ -1046,15 +1046,15 @@
         border-radius: 999px;
         font-size: 13px;
         font-weight: 700;
-        color: var(--yw-text);
+        color: var(--hive-text);
     }
 
-    .yw-shell .yw-summary-badge strong {
+    .hive-shell .hive-summary-badge strong {
         font-weight: 900;
     }
 
-    .yw-shell .yw-summary-badge .yw-summary-price {
-        color: var(--yw-muted);
+    .hive-shell .hive-summary-badge .hive-summary-price {
+        color: var(--hive-muted);
         font-weight: 800;
     }
 
@@ -1062,11 +1062,11 @@
        File upload
        ========================================================================== */
 
-    .yw-shell .yw-file-remove {
+    .hive-shell .hive-file-remove {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        min-height: var(--yw-target-min);
+        min-height: var(--hive-target-min);
         cursor: pointer;
     }
 
@@ -1075,25 +1075,25 @@
        ========================================================================== */
 
     @media (prefers-reduced-motion: reduce) {
-        .yw-shell .yw-progress-segment,
-        .yw-shell .yw-selection-card,
-        .yw-shell .yw-btn,
-        .yw-shell .yw-btn-add,
-        .yw-shell .yw-repeatable-actions button,
-        .yw-shell .yw-repeatable-actions input[type="submit"],
-        .yw-shell .yw-repeatable-actions input[type="button"] {
+        .hive-shell .hive-progress-segment,
+        .hive-shell .hive-selection-card,
+        .hive-shell .hive-btn,
+        .hive-shell .hive-btn-add,
+        .hive-shell .hive-repeatable-actions button,
+        .hive-shell .hive-repeatable-actions input[type="submit"],
+        .hive-shell .hive-repeatable-actions input[type="button"] {
             transition: none;
         }
 
-        .yw-shell .yw-btn:active,
-        .yw-shell .yw-btn-add:active,
-        .yw-shell .yw-repeatable-actions button:active,
-        .yw-shell .yw-repeatable-actions input[type="submit"]:active,
-        .yw-shell .yw-repeatable-actions input[type="button"]:active {
+        .hive-shell .hive-btn:active,
+        .hive-shell .hive-btn-add:active,
+        .hive-shell .hive-repeatable-actions button:active,
+        .hive-shell .hive-repeatable-actions input[type="submit"]:active,
+        .hive-shell .hive-repeatable-actions input[type="button"]:active {
             transform: none;
         }
 
-        .yw-shell .yw-stepper-item.is-entering {
+        .hive-shell .hive-stepper-item.is-entering {
             animation: none;
         }
     }
@@ -1106,39 +1106,39 @@
        Aside / receipt
        ========================================================================== */
 
-    .yw-shell .yw-aside {
+    .hive-shell .hive-aside {
         display: none;
         background: #fcfcfd;
-        border-left: 1px solid var(--yw-border);
+        border-left: 1px solid var(--hive-border);
         padding: 40px 32px;
     }
 
     @media (min-width: 1024px) {
-        .yw-shell .yw-aside {
+        .hive-shell .hive-aside {
             display: block;
         }
     }
 
-    .yw-shell .yw-aside-card {
+    .hive-shell .hive-aside-card {
         position: sticky;
         top: 40px;
     }
 
-    .yw-shell .yw-receipt-lines {
+    .hive-shell .hive-receipt-lines {
         list-style: none;
         margin: 0;
         padding: 0;
     }
 
-    .yw-shell .yw-receipt-title {
+    .hive-shell .hive-receipt-title {
         font-size: 12px;
         text-transform: uppercase;
         font-weight: 700;
-        color: var(--yw-muted);
+        color: var(--hive-muted);
         margin-bottom: 24px;
     }
 
-    .yw-shell .yw-receipt-line {
+    .hive-shell .hive-receipt-line {
         display: flex;
         justify-content: space-between;
         gap: 16px;
@@ -1146,54 +1146,54 @@
         font-size: 15px;
     }
 
-    .yw-shell .yw-aside .yw-receipt-line {
+    .hive-shell .hive-aside .hive-receipt-line {
         margin-bottom: 10px;
         font-size: 14px;
     }
 
-    .yw-shell .yw-receipt-line > div:last-child,
-    .yw-shell .yw-receipt-total-value,
-    .yw-shell .yw-mobile-total-value {
+    .hive-shell .hive-receipt-line > div:last-child,
+    .hive-shell .hive-receipt-total-value,
+    .hive-shell .hive-mobile-total-value {
         font-variant-numeric: tabular-nums;
     }
 
-    .yw-shell .yw-receipt-vat {
+    .hive-shell .hive-receipt-vat {
         margin: 0 0 0.75rem;
-        color: var(--yw-muted);
+        color: var(--hive-muted);
     }
 
-    .yw-shell .yw-receipt-vat .yw-receipt-line {
+    .hive-shell .hive-receipt-vat .hive-receipt-line {
         margin-bottom: 4px;
         font-size: 13px;
     }
 
-    .yw-shell .yw-receipt-vat dt,
-    .yw-shell .yw-receipt-vat dd {
+    .hive-shell .hive-receipt-vat dt,
+    .hive-shell .hive-receipt-vat dd {
         margin: 0;
     }
 
-    .yw-shell .yw-receipt-vat dd {
+    .hive-shell .hive-receipt-vat dd {
         font-variant-numeric: tabular-nums;
     }
 
-    .yw-shell .yw-receipt-line small {
+    .hive-shell .hive-receipt-line small {
         display: block;
         margin-top: 2px;
-        color: var(--yw-muted);
+        color: var(--hive-muted);
         font-size: 12px;
         line-height: 1.3;
     }
 
-    .yw-shell .yw-receipt > .yw-receipt-lines {
+    .hive-shell .hive-receipt > .hive-receipt-lines {
         margin-bottom: 0.75rem;
         padding-bottom: 0.75rem;
-        border-bottom: 1px solid var(--yw-border);
+        border-bottom: 1px solid var(--hive-border);
     }
 
-    .yw-shell .yw-receipt-total {
+    .hive-shell .hive-receipt-total {
         margin-top: 24px;
         padding-top: 24px;
-        border-top: 2px solid var(--yw-border);
+        border-top: 2px solid var(--hive-border);
         display: flex;
         justify-content: space-between;
         font-weight: 800;
@@ -1201,106 +1201,106 @@
     }
 
     /* Equal-width digits keep the receipt from shifting when a stream updates an amount. */
-    .yw-shell .yw-receipt,
-    .yw-shell .yw-receipt-total-value {
+    .hive-shell .hive-receipt,
+    .hive-shell .hive-receipt-total-value {
         font-variant-numeric: tabular-nums;
     }
 
-    .yw-shell .yw-receipt-group {
+    .hive-shell .hive-receipt-group {
         margin-top: 1rem;
         padding-top: 0.75rem;
-        border-top: 1px solid var(--yw-border);
+        border-top: 1px solid var(--hive-border);
     }
 
-    .yw-shell .yw-receipt-group-title {
+    .hive-shell .hive-receipt-group-title {
         font-weight: 700;
         font-size: 14px;
         margin: 0 0 0.5rem;
     }
 
-    .yw-shell .yw-receipt-group-item {
+    .hive-shell .hive-receipt-group-item {
         margin: 0.25rem 0 0.5rem;
     }
 
-    .yw-shell .yw-receipt-group-item-title {
+    .hive-shell .hive-receipt-group-item-title {
         opacity: 0.85;
         font-weight: 600;
         font-size: 13px;
         margin: 0.5rem 0 0.25rem;
     }
 
-    .yw-shell .yw-receipt-group .yw-receipt-lines {
+    .hive-shell .hive-receipt-group .hive-receipt-lines {
         margin-top: 0.25rem;
         padding-left: 0;
     }
 
-    .yw-shell .yw-receipt-line-description {
+    .hive-shell .hive-receipt-line-description {
         display: block;
-        color: var(--yw-muted);
+        color: var(--hive-muted);
     }
 
     /* ==========================================================================
        Order summary: also outside the shell, on the payment retry page
        ========================================================================== */
 
-    .yw-order-summary {
+    .hive-order-summary {
         font-variant-numeric: tabular-nums;
     }
 
-    .yw-order-summary .yw-receipt-lines {
+    .hive-order-summary .hive-receipt-lines {
         list-style: none;
         margin: 0;
         padding: 0;
     }
 
-    .yw-order-summary .yw-receipt-line,
-    .yw-order-summary .yw-receipt-total {
+    .hive-order-summary .hive-receipt-line,
+    .hive-order-summary .hive-receipt-total {
         display: flex;
         justify-content: space-between;
         gap: 16px;
     }
 
-    .yw-order-summary .yw-receipt-vat dt,
-    .yw-order-summary .yw-receipt-vat dd {
+    .hive-order-summary .hive-receipt-vat dt,
+    .hive-order-summary .hive-receipt-vat dd {
         margin: 0;
     }
 
-    .yw-order-summary-discount {
-        color: var(--yw-primary-text);
+    .hive-order-summary-discount {
+        color: var(--hive-primary-text);
     }
 
-    .yw-order-summary-note {
+    .hive-order-summary-note {
         margin: 0 0 0.75rem;
-        color: var(--yw-muted);
+        color: var(--hive-muted);
         font-size: 13px;
         line-height: 1.4;
     }
 
-    .yw-order-summary-notices {
+    .hive-order-summary-notices {
         display: grid;
         gap: 8px;
         margin-bottom: 16px;
     }
 
-    .yw-order-summary-notice {
+    .hive-order-summary-notice {
         margin: 0;
         padding: 10px 12px;
-        border: 1px solid var(--yw-border);
-        border-radius: var(--yw-radius-md);
-        background: var(--yw-bg);
-        color: var(--yw-text);
+        border: 1px solid var(--hive-border);
+        border-radius: var(--hive-radius-md);
+        background: var(--hive-bg);
+        color: var(--hive-text);
         font-size: 14px;
         line-height: 1.4;
     }
 
-    .yw-order-summary-notice-blocking {
-        border-color: var(--yw-danger-border);
-        background: var(--yw-danger-bg);
-        color: var(--yw-danger);
+    .hive-order-summary-notice-blocking {
+        border-color: var(--hive-danger-border);
+        background: var(--hive-danger-bg);
+        color: var(--hive-danger);
     }
 
-    .yw-order-summary-notice:focus-visible {
-        outline: 2px solid var(--yw-primary);
+    .hive-order-summary-notice:focus-visible {
+        outline: 2px solid var(--hive-primary);
         outline-offset: 2px;
     }
 
@@ -1308,7 +1308,7 @@
        Mobile receipt
        ========================================================================== */
 
-    .yw-shell .yw-receipt-mobile {
+    .hive-shell .hive-receipt-mobile {
         display: block;
         position: fixed;
         left: 0;
@@ -1316,17 +1316,17 @@
         bottom: 0;
         z-index: 1000;
         background: #ffffff;
-        border-top: 1px solid var(--yw-border);
+        border-top: 1px solid var(--hive-border);
         box-shadow: 0 -10px 25px rgba(0, 0, 0, 0.1);
     }
 
     @media (min-width: 1024px) {
-        .yw-shell .yw-receipt-mobile {
+        .hive-shell .hive-receipt-mobile {
             display: none;
         }
     }
 
-    .yw-shell .yw-mobile-header {
+    .hive-shell .hive-mobile-header {
         padding: 16px 20px;
         display: flex;
         justify-content: space-between;
@@ -1336,31 +1336,31 @@
         list-style: none;
         font-size: 13px;
         font-weight: 700;
-        color: var(--yw-muted);
+        color: var(--hive-muted);
     }
 
-    .yw-shell .yw-mobile-header::-webkit-details-marker {
+    .hive-shell .hive-mobile-header::-webkit-details-marker {
         display: none;
     }
 
-    .yw-shell .yw-mobile-header .yw-receipt-total-value {
+    .hive-shell .hive-mobile-header .hive-receipt-total-value {
         font-size: 16px;
-        color: var(--yw-primary-text);
+        color: var(--hive-primary-text);
     }
 
-    .yw-shell .yw-mobile-body {
+    .hive-shell .hive-mobile-body {
         max-height: 65vh;
         overflow-y: auto;
         padding: 0 20px 24px;
     }
 
-    .yw-shell .yw-mobile-body .yw-receipt {
+    .hive-shell .hive-mobile-body .hive-receipt {
         padding: 0;
         border: 0;
         box-shadow: none;
     }
 
-    .yw-shell .yw-mobile-line {
+    .hive-shell .hive-mobile-line {
         display: flex;
         justify-content: space-between;
         align-items: flex-start;
@@ -1370,18 +1370,18 @@
         font-size: 14px;
     }
 
-    .yw-shell .yw-mobile-line span:first-child {
-        color: var(--yw-text);
+    .hive-shell .hive-mobile-line span:first-child {
+        color: var(--hive-text);
     }
 
-    .yw-shell .yw-mobile-line small {
+    .hive-shell .hive-mobile-line small {
         display: block;
-        color: var(--yw-muted);
+        color: var(--hive-muted);
         font-size: 12px;
         margin-top: 2px;
     }
 
-    .yw-shell .yw-mobile-group-title {
+    .hive-shell .hive-mobile-group-title {
         margin-top: 20px;
         padding-bottom: 8px;
         font-weight: 700;
@@ -1389,20 +1389,20 @@
         border-bottom: 2px solid #f1f5f9;
     }
 
-    .yw-shell .yw-mobile-item-title {
+    .hive-shell .hive-mobile-item-title {
         margin-top: 12px;
         font-weight: 600;
         font-size: 13px;
-        color: var(--yw-muted);
+        color: var(--hive-muted);
         text-transform: uppercase;
         letter-spacing: 0.025em;
     }
 
-    .yw-shell .yw-mobile-body::-webkit-scrollbar {
+    .hive-shell .hive-mobile-body::-webkit-scrollbar {
         width: 4px;
     }
 
-    .yw-shell .yw-mobile-body::-webkit-scrollbar-thumb {
+    .hive-shell .hive-mobile-body::-webkit-scrollbar-thumb {
         background: #e2e8f0;
         border-radius: 10px;
     }
@@ -1415,37 +1415,37 @@
        Standalone pages (payment result / retry)
        ========================================================================== */
 
-    .yw-page {
+    .hive-page {
         padding: 32px 16px;
-        background: var(--yw-bg);
-        color: var(--yw-text);
+        background: var(--hive-bg);
+        color: var(--hive-text);
         font-family: system-ui, sans-serif;
     }
 
-    .yw-page-card {
+    .hive-page-card {
         max-width: 480px;
         margin: 0 auto;
         padding: 32px;
-        background: var(--yw-card);
-        border: 1px solid var(--yw-border);
-        border-radius: var(--yw-radius-lg);
+        background: var(--hive-card);
+        border: 1px solid var(--hive-border);
+        border-radius: var(--hive-radius-lg);
     }
 
-    .yw-page-title {
+    .hive-page-title {
         margin: 0 0 16px;
         font-size: 22px;
     }
 
-    .yw-page-amount {
+    .hive-page-amount {
         font-size: 18px;
         font-weight: 700;
     }
 
-    .yw-alert-error {
-        color: var(--yw-danger);
+    .hive-alert-error {
+        color: var(--hive-danger);
     }
 
-    .yw-preview-banner {
+    .hive-preview-banner {
         position: sticky;
         top: 0;
         z-index: 10;
@@ -1455,12 +1455,12 @@
         background: #fef3c7;
         color: #78350f;
         border: 1px solid #fcd34d;
-        border-radius: var(--yw-radius-md);
+        border-radius: var(--hive-radius-md);
         font-size: 14px;
         line-height: 1.5;
     }
 
-    .yw-preview-banner strong {
+    .hive-preview-banner strong {
         margin-right: 6px;
         text-transform: uppercase;
         letter-spacing: 0.04em;

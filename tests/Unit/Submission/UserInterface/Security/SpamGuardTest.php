@@ -73,7 +73,7 @@ final class SpamGuardTest extends TestCase
     {
         $guard = $this->guard(minSeconds: 3);
         $guard->observe($this->request(), self::WIZARD);
-        $this->session->set('yiggle_fw_started_' . self::WIZARD, time() - 10);
+        $this->session->set('yiggle_hive_started_' . self::WIZARD, time() - 10);
 
         self::assertNull($guard->suspicion($this->request(), self::WIZARD));
     }
@@ -81,7 +81,7 @@ final class SpamGuardTest extends TestCase
     public function testObserveKeepsTheFirstOpeningTime(): void
     {
         $guard = $this->guard(minSeconds: 3);
-        $this->session->set('yiggle_fw_started_' . self::WIZARD, time() - 10);
+        $this->session->set('yiggle_hive_started_' . self::WIZARD, time() - 10);
         $guard->observe($this->request(), self::WIZARD);
 
         self::assertNull($guard->suspicion($this->request(), self::WIZARD));
@@ -153,8 +153,8 @@ final class SpamGuardTest extends TestCase
 
         $guard->forget($this->request(), self::WIZARD);
 
-        self::assertFalse($this->session->has('yiggle_fw_started_' . self::WIZARD));
-        self::assertFalse($this->session->has('yiggle_fw_trapped_' . self::WIZARD));
+        self::assertFalse($this->session->has('yiggle_hive_started_' . self::WIZARD));
+        self::assertFalse($this->session->has('yiggle_hive_trapped_' . self::WIZARD));
     }
 
     public function testStateIsKeptPerWizard(): void
@@ -222,7 +222,7 @@ final class SpamGuardTest extends TestCase
     {
         $time = (string) $time;
 
-        return $time . '.' . hash_hmac('sha256', 'fw_opened|' . self::WIZARD . '|' . $time, 'test-secret');
+        return $time . '.' . hash_hmac('sha256', 'hive_opened|' . self::WIZARD . '|' . $time, 'test-secret');
     }
 
     /**
@@ -231,7 +231,7 @@ final class SpamGuardTest extends TestCase
     private function request(array $posted = [], string $ip = '10.0.0.1'): Request
     {
         $request = Request::create('/wizard', 'POST', [
-            'wizard_flow' => $posted,
+            'hive_flow' => $posted,
         ], server: [
             'REMOTE_ADDR' => $ip,
         ]);

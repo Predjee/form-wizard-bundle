@@ -15,9 +15,9 @@ current request (or payment webhook), while the stored state stays. Use them to 
 | Event | When | Payload |
 |-------|------|---------|
 | `Submission\Domain\Event\SubmissionCreatedEvent` | Once per submission, right after it is stored, before mails, webhooks and payment | `form`, `submission`, `payload` (answers as entered) |
-| `Submission\Domain\Event\SubmissionCompletedEvent` | Once per submission, when it reaches `completed`: when stored if nothing holds it, else when its payment completes | `wizard`, `submission` |
+| `Submission\Domain\Event\SubmissionCompletedEvent` | Once per submission, when it reaches `completed`: when stored if nothing holds it, else when its payment completes | `form`, `submission` |
 | `Payment\Domain\Event\PaymentInitiatedEvent` | Per payment attempt, retries included, before the redirect to the provider | `form`, `submission`, `paymentUrl`, `payment` |
-| `Payment\Domain\Event\PaymentFailedEvent` | When starting an attempt fails; the error is rethrown after the listeners | `wizard`, `submission`, `error`, `payment` (or `null`) |
+| `Payment\Domain\Event\PaymentFailedEvent` | When starting an attempt fails; the error is rethrown after the listeners | `form`, `submission`, `error`, `payment` (or `null`) |
 
 ## Messages
 
@@ -29,7 +29,7 @@ internal ([ADR 010](../adr/010-asynchronous-submission-processing.md)).
 | `Submission\Application\Message\ProcessSubmission` | Async: route to `processing.queue_transport` | Confirmation and notification mails of a completed submission. |
 | `Notification\Application\Mail\Message\SendStatusMail` | Async | One lifecycle mail, also delayed reminders. |
 | `Notification\Application\Webhook\Message\SendWebhook` | Async | One webhook delivery. |
-| `Submission\Application\Message\CompleteSubmission` | Sync: never route it | Stores the finished wizard; the request needs its result. |
+| `Submission\Application\Message\CompleteSubmission` | Sync: never route it | Stores the finished form; the request needs its result. |
 
 ```yaml
 # config/packages/messenger.yaml
@@ -83,17 +83,17 @@ Attributes and interfaces add these tags through autoconfiguration; you rarely w
 
 | Function | Returns |
 |----------|---------|
-| `hive_form(id)` | The rendered wizard with that form UUID, inside its Turbo frame. |
+| `hive_form(id)` | The rendered form with that form UUID, inside its Turbo frame. |
 | `hive_costs_money(form)` | Whether the form has prices. |
-| `hive_shows_receipt(wizard)` | Whether the form shows a receipt. |
+| `hive_shows_receipt(hiveForm)` | Whether the form shows a receipt. |
 | `hive_class(element, extra = '')` | Hook class, configured classes and `extra`. |
-| `hive_width_class(width)` | `yw-col-N` plus `theme.classes.width_N`. |
+| `hive_width_class(width)` | `hive-col-N` plus `theme.classes.width_N`. |
 | `hive_heading(offset = 0)` | Heading tag name: `theme.heading_level` plus `offset`. |
-| `hive_form_attributes(wizardId, attr = {})` | The `<form>` attributes that wire the Stimulus controllers. |
+| `hive_form_attributes(formId, attr = {})` | The `<form>` attributes that wire the Stimulus controllers. |
 | `hive_page_template()` | `theme.page_template`, or `null`. |
-| `hive_captcha(wizard)` | `{template, site_key}` of the captcha widget, or `null` when the form asks none. |
+| `hive_captcha(hiveForm)` | `{template, site_key}` of the captcha widget, or `null` when the form asks none. |
 
-Templates, form-theme blocks and the `yw-*` element keys are listed in [Templates and styling](extending/templates.md).
+Templates, form-theme blocks and the `hive-*` element keys are listed in [Templates and styling](extending/templates.md).
 
 ## Console commands
 
@@ -103,7 +103,7 @@ Templates, form-theme blocks and the `yw-*` element keys are listed in [Template
 | `yiggle:hive:validate` | Checks every form for empty steps, fields without a label, broken or contradicting rules, groups without fields, missing receivers and invalid prices. |
 | `debug:hive` | Shows the registered field types, module sections such as payment providers, and the configuration. |
 | `yiggle:hive:purge` | Deletes or anonymises submissions older than their retention period. |
-| `yiggle:hive:purge-uploads` | Deletes uploads of wizards that were never finished. |
+| `yiggle:hive:purge-uploads` | Deletes uploads of forms that were never finished. |
 | `yiggle:hive:personal-data` | Finds, exports or deletes the submissions that contain an e-mail address. |
 | `make:hive-field-type`, `make:hive-payment-provider` | Generate a field type or payment provider (needs `symfony/maker-bundle`). |
 
@@ -122,10 +122,10 @@ The bundle ships English and Dutch. Override a key in your own `translations/<do
 
 | Route | Path | For |
 |-------|------|-----|
-| `fw_wizard` | `/_wizard/{id}` | The wizard's Turbo frame; every step posts here. |
-| `fw_wizard_payment_webhook` | `POST /wizard/webhook/{provider}` | Payment provider notifications. |
-| `fw_wizard_pay` | `/_wizard/pay/{submission}` | The pay-again page. |
-| `fw_wizard_preview` | `POST /_wizard/preview/{id}` | Receipt preview while the visitor answers. |
+| `hive_form` | `/_hive/form/{id}` | The form's Turbo frame; every step posts here. |
+| `hive_payment_webhook` | `POST /_hive/webhook/{provider}` | Payment provider notifications. |
+| `hive_pay` | `/_hive/pay/{submission}` | The pay-again page. |
+| `hive_receipt_preview` | `POST /_hive/receipt-preview/{id}` | Receipt preview while the visitor answers. |
 
-The last three exist only when Commerce is enabled. Pages embed the wizard with `hive_form()` or the Sulu
+The last three exist only when Commerce is enabled. Pages embed the form with `hive_form()` or the Sulu
 content controller, see [Installation](../user/installation.md).

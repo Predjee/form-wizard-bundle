@@ -1,9 +1,9 @@
 # Templates and styling
 
-> **Who is this for:** developers who make the wizard match their site's design system or change its markup.
+> **Who is this for:** developers who make the form match their site's design system or change its markup.
 > **What you will know:** the class map, which templates and blocks to override, the Twig functions, and the markup the JavaScript relies on.
 
-The bundle does not depend on a CSS framework. Templates render semantic HTML with stable `yw-*` hook classes; how it looks is up to the host:
+The bundle does not depend on a CSS framework. Templates render semantic HTML with stable `hive-*` hook classes; how it looks is up to the host:
 
 1. **Class map (recommended).** Add your framework's classes per element; they are appended to the hook classes:
 
@@ -20,27 +20,27 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
    ```
 
    With Tailwind, let it scan the config file and the bundle templates, e.g. `@source "../../config/packages/yiggle_hive.yaml";` and `@source "../../vendor/yiggle/hive-bundle/templates";`.
-2. **Bundle stylesheet.** `assets/styles/form_wizard.css` styles the hook classes with CSS custom properties (`--yw-primary`, `--yw-radius-md`, …) inside the cascade layers `yiggle.tokens`, `yiggle.base` and `yiggle.components`, so unlayered host CSS wins without extra specificity. Import it only if you want the default look; the tokens are listed in [Styling](../../user/styling.md).
+2. **Bundle stylesheet.** `assets/styles/hive.css` styles the hook classes with CSS custom properties (`--hive-primary`, `--hive-radius-md`, …) inside the cascade layers `yiggle.tokens`, `yiggle.base` and `yiggle.components`, so unlayered host CSS wins without extra specificity. Import it only if you want the default look; the tokens are listed in [Styling](../../user/styling.md).
 3. **Override small parts.** Override one partial or one form-theme block in `templates/bundles/YiggleHiveBundle/…` instead of copying everything (list below).
 
 ## Templates and blocks
 
 | Template | Purpose |
 |---|---|
-| `submission/wizard/_widget.html.twig` / `_widget_inner.html.twig` | Turbo frame and state switch (form, success, payment result) |
-| `submission/wizard/variants/card.html.twig`, `inline.html.twig` | Layout of the form; build your own with `form_start(form, { attr: hive_form_attributes(wizardId) })` |
-| `submission/wizard/_header.html.twig` | Progress segments and stepper |
-| `submission/wizard/_step_intro.html.twig` | Step title (`hive_heading()`) and instruction |
-| `submission/wizard/_error_summary.html.twig` | List of the step's errors after a failed validation, each linked to its field |
-| `submission/wizard/_fields.html.twig` | Field grid of the current step |
-| `submission/wizard/_actions.html.twig` | Back / next / finish / reset buttons |
-| `submission/wizard/_sidebar.html.twig`; `pricing/wizard/_receipt.html.twig`, `_receipt_mobile.html.twig` | Receipt of a form in progress (sidebar, mobile `<details>` and streams); renders the order summary |
+| `submission/flow/_widget.html.twig` / `_widget_inner.html.twig` | Turbo frame and state switch (form, success, payment result) |
+| `submission/flow/variants/card.html.twig`, `inline.html.twig` | Layout of the form; build your own with `form_start(form, { attr: hive_form_attributes(formId) })` |
+| `submission/flow/_header.html.twig` | Progress segments and stepper |
+| `submission/flow/_step_intro.html.twig` | Step title (`hive_heading()`) and instruction |
+| `submission/flow/_error_summary.html.twig` | List of the step's errors after a failed validation, each linked to its field |
+| `submission/flow/_fields.html.twig` | Field grid of the current step |
+| `submission/flow/_actions.html.twig` | Back / next / finish / reset buttons |
+| `submission/flow/_sidebar.html.twig`; `pricing/flow/_receipt.html.twig`, `_receipt_mobile.html.twig` | Receipt of a form in progress (sidebar, mobile `<details>` and streams); renders the order summary |
 | `pricing/order_summary/_order_summary.html.twig` | Order summary, see [Order summary](#order-summary) |
-| `submission/wizard/_success.html.twig`, `_summary_details.html.twig`; `payment/wizard/_payment_result.html.twig` | End states |
-| `submission/form/wizard_theme.html.twig` | Form theme; blocks `form_row`, `form_label`, `form_label_content`, `form_widget_simple`, `textarea_widget`, `choice_widget_collapsed`, `form_help`, `form_errors`, `choice_row`, `choice_widget_expanded`, `checkbox_row`, `wizard_repeatable_group_row`, `yw_repeatable_row`, `wizard_content_block_row`, `wizard_file_upload_row`, `yw_width`, `yw_describedby`, `yw_condition_row_attributes` |
+| `submission/flow/_success.html.twig`, `_summary_details.html.twig`; `payment/flow/_payment_result.html.twig` | End states |
+| `submission/form/form_theme.html.twig` | Form theme; blocks `form_row`, `form_label`, `form_label_content`, `form_widget_simple`, `textarea_widget`, `choice_widget_collapsed`, `form_help`, `form_errors`, `choice_row`, `choice_widget_expanded`, `checkbox_row`, `hive_repeatable_group_row`, `hive_repeatable_row`, `hive_content_block_row`, `hive_file_upload_row`, `hive_width`, `hive_describedby`, `hive_condition_row_attributes` |
 | `payment/retry.html.twig` | Pay-again page, extends `theme.page_template` |
 | `shared/pages/_standalone.html.twig` | Page used when no `theme.page_template` is set; blocks `title`, `stylesheets`, `body` |
-| `notification/mail/wizard_mail.html.twig`, `.txt.twig` | Mail, see [Mails](mails.md) |
+| `notification/mail/form_mail.html.twig`, `.txt.twig` | Mail, see [Mails](mails.md) |
 
 The templates, the form-theme blocks and the Twig functions on this page, the [JavaScript contract](#javascript-contract-keep-these-when-you-override)
 and the hook classes are an extension point under the backward compatibility promise
@@ -53,19 +53,19 @@ and `on…` handlers out of your overrides and use a Stimulus controller instead
 ## Twig functions
 
 - `hive_class(element, extra = '')` – hook class(es) + configured classes + `extra`.
-- `hive_width_class(width)` – `yw-col-N` + `classes.width_N`.
+- `hive_width_class(width)` – `hive-col-N` + `classes.width_N`.
 - `hive_heading(offset = 0)` – `h2` (or the configured level) plus offset.
-- `hive_form_attributes(wizardId, attr = {})` – Stimulus wiring of the form.
+- `hive_form_attributes(formId, attr = {})` – Stimulus wiring of the form.
 - `hive_page_template()` – configured page template or null.
-- `hive_form_locale(wizard)` – the form's language, for `hive_money(currency, locale)`.
+- `hive_form_locale(hiveForm)` – the form's language, for `hive_money(currency, locale)`.
 - `amountMinor|hive_money(currency, locale = null)` – an amount in minor units with its currency's decimals:
   `€ 12,50`, `¥1,500`, `KWD 1.250`. Use it instead of `(amount / 100)|format_currency(...)`.
-- `hive_order_notices(wizard, receipt)` – the messages the order summary shows (commerce only).
+- `hive_order_notices(hiveForm, receipt)` – the messages the order summary shows (commerce only).
 
 ## Order summary
 
 `pricing/order_summary/_order_summary.html.twig` renders what an order costs on the receipt step, the payment retry
-page and the success page. It takes `receipt`, `locale` (the form's, from `hive_form_locale(wizard)`), `notices` (a
+page and the success page. It takes `receipt`, `locale` (the form's, from `hive_form_locale(hiveForm)`), `notices` (a
 list of `OrderSummaryNotice`) `compact` (no title and no total, for the mobile bar) and `showTitle` (false when the page has its own heading). Everything is rendered on the
 server, so it works without JavaScript; Turbo Streams replace it when an answer changes the price.
 
@@ -92,7 +92,7 @@ To change one part, override the template and extend the original:
 | `order_summary_total` | The total (not in compact mode) |
 
 The block names and the variables are covered by the backward compatibility promise like the templates above. A
-sold-out message carries `data-yw-error-summary` and `tabindex="-1"`, so focus moves to it after a step render; keep
+sold-out message carries `data-hive-error-summary` and `tabindex="-1"`, so focus moves to it after a step render; keep
 both in an override. Other messages use `role="status"` or `role="alert"`.
 
 Editor HTML (success message, step instruction, mail introduction) is stored as entered. In an overridden template,
@@ -101,131 +101,131 @@ stay auto-escaped.
 
 ## JavaScript contract (keep these when you override)
 
-- Every field row has class `yw-field`; required checkbox/radio groups are `fieldset.yw-field[data-required-group]`.
-- Every field has an error container `.yw-errors` with id `{id}_errors`, also when empty; live validation streams `update` it.
-- Visibility rules use `data-yw-condition*` / `data-yw-option-condition` on rows and options; a choice input sits inside its `<label>`.
-- The step overview follows visibility rules live through `header[data-yw-stepper]`: segments and stepper items carry `data-yw-step`, later conditional steps `data-yw-step-condition` (rendered `hidden` while skipped), step numbers sit in `[data-yw-step-number]` and the total in `[data-yw-stepper-total]`. An overridden `_header.html.twig` without these attributes keeps the overview static until the next step.
-- `_widget.html.twig` wraps the Turbo frame in the `step-focus` controller with an `aria-live` announcer next to the frame. After a frame render focus moves to the first shown `[data-yw-error-summary]` (the step's errors or a sold-out item), otherwise to the step heading `[data-yw-step-heading]` (`tabindex="-1"`), whose `data-yw-step-announcement` ("Step 2 of 3: title") is announced. Keep both attributes and `tabindex="-1"` in an overridden `_step_intro.html.twig` or `_error_summary.html.twig`.
-- Repeatable groups use `data-controller="yw-repeatable"` and `data-yw-repeatable-*` targets.
-- Receipt containers: `#wizard-receipt-container`, `#wizard-receipt-container-mobile`, `#wizard-receipt-mobile-body`, and the visually hidden `#wizard-receipt-announcer` (`aria-live="polite"`) that tells screen readers the new total. Keep it outside elements hidden by a media query, as `_sidebar.html.twig` does.
-- Live validation listens to every `input`, `select` and `textarea` inside `.yw-field`, so your own input classes are fine.
+- Every field row has class `hive-field`; required checkbox/radio groups are `fieldset.hive-field[data-required-group]`.
+- Every field has an error container `.hive-errors` with id `{id}_errors`, also when empty; live validation streams `update` it.
+- Visibility rules use `data-hive-condition*` / `data-hive-option-condition` on rows and options; a choice input sits inside its `<label>`.
+- The step overview follows visibility rules live through `header[data-hive-stepper]`: segments and stepper items carry `data-hive-step`, later conditional steps `data-hive-step-condition` (rendered `hidden` while skipped), step numbers sit in `[data-hive-step-number]` and the total in `[data-hive-stepper-total]`. An overridden `_header.html.twig` without these attributes keeps the overview static until the next step.
+- `_widget.html.twig` wraps the Turbo frame in the `step-focus` controller with an `aria-live` announcer next to the frame. After a frame render focus moves to the first shown `[data-hive-error-summary]` (the step's errors or a sold-out item), otherwise to the step heading `[data-hive-step-heading]` (`tabindex="-1"`), whose `data-hive-step-announcement` ("Step 2 of 3: title") is announced. Keep both attributes and `tabindex="-1"` in an overridden `_step_intro.html.twig` or `_error_summary.html.twig`.
+- Repeatable groups use `data-controller="hive-repeatable"` and `data-hive-repeatable-*` targets.
+- Receipt containers: `#hive-receipt-container`, `#hive-receipt-container-mobile`, `#hive-receipt-mobile-body`, and the visually hidden `#hive-receipt-announcer` (`aria-live="polite"`) that tells screen readers the new total. Keep it outside elements hidden by a media query, as `_sidebar.html.twig` does.
+- Live validation listens to every `input`, `select` and `textarea` inside `.hive-field`, so your own input classes are fine.
 
 ## Element keys and hook classes
 
 | Element | Hook classes |
 |---|---|
-| `shell` | `yw-shell` |
-| `card` | `yw-card` |
-| `inline` | `yw-inline` |
-| `header` | `yw-header` |
-| `progress` | `yw-progress` |
-| `progress_bar` | `yw-progress-track` |
-| `progress_segment` | `yw-progress-segment` |
-| `progress_segment_done` | `yw-progress-segment is-done` |
-| `progress_label` | `yw-progress-meta` |
-| `stepper` | `yw-stepper` |
-| `step` | `yw-stepper-item` |
-| `step_current` | `yw-stepper-item is-current` |
-| `step_done` | `yw-stepper-item is-done` |
-| `step_marker` | `yw-stepper-dot` |
-| `step_label` | `yw-stepper-label` |
-| `layout` | `yw-layout` |
-| `layout_with_receipt` | `yw-layout yw-has-receipt` |
-| `main` | `yw-main` |
-| `title` | `yw-title` |
-| `lead` | `yw-lead` |
-| `fields` | `yw-field-grid` |
-| `field` | `yw-field` |
-| `fieldset` | `yw-field yw-fieldset` |
-| `label` | `yw-label` |
-| `legend` | `yw-label yw-legend` |
-| `required` | `yw-required` |
-| `control` | `yw-control` |
-| `input` | `yw-input` |
-| `select` | `yw-input yw-select` |
-| `textarea` | `yw-input yw-textarea` |
-| `help` | `yw-help` |
-| `errors` | `yw-errors` |
-| `error` | `yw-error` |
-| `error_summary` | `yw-error-summary` |
-| `error_summary_title` | `yw-error-summary-title` |
-| `error_summary_list` | `yw-error-summary-list` |
-| `error_summary_item` | `yw-error-summary-item` |
-| `choices` | `yw-selection-cards-container` |
-| `choice` | `yw-selection-card` |
-| `choice_input` | `yw-selection-input` |
-| `choice_label` | `yw-selection-label` |
-| `actions` | `yw-actions` |
-| `actions_start` | `yw-actions-left` |
-| `actions_end` | `yw-actions-right` |
-| `button_primary` | `yw-btn yw-btn-primary` |
-| `button_secondary` | `yw-btn yw-btn-secondary` |
-| `button_link` | `yw-btn-link-muted` |
-| `reset` | `yw-reset-wrapper` |
-| `repeatable` | `yw-repeatable-field` |
-| `repeatable_group` | `yw-repeatable-group` |
-| `repeatable_rows` | `yw-repeatable-container` |
-| `repeatable_row` | `yw-repeatable-row` |
-| `repeatable_row_head` | `yw-repeatable-row-head` |
-| `repeatable_row_title` | `yw-repeatable-row-title` |
-| `repeatable_actions` | `yw-repeatable-actions` |
-| `button_add` | `yw-btn-add` |
-| `button_remove` | `yw-btn yw-btn-link yw-btn-remove` |
-| `upload` | `yw-file-upload` |
-| `file_list` | `yw-file-list` |
-| `file_name` | `yw-file-name` |
-| `file_size` | `yw-file-size` |
-| `file_remove` | `yw-file-remove` |
-| `file_limit` | `yw-file-limit` |
-| `content_block` | `yw-content-block` |
-| `content_block_title` | `yw-content-block-title` |
-| `content_block_image` | `yw-content-block-image` |
-| `content_block_text` | `yw-content-block-text` |
-| `aside` | `yw-aside` |
-| `aside_card` | `yw-aside-card` |
-| `receipt` | `yw-receipt` |
-| `receipt_title` | `yw-receipt-title` |
-| `receipt_empty` | `yw-receipt-empty` |
-| `receipt_group` | `yw-receipt-group` |
-| `receipt_group_title` | `yw-receipt-group-title` |
-| `receipt_item_title` | `yw-receipt-group-item-title` |
-| `receipt_lines` | `yw-receipt-lines` |
-| `receipt_line` | `yw-receipt-line` |
-| `receipt_line_description` | `yw-receipt-line-description` |
-| `receipt_vat` | `yw-receipt-vat` |
-| `receipt_total` | `yw-receipt-total` |
-| `receipt_total_value` | `yw-receipt-total-value` |
-| `order_summary` | `yw-order-summary` |
-| `order_summary_notices` | `yw-order-summary-notices` |
-| `order_summary_notice` | `yw-order-summary-notice` |
-| `order_summary_notice_blocking` | `yw-order-summary-notice yw-order-summary-notice-blocking` |
-| `order_summary_discount` | `yw-order-summary-discount` |
-| `order_summary_note` | `yw-order-summary-note` |
-| `receipt_mobile` | `yw-receipt-mobile` |
-| `receipt_mobile_summary` | `yw-mobile-header` |
-| `receipt_mobile_body` | `yw-mobile-body` |
-| `captcha` | `yw-captcha` |
-| `status` | `yw-success` |
-| `status_card` | `yw-success-card` |
-| `status_title` | `yw-success-title` |
-| `status_text` | `yw-success-text` |
-| `status_actions` | `yw-success-actions` |
-| `summary` | `yw-success-summary` |
-| `summary_body` | `yw-summary-body` |
-| `summary_section` | `yw-summary-section` |
-| `summary_title` | `yw-summary-group-title` |
-| `summary_list` | `yw-summary-list` |
-| `summary_row` | `yw-summary-row` |
-| `summary_item` | `yw-summary-item` |
-| `summary_item_title` | `yw-summary-item-label` |
-| `summary_item_details` | `yw-summary-item-details` |
-| `summary_badge` | `yw-summary-badge` |
-| `summary_price` | `yw-summary-price` |
-| `page` | `yw-page` |
-| `page_card` | `yw-page-card` |
-| `page_title` | `yw-page-title` |
-| `page_amount` | `yw-page-amount` |
-| `alert_error` | `yw-alert yw-alert-error` |
-| `preview_banner` | `yw-preview-banner` |
+| `shell` | `hive-shell` |
+| `card` | `hive-card` |
+| `inline` | `hive-inline` |
+| `header` | `hive-header` |
+| `progress` | `hive-progress` |
+| `progress_bar` | `hive-progress-track` |
+| `progress_segment` | `hive-progress-segment` |
+| `progress_segment_done` | `hive-progress-segment is-done` |
+| `progress_label` | `hive-progress-meta` |
+| `stepper` | `hive-stepper` |
+| `step` | `hive-stepper-item` |
+| `step_current` | `hive-stepper-item is-current` |
+| `step_done` | `hive-stepper-item is-done` |
+| `step_marker` | `hive-stepper-dot` |
+| `step_label` | `hive-stepper-label` |
+| `layout` | `hive-layout` |
+| `layout_with_receipt` | `hive-layout hive-has-receipt` |
+| `main` | `hive-main` |
+| `title` | `hive-title` |
+| `lead` | `hive-lead` |
+| `fields` | `hive-field-grid` |
+| `field` | `hive-field` |
+| `fieldset` | `hive-field hive-fieldset` |
+| `label` | `hive-label` |
+| `legend` | `hive-label hive-legend` |
+| `required` | `hive-required` |
+| `control` | `hive-control` |
+| `input` | `hive-input` |
+| `select` | `hive-input hive-select` |
+| `textarea` | `hive-input hive-textarea` |
+| `help` | `hive-help` |
+| `errors` | `hive-errors` |
+| `error` | `hive-error` |
+| `error_summary` | `hive-error-summary` |
+| `error_summary_title` | `hive-error-summary-title` |
+| `error_summary_list` | `hive-error-summary-list` |
+| `error_summary_item` | `hive-error-summary-item` |
+| `choices` | `hive-selection-cards-container` |
+| `choice` | `hive-selection-card` |
+| `choice_input` | `hive-selection-input` |
+| `choice_label` | `hive-selection-label` |
+| `actions` | `hive-actions` |
+| `actions_start` | `hive-actions-left` |
+| `actions_end` | `hive-actions-right` |
+| `button_primary` | `hive-btn hive-btn-primary` |
+| `button_secondary` | `hive-btn hive-btn-secondary` |
+| `button_link` | `hive-btn-link-muted` |
+| `reset` | `hive-reset-wrapper` |
+| `repeatable` | `hive-repeatable-field` |
+| `repeatable_group` | `hive-repeatable-group` |
+| `repeatable_rows` | `hive-repeatable-container` |
+| `repeatable_row` | `hive-repeatable-row` |
+| `repeatable_row_head` | `hive-repeatable-row-head` |
+| `repeatable_row_title` | `hive-repeatable-row-title` |
+| `repeatable_actions` | `hive-repeatable-actions` |
+| `button_add` | `hive-btn-add` |
+| `button_remove` | `hive-btn hive-btn-link hive-btn-remove` |
+| `upload` | `hive-file-upload` |
+| `file_list` | `hive-file-list` |
+| `file_name` | `hive-file-name` |
+| `file_size` | `hive-file-size` |
+| `file_remove` | `hive-file-remove` |
+| `file_limit` | `hive-file-limit` |
+| `content_block` | `hive-content-block` |
+| `content_block_title` | `hive-content-block-title` |
+| `content_block_image` | `hive-content-block-image` |
+| `content_block_text` | `hive-content-block-text` |
+| `aside` | `hive-aside` |
+| `aside_card` | `hive-aside-card` |
+| `receipt` | `hive-receipt` |
+| `receipt_title` | `hive-receipt-title` |
+| `receipt_empty` | `hive-receipt-empty` |
+| `receipt_group` | `hive-receipt-group` |
+| `receipt_group_title` | `hive-receipt-group-title` |
+| `receipt_item_title` | `hive-receipt-group-item-title` |
+| `receipt_lines` | `hive-receipt-lines` |
+| `receipt_line` | `hive-receipt-line` |
+| `receipt_line_description` | `hive-receipt-line-description` |
+| `receipt_vat` | `hive-receipt-vat` |
+| `receipt_total` | `hive-receipt-total` |
+| `receipt_total_value` | `hive-receipt-total-value` |
+| `order_summary` | `hive-order-summary` |
+| `order_summary_notices` | `hive-order-summary-notices` |
+| `order_summary_notice` | `hive-order-summary-notice` |
+| `order_summary_notice_blocking` | `hive-order-summary-notice hive-order-summary-notice-blocking` |
+| `order_summary_discount` | `hive-order-summary-discount` |
+| `order_summary_note` | `hive-order-summary-note` |
+| `receipt_mobile` | `hive-receipt-mobile` |
+| `receipt_mobile_summary` | `hive-mobile-header` |
+| `receipt_mobile_body` | `hive-mobile-body` |
+| `captcha` | `hive-captcha` |
+| `status` | `hive-success` |
+| `status_card` | `hive-success-card` |
+| `status_title` | `hive-success-title` |
+| `status_text` | `hive-success-text` |
+| `status_actions` | `hive-success-actions` |
+| `summary` | `hive-success-summary` |
+| `summary_body` | `hive-summary-body` |
+| `summary_section` | `hive-summary-section` |
+| `summary_title` | `hive-summary-group-title` |
+| `summary_list` | `hive-summary-list` |
+| `summary_row` | `hive-summary-row` |
+| `summary_item` | `hive-summary-item` |
+| `summary_item_title` | `hive-summary-item-label` |
+| `summary_item_details` | `hive-summary-item-details` |
+| `summary_badge` | `hive-summary-badge` |
+| `summary_price` | `hive-summary-price` |
+| `page` | `hive-page` |
+| `page_card` | `hive-page-card` |
+| `page_title` | `hive-page-title` |
+| `page_amount` | `hive-page-amount` |
+| `alert_error` | `hive-alert hive-alert-error` |
+| `preview_banner` | `hive-preview-banner` |
 
 Before you upgrade, compare your overrides with the bundle's templates: overrides are copies and drift over releases.

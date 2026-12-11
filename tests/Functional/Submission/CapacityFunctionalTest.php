@@ -33,12 +33,12 @@ final class CapacityFunctionalTest extends FunctionalTestCase
 
     private function persistForm(string $uuid, ?string $message): void
     {
-        $wizard = new Form($uuid);
-        $wizard->rename('Registration');
-        $wizard->changeAvailability($wizard->getAvailabilitySettings()->withOpenUntil(new \DateTimeImmutable('-1 hour')));
-        $wizard->changeAvailability($wizard->getAvailabilitySettings()->withClosedMessage($message));
+        $form = new Form($uuid);
+        $form->rename('Registration');
+        $form->changeAvailability($form->getAvailabilitySettings()->withOpenUntil(new \DateTimeImmutable('-1 hour')));
+        $form->changeAvailability($form->getAvailabilitySettings()->withClosedMessage($message));
 
-        $this->em->persist($wizard);
+        $this->em->persist($form);
         $this->em->flush();
     }
 }

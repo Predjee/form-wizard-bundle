@@ -70,7 +70,7 @@ final class RatingFieldTypeHandler extends AbstractFieldTypeHandler implements W
             [
                 'name' => 'max',
                 'type' => 'number',
-                'meta' => ['title' => 'app.form_wizard.rating.max'],
+                'meta' => ['title' => 'app.hive.rating.max'],
                 'colspan' => 6,
             ],
         ];
@@ -128,7 +128,7 @@ yiggle_hive:
             type:
                 rating: 'Rating'
 app:
-    form_wizard:
+    hive:
         rating:
             max: 'Highest rating'
 ```
@@ -240,7 +240,7 @@ in a field's configuration that your properties do not declare are saved back un
 ## Rendering
 
 The field renders through the bundle's form theme. To change its markup, add a block for its Symfony form type
-in an overridden `submission/form/wizard_theme.html.twig`, see [Templates and styling](templates.md). Keep the
-`yw-field` row and the `.yw-errors` container, which the browser validation needs.
+in an overridden `submission/form/form_theme.html.twig`, see [Templates and styling](templates.md). Keep the
+`hive-field` row and the `.hive-errors` container, which the browser validation needs.
 
 Tests: [Testing your extension](../testing.md#field-types).

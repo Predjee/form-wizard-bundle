@@ -43,22 +43,22 @@ final readonly class CompletionService
     /**
      * @return string|null the reason the wizard takes no submissions, or null when it does
      */
-    public function unavailability(FormInterface $wizard): ?string
+    public function unavailability(FormInterface $form): ?string
     {
-        return $this->capacity?->unavailability($wizard);
+        return $this->capacity?->unavailability($form);
     }
 
     /**
      * @return string|null the request field holding the captcha answer, or null when no captcha applies
      */
-    public function captchaResponseField(FormInterface $wizard): ?string
+    public function captchaResponseField(FormInterface $form): ?string
     {
-        return $this->captcha !== null && $wizard->isCaptchaEnabled() ? $this->captcha->responseField() : null;
+        return $this->captcha !== null && $form->isCaptchaEnabled() ? $this->captcha->responseField() : null;
     }
 
-    public function passesCaptcha(FormInterface $wizard, ?string $token, ?string $clientIp): bool
+    public function passesCaptcha(FormInterface $form, ?string $token, ?string $clientIp): bool
     {
-        if ($this->captchaResponseField($wizard) === null) {
+        if ($this->captchaResponseField($form) === null) {
             return true;
         }
 
@@ -68,23 +68,23 @@ final readonly class CompletionService
     /**
      * Spam looks like the normal success to the sender, but nothing is stored or mailed.
      */
-    public function discard(FormInterface $wizard): void
+    public function discard(FormInterface $form): void
     {
-        $this->completionState->markCompleted($wizard->getUuid());
+        $this->completionState->markCompleted($form->getUuid());
     }
 
     public function complete(
-        FormInterface $wizard,
+        FormInterface $form,
         SubmissionFlowData $data,
         string $currency,
         ?string $returnUrl,
         ReceiptInterface $summary,
     ): CompletionOutcome {
-        $id = $wizard->getUuid();
+        $id = $form->getUuid();
 
         try {
             $result = $this->dispatch(new CompleteSubmission(
-                wizard: $wizard,
+                form: $form,
                 data: $data,
                 currency: $currency,
                 returnUrl: $returnUrl,
@@ -101,7 +101,7 @@ final readonly class CompletionService
             return CompletionOutcome::held();
         }
 
-        if ($wizard->getShowSummary()) {
+        if ($form->getShowSummary()) {
             $this->completionState->storeSummary($id, $this->placedReceipt($result->submissionId) ?? $summary);
         }
 
@@ -120,9 +120,9 @@ final readonly class CompletionService
      *
      * @return HeldResult|null null when no submission is held for this wizard
      */
-    public function heldResult(FormInterface $wizard, bool $refresh, ?string $retryToken): ?HeldResult
+    public function heldResult(FormInterface $form, bool $refresh, ?string $retryToken): ?HeldResult
     {
-        $id = $wizard->getUuid();
+        $id = $form->getUuid();
         $uuid = $this->completionState->getSubmissionUuid($id);
         if ($uuid === null) {
             return null;
@@ -140,7 +140,7 @@ final readonly class CompletionService
                 return HeldResult::forbidden();
             }
             if ($status->isRetryable()) {
-                $retried = $this->retry($wizard, $submission);
+                $retried = $this->retry($form, $submission);
                 if ($retried instanceof HeldResult) {
                     return $retried;
                 }
@@ -158,10 +158,10 @@ final readonly class CompletionService
     /**
      * The status stored with the result, or the gate's current one. A gate that cannot answer now leaves it pending.
      */
-    private function heldStatus(string $wizardId, SubmissionInterface $submission, bool $refresh): CompletionStatus
+    private function heldStatus(string $formId, SubmissionInterface $submission, bool $refresh): CompletionStatus
     {
         try {
-            $status = $this->completionState->consumeHeldStatus($wizardId);
+            $status = $this->completionState->consumeHeldStatus($formId);
 
             return $status === null || $refresh ? $this->completionGate->status($submission) : $status;
         } catch (\Throwable) {
@@ -174,11 +174,11 @@ final readonly class CompletionService
      *
      * @return HeldResult|CompletionStatus a result that replaces the page, or the status to show on it
      */
-    private function retry(FormInterface $wizard, SubmissionInterface $submission): HeldResult|CompletionStatus
+    private function retry(FormInterface $form, SubmissionInterface $submission): HeldResult|CompletionStatus
     {
         try {
-            $redirectUrl = $this->completionGate->start($wizard, $submission);
-            $this->completionState->markHeldResult($wizard->getUuid(), $submission->getUuid(), CompletionStatus::Pending);
+            $redirectUrl = $this->completionGate->start($form, $submission);
+            $this->completionState->markHeldResult($form->getUuid(), $submission->getUuid(), CompletionStatus::Pending);
 
             return $redirectUrl !== null && $redirectUrl !== '' ? HeldResult::redirect($redirectUrl) : CompletionStatus::Pending;
         } catch (CompletionStartFailed $exception) {

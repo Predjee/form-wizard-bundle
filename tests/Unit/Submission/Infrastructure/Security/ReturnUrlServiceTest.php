@@ -74,8 +74,8 @@ final class ReturnUrlServiceTest extends TestCase
     {
         $service = $this->createService();
         $url = $service->buildSignedFinalUrl('https://example.test/form?source=checkout', 'submission-123', 'wizard-123');
-        self::assertStringContainsString('fw_submission=submission-123', $url);
-        self::assertStringNotContainsString('fw_status', $url);
+        self::assertStringContainsString('hive_submission=submission-123', $url);
+        self::assertStringNotContainsString('hive_status', $url);
         self::assertTrue($service->isValidSignedReturnUrl($url, 'example.test'));
         $tampered = str_replace('submission-123', 'submission-456', $url);
         self::assertFalse($service->isValidSignedReturnUrl($tampered, 'example.test'));
@@ -89,7 +89,7 @@ final class ReturnUrlServiceTest extends TestCase
         $clock->method('now')->willReturnCallback(static function () use (&$now): \DateTimeImmutable {
             return $now;
         });
-        $service = new ReturnUrlService(new UriSigner('secret', 'fw_sig', clock: $clock));
+        $service = new ReturnUrlService(new UriSigner('secret', 'hive_sig', clock: $clock));
         $url = $service->buildSignedFinalUrl('https://example.test/form', 'submission', 'wizard');
         self::assertSame($now->getTimestamp() + 86400, Request::create($url)->query->getInt('_expiration'));
         self::assertTrue($service->isValidSignedReturnUrl($url, 'example.test'));
@@ -101,12 +101,12 @@ final class ReturnUrlServiceTest extends TestCase
 
     public function testLegacySignatureWithoutExpiryIsRejected(): void
     {
-        $url = new UriSigner('secret', 'fw_sig')->sign('https://example.test/form?fw_submission=submission&fw_wizard_id=wizard');
+        $url = new UriSigner('secret', 'hive_sig')->sign('https://example.test/form?hive_submission=submission&hive_form_id=wizard');
         self::assertFalse($this->createService()->isValidSignedReturnUrl($url, 'example.test'));
     }
 
     private function createService(): ReturnUrlService
     {
-        return new ReturnUrlService(new UriSigner('secret', 'fw_sig'));
+        return new ReturnUrlService(new UriSigner('secret', 'hive_sig'));
     }
 }

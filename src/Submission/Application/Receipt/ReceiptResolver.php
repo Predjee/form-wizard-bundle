@@ -23,13 +23,13 @@ final readonly class ReceiptResolver
     ) {
     }
 
-    public function fromFlow(FormFlowInterface $flow, FormInterface $wizard): ReceiptInterface
+    public function fromFlow(FormFlowInterface $flow, FormInterface $form): ReceiptInterface
     {
         $flowData = SubmissionFlowData::fromArray(
             is_array($flow->getData()) ? $flow->getData() : []
         );
 
-        return $this->priceCalculator->getReceipt($wizard, $flowData->steps);
+        return $this->priceCalculator->getReceipt($form, $flowData->steps);
     }
 
     /**
@@ -37,13 +37,13 @@ final readonly class ReceiptResolver
      * @param array<string, mixed> $postData
      */
     public function fromSessionWithPost(
-        FormInterface $wizard,
+        FormInterface $form,
         ?array $savedArray,
         array $postData,
     ): ReceiptInterface {
         $flowData = SubmissionFlowData::fromArray(is_array($savedArray) ? $savedArray : []);
         $flowData = $flowData->withMergedPostData($postData);
 
-        return $this->priceCalculator->getReceipt($wizard, $flowData->steps);
+        return $this->priceCalculator->getReceipt($form, $flowData->steps);
     }
 }

@@ -146,6 +146,6 @@ final readonly class AttemptLimiter
 
     private function key(string $bucket, string $subject): string
     {
-        return 'yiggle_fw_' . $bucket . '_' . hash('sha256', $subject);
+        return 'yiggle_hive_' . $bucket . '_' . hash('sha256', $subject);
     }
 }

@@ -32,7 +32,7 @@ final readonly class WebsiteFlowWalker
     public function complete(string $formId, array $answers): string
     {
         $this->client->getCookieJar()->clear();
-        $crawler = $this->client->request('GET', '/_wizard/' . $formId);
+        $crawler = $this->client->request('GET', '/_hive/form/' . $formId);
 
         for ($i = 0; $i < self::MAX_STEPS; ++$i) {
             $response = $this->client->getResponse();
@@ -53,12 +53,12 @@ final readonly class WebsiteFlowWalker
 
             $form = $button->form();
             $values = $form->getPhpValues();
-            $rendered = \is_array($values['wizard_flow'] ?? null) ? $values['wizard_flow'] : [];
+            $rendered = \is_array($values['hive_flow'] ?? null) ? $values['hive_flow'] : [];
             $answered = array_intersect_key($this->stepValues($answers, $this->yesNoFields($crawler)), $rendered);
             if ($this->renderedFieldsOnly) {
                 $answered = $this->onlyRenderedFields($answered, $crawler);
             }
-            $values['wizard_flow'] = array_replace_recursive($rendered, $answered);
+            $values['hive_flow'] = array_replace_recursive($rendered, $answered);
             $crawler = $this->client->request('POST', $form->getUri(), $values);
         }
 
@@ -75,7 +75,7 @@ final readonly class WebsiteFlowWalker
         $values = [];
         foreach ($answers as $step => $fields) {
             foreach ($fields as $name => $value) {
-                if (\in_array(\sprintf('wizard_flow[%s][%s]', $step, $name), $yesNoFields, true) && \is_string($value)) {
+                if (\in_array(\sprintf('hive_flow[%s][%s]', $step, $name), $yesNoFields, true) && \is_string($value)) {
                     $value = $value === 'yes';
                     $values[$step][$name] = $value ? '1' : '0';
 
@@ -100,8 +100,8 @@ final readonly class WebsiteFlowWalker
     private function onlyRenderedFields(array $values, Crawler $crawler): array
     {
         $fields = [];
-        $crawler->filter('[name^="wizard_flow["]')->each(static function (Crawler $node) use (&$fields): void {
-            if (preg_match('/^wizard_flow\[([^\]]+)\]\[([^\]]+)\]/', (string) $node->attr('name'), $match) === 1) {
+        $crawler->filter('[name^="hive_flow["]')->each(static function (Crawler $node) use (&$fields): void {
+            if (preg_match('/^hive_flow\[([^\]]+)\]\[([^\]]+)\]/', (string) $node->attr('name'), $match) === 1) {
                 $fields[$match[1]][$match[2]] = true;
             }
         });
@@ -141,7 +141,7 @@ final readonly class WebsiteFlowWalker
 
     private function errors(Crawler $crawler): string
     {
-        return implode(' | ', $crawler->filter('.form-error-message, .yw-error, [id$="_errors"], .invalid-feedback, ul li')->each(
+        return implode(' | ', $crawler->filter('.form-error-message, .hive-error, [id$="_errors"], .invalid-feedback, ul li')->each(
             static fn (Crawler $node): string => trim($node->text()),
         ));
     }

@@ -21,7 +21,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  */
 final readonly class MailVariableBuilder
 {
-    private const string REPEATABLE_GROUP = 'wizard_repeatable_group';
+    private const string REPEATABLE_GROUP = 'repeatable_group';
 
     private const string TRANSLATION_DOMAIN = 'yiggle_hive';
 
@@ -48,10 +48,10 @@ final readonly class MailVariableBuilder
      * @param array<string, array<string, mixed>> $visibleData
      * @return array<string, string>
      */
-    public function variables(FormInterface $wizard, SubmissionInterface $submission, array $visibleData, ReceiptInterface $receipt): array
+    public function variables(FormInterface $form, SubmissionInterface $submission, array $visibleData, ReceiptInterface $receipt): array
     {
         $variables = [];
-        foreach ($wizard->getSteps() as $step) {
+        foreach ($form->getSteps() as $step) {
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
                 $stepData = $visibleData[$step->getUuid()] ?? [];
@@ -71,7 +71,7 @@ final readonly class MailVariableBuilder
         $general = [
             self::REFERENCE => $submission->getUuid(),
             self::DATE => $submission->getCreatedAt()->format('d-m-Y'),
-            self::FORM => $wizard->getTitle(),
+            self::FORM => $form->getTitle(),
         ];
         $aliases = [
             'referentie' => self::REFERENCE,
@@ -83,7 +83,7 @@ final readonly class MailVariableBuilder
         }
 
         foreach ($this->contextProviders as $provider) {
-            $general = [...$general, ...$provider->variables($wizard, $submission, $receipt)];
+            $general = [...$general, ...$provider->variables($form, $submission, $receipt)];
         }
 
         return [...$variables, ...$general];
@@ -110,10 +110,10 @@ final readonly class MailVariableBuilder
      * @param array<string, array<string, mixed>> $visibleData
      * @return array<string, list<array<string, string>>>
      */
-    public function lists(FormInterface $wizard, array $visibleData): array
+    public function lists(FormInterface $form, array $visibleData): array
     {
         $lists = [];
-        foreach ($wizard->getSteps() as $step) {
+        foreach ($form->getSteps() as $step) {
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
                 if ($field->getType() === self::REPEATABLE_GROUP && ! isset($lists[$field->getName()])) {

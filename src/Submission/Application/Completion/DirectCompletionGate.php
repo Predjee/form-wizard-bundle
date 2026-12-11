@@ -14,12 +14,12 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  */
 final readonly class DirectCompletionGate implements CompletionGateInterface
 {
-    public function holds(FormInterface $wizard, SubmissionInterface $submission): bool
+    public function holds(FormInterface $form, SubmissionInterface $submission): bool
     {
         return false;
     }
 
-    public function start(FormInterface $wizard, SubmissionInterface $submission): ?string
+    public function start(FormInterface $form, SubmissionInterface $submission): ?string
     {
         throw new \LogicException('DirectCompletionGate never holds a submission.');
     }

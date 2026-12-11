@@ -42,13 +42,14 @@ reopen settled questions without new arguments.
 | [029](029-tax-regimes-around-a-neutral-core.md) | Model tax as regimes around a neutral core, with EU VAT as one regime | Proposed | `Shared`, `Commerce`, `Form`, `Mail`, `Webhook` |
 | [030](030-target-architecture-before-1-0.md) | Settle the target architecture before 1.0, and land every host-visible break in 0.6 | Accepted | all |
 | [031](031-contexts-after-the-commerce-split.md) | Split Commerce into Pricing, Discount, Tax, Payment and Ordering, and merge Mail and Webhook into Notification | Accepted | `Pricing`, `Discount`, `Tax`, `Payment`, `Ordering`, `Notification`, `Shared` |
-| [032](032-names-in-the-domain-language.md) | Name types, Twig functions and makers in the domain language | Accepted | all |
+| [032](032-names-in-the-domain-language.md) | Name types, Twig functions and makers in the domain language | Accepted, point 4 superseded by [039](039-no-old-names-in-0-6.md) | all |
 | [033](033-money-questions-through-a-port-and-contributors.md) | Ask money questions through one port and let the money contexts contribute | Accepted | `Form`, `Submission`, `Notification`, `Processing`, `Pricing`, `Payment`, `Ordering` |
 | [034](034-field-type-parts.md) | Build a field type from parts and let Pricing price it | Accepted | `Form`, `Submission`, `Pricing`, `Payment` |
 | [035](035-aggregates-guard-their-invariants.md) | Let aggregates change through intention methods that guard their invariants | Accepted | `Form`, `Submission`, `Discount`, `Payment`, `Ordering` |
 | [036](036-submissions-keep-what-they-answered.md) | Let a submission keep the definition it was answered against | Accepted | `Form`, `Submission`, `Notification` |
 | [037](037-definition-warnings-outside-the-aggregate.md) | Keep definition warnings outside the aggregate and price checks in Pricing | Accepted | `Form`, `Pricing`, `Payment`, `Shared` |
 | [038](038-release-based-contracts.md) | Measure every contract from release to release, and stabilise one context group per release | Accepted | all |
+| [039](039-no-old-names-in-0-6.md) | Leave no name of the form wizard in 0.6, also not outside PHP | Accepted | all |
 
 ## Status legend
 

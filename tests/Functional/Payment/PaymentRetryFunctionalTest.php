@@ -59,15 +59,15 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
         $this->client->request('GET', $this->url($submission));
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('main .yw-order-summary', 'Ticket');
-        self::assertSelectorTextContains('main .yw-order-summary .yw-receipt-vat', 'VAT 21%');
-        self::assertSelectorTextContains('main .yw-order-summary .yw-receipt-total-value', '10.00');
-        self::assertSelectorNotExists('main .yw-page-amount');
+        self::assertSelectorTextContains('main .hive-order-summary', 'Ticket');
+        self::assertSelectorTextContains('main .hive-order-summary .hive-receipt-vat', 'VAT 21%');
+        self::assertSelectorTextContains('main .hive-order-summary .hive-receipt-total-value', '10.00');
+        self::assertSelectorNotExists('main .hive-page-amount');
     }
 
     public function testLinkUsesTheHostOfTheFormPage(): void
     {
-        self::assertStringStartsWith('http://localhost/_wizard/pay/retry-submission?', $this->url($this->createSubmission(PaymentStatus::Failed)));
+        self::assertStringStartsWith('http://localhost/_hive/pay/retry-submission?', $this->url($this->createSubmission(PaymentStatus::Failed)));
     }
 
     public function testPaidSubmissionCannotBePaidAgain(): void
@@ -104,7 +104,7 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
         $submission = $this->createSubmission(PaymentStatus::Failed);
         $this->expectOutputRegex('/NotFoundHttpException/');
 
-        $this->client->request('GET', '/_wizard/pay/' . $submission->getUuid());
+        $this->client->request('GET', '/_hive/pay/' . $submission->getUuid());
         self::assertResponseStatusCodeSame(404);
 
         $this->client->request('POST', str_replace('retry-submission', 'other-submission', $this->url($submission)));
@@ -122,7 +122,7 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
         self::assertResponseRedirects('https://payments.example/checkout', 303);
 
         $this->provider()->status = PaymentStatus::Completed;
-        $this->client->request('POST', '/wizard/webhook/test', [
+        $this->client->request('POST', '/_hive/webhook/test', [
             'id' => 'transaction-1',
         ]);
         self::assertResponseIsSuccessful();
@@ -141,9 +141,9 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
     public function testARetryAfterTheLastPlaceWasTakenSaysItSoldOut(): void
     {
         $submission = $this->createSubmission(PaymentStatus::Failed);
-        $wizard = $submission->getForm();
-        $wizard->changeAvailability(new AvailabilitySettings(maxRegistrations: 1));
-        $this->em->persist(\Yiggle\Hive\Tests\Support\Submission\Submissions::make($wizard, 'other-visitor', data: [], status: SubmissionStatus::Completed));
+        $hiveForm = $submission->getForm();
+        $hiveForm->changeAvailability(new AvailabilitySettings(maxRegistrations: 1));
+        $this->em->persist(\Yiggle\Hive\Tests\Support\Submission\Submissions::make($hiveForm, 'other-visitor', data: [], status: SubmissionStatus::Completed));
         $this->em->flush();
 
         $this->client->request('POST', $this->url($submission), server: [
@@ -212,17 +212,17 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
     private function createSubmission(PaymentStatus $status): Submission
     {
         $this->client->disableReboot();
-        $wizard = new Form('retry-wizard');
-        $wizard->rename('Retry wizard');
-        $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: 'test')));
-        $submission = new Submission($wizard, 'retry-submission');
+        $hiveForm = new Form('retry-wizard');
+        $hiveForm->rename('Retry wizard');
+        $this->em->persist(new FormPaymentSettings($hiveForm, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: 'test')));
+        $submission = new Submission($hiveForm, 'retry-submission');
         $submission->price(1000, 'EUR');
         $submission->returnTo('http://localhost/test-wizard/retry-wizard');
         $status === PaymentStatus::Completed ? $submission->complete() : $submission->awaitPayment();
         $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test')->recordCheckout('transaction-original');
         $payment->transitionTo($status);
         $this->em->persist($payment);
-        $this->em->persist($wizard);
+        $this->em->persist($hiveForm);
         $this->em->persist($submission);
         $this->em->flush();
 

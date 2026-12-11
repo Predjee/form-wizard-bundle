@@ -27,7 +27,7 @@ final class MakePaymentProvider extends AbstractMaker
 
     public static function getCommandDescription(): string
     {
-        return 'Create a form wizard payment provider skeleton.';
+        return 'Create a Yiggle Hive payment provider skeleton.';
     }
 
     #[\Override]
@@ -55,7 +55,7 @@ final class MakePaymentProvider extends AbstractMaker
         $this->writeSuccessMessage($io);
         $io->text([
             'Next: create the payment in <info>startPayment()</info> and map the provider status in <info>fetchStatus()</info>.',
-            \sprintf('Webhooks are received on the route <info>fw_wizard_payment_webhook</info> with provider "%s".', $alias),
+            \sprintf('Webhooks are received on the route <info>hive_payment_webhook</info> with provider "%s".', $alias),
         ]);
     }
 }

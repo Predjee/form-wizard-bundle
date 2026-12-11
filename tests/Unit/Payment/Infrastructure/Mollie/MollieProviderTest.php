@@ -109,7 +109,7 @@ final class MollieProviderTest extends TestCase
         $client = $this->createMock(MollieApiClient::class);
         $client->expects(self::never())->method('send');
         $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
-        $urlGenerator->method('generate')->willReturn('http://localhost/wizard/webhook/mollie');
+        $urlGenerator->method('generate')->willReturn('http://localhost/_hive/webhook/mollie');
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects(self::once())->method('error')->with(self::stringContains('webhook_url_base'));
         $submission = new Submission(new \Yiggle\Hive\Form\Domain\Model\Form(), 'localhost');
@@ -129,7 +129,7 @@ final class MollieProviderTest extends TestCase
         $failure = $this->createStub(ApiException::class);
         $client->method('send')->willThrowException($failure);
         $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
-        $urlGenerator->method('generate')->willReturn('https://shop.example/wizard/webhook/mollie');
+        $urlGenerator->method('generate')->willReturn('https://shop.example/_hive/webhook/mollie');
         $returnUrls = $this->createStub(ReturnUrlServiceInterface::class);
         $returnUrls->method('buildSignedFinalUrl')->willReturn('https://shop.example/thanks');
         $logger = $this->createMock(LoggerInterface::class);

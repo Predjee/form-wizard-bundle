@@ -19,17 +19,17 @@ final class ConditionPersistenceFunctionalTest extends FunctionalTestCase
 {
     public function testStepAndFieldConditionsSurviveDoctrineHydrationAndCanBeCleared(): void
     {
-        $wizard = new Form('wizard');
-        $wizard->rename('Conditions');
+        $form = new Form('wizard');
+        $form->rename('Conditions');
         $first = new Step('first');
-        $wizard->addStep($first);
+        $form->addStep($first);
         $source = new Field('source');
         $source->rename('source');
         $source->changeType('text');
         $first->addStepField(new StepField($first, $source, 'source-link'));
         $second = new Step('second');
         $second->placeAt(1);
-        $wizard->addStep($second);
+        $form->addStep($second);
         $field = new Field('target');
         $field->rename('target');
         $field->changeType('text');
@@ -42,7 +42,7 @@ final class ConditionPersistenceFunctionalTest extends FunctionalTestCase
         $link->showWhen($conditions);
         $this->em->persist($source);
         $this->em->persist($field);
-        $this->em->persist($wizard);
+        $this->em->persist($form);
         $this->em->flush();
         $this->em->clear();
         $loaded = $this->em->find(Form::class, 'wizard');

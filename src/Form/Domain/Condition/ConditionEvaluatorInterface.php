@@ -20,7 +20,7 @@ interface ConditionEvaluatorInterface
     /**
      * @param array<string, array<string, mixed>> $submittedData
      */
-    public function visibleFields(FormInterface $wizard, array $submittedData): VisibilityMap;
+    public function visibleFields(FormInterface $form, array $submittedData): VisibilityMap;
 
     /**
      * Visibility of the fields in one repeatable group row; rules may use `ConditionFieldReference::CURRENT_ROW`.

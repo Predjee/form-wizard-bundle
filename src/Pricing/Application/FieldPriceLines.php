@@ -20,7 +20,7 @@ use Yiggle\Hive\Shared\Domain\Types;
  */
 final readonly class FieldPriceLines
 {
-    private const string REPEATABLE_GROUP = 'wizard_repeatable_group';
+    private const string REPEATABLE_GROUP = 'repeatable_group';
 
     public function __construct(
         private FieldPriceRegistry $prices,

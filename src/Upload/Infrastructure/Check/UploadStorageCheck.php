@@ -39,7 +39,7 @@ final readonly class UploadStorageCheck implements SetupCheckInterface
             ? \sprintf('filesystem service "%s"', $uploads['filesystem'])
             : \sprintf('directory "%s"', $uploads['directory']);
 
-        $probe = \sprintf('.form-wizard-check-%s', bin2hex(random_bytes(6)));
+        $probe = \sprintf('.hive-check-%s', bin2hex(random_bytes(6)));
         try {
             $this->filesystem->write($probe, 'ok');
             $this->filesystem->delete($probe);

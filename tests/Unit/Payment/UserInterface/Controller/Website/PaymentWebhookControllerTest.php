@@ -40,7 +40,7 @@ final class PaymentWebhookControllerTest extends TestCase
             ],
         );
         $controller = new PaymentWebhookController($processor, $logger);
-        $response = $controller(Request::create('/wizard/webhook/test', 'POST', [
+        $response = $controller(Request::create('/_hive/webhook/test', 'POST', [
             'id' => 'unknown',
         ]), 'test');
 
@@ -61,7 +61,7 @@ final class PaymentWebhookControllerTest extends TestCase
             new PaymentMailTypes($payments),
         );
 
-        $response = new PaymentWebhookController($processor, $logger)(Request::create('/wizard/webhook/test', 'POST', server: [
+        $response = new PaymentWebhookController($processor, $logger)(Request::create('/_hive/webhook/test', 'POST', server: [
             'CONTENT_TYPE' => 'application/json',
         ], content: '"tr_123"'), 'test');
 

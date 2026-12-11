@@ -69,7 +69,7 @@ final readonly class SendWebhookHandler
             throw new UnrecoverableMessageHandlingException('Webhook URL is not allowed.');
         }
         if (! $result->isSuccessful()) {
-            $this->logger->warning('Form wizard: webhook delivery failed, Messenger will retry.', [
+            $this->logger->warning('Yiggle Hive: webhook delivery failed, Messenger will retry.', [
                 'webhook' => $webhook->id,
                 'submission' => $submission->getUuid(),
                 'error' => $result->error,

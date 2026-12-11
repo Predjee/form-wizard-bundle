@@ -34,7 +34,7 @@ final readonly class WebhookTrigger
     #[AsEventListener]
     public function onCompleted(SubmissionCompletedEvent $event): void
     {
-        $this->queue($event->wizard, $event->submission, WebhookEvent::Completed);
+        $this->queue($event->form, $event->submission, WebhookEvent::Completed);
     }
 
     /**

@@ -29,7 +29,7 @@ final class MakeFieldType extends AbstractMaker
 
     public static function getCommandDescription(): string
     {
-        return 'Create a form wizard field type: handler, admin translations and a test.';
+        return 'Create a Yiggle Hive field type: handler, admin translations and a test.';
     }
 
     #[\Override]

@@ -18,15 +18,15 @@ final class FormGeneralSectionTest extends TestCase
     #[DataProvider('localeUpdates')]
     public function testLocaleUpdates(?string $initial, ?string $sent, ?string $expected, string $shown): void
     {
-        $wizard = new Form('wizard');
-        $wizard->changeLocale($initial);
+        $form = new Form('wizard');
+        $form->changeLocale($initial);
 
-        new FormGeneralSection()->write($wizard, [
+        new FormGeneralSection()->write($form, [
             'locale' => $sent,
         ]);
 
-        self::assertSame($expected, $wizard->getLocale());
-        self::assertSame($shown, new FormGeneralSection()->read($wizard)['locale']);
+        self::assertSame($expected, $form->getLocale());
+        self::assertSame($shown, new FormGeneralSection()->read($form)['locale']);
     }
 
     /**
@@ -57,13 +57,13 @@ final class FormGeneralSectionTest extends TestCase
     #[DataProvider('statusUpdates')]
     public function testStatusUpdates(bool $initial, array $payload, bool $expected): void
     {
-        $wizard = self::withQuestion();
-        $initial ? $wizard->publish() : $wizard->unpublish();
+        $form = self::withQuestion();
+        $initial ? $form->publish() : $form->unpublish();
 
-        new FormGeneralSection()->write($wizard, $payload);
+        new FormGeneralSection()->write($form, $payload);
 
-        self::assertSame($expected, $wizard->isPublished());
-        self::assertSame($expected ? 'online' : 'draft', new FormGeneralSection()->read($wizard)['status']);
+        self::assertSame($expected, $form->isPublished());
+        self::assertSame($expected ? 'online' : 'draft', new FormGeneralSection()->read($form)['status']);
     }
 
     /**
@@ -108,19 +108,19 @@ final class FormGeneralSectionTest extends TestCase
     #[DataProvider('onlineRequests')]
     public function testAFormWithoutQuestionsCannotGoOnline(bool $initial, array $payload): void
     {
-        $wizard = new Form('wizard');
-        $wizard->addStep(new Step('step'));
-        $initial ? $wizard->publish() : $wizard->unpublish();
+        $form = new Form('wizard');
+        $form->addStep(new Step('step'));
+        $initial ? $form->publish() : $form->unpublish();
 
         try {
-            new FormGeneralSection()->write($wizard, $payload);
+            new FormGeneralSection()->write($form, $payload);
             self::fail('A form without questions went online.');
         } catch (InvalidFormDefinition $exception) {
             self::assertSame('status', $exception->property);
             self::assertSame('yiggle_hive.form.status_needs_questions', $exception->getMessage());
         }
 
-        self::assertSame($initial, $wizard->isPublished());
+        self::assertSame($initial, $form->isPublished());
     }
 
     /**
@@ -138,37 +138,37 @@ final class FormGeneralSectionTest extends TestCase
 
     public function testAFormWithoutQuestionsKeepsItsStatusWhenNoneIsSent(): void
     {
-        $wizard = new Form('wizard');
+        $form = new Form('wizard');
 
-        new FormGeneralSection()->write($wizard, [
+        new FormGeneralSection()->write($form, [
             'locale' => 'nl',
         ]);
 
-        self::assertTrue($wizard->isPublished());
+        self::assertTrue($form->isPublished());
     }
 
     public function testAFormWithoutQuestionsCanBeADraft(): void
     {
-        $wizard = new Form('wizard');
+        $form = new Form('wizard');
 
-        new FormGeneralSection()->write($wizard, [
+        new FormGeneralSection()->write($form, [
             'status' => 'draft',
         ]);
 
-        self::assertFalse($wizard->isPublished());
+        self::assertFalse($form->isPublished());
     }
 
     private static function withQuestion(): Form
     {
-        $wizard = new Form('wizard');
+        $form = new Form('wizard');
         $step = new Step('step');
-        $wizard->addStep($step);
+        $form->addStep($step);
         $field = new Field('field');
         $field->rename('name');
         $field->relabel('Name');
         $field->changeType('text');
         $step->addStepField(new StepField($step, $field, 'step-field'));
 
-        return $wizard;
+        return $form;
     }
 }

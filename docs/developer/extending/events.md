@@ -12,9 +12,9 @@ and are dispatched synchronously, after the state they describe is saved ([ADR 0
 | Event | Dispatched | Payload |
 |-------|------------|---------|
 | `Submission\Domain\Event\SubmissionCreatedEvent` | Once per submission, right after it is stored; before mails, webhooks and payment start | `form`, `submission` (status `completed` or `awaiting_payment`), `payload` (submitted data as entered) |
-| `Submission\Domain\Event\SubmissionCompletedEvent` | Once per submission, when it reaches `completed`: right after it is stored when nothing holds it, or when its payment completes | `wizard`, `submission` |
+| `Submission\Domain\Event\SubmissionCompletedEvent` | Once per submission, when it reaches `completed`: right after it is stored when nothing holds it, or when its payment completes | `form`, `submission` |
 | `Payment\Domain\Event\PaymentInitiatedEvent` | Per payment attempt (also retries), just before the user is redirected to the provider | `form`, `submission`, `paymentUrl`, `payment` |
-| `Payment\Domain\Event\PaymentFailedEvent` | When *starting* a payment attempt fails; the error is rethrown after the listeners ran | `wizard`, `submission`, `error`, `payment` (null when no attempt was created, e.g. no places left) |
+| `Payment\Domain\Event\PaymentFailedEvent` | When *starting* a payment attempt fails; the error is rethrown after the listeners ran | `form`, `submission`, `error`, `payment` (null when no attempt was created, e.g. no places left) |
 
 A payment the provider later reports as failed or expired does not dispatch an event; the submission stays
 `awaiting_payment` and the payment-failed status mail covers it.

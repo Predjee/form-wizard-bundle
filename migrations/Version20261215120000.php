@@ -23,7 +23,7 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
  *   rates, shop settings, invoices, refunds, reservations, form kinds, the sent-mail log's claim and the definition
  *   every submission was answered against; the form's unused enabled flag goes.
  * - Data: the sent-mail log gets the admin mail of every confirmed submission, price fields get tax categories
- *   instead of Dutch rates, existing submissions get a reconstructed form definition, payment modes become how
+ *   instead of Dutch rates, the repeatable group gets its new field type key, existing submissions get a reconstructed form definition, payment modes become how
  *   visitors pay.
  * - Every `fw_*` table becomes `hive_*` with its keys, the Sulu rows that name the bundle follow, and roles get
  *   the permissions per task they had through the forms and submissions permissions.
@@ -828,6 +828,15 @@ final class Version20261215120000 extends AbstractMigration
     private const string OLD_FORM_CLASS = 'Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm';
 
     /**
+     * Field type keys that changed name.
+     *
+     * @var array<non-empty-string, non-empty-string>
+     */
+    private const array FIELD_TYPES = [
+        'wizard_repeatable_group' => 'repeatable_group',
+    ];
+
+    /**
      * Doctrine names generated keys after the table, so `IDX_`, `UNIQ_` and `FK_` names carry its hash.
      */
     private const array GENERATED_KEY_PREFIXES = ['IDX_', 'UNIQ_', 'FK_'];
@@ -847,6 +856,7 @@ final class Version20261215120000 extends AbstractMigration
         $to = $this->migrateTo($schema, $this->withNewTablesAndColumns($schema));
         $this->logAdminMails();
         $this->priceFieldsWithTaxCategories();
+        $this->fieldTypes();
         $this->reconstructFormDefinitions();
         $this->paymentModes();
         $to = $this->migrateTo($to, self::withClaimedMails($to));
@@ -1067,7 +1077,7 @@ final class Version20261215120000 extends AbstractMigration
                     'uuid' => $field['uuid'],
                     'name' => $field['name'],
                     'label' => $field['label'],
-                    'type' => $field['type'],
+                    'type' => self::FIELD_TYPES[$field['type']] ?? $field['type'],
                     'config' => \is_array($config) ? self::taxSettings($config) : [],
                     'required' => (bool) $field['required'],
                     'width' => (int) $field['width'],
@@ -1198,6 +1208,13 @@ final class Version20261215120000 extends AbstractMigration
      * Moves the payment modes to how visitors pay: `none` becomes `offline`, every mode that collected money
      * (`required`, `afterward` and the 0.4 `fixed`) becomes `online`.
      */
+    private function fieldTypes(): void
+    {
+        foreach (self::FIELD_TYPES as $old => $new) {
+            $this->addSql('UPDATE fw_fields SET type = ? WHERE type = ?', [$new, $old]);
+        }
+    }
+
     private function paymentModes(): void
     {
         $this->addSql("UPDATE fw_form_payment_settings SET payment_mode = 'offline' WHERE payment_mode = 'none'");

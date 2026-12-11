@@ -27,7 +27,7 @@ final class MakeOptionSource extends AbstractMaker
 
     public static function getCommandDescription(): string
     {
-        return 'Create a form wizard option source skeleton.';
+        return 'Create a Yiggle Hive option source skeleton.';
     }
 
     #[\Override]

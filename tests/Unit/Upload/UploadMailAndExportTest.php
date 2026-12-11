@@ -66,8 +66,8 @@ final class UploadMailAndExportTest extends TestCase
     public function testCsvShowsNameAndAdminLink(): void
     {
         $exporter = new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($this->prices()), FieldValueMappers::core(), new IdentityTranslator(), new ConditionEvaluator(), new \Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])), downloads: $this->downloads());
-        $wizard = $this->wizard('link');
-        $rows = $exporter->rowsForSubmission($wizard, $this->submission($wizard));
+        $form = $this->form('link');
+        $rows = $exporter->rowsForSubmission($form, $this->submission($form));
 
         self::assertSame('medical.pdf https://example.test/admin/file/' . $this->file->id, $rows[0]['Document']);
     }
@@ -87,24 +87,24 @@ final class UploadMailAndExportTest extends TestCase
         $storage->method('readStream')->willReturnCallback(static fn () => fopen('php://memory', 'rb'));
 
         self::submissionMailer($mailer, FieldValueMappers::core(), new IdentityTranslator(), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $this->prices(), files: $storage, downloads: $this->downloads())
-            ->sendSubmissionMails($this->wizard($delivery), $this->submission());
+            ->sendSubmissionMails($this->form($delivery), $this->submission());
 
         self::assertCount(2, $sent);
 
         return [$sent[0], $sent[1]];
     }
 
-    private function wizard(string $delivery): Form
+    private function form(string $delivery): Form
     {
-        $wizard = new Form('form');
-        $wizard->rename('Uploads');
-        $wizard->changeMailSettings($wizard->getMailSettings()->withCustomerEmailToField('email'));
-        $wizard->changeMailSettings($wizard->getMailSettings()->withReceivers([[
+        $form = new Form('form');
+        $form->rename('Uploads');
+        $form->changeMailSettings($form->getMailSettings()->withCustomerEmailToField('email'));
+        $form->changeMailSettings($form->getMailSettings()->withReceivers([[
             'type' => 'receiver',
             'email' => 'office@example.test',
         ]]));
         $step = new Step('step');
-        $wizard->addStep($step);
+        $form->addStep($step);
         foreach ([
             'doc' => 'file_upload',
             'email' => 'email',
@@ -121,14 +121,14 @@ final class UploadMailAndExportTest extends TestCase
             $step->addStepField($link);
         }
 
-        return $wizard;
+        return $form;
     }
 
     private function submission(?Form $answered = null): SubmissionInterface
     {
         $submission = $this->createStub(SubmissionInterface::class);
         $submission->method('answeredForm')->willReturnArgument(0);
-        $submission->method('getDefinition')->willReturn(FormDefinition::of($answered ?? $this->wizard('link')));
+        $submission->method('getDefinition')->willReturn(FormDefinition::of($answered ?? $this->form('link')));
         $submission->method('getData')->willReturn([
             'step' => [
                 'doc' => [$this->file->toArray()],

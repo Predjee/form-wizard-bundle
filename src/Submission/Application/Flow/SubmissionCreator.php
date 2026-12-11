@@ -51,38 +51,38 @@ final readonly class SubmissionCreator implements SubmissionCreatorInterface
     /**
      * @return array{submission: SubmissionInterface, held: bool}
      */
-    public function create(FormInterface $wizard, SubmissionFlowData $data, string $currency, ?string $returnUrl = null): array
+    public function create(FormInterface $form, SubmissionFlowData $data, string $currency, ?string $returnUrl = null): array
     {
-        $visibleData = $this->conditionEvaluator->visibleFields($wizard, $data->steps)->filter($data->steps);
+        $visibleData = $this->conditionEvaluator->visibleFields($form, $data->steps)->filter($data->steps);
         $submittedData = $visibleData;
         foreach ($this->dataProcessors as $processor) {
-            $submittedData = $processor->process($wizard, $submittedData);
+            $submittedData = $processor->process($form, $submittedData);
         }
 
-        $submission = new Submission(Form::of($wizard));
+        $submission = new Submission(Form::of($form));
         if ($this->definitions !== null) {
-            $submission->answeredAgainst($this->definitions->current($wizard));
+            $submission->answeredAgainst($this->definitions->current($form));
         }
-        $submission->recordAnswers(DateAnswer::storable($this->uploads?->finalize($wizard, $submittedData, $submission->getUuid()) ?? $submittedData));
-        $receipt = $this->priceCalculator->getReceipt($wizard, $submittedData);
+        $submission->recordAnswers(DateAnswer::storable($this->uploads?->finalize($form, $submittedData, $submission->getUuid()) ?? $submittedData));
+        $receipt = $this->priceCalculator->getReceipt($form, $submittedData);
         $submission->price($receipt->getTotalMinor(), $currency);
         $submission->returnTo($returnUrl);
 
         // A held submission keeps its place from the start; the gate starts what it waits for once it is stored.
-        $held = $this->completionGate->holds($wizard, $submission);
+        $held = $this->completionGate->holds($form, $submission);
         $held ? $submission->awaitPayment() : $submission->complete();
 
-        $save = function () use ($wizard, $submission, $receipt, $submittedData): void {
+        $save = function () use ($form, $submission, $receipt, $submittedData): void {
             $this->receipts->store($submission, $receipt);
             $this->submissions->save($submission);
-            $this->reservations?->place($wizard, $submission, $submittedData);
+            $this->reservations?->place($form, $submission, $submittedData);
         };
         if ($this->capacity !== null) {
-            $this->capacity->guard($wizard, $submittedData, $save);
+            $this->capacity->guard($form, $submittedData, $save);
         } else {
             $save();
         }
-        $this->eventDispatcher->dispatch(new SubmissionCreatedEvent($wizard, $submission, $submittedData));
+        $this->eventDispatcher->dispatch(new SubmissionCreatedEvent($form, $submission, $submittedData));
 
         return [
             'submission' => $submission,

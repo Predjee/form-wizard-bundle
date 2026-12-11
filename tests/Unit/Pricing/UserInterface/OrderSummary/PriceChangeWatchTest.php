@@ -20,8 +20,8 @@ final class PriceChangeWatchTest extends TestCase
     public function testTellsOnceThatAPriceChangedSinceTheLastPage(): void
     {
         $session = new Session(new MockArraySessionStorage());
-        $wizard = new Form('meals');
-        $watch = static fn (int $cents): array => new PriceChangeWatch(self::requests($session))->notices($wizard, self::receipt($cents));
+        $form = new Form('meals');
+        $watch = static fn (int $cents): array => new PriceChangeWatch(self::requests($session))->notices($form, self::receipt($cents));
 
         self::assertSame([], $watch(1800));
         $notices = $watch(2000);
@@ -33,12 +33,12 @@ final class PriceChangeWatchTest extends TestCase
     public function testEveryRenderInOneRequestShowsTheSameNotices(): void
     {
         $session = new Session(new MockArraySessionStorage());
-        $wizard = new Form('meals');
-        new PriceChangeWatch(self::requests($session))->notices($wizard, self::receipt(1800));
+        $form = new Form('meals');
+        new PriceChangeWatch(self::requests($session))->notices($form, self::receipt(1800));
 
         $watch = new PriceChangeWatch(self::requests($session));
-        self::assertCount(1, $watch->notices($wizard, self::receipt(2000)));
-        self::assertCount(1, $watch->notices($wizard, self::receipt(2000)));
+        self::assertCount(1, $watch->notices($form, self::receipt(2000)));
+        self::assertCount(1, $watch->notices($form, self::receipt(2000)));
     }
 
     public function testAVisitorWithoutASessionGetsNoneStarted(): void

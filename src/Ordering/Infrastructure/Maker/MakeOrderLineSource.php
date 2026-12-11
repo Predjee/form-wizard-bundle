@@ -27,7 +27,7 @@ final class MakeOrderLineSource extends AbstractMaker
 
     public static function getCommandDescription(): string
     {
-        return 'Create a form wizard order line source skeleton.';
+        return 'Create a Yiggle Hive order line source skeleton.';
     }
 
     #[\Override]

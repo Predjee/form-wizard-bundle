@@ -44,26 +44,26 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Conf
     }
 
     #[\Override]
-    public function sendSubmissionMails(FormInterface $wizard, SubmissionInterface $submission): void
+    public function sendSubmissionMails(FormInterface $form, SubmissionInterface $submission): void
     {
-        $this->locale->run($wizard, function () use ($wizard, $submission): void {
-            $this->adminMail($wizard, $submission);
-            $this->customerConfirmation($wizard, $submission);
+        $this->locale->run($form, function () use ($form, $submission): void {
+            $this->adminMail($form, $submission);
+            $this->customerConfirmation($form, $submission);
         });
     }
 
     #[\Override]
     public function sendAdminMail(SubmissionInterface $submission): void
     {
-        $wizard = $submission->getForm();
-        $this->locale->run($wizard, fn () => $this->adminMail($wizard, $submission));
+        $form = $submission->getForm();
+        $this->locale->run($form, fn () => $this->adminMail($form, $submission));
     }
 
     #[\Override]
     public function sendCustomerConfirmation(SubmissionInterface $submission): void
     {
-        $wizard = $submission->getForm();
-        $this->locale->run($wizard, fn () => $this->customerConfirmation($wizard, $submission));
+        $form = $submission->getForm();
+        $this->locale->run($form, fn () => $this->customerConfirmation($form, $submission));
     }
 
     #[\Override]
@@ -92,18 +92,18 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Conf
 
     private function statusMail(SubmissionInterface $submission, LifecycleMailTypeInterface $type): bool
     {
-        $wizard = $submission->getForm();
-        $customerEmail = $this->customers->address($wizard, $submission);
+        $form = $submission->getForm();
+        $customerEmail = $this->customers->address($form, $submission);
         if ($customerEmail === null) {
             return false;
         }
 
-        $settings = $wizard->getMailSettings()->getStatusMail($type);
+        $settings = $form->getMailSettings()->getStatusMail($type);
         $defaults = 'yiggle_hive.commerce.status_mail.' . $type->key();
-        $mail = $this->composer->compose($wizard, $submission, false, [
+        $mail = $this->composer->compose($form, $submission, false, [
             'subject' => $settings->subject ?? $this->translator->trans($defaults . '.subject', [], 'yiggle_hive'),
             'text' => $settings->text ?? '<p>' . htmlspecialchars($this->translator->trans($defaults . '.text', [
-                '%form%' => $wizard->getTitle(),
+                '%form%' => $form->getTitle(),
             ], 'yiggle_hive')) . '</p>',
         ]);
         if ($mail === null) {
@@ -117,10 +117,10 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Conf
 
     private function testMails(SubmissionInterface $sample, string $to): int
     {
-        $wizard = $sample->getForm();
+        $form = $sample->getForm();
         $sent = 0;
         foreach ([true, false] as $isAdmin) {
-            $mail = $this->composer->compose($wizard, $sample, $isAdmin);
+            $mail = $this->composer->compose($form, $sample, $isAdmin);
             if ($mail === null) {
                 continue;
             }
@@ -134,26 +134,26 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Conf
         return $sent;
     }
 
-    private function adminMail(FormInterface $wizard, SubmissionInterface $submission): void
+    private function adminMail(FormInterface $form, SubmissionInterface $submission): void
     {
-        if ($wizard->getMailSettings()->isDisableAdminMails()) {
+        if ($form->getMailSettings()->isDisableAdminMails()) {
             return;
         }
 
-        $mail = $this->composer->compose($wizard, $submission, true);
+        $mail = $this->composer->compose($form, $submission, true);
         if ($mail === null) {
             return;
         }
 
         $email = $this->email($mail, $submission);
-        $customerEmail = $this->customers->address($wizard, $submission);
+        $customerEmail = $this->customers->address($form, $submission);
         if ($customerEmail !== null) {
             $email->replyTo($customerEmail);
         }
 
-        $visibleData = $this->conditions->visibleData($wizard, $submission);
+        $visibleData = $this->conditions->visibleData($form, $submission);
         $hasReceiver = false;
-        foreach ($wizard->getMailSettings()->getReceivers() as $receiver) {
+        foreach ($form->getMailSettings()->getReceivers() as $receiver) {
             $emailAddress = $receiver['email'] ?? null;
             if (! \is_string($emailAddress) || ! filter_var($emailAddress, \FILTER_VALIDATE_EMAIL)) {
                 continue;
@@ -177,21 +177,21 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Conf
         }
     }
 
-    private function customerConfirmation(FormInterface $wizard, SubmissionInterface $submission): void
+    private function customerConfirmation(FormInterface $form, SubmissionInterface $submission): void
     {
-        if (! $wizard->getMailSettings()->isDisableCustomerMails() && $this->customers->mayMail($wizard, $submission)) {
-            $this->mailCustomer($wizard, $submission);
+        if (! $form->getMailSettings()->isDisableCustomerMails() && $this->customers->mayMail($form, $submission)) {
+            $this->mailCustomer($form, $submission);
         }
     }
 
-    private function mailCustomer(FormInterface $wizard, SubmissionInterface $submission): bool
+    private function mailCustomer(FormInterface $form, SubmissionInterface $submission): bool
     {
-        $customerEmail = $this->customers->address($wizard, $submission);
+        $customerEmail = $this->customers->address($form, $submission);
         if ($customerEmail === null) {
             return false;
         }
 
-        $mail = $this->composer->compose($wizard, $submission, false);
+        $mail = $this->composer->compose($form, $submission, false);
         if ($mail === null) {
             return false;
         }

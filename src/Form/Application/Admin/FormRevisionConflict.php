@@ -14,6 +14,6 @@ final class FormRevisionConflict extends \RuntimeException
 {
     public static function for(string $uuid, int $expected, int $actual): self
     {
-        return new self(\sprintf('Wizard form "%s" is at revision %d, the save started from revision %d.', $uuid, $actual, $expected));
+        return new self(\sprintf('Form "%s" is at revision %d, the save started from revision %d.', $uuid, $actual, $expected));
     }
 }

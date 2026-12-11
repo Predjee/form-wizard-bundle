@@ -11,14 +11,18 @@ only uses `@api` types needs no change unless it hooks into the admin screens; s
 [breaking changes](#05-to-06-breaking-changes) below.
 
 1. **Back up the database.** Restoring the backup is the way back (see [recovery](#05-to-06-recovery)).
-2. **Drain Messenger.** Stop the workers and let the async transports run empty (`bin/console messenger:stats`
+2. **Wait until no payment is open.** The payment webhook moves to a new URL, so a payment started before the
+   upgrade is not confirmed afterwards (see [website names](#05-to-06-website-names)).
+3. **Drain Messenger.** Stop the workers and let the async transports run empty (`bin/console messenger:stats`
    shows 0).
-3. **Composer.** The package is now `yiggle/hive-bundle`: follow [Yiggle Hive](#05-to-06-yiggle-hive) for the
+4. **Composer.** The package is now `yiggle/hive-bundle`: follow [Yiggle Hive](#05-to-06-yiggle-hive) for the
    package, the bundle class and the admin package path.
-4. **Configuration.** Move `payment` or `notifiers.payment` under `commerce.payment`: Symfony rejects an option it
+5. **Configuration.** Move `payment` or `notifiers.payment` under `commerce.payment`: Symfony rejects an option it
    does not know. Payments are off by default now: a site whose forms have prices or take payments sets
    `yiggle_hive.commerce.enabled: true`, or those forms become free (`yiggle:hive:check` reports them).
-5. **Database.** Run `bin/console doctrine:migrations:migrate`. The one bundle migration of this release,
+6. **Website names.** Rename the bundle's URLs, webhook headers, template paths, form theme blocks and CSS classes
+   in your templates, styles, scripts and webhook receivers (see [website names](#05-to-06-website-names)).
+7. **Database.** Run `bin/console doctrine:migrations:migrate`. The one bundle migration of this release,
    `Version20261215120000`, in order:
    - adds the new permissions to the roles that had the matching access (see
      [permissions per task](#05-to-06-permissions-per-task));
@@ -34,17 +38,18 @@ only uses `@api` types needs no change unless it hooks into the admin screens; s
    - moves the payment mode to how visitors pay (ADR 025): `none` becomes `offline`, `required`, `afterward` and the
      0.4 `fixed` become `online`. Every form keeps what it did: a form without prices stays free, a form with prices
      and no payment keeps showing them and now says visitors pay in cash or by transfer;
+   - rewrites the field type key `wizard_repeatable_group` to `repeatable_group`;
    - renames every `fw_*` table to `hive_*` and moves role grants, per-form permissions, activities, trash and page
      references to the new names (see [Yiggle Hive](#05-to-06-yiggle-hive)).
 
    It has no `down()` step: restoring the backup is the way back.
-6. **Sulu admin.** Refresh the copied `file:` admin package (`cd assets/admin && npm install`), then run
+8. **Sulu admin.** Refresh the copied `file:` admin package (`cd assets/admin && npm install`), then run
    `bin/adminconsole sulu:admin:update-build`.
-7. **Cache and workers.** Run `bin/console cache:clear`, restart the Messenger workers and run
+9. **Cache and workers.** Run `bin/console cache:clear`, restart the Messenger workers and run
    `bin/console yiggle:hive:check`; it reports an admin build without the builder.
-8. **Roles.** In *Settings > User roles*, narrow the new *Integrations*, *Payment* and *Export submissions*
+10. **Roles.** In *Settings > User roles*, narrow the new *Integrations*, *Payment* and *Export submissions*
    permissions where a role should not have them.
-9. **Admin search.** Run `bin/adminconsole cmsig:seal:reindex --index=admin` once, so existing forms show up in
+11. **Admin search.** Run `bin/adminconsole cmsig:seal:reindex --index=admin` once, so existing forms show up in
    Sulu's admin search. Forms created or changed afterwards are indexed on save. Also clear the HTTP cache once
    (Symfony's HTTP cache: empty `var/cache/<env>/http_cache`; otherwise purge your proxy), as pages with a form
    were tagged with the old resource key.
@@ -81,10 +86,10 @@ security contexts and admin API paths are renamed (see [Yiggle Hive](#05-to-06-y
 - The bundle stylesheet moved into cascade layers, so host CSS outside a layer now always wins
   ([stylesheet](#05-to-06-stylesheet)).
 - The success page shows the cost overview with `pricing/order_summary/_order_summary.html.twig` instead of
-  `submission/wizard/_summary_details.html.twig`, and `pricing/wizard/_receipt.html.twig` now only includes that
+  `submission/flow/_summary_details.html.twig`, and `pricing/flow/_receipt.html.twig` now only includes that
   summary. An override of either partial no longer changes the success page or the receipt; move it into a block of
   the order summary ([order summary](docs/developer/extending/templates.md#order-summary)). Overrides of
-  `_sidebar.html.twig`, `_receipt_mobile.html.twig` or the receipt stream should pass `wizard` on to `_receipt.html.twig`,
+  `_sidebar.html.twig`, `_receipt_mobile.html.twig` or the receipt stream should pass `hiveForm` on to `_receipt.html.twig`,
   so amounts follow the form's language.
 - `PaymentMode` has the cases `Offline` and `Online` (ADR 025); `None`, `Required` and `Afterward` are gone, and the
   admin API takes `paymentMode: offline|online`. Whether a form costs money follows from its prices, not from the
@@ -114,8 +119,8 @@ security contexts and admin API paths are renamed (see [Yiggle Hive](#05-to-06-y
 
 The package is renamed to Yiggle Hive, as it now holds more than forms
 ([ADR 023](docs/adr/023-one-package-with-catalog-and-shop.md)). The `Wizard…` class names, the `make:wizard-*`
-makers and the Twig functions follow the domain language too (see [domain names](#05-to-06-domain-names)); the
-`/_wizard` routes stay.
+makers, the Twig functions and every name on the website follow too (see [domain names](#05-to-06-domain-names) and
+[website names](#05-to-06-website-names)).
 
 | What | 0.5 | 0.6 |
 |------|-----|-----|
@@ -130,7 +135,7 @@ makers and the Twig functions follow the domain language too (see [domain names]
 | Admin translation keys (`admin` domain) | `yiggle_form_wizard.*` | `yiggle_hive.*` |
 | Asset package (Stimulus and Sulu admin) | `@yiggle/form-wizard-bundle` | `@yiggle/hive-bundle` |
 | Stimulus identifiers | `yiggle--form-wizard-bundle--*` | `yiggle--hive-bundle--*` |
-| Stylesheet | `yiggle/form-wizard-bundle/form_wizard.css` | `yiggle/hive-bundle/form_wizard.css` |
+| Stylesheet | `yiggle/form-wizard-bundle/form_wizard.css` | `yiggle/hive-bundle/hive.css` |
 | Database tables, their indexes and foreign keys | `fw_*` (`fw_forms`, `fw_submission`, …) | `hive_*` (`hive_forms`, `hive_submission`, …) |
 | Security contexts | `yiggle.dynamic_form_wizard`, `yiggle.dynamic_form_wizard_*` | `yiggle.hive.forms`, `yiggle.hive.*` |
 | Admin API paths | `/admin/api/fw/…` | `/admin/api/hive/…` |
@@ -184,7 +189,7 @@ class name from before the rename.
 10. Rename the configuration key `yiggle_form_wizard:` to `yiggle_hive:` (and the file
     `config/packages/yiggle_form_wizard.yaml`), and service ids, parameters (`%yiggle_form_wizard.…%`) and service
     tags from `yiggle_form_wizard.` to `yiggle_hive.`.
-11. Link the stylesheet as `asset('yiggle/hive-bundle/form_wizard.css')`.
+11. Link the stylesheet as `asset('yiggle/hive-bundle/hive.css')`.
 12. Call the console commands by their new names in cron jobs, Supervisor configs, deploy and CI scripts
     (`yiggle:form-wizard:purge` becomes `yiggle:hive:purge`, and so on, see the table).
 
@@ -194,8 +199,7 @@ class, configuration key, command or Twig function).
 **Database, roles and admin API.** The migration `Version20261215120000` renames the tables and moves the Sulu rows
 that name the bundle; nothing to do unless your own code depends on the old names, which have no alias:
 
-- Own queries, views or reports on `fw_*` tables: use the `hive_*` names. The website keeps the `fw_wizard*` route
-  names and the `fw_*` URL and session parameters, so links in mails already sent keep working.
+- Own queries, views or reports on `fw_*` tables: use the `hive_*` names.
 - Own Doctrine mappings on the bundle tables (an extended form or submission entity): set
   `#[ORM\Table(name: 'hive_forms')]` or `'hive_submission'`. Own tables with a foreign key to a bundle table keep it;
   the database follows the rename.
@@ -211,13 +215,7 @@ that name the bundle; nothing to do unless your own code depends on the old name
 Per-form permissions stored for the bundle's own form entity move to its new class name; those of a host's own form
 entity stay as they are.
 
-**Names that stay.** These keep their old name, because something outside your code depends on it:
-
-- the website route names `fw_wizard*` and the URL and session parameters `fw_*`: links in mails already sent;
-- the webhook headers `X-Form-Wizard-Signature`, `-Event`, `-Delivery` and `-Test` and the user agent
-  `yiggle-form-wizard-webhook/1`: the systems that receive your webhooks;
-- the default upload directory `var/form_wizard_uploads`: the files already stored there;
-- the stylesheet file `form_wizard.css` and the Sulu field types `fw_*`: your templates and stored form metadata.
+**Names that stay.** The bundle's Sulu field types `fw_*` keep their names.
 
 **Migrations.** The bundle's released migrations keep their namespace `Yiggle\FormWizardBundle\Migrations` for good,
 so `doctrine_migration_versions` needs no change; new migrations use `Yiggle\Hive\Migrations`.
@@ -258,12 +256,17 @@ templates that include or extend these with `@YiggleHive/…`:
 | 0.5 | 0.6 |
 |-----|-----|
 | `commerce/order_summary/_order_summary.html.twig` | `pricing/order_summary/_order_summary.html.twig` |
-| `commerce/wizard/_receipt.html.twig`, `_receipt_mobile.html.twig` | `pricing/wizard/…` |
+| `commerce/wizard/_receipt.html.twig`, `_receipt_mobile.html.twig` | `pricing/flow/…` |
 | `commerce/streams/receipt/update.stream.html.twig` | `pricing/streams/receipt/update.stream.html.twig` |
-| `commerce/wizard/_payment_result.html.twig` | `payment/wizard/_payment_result.html.twig` |
+| `commerce/wizard/_payment_result.html.twig` | `payment/flow/_payment_result.html.twig` |
 | `commerce/payment/fake.html.twig`, `retry.html.twig` | `payment/…` |
 | `commerce/invoice/invoice.html.twig` | `ordering/invoice/invoice.html.twig` |
-| `mail/emails/wizard_mail.html.twig`, `wizard_mail.txt.twig`, `_vat_label.html.twig` | `notification/mail/…` |
+| `mail/emails/wizard_mail.html.twig`, `wizard_mail.txt.twig` | `notification/mail/form_mail.html.twig`, `form_mail.txt.twig` |
+| `mail/emails/_vat_label.html.twig` | `notification/mail/_vat_label.html.twig` |
+| `submission/wizard/…` (every partial, `captcha/`, `variants/`) | `submission/flow/…` |
+| `submission/wizard/FormWizard.html.twig` | `submission/flow/HiveForm.html.twig` |
+| `submission/form/wizard_theme.html.twig` | `submission/form/form_theme.html.twig` |
+| `submission/pages/wizard_page.html.twig` | `submission/pages/form_page.html.twig` |
 
 An override left at the old path is ignored, without an error. Mail templates you registered under
 `yiggle_hive.mail.templates` keep working; only an `extends` or `include` of the bundle's mail template needs the new
@@ -275,12 +278,13 @@ fields and views from the new folders.
 ## 0.5 to 0.6: domain names
 
 Types, Twig functions and makers are named in the domain language instead of after the form wizard
-([ADR 032](docs/adr/032-names-in-the-domain-language.md)). Tables, routes, translation keys, CSS classes, form theme
-blocks, posted field names and template paths keep their names, so stored data, links and template overrides do not
-change.
+([ADR 032](docs/adr/032-names-in-the-domain-language.md)); the names outside PHP follow in
+[website names](#05-to-06-website-names).
 
 **PHP.** Rector's `hive-rename` set (see [Yiggle Hive](#05-to-06-yiggle-hive)) renames every type a 0.5 host could
-use. The `Wizard` prefix is dropped, a few names say what the type
+use, and the property `wizard` of `SubmissionCompletedEvent`, `PaymentFailedEvent` and `CompleteSubmission`, which
+is `form` now. Parameters named `$wizard`, `$wizardForm` or `$wizardId` in `@api` interfaces are `$form` and
+`$formId`; rename them in calls with named arguments. The `Wizard` prefix is dropped, a few names say what the type
 does. In `Yiggle\Hive\…`:
 
 | 0.5 | 0.6 |
@@ -315,13 +319,62 @@ short name with Symfony's form interface: import one of them under an alias wher
 
 **Twig component.** `<twig:FormWizard id="…" />` is now `<twig:HiveForm id="…" />`; the old tag is not registered
 any more. A copy of its template moves from `submission/wizard/FormWizard.html.twig` to
-`submission/wizard/HiveForm.html.twig`.
+`submission/flow/HiveForm.html.twig`.
 
 **Makers.** `make:wizard-field-type` and `make:wizard-payment-provider` are now `make:hive-field-type` and
 `make:hive-payment-provider`, next to the new `make:hive-form-kind`, `make:hive-option-source` and
 `make:hive-order-line-source`.
 
 **Per-form permissions.** The migration moves Sulu's per-form permissions to the new form class name.
+
+## 0.5 to 0.6: website names
+
+Every name on the website says Hive or what it is now
+([ADR 039](docs/adr/039-no-old-names-in-0-6.md)). None of the old names has an alias.
+
+**Before you deploy.** Upgrade when no payment is open: a payment provider calls the webhook URL a payment was created
+with, so a payment started before the upgrade is not confirmed afterwards; check it by hand in the provider's
+dashboard. A pay-later link in a mail sent before the upgrade leads to a 404.
+
+| What | 0.5 | 0.6 |
+|------|-----|-----|
+| Form URL and route | `/_wizard/{id}`, `fw_wizard` | `/_hive/form/{id}`, `hive_form` |
+| Pay again | `/_wizard/pay/{submission}`, `fw_wizard_pay` | `/_hive/pay/{submission}`, `hive_pay` |
+| Payment webhook | `POST /wizard/webhook/{provider}`, `fw_wizard_payment_webhook` | `POST /_hive/webhook/{provider}`, `hive_payment_webhook` |
+| Receipt preview | `POST /_wizard/preview/{id}`, `fw_wizard_preview` | `POST /_hive/receipt-preview/{id}`, `hive_receipt_preview` |
+| Test payment | `/_wizard/fake-payment/{reference}`, `fw_fake_payment` | `/_hive/fake-payment/{reference}`, `hive_fake_payment` |
+| URL parameters | `fw_submission`, `fw_wizard_id`, `fw_sig` | `hive_submission`, `hive_form_id`, `hive_sig` |
+| Webhook headers | `X-Form-Wizard-Signature`, `-Event`, `-Delivery`, `-Test` | `X-Hive-Signature`, `-Event`, `-Delivery`, `-Test` |
+| Webhook user agent | `yiggle-form-wizard-webhook/1` | `yiggle-hive-webhook/1` |
+| Form theme blocks | `wizard_flow`, `dynamic_wizard_step`, `wizard_navigator`, `wizard_content_block`, `wizard_file_upload`, `wizard_repeatable_group`, `wizard_repeatable_row` | `hive_flow`, `hive_step`, `hive_navigator`, `hive_content_block`, `hive_file_upload`, `hive_repeatable_group`, `hive_repeatable_row` |
+| Theme helper blocks | `yw_width`, `yw_describedby`, `yw_condition_row_attributes` | `hive_width`, `hive_describedby`, `hive_condition_row_attributes` |
+| Posted field names | `wizard_flow[…]`, `_wizard_id` | `hive_flow[…]`, `_hive_form_id` |
+| Step form option | `wizard_step` | `step` |
+| Template variables | `wizard`, `wizardId`, `wizard_views` (page) | `hiveForm`, `formId`, `hive_form_views` |
+| CSS classes, data attributes, tokens | `yw-*`, `data-yw-*`, `--yw-*` | `hive-*`, `data-hive-*`, `--hive-*` |
+| Element ids | `wizard-frame-{id}`, `wizard-receipt-*` | `hive-frame-{id}`, `hive-receipt-*` |
+| Translation keys | `yiggle_hive.submission.wizard.*` | `yiggle_hive.submission.flow.*` |
+| Sulu property types | `single_wizard_selection`, `wizard_selection` | `single_hive_form_selection`, `hive_form_selection` |
+| Field type key | `wizard_repeatable_group` | `repeatable_group` (the migration rewrites stored fields) |
+| Default upload directory | `var/form_wizard_uploads` | `var/hive_uploads` |
+| Newsletter mail templates | `mail/form_wizard/newsletter.*.twig` | `mail/hive/newsletter.*.twig` |
+| Admin list of forms | `#/form-wizard/forms` | `#/hive/forms` |
+
+**Required.**
+
+1. Template overrides and form themes: move them to the new paths (see [contexts](#05-to-06-contexts)) and rename
+   blocks, variables, classes, ids and translation keys after the table. An override at an old path or an old block
+   name is ignored without an error.
+2. Sulu page templates: write `type="single_hive_form_selection"` for the property that selects a form. Stored page
+   content keeps its value.
+3. Your own stylesheet and scripts: rename `yw-` classes, `data-yw-` attributes, `--yw-` tokens and selectors on
+   `wizard_flow[…]` names.
+4. Uploads: if `uploads.directory` is not set, move `var/form_wizard_uploads` to `var/hive_uploads`, or set
+   `yiggle_hive.uploads.directory: '%kernel.project_dir%/var/form_wizard_uploads'`. Until then the admin cannot open
+   the files uploaded before.
+5. Webhook receivers: check the signature in `X-Hive-Signature` and read `X-Hive-Event` and `X-Hive-Delivery`.
+6. A rate limit or firewall rule on `/_wizard/…` covers `/_hive/…` now; a payment provider allowlist on
+   `/wizard/webhook/…` covers `/_hive/webhook/…`.
 
 ## 0.5 to 0.6: money questions
 
@@ -430,19 +483,20 @@ Only sites that load `assets/styles/form_wizard.css` are affected. Its rules now
 `yiggle.tokens`, `yiggle.base` and `yiggle.components` (ADR 020). CSS outside a layer always wins over CSS inside one,
 whatever the specificity:
 
-- Overrides of `yw-*` classes and `--yw-*` tokens keep working; class names and token names are unchanged.
+- The file is `hive.css`, its classes are `hive-*` and its tokens `--hive-*` (were `yw-*` and `--yw-*`, see
+  [website names](#05-to-06-website-names)).
 - A host rule that used to lose to a more specific bundle selector, for example a framework's `.btn` against
-  `.yw-shell .yw-btn`, now wins. Check buttons, inputs and choice cards after the upgrade; add `theme.classes` or
+  `.hive-shell .hive-btn`, now wins. Check buttons, inputs and choice cards after the upgrade; add `theme.classes` or
   scope the framework rule if it should not apply inside the form.
 - `!important` added only to beat the bundle can go.
 - If your own CSS is in layers, declare the order before any stylesheet loads, with yours last:
   `@layer yiggle.tokens, yiggle.base, yiggle.components, site;`. A layer named earlier loses to one named later, so
   without this line your layers can lose to the bundle's.
-- The default colours changed for contrast: the main button's text is dark (`--yw-on-primary: #0f172a`) instead of
-  white, and `--yw-danger` is `#be123c` instead of `#e11d48`. Set the tokens to the old values to keep the old look.
+- The default colours changed for contrast: the main button's text is dark (`--hive-on-primary: #0f172a`) instead of
+  white, and `--hive-danger` is `#be123c` instead of `#e11d48`. Set the tokens to the old values to keep the old look.
 - Optional: set `"fetch": "lazy"` for the bundle's controllers in `assets/controllers.json`, so pages without a form
   load none of its JavaScript.
-- A copy of `_sidebar.html.twig` should add the `#wizard-receipt-announcer` live region from the bundle's version, so
+- A copy of `_sidebar.html.twig` should add the `#hive-receipt-announcer` live region from the bundle's version, so
   screen readers hear the new total; without it the receipt still updates, silently.
 
 ## 0.5 to 0.6: form editor

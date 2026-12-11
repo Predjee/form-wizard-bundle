@@ -27,6 +27,6 @@ final readonly class PurgeExpiredSubmissionsHandler
     public function __invoke(PurgeExpiredSubmissions $message): void
     {
         $result = $this->purger->purgeExpired($this->anonymizePaid);
-        $this->logger->info('Form wizard: retention run finished.', $result);
+        $this->logger->info('Yiggle Hive: retention run finished.', $result);
     }
 }

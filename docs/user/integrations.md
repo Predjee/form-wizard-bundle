@@ -24,7 +24,7 @@ Each connection (a *webhook*) is a card.
   attempts. A failed delivery is retried automatically.
 - *Send test message* posts an example submission, signed with the real secret, and shows straight away whether the
   receiving system accepted it. Save your changes first: the test uses the saved address. Test messages carry the
-  header `X-Form-Wizard-Test: 1` and do not count as deliveries.
+  header `X-Hive-Test: 1` and do not count as deliveries.
 
 | The card says | Meaning | What to do |
 |---------------|---------|------------|
@@ -56,10 +56,10 @@ A `POST` with `Content-Type: application/json` and these headers:
 
 | Header | Content |
 |--------|---------|
-| `X-Form-Wizard-Event` | The event, for example `submission.completed`. |
-| `X-Form-Wizard-Delivery` | One id per submission and event; a retry sends the same id. |
-| `X-Form-Wizard-Test` | `1` on a test message from the admin; absent on real deliveries. |
-| `X-Form-Wizard-Signature` | `t=<unix time>,v1=<hex HMAC-SHA256 of "<t>.<raw body>" with the secret>` |
+| `X-Hive-Event` | The event, for example `submission.completed`. |
+| `X-Hive-Delivery` | One id per submission and event; a retry sends the same id. |
+| `X-Hive-Test` | `1` on a test message from the admin; absent on real deliveries. |
+| `X-Hive-Signature` | `t=<unix time>,v1=<hex HMAC-SHA256 of "<t>.<raw body>" with the secret>` |
 
 ```json
 {
@@ -111,7 +111,7 @@ same delivery id, so the receiver must ignore ids it already processed. It must 
 time and reject timestamps older than five minutes:
 
 ```php
-[$t, $v1] = sscanf($request->headers->get('X-Form-Wizard-Signature'), 't=%d,v1=%s');
+[$t, $v1] = sscanf($request->headers->get('X-Hive-Signature'), 't=%d,v1=%s');
 $expected = hash_hmac('sha256', $t . '.' . $request->getContent(), $secret);
 
 if (! hash_equals($expected, (string) $v1) || abs(time() - $t) > 300) {
