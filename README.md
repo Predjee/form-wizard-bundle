@@ -34,13 +34,14 @@ changes only come in a major release and are listed in
 - **Conditions:** show fields and steps based on earlier answers, built as a sentence, checked again on the server.
 - **Mails:** to the site and the customer, with variables, rules per receiver, branding and a test mail.
 - **Submissions:** list, detail with history, CSV/Excel export, retention per form and personal data requests.
-- **Payments (optional):** prices, VAT, discount codes, capacity and closing dates, Mollie built in, retry and
-  reminder mails.
+- **Places and closing dates:** a maximum number of places and a date after which the form closes.
 - **Webhooks:** signed deliveries with retries and a log per attempt.
 - **Operating:** processing dashboard, failed message retry and a `yiggle:hive:check` setup check.
 - **Spam protection:** honeypot, timing and rate limits out of the box, Cloudflare Turnstile optional.
 - **No frontend build:** Stimulus controllers via AssetMapper, an optional stylesheet, or your own CSS classes.
 - **Extensible:** own field types, payment providers, completion gates, mail templates and event listeners.
+- **Money for forms (optional, experimental until 0.7):** prices, VAT, discount codes, invoices and refunds,
+  Mollie built in, retry and reminder mails. Off unless `commerce.enabled` is set; its types may change in any release.
 
 A form has one language; for a multilingual site, create one form per language
 ([ADR 001](https://github.com/Predjee/form-wizard-bundle/blob/main/docs/adr/001-one-language-per-form.md)).

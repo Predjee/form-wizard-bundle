@@ -14,3 +14,7 @@
 Start with [Extending](extending/README.md) to add behaviour, or [Architecture](architecture.md) to change the
 bundle itself. Installing and configuring is in the [user guide](../user/README.md); why things are built this way
 is in the [ADRs](../adr/README.md).
+
+The forms are stable. Prices, payments, discount codes, VAT and orders are a preview until 0.7: their `@api` types
+are also `@experimental` and may change in any release; their extension points are listed apart in
+[Extending](extending/README.md#preview-money-for-forms).
