@@ -567,7 +567,7 @@ yiggle_hive:
         cancelled: Cancelled
       to_do: 'To do'
       over_limit: 'Over the limit'
-      without_email: 'No email address'
+      row_reference: 'Submission %reference%'
       load_more: 'Load more'
       load_error: 'The list could not be loaded. Reload the page to try again.'
       pick_someone: 'Choose someone on the left to see their answers.'

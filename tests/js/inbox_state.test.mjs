@@ -10,6 +10,7 @@ import {
   moveSelection,
   relativeTime,
   rowBadges,
+  rowSummary,
   rowTitle,
   selectionFromAttribute,
 } from '../../assets/admin/submission/inbox/inboxState.js';
@@ -96,10 +97,16 @@ test('the pane follows only after the keys pause, and a cancelled call never run
   assert.deepEqual(calls, ['c']);
 });
 
-test('a row is called by the name fields, then the email address', () => {
-  assert.equal(rowTitle({ name: ' Anna de Vries ', email: 'anna@example.com' }), 'Anna de Vries');
-  assert.equal(rowTitle({ name: '', email: 'anna@example.com' }), 'anna@example.com');
-  assert.equal(rowTitle({ email: null }), null);
+test('a row is called by the title the server worked out, else by its reference', () => {
+  assert.equal(rowTitle({ title: ' Anna de Vries ', reference: 'K7M4-Q2XP' }), 'Anna de Vries');
+  assert.equal(rowTitle({ title: '', reference: 'K7M4-Q2XP' }), 'K7M4-Q2XP');
+  assert.equal(rowTitle({}), '');
+});
+
+test('a row shows its short answers only when there are any', () => {
+  assert.equal(rowSummary({ summary: '10 km · 2' }), '10 km · 2');
+  assert.equal(rowSummary({ summary: ' ' }), null);
+  assert.equal(rowSummary({ summary: null }), null);
 });
 
 test('a row shows only the badges that set it apart', () => {

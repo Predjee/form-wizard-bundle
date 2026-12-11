@@ -11,6 +11,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminQueryInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionListColumns;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionRowLabel;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -36,7 +37,7 @@ final readonly class LatestSubmissionsBlock implements FormOverviewBlockInterfac
     }
 
     /**
-     * @return array{total: int, items: list<array{id: string, createdAt: string, status: string, person: ?string}>}|null
+     * @return array{total: int, items: list<array{id: string, createdAt: string, status: string, person: string}>}|null
      */
     #[\Override]
     public function read(FormInterface $form): ?array
@@ -54,22 +55,8 @@ final readonly class LatestSubmissionsBlock implements FormOverviewBlockInterfac
                 'id' => $submission->getUuid(),
                 'createdAt' => $submission->getCreatedAt()->format(\DATE_ATOM),
                 'status' => $submission->getStatus()->value,
-                'person' => self::person($columns[$submission->getUuid()] ?? []),
+                'person' => (string) ($columns[$submission->getUuid()][SubmissionRowLabel::TITLE] ?? ''),
             ], $page['items']),
         ];
-    }
-
-    /**
-     * @param array<string, scalar|null> $columns
-     */
-    private static function person(array $columns): ?string
-    {
-        foreach (['name', 'email'] as $key) {
-            if (\is_string($columns[$key] ?? null) && $columns[$key] !== '') {
-                return $columns[$key];
-            }
-        }
-
-        return null;
     }
 }

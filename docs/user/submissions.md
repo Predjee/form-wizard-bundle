@@ -11,7 +11,11 @@ Submissions contain personal data. Only roles with `VIEW` on `yiggle.hive.submis
 Open a form and go to its **Submissions** tab. It is an inbox: the people who filled in the form on the left, newest
 first, and the person you pick on the right. Each row shows the person's name (from the fields *Used for* *First
 name* and *Last name*, see [Building forms](building-forms.md); without them from text fields named for a name, such
-as `firstname`, `achternaam` or `naam`) or else their e-mail address, the amount and how long ago they sent it. Badges only show what sets a row apart: *Cancelled*, the payment status, a submission that is not
+as `firstname`, `achternaam` or `naam`) or else their e-mail address, the amount and how long ago they sent it. A form
+without name or e-mail fields, such as a poll, names each row after the first short answer the person gave (a text,
+phone number, number, date or chosen option; never a long text, file or yes/no), or *Submission K7M4-Q2XP* when there
+is none. Under the name, one or two further short answers tell people apart, such as *10 km · 2*. Answers hidden by a
+visibility rule never show. Badges only show what sets a row apart: *Cancelled*, the payment status, a submission that is not
 completed, *Over the limit* for a registration paid after its places were taken, and *To do* until someone marks it
 handled.
 

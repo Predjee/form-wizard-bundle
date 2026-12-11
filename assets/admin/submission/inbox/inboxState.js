@@ -129,15 +129,20 @@ export function replaceRow(rows, row) {
   return rows.map((current) => (current.id === row.id ? { ...current, ...row } : current));
 }
 
-/** What a row is called: the name from the name fields, else the email address, else `null`. */
+/** What a row is called, as the server worked it out; the reference while a row has no title yet. */
 export function rowTitle(row) {
-  for (const value of [row?.name, row?.email]) {
+  for (const value of [row?.title, row?.reference]) {
     if (typeof value === 'string' && value.trim() !== '') {
       return value.trim();
     }
   }
 
-  return null;
+  return '';
+}
+
+/** The short answers under a row's title, or `null` when there is nothing to tell it apart further. */
+export function rowSummary(row) {
+  return typeof row?.summary === 'string' && row.summary.trim() !== '' ? row.summary.trim() : null;
 }
 
 /**

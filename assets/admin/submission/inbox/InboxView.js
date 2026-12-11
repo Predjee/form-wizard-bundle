@@ -22,6 +22,7 @@ import {
   relativeTime,
   replaceRow,
   rowBadges,
+  rowSummary,
   rowTitle,
   selectionFromAttribute,
 } from './inboxState';
@@ -48,6 +49,7 @@ const styles = {
   name: { fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: color.text },
   amount: { textAlign: 'right', color: color.text },
   muted: { color: color.muted, fontSize: fontSize.small },
+  summary: { gridColumn: '1 / -1', color: color.muted, fontSize: fontSize.small, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   more: { padding: space.m, textAlign: 'center' },
   pane: { padding: space.l, outlineOffset: -2 },
   empty: { padding: space.l, display: 'grid', gap: space.m, justifyItems: 'start', color: color.muted },
@@ -255,7 +257,7 @@ class InboxView extends React.Component {
   }
 
   nameOf(row) {
-    return rowTitle(row) ?? t('without_email');
+    return rowTitle(row);
   }
 
   renderChips() {
@@ -287,6 +289,7 @@ class InboxView extends React.Component {
     },
     h('span', { style: styles.name }, this.nameOf(row)),
     h('span', { style: styles.amount }, Number.isSafeInteger(row.amount) && row.amount > 0 ? h(MoneyText, { amount: row.amount, currency: row.currency, locale }) : null),
+    rowSummary(row) ? h('span', { style: styles.summary }, rowSummary(row)) : null,
     h('time', { dateTime: row.createdAt, style: styles.muted }, relativeTime(row.createdAt, now, locale)),
     h('span', { style: { display: 'flex', gap: space.xs, justifyContent: 'flex-end' } },
       rowBadges(row).map((badge) => {

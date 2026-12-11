@@ -147,7 +147,9 @@ final class InboxListFunctionalTest extends FunctionalTestCase
         $this->client->request('GET', '/admin/api/hive/forms/named/submissions');
 
         self::assertResponseIsSuccessful();
-        self::assertSame('Anna de Vries', $this->json()['_embedded']['hive_submissions'][0]['name']);
+        $row = $this->json()['_embedded']['hive_submissions'][0];
+        self::assertSame('Anna de Vries', $row['name']);
+        self::assertSame('Anna de Vries', $row['title']);
     }
 
     private function createSubmissions(): void

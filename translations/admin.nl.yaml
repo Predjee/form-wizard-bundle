@@ -567,7 +567,7 @@ yiggle_hive:
         cancelled: Geannuleerd
       to_do: 'Nog te doen'
       over_limit: 'Boven het maximum'
-      without_email: 'Geen e-mailadres'
+      row_reference: 'Inzending %reference%'
       load_more: 'Meer laden'
       load_error: 'De lijst kon niet worden geladen. Laad de pagina opnieuw om het nog eens te proberen.'
       pick_someone: 'Kies links iemand om de antwoorden te zien.'
