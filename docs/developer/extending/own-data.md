@@ -130,7 +130,7 @@ final readonly class CostCenterSection implements FormSettingsSectionInterface
 - **`build()`** adds the title, a one-line help text and the fields. `$section->colspan(6)` lets two short sections
   share a row; keep rich text, mail text and blocks at full width (ADR 017). Labels are translation keys in the `admin`
   domain. Field kinds: `text`, `textArea`, `richText`, `number`, `email`, `url`, `link`, `dateTime`, `color`,
-  `image`, `switch`, `checkbox`, `singleSelect`, `select`, `blocks` (with `blockType()`) and `field()` for any other
+  `image`, `switch` (every on/off setting), `singleSelect`, `select`, `blocks` (with `blockType()`) and `field()` for any other
   Sulu field type. Each field takes `colspan()`, `required()`, `help()`, `visibleWhen('aSwitch')`,
   `visibleIf('jexl condition')`, `choices([...])`, `choicesFrom(ServiceWithGetValues::class)` and `param()`. A
   `singleSelect` with a few choices that have consequences takes `cards([...])` instead of `choices()`: each value

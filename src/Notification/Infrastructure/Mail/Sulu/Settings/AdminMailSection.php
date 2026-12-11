@@ -94,9 +94,9 @@ final readonly class AdminMailSection implements FormSettingsSectionInterface, F
 
         $section->field('subject', 'hive_mail_subject', 'yiggle_hive.form.email.subject_admin');
         $section->field('mailTextAdmin', 'hive_mail_text', 'yiggle_hive.form.email.admin_email_text');
-        $section->checkbox('includeFormCopyInAdminMail', 'yiggle_hive.form.email.include_copy_admin')->colspan(6);
+        $section->switch('includeFormCopyInAdminMail', 'yiggle_hive.form.email.include_copy_admin')->colspan(6);
         if ($this->payments->offersPrices()) {
-            $section->checkbox('includeReceiptInAdminMail', 'yiggle_hive.form.email.include_receipt')->colspan(6);
+            $section->switch('includeReceiptInAdminMail', 'yiggle_hive.form.email.include_receipt')->colspan(6);
         }
     }
 

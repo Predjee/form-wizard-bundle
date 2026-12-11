@@ -20,7 +20,7 @@ function clientErrorText(error) {
 }
 
 /**
- * One setting: our own switch, checkbox and choice cards, any other type through its Sulu field component with the
+ * One setting: our own switch and choice cards, any other type through its Sulu field component with the
  * label, help and error around it, and below it a consequence note and a context's add-on. Read-only fields stay
  * visible and say nothing they cannot do.
  */
@@ -51,16 +51,13 @@ export default function SettingsField({ field, suluEntry, formStore, formInspect
     Addon ? h(Addon, { key: 'addon', formStore, router, value }) : null,
   ];
 
-  if (isSwitch(field) || field.type === 'checkbox') {
+  if (isSwitch(field)) {
     const labelId = `${id}-label`;
     const toggle = switchValue(field, value);
-    const control = isSwitch(field)
-      ? h(Switch, { id, checked: toggle.checked, disabled, labelId, describedBy, onChange: (checked) => change(toggle.valueOf(checked)) })
-      : h('input', { id, type: 'checkbox', checked: !!value, disabled, 'aria-labelledby': labelId, 'aria-describedby': describedBy, onChange: (event) => change(event.target.checked) });
 
     return h('div', { className, style, 'data-field': field.name },
       h('div', { className: 'yh-switch-row' },
-        control,
+        h(Switch, { id, checked: toggle.checked, disabled, labelId, describedBy, onChange: (checked) => change(toggle.valueOf(checked)) }),
         h('span', { className: 'yh-switch-row__text', onClick: () => !disabled && change(toggle.valueOf(!toggle.checked)) },
           h('strong', { id: labelId }, field.label),
           field.help ? h('span', { id: helpId, className: 'yh-hint' }, field.help) : null)),

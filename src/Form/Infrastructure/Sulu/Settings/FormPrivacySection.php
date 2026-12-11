@@ -74,7 +74,7 @@ final readonly class FormPrivacySection implements FormSettingsSectionInterface,
                 24 => 'yiggle_hive.submission.retention.m24',
                 0 => 'yiggle_hive.submission.retention.forever',
             ]);
-        $section->checkbox('captchaEnabled', 'yiggle_hive.form.captcha')
+        $section->switch('captchaEnabled', 'yiggle_hive.form.captcha')
             ->help('yiggle_hive.form.captcha_info');
     }
 

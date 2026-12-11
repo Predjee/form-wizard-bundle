@@ -216,9 +216,9 @@ export function choicesOf(field, suluEntry) {
   });
 }
 
-/** A Sulu checkbox field drawn as a switch, or a two-way select asked to be one (`display: switch`). */
+/** An on/off setting: every checkbox field, and a two-way select asked to be one (`display: switch`). */
 export function isSwitch(field) {
-  return (field?.type === 'checkbox' && field.options?.type === 'toggler') || field?.options?.display === 'switch';
+  return field?.type === 'checkbox' || field?.options?.display === 'switch';
 }
 
 /**

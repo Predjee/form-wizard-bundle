@@ -78,11 +78,6 @@ final class SettingsSectionBuilderTest extends TestCase
                 'type' => 'toggler',
             ],
         ];
-        yield 'checkbox' => [
-            static fn (SettingsSectionBuilder $s): SettingsField => $s->checkbox('a', 'l'),
-            'checkbox',
-            [],
-        ];
         yield 'single select' => [
             static fn (SettingsSectionBuilder $s): SettingsField => $s->singleSelect('a', 'l'),
             'single_select',
@@ -130,7 +125,7 @@ final class SettingsSectionBuilderTest extends TestCase
     {
         $section = new SettingsSectionBuilder('privacy');
         $section->title('t')->help('h');
-        $section->checkbox('b', 'l');
+        $section->switch('b', 'l');
         $section->text('a', 'l');
 
         self::assertSame('privacy', $section->name());
@@ -238,7 +233,7 @@ final class SettingsSectionBuilderTest extends TestCase
         $section->text('a', 'l');
 
         $this->expectException(\LogicException::class);
-        $section->checkbox('a', 'l');
+        $section->switch('a', 'l');
     }
 
     public function testColspanStaysWithinTheGrid(): void

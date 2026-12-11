@@ -63,7 +63,7 @@ final readonly class CancellationMailSection implements FormSettingsSectionInter
         $section->title('yiggle_hive.form.email.section_cancellation')
             ->help('yiggle_hive.form.email.section_cancellation_info');
 
-        $section->checkbox(self::ENABLED, 'yiggle_hive.form.email.cancelled_mail');
+        $section->switch(self::ENABLED, 'yiggle_hive.form.email.cancelled_mail');
         $section->field(self::SUBJECT, 'hive_mail_subject', 'yiggle_hive.form.email.status_subject')
             ->visibleIf(self::ENABLED . ' == true')
             ->help('yiggle_hive.form.email.status_subject_info');

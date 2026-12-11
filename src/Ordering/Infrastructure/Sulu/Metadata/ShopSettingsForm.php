@@ -97,7 +97,7 @@ final readonly class ShopSettingsForm implements AdminFormInterface
             ->help(self::LABEL . 'vat.registrations_outside_eu_info')
             ->visibleIf(\sprintf('taxStatus == "%s" && %s && sellsWhereRegisteredOutsideEu == true', ShopSettingsDataMapper::TAX_CHARGED, self::EU_VAT))
             ->choicesFrom(NonEuVatCountryValuesProvider::class);
-        $vat->checkbox('checkVatNumbers', self::LABEL . 'vat.check_vat_numbers')
+        $vat->switch('checkVatNumbers', self::LABEL . 'vat.check_vat_numbers')
             ->help(self::LABEL . 'vat.check_vat_numbers_info')
             ->visibleIf(\sprintf('taxStatus == "%s" && %s', ShopSettingsDataMapper::TAX_CHARGED, self::EU_VAT));
 
@@ -110,7 +110,7 @@ final readonly class ShopSettingsForm implements AdminFormInterface
             ->help(self::LABEL . 'invoices.info');
         $invoices->text('invoicePrefix', self::LABEL . 'invoices.prefix')->colspan(4)
             ->help(self::LABEL . 'invoices.prefix_info');
-        $invoices->checkbox('invoiceNumberWithYear', self::LABEL . 'invoices.with_year')->colspan(4)
+        $invoices->switch('invoiceNumberWithYear', self::LABEL . 'invoices.with_year')->colspan(4)
             ->param('default_value', true);
         $invoices->number('invoiceNumberDigits', self::LABEL . 'invoices.digits')->colspan(4)->required()
             ->param('min', InvoiceNumberFormat::MIN_DIGITS)

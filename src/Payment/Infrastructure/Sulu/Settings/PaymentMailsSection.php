@@ -62,15 +62,15 @@ final readonly class PaymentMailsSection implements FormSettingsSectionInterface
         $section->title('yiggle_hive.form.email.section_payment')
             ->help('yiggle_hive.form.email.section_payment_info');
 
-        $section->checkbox('failedMailEnabled', 'yiggle_hive.form.email.payment_failed_mail')->visibleIf(PaymentConditions::ONLINE);
+        $section->switch('failedMailEnabled', 'yiggle_hive.form.email.payment_failed_mail')->visibleIf(PaymentConditions::ONLINE);
         self::mailFields($section, 'failedMail');
 
-        $section->checkbox('reminderMailEnabled', 'yiggle_hive.form.email.payment_reminder_mail')->colspan(6)->visibleIf(PaymentConditions::ONLINE);
+        $section->switch('reminderMailEnabled', 'yiggle_hive.form.email.payment_reminder_mail')->colspan(6)->visibleIf(PaymentConditions::ONLINE);
         $section->number('reminderMailAfterHours', 'yiggle_hive.form.email.payment_reminder_after')->colspan(6)
             ->visibleIf(self::enabled('reminderMail'));
         self::mailFields($section, 'reminderMail');
 
-        $section->checkbox('refundedMailEnabled', 'yiggle_hive.form.email.payment_refunded_mail')->visibleIf(PaymentConditions::ONLINE);
+        $section->switch('refundedMailEnabled', 'yiggle_hive.form.email.payment_refunded_mail')->visibleIf(PaymentConditions::ONLINE);
         self::mailFields($section, 'refundedMail', 'yiggle_hive.form.email.refund_text_info');
     }
 

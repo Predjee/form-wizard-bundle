@@ -58,7 +58,7 @@ final readonly class FormAfterSendingSection implements FormSettingsSectionInter
         $section->richText('successText', 'yiggle_hive.form.success_text')->param('enable_all', true);
         $section->switch('redirectAfterSending', 'yiggle_hive.form.switches.redirect_after_sending')->colspan(6);
         $section->link('successLink', 'yiggle_hive.form.success_link')->colspan(6)->visibleWhen('redirectAfterSending');
-        $section->checkbox('showSummary', 'yiggle_hive.form.show_summary_final_step');
+        $section->switch('showSummary', 'yiggle_hive.form.show_summary_final_step');
     }
 
     /**

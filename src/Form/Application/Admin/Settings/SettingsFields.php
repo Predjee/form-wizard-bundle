@@ -70,16 +70,11 @@ abstract class SettingsFields
     }
 
     /**
-     * An on/off toggle, for a switch that shows or hides the fields that depend on it.
+     * An on/off setting; it stores a boolean.
      */
     public function switch(string $name, string $label): SettingsField
     {
         return $this->field($name, 'checkbox', $label)->param('type', 'toggler');
-    }
-
-    public function checkbox(string $name, string $label): SettingsField
-    {
-        return $this->field($name, 'checkbox', $label);
     }
 
     public function singleSelect(string $name, string $label): SettingsField

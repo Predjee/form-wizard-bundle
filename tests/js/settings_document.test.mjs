@@ -141,9 +141,10 @@ test('options become the schema options Sulu field components read', () => {
   });
 });
 
-test('a toggler checkbox is drawn as a switch', () => {
+test('every checkbox is drawn as a switch', () => {
   assert.equal(isSwitch({ type: 'checkbox', options: { type: 'toggler' } }), true);
-  assert.equal(isSwitch({ type: 'checkbox', options: {} }), false);
+  assert.equal(isSwitch({ type: 'checkbox', options: {} }), true);
+  assert.equal(isSwitch({ type: 'text_line', options: {} }), false);
 });
 
 test('the save state counts changed sections', () => {

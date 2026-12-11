@@ -54,7 +54,7 @@ final readonly class FollowUpSection implements FormSettingsSectionInterface
     {
         $section->title('yiggle_hive.submission.follow_up.title')
             ->help('yiggle_hive.submission.follow_up.info');
-        $section->checkbox(self::FOLLOW_UP, 'yiggle_hive.submission.follow_up.label')
+        $section->switch(self::FOLLOW_UP, 'yiggle_hive.submission.follow_up.label')
             ->help('yiggle_hive.submission.follow_up.hint');
     }
 

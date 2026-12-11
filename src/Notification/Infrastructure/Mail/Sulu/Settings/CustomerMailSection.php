@@ -85,9 +85,9 @@ final readonly class CustomerMailSection implements FormSettingsSectionInterface
                     ->param('scope', 'text_block');
             });
 
-        $section->checkbox('includeFormCopyInCustomerMail', 'yiggle_hive.form.email.include_copy')->colspan(6);
+        $section->switch('includeFormCopyInCustomerMail', 'yiggle_hive.form.email.include_copy')->colspan(6);
         if ($this->payments->offersPrices()) {
-            $section->checkbox('includeReceiptInCustomerMail', 'yiggle_hive.form.email.include_receipt')->colspan(6);
+            $section->switch('includeReceiptInCustomerMail', 'yiggle_hive.form.email.include_receipt')->colspan(6);
         }
     }
 
