@@ -37,8 +37,8 @@ export function selectionFromAttribute(value) {
   return typeof value === 'string' && value !== '' ? value : null;
 }
 
-/** Query string of the list request. */
-export function listQuery({ page, limit, chip, search }) {
+/** Query string of the list request; `filters` are `[name, value]` pairs of the editor's filters. */
+export function listQuery({ page, limit, chip, search, filters = [] }) {
   const query = new URLSearchParams({ page: String(page), limit: String(limit) });
   if (chip && chip !== ALL_CHIP) {
     query.set('chip', chip);
@@ -46,21 +46,24 @@ export function listQuery({ page, limit, chip, search }) {
   if (search) {
     query.set('search', search);
   }
+  for (const [name, value] of filters) {
+    query.append(name, value);
+  }
 
   return query.toString();
 }
 
 /**
- * `'nobody'` when the form has no submissions at all, `'filtered'` when only the chip or search hides them,
- * `null` when there are rows to show.
+ * `'nobody'` when the form has no submissions at all, `'filtered'` when only the view, the search or the filters hide
+ * them, `null` when there are rows to show.
  */
-export function emptyStateOf({ rows, counts, chip, search }) {
+export function emptyStateOf({ rows, counts, chip, search, filtering = false }) {
   if (rows.length > 0) {
     return null;
   }
 
   const all = counts.find((count) => count.key === ALL_CHIP);
-  if (!search && (chip === ALL_CHIP || !chip) && (all === undefined || all.count === 0)) {
+  if (!search && !filtering && (chip === ALL_CHIP || !chip) && (all === undefined || all.count === 0)) {
     return 'nobody';
   }
 

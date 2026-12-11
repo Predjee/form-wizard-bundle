@@ -11,6 +11,7 @@ use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
+use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
@@ -94,7 +95,7 @@ final class VatExportTest extends TestCase
     private function submission(Form $form, SubmissionStatus $status): Submission
     {
         $submission = new Submission($form, 'submission');
-        $submission->recordAnswers($this->data(), SearchText::none());
+        $submission->recordAnswers($this->data(), SearchText::none(), AnswerKeys::none());
         \Yiggle\Hive\Tests\Support\Submission\SubmissionStatuses::put($submission, $status);
 
         return $submission;

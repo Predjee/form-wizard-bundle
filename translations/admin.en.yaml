@@ -564,6 +564,31 @@ yiggle_hive:
       pane: 'Selected person'
       search: 'Search by name, email, reference or answer'
       filters: 'Show'
+      filter:
+        button: Filter
+        button_count: 'Filter ({count})'
+        title: 'Filter people'
+        active: 'Active filters'
+        when: Submitted
+        when_any: 'Any time'
+        when_today: Today
+        when_week: 'This week'
+        when_period: 'A period'
+        from: From
+        to: Until
+        token_today: 'Submitted today'
+        token_week: 'Submitted this week'
+        period_between: 'Submitted {from} – {to}'
+        period_from: 'Submitted from {from}'
+        period_until: 'Submitted until {to}'
+        handled: Handled
+        handled_choice_either: Either
+        handled_choice_yes: Handled
+        handled_choice_no: 'Not handled yet'
+        handled_yes: Handled
+        handled_no: 'Not handled yet'
+        clear: 'Clear filters'
+        done: Done
       chip:
         all: Everything
         to_do: 'To do'
@@ -585,6 +610,7 @@ yiggle_hive:
         on_pages: 'Visitors find it on: {pages}.'
         put_online: 'Put online'
         search: 'Nobody found for “{search}”.'
+        filters: 'Nobody matches these filters.'
         show_all: 'Show everything'
         chip:
           all: 'Nobody found.'

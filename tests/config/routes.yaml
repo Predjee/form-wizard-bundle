@@ -37,6 +37,10 @@ admin_submission_controller:
     resource: ../../src/Submission/UserInterface/Controller/Admin/SubmissionAdminController.php
     type: attribute
 
+admin_inbox_filter_controller:
+    resource: ../../src/Submission/UserInterface/Controller/Admin/InboxFilterController.php
+    type: attribute
+
 admin_cancel_submission_controller:
     resource: ../../src/Submission/UserInterface/Controller/Admin/CancelSubmissionAdminController.php
     type: attribute

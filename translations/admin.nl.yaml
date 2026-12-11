@@ -564,6 +564,31 @@ yiggle_hive:
       pane: 'Geselecteerde persoon'
       search: 'Zoek op naam, e-mail, referentie of antwoord'
       filters: 'Toon'
+      filter:
+        button: Filter
+        button_count: 'Filter ({count})'
+        title: 'Mensen filteren'
+        active: 'Actieve filters'
+        when: Ingestuurd
+        when_any: Altijd
+        when_today: Vandaag
+        when_week: 'Deze week'
+        when_period: 'Een periode'
+        from: Van
+        to: 'Tot en met'
+        token_today: 'Vandaag ingestuurd'
+        token_week: 'Deze week ingestuurd'
+        period_between: 'Ingestuurd {from} – {to}'
+        period_from: 'Ingestuurd vanaf {from}'
+        period_until: 'Ingestuurd tot en met {to}'
+        handled: Afgehandeld
+        handled_choice_either: 'Maakt niet uit'
+        handled_choice_yes: Afgehandeld
+        handled_choice_no: 'Nog niet afgehandeld'
+        handled_yes: Afgehandeld
+        handled_no: 'Nog niet afgehandeld'
+        clear: 'Filters wissen'
+        done: Klaar
       chip:
         all: Alles
         to_do: 'Nog te doen'
@@ -585,6 +610,7 @@ yiggle_hive:
         on_pages: 'Bezoekers vinden het op: {pages}.'
         put_online: 'Online zetten'
         search: 'Niemand gevonden voor “{search}”.'
+        filters: 'Niemand voldoet aan deze filters.'
         show_all: 'Alles tonen'
         chip:
           all: 'Niemand gevonden.'

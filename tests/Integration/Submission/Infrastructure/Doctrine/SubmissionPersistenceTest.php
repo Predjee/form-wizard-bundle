@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Integration\Submission\Infrastructure\Doctrine;
 
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Integration\IntegrationTestCase;
@@ -21,7 +22,7 @@ final class SubmissionPersistenceTest extends IntegrationTestCase
             'step-1' => [
                 'email' => 'x@y.com',
             ],
-        ], SearchText::none());
+        ], SearchText::none(), AnswerKeys::none());
 
         $this->em->persist($form);
         $this->em->persist($sub);

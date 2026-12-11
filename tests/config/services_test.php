@@ -79,6 +79,7 @@ use Yiggle\Hive\Submission\Infrastructure\Sulu\Settings\FollowUpSection;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\CancelSubmissionAdminController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\FieldUsageAdminController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\FormPreviewLinkController;
+use Yiggle\Hive\Submission\UserInterface\Controller\Admin\InboxFilterController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\OptionPlacesAdminController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\SubmissionAdminController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\SubmissionExportController;
@@ -267,6 +268,8 @@ return static function (ContainerConfigurator $container): void {
     $services->set(SubmissionAdminController::class)
         ->tag('controller.service_arguments');
     $services->set(CancelSubmissionAdminController::class)
+        ->tag('controller.service_arguments');
+    $services->set(InboxFilterController::class)
         ->tag('controller.service_arguments');
     $services->load(
         'Yiggle\\Hive\\Submission\\Application\\Admin\\MessageHandler\\',

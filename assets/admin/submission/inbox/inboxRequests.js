@@ -14,6 +14,10 @@ const json = (response) =>
 export const loadList = (formId, query) =>
   fetch(`/admin/api/hive/forms/${encodeURIComponent(formId)}/submissions?${query}`, { credentials: 'same-origin', headers: HEADERS }).then(json);
 
+/** The choice questions of the form the filter panel offers. */
+export const loadFilterQuestions = (formId) =>
+  fetch(`/admin/api/hive/forms/${encodeURIComponent(formId)}/inbox-filters`, { credentials: 'same-origin', headers: HEADERS }).then(json);
+
 export const resendConfirmation = (id) =>
   fetch(`/admin/api/hive/submissions/${encodeURIComponent(id)}/resend-confirmation`, { method: 'POST', credentials: 'same-origin', headers: HEADERS }).then(json);
 

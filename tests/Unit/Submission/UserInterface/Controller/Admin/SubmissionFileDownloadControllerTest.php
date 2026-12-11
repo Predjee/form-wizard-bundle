@@ -8,6 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
@@ -43,7 +44,7 @@ final class SubmissionFileDownloadControllerTest extends TestCase
             'step' => [
                 'upload' => [$file->toArray()],
             ],
-        ], SearchText::none());
+        ], SearchText::none(), AnswerKeys::none());
         $submissions = $this->createStub(SubmissionRepositoryInterface::class);
         $submissions->method('findByUuid')->willReturn($submission);
         $storage = $this->createStub(FileStorageInterface::class);

@@ -5,13 +5,22 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Unit\Submission\Application\Admin\Inbox;
 
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Translation\IdentityTranslator;
+use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
+use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Submission\Application\Admin\Inbox\EverythingInboxFilter;
+use Yiggle\Hive\Submission\Application\Admin\Inbox\InboxAnswerFilters;
 use Yiggle\Hive\Submission\Application\Admin\Inbox\InboxFilters;
 use Yiggle\Hive\Submission\Application\Admin\Inbox\ToDoInboxFilter;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminQueryInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionListFilter;
+use Yiggle\Hive\Submission\Application\Export\ExportFilterFactory;
+use Yiggle\Hive\Submission\Application\Export\SpreadsheetExportWriterInterface;
+use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
+use Yiggle\Hive\Tests\Support\Submission\FieldValueMappers;
 
 final class InboxFiltersTest extends TestCase
 {
@@ -75,7 +84,18 @@ final class InboxFiltersTest extends TestCase
 
     private function filters(SubmissionAdminQueryInterface $queries): InboxFilters
     {
-        return new InboxFilters($queries, new IdentityTranslator(), [new EverythingInboxFilter(), new ToDoInboxFilter()]);
+        $answers = new InboxAnswerFilters(
+            new ExportFilterFactory(
+                new ConditionFieldTypes(new FieldTypeRegistry(new ServiceLocator([]))),
+                new IdentityTranslator(),
+                PaymentProfiles::of(new InMemoryFormPaymentSettings()),
+                $this->createStub(SpreadsheetExportWriterInterface::class),
+            ),
+            FieldValueMappers::choiceAnswers(),
+            new IdentityTranslator(),
+        );
+
+        return new InboxFilters($queries, new IdentityTranslator(), $answers, [new EverythingInboxFilter(), new ToDoInboxFilter()]);
     }
 
     private static function followedUp(): Form

@@ -58,7 +58,7 @@ final readonly class ExportFilterFactory
                     static fn (SubmissionStatus $status): string => $status->value,
                     array_filter($statuses, static fn (SubmissionStatus $status): bool => $status !== SubmissionStatus::Cancelled),
                 )),
-            'fields' => array_values($this->fields($form, $locale)),
+            'fields' => array_values($this->questions($form, $locale)),
         ];
     }
 
@@ -94,42 +94,12 @@ final readonly class ExportFilterFactory
     }
 
     /**
-     * @return list<ExportFieldFilter>
-     */
-    private function fieldFilters(FormInterface $form, mixed $raw): array
-    {
-        if ($raw === null || $raw === '' || $raw === '[]') {
-            return [];
-        }
-
-        $filters = \is_string($raw) ? json_decode($raw, true) : null;
-        if (! \is_array($filters) || ! array_is_list($filters)) {
-            throw new \InvalidArgumentException('Invalid answer filters.');
-        }
-
-        $fields = $this->fields($form);
-        $result = [];
-        foreach ($filters as $filter) {
-            $field = \is_array($filter) && \is_string($filter['key'] ?? null) ? ($fields[$filter['key']] ?? null) : null;
-            $operator = \is_array($filter) && \is_string($filter['operator'] ?? null) ? ConditionOperator::tryFrom($filter['operator']) : null;
-            if ($field === null || $operator === null || ! \in_array($operator->value, $field['operators'], true)) {
-                throw new \InvalidArgumentException('Unknown field or operator in the answer filters.');
-            }
-
-            $reference = $field['group'] === null
-                ? new ConditionFieldReference($field['step'], $field['field'])
-                : new ConditionFieldReference(ConditionFieldReference::CURRENT_ROW, $field['field']);
-
-            $result[] = new ExportFieldFilter($field['step'], new ConditionRule($reference, $operator, $filter['value'] ?? null), $field['group']);
-        }
-
-        return $result;
-    }
-
-    /**
+     * The questions an answer filter may use, by key; options of a type that brings its own are labelled only when a
+     * locale is given.
+     *
      * @return array<string, FilterField>
      */
-    private function fields(FormInterface $form, ?string $locale = null): array
+    public function questions(FormInterface $form, ?string $locale = null): array
     {
         $types = $this->conditionFields->all();
         $fields = [];
@@ -156,6 +126,39 @@ final readonly class ExportFilterFactory
         }
 
         return $fields;
+    }
+
+    /**
+     * @return list<ExportFieldFilter>
+     */
+    private function fieldFilters(FormInterface $form, mixed $raw): array
+    {
+        if ($raw === null || $raw === '' || $raw === '[]') {
+            return [];
+        }
+
+        $filters = \is_string($raw) ? json_decode($raw, true) : null;
+        if (! \is_array($filters) || ! array_is_list($filters)) {
+            throw new \InvalidArgumentException('Invalid answer filters.');
+        }
+
+        $fields = $this->questions($form);
+        $result = [];
+        foreach ($filters as $filter) {
+            $field = \is_array($filter) && \is_string($filter['key'] ?? null) ? ($fields[$filter['key']] ?? null) : null;
+            $operator = \is_array($filter) && \is_string($filter['operator'] ?? null) ? ConditionOperator::tryFrom($filter['operator']) : null;
+            if ($field === null || $operator === null || ! \in_array($operator->value, $field['operators'], true)) {
+                throw new \InvalidArgumentException('Unknown field or operator in the answer filters.');
+            }
+
+            $reference = $field['group'] === null
+                ? new ConditionFieldReference($field['step'], $field['field'])
+                : new ConditionFieldReference(ConditionFieldReference::CURRENT_ROW, $field['field']);
+
+            $result[] = new ExportFieldFilter($field['step'], new ConditionRule($reference, $operator, $filter['value'] ?? null), $field['group']);
+        }
+
+        return $result;
     }
 
     /**

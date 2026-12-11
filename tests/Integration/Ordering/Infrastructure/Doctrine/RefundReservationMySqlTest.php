@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tests\Integration\Ordering\Infrastructure\Doctrine;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Support\Concurrency\MySqlConcurrencyTestCase;
@@ -32,7 +33,7 @@ final class RefundReservationMySqlTest extends MySqlConcurrencyTestCase
 
         $form = new Form('form')->rename('Paid form');
         $submission = new Submission($form, 'submission');
-        $submission->recordAnswers([], SearchText::none());
+        $submission->recordAnswers([], SearchText::none(), AnswerKeys::none());
         $submission->complete();
         $payment = new SubmissionPayment($submission, 2800, 'EUR', 'test', self::PAYMENT);
         $payment->transitionTo(PaymentStatus::Completed);

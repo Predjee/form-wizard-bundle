@@ -1,5 +1,5 @@
 import React from 'react';
-import { action, extendObservable } from 'mobx';
+import { action, extendObservable, observable } from 'mobx';
 import { observer } from 'mobx-react';
 import { Loader } from 'sulu-admin-bundle/components';
 import { withToolbar } from 'sulu-admin-bundle/containers';
@@ -7,11 +7,15 @@ import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
 import { triggerBrowserDownload } from '../../shared/download';
 import { requestOpen } from '../../shared/sectionRequest';
-import { Avatar, Button, ConsequenceDialog, MoneyText, SearchField, ViewChips } from '../../shared/ui';
+import { Avatar, Button, ConsequenceDialog, FilterTokens, MoneyText, SearchField, ViewChips } from '../../shared/ui';
 import ExportDialog from '../ExportDialog';
 import SubmissionDetail from '../SubmissionDetail';
+import FilterPanel from './FilterPanel';
 import RowBadge from './RowBadge';
-import { downloadExport, loadList, removeSubmission } from './inboxRequests';
+import { downloadExport, loadFilterQuestions, loadList, removeSubmission } from './inboxRequests';
+import {
+  NO_FILTERS, filterParameters, filterTokens, isFiltering, withinQuestions, withoutToken,
+} from './inboxFilterState';
 import { ensureInboxStyles } from './inboxStyles';
 import {
   ALL_CHIP,
@@ -36,6 +40,7 @@ const SEARCH_DEBOUNCE_MS = 300;
 const NARROW_QUERY = '(max-width: 899px)';
 const SETTINGS_VIEW = 'yiggle_hive.form_edit.details';
 const KNOWN_CHIPS = ['all', 'to_do', 'awaiting_payment', 'refunded', 'cancelled'];
+const SEARCH_ID = 'hive-inbox-search';
 
 const notify = (type, text) => snackbarStore.add({ type, text }, 6000);
 
@@ -61,6 +66,8 @@ class InboxView extends React.Component {
       page: 1,
       chip: ALL_CHIP,
       search: '',
+      filters: NO_FILTERS,
+      questions: [],
       published: true,
       followUp: false,
       pages: [],
@@ -71,11 +78,19 @@ class InboxView extends React.Component {
       exportOpen: false,
       exporting: false,
       deleteOpen: false,
-    });
+    }, { filters: observable.ref, questions: observable.ref });
 
     this.set = action((values) => Object.assign(this, values));
     this.commitSelection = debounce((id) => this.select(id));
     this.searchLater = debounce(() => this.load(1), SEARCH_DEBOUNCE_MS);
+  }
+
+  get filterQuery() {
+    return filterParameters(this.filters, { followUp: this.followUp });
+  }
+
+  get filtering() {
+    return isFiltering(this.filters);
   }
 
   componentDidMount() {
@@ -83,6 +98,9 @@ class InboxView extends React.Component {
     this.media?.addEventListener('change', this.handleMedia);
     this.set({ narrow: Boolean(this.media?.matches) });
     this.load(1);
+    loadFilterQuestions(this.formId)
+      .then((data) => this.set({ questions: Array.isArray(data.questions) ? data.questions : [] }))
+      .catch(() => {});
   }
 
   componentWillUnmount() {
@@ -117,7 +135,7 @@ class InboxView extends React.Component {
     const request = ++this.request;
     this.set({ loading: true, failed: false });
 
-    loadList(this.formId, listQuery({ page, limit: PAGE_SIZE, chip: this.chip, search: this.search.trim() }))
+    loadList(this.formId, listQuery({ page, limit: PAGE_SIZE, chip: this.chip, search: this.search.trim(), filters: this.filterQuery }))
       .then((data) => {
         if (request !== this.request) {
           return;
@@ -160,6 +178,27 @@ class InboxView extends React.Component {
     this.searchLater();
   };
 
+  // A ticked pill applies at once; typed dates wait like the search does.
+  handleFilters = (filters) => {
+    this.searchLater.cancel();
+    this.set({ filters: withinQuestions(filters, this.questions) });
+    this.load(1);
+  };
+
+  handleFiltersLater = (filters) => {
+    this.set({ filters: withinQuestions(filters, this.questions) });
+    this.searchLater();
+  };
+
+  // The last token gone, focus goes back to the search the tokens sit under.
+  handleRemoveToken = (id) => {
+    const filters = withoutToken(this.filters, id);
+    this.handleFilters(filters);
+    if (!isFiltering(filters)) {
+      window.requestAnimationFrame(() => document.getElementById(SEARCH_ID)?.focus());
+    }
+  };
+
   handleListKeyDown = (event) => {
     const ids = this.rows.map((row) => row.id);
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -200,7 +239,7 @@ class InboxView extends React.Component {
   // and the loaded pages stay.
   handleChanged = (row) => {
     this.set({ rows: replaceRow(this.rows, row) });
-    loadList(this.formId, listQuery({ page: 1, limit: 1, chip: this.chip, search: this.search.trim() }))
+    loadList(this.formId, listQuery({ page: 1, limit: 1, chip: this.chip, search: this.search.trim(), filters: this.filterQuery }))
       .then((data) => this.set({ counts: data.counts ?? this.counts, total: data.total ?? this.total }))
       .catch(() => {});
   };
@@ -286,7 +325,7 @@ class InboxView extends React.Component {
 
     const message = this.search.trim() !== ''
       ? t('empty.search', { search: this.search.trim() })
-      : t(`empty.chip.${KNOWN_CHIPS.includes(this.chip) ? this.chip : 'other'}`);
+      : this.filtering ? t('empty.filters') : t(`empty.chip.${KNOWN_CHIPS.includes(this.chip) ? this.chip : 'other'}`);
 
     return h('div', { className: 'hive-inbox__empty' },
       h('p', null, message),
@@ -294,7 +333,7 @@ class InboxView extends React.Component {
         variant: 'ghost',
         small: true,
         onClick: () => {
-          this.set({ search: '' });
+          this.set({ search: '', filters: NO_FILTERS });
           this.chooseChip(ALL_CHIP);
         },
       }, t('empty.show_all')));
@@ -312,10 +351,21 @@ class InboxView extends React.Component {
   renderList() {
     const locale = this.router.attributes.locale || document.documentElement.lang || undefined;
     const now = Date.now();
-    const empty = this.loading && this.rows.length === 0 ? null : emptyStateOf({ rows: this.rows, counts: this.counts, chip: this.chip, search: this.search.trim() });
+    const empty = this.loading && this.rows.length === 0 ? null : emptyStateOf({ rows: this.rows, counts: this.counts, chip: this.chip, search: this.search.trim(), filtering: this.filtering });
+    const tokens = filterTokens(this.filters, { questions: this.questions, followUp: this.followUp, t, locale });
 
     return h('section', { 'aria-label': t('list'), className: 'yh-card hive-inbox__list' },
-      h(SearchField, { id: 'hive-inbox-search', label: t('search'), value: this.search, onChange: this.handleSearch }),
+      h('div', { className: 'hive-inbox__find' },
+        h(SearchField, { id: SEARCH_ID, label: t('search'), value: this.search, onChange: this.handleSearch }),
+        h(FilterPanel, {
+          filters: this.filters,
+          questions: this.questions,
+          followUp: this.followUp,
+          activeCount: tokens.length,
+          onChange: this.handleFilters,
+          onChangeLater: this.handleFiltersLater,
+        })),
+      h(FilterTokens, { label: t('filter.active'), filters: tokens, onRemove: this.handleRemoveToken }),
       this.renderChips(),
       this.failed
         ? h('p', { role: 'alert', className: 'hive-inbox__error' }, t('load_error'))

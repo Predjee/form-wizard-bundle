@@ -11,6 +11,7 @@ use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
+use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
@@ -169,7 +170,7 @@ final class FieldUsageFunctionalTest extends FunctionalTestCase
     private function submission(Form $form, array $answers): Submission
     {
         $submission = new Submission($form);
-        $submission->recordAnswers($answers, SearchText::none());
+        $submission->recordAnswers($answers, SearchText::none(), AnswerKeys::none());
         $this->em->persist($submission);
 
         return $submission;

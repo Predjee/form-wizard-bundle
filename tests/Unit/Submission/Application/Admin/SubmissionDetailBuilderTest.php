@@ -22,6 +22,7 @@ use Yiggle\Hive\Submission\Application\Admin\SectionActionTone;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailBuilder;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailContributorInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
+use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Submission\Domain\Model\FormDefinitionRecord;
 use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
@@ -180,7 +181,7 @@ final class SubmissionDetailBuilderTest extends TestCase
                     ],
                 ],
             ],
-        ], SearchText::none());
+        ], SearchText::none(), AnswerKeys::none());
 
         $fieldTypes = $this->createStub(FieldTypeRegistryInterface::class);
         $fieldTypes->method('takesAnswers')->willReturn(true);
@@ -226,7 +227,7 @@ final class SubmissionDetailBuilderTest extends TestCase
             'step' => [
                 'name' => 'Ann',
             ],
-        ], SearchText::none());
+        ], SearchText::none(), AnswerKeys::none());
         $field->relabel('Given name');
 
         $fieldTypes = $this->createStub(FieldTypeRegistryInterface::class);
@@ -271,7 +272,7 @@ final class SubmissionDetailBuilderTest extends TestCase
             'contact' => [
                 'email' => 'person@example.test',
             ],
-        ], SearchText::none());
+        ], SearchText::none(), AnswerKeys::none());
 
         /** @var list<array<string, mixed>> $sections */
         $sections = $this->builder($contributors)->build($submission, 'en')['sections'];

@@ -17,6 +17,7 @@ use Yiggle\Hive\Submission\Application\FieldValue\DateAnswer;
 use Yiggle\Hive\Submission\Application\Receipt\NoStoredReceipts;
 use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
 use Yiggle\Hive\Submission\Application\Search\AnswerSearchText;
+use Yiggle\Hive\Submission\Application\Search\ChoiceAnswers;
 use Yiggle\Hive\Submission\Domain\Event\SubmissionCreatedEvent;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -40,6 +41,7 @@ final readonly class SubmissionCreator implements SubmissionCreatorInterface
         private ConditionEvaluatorInterface $conditionEvaluator,
         private CompletionGateInterface $completionGate,
         private AnswerSearchText $searchText,
+        private ChoiceAnswers $choices,
         private ?UploadFinalizer $uploads = null,
         private ?CapacityService $capacity = null,
         #[AutowireIterator(SubmittedDataProcessorInterface::TAG)]
@@ -66,7 +68,7 @@ final readonly class SubmissionCreator implements SubmissionCreatorInterface
             $submission->answeredAgainst($this->definitions->current($form));
         }
         $answers = DateAnswer::storable($this->uploads?->finalize($form, $submittedData, $submission->getUuid()) ?? $submittedData);
-        $submission->recordAnswers($answers, $this->searchText->of($submission->getDefinition(), $answers));
+        $submission->recordAnswers($answers, $this->searchText->of($submission->getDefinition(), $answers), $this->choices->keysOf($submission->getDefinition(), $answers));
         $receipt = $this->priceCalculator->getReceipt($form, $submittedData);
         $submission->price($receipt->getTotalMinor(), $currency);
         $submission->returnTo($returnUrl);

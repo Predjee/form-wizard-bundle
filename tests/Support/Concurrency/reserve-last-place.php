@@ -13,6 +13,7 @@ use Yiggle\Hive\Submission\Application\Availability\FormPlacesAvailability;
 use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityExceeded;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
+use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
@@ -47,7 +48,7 @@ try {
         // Gives the other visitor time to count as well, which only the lock prevents.
         usleep(500_000);
         $submission = new Submission($form, $submissionUuid);
-        $submission->recordAnswers([], SearchText::none());
+        $submission->recordAnswers([], SearchText::none(), AnswerKeys::none());
         $submission->awaitPayment();
         $em->persist($submission);
         $em->flush();

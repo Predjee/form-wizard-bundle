@@ -48,6 +48,10 @@ test('a next page adds only rows that are not shown yet', () => {
 test('the list request leaves out the default chip and an empty search', () => {
   assert.equal(listQuery({ page: 1, limit: 30, chip: ALL_CHIP, search: '' }), 'page=1&limit=30');
   assert.equal(listQuery({ page: 2, limit: 30, chip: 'to_do', search: 'an@example.test' }), 'page=2&limit=30&chip=to_do&search=an%40example.test');
+  assert.equal(
+    listQuery({ page: 1, limit: 30, chip: ALL_CHIP, search: '', filters: [['filter[answers][s::ticket][]', 'adult'], ['filter[answers][s::ticket][]', 'child']] }),
+    'page=1&limit=30&filter%5Banswers%5D%5Bs%3A%3Aticket%5D%5B%5D=adult&filter%5Banswers%5D%5Bs%3A%3Aticket%5D%5B%5D=child',
+  );
 });
 
 test('an empty form and an empty filter get different empty states', () => {
@@ -57,6 +61,7 @@ test('an empty form and an empty filter get different empty states', () => {
   assert.equal(emptyStateOf({ rows: [], counts: none, chip: ALL_CHIP, search: '' }), 'nobody');
   assert.equal(emptyStateOf({ rows: [], counts: some, chip: 'refunded', search: '' }), 'filtered');
   assert.equal(emptyStateOf({ rows: [], counts: none, chip: ALL_CHIP, search: 'x' }), 'filtered');
+  assert.equal(emptyStateOf({ rows: [], counts: none, chip: ALL_CHIP, search: '', filtering: true }), 'filtered');
   assert.equal(emptyStateOf({ rows: [{ id: 'a' }], counts: some, chip: ALL_CHIP, search: '' }), null);
 });
 

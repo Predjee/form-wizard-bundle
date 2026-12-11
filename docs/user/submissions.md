@@ -26,9 +26,18 @@ next to the reference at the top of the right side.
   answers in each row of a repeatable group. With more words, each word must occur somewhere, so a full name finds a
   first and last name asked apart. Uploaded files and the internal note are not searched, and an anonymised person is
   no longer found by their old answers. The search runs within one form.
-- **Views** above the list show how many people each one holds; one of them is always picked, following the search: *Everything*, *To do*
-  (not handled yet, on a form that follows up its submissions), *Cancelled* and, with payments, *Awaiting payment*
-  and *Refunded*.
+- **Filter** next to the search narrows the list further:
+  - *Submitted*: any time, today, this week (from Monday) or a period you pick, both days included.
+  - *Handled*: either, handled or not handled yet, on a form that follows up its submissions.
+  - Each choice question of the form, with its options as pills. Tick more options of one question to see anyone
+    who chose one of them; filters on different questions must all match. A choice inside a repeatable group
+    matches when any row has it. Questions with a long built-in list, such as a country, are not offered.
+
+  Each active filter shows as a token under the search; its **×** removes it, and *Clear filters* in the panel
+  removes them all. *Escape* closes the panel.
+- **Views** above the list show how many people each one holds; one of them is always picked, following the search
+  and the filters: *Everything*, *To do* (not handled yet, on a form that follows up its submissions), *Cancelled*
+  and, with payments, *Awaiting payment* and *Refunded*.
 - **Load more** at the bottom adds the next people; there are no page numbers.
 - **Keyboard:** ↑ and ↓ move through the list and the right side follows; *Home* and *End* jump to the first and last
   person. *Enter* or *Tab* moves into the person's details, *Escape* goes back to the list.

@@ -12,6 +12,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpKernel\KernelInterface;
+use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Tests\Kernel\IsolatedKernel;
 use Yiggle\Hive\Tests\Kernel\MinimalTestKernel;
 use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
@@ -25,6 +26,8 @@ use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
  */
 final class MySqlMigrationTest extends TestCase
 {
+    private const string ANSWERED_STEP = '0192e7a0-0000-7000-8000-00000000a002';
+
     private Connection $connection;
 
     protected function setUp(): void
@@ -116,7 +119,8 @@ final class MySqlMigrationTest extends TestCase
             self::assertIsString($submission['definition_hash'], 'Every submission keeps a definition.');
             self::assertMatchesRegularExpression('/^[2-9A-Z]{4}-[2-9A-Z]{4}$/', (string) $submission['reference'], 'Every submission gets a reference.');
             self::assertMatchesRegularExpression('/^' . preg_quote(mb_strtolower((string) $submission['reference']), '/') . '( |$)/', (string) $submission['search_text'], 'Every submission is found by its reference.');
-            unset($after['hive_submission'][$index]['definition_hash'], $after['hive_submission'][$index]['reference'], $after['hive_submission'][$index]['search_text']);
+            self::assertIsString($submission['answer_keys'], 'Every submission keeps the choices the inbox filters on.');
+            unset($after['hive_submission'][$index]['definition_hash'], $after['hive_submission'][$index]['reference'], $after['hive_submission'][$index]['search_text'], $after['hive_submission'][$index]['answer_keys']);
         }
         $ada = (string) $this->connection->fetchOne("SELECT search_text FROM hive_submission WHERE uuid = '01a237a9-4b4c-76d0-80ae-32386a68a57b'");
         foreach (['ada lovelace', 'ada@example.test', 'adult', 'ada medium byron large'] as $shown) {
@@ -124,6 +128,10 @@ final class MySqlMigrationTest extends TestCase
         }
         foreach (['fullname', 'participants', '0192e7a0', 'm l'] as $hidden) {
             self::assertStringNotContainsString($hidden, $ada, 'Names, step ids and option values are not searched.');
+        }
+        $adaChoices = (string) $this->connection->fetchOne("SELECT answer_keys FROM hive_submission WHERE uuid = '01a237a9-4b4c-76d0-80ae-32386a68a57b'");
+        foreach ([['ticket', 'adult'], ['lunch', '1'], ['participants::size', 'm'], ['participants::size', 'l']] as [$question, $value]) {
+            self::assertStringContainsString(AnswerKeys::needle(self::ANSWERED_STEP . '::' . $question, $value), $adaChoices, 'A choice is found by the inbox filter.');
         }
         $handledForms = array_column(array_filter($after['hive_submission'], static fn (array $row): bool => $row['handled_at'] !== null), 'form_uuid');
         self::assertNotSame([], $handledForms, 'The 0.5 database has a handled submission.');

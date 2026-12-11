@@ -16,6 +16,7 @@ final readonly class SubmissionListFilter
     /**
      * @param list<SubmissionStatus> $statuses
      * @param list<string>|null $uuids only these submissions; null does not restrict
+     * @param array<string, non-empty-list<string>> $answers per question one of these values; every question must match
      */
     public function __construct(
         public array $statuses = [],
@@ -23,12 +24,49 @@ final readonly class SubmissionListFilter
         public ?\DateTimeImmutable $until = null,
         public ?bool $handled = null,
         public ?array $uuids = null,
+        public array $answers = [],
     ) {
+    }
+
+    public static function nothing(): self
+    {
+        return new self(uuids: []);
     }
 
     public function matchesNothing(): bool
     {
         return $this->uuids === [];
+    }
+
+    /**
+     * Only what both filters let through, e.g. a view of the inbox narrowed by the editor's filters.
+     */
+    public function and(self $other): self
+    {
+        $statuses = match (true) {
+            $this->statuses === [] => $other->statuses,
+            $other->statuses === [] => $this->statuses,
+            default => array_values(array_filter($this->statuses, static fn (SubmissionStatus $status): bool => \in_array($status, $other->statuses, true))),
+        };
+        $answers = $this->answers;
+        foreach ($other->answers as $question => $values) {
+            $answers[$question] = isset($answers[$question]) ? array_values(array_intersect($answers[$question], $values)) : $values;
+        }
+        $conflicting = ($this->statuses !== [] && $other->statuses !== [] && $statuses === [])
+            || ($this->handled !== null && $other->handled !== null && $this->handled !== $other->handled)
+            || \in_array([], $answers, true);
+        if ($conflicting) {
+            return self::nothing();
+        }
+
+        return new self(
+            $statuses,
+            self::later($this->from, $other->from),
+            self::earlier($this->until, $other->until),
+            $this->handled ?? $other->handled,
+            $this->uuids === null || $other->uuids === null ? $this->uuids ?? $other->uuids : array_values(array_intersect($this->uuids, $other->uuids)),
+            $answers,
+        );
     }
 
     /**
@@ -67,6 +105,16 @@ final readonly class SubmissionListFilter
                 default => null,
             },
         );
+    }
+
+    private static function later(?\DateTimeImmutable $one, ?\DateTimeImmutable $other): ?\DateTimeImmutable
+    {
+        return $one === null || $other === null ? $one ?? $other : max($one, $other);
+    }
+
+    private static function earlier(?\DateTimeImmutable $one, ?\DateTimeImmutable $other): ?\DateTimeImmutable
+    {
+        return $one === null || $other === null ? $one ?? $other : min($one, $other);
     }
 
     private static function day(mixed $value): ?\DateTimeImmutable

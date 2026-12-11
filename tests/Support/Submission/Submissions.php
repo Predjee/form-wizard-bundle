@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Support\Submission;
 
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
@@ -21,7 +22,7 @@ final class Submissions
     public static function make(FormInterface $form, ?string $uuid = null, array $data = [], SubmissionStatus $status = SubmissionStatus::Submitted, ?int $totalMinor = null, ?string $returnUrl = null): Submission
     {
         $submission = new Submission(Form::of($form), $uuid);
-        $submission->recordAnswers($data, SearchText::none());
+        $submission->recordAnswers($data, SearchText::none(), AnswerKeys::none());
         if ($totalMinor !== null) {
             $submission->price($totalMinor, 'EUR');
         }

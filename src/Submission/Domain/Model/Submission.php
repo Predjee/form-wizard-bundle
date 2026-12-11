@@ -68,6 +68,9 @@ final class Submission implements SubmissionInterface
     #[ORM\Column(name: 'search_text', type: 'text')]
     private string $searchText;
 
+    #[ORM\Column(name: 'answer_keys', type: 'text')]
+    private string $answerKeys;
+
     public function __construct(
         #[ORM\ManyToOne(targetEntity: Form::class)]
         #[ORM\JoinColumn(name: 'form_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
@@ -77,6 +80,7 @@ final class Submission implements SubmissionInterface
         $this->uuid = $uuid ?: Uuid::v7()->toRfc4122();
         $this->reference = SubmissionReference::generate()->value;
         $this->searchText = SearchText::of($this->reference)->value;
+        $this->answerKeys = AnswerKeys::none()->value;
         $this->createdAt = new \DateTimeImmutable();
         $this->status = SubmissionStatus::Submitted;
     }
@@ -113,16 +117,17 @@ final class Submission implements SubmissionInterface
     }
 
     /**
-     * The answers by step, stored as the visitor gave them, with the text the inbox search finds them by; they no
-     * longer change once the submission is final.
+     * The answers by step, stored as the visitor gave them, with the text the inbox search finds them by and the
+     * choices the inbox filters on; they no longer change once the submission is final.
      *
      * @param array<string, mixed> $data
      */
-    public function recordAnswers(array $data, SearchText $searchText): void
+    public function recordAnswers(array $data, SearchText $searchText, AnswerKeys $answerKeys): void
     {
         $this->assertOpen();
         $this->data = $data;
         $this->searchText = SearchText::of($this->reference)->and($searchText)->value;
+        $this->answerKeys = $answerKeys->value;
     }
 
     /**
@@ -296,6 +301,7 @@ final class Submission implements SubmissionInterface
     {
         $this->data = [];
         $this->searchText = SearchText::of($this->reference)->value;
+        $this->answerKeys = AnswerKeys::none()->value;
         $this->returnUrl = null;
         $this->internalNote = null;
     }

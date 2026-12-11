@@ -17,6 +17,7 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionAnswerSourceInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionListFilter;
 use Yiggle\Hive\Submission\Application\Export\SubmissionExportFilter;
 use Yiggle\Hive\Submission\Application\Export\SubmissionExportSourceInterface;
+use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Submission\Domain\Model\FormDefinitionRecord;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -298,6 +299,17 @@ final class SubmissionRepository extends ServiceEntityRepository implements Subm
         }
         if ($filter->handled !== null) {
             $condition->add(new Comparison('s.handledAt', $filter->handled ? 'IS NOT' : 'IS', 'NULL'));
+        }
+        $index = 0;
+        foreach ($filter->answers as $question => $values) {
+            ++$index;
+            $anyOf = $qb->expr()->orX();
+            foreach ($values as $valueIndex => $value) {
+                $parameter = $prefix . 'answer' . $index . '_' . $valueIndex;
+                $anyOf->add(new Comparison('s.answerKeys', 'LIKE', ':' . $parameter));
+                $qb->setParameter($parameter, self::like(AnswerKeys::needle($question, $value)));
+            }
+            $condition->add($anyOf);
         }
 
         return $condition->count() === 0 ? null : $condition;

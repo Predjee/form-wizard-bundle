@@ -10,6 +10,7 @@ use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Application\Search\AnswerSearchText;
+use Yiggle\Hive\Submission\Application\Search\ChoiceAnswers;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\CountryFieldTypeHandler;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\DateFieldTypeHandler;
 
@@ -26,6 +27,11 @@ final class FieldValueMappers
     public static function searchText(): AnswerSearchText
     {
         return new AnswerSearchText(self::core(), self::registry(), new IdentityTranslator());
+    }
+
+    public static function choiceAnswers(): ChoiceAnswers
+    {
+        return new ChoiceAnswers(self::registry());
     }
 
     private static function registry(): FieldTypeRegistry

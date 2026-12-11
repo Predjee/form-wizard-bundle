@@ -11,6 +11,7 @@ use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Submission\Application\Search\AnswerSearchText;
+use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 
 /**
@@ -113,7 +114,7 @@ final class SearchableInbox
             $data = [
                 self::STEP => $answers,
             ];
-            $submission->recordAnswers($data, $searchText->of($submission->getDefinition(), $data));
+            $submission->recordAnswers($data, $searchText->of($submission->getDefinition(), $data), AnswerKeys::none());
             if ($uuid === 'erased') {
                 $submission->anonymize();
             }

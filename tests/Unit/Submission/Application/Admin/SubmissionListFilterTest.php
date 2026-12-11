@@ -75,6 +75,60 @@ final class SubmissionListFilterTest extends TestCase
         ], new Form('form'));
     }
 
+    public function testCombinedFiltersLetThroughOnlyWhatBothLetThrough(): void
+    {
+        $combined = new SubmissionListFilter(
+            [SubmissionStatus::Completed, SubmissionStatus::Cancelled],
+            from: new \DateTimeImmutable('2026-01-01'),
+            uuids: ['a', 'b'],
+            answers: [
+                'step::ticket' => ['adult', 'child'],
+            ],
+        )->and(new SubmissionListFilter(
+            [SubmissionStatus::Cancelled],
+            from: new \DateTimeImmutable('2026-02-01'),
+            until: new \DateTimeImmutable('2026-03-01'),
+            handled: false,
+            uuids: ['b', 'c'],
+            answers: [
+                'step::ticket' => ['adult'],
+                'step::lunch' => ['1'],
+            ],
+        ));
+
+        self::assertEquals(new SubmissionListFilter(
+            [SubmissionStatus::Cancelled],
+            new \DateTimeImmutable('2026-02-01'),
+            new \DateTimeImmutable('2026-03-01'),
+            false,
+            ['b'],
+            [
+                'step::ticket' => ['adult'],
+                'step::lunch' => ['1'],
+            ],
+        ), $combined);
+    }
+
+    /**
+     * @return iterable<string, array{SubmissionListFilter, SubmissionListFilter}>
+     */
+    public static function conflicts(): iterable
+    {
+        yield 'statuses' => [new SubmissionListFilter([SubmissionStatus::Completed]), new SubmissionListFilter([SubmissionStatus::Cancelled])];
+        yield 'handled' => [new SubmissionListFilter(handled: true), new SubmissionListFilter(handled: false)];
+        yield 'answers' => [new SubmissionListFilter(answers: [
+            'step::ticket' => ['adult'],
+        ]), new SubmissionListFilter(answers: [
+            'step::ticket' => ['child'],
+        ])];
+    }
+
+    #[DataProvider('conflicts')]
+    public function testConflictingFiltersMatchNothing(SubmissionListFilter $one, SubmissionListFilter $other): void
+    {
+        self::assertTrue($one->and($other)->matchesNothing());
+    }
+
     /**
      * @return iterable<string, array{mixed, ?bool}>
      */

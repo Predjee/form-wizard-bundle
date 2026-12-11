@@ -17,6 +17,7 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
 use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
+use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionReference;
 
@@ -858,6 +859,11 @@ final class Version20261215120000 extends AbstractMigration
     private const array YES_NO_FIELD_TYPES = ['checkbox', 'checkbox_with_price', 'consent'];
 
     /**
+     * Field types whose answers the inbox filters on, as ChoiceAnswers finds them among the 0.5 types.
+     */
+    private const array CHOICE_FIELD_TYPES = ['choice_with_price', 'radio_with_price'];
+
+    /**
      * Field type keys that changed name.
      *
      * @var array<non-empty-string, non-empty-string>
@@ -1000,6 +1006,10 @@ final class Version20261215120000 extends AbstractMigration
                     Types::TEXT, [
                         'notnull' => false,
                     ]],
+                'answer_keys' => [
+                    Types::TEXT, [
+                        'notnull' => false,
+                    ]],
             ],
             'fw_form_payment_settings' => [
                 ...self::BUYER_SETTINGS_COLUMNS,
@@ -1060,13 +1070,14 @@ final class Version20261215120000 extends AbstractMigration
     }
 
     /**
-     * Every submission gets the short reference people read out, unique like that of a new one, and the text the inbox
-     * search finds it by: the reference and its answers as the editor reads them.
+     * Every submission gets the short reference people read out, unique like that of a new one, the text the inbox
+     * search finds it by (the reference and its answers as the editor reads them) and the choices the inbox filters on.
      */
     private function submissionReferences(): void
     {
         $taken = [];
         $steps = [];
+        $definitions = [];
         $after = null;
         do {
             $batch = $after === null
@@ -1083,9 +1094,18 @@ final class Version20261215120000 extends AbstractMigration
                 $formUuid = (string) $row['form_uuid'];
                 $steps[$formUuid] ??= $this->stepDefinitions($formUuid);
                 $data = json_decode((string) $row['data'], true, flags: \JSON_THROW_ON_ERROR);
-                $this->addSql('UPDATE fw_submission SET reference = ?, search_text = ? WHERE uuid = ?', [
+                $answers = \is_array($data) ? $data : [];
+                $this->addSql('UPDATE fw_submission SET reference = ?, search_text = ?, answer_keys = ? WHERE uuid = ?', [
                     $reference,
-                    SearchText::of($reference, ...self::answerTexts($steps[$formUuid], \is_array($data) ? $data : []))->value,
+                    SearchText::of($reference, ...self::answerTexts($steps[$formUuid], $answers))->value,
+                    AnswerKeys::of(
+                        $definitions[$formUuid] ??= FormDefinition::fromArray([
+                            'formUuid' => $formUuid,
+                            'steps' => $steps[$formUuid],
+                        ]),
+                        $answers,
+                        static fn (string $type): bool => \in_array($type, self::CHOICE_FIELD_TYPES, true),
+                    )->value,
                     $row['uuid'],
                 ]);
                 $after = [(string) $row['created_at'], (string) $row['uuid']];
@@ -1173,6 +1193,9 @@ final class Version20261215120000 extends AbstractMigration
                 $columnEditor->setNotNull(true);
             });
             $editor->modifyColumnByUnquotedName('search_text', static function (ColumnEditor $columnEditor): void {
+                $columnEditor->setNotNull(true);
+            });
+            $editor->modifyColumnByUnquotedName('answer_keys', static function (ColumnEditor $columnEditor): void {
                 $columnEditor->setNotNull(true);
             });
         })->create();

@@ -1,4 +1,6 @@
-import { color, ensureStylesheet, focusRing, font, fontSize, motion, radius, shadow, space } from '../../shared/ui';
+import {
+  color, controlHeight, ensureStylesheet, focusRing, font, fontSize, motion, radius, shadow, space,
+} from '../../shared/ui';
 
 // Layout, row states, the pane header and the timeline of the inbox: what inline styles cannot express.
 const INBOX_CSS = `
@@ -15,6 +17,25 @@ const INBOX_CSS = `
 .hive-inbox__hint { margin: 0; padding: ${space.xl}px; color: ${color.muted}; }
 .hive-inbox__error { margin: 0; color: ${color.bad}; }
 .hive-inbox__back { padding: ${space.m}px ${space.l}px 0; }
+
+.hive-inbox__find { display: flex; align-items: center; gap: ${space.s}px; }
+.hive-inbox__find .yh-search { flex: 1; min-width: 0; }
+
+.yh-popover:has(.hive-filter) { width: 380px; }
+.hive-filter { display: grid; gap: 18px; max-height: min(60vh, 560px); margin: 0 -${space.s}px; padding: 2px ${space.s}px; overflow-y: auto; }
+.hive-filter__group { min-width: 0; margin: 0; padding: 0; border: 0; }
+.hive-filter__legend { margin: 0 0 ${space.s}px; padding: 0; color: ${color.ink}; font-size: ${fontSize.small}px; font-weight: 700; }
+.hive-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.hive-pill { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: ${controlHeight.small}px; padding: 0 14px; border: 1px solid ${color.lineStrong}; border-radius: ${radius.pill}px; background: ${color.paper}; color: ${color.ink}; font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color ${motion.duration} ease, border-color ${motion.duration} ease; }
+.hive-pill:hover { border-color: ${color.ink}; }
+.hive-pill__input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.hive-pill:has(.hive-pill__input:checked) { padding-left: 10px; border-color: ${color.accent}; background: ${color.accentWash}; }
+.hive-pill:has(.hive-pill__input:focus-visible) { outline: ${focusRing.outline}; outline-offset: ${focusRing.offset}; box-shadow: ${focusRing.halo}; }
+.hive-filter__period { display: grid; grid-template-columns: 1fr 1fr; gap: ${space.s}px; margin-top: -${space.s}px; }
+.hive-filter__date { display: grid; gap: ${space.xs}px; color: ${color.muted}; font-size: ${fontSize.small}px; font-weight: 600; }
+.hive-filter__input { box-sizing: border-box; width: 100%; min-height: ${controlHeight.small + 4}px; margin: 0; padding: 0 10px; border: 1px solid ${color.lineStrong}; border-radius: ${radius.field}px; background: ${color.paper}; color: ${color.ink}; font: inherit; font-size: 14px; }
+.hive-filter__input:focus { border-color: ${color.ink}; outline: none; box-shadow: ${focusRing.halo}; }
+.hive-filter__actions { position: sticky; bottom: -2px; display: flex; justify-content: flex-end; gap: ${space.s}px; padding: ${space.s}px 0 2px; border-top: 1px solid ${color.line}; background: ${color.paper}; }
 
 .hive-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: ${space.m}px; align-items: center; padding: ${space.m}px 14px; border: 1px solid transparent; border-radius: ${radius.card - 4}px; cursor: pointer; transition: background-color ${motion.duration} ease, border-color ${motion.duration} ease, transform 250ms ${motion.ease}; }
 .hive-row:hover { background: ${color.canvas}; transform: translateX(2px); }
@@ -80,12 +101,16 @@ const INBOX_CSS = `
 .hive-note:disabled { background: ${color.canvas}; cursor: not-allowed; }
 .hive-note__save { display: flex; justify-content: flex-end; margin-top: ${space.s}px; }
 
+@media (max-width: 480px) {
+  .yh-popover:has(.hive-filter) { width: auto; }
+  .hive-filter { max-height: none; }
+}
 @media (max-width: 899px) {
   .hive-inbox__rows { max-height: none; }
   .hive-detail__head, .hive-detail__blocks { padding: ${space.l}px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hive-row { transition: none; }
+  .hive-row, .hive-pill { transition: none; }
   .hive-row:hover { transform: none; }
 }
 `;

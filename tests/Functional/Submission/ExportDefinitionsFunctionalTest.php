@@ -9,6 +9,7 @@ use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Submission\Domain\Model\FormDefinitionRecord;
 use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
@@ -92,7 +93,7 @@ final class ExportDefinitionsFunctionalTest extends FunctionalTestCase
         $submission->answeredAgainst($definition);
         $submission->recordAnswers([
             'changing-step' => $answers,
-        ], SearchText::none());
+        ], SearchText::none(), AnswerKeys::none());
         $this->em->persist($definition);
         $this->em->persist($submission);
         $this->em->flush();

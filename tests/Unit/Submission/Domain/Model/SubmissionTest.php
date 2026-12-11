@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Unit\Submission\Domain\Model;
 
 use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Submission\Domain\Model\FollowUpIsOff;
 use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
@@ -20,7 +21,7 @@ final class SubmissionTest extends TestCase
             'step' => [
                 'name' => 'Ann',
             ],
-        ], SearchText::none());
+        ], SearchText::none(), AnswerKeys::none());
         $submission->price(1250, 'eur');
         $submission->returnTo('');
 
@@ -36,7 +37,7 @@ final class SubmissionTest extends TestCase
         $submission->complete();
 
         $this->expectException(\DomainException::class);
-        $submission->recordAnswers([], SearchText::none());
+        $submission->recordAnswers([], SearchText::none(), AnswerKeys::none());
     }
 
     public function testACompletedSubmissionKeepsItsPrice(): void
@@ -65,7 +66,7 @@ final class SubmissionTest extends TestCase
             'step' => [
                 'name' => 'Ann',
             ],
-        ], SearchText::none());
+        ], SearchText::none(), AnswerKeys::none());
         $submission->complete();
         $completedAt = $submission->getCompletedAt();
 
@@ -105,7 +106,7 @@ final class SubmissionTest extends TestCase
         $submission->cancel();
 
         $this->expectException(\DomainException::class);
-        $submission->recordAnswers([], SearchText::none());
+        $submission->recordAnswers([], SearchText::none(), AnswerKeys::none());
     }
 
     public function testAPriceIsNeverNegative(): void
@@ -130,7 +131,7 @@ final class SubmissionTest extends TestCase
             'step' => [
                 'name' => 'Ann',
             ],
-        ], SearchText::none());
+        ], SearchText::none(), AnswerKeys::none());
         $submission->returnTo('https://example.test/form');
         $submission->complete();
         $submission->markHandled(new \DateTimeImmutable('2026-01-01 10:00'));
@@ -150,7 +151,7 @@ final class SubmissionTest extends TestCase
     public function testAnswersAreFoundByTheirTextUntilTheyAreErased(): void
     {
         $submission = new Submission(new Form('form'));
-        $submission->recordAnswers([], SearchText::of('Daniëlle  JANSEN'));
+        $submission->recordAnswers([], SearchText::of('Daniëlle  JANSEN'), AnswerKeys::none());
 
         self::assertSame(mb_strtolower($submission->getReference()) . ' daniëlle jansen', $submission->getSearchText());
 

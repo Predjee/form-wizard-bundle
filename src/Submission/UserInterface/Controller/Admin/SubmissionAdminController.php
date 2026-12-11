@@ -32,7 +32,6 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminQueryInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailBuilder;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionListColumns;
-use Yiggle\Hive\Submission\Application\Admin\SubmissionListFilter;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionNotFound;
 use Yiggle\Hive\Submission\Domain\Model\FollowUpIsOff;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -78,15 +77,12 @@ final class SubmissionAdminController extends AbstractController implements Secu
         $limit = min(self::MAX_LIMIT, max(1, $request->query->getInt('limit', self::DEFAULT_LIMIT)));
         $search = trim($request->query->getString('search'));
         $search = $search !== '' ? $search : null;
-        // The inbox sends a chip; other API callers filter by status, period and handled with `filter[...]`.
-        $chip = $request->query->getString('chip');
         try {
-            $filter = $chip !== ''
-                ? $this->inboxFilters->filterFor($chip, $form)
-                : SubmissionListFilter::fromQuery($request->query->all('filter'), $form);
-        } catch (FollowUpIsOff $exception) {
+            $narrowing = $this->inboxFilters->narrowing($form, $request->query->all('filter'));
+        } catch (FollowUpIsOff|\InvalidArgumentException $exception) {
             throw new BadRequestHttpException($exception->getMessage(), $exception);
         }
+        $filter = $this->inboxFilters->filterFor($request->query->getString('chip'), $form, $narrowing);
         $result = $this->queries->findPageForForm($form->getUuid(), $page, $limit, $search, $filter);
         $locale = $request->getLocale();
         $columns = $this->columns->for($result['items'], $locale);
@@ -102,7 +98,7 @@ final class SubmissionAdminController extends AbstractController implements Secu
             'page' => $page,
             'pages' => max(1, (int) ceil($result['total'] / $limit)),
             'limit' => $limit,
-            'counts' => $this->inboxFilters->counts($form, $search, $locale),
+            'counts' => $this->inboxFilters->counts($form, $search, $locale, $narrowing),
             'form' => [
                 'published' => $form->isPublished(),
                 'followUp' => $form->followsUpSubmissions(),

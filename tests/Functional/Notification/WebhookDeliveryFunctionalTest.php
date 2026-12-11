@@ -22,6 +22,7 @@ use Yiggle\Hive\Notification\Application\Webhook\MessageHandler\SendWebhookHandl
 use Yiggle\Hive\Notification\Application\Webhook\Payload\WebhookPayloadBuilder;
 use Yiggle\Hive\Notification\Domain\Model\WebhookAttempt;
 use Yiggle\Hive\Notification\Infrastructure\Webhook\Doctrine\WebhookAttemptRepository;
+use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
@@ -242,7 +243,7 @@ final class WebhookDeliveryFunctionalTest extends FunctionalTestCase
             'form-step' => [
                 'name' => 'Ada',
             ],
-        ], SearchText::none());
+        ], SearchText::none(), AnswerKeys::none());
 
         $this->em->persist($field);
         $this->em->persist($form);

@@ -65,6 +65,7 @@ final class SubmissionCreatorTest extends TestCase
                 ]),
             ]),
             searchText: FieldValueMappers::searchText(),
+            choices: FieldValueMappers::choiceAnswers(),
             completionGate: $this->paymentCompletionGate($this->createStub(PaymentInitiatorInterface::class), new InMemoryFormPaymentSettings()),
         );
 
@@ -113,6 +114,7 @@ final class SubmissionCreatorTest extends TestCase
                 ]),
             ]),
             searchText: FieldValueMappers::searchText(),
+            choices: FieldValueMappers::choiceAnswers(),
             completionGate: $this->paymentCompletionGate($this->createStub(PaymentInitiatorInterface::class), $paymentSettings),
         );
 
