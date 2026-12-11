@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Submission\Application\Admin\Inbox;
+
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionListFilter;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+
+/**
+ * @internal
+ */
+#[AsTaggedItem(priority: 30)]
+final readonly class CancelledInboxFilter implements InboxFilterInterface
+{
+    #[\Override]
+    public function key(): string
+    {
+        return 'cancelled';
+    }
+
+    #[\Override]
+    public function label(): string
+    {
+        return 'yiggle_hive.submission.inbox.chip.cancelled';
+    }
+
+    #[\Override]
+    public function filter(string $formUuid): SubmissionListFilter
+    {
+        return new SubmissionListFilter([SubmissionStatus::Cancelled]);
+    }
+}

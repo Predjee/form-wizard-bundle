@@ -37,6 +37,10 @@ admin_submission_controller:
     resource: ../../src/Submission/UserInterface/Controller/Admin/SubmissionAdminController.php
     type: attribute
 
+admin_cancel_submission_controller:
+    resource: ../../src/Submission/UserInterface/Controller/Admin/CancelSubmissionAdminController.php
+    type: attribute
+
 admin_confirmation_resend_controller:
     resource: ../../src/Notification/UserInterface/Mail/Controller/Admin/ConfirmationResendAdminController.php
     type: attribute

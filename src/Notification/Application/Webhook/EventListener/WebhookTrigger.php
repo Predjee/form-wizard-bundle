@@ -9,6 +9,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook;
+use Yiggle\Hive\Submission\Domain\Event\SubmissionCancelledEvent;
 use Yiggle\Hive\Submission\Domain\Event\SubmissionCompletedEvent;
 use Yiggle\Hive\Submission\Domain\Event\SubmissionCreatedEvent;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -35,6 +36,12 @@ final readonly class WebhookTrigger
     public function onCompleted(SubmissionCompletedEvent $event): void
     {
         $this->queue($event->form, $event->submission, WebhookEvent::Completed);
+    }
+
+    #[AsEventListener]
+    public function onCancelled(SubmissionCancelledEvent $event): void
+    {
+        $this->queue($event->form, $event->submission, WebhookEvent::Cancelled);
     }
 
     /**

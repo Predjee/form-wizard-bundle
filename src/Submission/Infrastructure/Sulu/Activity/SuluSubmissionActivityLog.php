@@ -26,6 +26,7 @@ final readonly class SuluSubmissionActivityLog implements SubmissionActivityLogI
     {
         $this->events->collect(match ($activity->type) {
             SubmissionActivityType::Modified => new SubmissionModifiedActivityEvent($activity->submissionUuid, $activity->formTitle),
+            SubmissionActivityType::Cancelled => new SubmissionCancelledActivityEvent($activity->submissionUuid, $activity->formTitle),
             SubmissionActivityType::Removed => new SubmissionRemovedActivityEvent($activity->submissionUuid, $activity->formTitle),
         });
     }

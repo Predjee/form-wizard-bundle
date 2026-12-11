@@ -1,7 +1,11 @@
 // Pure helpers of the webhooks field. A row keeps the shape stored with the form: { id, url, events, secret }.
 export const EVENT_CREATED = 'submission.created';
 export const EVENT_COMPLETED = 'submission.completed';
+export const EVENT_CANCELLED = 'submission.cancelled';
 export const EVENT_REFUNDED = 'submission.refunded';
+
+// Events a checkbox adds next to the "when" choice.
+const EXTRA_EVENTS = [EVENT_CANCELLED, EVENT_REFUNDED];
 
 let refundsAvailable = false;
 
@@ -36,17 +40,17 @@ export function eventsOf(when) {
   return [...(EVENTS_BY_CHOICE[when] ?? [])];
 }
 
-export const refundedOf = (events) => Array.isArray(events) && events.includes(EVENT_REFUNDED);
+export const hasEvent = (events, event) => Array.isArray(events) && events.includes(event);
 
-/** The events with the refund checkbox applied; the "when" choice stays as it was. */
-export function withRefunded(events, refunded) {
-  const others = (Array.isArray(events) ? events : []).filter((event) => event !== EVENT_REFUNDED);
+/** The events with one checkbox applied; the "when" choice and the other checkboxes stay as they were. */
+export function withEvent(events, event, on) {
+  const others = (Array.isArray(events) ? events : []).filter((existing) => existing !== event);
 
-  return refunded ? [...others, EVENT_REFUNDED] : others;
+  return on ? [...others, event] : others;
 }
 
-/** A new "when" choice keeps the refund checkbox. */
-export const eventsWithWhen = (events, when) => withRefunded(eventsOf(when), refundedOf(events));
+/** A new "when" choice keeps the checkboxes. */
+export const eventsWithWhen = (events, when) => [...eventsOf(when), ...EXTRA_EVENTS.filter((event) => hasEvent(events, event))];
 
 export function newWebhook() {
   return { url: '', events: eventsOf('completed') };
@@ -56,7 +60,7 @@ export function rowsOf(value) {
   return Array.isArray(value) ? value.filter((row) => row && typeof row === 'object') : [];
 }
 
-const sameEvents = (a, b) => whenOf(a) === whenOf(b) && refundedOf(a) === refundedOf(b);
+const sameEvents = (a, b) => whenOf(a) === whenOf(b) && EXTRA_EVENTS.every((event) => hasEvent(a, event) === hasEvent(b, event));
 
 /**
  * A test message and a new secret act on the saved webhook, so they wait until the card is saved as shown.

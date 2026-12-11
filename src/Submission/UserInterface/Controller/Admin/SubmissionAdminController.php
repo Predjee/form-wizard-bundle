@@ -114,6 +114,7 @@ final class SubmissionAdminController extends AbstractController implements Secu
         // The row lets the inbox update the person in its list in place after an action.
         return new JsonResponse([
             ...$this->details->build($submission, $locale),
+            'cancellable' => $submission->getStatus()->canBeCancelled(),
             'row' => [...$this->row($submission, $locale), ...$this->columns->for([$submission], $locale)[$submission->getUuid()] ?? []],
         ]);
     }

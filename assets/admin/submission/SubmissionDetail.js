@@ -5,6 +5,7 @@ import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
 import { color, fontSize, space } from '../shared/ui';
 import { loadSubmission, postAction, resendConfirmation, updateSubmission } from './inbox/inboxRequests';
+import CancelDialog from './inbox/CancelDialog';
 import PaneSections from './sections/PaneSections';
 
 const h = React.createElement;
@@ -27,12 +28,13 @@ const notify = (type, text) => snackbarStore.add({ type, text }, 6000);
  * One person in the inbox pane: a header with what the editor can do to them, then the sections from the server.
  * After any action the detail reloads and the list gets the person's new row.
  */
-export default function SubmissionDetail({ id, editable, deletable, onChanged, onDelete }) {
+export default function SubmissionDetail({ id, name, editable, deletable, onChanged, onDelete }) {
   const [detail, setDetail] = useState(null);
   const [error, setError] = useState(false);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(null);
   const [version, setVersion] = useState(0);
+  const [cancelOpen, setCancelOpen] = useState(false);
   const changed = useRef(false);
 
   useEffect(() => {
@@ -125,6 +127,9 @@ export default function SubmissionDetail({ id, editable, deletable, onChanged, o
         editable
           ? h(Button, { skin: 'secondary', icon: 'su-envelope', loading: busy === 'resend', disabled: busy !== null, onClick: resend }, translate('yiggle_hive.submission.inbox.resend.button'))
           : null,
+        editable && detail.cancellable === true
+          ? h(Button, { skin: 'secondary', icon: 'su-ban', disabled: busy !== null, onClick: () => setCancelOpen(true) }, t('cancel'))
+          : null,
         deletable
           ? h(Button, { skin: 'secondary', icon: 'su-trash-alt', disabled: busy !== null, onClick: onDelete }, t('delete'))
           : null,
@@ -138,5 +143,16 @@ export default function SubmissionDetail({ id, editable, deletable, onChanged, o
       ),
     ),
     h(PaneSections, { sections: detail.sections, post: postAction, onDone: actionDone }),
+    cancelOpen
+      ? h(CancelDialog, {
+        id,
+        name: name ?? '',
+        onClose: () => setCancelOpen(false),
+        onDone: (message) => {
+          setCancelOpen(false);
+          actionDone(message);
+        },
+      })
+      : null,
   );
 }

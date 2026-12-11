@@ -26,6 +26,11 @@ final readonly class SubmissionActivity
         return new self(SubmissionActivityType::Modified, $submission->getUuid(), $submission->getForm()->getTitle());
     }
 
+    public static function cancelled(SubmissionInterface $submission): self
+    {
+        return new self(SubmissionActivityType::Cancelled, $submission->getUuid(), $submission->getForm()->getTitle());
+    }
+
     public static function removed(SubmissionInterface $submission): self
     {
         return new self(SubmissionActivityType::Removed, $submission->getUuid(), $submission->getForm()->getTitle());

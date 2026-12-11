@@ -10,5 +10,6 @@ namespace Yiggle\Hive\Submission\Application\Admin;
 enum SubmissionActivityType
 {
     case Modified;
+    case Cancelled;
     case Removed;
 }

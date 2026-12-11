@@ -107,6 +107,10 @@ test('a row shows only the badges that set it apart', () => {
   assert.deepEqual(rowBadges({ submissionStatus: 'completed', status: 'Completed', handled: false }), [{ kind: 'to_do' }]);
   assert.deepEqual(rowBadges({ submissionStatus: 'cancelled', status: 'Cancelled', handled: true }), [{ kind: 'status', label: 'Cancelled' }]);
   assert.deepEqual(rowBadges({ submissionStatus: 'awaiting_payment', status: 'Awaiting payment', paymentStatus: 'open', handled: true }), [{ kind: 'payment', status: 'open' }]);
+  assert.deepEqual(
+    rowBadges({ submissionStatus: 'cancelled', status: 'Cancelled', paymentStatus: 'completed', handled: false }),
+    [{ kind: 'status', label: 'Cancelled' }, { kind: 'payment', status: 'completed' }, { kind: 'to_do' }],
+  );
 });
 
 test('debounce calls the timer functions without a receiver, as browsers require', () => {

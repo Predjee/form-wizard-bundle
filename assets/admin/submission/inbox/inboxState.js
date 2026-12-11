@@ -141,14 +141,19 @@ export function rowTitle(row) {
 }
 
 /**
- * The badges that set a row apart: the payment state when there is one, otherwise the submission state unless it is
- * the usual *completed*, and *To do* while nobody handled it.
+ * The badges that set a row apart: a cancellation first, as it outweighs everything else; then the payment state when
+ * there is one, otherwise the submission state unless it is the usual *completed*; and *To do* while nobody handled it.
  */
 export function rowBadges(row) {
   const badges = [];
+  const hasStatus = typeof row?.status === 'string' && row.status !== '';
+  const cancelled = row?.submissionStatus === 'cancelled';
+  if (cancelled && hasStatus) {
+    badges.push({ kind: 'status', label: row.status });
+  }
   if (typeof row?.paymentStatus === 'string' && row.paymentStatus !== '') {
     badges.push({ kind: 'payment', status: row.paymentStatus });
-  } else if (row?.submissionStatus !== 'completed' && typeof row?.status === 'string' && row.status !== '') {
+  } else if (!cancelled && row?.submissionStatus !== 'completed' && hasStatus) {
     badges.push({ kind: 'status', label: row.status });
   }
   if (row?.handled !== true) {

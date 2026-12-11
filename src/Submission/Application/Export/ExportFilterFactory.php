@@ -52,7 +52,12 @@ final readonly class ExportFilterFactory
                 'value' => $status->value,
                 'label' => $this->translator->trans('yiggle_hive.submission.status.' . $status->value, [], 'yiggle_hive', $locale),
             ], array_values($statuses)),
-            'defaultStatuses' => $hasPayment ? [SubmissionStatus::Completed->value] : [],
+            'defaultStatuses' => $hasPayment
+                ? [SubmissionStatus::Completed->value]
+                : array_values(array_map(
+                    static fn (SubmissionStatus $status): string => $status->value,
+                    array_filter($statuses, static fn (SubmissionStatus $status): bool => $status !== SubmissionStatus::Cancelled),
+                )),
             'fields' => array_values($this->fields($form, $locale)),
         ];
     }

@@ -308,6 +308,11 @@ yiggle_hive:
       payment_reminder_after: 'Herinneren na (uren)'
       payment_refunded_mail: 'Mail sturen als er geld wordt terugbetaald'
       refund_text_info: 'Laat leeg voor een standaardtekst. Als het formulier facturen stuurt, komt onder de tekst een link naar de creditfactuur.'
+      section_cancellation: 'Mail bij een geannuleerde aanmelding'
+      section_cancellation_info: 'Gaat naar degene die het formulier invulde als je de aanmelding in de inbox annuleert.'
+      section_cancellation_summary: '{enabled, select, yes {Mail als een aanmelding wordt geannuleerd} other {Geen mail als een aanmelding wordt geannuleerd}}'
+      cancelled_mail: 'Mail sturen als een aanmelding wordt geannuleerd'
+      cancelled_text_info: 'Laat leeg voor een standaardtekst. Annuleren betaalt geen geld terug; een terugbetaling stuurt een eigen mail.'
       status_subject: Onderwerp
       status_subject_info: 'Laat leeg voor een standaard onderwerp.'
       status_text: Tekst
@@ -557,6 +562,7 @@ yiggle_hive:
         to_do: 'Nog te doen'
         awaiting_payment: 'Wacht op betaling'
         refunded: Terugbetaald
+        cancelled: Geannuleerd
       to_do: 'Nog te doen'
       without_email: 'Geen e-mailadres'
       load_more: 'Meer laden'
@@ -577,6 +583,7 @@ yiggle_hive:
           to_do: 'Er is niets meer te doen.'
           awaiting_payment: 'Niemand wacht op betaling.'
           refunded: 'Niemand is terugbetaald.'
+          cancelled: 'Niemand is geannuleerd.'
           other: 'Niemand past bij dit filter.'
       delete:
         title: 'Deze inzending verwijderen?'
@@ -584,6 +591,22 @@ yiggle_hive:
         irreversible: 'Dit kan niet ongedaan worden gemaakt.'
         confirm: 'Inzending verwijderen'
         error: 'De inzending kon niet worden verwijderd. Probeer het opnieuw.'
+      cancel:
+        title: 'Deze aanmelding annuleren?'
+        record_stays: 'De aanmelding van {name} blijft als geannuleerd in de lijst staan, met de antwoorden.'
+        release_places: '{count, plural, one {De plek} other {De # plekken}} aan iemand anders geven'
+        places_released: '{count, plural, one {De plek komt} other {De # plekken komen}} vrij voor iemand anders.'
+        places_kept: '{count, plural, one {De plek blijft} other {De # plekken blijven}} bezet.'
+        no_places: 'De plekken die vastgehouden werden voor de betaling komen vrij.'
+        no_refund: 'Er wordt geen geld terugbetaald. Gebruik daarna “Geld terugbetalen…” als diegene geld terugkrijgt.'
+        mail: 'Diegene krijgt een mail dat de aanmelding is geannuleerd.'
+        irreversible: 'Een geannuleerde aanmelding kan niet worden hersteld.'
+        confirm: 'Aanmelding annuleren'
+        loading: 'Laden…'
+        load_error: 'De aanmelding kon niet worden geladen. Probeer het opnieuw.'
+        error: 'De aanmelding kon niet worden geannuleerd. Probeer het opnieuw.'
+        done: 'De aanmelding is geannuleerd.'
+        already_cancelled: 'Deze aanmelding is al geannuleerd.'
       resend:
         button: 'Bevestiging opnieuw versturen'
         sent_all: 'De bevestiging is verstuurd.'
@@ -623,6 +646,7 @@ yiggle_hive:
         internal_note: 'Interne notitie (alleen zichtbaar voor beheerders)'
         error: 'De inzending kon niet worden geladen of opgeslagen.'
         action_error: 'Dat is niet gelukt. Probeer het opnieuw.'
+        cancel: 'Aanmelding annuleren…'
         delete: Verwijderen
     payment_status: Betaalstatus
     handled: Afgehandeld
@@ -638,6 +662,7 @@ yiggle_hive:
         payment_failed: 'Mail betaling mislukt verstuurd'
         payment_reminder: 'Betaalherinnering verstuurd'
         payment_refunded: 'Mail terugbetaling verstuurd'
+        registration_cancelled: 'Annuleringsmail verstuurd'
         other: 'Mail verstuurd'
       handled: 'Gemarkeerd als afgehandeld'
     filter:
@@ -961,6 +986,7 @@ yiggle_hive:
       when_completed: 'een formulier is afgerond (na betaling, als dat nodig is)'
       when_created: 'een formulier is verstuurd'
       when_both: 'een formulier is verstuurd en als het is afgerond'
+      when_cancelled: 'Ook als een aanmelding wordt geannuleerd'
       when_refunded: 'Ook als er geld wordt terugbetaald'
       test: 'Testbericht versturen'
       save_first: 'Sla je wijzigingen eerst op.'
@@ -1039,12 +1065,13 @@ yiggle_hive:
       registrations: 'Inschrijvingen gestart'
       paid: 'Afgerond (betaald of gratis)'
       open: 'Wacht op betaling'
-      unpaid: Geannuleerd
+      cancelled: Geannuleerd
       mail:
         confirmation: 'Bevestigingen verstuurd'
         payment_failed: 'Mails bij mislukte betaling'
         payment_reminder: Betaalherinneringen
         payment_refunded: 'Mails bij terugbetaling'
+        registration_cancelled: 'Mails bij annulering'
     columns:
       id: Id
       failed_at: 'Mislukt op'
@@ -1059,6 +1086,7 @@ yiggle_hive:
       payment_failed: 'Mail bij mislukte betaling'
       payment_reminder: Betaalherinnering
       payment_refunded: 'Mail bij terugbetaling'
+      registration_cancelled: 'Mail bij annulering'
       status_mail: Statusmail
     submission_gone: 'Inschrijving bestaat niet meer'
     retry:
@@ -1110,6 +1138,7 @@ sulu_activity:
       restored: '{userFullName} heeft het formulier "{resourceTitle}" uit de prullenbak teruggezet'
     hive_submissions:
       modified: '{userFullName} heeft een inzending van het formulier "{resourceTitle}" gewijzigd'
+      cancelled: '{userFullName} heeft een aanmelding voor het formulier "{resourceTitle}" geannuleerd'
       removed: '{userFullName} heeft een inzending van het formulier "{resourceTitle}" verwijderd'
       refunded: '{userFullName} heeft geld terugbetaald voor een inzending van het formulier "{resourceTitle}"'
     hive_discount_codes:

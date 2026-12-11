@@ -36,6 +36,7 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormPrivacySection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormRegisteringSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsFormMetadataLoader;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\AdminMailSection;
+use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\CancellationMailSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\CustomerMailSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailBrandingSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailSenderSection;
@@ -62,7 +63,7 @@ final class SettingsSectionsRegistrationTest extends TestCase
     private const array CORE = [
         FormGeneralSection::class, FormRegisteringSection::class, FormAfterSendingSection::class,
         FormPrivacySection::class, FormAdvancedSection::class, WebhooksSection::class, MailSenderSection::class,
-        MailBrandingSection::class, AdminMailSection::class, CustomerMailSection::class,
+        MailBrandingSection::class, AdminMailSection::class, CustomerMailSection::class, CancellationMailSection::class,
     ];
 
     private const array COMMERCE = [
@@ -75,7 +76,7 @@ final class SettingsSectionsRegistrationTest extends TestCase
      */
     private const array COLLAPSED = [
         FormAfterSendingSection::class, FormPrivacySection::class, FormAdvancedSection::class, WebhooksSection::class,
-        MailSenderSection::class, MailBrandingSection::class, PaymentTextsSection::class, DiscountCodesSection::class,
+        MailSenderSection::class, MailBrandingSection::class, CancellationMailSection::class, PaymentTextsSection::class, DiscountCodesSection::class,
         PaymentMailsSection::class, CustomerTaxSection::class, InvoiceSection::class,
     ];
 

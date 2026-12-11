@@ -29,6 +29,7 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormRegisteringSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsFormMetadataLoader;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\AdminMailSection;
+use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\CancellationMailSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\CustomerMailSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailBrandingSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailSenderSection;
@@ -197,6 +198,7 @@ final class SettingsFormMetadataParityTest extends TestCase
             new MailSenderSection(),
             new CustomerMailSection($conditionFieldTypes, $feature, new AdminConditionParser()),
             new MailBrandingSection($templates),
+            new CancellationMailSection(),
             new AdminMailSection($conditionFieldTypes, $feature, new AdminConditionParser(), Validation::createValidator()),
         ];
         if (! $commerce) {

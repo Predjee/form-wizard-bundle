@@ -167,6 +167,18 @@ final class Submission implements SubmissionInterface
         $this->completedAt ??= new \DateTimeImmutable();
     }
 
+    /**
+     * Withdraws the registration; the record and its answers stay.
+     */
+    public function cancel(): void
+    {
+        if (! $this->status->canBeCancelled()) {
+            throw new \DomainException('The submission is already cancelled.');
+        }
+
+        $this->transitionTo(SubmissionStatus::Cancelled);
+    }
+
     public function getCompletedAt(): ?\DateTimeImmutable
     {
         return $this->completedAt;

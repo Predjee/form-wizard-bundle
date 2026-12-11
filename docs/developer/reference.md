@@ -16,6 +16,7 @@ current request (or payment webhook), while the stored state stays. Use them to 
 |-------|------|---------|
 | `Submission\Domain\Event\SubmissionCreatedEvent` | Once per submission, right after it is stored, before mails, webhooks and payment | `form`, `submission`, `payload` (answers as entered) |
 | `Submission\Domain\Event\SubmissionCompletedEvent` | Once per submission, when it reaches `completed`: when stored if nothing holds it, else when its payment completes | `form`, `submission` |
+| `Submission\Domain\Event\SubmissionCancelledEvent` | Once per submission, when an editor cancels it in the inbox; never refunds | `form`, `submission`, `placesReleased` |
 | `Payment\Domain\Event\PaymentInitiatedEvent` | Per payment attempt, retries included, before the redirect to the provider | `form`, `submission`, `paymentUrl`, `payment` |
 | `Payment\Domain\Event\PaymentFailedEvent` | When starting an attempt fails; the error is rethrown after the listeners | `form`, `submission`, `error`, `payment` (or `null`) |
 

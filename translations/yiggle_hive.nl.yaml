@@ -134,16 +134,6 @@ yiggle_hive:
       over: 'over %amount%'
       no_vat: 'Er wordt geen belasting berekend.'
       paid: 'Dit bedrag is betaald.'
-    status_mail:
-      payment_failed:
-        subject: 'Je betaling is niet gelukt'
-        text: 'Je betaling voor %form% is niet gelukt of afgebroken. Je aanmelding is nog niet compleet. Met de knop hieronder kun je alsnog betalen.'
-      payment_reminder:
-        subject: 'Je betaling staat nog open'
-        text: 'Je betaling voor %form% hebben we nog niet ontvangen. Met de knop hieronder kun je alsnog betalen.'
-      payment_refunded:
-        subject: 'Je krijgt geld terug'
-        text: 'We hebben geld voor %form% aan je terugbetaald. Het kan een paar dagen duren voordat het op je rekening staat.'
     payment_status:
       open: 'Nog niet betaald'
       pending: 'In behandeling'
@@ -188,6 +178,19 @@ yiggle_hive:
     remove: Verwijderen
     limit_reached: 'Je hebt het maximale aantal bestanden geüpload.'
   mail:
+    status_mail:
+      payment_failed:
+        subject: 'Je betaling is niet gelukt'
+        text: 'Je betaling voor %form% is niet gelukt of afgebroken. Je aanmelding is nog niet compleet. Met de knop hieronder kun je alsnog betalen.'
+      payment_reminder:
+        subject: 'Je betaling staat nog open'
+        text: 'Je betaling voor %form% hebben we nog niet ontvangen. Met de knop hieronder kun je alsnog betalen.'
+      payment_refunded:
+        subject: 'Je krijgt geld terug'
+        text: 'We hebben geld voor %form% aan je terugbetaald. Het kan een paar dagen duren voordat het op je rekening staat.'
+      registration_cancelled:
+        subject: 'Je aanmelding is geannuleerd'
+        text: 'Je aanmelding voor %form% is geannuleerd. Neem contact met ons op als je dit niet verwachtte.'
     summary_title: 'Ingevulde gegevens'
     'yes': Ja
     'no': Nee

@@ -8,7 +8,7 @@ use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
- * Brings a fresh submission into a status the way the bundle does; a cancelled one only exists in stored data.
+ * Brings a fresh submission into a status the way the bundle does.
  */
 final class SubmissionStatuses
 {
@@ -18,7 +18,7 @@ final class SubmissionStatuses
             SubmissionStatus::Submitted => null,
             SubmissionStatus::AwaitingPayment => $submission->awaitPayment(),
             SubmissionStatus::Completed => $submission->complete(),
-            SubmissionStatus::Cancelled => new \ReflectionProperty(Submission::class, 'status')->setValue($submission, $status),
+            SubmissionStatus::Cancelled => $submission->cancel(),
         };
     }
 }

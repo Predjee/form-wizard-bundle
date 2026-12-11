@@ -56,6 +56,7 @@ use Yiggle\Hive\Notification\Application\Mail\Port\AdminMailRecipientInterface;
 use Yiggle\Hive\Notification\Application\Webhook\Delivery\WebhookSender;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Admin\EmailFieldProvider;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\AdminMailSection;
+use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\CancellationMailSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\CustomerMailSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailBrandingSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailSenderSection;
@@ -74,6 +75,7 @@ use Yiggle\Hive\Submission\Infrastructure\Sulu\Activity\SuluSubmissionActivityLo
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Overview\CapacityWarnings;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Overview\LatestSubmissionsBlock;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Overview\RegistrationsBlock;
+use Yiggle\Hive\Submission\UserInterface\Controller\Admin\CancelSubmissionAdminController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\FieldUsageAdminController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\FormPreviewLinkController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\OptionPlacesAdminController;
@@ -145,7 +147,7 @@ return static function (ContainerConfigurator $container): void {
     foreach ([
         FormGeneralSection::class, FormRegisteringSection::class, FormAfterSendingSection::class, FormPrivacySection::class,
         FormAdvancedSection::class, WebhooksSection::class, MailSenderSection::class, MailBrandingSection::class,
-        AdminMailSection::class, CustomerMailSection::class,
+        AdminMailSection::class, CustomerMailSection::class, CancellationMailSection::class,
     ] as $section) {
         $services->set($section)->tag(FormSettingsSectionInterface::TAG);
     }
@@ -262,6 +264,8 @@ return static function (ContainerConfigurator $container): void {
     $services->set(ProcessingAdminController::class)
         ->tag('controller.service_arguments');
     $services->set(SubmissionAdminController::class)
+        ->tag('controller.service_arguments');
+    $services->set(CancelSubmissionAdminController::class)
         ->tag('controller.service_arguments');
     $services->load(
         'Yiggle\\Hive\\Submission\\Application\\Admin\\MessageHandler\\',

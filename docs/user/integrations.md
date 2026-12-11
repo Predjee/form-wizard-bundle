@@ -15,6 +15,8 @@ Each connection (a *webhook*) is a card.
      addresses are accepted.
    - The moment is *a form is completed (after payment, if needed)*, *a form is sent*, or both. Without payments a
      form is completed as soon as it is sent.
+   - Tick *Also when a registration is cancelled* to get a message when an editor cancels a registration in the
+     inbox.
    - With payments, tick *Also when money is refunded* to get a message for every refund as well.
 3. Save. The connection now gets its secret; open *Advanced* to copy it for the developer.
 
@@ -50,6 +52,7 @@ receiving system right away. Do this when the secret may have leaked.
 |-------|-----------|
 | `submission.created` | The submission is stored, before any payment. |
 | `submission.completed` | The payment succeeded, or the form completed without payment. |
+| `submission.cancelled` | An editor cancelled the registration in the inbox. It refunds nothing; a refund sends `submission.refunded`. |
 | `submission.refunded` | Money went back to the customer: once per refund, also for a partial one. |
 
 A `POST` with `Content-Type: application/json` and these headers:

@@ -216,6 +216,12 @@ final class AdminPermissionFunctionalTest extends FunctionalTestCase
             SubmissionAdminKeys::SECURITY_CONTEXT,
             PermissionTypes::EDIT,
         ];
+        yield 'cancelling a registration requires submission edit' => [
+            'POST',
+            '/admin/api/hive/submissions/submission-id/cancel',
+            SubmissionAdminKeys::SECURITY_CONTEXT,
+            PermissionTypes::EDIT,
+        ];
         yield 'processing overview requires processing view' => [
             'GET',
             '/admin/api/hive/processing',

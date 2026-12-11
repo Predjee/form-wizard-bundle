@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { eventsOf, eventsWithWhen, maskSecret, newWebhook, outcomeOf, refundedOf, savedAsShown, savedIndex, whenOf, withRefunded } from '../../assets/admin/notification/webhook/webhookRows.js';
+import { EVENT_CANCELLED, EVENT_REFUNDED, eventsOf, eventsWithWhen, hasEvent, maskSecret, newWebhook, outcomeOf, savedAsShown, savedIndex, whenOf, withEvent } from '../../assets/admin/notification/webhook/webhookRows.js';
 
 test('the "when" choice round-trips the stored events', () => {
   for (const events of [['submission.created'], ['submission.completed'], ['submission.created', 'submission.completed']]) {
@@ -40,15 +40,15 @@ test('outcomes read without technical details', () => {
   assert.deepEqual(outcomeOf({ succeeded: false, statusCode: null, error: 'Timeout' }), { key: 'unreachable', tone: 'warning', params: {} });
 });
 
-test('the refund checkbox adds or removes only the refund event and survives a new "when" choice', () => {
-  const events = withRefunded(['submission.completed'], true);
+test('the cancel and refund checkboxes add or remove only their event and survive a new "when" choice', () => {
+  const events = withEvent(withEvent(['submission.completed'], EVENT_REFUNDED, true), EVENT_CANCELLED, true);
 
-  assert.deepEqual(events, ['submission.completed', 'submission.refunded']);
+  assert.deepEqual(events, ['submission.completed', 'submission.refunded', 'submission.cancelled']);
   assert.equal(whenOf(events), 'completed');
-  assert.equal(refundedOf(events), true);
-  assert.deepEqual(eventsWithWhen(events, 'both'), ['submission.created', 'submission.completed', 'submission.refunded']);
-  assert.deepEqual(withRefunded(events, false), ['submission.completed']);
-  assert.deepEqual(withRefunded(withRefunded(events, true), true), events);
+  assert.equal(hasEvent(events, EVENT_REFUNDED), true);
+  assert.deepEqual(eventsWithWhen(events, 'both'), ['submission.created', 'submission.completed', 'submission.cancelled', 'submission.refunded']);
+  assert.deepEqual(withEvent(events, EVENT_REFUNDED, false), ['submission.completed', 'submission.cancelled']);
+  assert.deepEqual(withEvent(withEvent(events, EVENT_CANCELLED, true), EVENT_CANCELLED, true), events);
 });
 
 test('a changed refund checkbox counts as unsaved', () => {

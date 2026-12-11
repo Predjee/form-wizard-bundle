@@ -44,6 +44,12 @@ final class ExportFilterFactoryTest extends TestCase
         self::assertSame([], $filter->fields);
     }
 
+    public function testAFreeFormExportsEveryoneButTheCancelledByDefault(): void
+    {
+        self::assertNotContains(SubmissionStatus::Cancelled->value, $this->factory()->options(new Form('form'), 'en')['defaultStatuses']);
+        self::assertContains(SubmissionStatus::Completed->value, $this->factory()->options(new Form('form'), 'en')['defaultStatuses']);
+    }
+
     /**
      * @return iterable<string, array{array<string, mixed>, string}>
      */

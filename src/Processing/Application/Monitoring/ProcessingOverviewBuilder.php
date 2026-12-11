@@ -113,6 +113,7 @@ final readonly class ProcessingOverviewBuilder
         $throughput = [
             'period' => $period,
             'registrations' => array_sum($statuses),
+            'cancelled' => $statuses[SubmissionStatus::Cancelled->value] ?? 0,
             'mails' => $mails,
         ];
         if (! $this->payments->offersPayments()) {
@@ -121,7 +122,6 @@ final readonly class ProcessingOverviewBuilder
 
         return $throughput + [
             'paid' => $statuses[SubmissionStatus::Completed->value] ?? 0,
-            'unpaid' => $statuses[SubmissionStatus::Cancelled->value] ?? 0,
             'open' => $statuses[SubmissionStatus::AwaitingPayment->value] ?? 0,
         ];
     }

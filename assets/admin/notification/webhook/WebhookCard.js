@@ -2,7 +2,7 @@ import React from 'react';
 import { Button, Checkbox, Dialog, Input, SingleSelect } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
 import { Badge, Card, SentenceRow, color, fontSize, space } from '../../shared/ui';
-import { WHEN_CHOICES, areRefundsAvailable, eventsWithWhen, maskSecret, outcomeOf, refundedOf, whenOf, withRefunded } from './webhookRows';
+import { EVENT_CANCELLED, EVENT_REFUNDED, WHEN_CHOICES, areRefundsAvailable, eventsWithWhen, hasEvent, maskSecret, outcomeOf, whenOf, withEvent } from './webhookRows';
 
 const h = React.createElement;
 export const t = (key, parameters) => translate(`yiggle_hive.webhook.card.${key}`, parameters);
@@ -40,7 +40,7 @@ export default class WebhookCard extends React.Component {
 
   handleWhen = (when) => this.props.onChange({ ...this.props.row, events: eventsWithWhen(this.props.row.events, when) });
 
-  handleRefunded = (refunded) => this.props.onChange({ ...this.props.row, events: withRefunded(this.props.row.events, refunded) });
+  handleEvent = (event) => (on) => this.props.onChange({ ...this.props.row, events: withEvent(this.props.row.events, event, on) });
 
   toggle = (key) => () => this.setState((state) => ({ [key]: !state[key] }));
 
@@ -124,8 +124,9 @@ export default class WebhookCard extends React.Component {
           h('strong', null, t('title', { number: index + 1 })),
           h(Button, { skin: 'icon', icon: 'su-trash-alt', disabled, onClick: onRemove, title: t('remove') })),
         this.renderSentence(),
-        areRefundsAvailable() || refundedOf(this.props.row.events)
-          ? h(Checkbox, { checked: refundedOf(this.props.row.events), disabled, onChange: this.handleRefunded }, t('when_refunded'))
+        h(Checkbox, { checked: hasEvent(this.props.row.events, EVENT_CANCELLED), disabled, onChange: this.handleEvent(EVENT_CANCELLED) }, t('when_cancelled')),
+        areRefundsAvailable() || hasEvent(this.props.row.events, EVENT_REFUNDED)
+          ? h(Checkbox, { checked: hasEvent(this.props.row.events, EVENT_REFUNDED), disabled, onChange: this.handleEvent(EVENT_REFUNDED) }, t('when_refunded'))
           : null,
         this.renderDelivery(),
         this.renderTest(),

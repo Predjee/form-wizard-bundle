@@ -56,6 +56,56 @@ final class SubmissionTest extends TestCase
         $submission->awaitPayment();
     }
 
+    public function testACompletedRegistrationCanBeCancelledAndKeepsItsRecord(): void
+    {
+        $submission = new Submission(new Form('form'));
+        $submission->recordAnswers([
+            'step' => [
+                'name' => 'Ann',
+            ],
+        ]);
+        $submission->complete();
+        $completedAt = $submission->getCompletedAt();
+
+        $submission->cancel();
+
+        self::assertSame(SubmissionStatus::Cancelled, $submission->getStatus());
+        self::assertSame($completedAt, $submission->getCompletedAt());
+        self::assertSame([
+            'step' => [
+                'name' => 'Ann',
+            ],
+        ], $submission->getData());
+    }
+
+    public function testARegistrationAwaitingPaymentCanBeCancelledAndNoLongerCompletes(): void
+    {
+        $submission = new Submission(new Form('form'));
+        $submission->awaitPayment();
+        $submission->cancel();
+
+        $this->expectException(\DomainException::class);
+        $submission->complete();
+    }
+
+    public function testACancelledRegistrationIsNotCancelledTwice(): void
+    {
+        $submission = new Submission(new Form('form'));
+        $submission->cancel();
+
+        $this->expectException(\DomainException::class);
+        $submission->cancel();
+    }
+
+    public function testACancelledRegistrationKeepsItsAnswers(): void
+    {
+        $submission = new Submission(new Form('form'));
+        $submission->cancel();
+
+        $this->expectException(\DomainException::class);
+        $submission->recordAnswers([]);
+    }
+
     public function testAPriceIsNeverNegative(): void
     {
         $this->expectException(\InvalidArgumentException::class);

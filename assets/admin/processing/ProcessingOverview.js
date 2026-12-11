@@ -133,7 +133,7 @@ function ThroughputTable({ throughput }) {
   const rows = [
     ['registrations', (period) => period.registrations],
     // Payment rows are only sent when commerce is enabled.
-    ...['paid', 'open', 'unpaid'].filter((key) => key in day).map((key) => [key, (period) => period[key]]),
+    ...['paid', 'open', 'cancelled'].filter((key) => key in day).map((key) => [key, (period) => period[key]]),
     ...Object.keys(day.mails).map((type) => [`mail.${type}`, (period) => period.mails[type] || 0]),
   ];
 

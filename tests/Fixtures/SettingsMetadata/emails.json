@@ -375,6 +375,59 @@
         ]
     },
     {
+        "name": "cancellation_mail",
+        "kind": "section",
+        "label": "yiggle_hive.form.email.section_cancellation",
+        "description": "yiggle_hive.form.email.section_cancellation_info",
+        "colspan": 12,
+        "visibleCondition": null,
+        "disabledCondition": null,
+        "items": [
+            {
+                "name": "cancelledMailEnabled",
+                "kind": "field",
+                "label": "yiggle_hive.form.email.cancelled_mail",
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "checkbox",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "cancelledMailSubject",
+                "kind": "field",
+                "label": "yiggle_hive.form.email.status_subject",
+                "description": "yiggle_hive.form.email.status_subject_info",
+                "colspan": 12,
+                "visibleCondition": "cancelledMailEnabled == true",
+                "disabledCondition": null,
+                "type": "hive_mail_subject",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "cancelledMailText",
+                "kind": "field",
+                "label": "yiggle_hive.form.email.status_text",
+                "description": "yiggle_hive.form.email.cancelled_text_info",
+                "colspan": 12,
+                "visibleCondition": "cancelledMailEnabled == true",
+                "disabledCondition": null,
+                "type": "hive_mail_text",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            }
+        ]
+    },
+    {
         "name": "sender",
         "kind": "section",
         "label": "yiggle_hive.form.email.section_sender",

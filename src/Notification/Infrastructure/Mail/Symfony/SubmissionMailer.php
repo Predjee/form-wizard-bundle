@@ -99,7 +99,7 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Conf
         }
 
         $settings = $form->getMailSettings()->getStatusMail($type);
-        $defaults = 'yiggle_hive.commerce.status_mail.' . $type->key();
+        $defaults = 'yiggle_hive.mail.status_mail.' . $type->key();
         $mail = $this->composer->compose($form, $submission, false, [
             'subject' => $settings->subject ?? $this->translator->trans($defaults . '.subject', [], 'yiggle_hive'),
             'text' => $settings->text ?? '<p>' . htmlspecialchars($this->translator->trans($defaults . '.text', [

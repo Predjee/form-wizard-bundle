@@ -143,6 +143,33 @@
                 "types": []
             },
             {
+                "name": "placeUnit",
+                "kind": "field",
+                "label": "yiggle_hive.form.place_unit",
+                "description": "yiggle_hive.form.place_unit_info",
+                "colspan": 6,
+                "visibleCondition": "limitRegistrations == true",
+                "disabledCondition": null,
+                "type": "single_select",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "default_value",
+                        "type": "string",
+                        "value": "registration",
+                        "title": null
+                    },
+                    {
+                        "name": "values",
+                        "type": "expression",
+                        "value": "service('Yiggle\\\\Hive\\\\Form\\\\Infrastructure\\\\Sulu\\\\Admin\\\\PlaceUnitValuesProvider').getValues()",
+                        "title": null
+                    }
+                ],
+                "types": []
+            },
+            {
                 "name": "closeOnDate",
                 "kind": "field",
                 "label": "yiggle_hive.form.switches.close_on_date",

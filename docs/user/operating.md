@@ -16,8 +16,8 @@ refreshes every 30 seconds and shows one status per signal:
 | Missing confirmation | Paid or free submissions older than 15 minutes whose confirmation or mail to your organisation was not sent (warning) | Mails fail, the worker does not run, or a worker stopped while sending. |
 | Open payments | Payments of the last 7 days still open or pending after 60 minutes (warning) | The provider's webhook does not reach the site. |
 
-Below the signals, **Throughput** compares the last 24 hours with the last 7 days: registrations started, paid or
-free, open, failed, cancelled or expired, and mails sent per type.
+Below the signals, **Throughput** compares the last 24 hours with the last 7 days: registrations started, cancelled
+registrations, and mails sent per type; with payments also paid or free and still awaiting payment.
 
 The dashboard reads the transports named in `processing.queue_transport` and `processing.failure_transport`. A figure
 it cannot read shows as unknown.

@@ -1227,7 +1227,8 @@ Website (`translations/yiggle_form_wizard.*.yaml`):
 | `field.radio.receipt.true_label`, `false_label` | `form.receipt.radio_yes`, `form.receipt.radio_no` |
 | `field.choice.select_option` | `form.choice.select_option` |
 | `file_upload.*` | `upload.*` |
-| `email.status.*`, `email.status_mail.*` | `commerce.payment_status.*`, `commerce.status_mail.*` |
+| `email.status.*` | `commerce.payment_status.*` |
+| `email.status_mail.*` | `mail.status_mail.*` |
 | `email.pay_now`, `email.payment_status` | `commerce.mail.pay_now`, `commerce.mail.payment_status` |
 | `email.*` | `mail.*` |
 | `payment.*`, `payment_fake.*`, `payment_retry.*` | `commerce.payment.*`, `commerce.payment_fake.*`, `commerce.payment_retry.*` |

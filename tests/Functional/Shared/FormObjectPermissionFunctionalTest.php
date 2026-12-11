@@ -46,6 +46,8 @@ final class FormObjectPermissionFunctionalTest extends FunctionalTestCase
         yield 'submission update' => ['PUT', '/admin/api/hive/submissions/submission-a'];
         yield 'submission deletion' => ['DELETE', '/admin/api/hive/submissions/submission-a'];
         yield 'confirmation resend' => ['POST', '/admin/api/hive/submissions/submission-a/resend-confirmation'];
+        yield 'cancel options' => ['GET', '/admin/api/hive/submissions/submission-a/cancel'];
+        yield 'cancellation' => ['POST', '/admin/api/hive/submissions/submission-a/cancel'];
         yield 'file download' => ['GET', '/admin/api/hive/submissions/submission-a/files/0123456789abcdef0123456789abcdef'];
     }
 

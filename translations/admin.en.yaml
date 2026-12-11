@@ -308,6 +308,11 @@ yiggle_hive:
       payment_reminder_after: 'Remind after (hours)'
       payment_refunded_mail: 'Send a mail when money is refunded'
       refund_text_info: 'Leave empty for a standard text. When the form sends invoices, a link to the credit note is added below the text.'
+      section_cancellation: 'Mail when a registration is cancelled'
+      section_cancellation_info: 'Sent to the person who filled in the form when you cancel their registration in the inbox.'
+      section_cancellation_summary: '{enabled, select, yes {Mail when a registration is cancelled} other {No mail when a registration is cancelled}}'
+      cancelled_mail: 'Send a mail when a registration is cancelled'
+      cancelled_text_info: 'Leave empty for a standard text. A cancellation does not refund money; a refund sends its own mail.'
       status_subject: Subject
       status_subject_info: 'Leave empty for a standard subject.'
       status_text: Text
@@ -557,6 +562,7 @@ yiggle_hive:
         to_do: 'To do'
         awaiting_payment: 'Awaiting payment'
         refunded: Refunded
+        cancelled: Cancelled
       to_do: 'To do'
       without_email: 'No email address'
       load_more: 'Load more'
@@ -577,6 +583,7 @@ yiggle_hive:
           to_do: 'Nothing left to do.'
           awaiting_payment: 'Nobody is awaiting payment.'
           refunded: 'Nobody has been refunded.'
+          cancelled: 'Nobody has been cancelled.'
           other: 'Nobody matches this filter.'
       delete:
         title: 'Delete this submission?'
@@ -584,6 +591,22 @@ yiggle_hive:
         irreversible: 'This cannot be undone.'
         confirm: 'Delete submission'
         error: 'The submission could not be deleted. Please try again.'
+      cancel:
+        title: 'Cancel this registration?'
+        record_stays: 'The registration of {name} stays in the list as cancelled, with its answers.'
+        release_places: 'Give {count, plural, one {the place} other {the # places}} to someone else'
+        places_released: '{count, plural, one {The place is} other {The # places are}} free for someone else.'
+        places_kept: '{count, plural, one {The place stays} other {The # places stay}} taken.'
+        no_places: 'The places held while waiting for payment become free.'
+        no_refund: 'No money is refunded. Use “Refund money…” afterwards if the person gets money back.'
+        mail: 'The person gets a mail that their registration is cancelled.'
+        irreversible: 'A cancelled registration cannot be restored.'
+        confirm: 'Cancel registration'
+        loading: 'Loading…'
+        load_error: 'The registration could not be loaded. Please try again.'
+        error: 'The registration could not be cancelled. Please try again.'
+        done: 'The registration is cancelled.'
+        already_cancelled: 'This registration is already cancelled.'
       resend:
         button: 'Send confirmation again'
         sent_all: 'The confirmation has been sent.'
@@ -623,6 +646,7 @@ yiggle_hive:
         internal_note: 'Internal note (only visible to administrators)'
         error: 'The submission could not be loaded or saved.'
         action_error: 'That did not work. Please try again.'
+        cancel: 'Cancel registration…'
         delete: Delete
     payment_status: 'Payment status'
     handled: Handled
@@ -638,6 +662,7 @@ yiggle_hive:
         payment_failed: 'Payment failed mail sent'
         payment_reminder: 'Payment reminder sent'
         payment_refunded: 'Refund mail sent'
+        registration_cancelled: 'Cancellation mail sent'
         other: 'Mail sent'
       handled: 'Marked as handled'
     filter:
@@ -961,6 +986,7 @@ yiggle_hive:
       when_completed: 'a form is completed (after payment, if needed)'
       when_created: 'a form is sent'
       when_both: 'a form is sent and when it is completed'
+      when_cancelled: 'Also when a registration is cancelled'
       when_refunded: 'Also when money is refunded'
       test: 'Send test message'
       save_first: 'Save your changes first.'
@@ -1039,12 +1065,13 @@ yiggle_hive:
       registrations: 'Registrations started'
       paid: 'Completed (paid or free)'
       open: 'Awaiting payment'
-      unpaid: Cancelled
+      cancelled: Cancelled
       mail:
         confirmation: 'Confirmations sent'
         payment_failed: 'Payment failed mails'
         payment_reminder: 'Payment reminders'
         payment_refunded: 'Refund mails'
+        registration_cancelled: 'Cancellation mails'
     columns:
       id: Id
       failed_at: 'Failed at'
@@ -1059,6 +1086,7 @@ yiggle_hive:
       payment_failed: 'Payment failed mail'
       payment_reminder: 'Payment reminder'
       payment_refunded: 'Refund mail'
+      registration_cancelled: 'Cancellation mail'
       status_mail: 'Status mail'
     submission_gone: 'Registration no longer exists'
     retry:
@@ -1110,6 +1138,7 @@ sulu_activity:
       restored: '{userFullName} has restored the form "{resourceTitle}" from the trash'
     hive_submissions:
       modified: '{userFullName} has changed a submission of the form "{resourceTitle}"'
+      cancelled: '{userFullName} has cancelled a registration for the form "{resourceTitle}"'
       removed: '{userFullName} has deleted a submission of the form "{resourceTitle}"'
       refunded: '{userFullName} has refunded money for a submission of the form "{resourceTitle}"'
     hive_discount_codes:

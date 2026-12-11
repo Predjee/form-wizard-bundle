@@ -33,7 +33,7 @@ const PAGE_SIZE = 30;
 const SEARCH_DEBOUNCE_MS = 300;
 const NARROW_QUERY = '(max-width: 899px)';
 const SETTINGS_VIEW = 'yiggle_hive.form_edit.details';
-const KNOWN_CHIPS = ['all', 'to_do', 'awaiting_payment', 'refunded'];
+const KNOWN_CHIPS = ['all', 'to_do', 'awaiting_payment', 'refunded', 'cancelled'];
 
 const styles = {
   page: { display: 'grid', gridTemplateColumns: 'minmax(280px, 380px) minmax(0, 1fr)', gap: space.l, alignItems: 'start' },
@@ -387,6 +387,7 @@ class InboxView extends React.Component {
       ? h(SubmissionDetail, {
         key: id,
         id,
+        name: this.selectedRow ? this.nameOf(this.selectedRow) : '',
         editable: this.options.editable === true,
         deletable: this.options.deletable === true,
         onChanged: this.handleChanged,

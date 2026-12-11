@@ -62,3 +62,17 @@ export function downloadExport(formId, format, query) {
     return response.blob().then((blob) => ({ blob, filename }));
   });
 }
+
+const cancelEndpoint = (id) => `/admin/api/hive/submissions/${encodeURIComponent(id)}/cancel`;
+
+export const loadCancelOptions = (id) =>
+  fetch(cancelEndpoint(id), { credentials: 'same-origin', headers: HEADERS }).then(json);
+
+/** Posts only the places choice; the server decides everything else. */
+export const postCancel = (id, releasePlaces) =>
+  fetch(cancelEndpoint(id), {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { ...HEADERS, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ releasePlaces }),
+  }).then(json);

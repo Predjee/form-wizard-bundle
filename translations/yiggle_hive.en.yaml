@@ -134,16 +134,6 @@ yiggle_hive:
       over: 'over %amount%'
       no_vat: 'No tax is charged.'
       paid: 'This amount has been paid.'
-    status_mail:
-      payment_failed:
-        subject: 'Your payment did not go through'
-        text: 'Your payment for %form% failed or was cancelled, so your registration is not complete yet. Use the button below to pay.'
-      payment_reminder:
-        subject: 'Your payment is still open'
-        text: 'We have not received your payment for %form% yet. Use the button below to pay.'
-      payment_refunded:
-        subject: 'Money is on its way back to you'
-        text: 'We have refunded money for %form% to you. It can take a few days before it is in your account.'
     payment_status:
       open: 'Not paid yet'
       pending: Pending
@@ -188,6 +178,19 @@ yiggle_hive:
     remove: Remove
     limit_reached: 'You have uploaded the maximum number of files.'
   mail:
+    status_mail:
+      payment_failed:
+        subject: 'Your payment did not go through'
+        text: 'Your payment for %form% failed or was cancelled, so your registration is not complete yet. Use the button below to pay.'
+      payment_reminder:
+        subject: 'Your payment is still open'
+        text: 'We have not received your payment for %form% yet. Use the button below to pay.'
+      payment_refunded:
+        subject: 'Money is on its way back to you'
+        text: 'We have refunded money for %form% to you. It can take a few days before it is in your account.'
+      registration_cancelled:
+        subject: 'Your registration is cancelled'
+        text: 'Your registration for %form% is cancelled. Contact us if this is not what you expected.'
     summary_title: 'Submitted data'
     'yes': 'Yes'
     'no': 'No'

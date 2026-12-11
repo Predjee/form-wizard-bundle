@@ -99,6 +99,13 @@ interface SubmissionInterface
     public function complete(): void;
 
     /**
+     * Withdraws the registration; the record and its answers stay.
+     *
+     * @internal
+     */
+    public function cancel(): void;
+
+    /**
      * Restarts the capacity hold, e.g. when a new payment attempt starts.
      *
      * @internal

@@ -11,13 +11,13 @@ Submissions contain personal data. Only roles with `VIEW` on `yiggle.hive.submis
 Open a form and go to its **Submissions** tab. It is an inbox: the people who filled in the form on the left, newest
 first, and the person you pick on the right. Each row shows the person's name (from the fields *Used for* *First
 name* and *Last name*, see [Building forms](building-forms.md); without them from text fields named for a name, such
-as `firstname`, `achternaam` or `naam`) or else their e-mail address, the amount and how long ago they sent it. Badges only show what sets a row apart: the payment status, a submission that is not completed, and
-*To do* until someone marks it handled.
+as `firstname`, `achternaam` or `naam`) or else their e-mail address, the amount and how long ago they sent it. Badges only show what sets a row apart: *Cancelled*, the payment status, a submission that is not
+completed, and *To do* until someone marks it handled.
 
 - **Search** matches the reference and any answer, such as a name or an e-mail address, in upper or lower case;
   with more words, each word must occur somewhere, so a full name finds a first and last name asked apart.
 - **Filter chips** above the list show how many people each one holds, following the search: *Everything*, *To do*
-  (not handled yet) and, with payments, *Awaiting payment* and *Refunded*.
+  (not handled yet), *Cancelled* and, with payments, *Awaiting payment* and *Refunded*.
 - **Load more** at the bottom adds the next people; there are no page numbers.
 - **Keyboard:** ↑ and ↓ move through the list and the right side follows; *Home* and *End* jump to the first and last
   person. *Enter* or *Tab* moves into the person's details, *Escape* goes back to the list.
@@ -53,7 +53,19 @@ The top of the right side holds what you can do to this person. You only see the
 - **Send confirmation again** (needs `EDIT`) sends the confirmation of a paid or free submission right away. When it
   was never sent, the customer mail and the mail to you both go out and the queue will not send them a second time.
   When it was sent before, only the customer gets it again.
-- **Delete** (needs `DELETE`) asks first, then deletes the submission including its files.
+- **Cancel registration…** (needs `EDIT`) is for someone who withdraws. The registration stays in the list as
+  *Cancelled*, with its answers, and is never counted as a participant again. The dialog says what happens before
+  you confirm:
+  - Places the person held while a payment was still open come free right away. For a completed registration you
+    choose: tick *Give the place to someone else*, or leave it unticked to keep the place taken.
+  - Money is never refunded by cancelling. On a paid registration the dialog says so; use *Refund money…* in the
+    payment block afterwards if the person gets money back.
+  - With *Mail when a registration is cancelled* switched on in the form's mail settings (off by default), the person
+    gets a mail.
+  - Connections that listen to it get `submission.cancelled`; see [Integrations](integrations.md).
+  Cancelling cannot be undone and leaves *Mark as handled* as it was. The activity log records who cancelled.
+- **Delete** (needs `DELETE`) asks first, then deletes the submission including its files. Prefer *Cancel
+  registration…* for someone who withdraws, so the record stays.
 
 Some blocks have their own buttons, such as downloading or mailing an invoice again. After any of these actions the
 person stays selected and their row in the list is updated. Files are downloaded from the details, the link in the
@@ -67,7 +79,7 @@ dialog:
 | Choice | Options |
 |--------|---------|
 | File type | **Excel (.xlsx)** with a bold, frozen header, filter buttons, fitted columns and real dates and amounts; or **CSV**. Excel needs PHP's `zip` extension; without it only CSV is offered. |
-| Payment statuses | Forms with payments export only paid submissions by default. Both formats have a *Payment status* column. |
+| Statuses | Forms with payments export only paid submissions by default, other forms everyone but the cancelled. Both formats have a *Payment status* column. |
 | Period, total range | From/until and a minimum and maximum total. |
 | Answer filters | Any field of the form, with the same operators as the rule builder. A filter on a field inside a repeatable group keeps only the matching rows. |
 
