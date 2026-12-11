@@ -1,61 +1,45 @@
 import React, { useState } from 'react';
-import { Icon, Input } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
+import { SearchField } from '../../shared/ui';
 import { paletteGroups } from './builderState';
-import { color, visuallyHidden } from '../../shared/ui/tokens';
+import { FieldTile } from './BuilderVisuals';
+
+const h = React.createElement;
+const t = (key) => translate(`yiggle_hive.form.builder.${key}`);
 
 /**
  * Grouped, searchable list of the field types an editor can add. Choosing a type calls `onSelect` with
  * its key; Escape calls `onClose`. `id` prefixes the element ids, so two open palettes do not share one.
  */
-export default function FieldPalette({ id, catalog, onSelect, onClose }) {
+export default function FieldPalette({ id, catalog, onSelect, onClose, nested = false }) {
   const [query, setQuery] = useState('');
   const groups = paletteGroups(catalog, query);
 
   const handleKeyDown = (event) => {
     if (event.key === 'Escape') {
+      event.preventDefault();
       event.stopPropagation();
       onClose();
     }
   };
 
-  return h('div', { role: 'group', 'aria-label': t('add_field'), onKeyDown: handleKeyDown, style: styles.panel },
-    // Sulu's Input has no aria-label prop, so the search box gets a hidden label.
-    h('label', { htmlFor: `${id}-search`, style: visuallyHidden }, t('search_field_types')),
-    h(Input, {
-      id: `${id}-search`,
-      autoFocus: true,
-      icon: 'su-search',
-      placeholder: t('search_field_types'),
-      value: query,
-      valid: true,
-      onChange: (value) => setQuery(value ?? ''),
-      onClearClick: query === '' ? undefined : () => setQuery(''),
-    }),
-    groups.length === 0
-      ? h('p', { role: 'status', style: styles.empty }, t('no_field_types_found'))
-      : groups.map((group) => h('div', { key: group.category, role: 'group', 'aria-labelledby': `${id}-${group.category}` },
-        h('h4', { id: `${id}-${group.category}`, style: styles.groupHeading }, t(`field_category.${group.category}`)),
-        h('ul', { style: styles.grid }, group.types.map((type) => h('li', { key: type.key },
-          h('button', { type: 'button', onClick: () => onSelect(type.key), style: styles.type },
-            h('span', { 'aria-hidden': true, style: styles.typeIcon }, h(Icon, { name: type.icon })),
-            h('span', { style: styles.typeTitle }, type.title)),
-        ))),
-      )),
+  return h('div', {
+    id,
+    role: 'group',
+    'aria-label': t('add_field'),
+    className: nested ? 'hive-palette hive-palette--row' : 'hive-palette',
+    onKeyDown: handleKeyDown,
+  },
+  h(SearchField, { id: `${id}-search`, label: t('search_field_types'), value: query, onChange: setQuery, autoFocus: true }),
+  groups.length === 0
+    ? h('p', { role: 'status', className: 'hive-palette__empty' }, t('no_field_types_found'))
+    : groups.map((group) => h('div', { key: group.category, role: 'group', 'aria-labelledby': `${id}-${group.category}`, className: 'hive-palette__group' },
+      h('h4', { id: `${id}-${group.category}`, className: 'hive-palette__heading' }, t(`field_category.${group.category}`)),
+      h('ul', { className: 'hive-palette__grid' }, group.types.map((type) => h('li', { key: type.key },
+        h('button', { type: 'button', className: 'hive-palette__type', onClick: () => onSelect(type.key) },
+          h(FieldTile, { icon: type.icon, category: type.category }),
+          h('span', { className: 'hive-palette__title' }, type.title)),
+      ))),
+    )),
   );
 }
-
-const h = React.createElement;
-const t = (key) => translate(`yiggle_hive.form.builder.${key}`);
-const styles = {
-  panel: { display: 'flex', flexDirection: 'column', gap: 12, padding: 12, borderBottom: `1px solid ${color.line}`, background: color.sunk },
-  groupHeading: { margin: '0 0 6px', color: color.muted, fontSize: 12, fontWeight: 700 },
-  grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(160px, 100%), 1fr))', gap: 6, listStyle: 'none', margin: 0, padding: 0 },
-  type: {
-    display: 'flex', gap: 8, alignItems: 'center', width: '100%', minHeight: 36, padding: '6px 10px',
-    border: `1px solid ${color.line}`, borderRadius: 3, background: color.paper, font: 'inherit', textAlign: 'left', cursor: 'pointer',
-  },
-  typeIcon: { flex: '0 0 auto', color: color.accentInk },
-  typeTitle: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  empty: { margin: 0, padding: '12px 0', color: color.muted, textAlign: 'center' },
-};

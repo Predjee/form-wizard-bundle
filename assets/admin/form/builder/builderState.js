@@ -243,6 +243,7 @@ function fieldItems(fields, catalog) {
     label: textOf(field?.label) || textOf(field?.name),
     typeLabel: typesByKey[field?.type]?.title ?? textOf(field?.type),
     icon: typesByKey[field?.type]?.icon ?? DEFAULT_FIELD_ICON,
+    category: typesByKey[field?.type]?.category ?? FALLBACK_CATEGORY,
   }));
 }
 

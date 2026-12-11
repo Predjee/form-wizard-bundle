@@ -19,7 +19,7 @@ import {
   updateField,
 } from './builderFields';
 import { focusId, focusMarked, itemKey, moveButtonAfter, positionAfterDelete } from './builderFocus';
-import { conditionFieldTypes, conditionStatuses } from './conditionStatus';
+import { conditionFieldTypes, conditionPhrase, conditionStatuses } from './conditionStatus';
 import { definitionProblems, serverProblem } from './definitionProblems';
 import { isNameLocked, isSaved, savedNames, submissionsOf } from './fieldNames';
 import FieldNameSetting from './FieldNameSetting';
@@ -30,114 +30,40 @@ import { memoizeLast } from './memoizeLast';
 import { onSaveResult } from '../../shared/saveErrors';
 import { fieldTypeSchema } from './settingsGroups';
 import { uuidV7 } from './uuid';
-import { Badge, SectionHeader, buttonAttributes } from '../../shared/ui';
+import { Badge, Icon as HiveIcon, SectionHeader, buttonAttributes } from '../../shared/ui';
 import { color, visuallyHidden } from '../../shared/ui/tokens';
+import { ensureBuilderStyles } from './builderStyles';
+import { EmptyState, FieldTile } from './BuilderVisuals';
+import { fieldBadges } from './fieldBadges';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.form.builder.${key}`, parameters);
 
 const styles = {
-  root: { fontSize: 14, lineHeight: 1.45, color: color.ink, overflowWrap: 'break-word' },
-  header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '0 8px 0 16px', borderBottom: `1px solid ${color.line}`, minHeight: 48 },
-  heading: { margin: 0, padding: '12px 0', color: color.muted, fontSize: 12, fontWeight: 700 },
-  list: { listStyle: 'none', margin: 0, padding: 8 },
-  stepNumber: (selected) => ({
-    display: 'inline-flex', flex: '0 0 auto', alignItems: 'center', justifyContent: 'center', minWidth: 24, height: 24,
-    padding: '0 6px', borderRadius: 12, background: selected ? color.ink : color.line, color: selected ? color.paper : color.ink,
-    fontSize: 12, fontWeight: 700, fontVariantNumeric: 'tabular-nums',
-  }),
-  stepHeader: (selected) => ({
-    display: 'flex', alignItems: 'center', gap: 4, margin: 8, borderLeft: `3px solid ${selected ? color.accent : 'transparent'}`,
-    borderRadius: 3, background: selected ? color.accentWash : undefined,
-  }),
-  stepHeaderButton: {
-    display: 'flex', flex: '1 1 auto', flexDirection: 'column', alignItems: 'flex-start', gap: 2, minWidth: 0, minHeight: 64,
-    padding: '10px 12px', border: 0, background: 'transparent', color: 'inherit', font: 'inherit', textAlign: 'left', cursor: 'pointer',
-  },
+  inspectorHeader: { margin: 0, padding: '14px 20px', borderBottom: `1px solid ${color.line}`, background: color.paper },
   eyebrow: { display: 'block', color: color.muted, fontSize: 12, fontWeight: 400 },
-  stepHeaderTitle: { display: 'block', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 16, fontWeight: 700 },
-  stepHeaderHint: { display: 'inline-flex', gap: 6, alignItems: 'center', color: color.muted, fontSize: 12 },
-  inspectorHeader: { margin: 0, padding: '12px 16px', borderBottom: `1px solid ${color.line}`, borderLeft: `3px solid ${color.accent}`, background: color.paper },
   inspectorTitle: { display: 'block', overflowWrap: 'anywhere', fontSize: 16, fontWeight: 700 },
-  stepTitle: { maxWidth: 280, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  stepError: { flex: '0 0 auto', color: color.bad },
-  stepBadge: { flex: '0 0 auto', color: color.muted },
-  badges: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginTop: 4 },
   settingsGroup: { margin: '16px 0 0', padding: '16px 0 0', borderTop: `1px solid ${color.line}` },
-  stepActions: { display: 'flex', flex: '0 0 auto', alignItems: 'center' },
-  dragHandle: { flex: '0 0 auto', padding: '0 4px', color: color.muted, cursor: 'grab' },
-  fieldItem: (selected, dropTarget) => ({
-    borderLeft: `3px solid ${selected ? color.accent : 'transparent'}`, borderRadius: 3, background: selected ? color.accentWash : undefined,
-    boxShadow: dropTarget ? `inset 0 2px 0 ${color.accent}` : 'none',
-  }),
-  fieldRow: { display: 'flex', alignItems: 'center', minHeight: 48 },
-  fieldButton: {
-    display: 'flex', flex: '1 1 auto', gap: 12, alignItems: 'center', minWidth: 0, padding: '6px 8px', border: 0,
-    background: 'transparent', font: 'inherit', textAlign: 'left', cursor: 'pointer',
-  },
-  fieldIcon: { flex: '0 0 auto', color: color.muted },
-  fieldToolbar: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', padding: '0 12px 10px 36px' },
-  warning: { display: 'flex', gap: 12, alignItems: 'flex-start', margin: 8, padding: '10px 12px', border: `1px solid ${color.waitLine}`, borderRadius: 3, background: color.waitWash },
+  chevron: { flex: '0 0 auto', color: color.muted },
+  warning: { display: 'flex', gap: 12, alignItems: 'flex-start', padding: '12px 14px', border: `1px solid ${color.waitLine}`, borderRadius: 12, background: color.waitWash },
   warningIcon: { flex: '0 0 auto', color: color.wait, paddingTop: 2 },
   warningText: { flex: '1 1 auto', minWidth: 0 },
   warningParagraph: { margin: '0 0 4px' },
-  fieldText: { display: 'flex', flexDirection: 'column', minWidth: 0 },
-  fieldLabel: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  fieldType: { color: color.muted, fontSize: 12 },
-  rowGroup: { margin: '0 8px 10px 36px', padding: '4px 0 4px 12px', borderLeft: `2px solid ${color.line}` },
-  rowHeading: { margin: '4px 0', color: color.muted, fontSize: 12, fontWeight: 700 },
-  rowList: { listStyle: 'none', margin: 0, padding: 0 },
-  rowEmpty: { margin: '4px 0 8px', color: color.muted, fontSize: 12 },
-  rowToolbar: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', padding: '0 12px 8px 28px' },
-  settings: { padding: 16 },
-  empty: { margin: 0, padding: '24px 16px', color: color.muted, textAlign: 'center' },
-  emptyIcon: { display: 'block', marginBottom: 8, fontSize: 20 },
-  liveForm: { margin: '0 0 16px', padding: '10px 12px', border: `1px solid ${color.lineStrong}`, borderRadius: 3, background: color.accentWash },
-  problems: { marginBottom: 16, border: `1px solid ${color.waitLine}`, borderRadius: 3, background: color.waitWash },
+  settings: { padding: 20 },
+  liveForm: { margin: '0 0 16px', padding: '12px 16px', border: `1px solid ${color.waitLine}`, borderRadius: 12, background: color.accentWash },
+  problems: { marginBottom: 16, border: `1px solid ${color.waitLine}`, borderRadius: 12, background: color.waitWash },
   problemsToggle: {
-    display: 'flex', gap: 10, alignItems: 'center', width: '100%', padding: '10px 12px', border: 0, background: 'transparent',
-    font: 'inherit', fontWeight: 700, textAlign: 'left', cursor: 'pointer',
+    display: 'flex', gap: 10, alignItems: 'center', width: '100%', padding: '12px 16px', border: 0, borderRadius: 12, background: 'transparent',
+    color: color.ink, font: 'inherit', fontWeight: 700, textAlign: 'left', cursor: 'pointer',
   },
-  problemsHint: { flex: '1 1 auto', color: color.muted, fontSize: 12, fontWeight: 400 },
-  problemList: { listStyle: 'none', margin: 0, padding: '0 12px 10px 38px' },
+  problemsHint: { flex: '1 1 auto', color: color.ink, fontSize: 12, fontWeight: 400 },
+  problemList: { listStyle: 'none', margin: 0, padding: '0 16px 12px 42px' },
   problemLink: { display: 'inline-block', padding: '4px 0', textAlign: 'left' },
   problemText: (server) => ({ display: 'inline-block', padding: '4px 0', color: server ? color.bad : color.ink }),
   dialogList: { margin: '8px 0 0', paddingLeft: 20, textAlign: 'left' },
 };
 
-// Inline styles cannot express focus, hover, sticky-in-grid or narrow-screen rules; the host admin may also reset
-// outlines on native controls.
-const builderCss = `
-.hive-steps-builder button:focus-visible, .hive-steps-builder select:focus-visible { outline: 2px solid ${color.accentInk}; outline-offset: 1px; }
-.hive-builder-card { container: hive-builder / inline-size; border: 1px solid ${color.lineStrong}; border-radius: 4px; background: ${color.paper}; }
-.hive-builder-tabbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 8px; padding: 8px 8px 0; border-bottom: 1px solid ${color.lineStrong}; border-radius: 4px 4px 0 0; background: ${color.sunk}; }
-.hive-builder-tabs { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; margin: 0; padding: 0; list-style: none; }
-.hive-builder-tab-item { display: flex; align-items: center; min-width: 0; max-width: 100%; margin-bottom: -1px; border: 1px solid transparent; border-radius: 4px 4px 0 0; }
-.hive-builder-tab-item:hover { background: ${color.line}; }
-.hive-builder-tab-item[data-selected] { border-color: ${color.lineStrong}; border-bottom-color: ${color.paper}; background: ${color.paper}; box-shadow: inset 0 3px 0 ${color.accent}; }
-.hive-builder-tab-item[data-drop="step"] { box-shadow: inset 3px 0 0 ${color.accent}; }
-.hive-builder-tab-item[data-drop="field"] { box-shadow: inset 0 0 0 2px ${color.accent}; }
-.hive-builder-tab { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 46px; padding: 0 14px 0 2px; border: 0; background: transparent; color: ${color.ink}; font: inherit; cursor: pointer; }
-.hive-builder-tab[aria-selected="true"] { font-weight: 700; }
-.hive-builder-tabbar-add { align-self: center; margin-bottom: 4px; }
-.hive-builder-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-.hive-builder-structure { min-width: 0; }
-.hive-builder-item:hover { background: ${color.sunk}; }
-.hive-builder-inspector { min-width: 0; border-left: 1px solid ${color.line}; background: ${color.sunk}; }
-/* Sulu's Grid pulls its gutter out with margin-right: -20px; that strip is empty, so clip it instead of scrolling. */
-.hive-builder-inspector-inner { position: sticky; top: 0; max-height: calc(100vh - 160px); overflow-x: hidden; overflow-y: auto; }
-.hive-builder-inspector label { white-space: normal; }
-@container hive-builder (max-width: 879px) {
-  .hive-builder-body { grid-template-columns: minmax(0, 1fr); }
-  .hive-builder-inspector { border-left: 0; border-top: 1px solid ${color.lineStrong}; }
-  .hive-builder-inspector-inner { position: static; max-height: none; }
-}
-`;
-
 const tabId = (key) => `hive-builder-tab-${key}`;
-
-const empty = (text, iconName) =>
-  h('p', { style: styles.empty }, iconName ? icon(iconName, styles.emptyIcon) : null, text);
 
 // Sulu's Icon labels itself with its icon name, so decorative icons are wrapped and hidden from screen readers.
 const icon = (name, style) => h('span', { 'aria-hidden': true, style }, h(Icon, { name }));
@@ -150,10 +76,28 @@ const iconButton = (name, label, onClick, disabled = false, focus = undefined) =
   onClick,
 });
 
+const plus = (size = 16) => h('span', { className: 'hive-add__plus', 'aria-hidden': true }, h(HiveIcon, { name: 'plus', size }));
+const grip = (className) => h('span', { className, 'aria-hidden': true }, h(HiveIcon, { name: 'grip', size: 16 }));
+
 const fieldKeyAt = (steps, step, field) => itemKey(fieldsOf(steps[step])[field], field);
 const rowKeyAt = (steps, step, field, row) => `${fieldKeyAt(steps, step, field)}/${itemKey(rowFieldsOf(fieldsOf(steps[step])[field])[row], row)}`;
 const fieldLabelAt = (step, field) => fieldRows(step, [])[field]?.label || t('untitled_field');
 const rowLabelAt = (group, row) => rowFieldRows(group, [])[row]?.label || t('untitled_field');
+
+const numberFormat = memoizeLast((locale) => {
+  try {
+    return new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  } catch {
+    return new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+});
+const listFormat = memoizeLast((locale) => {
+  try {
+    return new Intl.ListFormat(locale, { type: 'disjunction' });
+  } catch {
+    return new Intl.ListFormat(undefined, { type: 'disjunction' });
+  }
+});
 
 // FormInspector has no way to remove a save handler, so each form registers one that calls its current builder.
 const savedListeners = new WeakMap();
@@ -188,7 +132,7 @@ class StepsBuilder extends React.Component {
 
     return {
       catalog: fieldTypeCatalog(types),
-      statuses: conditionStatuses(steps, fieldTypes),
+      statuses: conditionStatuses(steps, fieldTypes, { yes: translate('yiggle_hive.form.condition.yes'), no: translate('yiggle_hive.form.condition.no') }),
       problems: definitionProblems(steps, types, fieldTypes),
     };
   });
@@ -385,7 +329,7 @@ class StepsBuilder extends React.Component {
       icon('su-exclamation-triangle', styles.warningIcon),
       h('span', null, t('problems.title', { count: problems.length })),
       h('span', { style: styles.problemsHint }, t('problems.hint')),
-      icon(open ? 'su-angle-up' : 'su-angle-down', styles.fieldIcon)),
+      icon(open ? 'su-angle-up' : 'su-angle-down', styles.chevron)),
       open ? h('ul', { id: listId, style: styles.problemList }, problems.map((problem, index) => {
         const text = this.describeProblem(problem, builder.steps);
         const server = problem.kind === 'server';
@@ -737,9 +681,9 @@ class StepsBuilder extends React.Component {
   renderStepTabs(builder, problems) {
     const { statuses } = this.analysisOf(builder.steps);
 
-    return h('div', { className: 'hive-builder-tabbar' },
+    return h('div', { className: 'hive-route' },
       h('h3', { id: 'hive-builder-steps', style: visuallyHidden }, t('steps')),
-      h('ol', { role: 'tablist', 'aria-labelledby': 'hive-builder-steps', className: 'hive-builder-tabs', onKeyDown: this.handleTabKeyDown },
+      h('ol', { role: 'tablist', 'aria-labelledby': 'hive-builder-steps', className: 'hive-route__steps', onKeyDown: this.handleTabKeyDown },
         builder.steps.map((step, index) => {
           const selected = index === builder.selectedStep;
           const title = stepTitle(step) || t('untitled_step');
@@ -750,37 +694,33 @@ class StepsBuilder extends React.Component {
           } else if (this.state.dropIndex === index && this.state.dragIndex !== index) {
             drop = 'step';
           }
+          const condition = this.renderStepConditionIcon(statuses.of(index));
+          const error = this.stepHasError(index, problems)
+            ? h('span', { role: 'img', 'aria-label': t('step_has_errors'), title: t('step_has_errors'), className: 'hive-route__mark hive-route__mark--bad' }, h(Icon, { name: 'su-exclamation-triangle' }))
+            : null;
 
-          return h('li', {
-            key,
-            role: 'presentation',
-            className: 'hive-builder-tab-item',
-            'data-selected': selected ? '' : undefined,
-            'data-drop': drop,
-            ...this.dragProps(index),
-          },
-          this.readOnly ? null : icon('su-more', styles.dragHandle),
-          h('button', {
-            type: 'button',
-            role: 'tab',
-            id: tabId(key),
-            'aria-selected': selected,
-            'aria-controls': selected ? 'hive-builder-step-panel' : undefined,
-            tabIndex: selected ? 0 : -1,
-            'data-hive-focus': focusId('step', key),
-            title,
-            className: 'hive-builder-tab',
-            onClick: () => this.selectStepAt(index),
-          },
-          h('span', { style: styles.stepNumber(selected) }, index + 1),
-          h('span', { style: styles.stepTitle }, title),
-          this.renderStepConditionIcon(statuses.of(index)),
-          this.stepHasError(index, problems)
-            ? h('span', { role: 'img', 'aria-label': t('step_has_errors'), title: t('step_has_errors'), style: styles.stepError }, h(Icon, { name: 'su-exclamation-triangle' }))
-            : null));
+          return h('li', { key, role: 'presentation', className: 'hive-route__item', 'data-drop': drop, ...this.dragProps(index) },
+            h('button', {
+              type: 'button',
+              role: 'tab',
+              id: tabId(key),
+              'aria-selected': selected,
+              'aria-controls': selected ? 'hive-builder-step-panel' : undefined,
+              tabIndex: selected ? 0 : -1,
+              'data-hive-focus': focusId('step', key),
+              title,
+              className: 'hive-route__step',
+              onClick: () => this.selectStepAt(index),
+            },
+            this.readOnly ? null : grip('hive-route__grip'),
+            h('span', { className: 'hive-route__number' }, index + 1),
+            h('span', { className: 'hive-route__text' },
+              h('span', { className: 'hive-route__title' }, title),
+              h('span', { className: 'hive-route__count' }, t('step_field_count', { count: fieldsOf(step).length }))),
+            condition || error ? h('span', { className: 'hive-route__marks' }, condition, error) : null));
         })),
-      this.readOnly ? null : h('span', { className: 'hive-builder-tabbar-add', 'data-hive-focus': 'add-step' },
-        h(Button, { skin: 'link', icon: 'su-plus-circle', onClick: this.handleAdd }, t('add_step'))),
+      this.readOnly ? null : h('div', { className: 'hive-route__add' },
+        h('button', { type: 'button', className: 'hive-add hive-add--step', 'data-hive-focus': 'add-step', onClick: this.handleAdd }, plus(), t('add_step'))),
     );
   }
 
@@ -793,20 +733,20 @@ class StepsBuilder extends React.Component {
     const selected = builder.selectedField === null;
     const removable = canRemoveStep(builder);
 
-    return h('div', { className: selected ? undefined : 'hive-builder-item', style: styles.stepHeader(selected) },
+    return h('div', { className: 'hive-step-head', 'data-selected': selected ? '' : undefined },
       h('button', {
         type: 'button',
         'aria-current': selected ? 'true' : undefined,
         'data-hive-focus': focusId('step-header', key),
         title,
         onClick: () => this.selectStepAt(index),
-        style: styles.stepHeaderButton,
+        className: 'hive-step-head__button',
       },
-      h('span', { style: styles.eyebrow }, t('step_of', { number: index + 1, count })),
-      h('span', { style: styles.stepHeaderTitle }, title),
-      h('span', { style: styles.stepHeaderHint }, icon('su-cog'), t('step_settings')),
-      this.renderConditionBadge(this.analysisOf(builder.steps).statuses.of(index))),
-      this.readOnly ? null : h('span', { style: styles.stepActions },
+      h('span', { className: 'hive-step-head__eyebrow' }, t('step_of', { number: index + 1, count })),
+      h('span', { className: 'hive-step-head__title' }, title),
+      h('span', { className: 'hive-step-head__hint' }, icon('su-cog'), t('step_settings')),
+      this.renderBadges(null, this.analysisOf(builder.steps).statuses.of(index))),
+      this.readOnly ? null : h('span', { className: 'hive-builder-actions' },
         iconButton('su-angle-left', t('move_left', { title }), () => this.handleMove(index, index - 1, 'up'), index === 0, focusId('step-up', key)),
         iconButton('su-angle-right', t('move_right', { title }), () => this.handleMove(index, index + 1, 'down'), index === count - 1, focusId('step-down', key)),
         iconButton('su-trash-alt', removable ? t('delete_step', { title }) : t('last_step'), () => this.setState({ deleteIndex: index }), !removable, focusId('step-delete', key))),
@@ -836,41 +776,69 @@ class StepsBuilder extends React.Component {
     const { catalog, statuses } = this.analysisOf(builder.steps);
     const rows = fieldRows(step, catalog);
     if (rows.length === 0) {
-      return empty(step ? t('no_fields') : t('no_steps'));
+      return h(EmptyState, { title: t('no_fields_title'), text: this.readOnly ? null : t('no_fields') });
     }
 
+    const fields = fieldsOf(step);
     const last = rows.length - 1;
     const { fieldDrag, fieldDropIndex } = this.state;
 
-    return h('ul', { style: styles.list }, rows.map((row, index) => {
+    return h('ul', { className: 'hive-fields' }, rows.map((row, index) => {
       const selected = index === builder.selectedField;
       const label = row.label || t('untitled_field');
       const dropTarget = fieldDropIndex === index && fieldDrag?.step === builder.selectedStep && fieldDrag.field !== index;
       const move = (to, direction) => this.handleFieldMove({ step: builder.selectedStep, field: index }, { step: builder.selectedStep, field: to }, direction);
 
-      return h('li', { key: row.key, className: 'hive-builder-item', style: styles.fieldItem(selected, dropTarget), ...this.fieldDragProps(index) },
-        h('div', { style: styles.fieldRow },
-          this.readOnly ? null : icon('su-more', styles.dragHandle),
-          h('button', {
-            type: 'button',
-            'aria-current': selected ? 'true' : undefined,
-            'data-hive-focus': focusId('field', row.key),
-            title: label,
-            onClick: () => this.setState({ selectedField: selected && builder.selectedRow === null ? null : index, selectedRow: null }),
-            style: styles.fieldButton,
-          },
-          icon(row.icon, styles.fieldIcon),
-          h('span', { style: styles.fieldText },
-            h('span', { style: styles.fieldLabel }, label),
-            h('span', { style: styles.fieldType }, row.typeLabel),
-            this.renderConditionBadge(statuses.of(builder.selectedStep, index)))),
-          this.readOnly ? null : h('span', { style: styles.stepActions },
-            iconButton('su-angle-up', t('move_up', { title: label }), () => move(index - 1, 'up'), index === 0, focusId('field-up', row.key)),
-            iconButton('su-angle-down', t('move_down', { title: label }), () => move(index + 1, 'down'), index === last, focusId('field-down', row.key)))),
-        selected && !this.readOnly ? this.renderFieldActions(builder, index, label, row.key) : null,
-        this.renderRowFields(builder, index, label),
+      return h('li', {
+        key: row.key,
+        className: 'hive-field',
+        'data-selected': selected ? '' : undefined,
+        'data-drop': dropTarget ? '' : undefined,
+        ...this.fieldDragProps(index),
+      },
+      h('div', { className: 'hive-field__row' },
+        this.readOnly ? null : grip('hive-field__grip'),
+        h('button', {
+          type: 'button',
+          'aria-current': selected ? 'true' : undefined,
+          'data-hive-focus': focusId('field', row.key),
+          title: label,
+          onClick: () => this.setState({ selectedField: selected && builder.selectedRow === null ? null : index, selectedRow: null }),
+          className: 'hive-field__button',
+        },
+        h(FieldTile, { icon: row.icon, category: row.category }),
+        h('span', { className: 'hive-field__text' },
+          h('span', { className: 'hive-field__label' }, label),
+          h('span', { className: 'hive-field__type' }, row.typeLabel),
+          this.renderBadges(fields[index], statuses.of(builder.selectedStep, index)))),
+        this.readOnly ? null : h('span', { className: 'hive-builder-actions' },
+          iconButton('su-angle-up', t('move_up', { title: label }), () => move(index - 1, 'up'), index === 0, focusId('field-up', row.key)),
+          iconButton('su-angle-down', t('move_down', { title: label }), () => move(index + 1, 'down'), index === last, focusId('field-down', row.key)))),
+      selected && !this.readOnly ? this.renderFieldActions(builder, index, label, row.key) : null,
+      this.renderRowFields(builder, index, label),
       );
     }));
+  }
+
+  renderAddField(builder) {
+    if (this.readOnly) {
+      return null;
+    }
+
+    const open = this.state.paletteOpen;
+
+    return h(React.Fragment, null,
+      h('button', {
+        type: 'button',
+        className: 'hive-add hive-add--field',
+        'aria-expanded': open,
+        'aria-controls': open ? 'hive-palette' : undefined,
+        'data-hive-focus': 'add-field',
+        onClick: this.handlePaletteToggle,
+      }, plus(18), t('add_field')),
+      open
+        ? h(FieldPalette, { id: 'hive-palette', catalog: this.analysisOf(builder.steps).catalog, onSelect: this.handleFieldTypeSelect, onClose: this.handlePaletteClose })
+        : null);
   }
 
   renderRowFields(builder, fieldIndex, groupLabel) {
@@ -881,54 +849,57 @@ class StepsBuilder extends React.Component {
 
     const { catalog, statuses } = this.analysisOf(builder.steps);
     const rows = rowFieldRows(group, catalog);
+    const rowFields = rowFieldsOf(group);
     const last = rows.length - 1;
     const paletteOpen = this.state.rowPalette === fieldIndex;
     const headingId = `hive-builder-row-fields-${fieldIndex}`;
+    const paletteId = `hive-palette-row-${fieldIndex}`;
     const groupKey = itemKey(group, fieldIndex);
 
-    return h('div', { role: 'group', 'aria-labelledby': headingId, style: styles.rowGroup },
-      h('h4', { id: headingId, style: styles.rowHeading }, t('row_fields', { label: groupLabel })),
-      rows.length === 0 ? h('p', { style: styles.rowEmpty }, t('no_row_fields')) : h('ul', { style: styles.rowList }, rows.map((row, rowIndex) => {
+    return h('div', { role: 'group', 'aria-labelledby': headingId, className: 'hive-group' },
+      h('h4', { id: headingId, className: 'hive-group__heading' }, t('row_fields', { label: groupLabel })),
+      rows.length === 0 ? h('p', { className: 'hive-group__empty' }, t('no_row_fields')) : h('ul', { className: 'hive-fields' }, rows.map((row, rowIndex) => {
         const selected = builder.selectedField === fieldIndex && builder.selectedRow === rowIndex;
         const label = row.label || t('untitled_field');
         const key = `${groupKey}/${row.key}`;
 
-        return h('li', { key: row.key, style: styles.fieldItem(selected, false) },
-          h('div', { style: styles.fieldRow },
+        return h('li', { key: row.key, className: 'hive-field hive-field--row', 'data-selected': selected ? '' : undefined },
+          h('div', { className: 'hive-field__row' },
             h('button', {
               type: 'button',
               'aria-current': selected ? 'true' : undefined,
               'data-hive-focus': focusId('row', key),
               title: label,
               onClick: () => this.setState({ selectedField: fieldIndex, selectedRow: selected ? null : rowIndex }),
-              style: styles.fieldButton,
+              className: 'hive-field__button',
             },
-            icon(row.icon, styles.fieldIcon),
-            h('span', { style: styles.fieldText },
-              h('span', { style: styles.fieldLabel }, label),
-              h('span', { style: styles.fieldType }, row.typeLabel),
-              this.renderConditionBadge(statuses.of(builder.selectedStep, fieldIndex, rowIndex)))),
-            this.readOnly ? null : h('span', { style: styles.stepActions },
+            h(FieldTile, { icon: row.icon, category: row.category }),
+            h('span', { className: 'hive-field__text' },
+              h('span', { className: 'hive-field__label' }, label),
+              h('span', { className: 'hive-field__type' }, row.typeLabel),
+              this.renderBadges(rowFields[rowIndex], statuses.of(builder.selectedStep, fieldIndex, rowIndex)))),
+            this.readOnly ? null : h('span', { className: 'hive-builder-actions' },
               iconButton('su-angle-up', t('move_up', { title: label }), () => this.handleRowMove(fieldIndex, rowIndex, rowIndex - 1, 'up'), rowIndex === 0, focusId('row-up', key)),
               iconButton('su-angle-down', t('move_down', { title: label }), () => this.handleRowMove(fieldIndex, rowIndex, rowIndex + 1, 'down'), rowIndex === last, focusId('row-down', key)))),
           selected && !this.readOnly
-            ? h('div', { role: 'toolbar', 'aria-label': t('field_actions', { label }), style: styles.rowToolbar },
+            ? h('div', { role: 'toolbar', 'aria-label': t('field_actions', { label }), className: 'hive-field__toolbar' },
               h(Button, { skin: 'link', icon: 'su-copy', onClick: () => this.handleRowDuplicate(fieldIndex, rowIndex) }, t('duplicate_field')),
               h(Button, { skin: 'link', icon: 'su-trash-alt', buttonRef: buttonAttributes({ 'data-hive-focus': focusId('row-delete', key) }), onClick: () => this.setState({ deleteRow: { field: fieldIndex, row: rowIndex } }) }, t('delete_field')))
             : null,
         );
       })),
-      this.readOnly ? null : h(Button, {
-        skin: 'link',
-        icon: 'su-plus-circle',
-        active: paletteOpen,
-        showDropdownIcon: true,
-        buttonRef: buttonAttributes({ 'data-hive-focus': focusId('add-row', groupKey) }),
+      this.readOnly ? null : h('button', {
+        type: 'button',
+        className: 'hive-add hive-add--row',
+        'aria-expanded': paletteOpen,
+        'aria-controls': paletteOpen ? paletteId : undefined,
+        'data-hive-focus': focusId('add-row', groupKey),
         onClick: () => this.setState({ rowPalette: paletteOpen ? null : fieldIndex }),
-      }, t('add_row_field')),
+      }, plus(14), t('add_row_field')),
       paletteOpen && !this.readOnly
         ? h(FieldPalette, {
-          id: `hive-palette-row-${fieldIndex}`,
+          id: paletteId,
+          nested: true,
           catalog: rowTypeCatalog(catalog, this.props.types, group.type),
           onSelect: (type) => this.handleRowTypeSelect(fieldIndex, type),
           onClose: this.handleRowPaletteClose,
@@ -940,7 +911,7 @@ class StepsBuilder extends React.Component {
   renderFieldActions(builder, index, label, key) {
     const from = { step: builder.selectedStep, field: index };
 
-    return h('div', { role: 'toolbar', 'aria-label': t('field_actions', { label }), style: styles.fieldToolbar },
+    return h('div', { role: 'toolbar', 'aria-label': t('field_actions', { label }), className: 'hive-field__toolbar' },
       builder.steps.length > 1
         ? h(DropdownButton, { skin: 'link', icon: 'su-arrow-right', label: t('move_to_step') },
           builder.steps.map((step, stepIndex) => {
@@ -986,7 +957,7 @@ class StepsBuilder extends React.Component {
   renderSettings(builder) {
     const step = selectedStep(builder);
     if (!step) {
-      return empty(t('settings_empty'), 'su-cog');
+      return h(EmptyState, { title: t('settings_empty') });
     }
     if (builder.selectedRow !== null) {
       return this.renderRowFieldSettings(builder);
@@ -1049,21 +1020,50 @@ class StepsBuilder extends React.Component {
       return null;
     }
 
-    const label = status.broken ? t('condition_broken') : translate('yiggle_hive.form.condition.badge');
+    const label = status.broken ? t('condition_broken') : (this.conditionText(status) ?? translate('yiggle_hive.form.condition.badge'));
 
-    return h('span', { role: 'img', 'aria-label': label, title: label, style: status.broken ? styles.stepError : styles.stepBadge },
+    return h('span', { role: 'img', 'aria-label': label, title: label, className: status.broken ? 'hive-route__mark hive-route__mark--bad' : 'hive-route__mark' },
       h(Icon, { name: status.broken ? 'su-exclamation-triangle' : 'su-eye' }));
   }
 
-  renderConditionBadge(status) {
-    if (!status) {
-      return null;
+  get locale() {
+    return this.props.router?.attributes?.locale || document.documentElement.lang || undefined;
+  }
+
+  // "Only if Distance is 10 km or 15 km", or null when no rule is complete yet.
+  conditionText(status) {
+    const locale = this.locale;
+    const phrase = conditionPhrase(status, {
+      operator: (key) => translate(`yiggle_hive.form.condition.operator.${key}`),
+      joiner: { all: translate('yiggle_hive.form.condition.joiner_all'), any: translate('yiggle_hive.form.condition.joiner_any') },
+      list: (values) => listFormat(locale).format(values),
+    });
+
+    return phrase === null ? null : t('condition_only_if', { rules: phrase });
+  }
+
+  renderBadges(field, status) {
+    const amount = (value) => numberFormat(this.locale).format(value);
+    const badges = fieldBadges(field).map((badge) => {
+      if (badge.kind === 'required') {
+        return h(Badge, { key: 'required', tone: 'info' }, t('badge.required'));
+      }
+      if (badge.kind === 'price') {
+        return h(Badge, { key: 'price', tone: 'accent' }, badge.min === badge.max
+          ? t('badge.price', { amount: amount(badge.min) })
+          : t('badge.price_range', { min: amount(badge.min), max: amount(badge.max) }));
+      }
+
+      return h(Badge, { key: 'rows', tone: 'neutral' }, t('badge.rows', { count: badge.count }));
+    });
+
+    if (status) {
+      badges.push(h(Badge, { key: 'condition', tone: status.broken ? 'warning' : 'neutral' },
+        icon(status.broken ? 'su-exclamation-triangle' : 'su-eye'),
+        status.broken ? t('condition_broken') : (this.conditionText(status) ?? translate('yiggle_hive.form.condition.badge'))));
     }
 
-    return h('span', { style: styles.badges },
-      h(Badge, { tone: status.broken ? 'warning' : 'neutral' },
-        icon(status.broken ? 'su-exclamation-triangle' : 'su-eye'),
-        status.broken ? t('condition_broken') : translate('yiggle_hive.form.condition.badge')));
+    return badges.length > 0 ? h('span', { className: 'hive-field__badges' }, badges) : null;
   }
 
   // Orders keep the lines they were placed with, so a price change only reaches new orders.
@@ -1245,13 +1245,13 @@ class StepsBuilder extends React.Component {
   }
 
   render() {
+    ensureBuilderStyles();
     const builder = this.builder;
     const problems = this.problemsOf(builder.steps);
     const step = selectedStep(builder);
     const { announcement } = this.state;
 
-    return h('div', { className: 'hive-steps-builder', 'data-hive-screen': 'builder', style: styles.root, ref: (root) => { this.root = root; } },
-      h('style', null, builderCss),
+    return h('div', { className: 'hive-steps-builder', 'data-hive-screen': 'builder', ref: (root) => { this.root = root; } },
       h('div', { role: 'status', style: visuallyHidden }, announcement ? h('span', { key: announcement.id }, announcement.text) : null),
       this.renderLiveForm(),
       this.renderProblems(builder, problems),
@@ -1261,27 +1261,16 @@ class StepsBuilder extends React.Component {
           ? h('div', { role: 'tabpanel', id: 'hive-builder-step-panel', 'aria-labelledby': tabId(itemKey(step, builder.selectedStep)), className: 'hive-builder-body' },
             h('div', { className: 'hive-builder-structure' },
               this.renderStepHeader(builder),
-              h('section', { 'aria-labelledby': 'hive-builder-fields' },
-                h('div', { style: styles.header },
-                  h('h4', { id: 'hive-builder-fields', style: styles.heading }, t('fields')),
-                  this.readOnly ? null : h(Button, {
-                    skin: 'link',
-                    icon: 'su-plus-circle',
-                    active: this.state.paletteOpen,
-                    showDropdownIcon: true,
-                    buttonRef: buttonAttributes({ 'data-hive-focus': 'add-field' }),
-                    onClick: this.handlePaletteToggle,
-                  }, t('add_field'))),
-                this.state.paletteOpen && !this.readOnly
-                  ? h(FieldPalette, { id: 'hive-palette', catalog: this.analysisOf(builder.steps).catalog, onSelect: this.handleFieldTypeSelect, onClose: this.handlePaletteClose })
-                  : null,
+              h('section', { 'aria-labelledby': 'hive-builder-fields', className: 'hive-builder-fields' },
+                h('h4', { id: 'hive-builder-fields', className: 'hive-builder-heading' }, t('fields')),
                 this.renderMoveWarning(),
-                this.renderFields(builder))),
+                this.renderFields(builder),
+                this.renderAddField(builder))),
             h('section', { 'aria-labelledby': 'hive-builder-settings', className: 'hive-builder-inspector' },
               h('div', { className: 'hive-builder-inspector-inner' },
                 this.renderSettingsHeader(builder),
                 this.renderSettings(builder))))
-          : empty(t('no_steps'))),
+          : h(EmptyState, { title: t('no_steps_title'), text: this.readOnly ? null : t('no_steps') })),
       this.renderDeleteDialog(builder),
       this.renderFieldDeleteDialog(builder),
       this.renderRowDeleteDialog(builder),

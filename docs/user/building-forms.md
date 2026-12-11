@@ -57,25 +57,29 @@ website address of the admin's host and stays available in that browser for an h
 
 ## Building a form
 
-The *Steps & fields* tab is the form builder. Each step is a numbered tab at the top, with *Add step* at the end; a tab shows a
-warning icon when the step needs your attention and an eye icon when it has a visibility rule. Everything under the
-tabs belongs to the open step:
+The *Steps & fields* tab is the form builder. The steps form a route of numbered cards at the top, each with its title
+and number of fields, and *Add step* as a dashed card at the end; a card shows a warning icon when the step needs your
+attention and an eye icon when it has a visibility rule. Everything under the route belongs to the open step:
 
 - on the left, the step itself (*Step 2 of 4* with its title) followed by its fields;
 - on the right, the settings of whatever is selected on the left. Their heading names it, for example *Settings of
   step 2* or *Settings of this field*, and they stay in view while you scroll through a long list of fields.
 
-Click the step at the top of the left column, or its tab, to return to the step's own settings. Use the arrow keys to
-move between tabs. Save with the toolbar, as on every other tab.
+Click the step at the top of the left column, or its card in the route, to return to the step's own settings. Use the
+arrow keys to move between steps. Save with the toolbar, as on every other tab.
+
+Each field is a card with an icon coloured by its group of field types, its label and type, and badges: *Required*, its
+price (or the lowest and highest price of its choices), the number of fields per row of a repeatable group and its
+visibility rule in words, such as *Only if Distance is 10 km or 15 km*.
 
 <!-- screenshot: builder overview with steps, fields and settings panel -->
 
 Each step is one page of the form, with a title and optional instructions. Visitors move forward with *Next* and back
 with *Previous*; answers are kept when they go back. The progress bar only counts steps the visitor will see and updates while they answer.
 
-- **Steps.** *Add step* adds one after the selected step. Drag a step tab, or use *Move left* / *Move right* next to the
+- **Steps.** *Add step* adds one after the selected step. Drag a step card, or use *Move left* / *Move right* next to the
   step title, to change the order. Deleting a step first lists the fields and visibility rules it affects; a form always keeps one step.
-- **Fields.** *Add field* opens a searchable list of field types, grouped as *Basic*, *Choices*, *Prices*,
+- **Fields.** *Add field*, the dashed area below the fields, opens a searchable list of field types, grouped as *Basic*, *Choices*, *Prices*,
   *Text & media* and *Advanced*. The new field lands below the selected one. Drag fields to reorder them or onto
   another step to move them there, or use *Move up* / *Move down* and *Move to step*. *Duplicate* copies a field;
   deleting one first lists the rules, mails and prefill link that use it.

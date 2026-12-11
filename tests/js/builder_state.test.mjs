@@ -46,10 +46,10 @@ test('selectStep changes the selection and ignores positions outside the list', 
   assert.equal(save(selectStep(state, 1)), steps);
 });
 
-test('field rows show label, type title, type icon and a stable key', () => {
+test('field rows show label, type title, type icon and group, and a stable key', () => {
   assert.deepEqual(fieldRows(steps[0], fieldTypeCatalog(types)), [
-    { key: 'field-1', label: 'First name', typeLabel: 'Text', icon: 'su-pen' },
-    { key: 'index-1', label: 'email', typeLabel: 'email', icon: 'su-envelope' },
+    { key: 'field-1', label: 'First name', typeLabel: 'Text', icon: 'su-pen', category: 'basic' },
+    { key: 'index-1', label: 'email', typeLabel: 'email', icon: 'su-envelope', category: 'basic' },
   ]);
   assert.deepEqual(fieldRows(steps[1], []), []);
 });
@@ -57,7 +57,7 @@ test('field rows show label, type title, type icon and a stable key', () => {
 test('a field type without metadata falls back to its key and the default icon', () => {
   assert.deepEqual(fieldTypeCatalog(undefined), []);
   assert.deepEqual(fieldRows({ fields: [{ type: 'acme_unknown', label: 'Rating' }] }, [])[0], {
-    key: 'index-0', label: 'Rating', typeLabel: 'acme_unknown', icon: 'su-pen',
+    key: 'index-0', label: 'Rating', typeLabel: 'acme_unknown', icon: 'su-pen', category: 'advanced',
   });
 });
 

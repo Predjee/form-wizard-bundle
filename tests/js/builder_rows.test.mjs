@@ -85,8 +85,8 @@ test('moving a row field keeps its object and every other key of the group', () 
 test('a row whose rule now uses a later row field is marked broken after a move', () => {
   const next = moveRowField(atGroup(0), 0, 2);
 
-  assert.deepEqual(conditionStatuses(next.steps, null).of(0, 1, 0), { broken: true });
-  assert.deepEqual(conditionStatuses(atGroup().steps, null).of(0, 1, 1), { broken: false });
+  assert.equal(conditionStatuses(next.steps, null).of(0, 1, 0)?.broken, true);
+  assert.equal(conditionStatuses(atGroup().steps, null).of(0, 1, 1)?.broken, false);
   assert.equal(conditionStatuses(atGroup().steps, null).of(0, 1, 0), null);
 });
 

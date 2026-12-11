@@ -160,8 +160,17 @@ yiggle_hive:
       settings: Instellingen
       untitled_step: 'Stap zonder titel'
       untitled_field: 'Veld zonder naam'
-      no_steps: 'Dit formulier heeft nog geen stappen. Voeg een stap toe om vragen te stellen.'
-      no_fields: 'Deze stap heeft nog geen velden. Voeg er een toe uit de lijst met veldtypes.'
+      no_steps_title: 'Dit formulier heeft nog geen stappen'
+      no_steps: 'Voeg hierboven een stap toe om vragen te stellen.'
+      no_fields_title: 'Deze stap heeft nog geen velden'
+      no_fields: 'Kies de eerste vraag met Veld toevoegen hieronder.'
+      step_field_count: '{count, plural, =0 {Nog geen velden} one {# veld} other {# velden}}'
+      condition_only_if: 'Alleen als {rules}'
+      badge:
+        required: Verplicht
+        price: 'Prijs {amount}'
+        price_range: 'Prijs {min} – {max}'
+        rows: '{count, plural, =0 {Nog geen velden per rij} one {# veld per rij} other {# velden per rij}}'
       settings_empty: 'Kies een stap of veld om de instellingen te zien.'
       step_settings: 'Stapinstellingen'
       step_of: 'Stap {number} van {count}'

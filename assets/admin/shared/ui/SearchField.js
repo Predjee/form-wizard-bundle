@@ -11,7 +11,7 @@ const h = React.createElement;
  * A rounded search field; the label is read by screen readers. The clear button appears once there is text and hands
  * focus back to the field, as it disappears itself.
  */
-export default function SearchField({ id, label, value, onChange, placeholder = label }) {
+export default function SearchField({ id, label, value, onChange, placeholder = label, autoFocus = false }) {
   ensureUiStyles();
   const input = useRef(null);
   const clear = () => {
@@ -30,6 +30,7 @@ export default function SearchField({ id, label, value, onChange, placeholder = 
       value,
       placeholder,
       autoComplete: 'off',
+      autoFocus,
       onChange: (event) => onChange(event.target.value),
     }),
     value !== ''

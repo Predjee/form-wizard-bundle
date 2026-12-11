@@ -36,7 +36,7 @@ function assertSameAsPerLocation(steps) {
   const statuses = conditionStatuses(steps, fieldTypes);
   let checked = 0;
   const check = (owner, step, field = null, row = null, option = null) => {
-    assert.deepEqual(statuses.of(step, field, row, option), statusPerLocation(steps, { step, field, row }, owner), `${step}/${field}/${row}/${option}`);
+    assert.equal(statuses.of(step, field, row, option)?.broken, statusPerLocation(steps, { step, field, row }, owner)?.broken, `${step}/${field}/${row}/${option}`);
     checked += owner?.conditions ? 1 : 0;
   };
   const checkWithOptions = (owner, step, field, row = null) => {
