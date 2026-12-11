@@ -386,6 +386,13 @@ full or past the date. Options of a choice field with price can have *Places*: a
 but cannot be chosen. Paid and completed submissions hold a place; a submission waiting for payment holds it for 30
 minutes after its payment started. A payment that fails, expires or is cancelled gives its places back at once; trying again checks for a free place first. In the form builder, an option's *Places* shows how many are taken, for example "12 of 50 taken, 3 waiting for payment". Two visitors can never take the last place. The forms list shows the places taken.
 
+A place is one registration by default. A form with a repeatable group, such as *Participants*, can count every
+entry of that group instead: set *What counts as a place?* under the maximum to *Every entry in "Participants"*. A
+family that registers four walkers then takes four places, and a registration with more entries than places left is
+refused with the *full* message. *Places* on an option of a choice field inside a repeatable group always count once
+per entry that chooses it, so a 10 km route with 3 places refuses a fourth walker on that route. A registration
+without entries takes no place; set a minimum number of entries on the group when every registration needs one.
+
 ### What happens to a payment
 
 ```mermaid

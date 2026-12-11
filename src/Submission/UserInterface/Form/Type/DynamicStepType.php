@@ -64,6 +64,9 @@ final class DynamicStepType extends AbstractType
             $name = $stepField->getField()->getName();
             [$type, $fieldOptions] = $this->baseOptions($step, $stepField, $suggested, $enforced, $savedAnswers);
             $fieldOptions = $this->fullOptions->labelAndRefuse($fieldOptions, $fullOptions[$name] ?? []);
+            if (is_a($type, RepeatableGroupType::class, true)) {
+                $fieldOptions['full_options'] = $this->fullOptions->inRows($fullOptions, $name);
+            }
             $definitions[$name] = [$type, $fieldOptions, $stepField];
 
             $hidden = ! $visibility->isVisible($step->getUuid(), $name);

@@ -156,6 +156,49 @@ final class CapacityServiceTest extends TestCase
         self::assertSame('own-submission', $counter->excluded);
     }
 
+    public function testEveryParticipantTakesAPlaceWhenThePlacesAreRows(): void
+    {
+        $this->addParticipants();
+        $this->form->changeAvailability($this->form->getAvailabilitySettings()->withMaxRegistrations(6)->withPlacePerRowOf('participants'));
+        $service = $this->service(new InMemoryCapacityCounter([$this->walkers('10km', '10km')]));
+
+        self::assertSame([
+            'taken' => 2,
+            'max' => 6,
+        ], $service->places($this->form));
+        self::assertCount(4, array_filter($service->items($this->form, $this->walkers('5km', '5km', '5km', '5km')), static fn ($item): bool => $item->value === 'form:form'));
+        $service->assertAvailable($this->form, $this->walkers('5km', '5km', '5km', '5km'));
+
+        $this->expectExceptionObject(new CapacityExceeded(CapacityService::FULL));
+        $service->assertAvailable($this->form, $this->walkers('5km', '5km', '5km', '5km', '5km'));
+    }
+
+    public function testAnOptionInsideARowTakesAPlacePerRowThatChoosesIt(): void
+    {
+        $this->addParticipants();
+        $service = $this->service(new InMemoryCapacityCounter());
+
+        $service->assertAvailable($this->form, $this->walkers('10km', '10km', '10km', '5km'));
+        self::assertSame([
+            'step' => [
+                'participants.distance' => ['10km'],
+            ],
+        ], $this->service(new InMemoryCapacityCounter([$this->walkers('10km', '10km', '10km')]))->fullOptions($this->form));
+
+        $this->expectExceptionObject(new CapacityExceeded(CapacityService::OPTION_FULL));
+        $service->assertAvailable($this->form, $this->walkers('10km', '10km', '10km', '10km'));
+    }
+
+    public function testARegistrationStaysOnePlaceWithoutARowSetting(): void
+    {
+        $this->addParticipants();
+        $this->form->changeAvailability($this->form->getAvailabilitySettings()->withMaxRegistrations(2));
+        $service = $this->service(new InMemoryCapacityCounter([$this->walkers('5km', '5km', '5km')]));
+
+        self::assertSame(1, $service->places($this->form)['taken']);
+        $service->assertAvailable($this->form, $this->walkers('5km', '5km', '5km'));
+    }
+
     private function service(InMemoryCapacityCounter $counter): CapacityService
     {
         return new CapacityService($counter, clock: new MockClock(self::NOW));
@@ -217,6 +260,50 @@ final class CapacityServiceTest extends TestCase
             'step' => [
                 'workshop' => $workshop,
                 'slots' => $slots,
+            ],
+        ];
+    }
+
+    /**
+     * A participants group per row with a distance: 10 km has 3 places, 5 km has none set.
+     */
+    private function addParticipants(): void
+    {
+        $step = new Step('step');
+        $this->form->addStep($step);
+        $field = new Field('participants');
+        $field->rename('participants');
+        $field->changeType('repeatable_group');
+        $field->configure([
+            'rowFields' => [[
+                'type' => 'choice_with_price',
+                'name' => 'distance',
+                'options' => [
+                    [
+                        'label' => '10 km',
+                        'value' => '10km',
+                        'capacity' => 3,
+                    ],
+                    [
+                        'label' => '5 km',
+                        'value' => '5km',
+                    ],
+                ],
+            ]],
+        ]);
+        $step->addStepField(new StepField($step, $field));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function walkers(string ...$distances): array
+    {
+        return [
+            'step' => [
+                'participants' => array_map(static fn (string $distance): array => [
+                    'distance' => $distance,
+                ], $distances),
             ],
         ];
     }

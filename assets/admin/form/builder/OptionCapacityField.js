@@ -33,7 +33,7 @@ function loadPlaces(formId) {
  * has registrations. The input itself is Sulu's number field.
  */
 function OptionCapacityField(props) {
-  const { dataPath, formInspector, value, field, option } = props;
+  const { dataPath, formInspector, value, field, rowField, option } = props;
   const [usage, setUsage] = useState(null);
   const formId = formInspector?.id;
   const paths = optionPaths(dataPath);
@@ -50,7 +50,7 @@ function OptionCapacityField(props) {
   }, [formId, paths?.option]);
 
   const places = paths && usage
-    ? placesOf(usage, field, option, value)
+    ? placesOf(usage, field, option, value, rowField)
     : null;
   const NumberField = fieldRegistry.get('number');
 
@@ -60,7 +60,7 @@ function OptionCapacityField(props) {
   );
 }
 
-const numberFieldProps = ({ field, option, ...props }) => props;
+const numberFieldProps = ({ field, rowField, option, ...props }) => props;
 
 // Sulu's mobx-react 5 turns an observer function into a class, where hooks fail; this shell reads the form values.
 export default observer((props) => {
@@ -69,6 +69,7 @@ export default observer((props) => {
   return h(OptionCapacityField, {
     ...props,
     field: paths ? props.formInspector?.getValueByPath(paths.field) : undefined,
+    rowField: paths?.rowField ? props.formInspector?.getValueByPath(paths.rowField) ?? null : null,
     option: paths ? props.formInspector?.getValueByPath(paths.option) : undefined,
   });
 });

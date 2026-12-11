@@ -35,6 +35,7 @@ use Yiggle\Hive\Form\Application\Admin\StepFieldRemoverInterface;
 use Yiggle\Hive\Form\Infrastructure\Doctrine\DoctrineStepFieldRemover;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\SuluFormActivityLog;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\FormLocaleValuesProvider;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\PlaceUnitValuesProvider;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\RenderVariantProviderValuesProvider;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Cache\SuluFormPageCacheInvalidator;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\ConditionFieldMetadataFactory;
@@ -168,6 +169,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(FormLocaleValuesProvider::class, StaticValuesProvider::class)->public();
     $services->set(RenderVariantProviderValuesProvider::class)->public();
     $services->set(EmailFieldProvider::class)->autowire()->public();
+    $services->set(PlaceUnitValuesProvider::class)->autowire()->public();
     // The overview contributions, tagged by hand: the test kernel runs without Sulu's admin registration.
     $services->set(FormOverview::class);
     $services->set(FormWarnings::class)

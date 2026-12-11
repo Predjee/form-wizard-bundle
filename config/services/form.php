@@ -54,6 +54,7 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\FormRemovedActivityEvent;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\FormRestoredActivityEvent;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\SuluFormActivityLog;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\FormLocaleValuesProvider;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\PlaceUnitValuesProvider;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\RenderVariantProviderValuesProvider;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Cache\SuluFormPageCacheInvalidator;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Content\FormResourceLoader;
@@ -220,6 +221,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
         $services->get(RenderVariantProviderValuesProvider::class)->public();
         $services->get(FormLocaleValuesProvider::class)->public();
+        $services->get(PlaceUnitValuesProvider::class)->public();
 
         $services->get(FormSelectionPropertyResolver::class)
             ->tag('sulu.property_resolver', [

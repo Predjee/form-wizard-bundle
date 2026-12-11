@@ -27,7 +27,7 @@ final readonly class DoctrineCapacityCounter implements CapacityCounterInterface
     }
 
     #[\Override]
-    public function countTaken(string $formUuid, \DateTimeImmutable $reservedSince, ?string $excludeSubmission = null): int
+    public function countRegistrations(string $formUuid, \DateTimeImmutable $reservedSince, ?string $excludeSubmission = null): int
     {
         return (int) $this->taken($formUuid, $reservedSince, $excludeSubmission)
             ->select('COUNT(s.uuid)')

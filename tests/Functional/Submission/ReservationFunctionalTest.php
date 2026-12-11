@@ -64,7 +64,87 @@ final class ReservationFunctionalTest extends FunctionalTestCase
                     ],
                 ],
             ],
+            'rows' => [],
         ], json_decode((string) $this->client->getResponse()->getContent(), true));
+    }
+
+    public function testEveryParticipantTakesAPlaceAndAGroupBeyondThePlacesLeftIsRefused(): void
+    {
+        $this->persistWalkForm();
+
+        $this->register(4);
+        self::assertResponseRedirects();
+
+        $reservations = $this->em->getRepository(Reservation::class)->findBy([], [
+            'itemReference' => 'ASC',
+        ]);
+        self::assertSame([
+            'form:walk-form' => 4,
+            'form:walk-form:option:step:participants.distance:10km' => 4,
+        ], array_combine(
+            array_map(static fn (Reservation $reservation): string => $reservation->getItem()->value, $reservations),
+            array_map(static fn (Reservation $reservation): int => $reservation->getQuantity(), $reservations),
+        ));
+
+        $this->client->request('GET', '/admin/api/hive/forms/walk-form/option-places');
+        self::assertSame([
+            'participants-field' => [
+                'distance' => [
+                    '10km' => [
+                        'taken' => 4,
+                        'waiting' => 0,
+                    ],
+                ],
+            ],
+        ], json_decode((string) $this->client->getResponse()->getContent(), true)['rows'] ?? null);
+
+        $this->register(2);
+        self::assertStringContainsString('All places have been taken.', (string) $this->client->getResponse()->getContent());
+        self::assertSame(1, (int) $this->em->getConnection()->fetchOne("SELECT COUNT(*) FROM hive_submission WHERE form_uuid = 'walk-form' AND status = 'completed'"));
+    }
+
+    private function persistWalkForm(): void
+    {
+        $form = new Form('walk-form');
+        $form->rename('Walk');
+        $form->changeAvailability(new AvailabilitySettings(maxRegistrations: 5, placePerRowOf: 'participants'));
+        $step = new Step('step');
+        $step->retitle('Walkers');
+        $form->addStep($step);
+        $field = new Field('participants');
+        $field->rename('participants');
+        $field->relabel('Participants');
+        $field->changeType('repeatable_group');
+        $field->configure([
+            'rowFields' => [[
+                'type' => 'choice_with_price',
+                'name' => 'distance',
+                'label' => 'Distance',
+                'presentation' => 'radio',
+                'options' => [[
+                    'label' => '10 km',
+                    'value' => '10km',
+                    'capacity' => 10,
+                ]],
+            ]],
+        ]);
+        $step->addStepField(new StepField($step, $field, 'participants-field'));
+        $this->em->persist($form);
+        $this->em->flush();
+    }
+
+    /**
+     * Posts the one-step walk form with a walker per row; the flow walker only fills in rows the page renders.
+     */
+    private function register(int $rows): void
+    {
+        $this->client->getCookieJar()->clear();
+        $form = $this->client->request('GET', '/_hive/form/walk-form')->filter('button[name$="[finish]"]')->form();
+        $values = $form->getPhpValues();
+        $values['hive_flow']['step']['participants'] = array_fill(0, $rows, [
+            'distance' => '10km',
+        ]);
+        $this->client->request('POST', $form->getUri(), $values);
     }
 
     private function persistForm(): void

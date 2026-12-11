@@ -24,7 +24,7 @@ final class InMemoryCapacityCounter implements CapacityCounterInterface
     }
 
     #[\Override]
-    public function countTaken(string $formUuid, \DateTimeImmutable $reservedSince, ?string $excludeSubmission = null): int
+    public function countRegistrations(string $formUuid, \DateTimeImmutable $reservedSince, ?string $excludeSubmission = null): int
     {
         $this->reservedSince = $reservedSince;
         $this->excluded = $excludeSubmission;

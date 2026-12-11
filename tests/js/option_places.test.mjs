@@ -3,9 +3,8 @@ import { test } from 'node:test';
 import { optionPaths, placesOf } from '../../assets/admin/form/builder/optionPlaces.js';
 
 test('the capacity setting of an option points to its field and option', () => {
-  assert.deepEqual(optionPaths('/steps/0/fields/2/options/1/capacity'), { field: '/steps/0/fields/2', option: '/steps/0/fields/2/options/1' });
+  assert.deepEqual(optionPaths('/steps/0/fields/2/options/1/capacity'), { field: '/steps/0/fields/2', rowField: null, option: '/steps/0/fields/2/options/1' });
   assert.equal(optionPaths('/steps/0/fields/2/options/1/price'), null);
-  assert.equal(optionPaths('/steps/0/fields/2/rowFields/0/options/1/capacity'), null);
   assert.equal(optionPaths(undefined), null);
 });
 
@@ -23,4 +22,20 @@ test('no line for an option without places, a new option or a field that was nev
   assert.equal(placesOf(usage, { id: 'field-a' }, { value: 'new' }, 5), null);
   assert.equal(placesOf(usage, { name: 'unsaved' }, { value: 'vip' }, 5), null);
   assert.equal(placesOf(null, { id: 'field-a' }, { value: 'vip' }, 5), null);
+});
+
+test('an option inside a repeatable group points to its group, row field and option', () => {
+  assert.deepEqual(optionPaths('/steps/0/fields/2/rowFields/0/options/1/capacity'), {
+    field: '/steps/0/fields/2',
+    rowField: '/steps/0/fields/2/rowFields/0',
+    option: '/steps/0/fields/2/rowFields/0/options/1',
+  });
+});
+
+test('the places of an option inside a repeatable group come from its row field', () => {
+  const usage = { fields: {}, rows: { 'group-a': { distance: { '10km': { taken: 4, waiting: 1 } } } } };
+
+  assert.deepEqual(placesOf(usage, { id: 'group-a' }, { value: '10km' }, 3, { name: 'distance' }), { taken: 4, waiting: 1, capacity: 3 });
+  assert.equal(placesOf(usage, { id: 'group-a' }, { value: '10km' }, 3, { name: 'other' }), null);
+  assert.equal(placesOf(usage, { id: 'group-a' }, { value: '10km' }, 3), null);
 });

@@ -122,6 +122,7 @@ final class MySqlMigrationTest extends TestCase
         self::assertSame(array_combine($renamed, $before), $this->withoutDefaults($after, [
             'hive_forms' => [
                 'kind' => 'form',
+                'place_per_row_of' => null,
             ],
             'hive_steps' => [
                 'kind_step' => null,

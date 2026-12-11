@@ -38,9 +38,15 @@ final class OptionPlacesAdminController extends AbstractController implements Se
         $this->formAccess->isGranted($id, FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW) || throw new AccessDeniedHttpException();
         $form = $this->forms->findWithStructure($id) ?? throw new NotFoundHttpException();
 
+        $places = $this->places->of($form);
+
         return new JsonResponse([
             // Objects, so option values like "0" and "1" stay keys instead of turning the map into a list.
-            'fields' => (object) array_map(static fn (array $options): object => (object) $options, $this->places->of($form)),
+            'fields' => (object) array_map(static fn (array $options): object => (object) $options, $places['fields']),
+            'rows' => (object) array_map(
+                static fn (array $rowFields): object => (object) array_map(static fn (array $options): object => (object) $options, $rowFields),
+                $places['rows'],
+            ),
         ]);
     }
 

@@ -7,16 +7,17 @@ namespace Yiggle\Hive\Submission\Application\Capacity;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * Counts the places a form has given out: completed submissions plus open payments started after a moment.
+ * Finds the registrations that hold places on a form: completed submissions plus open payments started after a
+ * moment. How many places each one takes is {@see \Yiggle\Hive\Submission\Domain\Model\FormCapacities}' concern.
  *
  * @internal
  */
 interface CapacityCounterInterface
 {
-    public function countTaken(string $formUuid, \DateTimeImmutable $reservedSince, ?string $excludeSubmission = null): int;
+    public function countRegistrations(string $formUuid, \DateTimeImmutable $reservedSince, ?string $excludeSubmission = null): int;
 
     /**
-     * Answers of the submissions that hold a place, to count places per option.
+     * Answers of the submissions that hold a place, to count the places they take.
      *
      * @return iterable<array<string, mixed>>
      */

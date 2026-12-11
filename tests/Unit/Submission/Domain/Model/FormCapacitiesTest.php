@@ -109,6 +109,88 @@ final class FormCapacitiesTest extends TestCase
         ]));
     }
 
+    public function testAPlaceIsOneRegistrationUnlessTheFormCountsTheRowsOfAGroup(): void
+    {
+        $form = self::formWith($this->participants());
+        $answers = $this->walkers(['10km'], ['10km'], ['5km'], ['5km']);
+
+        self::assertFalse(FormCapacities::of($form)->countsRows());
+        self::assertSame(1, FormCapacities::of($form)->places($answers));
+
+        $form->changeAvailability($form->getAvailabilitySettings()->withPlacePerRowOf('participants'));
+        $capacities = FormCapacities::of($form);
+        self::assertTrue($capacities->countsRows());
+        self::assertSame(4, $capacities->places($answers));
+        self::assertSame(0, $capacities->places([]));
+        self::assertSame(5, $capacities->placesTaken([$answers, $this->walkers(['5km'])]));
+    }
+
+    public function testAGroupThatIsGoneCountsRegistrationsAgain(): void
+    {
+        $form = self::formWith($this->participants());
+        $form->changeAvailability($form->getAvailabilitySettings()->withPlacePerRowOf('removed'));
+
+        self::assertFalse(FormCapacities::of($form)->countsRows());
+        self::assertSame(1, FormCapacities::of($form)->places($this->walkers(['5km'], ['5km'])));
+    }
+
+    public function testAnOptionInsideARowIsCountedOncePerRowThatChoosesIt(): void
+    {
+        $capacities = FormCapacities::of(self::formWith($this->participants()));
+
+        self::assertSame(3, $capacities->placesOf('step', 'participants.distance', '10km'));
+        self::assertSame([
+            'step' => [
+                'participants.distance' => [
+                    '10km' => 3,
+                ],
+            ],
+        ], $capacities->count([
+            $this->walkers(['10km'], ['10km'], ['5km']),
+            $this->walkers(['10km']),
+        ]));
+    }
+
+    private function participants(): Field
+    {
+        $field = new Field('participants');
+        $field->rename('participants');
+        $field->changeType('repeatable_group');
+        $field->configure([
+            'rowFields' => [[
+                'type' => 'choice_with_price',
+                'name' => 'distance',
+                'options' => [
+                    [
+                        'value' => '10km',
+                        'capacity' => 3,
+                    ],
+                    [
+                        'value' => '5km',
+                    ],
+                ],
+            ]],
+        ]);
+
+        return $field;
+    }
+
+    /**
+     * @param list<string> ...$rows the distance chosen per row
+     *
+     * @return array<string, mixed>
+     */
+    private function walkers(array ...$rows): array
+    {
+        return [
+            'step' => [
+                'participants' => array_map(static fn (array $row): array => [
+                    'distance' => $row[0],
+                ], $rows),
+            ],
+        ];
+    }
+
     /**
      * @param list<array<string, mixed>> $options
      */

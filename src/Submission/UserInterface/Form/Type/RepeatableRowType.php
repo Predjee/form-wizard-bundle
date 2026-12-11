@@ -32,6 +32,7 @@ final class RepeatableRowType extends AbstractType
         private readonly ConditionEvaluatorInterface $evaluator,
         private readonly ConditionRowAttributes $attributes,
         private readonly ConditionalFieldOptions $fieldOptions,
+        private readonly FullOptionChoices $fullOptions,
     ) {
     }
 
@@ -39,7 +40,8 @@ final class RepeatableRowType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $rowFieldConfigs = array_values(array_filter(\is_array($options['row_fields_config']) ? $options['row_fields_config'] : [], \is_array(...)));
-        $definitions = $this->addFields($builder, $rowFieldConfigs);
+        $full = $options['full_options'];
+        $definitions = $this->addFields($builder, $rowFieldConfigs, $full);
 
         $context = $options['condition_context'];
         $step = $options['condition_step'];
@@ -48,11 +50,11 @@ final class RepeatableRowType extends AbstractType
         }
 
         $hiddenOnSubmit = [];
-        $builder->addEventListener(FormEvents::PRE_SET_DATA, function (FormEvent $event) use ($definitions, $rowFieldConfigs, $context, $step, &$hiddenOnSubmit): void {
-            $hiddenOnSubmit = $this->applyRules($event, false, $definitions, $rowFieldConfigs, $context, $step);
+        $builder->addEventListener(FormEvents::PRE_SET_DATA, function (FormEvent $event) use ($definitions, $rowFieldConfigs, $context, $step, $full, &$hiddenOnSubmit): void {
+            $hiddenOnSubmit = $this->applyRules($event, false, $definitions, $rowFieldConfigs, $context, $step, $full);
         });
-        $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $event) use ($definitions, $rowFieldConfigs, $context, $step, &$hiddenOnSubmit): void {
-            $hiddenOnSubmit = $this->applyRules($event, true, $definitions, $rowFieldConfigs, $context, $step);
+        $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $event) use ($definitions, $rowFieldConfigs, $context, $step, $full, &$hiddenOnSubmit): void {
+            $hiddenOnSubmit = $this->applyRules($event, true, $definitions, $rowFieldConfigs, $context, $step, $full);
         });
         $builder->addEventListener(FormEvents::SUBMIT, static function (FormEvent $event) use (&$hiddenOnSubmit): void {
             $row = $event->getData();
@@ -74,9 +76,11 @@ final class RepeatableRowType extends AbstractType
             'compound' => true,
             'condition_context' => null,
             'condition_step' => null,
+            'full_options' => [],
         ]);
 
         $resolver->setAllowedTypes('row_fields_config', 'array');
+        $resolver->setAllowedTypes('full_options', 'array');
     }
 
     /**
@@ -91,10 +95,11 @@ final class RepeatableRowType extends AbstractType
     /**
      * @param FormBuilderInterface<mixed> $builder
      * @param list<array<string, mixed>> $rowFieldConfigs
+     * @param array<string, list<string>> $full full option values per row field name
      *
      * @return array<string, array{class-string<FormTypeInterface<mixed>>, array<string, mixed>, array<string, mixed>}> per field name its form type, options and config
      */
-    private function addFields(FormBuilderInterface $builder, array $rowFieldConfigs): array
+    private function addFields(FormBuilderInterface $builder, array $rowFieldConfigs, array $full): array
     {
         $definitions = [];
         foreach ($rowFieldConfigs as $fieldConfig) {
@@ -118,10 +123,11 @@ final class RepeatableRowType extends AbstractType
             $opts['attr'] = array_merge($opts['attr'] ?? [], [
                 'data-hive-width' => $width,
             ]);
+            $opts = $this->fullOptions->labelAndRefuse($opts, $full[$name] ?? []);
 
             $symfonyType = $website->getSymfonyType();
             $definitions[$name] = [$symfonyType, $opts, $fieldConfig];
-            $builder->add($name, $symfonyType, $opts);
+            $builder->add($name, $symfonyType, $this->fullOptions->disable($opts, $full[$name] ?? []));
         }
 
         return $definitions;
@@ -133,10 +139,11 @@ final class RepeatableRowType extends AbstractType
      *
      * @param array<string, array{class-string<FormTypeInterface<mixed>>, array<string, mixed>, array<string, mixed>}> $definitions
      * @param list<array<string, mixed>> $rowFieldConfigs
+     * @param array<string, list<string>> $full full option values per row field name
      *
      * @return list<string> the names of the hidden fields
      */
-    private function applyRules(FormEvent $event, bool $submitted, array $definitions, array $rowFieldConfigs, ConditionContext $context, string $step): array
+    private function applyRules(FormEvent $event, bool $submitted, array $definitions, array $rowFieldConfigs, ConditionContext $context, string $step, array $full): array
     {
         $row = $event->getData();
         $row = \is_array($row) ? $row : [];
@@ -166,7 +173,7 @@ final class RepeatableRowType extends AbstractType
             }
 
             $event->getForm()->remove($name);
-            $event->getForm()->add($name, $type, $opts);
+            $event->getForm()->add($name, $type, $this->fullOptions->disable($opts, $full[$name] ?? []));
         }
 
         if ($submitted) {

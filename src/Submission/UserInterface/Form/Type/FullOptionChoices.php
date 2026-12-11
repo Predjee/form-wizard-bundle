@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
+use Yiggle\Hive\Submission\Domain\Model\FormCapacities;
 
 /**
  * Choice options without places left: they stay visible with "– Full" after their label but cannot be chosen, and
@@ -30,6 +31,26 @@ final readonly class FullOptionChoices
     public function of(Step $step): array
     {
         return $this->capacity?->fullOptions($step->getForm())[$step->getUuid()] ?? [];
+    }
+
+    /**
+     * The full options of the fields inside one repeatable group, per row field name.
+     *
+     * @param array<string, list<string>> $full full option values per field of the step
+     *
+     * @return array<string, list<string>>
+     */
+    public function inRows(array $full, string $group): array
+    {
+        $prefix = FormCapacities::rowField($group, '');
+        $rows = [];
+        foreach ($full as $key => $values) {
+            if (str_starts_with((string) $key, $prefix)) {
+                $rows[substr((string) $key, \strlen($prefix))] = $values;
+            }
+        }
+
+        return $rows;
     }
 
     /**

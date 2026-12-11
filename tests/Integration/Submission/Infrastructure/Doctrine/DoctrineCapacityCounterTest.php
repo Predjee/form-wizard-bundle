@@ -49,18 +49,18 @@ final class DoctrineCapacityCounterTest extends IntegrationTestCase
 
     public function testCountsCompletedAndRecentlyOpenedSubmissionsOfTheForm(): void
     {
-        self::assertSame(3, $this->counter->countTaken('form', $this->since));
+        self::assertSame(3, $this->counter->countRegistrations('form', $this->since));
     }
 
     public function testCreationTimeHoldsThePlaceWhenNoPaymentStarted(): void
     {
         // In a window starting after every creation and payment start, only the completed submission holds a place.
-        self::assertSame(1, $this->counter->countTaken('form', new \DateTimeImmutable('+1 minute')));
+        self::assertSame(1, $this->counter->countRegistrations('form', new \DateTimeImmutable('+1 minute')));
     }
 
     public function testExcludedSubmissionDoesNotCount(): void
     {
-        self::assertSame(2, $this->counter->countTaken('form', $this->since, 'open-recent'));
+        self::assertSame(2, $this->counter->countRegistrations('form', $this->since, 'open-recent'));
     }
 
     public function testTakenAnswersAreThoseOfTheCountedSubmissions(): void

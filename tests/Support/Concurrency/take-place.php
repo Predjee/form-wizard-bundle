@@ -26,7 +26,7 @@ assert($form instanceof Form);
 time_sleep_until((float) $startAt);
 
 echo $counter->exclusively($form, static function () use ($em, $counter, $form, $submissionUuid): string {
-    if ($counter->countTaken($form->getUuid(), new DateTimeImmutable('-1 hour')) > 0) {
+    if ($counter->countRegistrations($form->getUuid(), new DateTimeImmutable('-1 hour')) > 0) {
         return 'full';
     }
     // Gives the other visitor time to count as well, which only the lock prevents.

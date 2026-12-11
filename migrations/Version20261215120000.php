@@ -746,11 +746,16 @@ final class Version20261215120000 extends AbstractMigration
     /**
      * @var array<non-empty-string, ColumnSpec>
      */
-    private const array KIND_FORM_COLUMNS = [
+    private const array FORM_COLUMNS = [
         'kind' => [
             Types::STRING, [
                 'length' => 64,
                 'default' => 'form',
+            ]],
+        'place_per_row_of' => [
+            Types::STRING, [
+                'length' => 255,
+                'notnull' => false,
             ]],
     ];
 
@@ -956,7 +961,7 @@ final class Version20261215120000 extends AbstractMigration
                         'notnull' => false,
                     ]],
             ],
-            'fw_forms' => self::KIND_FORM_COLUMNS,
+            'fw_forms' => self::FORM_COLUMNS,
             'fw_steps' => self::KIND_STEP_COLUMNS,
             'fw_submission' => [
                 'definition_hash' => [
