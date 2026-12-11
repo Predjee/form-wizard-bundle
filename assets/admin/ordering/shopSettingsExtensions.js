@@ -19,9 +19,11 @@ export function missingDetails(data) {
 }
 
 export function businessSummary(data) {
+  const seller = [data.companyName, data.city].filter(filled).map((value) => value.trim()).join(', ');
+
   return {
     key: `${KEY}business.summary`,
-    parameters: { missing: data.invoicesEnabled === true ? missingDetails(data).length : 0, company: data.companyName ?? '', city: data.city ?? '' },
+    parameters: { missing: data.invoicesEnabled === true ? missingDetails(data).length : 0, filled: seller === '' ? 'no' : 'yes', seller },
   };
 }
 

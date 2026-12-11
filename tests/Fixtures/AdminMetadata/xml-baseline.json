@@ -288,7 +288,7 @@
         "hive_unconfirmed_submissions_list": {
             "fields": [
                 {
-                    "name": "id",
+                    "name": "reference",
                     "label": "yiggle_hive.processing.columns.reference",
                     "type": "string",
                     "visibility": "always",
@@ -296,7 +296,7 @@
                     "transformerTypeParameters": [],
                     "filterType": "",
                     "filterTypeParameters": null,
-                    "width": "auto"
+                    "width": "shrink"
                 },
                 {
                     "name": "createdAt",
@@ -333,7 +333,7 @@
                 }
             ],
             "descriptors": {
-                "id": {
+                "reference": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
                     "translation": "yiggle_hive.processing.columns.reference",
                     "searchability": "never",

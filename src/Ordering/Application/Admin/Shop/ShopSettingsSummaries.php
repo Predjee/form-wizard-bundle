@@ -39,11 +39,15 @@ final readonly class ShopSettingsSummaries
      */
     public function of(ShopSettings $settings, string $locale): array
     {
+        $seller = implode(', ', array_filter(
+            [trim($settings->getCompanyName() ?? ''), trim($settings->getCity() ?? '')],
+            static fn (string $part): bool => $part !== '',
+        ));
         $summaries = [
             self::BUSINESS => new SettingsSummary(self::KEY . 'business.summary', [
                 'missing' => $this->invoices ? \count(self::missingDetails($settings)) : 0,
-                'company' => $settings->getCompanyName() ?? '',
-                'city' => $settings->getCity() ?? '',
+                'filled' => $seller === '' ? 'no' : 'yes',
+                'seller' => $seller,
             ]),
             self::TAX => new SettingsSummary(self::KEY . 'tax.summary', [
                 'charges' => $settings->chargesTax() ? 'yes' : 'no',

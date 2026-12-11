@@ -8,8 +8,8 @@ import { ensureUiStyles } from './uiStyles';
 const h = React.createElement;
 
 /**
- * A rounded search field; the label is read by screen readers. The clear button appears once there is text and hands
- * focus back to the field, as it disappears itself.
+ * A rounded search field; the label is read by screen readers and shown on hover, so a short placeholder can stand in
+ * for it. The clear button appears once there is text and hands focus back to the field, as it disappears itself.
  */
 export default function SearchField({ id, label, value, onChange, placeholder = label, autoFocus = false }) {
   ensureUiStyles();
@@ -29,6 +29,7 @@ export default function SearchField({ id, label, value, onChange, placeholder = 
       className: 'yh-search__input',
       value,
       placeholder,
+      title: label,
       autoComplete: 'off',
       autoFocus,
       onChange: (event) => onChange(event.target.value),

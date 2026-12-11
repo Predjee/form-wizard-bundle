@@ -60,7 +60,7 @@ final class ProcessingAdminController extends AbstractController implements Secu
     public function failedMessages(Request $request): JsonResponse
     {
         $messages = $this->queue->failedMessages(self::LIST_LIMIT) ?? [];
-        $forms = $this->formTitles(array_values(array_filter(array_map(
+        $submissions = $this->submissionsByUuid(array_values(array_filter(array_map(
             static fn (FailedMessage $message): ?string => $message->submissionUuid,
             $messages,
         ))));
@@ -71,8 +71,10 @@ final class ProcessingAdminController extends AbstractController implements Secu
                 'id' => $message->id,
                 'failedAt' => $message->failedAt?->format(\DATE_ATOM),
                 'message' => $this->messageLabel($message, $locale),
-                'form' => $message->submissionUuid !== null ? ($forms[$message->submissionUuid] ?? $this->trans('yiggle_hive.processing.submission_gone', $locale)) : null,
-                'reference' => $message->submissionUuid,
+                'form' => $message->submissionUuid !== null
+                    ? ($submissions[$message->submissionUuid]?->getForm()->getTitle() ?? $this->trans('yiggle_hive.processing.submission_gone', $locale))
+                    : null,
+                'reference' => $message->submissionUuid !== null ? $submissions[$message->submissionUuid]?->getReference() : null,
                 'error' => $message->error,
                 'errorClass' => $message->errorClass,
                 'retries' => $message->retries,
@@ -116,6 +118,7 @@ final class ProcessingAdminController extends AbstractController implements Secu
             ProcessingAdminKeys::RESOURCE_KEY_UNCONFIRMED,
             array_map(fn (SubmissionInterface $submission): array => [
                 'id' => $submission->getUuid(),
+                'reference' => $submission->getReference(),
                 'createdAt' => $submission->getCreatedAt()->format(\DATE_ATOM),
                 'form' => $submission->getForm()->getTitle(),
                 'status' => $this->translator->trans('yiggle_hive.submission.status.' . $submission->getStatus()->value, [], 'yiggle_hive', $locale),
@@ -147,19 +150,17 @@ final class ProcessingAdminController extends AbstractController implements Secu
 
     /**
      * @param list<string> $uuids
-     * @return array<string, string> form title per submission uuid
+     *
+     * @return array<string, SubmissionInterface|null> by uuid, null for a submission that no longer exists
      */
-    private function formTitles(array $uuids): array
+    private function submissionsByUuid(array $uuids): array
     {
-        $titles = [];
+        $submissions = [];
         foreach (array_unique($uuids) as $uuid) {
-            $submission = $this->submissions->findByUuid($uuid);
-            if ($submission !== null) {
-                $titles[$uuid] = $submission->getForm()->getTitle();
-            }
+            $submissions[$uuid] = $this->submissions->findByUuid($uuid);
         }
 
-        return $titles;
+        return $submissions;
     }
 
     /**

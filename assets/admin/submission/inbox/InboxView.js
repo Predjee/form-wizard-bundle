@@ -356,7 +356,7 @@ class InboxView extends React.Component {
 
     return h('section', { 'aria-label': t('list'), className: 'yh-card hive-inbox__list' },
       h('div', { className: 'hive-inbox__find' },
-        h(SearchField, { id: SEARCH_ID, label: t('search'), value: this.search, onChange: this.handleSearch }),
+        h(SearchField, { id: SEARCH_ID, label: t('search'), placeholder: t('search_placeholder'), value: this.search, onChange: this.handleSearch }),
         h(FilterPanel, {
           filters: this.filters,
           questions: this.questions,

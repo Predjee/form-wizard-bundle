@@ -584,6 +584,7 @@ yiggle_hive:
       list: Mensen
       pane: 'Geselecteerde persoon'
       search: 'Zoek op naam, e-mail, referentie of antwoord'
+      search_placeholder: 'Zoeken'
       filters: 'Toon'
       filter:
         button: Filter
@@ -760,7 +761,7 @@ yiggle_hive:
       business:
         title: 'Bedrijfsgegevens'
         info: 'Wie verkoopt: deze gegevens staan op facturen en bonnen.'
-        summary: '{missing, plural, =0 {{company}, {city}} one {nog # gegeven ontbreekt} other {nog # gegevens ontbreken}}'
+        summary: '{missing, plural, =0 {{filled, select, no {Nog niet ingevuld} other {{seller}}}} one {nog # gegeven ontbreekt} other {nog # gegevens ontbreken}}'
         company_name: 'Naam bedrijf of organisatie'
         address: 'Straat en huisnummer'
         postal_code: 'Postcode'

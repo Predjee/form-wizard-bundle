@@ -97,7 +97,7 @@ function SignalCard({ signal, data }) {
     h('div', { style: styles.card },
       h('div', { style: styles.cardHeader },
         h('h3', { id: labelId, style: { ...styles.cardLabel, margin: 0 } }, t(`signal.${signal.key}.label`)),
-        h(Badge, { tone: signalTone.badge }, h(Icon, { name: signalTone.icon, size: 14 }), t(`status.${signal.status}`))),
+        h(Badge, { tone: signalTone.badge, icon: signalTone.icon }, t(`status.${signal.status}`))),
       h(SignalValue, { signal }),
       h('p', { style: styles.hint }, t(`signal.${signal.key}.hint`, hintParameters(signal, data)))));
 }
@@ -132,7 +132,7 @@ function ThroughputTable({ throughput }) {
         h(
           'tr',
           { key },
-          h('th', { style: { ...styles.td, fontWeight: 400 }, scope: 'row' }, t(`throughput.${key}`)),
+          h('th', { style: { ...styles.td, fontWeight: 400, textAlign: 'left' }, scope: 'row' }, t(`throughput.${key}`)),
           h('td', { style: { ...styles.td, ...styles.tdNumber } }, formatNumber(value(day))),
           h('td', { style: { ...styles.td, ...styles.tdNumber } }, formatNumber(value(week)))
         )

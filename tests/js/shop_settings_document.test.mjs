@@ -18,7 +18,7 @@ test('missing details follow ShopSettingsSummaries, the VAT number only while VA
   assert.deepEqual(missingDetails(complete), []);
   assert.deepEqual(missingDetails({ ...complete, taxNumber: '', city: ' ' }), ['city', 'taxNumber']);
   assert.deepEqual(missingDetails({ ...complete, taxNumber: null, taxStatus: 'not_charged' }), []);
-  assert.deepEqual(businessSummary(complete).parameters, { missing: 0, company: 'Yiggle', city: 'Amsterdam' });
+  assert.deepEqual(businessSummary(complete).parameters, { missing: 0, filled: 'yes', seller: 'Yiggle, Amsterdam' });
   assert.equal(SHOP_SETTINGS_EXTENSIONS.business.attention({ ...complete, iban: '', invoicesInUse: true }), true);
   assert.equal(SHOP_SETTINGS_EXTENSIONS.business.attention({ ...complete, iban: '', invoicesInUse: false }), false);
 });
@@ -26,6 +26,11 @@ test('missing details follow ShopSettingsSummaries, the VAT number only while VA
 test('without invoices the business sentence never counts missing invoice details', () => {
   assert.equal(businessSummary({ ...complete, iban: '', invoicesEnabled: true }).parameters.missing, 1);
   assert.equal(businessSummary({ ...complete, iban: '', invoicesEnabled: false }).parameters.missing, 0);
+});
+
+test('the business sentence names only what is filled in, and says so when nothing is', () => {
+  assert.deepEqual(businessSummary({ city: 'Amsterdam' }).parameters, { missing: 0, filled: 'yes', seller: 'Amsterdam' });
+  assert.deepEqual(businessSummary({ companyName: ' ', city: null }).parameters, { missing: 0, filled: 'no', seller: '' });
 });
 
 test('the tax sentence keeps the country name from the server', () => {

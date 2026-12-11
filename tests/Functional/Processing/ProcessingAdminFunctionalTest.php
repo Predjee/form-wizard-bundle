@@ -46,6 +46,7 @@ final class ProcessingAdminFunctionalTest extends FunctionalTestCase
         self::assertSame(2, $data['total']);
         self::assertSame(['unconfirmed', 'crashed'], array_column($data['_embedded']['hive_unconfirmed_submissions'], 'id'));
         self::assertSame('Walk', $data['_embedded']['hive_unconfirmed_submissions'][0]['form']);
+        self::assertMatchesRegularExpression('/^[A-Z0-9-]{6,}$/', $data['_embedded']['hive_unconfirmed_submissions'][0]['reference']);
         self::assertArrayNotHasKey('email', $data['_embedded']['hive_unconfirmed_submissions'][0]);
     }
 

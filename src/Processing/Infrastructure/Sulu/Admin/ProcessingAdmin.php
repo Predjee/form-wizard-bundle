@@ -87,10 +87,10 @@ final class ProcessingAdmin extends Admin
                 ->setListKey(ProcessingAdminKeys::LIST_KEY_FAILED_MESSAGES)
                 ->setTabTitle('yiggle_hive.processing.tabs.failed')
                 ->addListAdapters([EmptyListState::ADAPTER])
-                ->addAdapterOptions((new EmptyListState(
+                ->addAdapterOptions(EmptyListState::allClear(
                     'yiggle_hive.processing.failed_empty',
                     'yiggle_hive.processing.failed_empty_next',
-                ))->adapterOptions())
+                )->adapterOptions())
                 ->addToolbarActions($failedActions)
                 ->disableSearching()
                 ->disablePagination()
@@ -109,10 +109,10 @@ final class ProcessingAdmin extends Admin
                 ->setListKey(ProcessingAdminKeys::LIST_KEY_UNCONFIRMED)
                 ->setTabTitle('yiggle_hive.processing.tabs.unconfirmed')
                 ->addListAdapters([EmptyListState::ADAPTER])
-                ->addAdapterOptions((new EmptyListState(
+                ->addAdapterOptions(EmptyListState::allClear(
                     'yiggle_hive.processing.unconfirmed_empty',
                     'yiggle_hive.processing.unconfirmed_empty_next',
-                ))->adapterOptions())
+                )->adapterOptions())
                 ->addToolbarActions($unconfirmedActions)
                 ->disableSearching()
                 ->disablePagination()

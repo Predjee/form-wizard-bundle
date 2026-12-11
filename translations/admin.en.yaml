@@ -584,6 +584,7 @@ yiggle_hive:
       list: People
       pane: 'Selected person'
       search: 'Search by name, email, reference or answer'
+      search_placeholder: 'Search'
       filters: 'Show'
       filter:
         button: Filter
@@ -760,7 +761,7 @@ yiggle_hive:
       business:
         title: 'Business details'
         info: 'Who sells: these details appear on invoices and receipts.'
-        summary: '{missing, plural, =0 {{company}, {city}} one {# detail still missing} other {# details still missing}}'
+        summary: '{missing, plural, =0 {{filled, select, no {Not filled in yet} other {{seller}}}} one {# detail still missing} other {# details still missing}}'
         company_name: 'Company or organisation name'
         address: 'Street and number'
         postal_code: 'Postal code'

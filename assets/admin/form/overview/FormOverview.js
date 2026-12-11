@@ -36,6 +36,8 @@ const styles = {
   firstRow: { borderTop: 0, paddingTop: 0 },
   text: { margin: 0, flex: '1 1 200px', minWidth: 0, color: color.ink, fontSize: fontSize.body },
   muted: { margin: 0, color: color.muted, fontSize: fontSize.body },
+  submission: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2, flex: '1 1 auto', minWidth: 0, color: color.ink, fontSize: fontSize.body },
+  submissionDate: { color: color.muted, fontSize: fontSize.small },
   figure: { margin: 0, color: color.ink, fontSize: 30, fontWeight: 700, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' },
   warnings: { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: space.s },
   warning: {
@@ -167,12 +169,15 @@ class FormOverview extends React.Component {
       h(SectionHeader, { title: t('latest_title') }),
       latest.items.length === 0
         ? h('p', { style: styles.muted }, t('latest_empty'))
-        : h('ul', { style: styles.list }, latest.items.map((item, index) => h('li', { key: item.id, style: rowStyle(index) },
-          h('span', { style: styles.text },
+        : h('ul', { style: styles.list }, latest.items.map((item, index) => h('li', { key: item.id, style: { ...rowStyle(index), flexWrap: 'nowrap' } },
+          h('span', { style: styles.submission },
             typeof item.person === 'string' && canOpen
               ? h(LinkButton, { label: item.person, onClick: () => this.open(SUBMISSIONS_VIEW, null, { id: this.formId, submission: item.id }) })
-              : (item.person ?? formatDate(item.createdAt)),
-            typeof item.person === 'string' ? h('span', { style: { color: color.muted } }, ` · ${formatDate(item.createdAt)}`) : null),
+              : h('span', null, item.person ?? formatDate(item.createdAt)),
+            typeof item.person === 'string'
+              // The name is a ghost button when it opens the submission; the date lines up with its text.
+              ? h('span', { style: { ...styles.submissionDate, paddingLeft: canOpen ? space.m : 0 } }, formatDate(item.createdAt))
+              : null),
           h(Badge, null, translate(`yiggle_hive.submission.filter.status.${item.status}`))))),
       latest.total > 0 && canOpen
         ? h('div', { style: styles.more }, h(LinkButton, { label: t('all_submissions', { count: latest.total }), variant: 'secondary', onClick: () => this.open(SUBMISSIONS_VIEW) }))

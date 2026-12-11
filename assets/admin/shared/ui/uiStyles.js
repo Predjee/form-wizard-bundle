@@ -82,6 +82,7 @@ ${avatarColors.map((background, index) => `.yh-avatar--tone-${index} { backgroun
 
 .yh-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: ${radius.pill}px; font-family: ${font.family}; font-size: ${fontSize.small}px; font-weight: 600; line-height: 1.4; white-space: nowrap; }
 .yh-badge::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.yh-badge--icon::before { content: none; }
 .yh-badge--neutral { background: ${color.sunk}; color: ${color.ink}; }
 .yh-badge--accent { background: ${color.accentWash}; color: ${color.accentInk}; }
 .yh-badge--warning { background: ${color.waitWash}; color: ${color.wait}; }
