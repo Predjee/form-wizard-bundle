@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { expect, test } from '@playwright/test';
+import { expectAccessible } from './support.mjs';
 
 // The admin's ConsequenceDialog on a fixture page: React from its UMD build, the UI kit straight from
 // assets/, no Sulu project needed. The fixture action counts its calls and finishes when the test releases it.
@@ -110,6 +111,7 @@ test('the consequence dialog is used with the keyboard only and never confirms t
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('A refund cannot be undone.');
   await expect(cancel).toBeFocused();
+  await expectAccessible(page, '[role="dialog"]', 'consequence dialog');
 
   await page.keyboard.press('Tab');
   await expect(confirm).toBeFocused();

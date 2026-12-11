@@ -2,12 +2,12 @@
 
 export const BUTTON_VARIANTS = ['primary', 'accent', 'secondary', 'ghost'];
 
-export function buttonClassName({ variant = 'secondary', small = false, iconOnly = false } = {}) {
+export function buttonClassName({ variant = 'secondary', small = false, iconOnly = false, loading = false } = {}) {
   if (!BUTTON_VARIANTS.includes(variant)) {
     throw new Error(`Unknown button variant "${variant}".`);
   }
 
-  return ['yh-btn', `yh-btn--${variant}`, small && 'yh-btn--small', iconOnly && 'yh-btn--icon'].filter(Boolean).join(' ');
+  return ['yh-btn', `yh-btn--${variant}`, small && 'yh-btn--small', iconOnly && 'yh-btn--icon', loading && 'yh-btn--loading'].filter(Boolean).join(' ');
 }
 
 const COUNT_CAP = 999;

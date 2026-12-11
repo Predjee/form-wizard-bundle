@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Checkbox, Number as NumberInput } from 'sulu-admin-bundle/components';
-import { Radio, RadioGroup } from 'sulu-admin-bundle/components/Radio';
 import { translate } from 'sulu-admin-bundle/utils';
 import ConsequenceDialog from '../../shared/ui/ConsequenceDialog';
-import { color, fontSize, space } from '../../shared/ui/tokens';
+import PillChoices from '../../shared/ui/PillChoices';
+import SwitchRow from '../../shared/ui/SwitchRow';
+import { color, fontSize, radius, space } from '../../shared/ui/tokens';
 import { loadRefundOptions, loadRefundPreview, postRefund } from './refundRequests';
 import {
   createLatest,
@@ -23,46 +23,59 @@ const t = (key, parameters) => translate(`yiggle_hive.commerce.refund.dialog.${k
 const PREVIEW_DELAY = 200;
 
 const styles = {
-  legend: { padding: 0, marginBottom: space.s, fontSize: fontSize.body, fontWeight: 700 },
-  lines: { listStyle: 'none', margin: `${space.s}px 0 0`, padding: `0 0 0 ${space.l * 1.5}px`, display: 'grid', gap: space.s },
-  line: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: space.m, fontSize: fontSize.body },
+  lines: { listStyle: 'none', margin: `${space.m}px 0 0`, padding: 0, display: 'grid', gap: space.s },
+  line: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.m,
+    padding: `${space.s}px ${space.m}px`,
+    borderRadius: radius.field,
+    background: color.canvas,
+    fontSize: fontSize.body,
+  },
+  lineLabel: { fontWeight: 600 },
   left: { display: 'block', color: color.muted, fontSize: fontSize.small },
-  quantity: { width: 96, flex: 'none' },
-  status: { margin: 0, color: color.muted, fontSize: fontSize.body },
-  problem: { margin: `${space.s}px 0 0`, color: color.bad, fontSize: fontSize.body },
+  quantity: { width: 96, flex: 'none', textAlign: 'right', fontVariantNumeric: 'tabular-nums' },
+  status: { margin: `${space.m}px 0 0`, color: color.muted, fontSize: fontSize.body },
+  problem: { margin: `${space.m}px 0 0`, color: color.bad, fontSize: fontSize.body },
   places: { marginTop: space.l },
 };
 
 function Selection({ name, lines, selection, disabled, onChange }) {
-  const setMode = (mode) => onChange({ ...selection, mode });
-
-  return h('div', { role: 'radiogroup', 'aria-label': t('what') },
-    h('p', { style: styles.legend }, t('what')),
-    h(RadioGroup, { value: selection.mode, disabled, onChange: setMode },
-      h(Radio, { name, value: Mode.ALL }, t('everything')),
-      h(Radio, { name, value: Mode.PART }, t('part')),
-    ),
+  return h(React.Fragment, null,
+    h(PillChoices, {
+      name,
+      legend: t('what'),
+      value: selection.mode,
+      disabled,
+      choices: [{ value: Mode.ALL, label: t('everything') }, { value: Mode.PART, label: t('part') }],
+      onChange: (mode) => onChange({ ...selection, mode }),
+    }),
     selection.mode === Mode.PART
       ? h('ul', { style: styles.lines },
         ...lines.map((line) => {
           const id = `${name}-line-${line.key}`;
 
           return h('li', { key: line.key, style: styles.line },
-            h('label', { htmlFor: id },
-              line.label,
-              h('span', { style: styles.left }, t('left', { left: line.left, quantity: line.quantity })),
+            h('div', null,
+              h('label', { htmlFor: id, style: styles.lineLabel }, line.label),
+              h('span', { id: `${id}-left`, style: styles.left }, t('left', { left: line.left, quantity: line.quantity })),
             ),
-            h('div', { style: styles.quantity },
-              h(NumberInput, {
-                id,
-                min: 0,
-                max: line.left,
-                step: 1,
-                value: selection.quantities[line.key] ?? 0,
-                disabled,
-                onChange: (value) => onChange(withQuantity(selection, line, value)),
-              }),
-            ),
+            h('input', {
+              id,
+              type: 'number',
+              className: 'yh-input',
+              style: styles.quantity,
+              inputMode: 'numeric',
+              min: 0,
+              max: line.left,
+              step: 1,
+              value: selection.quantities[line.key] ?? 0,
+              disabled,
+              'aria-describedby': `${id}-left`,
+              onChange: (event) => onChange(withQuantity(selection, line, event.target.value)),
+            }),
           );
         }),
       )
@@ -154,9 +167,7 @@ export default function RefundDialog({ endpoint, onClose, onDone }) {
         h(Selection, { name, lines, selection, disabled: attempted, onChange: setSelection }),
         places > 0
           ? h('div', { style: styles.places },
-            h(Checkbox, { checked: releasePlaces, disabled: attempted, onChange: setReleasePlaces },
-              t('release_places', { count: places }),
-            ),
+            h(SwitchRow, { id: `${name}-places`, label: t('release_places', { count: places }), checked: releasePlaces, disabled: attempted, onChange: setReleasePlaces }),
           )
           : null,
       ),

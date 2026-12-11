@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
-import { Button } from 'sulu-admin-bundle/components';
+import Button from './Button';
 import { confirmLabel, createConfirmation, nextFocusIndex, Phase } from './consequenceDialogState';
 import { formatMoney } from './money';
 import { color, fontSize, radius, shadow, space } from './tokens';
@@ -166,12 +166,12 @@ export default function ConsequenceDialog({
         h(
           'div',
           { style: styles.actions },
-          h(Button, { buttonRef: (element) => { cancelRef.current = element; }, skin: 'secondary', disabled: submitting, onClick: cancel }, cancelText),
+          h(Button, { ref: cancelRef, variant: 'secondary', disabled: submitting, onClick: cancel }, cancelText),
           h(
             Button,
             {
-              buttonRef: (element) => { confirmRef.current = element; },
-              skin: 'primary',
+              ref: confirmRef,
+              variant: 'primary',
               disabled: !canConfirm,
               loading: submitting,
               onClick: () => confirmation.current.confirm(),

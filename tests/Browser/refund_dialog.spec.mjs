@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { expect, test } from '@playwright/test';
+import { expectAccessible } from './support.mjs';
 
 // The inbox's refund dialog on a fixture page, keyboard only: React from its UMD build, the dialog and the
 // UI kit straight from assets/, Sulu's translate as a shim and the refund endpoints answered by the test. No Sulu
@@ -57,7 +58,6 @@ const TEXTS = {
   'yiggle_hive.commerce.refund.dialog.what': 'What goes back to the customer?',
   'yiggle_hive.commerce.refund.dialog.everything': 'Everything that is left',
   'yiggle_hive.commerce.refund.dialog.part': 'Part of it',
-  'yiggle_hive.commerce.refund.dialog.quantity': '{label}: how many?',
   'yiggle_hive.commerce.refund.dialog.left': '{left} of {quantity} left',
   'yiggle_hive.commerce.refund.dialog.credit_note': 'A credit note is created.',
   'yiggle_hive.commerce.refund.dialog.mail': 'The customer gets a mail that the money is on its way.',
@@ -162,7 +162,7 @@ test('the refund dialog is used with the keyboard only and posts the selection o
   const cancel = dialog.getByRole('button', { name: 'Cancel' });
   const everything = dialog.getByRole('radio', { name: 'Everything that is left' });
   const part = dialog.getByRole('radio', { name: 'Part of it' });
-  const tickets = dialog.getByRole('spinbutton', { name: 'Ticket: how many?' });
+  const tickets = dialog.getByRole('spinbutton', { name: 'Ticket' });
 
   await page.keyboard.press('Tab');
   await expect(opener).toBeFocused();
@@ -201,6 +201,7 @@ test('the refund dialog is used with the keyboard only and posts the selection o
   const confirm = dialog.getByRole('button', { name: /^Refund €\s10,00$/ });
   await expect(confirm).toBeEnabled();
   await expect(dialog).toContainText('€ 10,00 goes back to the customer\'s bank account.');
+  await expectAccessible(page, '[role="dialog"]', 'refund dialog with part of it chosen');
 
   // Book, Cancel, Refund.
   await page.keyboard.press('Tab');
@@ -222,7 +223,8 @@ test('the refund dialog is used with the keyboard only and posts the selection o
   expect(posts).toHaveLength(1);
   expect(posts[0].quantities).toEqual({ 0: 1 });
   expect(posts[0].idempotencyKey).toMatch(/^[0-9a-f]{32}$/);
-  expect(Object.keys(posts[0]).sort()).toEqual(['idempotencyKey', 'quantities']);
+  expect(Object.keys(posts[0]).sort()).toEqual(['idempotencyKey', 'quantities', 'releasePlaces']);
+  expect(posts[0].releasePlaces).toBe(false);
   expect(await page.evaluate(() => window.fwDone)).toEqual(['€ 10,00 has been refunded.']);
   expect(errors).toEqual([]);
 });

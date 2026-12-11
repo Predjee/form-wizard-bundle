@@ -9,6 +9,7 @@ import { keyOfValue, selectEntries, valueOfKey } from '../../assets/admin/shared
 test('a button is a secondary pill unless told otherwise', () => {
     assert.equal(buttonClassName(), 'yh-btn yh-btn--secondary');
     assert.equal(buttonClassName({ variant: 'primary', small: true, iconOnly: true }), 'yh-btn yh-btn--primary yh-btn--small yh-btn--icon');
+    assert.equal(buttonClassName({ variant: 'primary', loading: true }), 'yh-btn yh-btn--primary yh-btn--loading');
     assert.throws(() => buttonClassName({ variant: 'danger' }), /Unknown button variant "danger"/);
 });
 

@@ -59,6 +59,19 @@ test('the processing dashboard, the shop screens and the payment tab pass axe', 
   await expectAccessible(page, '[data-hive-screen="discount-kind"]', 'discount kind choice');
 });
 
+test('the export dialog passes axe with an answer filter', async ({ page }) => {
+  await logInToAdmin(page);
+  const id = await createForm(page, 'Browser export dialog', [['About you', 'Full name']]);
+
+  await page.goto(`/admin/#/forms/${id}/submissions`);
+  await page.getByRole('button', { name: 'Download list' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('group', { name: 'File type' })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Add a field filter' }).click();
+  await dialog.getByRole('combobox', { name: 'Field' }).selectOption({ label: 'Full name' });
+  await expectAccessible(page, '[role="dialog"]', 'export dialog');
+});
+
 // Guards the overview's data path: a fresh form mails the organisation but has nobody to mail to.
 test('the overview names the missing receivers under needs attention', async ({ page }) => {
   await logInToAdmin(page);

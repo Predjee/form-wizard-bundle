@@ -12,8 +12,8 @@
    than is left of a line.
 4. Read the amount: "€ 45,00 goes back to the customer's bank account." The amount is worked out by the site from what
    the person paid, discounts included, and refreshes on every change.
-5. On a form with *Limit the number of registrations* or options with *Places*, tick *Release the place for someone
-   else* when the person no longer comes. The place becomes free once the money is refunded; leave it unticked to
+5. On a form with *Limit the number of registrations* or options with *Places*, switch on *Release the place for
+   someone else* when the person no longer comes. The place becomes free once the money is refunded; leave it off to
    keep it taken.
 6. Click *Refund € 45,00*. The button names the amount, so you see what you confirm.
 

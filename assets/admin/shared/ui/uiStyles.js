@@ -39,6 +39,10 @@ export const UI_CSS = `
 .yh-popover { position: absolute; z-index: 20; top: calc(100% + ${space.s}px); left: 0; width: 320px; max-width: calc(100vw - ${2 * space.l}px); padding: 18px; border: 1px solid ${color.line}; border-radius: ${radius.card}px; background: ${color.paper}; box-shadow: ${shadow.lifted}; color: ${color.ink}; font-family: ${font.family}; font-size: ${fontSize.body}px; transform-origin: top left; animation: yh-pop 280ms ${motion.ease}; }
 .yh-popover--end { left: auto; right: 0; transform-origin: top right; }
 .yh-popover__title { margin: 0 0 ${space.m}px; color: ${color.muted}; font-size: ${fontSize.small}px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+@keyframes yh-spin { to { transform: rotate(360deg); } }
+.yh-btn--loading { cursor: progress; }
+.yh-btn__spinner { flex: none; width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: yh-spin 700ms linear infinite; }
+.yh-label { display: block; margin-bottom: 6px; font-weight: 600; }
 @keyframes yh-pop { from { opacity: 0; transform: scale(.94) translateY(-4px); } }
 
 .yh-search { position: relative; display: block; }
@@ -155,6 +159,7 @@ ${avatarColors.map((background, index) => `.yh-avatar--tone-${index} { backgroun
   .yh-btn, .yh-chip, .yh-token__remove, .yh-switch, .yh-switch::after, .yh-choice, .yh-choice__icon, .yh-choice__check, .yh-search__input, .yh-copy__button, .yh-input, .yh-select__control, .yh-pill span { transition: none; }
   .yh-btn:hover:not(:disabled), .yh-choice:hover { transform: none; }
   .yh-popover { animation: none; }
+  .yh-btn__spinner { animation-duration: 2s; }
 }
 `;
 

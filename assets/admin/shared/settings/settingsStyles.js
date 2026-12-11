@@ -29,7 +29,6 @@ export const SETTINGS_CSS = `
 .yh-field [class*="addButtonContainer"] { text-align: left; }
 .yh-field [class*="addButtonContainer"] [class*="addButton"] { margin-left: 0; }
 .yh-field--dependent { padding-left: ${space.l}px; border-left: 2px solid ${color.accentWash}; }
-.yh-label { display: block; margin-bottom: 6px; font-weight: 600; }
 .yh-hint { display: block; max-width: 62ch; margin-top: 6px; color: ${color.muted}; font-size: 13.5px; }
 .yh-error { margin: 6px 0 0; color: ${color.bad}; font-size: 14px; font-weight: 600; }
 .yh-switch-row { display: flex; align-items: flex-start; gap: 14px; }

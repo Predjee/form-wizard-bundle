@@ -111,9 +111,9 @@ dialog:
 | Choice | Options |
 |--------|---------|
 | File type | **Excel (.xlsx)** with a bold, frozen header, filter buttons, fitted columns and real dates and amounts; or **CSV**. Excel needs PHP's `zip` extension; without it only CSV is offered. |
-| Statuses | Forms with payments export only paid submissions by default, other forms everyone but the cancelled. Both formats have a *Payment status* column. |
+| Statuses | Pills to tick; none ticked exports every status. Forms with payments export only paid submissions by default, other forms everyone but the cancelled. Both formats have a *Payment status* column. |
 | Period, total range | From/until and a minimum and maximum total. |
-| Answer filters | Any field of the form, with the same operators as the rule builder. A filter on a field inside a repeatable group keeps only the matching rows. |
+| Answer filters | One sentence per filter, "[field] [is] [value]", with the same operators as the rule builder. A filter on a field inside a repeatable group keeps only the matching rows. |
 
 Every configured field is a column, also when it was hidden for a submission (the cell is then empty). Each submission
 is exported against the questions it was answered: a question you renamed stays one column under its current name, and
