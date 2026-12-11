@@ -75,6 +75,13 @@ interface FormInterface
     public function showSummaryAfterSending(bool $showSummary = false): self;
 
     /**
+     * Whether editors mark each submission as handled once they followed it up.
+     */
+    public function followsUpSubmissions(): bool;
+
+    public function followUpSubmissions(bool $followUp): self;
+
+    /**
      * @internal
      */
     public function getMailSettings(): MailSettings;

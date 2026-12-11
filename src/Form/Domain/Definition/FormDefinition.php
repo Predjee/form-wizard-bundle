@@ -95,6 +95,7 @@ final readonly class FormDefinition
         $form->changeCompletionMessages($live->getCompletionMessages());
         $form->renderAs($live->getRenderVariant());
         $form->showSummaryAfterSending($live->getShowSummary());
+        $form->followUpSubmissions($live->followsUpSubmissions());
         $form->requireCaptcha($live->isCaptchaEnabled());
         $form->keepSubmissionsFor($live->getRetentionMonths());
         $form->connectWebhooks($live->getWebhooks());

@@ -45,6 +45,11 @@ final class Form implements FormInterface
     #[ORM\Column(name: 'show_summary', type: 'boolean')]
     private bool $showSummary = false;
 
+    #[ORM\Column(name: 'follow_up', type: 'boolean', options: [
+        'default' => false,
+    ])]
+    private bool $followUp = false;
+
     /**
      * @var list<array<string, mixed>>|null
      */
@@ -211,6 +216,18 @@ final class Form implements FormInterface
     public function showSummaryAfterSending(bool $showSummary = false): self
     {
         $this->showSummary = $showSummary;
+        return $this;
+    }
+
+    public function followsUpSubmissions(): bool
+    {
+        return $this->followUp;
+    }
+
+    public function followUpSubmissions(bool $followUp): self
+    {
+        $this->followUp = $followUp;
+
         return $this;
     }
 

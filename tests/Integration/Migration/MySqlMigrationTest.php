@@ -125,6 +125,12 @@ final class MySqlMigrationTest extends TestCase
         foreach (['fullname', 'participants', '0192e7a0', 'm l'] as $hidden) {
             self::assertStringNotContainsString($hidden, $ada, 'Names, step ids and option values are not searched.');
         }
+        $handledForms = array_column(array_filter($after['hive_submission'], static fn (array $row): bool => $row['handled_at'] !== null), 'form_uuid');
+        self::assertNotSame([], $handledForms, 'The 0.5 database has a handled submission.');
+        foreach ($after['hive_forms'] as $index => $form) {
+            self::assertSame(\in_array($form['uuid'], $handledForms, true), (bool) $form['follow_up'], 'Only a form with a handled submission follows up.');
+            unset($after['hive_forms'][$index]['follow_up']);
+        }
         $after = $this->withoutColumns($after, [
             'hive_discount_codes' => ['series_uuid', 'held_by', 'held_until', 'used_by'],
         ]);

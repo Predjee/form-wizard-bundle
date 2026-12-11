@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\Application\Admin;
 
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Submission\Domain\Model\FollowUpIsOff;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
@@ -30,11 +32,14 @@ final readonly class SubmissionListFilter
     }
 
     /**
-     * Sulu sends `filter[status]=a,b`, `filter[createdAt][from|to]=Y-m-d` and `filter[handled]=true|false`.
+     * Sulu sends `filter[status]=a,b`, `filter[createdAt][from|to]=Y-m-d` and `filter[handled]=true|false`; only a
+     * form that follows up its submissions knows the handled filter.
      *
      * @param array<string, mixed> $filter
+     *
+     * @throws FollowUpIsOff
      */
-    public static function fromQuery(array $filter): self
+    public static function fromQuery(array $filter, FormInterface $form): self
     {
         $statuses = [];
         if (\is_string($filter['status'] ?? null)) {
@@ -48,6 +53,9 @@ final readonly class SubmissionListFilter
 
         $period = \is_array($filter['createdAt'] ?? null) ? $filter['createdAt'] : [];
         $handled = $filter['handled'] ?? null;
+        if ($handled !== null && ! $form->followsUpSubmissions()) {
+            throw FollowUpIsOff::forForm($form->getUuid());
+        }
 
         return new self(
             $statuses,

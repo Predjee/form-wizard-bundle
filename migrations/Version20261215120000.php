@@ -764,6 +764,10 @@ final class Version20261215120000 extends AbstractMigration
                 'length' => 255,
                 'notnull' => false,
             ]],
+        'follow_up' => [
+            Types::BOOLEAN, [
+                'default' => false,
+            ]],
     ];
 
     /**
@@ -887,6 +891,7 @@ final class Version20261215120000 extends AbstractMigration
         $this->reconstructFormDefinitions();
         $this->submissionReferences();
         $this->paymentModes();
+        $this->followUpWhereHandled();
         $to = $this->migrateTo($to, self::withRequiredReferences(self::withClaimedMails($to)));
         $this->renameTables($to);
         $this->moveSuluRows();
@@ -1401,6 +1406,14 @@ final class Version20261215120000 extends AbstractMigration
     {
         $this->addSql("UPDATE fw_form_payment_settings SET payment_mode = 'offline' WHERE payment_mode = 'none'");
         $this->addSql("UPDATE fw_form_payment_settings SET payment_mode = 'online' WHERE payment_mode <> 'offline'");
+    }
+
+    /**
+     * A form with a handled submission was followed up in 0.5, so it keeps the handled state in its inbox.
+     */
+    private function followUpWhereHandled(): void
+    {
+        $this->addSql('UPDATE fw_forms SET follow_up = 1 WHERE EXISTS (SELECT 1 FROM fw_submission WHERE fw_submission.form_uuid = fw_forms.uuid AND fw_submission.handled_at IS NOT NULL)');
     }
 
     private function hasTable(string $table): bool

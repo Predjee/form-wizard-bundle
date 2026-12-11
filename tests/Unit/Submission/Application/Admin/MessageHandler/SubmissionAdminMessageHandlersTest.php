@@ -16,6 +16,7 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionActivity;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityLogInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityType;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionNotFound;
+use Yiggle\Hive\Submission\Domain\Model\FollowUpIsOff;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
@@ -32,7 +33,7 @@ final class SubmissionAdminMessageHandlersTest extends TestCase
     public function testModifyMarksHandledAndKeepsTheFirstHandledTime(): void
     {
         $clock = new MockClock('2026-12-01 10:00:00');
-        $submission = $this->submission();
+        $submission = $this->submission(followUp: true);
         $handler = new ModifySubmissionMessageHandler($this->repository($submission), $this->activityLog(), $clock);
 
         self::assertSame($submission, $handler(new ModifySubmissionMessage('sub', true, null)));
@@ -50,16 +51,25 @@ final class SubmissionAdminMessageHandlersTest extends TestCase
         $submission = $this->submission();
         $handler = new ModifySubmissionMessageHandler($this->repository($submission), $this->activityLog(), new MockClock());
 
-        $handler(new ModifySubmissionMessage('sub', false, '  ' . str_repeat('é', 10_005) . '  '));
+        $handler(new ModifySubmissionMessage('sub', null, '  ' . str_repeat('é', 10_005) . '  '));
         self::assertSame(10_000, mb_strlen((string) $submission->getInternalNote()));
 
-        $handler(new ModifySubmissionMessage('sub', false, '   '));
+        $handler(new ModifySubmissionMessage('sub', null, '   '));
         self::assertNull($submission->getInternalNote());
+    }
+
+    public function testModifyRejectsTheHandledFlagOfAFormWithoutFollowUp(): void
+    {
+        $handler = new ModifySubmissionMessageHandler($this->repository($this->submission()), $this->activityLog(), new MockClock());
+
+        $this->expectException(FollowUpIsOff::class);
+
+        $handler(new ModifySubmissionMessage('sub', false, null));
     }
 
     public function testModifyRecordsActivityWithTheFormTitle(): void
     {
-        $handler = new ModifySubmissionMessageHandler($this->repository($this->submission()), $this->activityLog(), new MockClock());
+        $handler = new ModifySubmissionMessageHandler($this->repository($this->submission(followUp: true)), $this->activityLog(), new MockClock());
 
         $handler(new ModifySubmissionMessage('sub', true, 'Called back'));
 
@@ -98,10 +108,10 @@ final class SubmissionAdminMessageHandlersTest extends TestCase
         $handler(new RemoveSubmissionMessage('missing'));
     }
 
-    private function submission(): Submission
+    private function submission(bool $followUp = false): Submission
     {
         $form = new Form('walk');
-        $form->rename('Walk');
+        $form->rename('Walk')->followUpSubmissions($followUp);
         $submission = new Submission($form, 'sub');
 
         return $submission;

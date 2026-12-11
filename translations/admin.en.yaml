@@ -533,6 +533,11 @@ yiggle_hive:
       answers_hint: 'Only submissions where every filter matches. A filter on a field in a repeatable group (e.g. participants) keeps only the rows that match.'
       add_filter: 'Add a field filter'
       options_error: 'The export options could not be loaded.'
+    follow_up:
+      title: 'Follow-up'
+      info: 'Whether someone in your organisation takes action on each submission.'
+      label: 'Follow up each submission'
+      hint: 'New submissions show as “Not handled yet” in the inbox until you mark them as handled.'
     retention:
       title: 'Keep submissions'
       info: 'Older submissions and their files are deleted automatically (paid ones can be kept without answers for the accounts).'
@@ -565,7 +570,7 @@ yiggle_hive:
         awaiting_payment: 'Awaiting payment'
         refunded: Refunded
         cancelled: Cancelled
-      to_do: 'To do'
+      not_handled: 'Not handled yet'
       over_limit: 'Over the limit'
       row_reference: 'Submission %reference%'
       load_more: 'Load more'
@@ -647,6 +652,7 @@ yiggle_hive:
         timeline: History
         handling: Handling
         handled: 'Mark as handled'
+        handled_hint: 'Mark this once you have followed it up.'
         internal_note: 'Internal note (only visible to administrators)'
         error: 'The submission could not be loaded or saved.'
         action_error: 'That did not work. Please try again.'

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Admin\Inbox;
 
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionListFilter;
 
 /**
@@ -23,6 +24,12 @@ final readonly class ToDoInboxFilter implements InboxFilterInterface
     public function label(): string
     {
         return 'yiggle_hive.submission.inbox.chip.to_do';
+    }
+
+    #[\Override]
+    public function isOfferedFor(FormInterface $form): bool
+    {
+        return $form->followsUpSubmissions();
     }
 
     #[\Override]

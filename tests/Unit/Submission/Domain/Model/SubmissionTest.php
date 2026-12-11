@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Unit\Submission\Domain\Model;
 
 use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Submission\Domain\Model\FollowUpIsOff;
 use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
@@ -113,9 +114,18 @@ final class SubmissionTest extends TestCase
         new Submission(new Form('form'))->price(-1, 'EUR');
     }
 
-    public function testHandlingKeepsTheFirstMomentAndAnonymisingErasesThePerson(): void
+    public function testOnlyAFormThatFollowsUpHasHandledSubmissions(): void
     {
         $submission = new Submission(new Form('form'));
+
+        $this->expectException(FollowUpIsOff::class);
+
+        $submission->markHandled(new \DateTimeImmutable('2026-01-01 10:00'));
+    }
+
+    public function testHandlingKeepsTheFirstMomentAndAnonymisingErasesThePerson(): void
+    {
+        $submission = new Submission(new Form('form')->followUpSubmissions(true));
         $submission->recordAnswers([
             'step' => [
                 'name' => 'Ann',

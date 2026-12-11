@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Submission\Application\Admin\Inbox;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminQueryInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionListFilter;
 
@@ -30,13 +31,13 @@ final readonly class InboxFilters
     }
 
     /**
-     * An unknown key shows everything, so an outdated link still opens the inbox.
+     * An unknown key or a chip the form does not offer shows everything, so an outdated link still opens the inbox.
      */
-    public function filterFor(string $key, string $formUuid): SubmissionListFilter
+    public function filterFor(string $key, FormInterface $form): SubmissionListFilter
     {
-        foreach ($this->filters as $filter) {
+        foreach ($this->offeredFor($form) as $filter) {
             if ($filter->key() === $key) {
-                return $filter->filter($formUuid);
+                return $filter->filter($form->getUuid());
             }
         }
 
@@ -48,14 +49,14 @@ final readonly class InboxFilters
      *
      * @return list<array{key: string, label: string, count: int}>
      */
-    public function counts(string $formUuid, ?string $search, string $locale): array
+    public function counts(FormInterface $form, ?string $search, string $locale): array
     {
         $filters = [];
-        foreach ($this->filters as $filter) {
+        foreach ($this->offeredFor($form) as $filter) {
             $filters[$filter->key()] = $filter;
         }
-        $counts = $this->submissions->countsForForm($formUuid, $search, array_map(
-            static fn (InboxFilterInterface $filter): SubmissionListFilter => $filter->filter($formUuid),
+        $counts = $this->submissions->countsForForm($form->getUuid(), $search, array_map(
+            static fn (InboxFilterInterface $filter): SubmissionListFilter => $filter->filter($form->getUuid()),
             $filters,
         ));
 
@@ -64,5 +65,17 @@ final readonly class InboxFilters
             'label' => $this->translator->trans($filter->label(), [], self::DOMAIN, $locale),
             'count' => $counts[$filter->key()],
         ], $filters));
+    }
+
+    /**
+     * @return iterable<InboxFilterInterface>
+     */
+    private function offeredFor(FormInterface $form): iterable
+    {
+        foreach ($this->filters as $filter) {
+            if ($filter->isOfferedFor($form)) {
+                yield $filter;
+            }
+        }
     }
 }

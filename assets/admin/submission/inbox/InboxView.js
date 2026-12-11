@@ -81,6 +81,7 @@ class InboxView extends React.Component {
       chip: ALL_CHIP,
       search: '',
       published: true,
+      followUp: false,
       pages: [],
       loading: false,
       failed: false,
@@ -146,6 +147,7 @@ class InboxView extends React.Component {
           total: data.total ?? 0,
           counts: data.counts ?? [],
           published: data.form?.published !== false,
+          followUp: data.form?.followUp === true,
           pages: Array.isArray(data.form?.pages) ? data.form.pages.filter((title) => typeof title === 'string' && title !== '') : [],
           page,
           loading: false,
@@ -292,7 +294,7 @@ class InboxView extends React.Component {
     rowSummary(row) ? h('span', { style: styles.summary }, rowSummary(row)) : null,
     h('time', { dateTime: row.createdAt, style: styles.muted }, relativeTime(row.createdAt, now, locale)),
     h('span', { style: { display: 'flex', gap: space.xs, justifyContent: 'flex-end' } },
-      rowBadges(row).map((badge) => {
+      rowBadges(row, this.followUp).map((badge) => {
         if (badge.kind === 'payment') {
           return h(StatusBadge, { key: badge.kind, kind: 'payment', status: badge.status });
         }
@@ -301,7 +303,11 @@ class InboxView extends React.Component {
           return h(Badge, { key: badge.kind, tone: 'danger' }, t('over_limit'));
         }
 
-        return h(Badge, { key: badge.kind, tone: badge.kind === 'to_do' ? 'warning' : undefined }, badge.kind === 'to_do' ? t('to_do') : badge.label);
+        if (badge.kind === 'not_handled') {
+          return h(Badge, { key: badge.kind, tone: 'warning' }, t('not_handled'));
+        }
+
+        return h(Badge, { key: badge.kind }, badge.label);
       })));
   }
 

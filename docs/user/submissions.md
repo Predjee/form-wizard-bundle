@@ -16,8 +16,8 @@ without name or e-mail fields, such as a poll, names each row after the first sh
 phone number, number, date or chosen option; never a long text, file or yes/no), or *Submission K7M4-Q2XP* when there
 is none. Under the name, one or two further short answers tell people apart, such as *10 km · 2*. Answers hidden by a
 visibility rule never show. Badges only show what sets a row apart: *Cancelled*, the payment status, a submission that is not
-completed, *Over the limit* for a registration paid after its places were taken, and *To do* until someone marks it
-handled.
+completed, *Over the limit* for a registration paid after its places were taken, and *Not handled yet* until someone
+marks it handled, on a form that follows up its submissions (see [Following up](#following-up)).
 
 - **Search** matches the reference (such as `K7M4-Q2XP`, also typed in lower case or without the dash) and every answer
   as the inbox shows it, in upper or lower case: a name, an e-mail address, the label of a chosen option (*10 km*), the
@@ -25,7 +25,8 @@ handled.
   first and last name asked apart. Uploaded files and the internal note are not searched, and an anonymised person is
   no longer found by their old answers. The search runs within one form.
 - **Filter chips** above the list show how many people each one holds, following the search: *Everything*, *To do*
-  (not handled yet), *Cancelled* and, with payments, *Awaiting payment* and *Refunded*.
+  (not handled yet, on a form that follows up its submissions), *Cancelled* and, with payments, *Awaiting payment*
+  and *Refunded*.
 - **Load more** at the bottom adds the next people; there are no page numbers.
 - **Keyboard:** ↑ and ↓ move through the list and the right side follows; *Home* and *End* jump to the first and last
   person. *Enter* or *Tab* moves into the person's details, *Escape* goes back to the list.
@@ -36,6 +37,14 @@ handled.
 When nobody filled in the form yet, the inbox says so and what gets the first answers in: when the form is a draft,
 *Put online* opens its settings; when it is online, the inbox names the pages that show it, or says that no page shows
 it yet. The discount code lists likewise offer *Add* when they are empty.
+
+## Following up
+
+Some forms ask someone in your organisation to act on each submission: call a person back, send a quote. Turn on
+*Follow up each submission* in the form's *Settings* (off for a new form). Each submission then shows *Not handled
+yet* until someone ticks *Mark as handled*, and the *To do* chip lists those still open. Leave it off for a form where
+nothing needs doing per person, such as a volunteer sign-up or a poll: the inbox shows no handled state at all. After
+the upgrade to 0.6, a form with at least one handled submission follows up its submissions.
 
 ## One person
 
@@ -55,7 +64,8 @@ The right side shows one person in blocks, always in the same order:
 
 The top of the right side holds what you can do to this person. You only see the buttons your role allows:
 
-- **Mark as handled** (needs `EDIT`) is saved as soon as you tick or untick it; *To do* in the list follows.
+- **Mark as handled** (needs `EDIT`, on a form that follows up its submissions) is saved as soon as you tick or
+  untick it; *Not handled yet* in the list and the *To do* chip follow.
 - **Internal note** (needs `EDIT`) for your colleagues; the customer never sees it. **Save** appears once you change
   it.
 - **Send confirmation again** (needs `EDIT`) sends the confirmation of a paid or free submission right away. When it

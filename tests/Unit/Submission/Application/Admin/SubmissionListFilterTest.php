@@ -6,14 +6,16 @@ namespace Yiggle\Hive\Tests\Unit\Submission\Application\Admin;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionListFilter;
+use Yiggle\Hive\Submission\Domain\Model\FollowUpIsOff;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 final class SubmissionListFilterTest extends TestCase
 {
     public function testEmptyQueryFiltersNothing(): void
     {
-        $filter = SubmissionListFilter::fromQuery([]);
+        $filter = SubmissionListFilter::fromQuery([], new Form('form'));
 
         self::assertSame([], $filter->statuses);
         self::assertNull($filter->from);
@@ -25,7 +27,7 @@ final class SubmissionListFilterTest extends TestCase
     {
         $filter = SubmissionListFilter::fromQuery([
             'status' => 'awaiting_payment, completed,bogus',
-        ]);
+        ], new Form('form'));
 
         self::assertSame([SubmissionStatus::AwaitingPayment, SubmissionStatus::Completed], $filter->statuses);
     }
@@ -37,7 +39,7 @@ final class SubmissionListFilterTest extends TestCase
                 'from' => '2026-03-01T12:34:00+01:00',
                 'to' => '2026-03-31',
             ],
-        ]);
+        ], new Form('form'));
 
         self::assertSame('2026-03-01 00:00:00', $filter->from?->format('Y-m-d H:i:s'));
         self::assertSame('2026-04-01 00:00:00', $filter->until?->format('Y-m-d H:i:s'));
@@ -50,7 +52,7 @@ final class SubmissionListFilterTest extends TestCase
                 'from' => '',
                 'to' => 'not-a-date',
             ],
-        ]);
+        ], new Form('form'));
 
         self::assertNull($filter->from);
         self::assertNull($filter->until);
@@ -61,7 +63,16 @@ final class SubmissionListFilterTest extends TestCase
     {
         self::assertSame($expected, SubmissionListFilter::fromQuery([
             'handled' => $value,
-        ])->handled);
+        ], self::followedUp())->handled);
+    }
+
+    public function testAFormWithoutFollowUpHasNoHandledFilter(): void
+    {
+        $this->expectException(FollowUpIsOff::class);
+
+        SubmissionListFilter::fromQuery([
+            'handled' => 'false',
+        ], new Form('form'));
     }
 
     /**
@@ -76,5 +87,10 @@ final class SubmissionListFilterTest extends TestCase
         yield 'string false' => ['false', false];
         yield 'zero' => ['0', false];
         yield 'other' => ['yes', null];
+    }
+
+    private static function followedUp(): Form
+    {
+        return new Form('form')->followUpSubmissions(true);
     }
 }

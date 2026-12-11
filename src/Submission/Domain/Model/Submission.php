@@ -269,11 +269,13 @@ final class Submission implements SubmissionInterface
 
     public function markHandled(\DateTimeImmutable $at): void
     {
+        $this->assertFollowedUp();
         $this->handledAt ??= $at;
     }
 
     public function markUnhandled(): void
     {
+        $this->assertFollowedUp();
         $this->handledAt = null;
     }
 
@@ -312,5 +314,10 @@ final class Submission implements SubmissionInterface
         if ($this->status->isFinal()) {
             throw new \DomainException('The answers of a completed or cancelled submission do not change.');
         }
+    }
+
+    private function assertFollowedUp(): void
+    {
+        $this->form->followsUpSubmissions() || throw FollowUpIsOff::forForm($this->form->getUuid());
     }
 }

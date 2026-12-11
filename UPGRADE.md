@@ -40,6 +40,7 @@ only uses `@api` types needs no change unless it hooks into the admin screens; s
      and no payment keeps showing them and now says visitors pay in cash or by transfer;
    - rewrites the field type key `wizard_repeatable_group` to `repeatable_group`, and the variable chips in mail
      texts from `data-fw-variable` to `data-hive-variable`;
+   - turns on *Follow up each submission* for every form with a handled submission; other forms start without it;
    - renames every `fw_*` table to `hive_*` and moves role grants, per-form permissions, activities, trash and page
      references to the new names (see [Yiggle Hive](#05-to-06-yiggle-hive)).
 
@@ -78,6 +79,8 @@ security contexts and admin API paths are renamed (see [Yiggle Hive](#05-to-06-y
   `yiggle_form_wizard.open_submission` and `yiggle_form_wizard.resend_confirmation` are gone; the inbox has them
   built in.
 - `SubmissionRepositoryInterface::remove()` no longer flushes ([PHP API](#05-to-06-php-api)).
+- On a form that does not follow up its submissions, `PUT /admin/api/hive/submissions/{uuid}` answers 422 to a
+  `handled` flag and the list answers 400 to `filter[handled]`. Leave out `handled` to save only the internal note.
 - The form payload no longer returns `published` and `enabled`, and the forms list column `enabled` is now `status`
   ([PHP API](#05-to-06-php-api)).
 - A form created through the admin API is a draft unless the request sends `status: online`, and a form without

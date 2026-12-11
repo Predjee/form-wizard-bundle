@@ -115,6 +115,31 @@ final class InboxListFunctionalTest extends FunctionalTestCase
         self::assertSame([], $this->json()['form']['pages']);
     }
 
+    public function testAFormWithoutFollowUpHasNoHandledState(): void
+    {
+        $this->client->disableReboot();
+        $form = new Form('poll');
+        $form->rename('Poll');
+        $this->em->persist($form);
+        $this->submission($form, 'vote', SubmissionStatus::Completed, '-1 hour');
+        $this->em->flush();
+
+        $this->client->request('GET', '/admin/api/hive/forms/poll/submissions?chip=to_do');
+        self::assertResponseIsSuccessful();
+        self::assertFalse($this->json()['form']['followUp']);
+        self::assertSame(['all', 'awaiting_payment', 'refunded', 'cancelled'], array_keys($this->counts()));
+        self::assertSame(['vote'], $this->ids());
+
+        $this->client->request('GET', '/admin/api/hive/forms/poll/submissions?filter[handled]=false');
+        self::assertResponseStatusCodeSame(400);
+
+        $this->client->request('PUT', '/admin/api/hive/submissions/vote', server: [
+            'CONTENT_TYPE' => 'application/json',
+        ], content: '{"handled":true}');
+        self::assertResponseStatusCodeSame(422);
+        $this->expectOutputRegex('/UnprocessableEntityHttpException/');
+    }
+
     public function testRowsCarryTheNameFromTheNameFields(): void
     {
         $this->client->disableReboot();
@@ -158,7 +183,7 @@ final class InboxListFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
 
         $form = new Form('inbox');
-        $form->rename('Inbox');
+        $form->rename('Inbox')->followUpSubmissions(true);
         $form->unpublish();
         $this->em->persist($form);
 

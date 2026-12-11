@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Unit\Submission\Application\Admin\Inbox;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Submission\Application\Admin\Inbox\EverythingInboxFilter;
 use Yiggle\Hive\Submission\Application\Admin\Inbox\InboxFilters;
 use Yiggle\Hive\Submission\Application\Admin\Inbox\ToDoInboxFilter;
@@ -18,15 +19,25 @@ final class InboxFiltersTest extends TestCase
     {
         $filters = $this->filters($this->createStub(SubmissionAdminQueryInterface::class));
 
-        self::assertFalse($filters->filterFor('to_do', 'form')->handled);
-        self::assertEquals(new SubmissionListFilter(), $filters->filterFor('all', 'form'));
+        self::assertFalse($filters->filterFor('to_do', self::followedUp())->handled);
+        self::assertEquals(new SubmissionListFilter(), $filters->filterFor('all', self::followedUp()));
     }
 
     public function testAnUnknownKeyFiltersNothing(): void
     {
         $filters = $this->filters($this->createStub(SubmissionAdminQueryInterface::class));
 
-        self::assertEquals(new SubmissionListFilter(), $filters->filterFor('gone', 'form'));
+        self::assertEquals(new SubmissionListFilter(), $filters->filterFor('gone', self::followedUp()));
+    }
+
+    public function testAFormWithoutFollowUpHasNoToDoChip(): void
+    {
+        $queries = $this->createStub(SubmissionAdminQueryInterface::class);
+        $queries->method('countsForForm')->willReturnCallback(static fn (string $form, ?string $search, array $filters): array => array_map(static fn (): int => 5, $filters));
+        $filters = $this->filters($queries);
+
+        self::assertEquals(new SubmissionListFilter(), $filters->filterFor('to_do', new Form('form')));
+        self::assertSame(['all'], array_column($filters->counts(new Form('form'), null, 'en'), 'key'));
     }
 
     public function testCountsKeepTheChipOrderAndPassTheSearchInOneQuery(): void
@@ -52,7 +63,7 @@ final class InboxFiltersTest extends TestCase
                 'label' => 'yiggle_hive.submission.inbox.chip.to_do',
                 'count' => 2,
             ],
-        ], $this->filters($queries)->counts('form', 'an', 'en'));
+        ], $this->filters($queries)->counts(self::followedUp(), 'an', 'en'));
     }
 
     public function testAnEmptyUuidRestrictionMatchesNothing(): void
@@ -65,5 +76,10 @@ final class InboxFiltersTest extends TestCase
     private function filters(SubmissionAdminQueryInterface $queries): InboxFilters
     {
         return new InboxFilters($queries, new IdentityTranslator(), [new EverythingInboxFilter(), new ToDoInboxFilter()]);
+    }
+
+    private static function followedUp(): Form
+    {
+        return new Form('form')->followUpSubmissions(true);
     }
 }

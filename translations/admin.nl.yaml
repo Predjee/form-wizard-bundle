@@ -533,6 +533,11 @@ yiggle_hive:
       answers_hint: 'Alleen inzendingen waarbij alle filters kloppen. Een filter op een veld in een herhaalgroep (bijv. deelnemers) houdt alleen de rijen over die kloppen.'
       add_filter: 'Filter op veld toevoegen'
       options_error: 'De exportopties konden niet worden geladen.'
+    follow_up:
+      title: 'Opvolging'
+      info: 'Of iemand in je organisatie iets doet met elke inzending.'
+      label: 'Elke inzending opvolgen'
+      hint: 'Nieuwe inzendingen staan als “Nog niet afgehandeld” in de inbox tot je ze als afgehandeld markeert.'
     retention:
       title: 'Inzendingen bewaren'
       info: 'Oudere inzendingen en hun bestanden worden automatisch verwijderd (betaalde kunnen zonder antwoorden blijven voor de boekhouding).'
@@ -565,7 +570,7 @@ yiggle_hive:
         awaiting_payment: 'Wacht op betaling'
         refunded: Terugbetaald
         cancelled: Geannuleerd
-      to_do: 'Nog te doen'
+      not_handled: 'Nog niet afgehandeld'
       over_limit: 'Boven het maximum'
       row_reference: 'Inzending %reference%'
       load_more: 'Meer laden'
@@ -647,6 +652,7 @@ yiggle_hive:
         timeline: Geschiedenis
         handling: Afhandeling
         handled: 'Markeren als afgehandeld'
+        handled_hint: 'Markeer dit zodra je het hebt opgevolgd.'
         internal_note: 'Interne notitie (alleen zichtbaar voor beheerders)'
         error: 'De inzending kon niet worden geladen of opgeslagen.'
         action_error: 'Dat is niet gelukt. Probeer het opnieuw.'

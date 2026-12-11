@@ -195,7 +195,7 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
         $form = new Form('handling');
-        $form->rename('Walk');
+        $form->rename('Walk')->followUpSubmissions(true);
         $form->changeMailSettings($form->getMailSettings()->withCustomerEmailToField('email'));
         $step = new Step('contact');
         $step->retitle('Contact');

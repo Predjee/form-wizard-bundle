@@ -13,7 +13,9 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
@@ -32,6 +34,7 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailBuilder;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionListColumns;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionListFilter;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionNotFound;
+use Yiggle\Hive\Submission\Domain\Model\FollowUpIsOff;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
@@ -77,9 +80,13 @@ final class SubmissionAdminController extends AbstractController implements Secu
         $search = $search !== '' ? $search : null;
         // The inbox sends a chip; other API callers filter by status, period and handled with `filter[...]`.
         $chip = $request->query->getString('chip');
-        $filter = $chip !== ''
-            ? $this->inboxFilters->filterFor($chip, $form->getUuid())
-            : SubmissionListFilter::fromQuery($request->query->all('filter'));
+        try {
+            $filter = $chip !== ''
+                ? $this->inboxFilters->filterFor($chip, $form)
+                : SubmissionListFilter::fromQuery($request->query->all('filter'), $form);
+        } catch (FollowUpIsOff $exception) {
+            throw new BadRequestHttpException($exception->getMessage(), $exception);
+        }
         $result = $this->queries->findPageForForm($form->getUuid(), $page, $limit, $search, $filter);
         $locale = $request->getLocale();
         $columns = $this->columns->for($result['items'], $locale);
@@ -95,9 +102,10 @@ final class SubmissionAdminController extends AbstractController implements Secu
             'page' => $page,
             'pages' => max(1, (int) ceil($result['total'] / $limit)),
             'limit' => $limit,
-            'counts' => $this->inboxFilters->counts($form->getUuid(), $search, $locale),
+            'counts' => $this->inboxFilters->counts($form, $search, $locale),
             'form' => [
                 'published' => $form->isPublished(),
+                'followUp' => $form->followsUpSubmissions(),
                 // Only the empty inbox names the pages the form is on, as its next step.
                 'pages' => $result['total'] === 0 ? array_column($this->references->referencingResources($form->getUuid()), 'title') : [],
             ],
@@ -115,6 +123,7 @@ final class SubmissionAdminController extends AbstractController implements Secu
         return new JsonResponse([
             ...$this->details->build($submission, $locale),
             'cancellable' => $submission->getStatus()->canBeCancelled(),
+            'followUp' => $submission->getForm()->followsUpSubmissions(),
             'row' => [...$this->row($submission, $locale), ...$this->columns->for([$submission], $locale)[$submission->getUuid()] ?? []],
         ]);
     }
@@ -125,7 +134,13 @@ final class SubmissionAdminController extends AbstractController implements Secu
         $this->grantedSubmission($uuid, PermissionTypes::EDIT);
         $payload = $request->toArray();
         $note = $payload['internalNote'] ?? null;
-        $this->dispatch(new ModifySubmissionMessage($uuid, ($payload['handled'] ?? false) === true, \is_string($note) ? $note : null));
+        $handled = $payload['handled'] ?? null;
+        \is_bool($handled) || $handled === null || throw new BadRequestHttpException('The handled flag is true or false.');
+        try {
+            $this->dispatch(new ModifySubmissionMessage($uuid, $handled, \is_string($note) ? $note : null));
+        } catch (FollowUpIsOff $exception) {
+            throw new UnprocessableEntityHttpException($exception->getMessage(), $exception);
+        }
 
         return $this->detail($uuid, $request);
     }

@@ -50,6 +50,7 @@ use Yiggle\Hive\Processing\Infrastructure\Sulu\Metadata\FailedMessagesList;
 use Yiggle\Hive\Processing\Infrastructure\Sulu\Metadata\UnconfirmedSubmissionsList;
 use Yiggle\Hive\Submission\Application\Admin\PlacesFormListColumn;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Metadata\SubmissionsList;
+use Yiggle\Hive\Submission\Infrastructure\Sulu\Settings\FollowUpSection;
 use Yiggle\Hive\Tax\Infrastructure\Sulu\Settings\CustomerTaxSection;
 use Yiggle\Hive\Tests\Fixtures\Extension\CostCenterSection;
 use Yiggle\Hive\YiggleHiveBundle;
@@ -64,6 +65,7 @@ final class SettingsSectionsRegistrationTest extends TestCase
         FormGeneralSection::class, FormRegisteringSection::class, FormAfterSendingSection::class,
         FormPrivacySection::class, FormAdvancedSection::class, WebhooksSection::class, MailSenderSection::class,
         MailBrandingSection::class, AdminMailSection::class, CustomerMailSection::class, CancellationMailSection::class,
+        FollowUpSection::class,
     ];
 
     private const array COMMERCE = [

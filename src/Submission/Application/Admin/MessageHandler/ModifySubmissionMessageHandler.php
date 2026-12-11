@@ -32,7 +32,11 @@ final readonly class ModifySubmissionMessageHandler
     {
         $submission = $this->submissions->findByUuid($message->uuid) ?? throw SubmissionNotFound::withUuid($message->uuid);
 
-        $message->handled ? $submission->markHandled($this->clock->now()) : $submission->markUnhandled();
+        match ($message->handled) {
+            true => $submission->markHandled($this->clock->now()),
+            false => $submission->markUnhandled(),
+            null => null,
+        };
         $submission->writeNote(mb_substr(trim($message->internalNote ?? ''), 0, self::MAX_NOTE_LENGTH));
         $this->activity->record(SubmissionActivity::modified($submission));
 

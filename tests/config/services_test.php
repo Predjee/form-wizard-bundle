@@ -75,6 +75,7 @@ use Yiggle\Hive\Submission\Infrastructure\Sulu\Activity\SuluSubmissionActivityLo
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Overview\CapacityWarnings;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Overview\LatestSubmissionsBlock;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Overview\RegistrationsBlock;
+use Yiggle\Hive\Submission\Infrastructure\Sulu\Settings\FollowUpSection;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\CancelSubmissionAdminController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\FieldUsageAdminController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\FormPreviewLinkController;
@@ -147,7 +148,7 @@ return static function (ContainerConfigurator $container): void {
     foreach ([
         FormGeneralSection::class, FormRegisteringSection::class, FormAfterSendingSection::class, FormPrivacySection::class,
         FormAdvancedSection::class, WebhooksSection::class, MailSenderSection::class, MailBrandingSection::class,
-        AdminMailSection::class, CustomerMailSection::class, CancellationMailSection::class,
+        AdminMailSection::class, CustomerMailSection::class, CancellationMailSection::class, FollowUpSection::class,
     ] as $section) {
         $services->set($section)->tag(FormSettingsSectionInterface::TAG);
     }

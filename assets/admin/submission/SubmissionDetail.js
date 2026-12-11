@@ -17,6 +17,8 @@ const styles = {
   meta: { display: 'flex', flexWrap: 'wrap', gap: 24, color: color.text },
   actions: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: space.m },
   spacer: { flex: '1 1 auto' },
+  handled: { display: 'grid', gap: space.xs },
+  hint: { color: color.muted, fontSize: fontSize.small },
   noteLabel: { display: 'block', marginBottom: 6, fontSize: fontSize.body },
   save: { marginTop: space.s },
   error: { color: color.error },
@@ -91,7 +93,7 @@ export default function SubmissionDetail({ id, name, editable, deletable, onChan
     run('save', () => updateSubmission(id, { handled, internalNote: detail.internalNote }), () => setError(true));
 
   const saveNote = () =>
-    run('save', () => updateSubmission(id, { handled: Boolean(detail.handled), internalNote: note }).then((data) => setNote(data.internalNote || '')), () => setError(true));
+    run('save', () => updateSubmission(id, { internalNote: note }).then((data) => setNote(data.internalNote || '')), () => setError(true));
 
   const resend = () =>
     run(
@@ -118,11 +120,16 @@ export default function SubmissionDetail({ id, name, editable, deletable, onChan
         h('span', null, `${t('status')}: `, h('strong', null, detail.status)),
       ),
       h('div', { style: styles.actions },
-        h(Checkbox, {
-          checked: Boolean(detail.handled),
-          disabled: !editable || busy !== null,
-          onChange: toggleHandled,
-        }, t('handled')),
+        detail.followUp === true
+          ? h('div', { style: styles.handled },
+            h(Checkbox, {
+              checked: Boolean(detail.handled),
+              disabled: !editable || busy !== null,
+              onChange: toggleHandled,
+            }, t('handled')),
+            h('span', { style: styles.hint }, t('handled_hint')),
+          )
+          : null,
         h('span', { style: styles.spacer }),
         editable
           ? h(Button, { skin: 'secondary', icon: 'su-envelope', loading: busy === 'resend', disabled: busy !== null, onClick: resend }, translate('yiggle_hive.submission.inbox.resend.button'))

@@ -119,11 +119,15 @@ interface SubmissionInterface
 
     /**
      * @internal
+     *
+     * @throws FollowUpIsOff
      */
     public function markHandled(\DateTimeImmutable $at): void;
 
     /**
      * @internal
+     *
+     * @throws FollowUpIsOff
      */
     public function markUnhandled(): void;
 

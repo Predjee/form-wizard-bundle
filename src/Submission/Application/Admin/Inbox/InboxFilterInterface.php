@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Admin\Inbox;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionListFilter;
 
 /**
@@ -26,6 +27,11 @@ interface InboxFilterInterface
      * Translation key in the `admin` domain.
      */
     public function label(): string;
+
+    /**
+     * Whether the chip shows for this form; a chip not offered filters nothing.
+     */
+    public function isOfferedFor(FormInterface $form): bool;
 
     public function filter(string $formUuid): SubmissionListFilter;
 }
