@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Submission\Infrastructure\Doctrine;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\AbstractQuery;
+use Doctrine\ORM\Query\Expr\Andx;
 use Doctrine\ORM\Query\Expr\Comparison;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
@@ -119,7 +120,8 @@ final class SubmissionRepository extends ServiceEntityRepository implements Subm
     }
 
     /**
-     * Newest first. The search matches the reference or any answer, e.g. an email address or a name.
+     * Newest first. The search matches the reference or any answer as the editor reads it, e.g. an email address or a
+     * name.
      *
      * @return array{items: list<SubmissionInterface>, total: int}
      *
@@ -150,13 +152,38 @@ final class SubmissionRepository extends ServiceEntityRepository implements Subm
     }
 
     /**
+     * @template K of array-key
+     *
+     * @param array<K, SubmissionListFilter> $filters
+     *
+     * @return array<K, int>
+     *
      * @internal port of the admin inbox counts, not part of the repository's public API
      */
-    public function countForForm(string $formUuid, ?string $search, SubmissionListFilter $filter): int
+    public function countsForForm(string $formUuid, ?string $search, array $filters): array
     {
-        $qb = $this->queryForForm($formUuid, $search, $filter);
+        $qb = $this->searchForForm($formUuid, $search);
+        $selects = [];
+        foreach (array_values($filters) as $index => $filter) {
+            if ($filter->matchesNothing()) {
+                continue;
+            }
+            $condition = $this->filterCondition($qb, $filter, 'f' . $index . '_');
+            $selects['c' . $index] = $condition === null ? 'COUNT(s.uuid)' : 'SUM(CASE WHEN ' . $condition . ' THEN 1 ELSE 0 END)';
+        }
+        $row = [];
+        if ($selects !== []) {
+            $qb->select(implode(', ', array_map(static fn (string $select, string $alias): string => $select . ' AS ' . $alias, $selects, array_keys($selects))));
+            $row = $qb->getQuery()->getSingleResult(AbstractQuery::HYDRATE_SCALAR);
+        }
 
-        return $qb === null ? 0 : (int) $qb->select('COUNT(s.uuid)')->getQuery()->getSingleScalarResult();
+        $counts = [];
+        $index = 0;
+        foreach ($filters as $key => $filter) {
+            $counts[$key] = (int) ($row['c' . $index++] ?? 0);
+        }
+
+        return $counts;
     }
 
     /**
@@ -218,48 +245,62 @@ final class SubmissionRepository extends ServiceEntityRepository implements Subm
             return null;
         }
 
+        $qb = $this->searchForForm($formUuid, $search);
+        $condition = $this->filterCondition($qb, $filter, '');
+
+        return $condition === null ? $qb : $qb->andWhere($condition);
+    }
+
+    /**
+     * Every word must occur somewhere, so "Anna de Vries" finds a first and a last name stored apart.
+     */
+    private function searchForForm(string $formUuid, ?string $search): QueryBuilder
+    {
         $qb = $this->createQueryBuilder('s')
             ->andWhere('IDENTITY(s.form) = :formUuid')
             ->setParameter('formUuid', $formUuid);
 
-        if ($filter->uuids !== null) {
-            $qb->andWhere('s.uuid IN (:uuids)')->setParameter('uuids', $filter->uuids);
-        }
-        if ($filter->statuses !== []) {
-            $qb->andWhere('s.status IN (:statuses)')->setParameter('statuses', $filter->statuses);
-        }
-        if ($filter->from !== null) {
-            $qb->andWhere('s.createdAt >= :from')->setParameter('from', $filter->from);
-        }
-        if ($filter->until !== null) {
-            $qb->andWhere('s.createdAt < :until')->setParameter('until', $filter->until);
-        }
-        if ($filter->handled !== null) {
-            $qb->andWhere($filter->handled ? 's.handledAt IS NOT NULL' : 's.handledAt IS NULL');
-        }
-
-        // Every word must occur somewhere, so "Anna de Vries" finds a first and a last name stored apart. The JSON
-        // column compares binary on MySQL and MariaDB, so both sides are lowered; MariaDB keeps the JSON text as
-        // Doctrine wrote it, with letters such as "ë" escaped, so that form is searched as well.
         foreach (array_slice(preg_split('/\s+/u', mb_strtolower(trim($search ?? '')), -1, \PREG_SPLIT_NO_EMPTY) ?: [], 0, self::MAX_SEARCH_WORDS) as $index => $word) {
-            $escaped = substr(json_encode($word, \JSON_THROW_ON_ERROR), 1, -1);
-            $matches = $qb->expr()->orX(
-                new Comparison('LOWER(s.reference)', 'LIKE', ':word' . $index),
-                new Comparison('s.uuid', 'LIKE', ':word' . $index),
-                new Comparison('LOWER(s.data)', 'LIKE', ':word' . $index),
-                new Comparison('LOWER(s.data)', 'LIKE', ':escaped' . $index),
-            );
+            $matches = $qb->expr()->orX(new Comparison('s.searchText', 'LIKE', ':word' . $index));
             $reference = SubmissionReference::normalize($word);
             if ($reference !== null) {
                 $matches->add(new Comparison('s.reference', '=', ':reference' . $index));
                 $qb->setParameter('reference' . $index, $reference);
             }
-            $qb->andWhere($matches)
-                ->setParameter('word' . $index, self::like($word))
-                ->setParameter('escaped' . $index, self::like($escaped));
+            $qb->andWhere($matches)->setParameter('word' . $index, self::like($word));
         }
 
         return $qb;
+    }
+
+    /**
+     * The filter as one condition, with its parameters set on the query under the given prefix; null when it filters
+     * nothing.
+     */
+    private function filterCondition(QueryBuilder $qb, SubmissionListFilter $filter, string $prefix): ?Andx
+    {
+        $condition = $qb->expr()->andX();
+        if ($filter->uuids !== null) {
+            $condition->add($qb->expr()->in('s.uuid', ':' . $prefix . 'uuids'));
+            $qb->setParameter($prefix . 'uuids', $filter->uuids);
+        }
+        if ($filter->statuses !== []) {
+            $condition->add($qb->expr()->in('s.status', ':' . $prefix . 'statuses'));
+            $qb->setParameter($prefix . 'statuses', $filter->statuses);
+        }
+        if ($filter->from !== null) {
+            $condition->add(new Comparison('s.createdAt', Comparison::GTE, ':' . $prefix . 'from'));
+            $qb->setParameter($prefix . 'from', $filter->from);
+        }
+        if ($filter->until !== null) {
+            $condition->add(new Comparison('s.createdAt', Comparison::LT, ':' . $prefix . 'until'));
+            $qb->setParameter($prefix . 'until', $filter->until);
+        }
+        if ($filter->handled !== null) {
+            $condition->add(new Comparison('s.handledAt', $filter->handled ? 'IS NOT' : 'IS', 'NULL'));
+        }
+
+        return $condition->count() === 0 ? null : $condition;
     }
 
     /**

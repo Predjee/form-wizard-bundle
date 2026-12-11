@@ -5,23 +5,21 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Submission;
 
 use Doctrine\DBAL\Connection;
-use PHPUnit\Framework\Attributes\DataProvider;
-use Yiggle\Hive\Form\Domain\Model\Form;
-use Yiggle\Hive\Submission\Domain\Model\Submission;
+use PHPUnit\Framework\Attributes\DataProviderExternal;
+use Yiggle\Hive\Submission\Application\Search\AnswerSearchText;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Kernel\MySqlTestKernel;
 use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
+use Yiggle\Hive\Tests\Support\Submission\SearchableInbox;
 
 /**
- * Inbox search against the JSON column of a real MySQL or MariaDB database, where LIKE compares binary; SQLite, used by
- * the other functional tests, ignores case and would hide that.
+ * Inbox search on a real MySQL or MariaDB database, whose collation decides how LIKE compares letters with accents;
+ * SQLite, used by the other functional tests, would hide that.
  *
  * Runs only with HIVE_TEST_MYSQL_URL, see MySqlMigrationTest.
  */
 final class InboxSearchMySqlFunctionalTest extends FunctionalTestCase
 {
-    private const string FORM = 'search-form';
-
     protected function setUp(): void
     {
         if (MigrationDatabase::url() === null) {
@@ -30,58 +28,22 @@ final class InboxSearchMySqlFunctionalTest extends FunctionalTestCase
 
         parent::setUp();
 
-        $form = new Form(self::FORM);
-        $form->rename('Search');
-        $this->em->persist($form);
-        foreach ([
-            'Daniëlle Jansen' => 'daniëlle@example.test',
-            'Piet de Vries' => 'piet@example.test',
-        ] as $name => $email) {
-            $submission = new Submission($form, md5($email));
-            $submission->recordAnswers([
-                'step' => [
-                    'name' => $name,
-                    'email' => $email,
-                ],
-            ]);
-            $this->em->persist($submission);
-        }
-        $split = new Submission($form, 'split-name');
-        $split->recordAnswers([
-            'step' => [
-                'firstname' => 'Anna',
-                'lastname' => 'de Vries',
-            ],
-        ]);
-        $this->em->persist($split);
-        $this->em->flush();
+        $searchText = self::getContainer()->get(AnswerSearchText::class);
+        self::assertInstanceOf(AnswerSearchText::class, $searchText);
+        SearchableInbox::create($this->em, $searchText);
     }
 
-    /**
-     * @return iterable<string, array{string}>
-     */
-    public static function searches(): iterable
+    #[DataProviderExternal(SearchableInbox::class, 'searches')]
+    public function testSearchIgnoresCaseAndFindsLettersWithAccents(string $search, int $found): void
     {
-        yield 'same case' => ['Jansen'];
-        yield 'lower case' => ['jansen'];
-        yield 'upper case' => ['JANSEN'];
-        yield 'letter with diaeresis' => ['daniëlle'];
-        yield 'letter with diaeresis, upper case' => ['DANIËLLE'];
-        yield 'first and last name stored apart' => ['Anna de Vries'];
-        yield 'words in another order' => ['vries anna'];
-    }
-
-    #[DataProvider('searches')]
-    public function testSearchIgnoresCaseAndFindsLettersWithAccents(string $search): void
-    {
-        $this->client->request('GET', '/admin/api/hive/forms/' . self::FORM . '/submissions', [
+        $this->client->request('GET', '/admin/api/hive/forms/' . SearchableInbox::FORM . '/submissions', [
             'search' => $search,
         ]);
 
         self::assertResponseIsSuccessful();
         $body = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
         self::assertIsArray($body);
-        self::assertSame(1, $body['total'] ?? null, $search);
+        self::assertSame($found, $body['total'] ?? null, $search);
     }
 
     #[\Override]

@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tests\Functional\Shared;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
@@ -98,7 +99,7 @@ final class FormObjectPermissionFunctionalTest extends FunctionalTestCase
             $form = new Form('form-' . $key);
             $form->rename('Form ' . $key);
             $submission = new Submission($form, 'submission-' . $key);
-            $submission->recordAnswers([]);
+            $submission->recordAnswers([], SearchText::none());
             $this->em->persist($form);
             $this->em->persist($submission);
         }

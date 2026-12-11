@@ -9,6 +9,7 @@ use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
@@ -160,7 +161,7 @@ final class ExportAnswerFilterFunctionalTest extends FunctionalTestCase
                     'school' => $row[1],
                 ], $rows),
             ],
-        ]);
+        ], SearchText::none());
 
         return $submission;
     }

@@ -50,15 +50,19 @@ final readonly class InboxFilters
      */
     public function counts(string $formUuid, ?string $search, string $locale): array
     {
-        $counts = [];
+        $filters = [];
         foreach ($this->filters as $filter) {
-            $counts[] = [
-                'key' => $filter->key(),
-                'label' => $this->translator->trans($filter->label(), [], self::DOMAIN, $locale),
-                'count' => $this->submissions->countForForm($formUuid, $search, $filter->filter($formUuid)),
-            ];
+            $filters[$filter->key()] = $filter;
         }
+        $counts = $this->submissions->countsForForm($formUuid, $search, array_map(
+            static fn (InboxFilterInterface $filter): SubmissionListFilter => $filter->filter($formUuid),
+            $filters,
+        ));
 
-        return $counts;
+        return array_values(array_map(fn (InboxFilterInterface $filter): array => [
+            'key' => $filter->key(),
+            'label' => $this->translator->trans($filter->label(), [], self::DOMAIN, $locale),
+            'count' => $counts[$filter->key()],
+        ], $filters));
     }
 }

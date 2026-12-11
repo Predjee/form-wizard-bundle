@@ -13,6 +13,7 @@ use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -44,7 +45,7 @@ final readonly class SampleSubmissionFactory
         }
 
         $submission = new Submission(Form::of($form));
-        $submission->recordAnswers($data);
+        $submission->recordAnswers($data, SearchText::none());
         $submission->price($this->priceCalculator->getReceipt($form, $data)->getTotalMinor(), $this->payments->currency($form));
         if ($origin !== null) {
             $submission->returnTo($origin . '/');

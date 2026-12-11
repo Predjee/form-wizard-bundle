@@ -21,6 +21,7 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
+use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
 
@@ -54,7 +55,7 @@ trait PaidRefundSubmission
             'contact' => [
                 'email' => 'ann@example.test',
             ],
-        ]);
+        ], SearchText::none());
         $submission->returnTo('https://shop.example/workshop');
         $submission->awaitPayment();
         // The links in the customer's mails point back to the site the form was filled in on.

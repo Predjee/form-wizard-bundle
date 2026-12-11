@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Integration\Payment\Infrastructure\Doctrine;
 
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Support\Concurrency\MySqlConcurrencyTestCase;
 use Yiggle\Hive\Tests\Support\Concurrency\ParallelProcesses;
@@ -27,7 +28,7 @@ final class PaymentClaimMySqlTest extends MySqlConcurrencyTestCase
 
         $form = new Form('form')->rename('Paid form');
         $submission = new Submission($form, 'submission');
-        $submission->recordAnswers([]);
+        $submission->recordAnswers([], SearchText::none());
         $submission->awaitPayment();
         $this->em->persist($form);
         $this->em->persist($submission);

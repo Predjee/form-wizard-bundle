@@ -19,8 +19,11 @@ visibility rule never show. Badges only show what sets a row apart: *Cancelled*,
 completed, *Over the limit* for a registration paid after its places were taken, and *To do* until someone marks it
 handled.
 
-- **Search** matches the reference (such as `K7M4-Q2XP`, also typed in lower case or without the dash) and any answer, such as a name or an e-mail address, in upper or lower case;
-  with more words, each word must occur somewhere, so a full name finds a first and last name asked apart.
+- **Search** matches the reference (such as `K7M4-Q2XP`, also typed in lower case or without the dash) and every answer
+  as the inbox shows it, in upper or lower case: a name, an e-mail address, the label of a chosen option (*10 km*), the
+  answers in each row of a repeatable group. With more words, each word must occur somewhere, so a full name finds a
+  first and last name asked apart. Uploaded files and the internal note are not searched, and an anonymised person is
+  no longer found by their old answers. The search runs within one form.
 - **Filter chips** above the list show how many people each one holds, following the search: *Everything*, *To do*
   (not handled yet), *Cancelled* and, with payments, *Awaiting payment* and *Refunded*.
 - **Load more** at the bottom adds the next people; there are no page numbers.

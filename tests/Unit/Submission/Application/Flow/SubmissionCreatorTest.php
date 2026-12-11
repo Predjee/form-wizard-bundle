@@ -19,6 +19,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Tests\Support\Payment\BuildsPaymentCompletionGate;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Submission\FieldValueMappers;
 
 final class SubmissionCreatorTest extends TestCase
 {
@@ -63,6 +64,7 @@ final class SubmissionCreatorTest extends TestCase
                     ],
                 ]),
             ]),
+            searchText: FieldValueMappers::searchText(),
             completionGate: $this->paymentCompletionGate($this->createStub(PaymentInitiatorInterface::class), new InMemoryFormPaymentSettings()),
         );
 
@@ -110,6 +112,7 @@ final class SubmissionCreatorTest extends TestCase
                     ],
                 ]),
             ]),
+            searchText: FieldValueMappers::searchText(),
             completionGate: $this->paymentCompletionGate($this->createStub(PaymentInitiatorInterface::class), $paymentSettings),
         );
 

@@ -26,6 +26,7 @@ use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
 use Yiggle\Hive\Submission\Application\Flow\SubmissionCreator;
 use Yiggle\Hive\Submission\Application\Flow\SubmissionFlowData;
 use Yiggle\Hive\Submission\Domain\Event\SubmissionCreatedEvent;
+use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Tests\Support\Notification\BuildsSubmissionMailer;
@@ -74,7 +75,7 @@ final class ConditionConsumersTest extends TestCase
     {
         $form = $this->form();
         $submission = new Submission($form, 'submission');
-        $submission->recordAnswers($this->answers());
+        $submission->recordAnswers($this->answers(), SearchText::none());
         $submission->complete();
         $exporter = new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($this->calculator()), FieldValueMappers::core(), $this->translator(), new ConditionEvaluator(), new \Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])), payments: PaymentProfiles::of($this->paymentSettings, FieldPrices::calculator()));
         $headers = $exporter->buildHeaders($form);
@@ -101,7 +102,7 @@ final class ConditionConsumersTest extends TestCase
             'type' => 'receiver',
         ]]));
         $submission = new Submission($form, 'submission');
-        $submission->recordAnswers($this->answers());
+        $submission->recordAnswers($this->answers(), SearchText::none());
         $mailer = $this->createMock(MailerInterface::class);
         $mailer->expects(self::once())->method('send')->with(self::callback(static function (TemplatedEmail $email): bool {
             self::assertSame('admin@example.test', $email->getTo()[0]->getAddress());
@@ -136,7 +137,7 @@ final class ConditionConsumersTest extends TestCase
         }));
         $events = $this->createMock(EventDispatcherInterface::class);
         $events->expects(self::once())->method('dispatch')->with(self::callback(static fn (SubmissionCreatedEvent $event): bool => $event->payload === $expected));
-        $creator = new SubmissionCreator($this->calculator(), $repository, $events, new ConditionEvaluator(), $this->paymentCompletionGate($this->createStub(PaymentInitiatorInterface::class), $this->paymentSettings));
+        $creator = new SubmissionCreator($this->calculator(), $repository, $events, new ConditionEvaluator(), $this->paymentCompletionGate($this->createStub(PaymentInitiatorInterface::class), $this->paymentSettings), FieldValueMappers::searchText());
         $result = $creator->create($form, $data, 'EUR');
         self::assertTrue($result['held']);
         self::assertArrayHasKey('paid', $data->steps['second']);

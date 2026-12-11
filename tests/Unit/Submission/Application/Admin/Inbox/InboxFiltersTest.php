@@ -29,16 +29,16 @@ final class InboxFiltersTest extends TestCase
         self::assertEquals(new SubmissionListFilter(), $filters->filterFor('gone', 'form'));
     }
 
-    public function testCountsKeepTheChipOrderAndPassTheSearch(): void
+    public function testCountsKeepTheChipOrderAndPassTheSearchInOneQuery(): void
     {
         $queries = $this->createMock(SubmissionAdminQueryInterface::class);
-        $queries->expects(self::exactly(2))
-            ->method('countForForm')
-            ->willReturnCallback(static function (string $form, ?string $search, SubmissionListFilter $filter): int {
+        $queries->expects(self::once())
+            ->method('countsForForm')
+            ->willReturnCallback(static function (string $form, ?string $search, array $filters): array {
                 self::assertSame('form', $form);
                 self::assertSame('an', $search);
 
-                return $filter->handled === false ? 2 : 5;
+                return array_map(static fn (SubmissionListFilter $filter): int => $filter->handled === false ? 2 : 5, $filters);
             });
 
         self::assertSame([

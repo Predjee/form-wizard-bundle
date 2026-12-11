@@ -9,6 +9,7 @@ use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
@@ -59,7 +60,7 @@ final class ExportControllerFunctionalTest extends FunctionalTestCase
             'formula-step' => [
                 'formula' => '=HYPERLINK("https://evil.tld")',
             ],
-        ]);
+        ], SearchText::none());
 
         $this->em->persist($field);
         $this->em->persist($form);

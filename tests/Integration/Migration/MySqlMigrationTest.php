@@ -115,7 +115,15 @@ final class MySqlMigrationTest extends TestCase
         foreach ($after['hive_submission'] as $index => $submission) {
             self::assertIsString($submission['definition_hash'], 'Every submission keeps a definition.');
             self::assertMatchesRegularExpression('/^[2-9A-Z]{4}-[2-9A-Z]{4}$/', (string) $submission['reference'], 'Every submission gets a reference.');
-            unset($after['hive_submission'][$index]['definition_hash'], $after['hive_submission'][$index]['reference']);
+            self::assertMatchesRegularExpression('/^' . preg_quote(mb_strtolower((string) $submission['reference']), '/') . '( |$)/', (string) $submission['search_text'], 'Every submission is found by its reference.');
+            unset($after['hive_submission'][$index]['definition_hash'], $after['hive_submission'][$index]['reference'], $after['hive_submission'][$index]['search_text']);
+        }
+        $ada = (string) $this->connection->fetchOne("SELECT search_text FROM hive_submission WHERE uuid = '01a237a9-4b4c-76d0-80ae-32386a68a57b'");
+        foreach (['ada lovelace', 'ada@example.test', 'adult', 'ada medium byron large'] as $shown) {
+            self::assertStringContainsString($shown, $ada, 'An answer is found as the inbox shows it.');
+        }
+        foreach (['fullname', 'participants', '0192e7a0', 'm l'] as $hidden) {
+            self::assertStringNotContainsString($hidden, $ada, 'Names, step ids and option values are not searched.');
         }
         $after = $this->withoutColumns($after, [
             'hive_discount_codes' => ['series_uuid', 'held_by', 'held_until', 'used_by'],

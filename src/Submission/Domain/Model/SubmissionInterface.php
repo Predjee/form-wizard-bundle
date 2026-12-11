@@ -79,7 +79,7 @@ interface SubmissionInterface
      *
      * @param array<string, mixed> $data
      */
-    public function recordAnswers(array $data): void;
+    public function recordAnswers(array $data, SearchText $searchText): void;
 
     /**
      * @internal

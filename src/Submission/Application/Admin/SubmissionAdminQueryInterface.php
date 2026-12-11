@@ -14,11 +14,21 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 interface SubmissionAdminQueryInterface
 {
     /**
-     * Newest first. The search matches the reference or any answer, e.g. an email address or a name.
+     * Newest first. The search matches the reference or any answer as the editor reads it, e.g. an email address or a
+     * name.
      *
      * @return array{items: list<SubmissionInterface>, total: int}
      */
     public function findPageForForm(string $formUuid, int $page, int $limit, ?string $search, SubmissionListFilter $filter = new SubmissionListFilter()): array;
 
-    public function countForForm(string $formUuid, ?string $search, SubmissionListFilter $filter): int;
+    /**
+     * How many submissions match the search under each filter, counted in one pass.
+     *
+     * @template K of array-key
+     *
+     * @param array<K, SubmissionListFilter> $filters
+     *
+     * @return array<K, int>
+     */
+    public function countsForForm(string $formUuid, ?string $search, array $filters): array;
 }

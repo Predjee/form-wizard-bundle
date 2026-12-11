@@ -12,10 +12,12 @@ use Doctrine\DBAL\Schema\TableEditor;
 use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\Migrations\AbstractMigration;
+use Symfony\Component\Intl\Countries;
 use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
 use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
+use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionReference;
 
 /**
@@ -842,6 +844,15 @@ final class Version20261215120000 extends AbstractMigration
 
     private const string CHIP_ATTRIBUTE = 'data-hive-variable';
 
+    private const int SEARCH_TEXT_BATCH = 500;
+
+    /**
+     * Field types whose answer the inbox search leaves out: text shown to the visitor and uploaded files.
+     */
+    private const array UNSEARCHED_FIELD_TYPES = ['content_block', 'file_upload'];
+
+    private const array YES_NO_FIELD_TYPES = ['checkbox', 'checkbox_with_price', 'consent'];
+
     /**
      * Field type keys that changed name.
      *
@@ -980,6 +991,10 @@ final class Version20261215120000 extends AbstractMigration
                         'length' => SubmissionReference::LENGTH,
                         'notnull' => false,
                     ]],
+                'search_text' => [
+                    Types::TEXT, [
+                        'notnull' => false,
+                    ]],
             ],
             'fw_form_payment_settings' => [
                 ...self::BUYER_SETTINGS_COLUMNS,
@@ -1040,24 +1055,119 @@ final class Version20261215120000 extends AbstractMigration
     }
 
     /**
-     * Every submission gets the short reference people read out, unique like that of a new one.
+     * Every submission gets the short reference people read out, unique like that of a new one, and the text the inbox
+     * search finds it by: the reference and its answers as the editor reads them.
      */
     private function submissionReferences(): void
     {
         $taken = [];
-        foreach ($this->connection->fetchFirstColumn('SELECT uuid FROM fw_submission ORDER BY created_at, uuid') as $uuid) {
-            do {
-                $reference = SubmissionReference::generate()->value;
-            } while (isset($taken[$reference]));
-            $taken[$reference] = true;
-            $this->addSql('UPDATE fw_submission SET reference = ? WHERE uuid = ?', [$reference, $uuid]);
+        $steps = [];
+        $after = null;
+        do {
+            $batch = $after === null
+                ? $this->connection->fetchAllAssociative('SELECT uuid, form_uuid, created_at, data FROM fw_submission ORDER BY created_at, uuid LIMIT ' . self::SEARCH_TEXT_BATCH)
+                : $this->connection->fetchAllAssociative(
+                    'SELECT uuid, form_uuid, created_at, data FROM fw_submission WHERE created_at > ? OR (created_at = ? AND uuid > ?) ORDER BY created_at, uuid LIMIT ' . self::SEARCH_TEXT_BATCH,
+                    [$after[0], $after[0], $after[1]],
+                );
+            foreach ($batch as $row) {
+                do {
+                    $reference = SubmissionReference::generate()->value;
+                } while (isset($taken[$reference]));
+                $taken[$reference] = true;
+                $formUuid = (string) $row['form_uuid'];
+                $steps[$formUuid] ??= $this->stepDefinitions($formUuid);
+                $data = json_decode((string) $row['data'], true, flags: \JSON_THROW_ON_ERROR);
+                $this->addSql('UPDATE fw_submission SET reference = ?, search_text = ? WHERE uuid = ?', [
+                    $reference,
+                    SearchText::of($reference, ...self::answerTexts($steps[$formUuid], \is_array($data) ? $data : []))->value,
+                    $row['uuid'],
+                ]);
+                $after = [(string) $row['created_at'], (string) $row['uuid']];
+            }
+        } while (\count($batch) === self::SEARCH_TEXT_BATCH);
+    }
+
+    /**
+     * The answers to the questions of the form as the inbox shows them: option labels, the yes or no label of a
+     * field that has one, countries by name, dates as day-month-year and the answers in every row of a group.
+     *
+     * @param list<array<string, mixed>> $steps in the format of stepDefinitions()
+     * @param array<mixed>               $data
+     *
+     * @return list<string>
+     */
+    private static function answerTexts(array $steps, array $data): array
+    {
+        $texts = [];
+        foreach ($steps as $step) {
+            $answers = $data[$step['uuid']] ?? null;
+            foreach (\is_array($answers) && \is_array($step['fields']) ? $step['fields'] : [] as $field) {
+                if (\is_array($field) && ! \in_array($field['type'], self::UNSEARCHED_FIELD_TYPES, true)) {
+                    array_push($texts, ...self::answerText($answers[$field['name']] ?? null, (string) $field['type'], \is_array($field['config']) ? $field['config'] : []));
+                }
+            }
         }
+
+        return $texts;
+    }
+
+    /**
+     * @param array<mixed> $config
+     *
+     * @return list<string>
+     */
+    private static function answerText(mixed $value, string $type, array $config): array
+    {
+        if (\is_array($value) && \is_string($value['date'] ?? null) && \array_key_exists('timezone_type', $value)) {
+            $value = substr($value['date'], 0, 10);
+        }
+        if (\is_array($value)) {
+            $rowFields = \is_array($config['rowFields'] ?? null) ? $config['rowFields'] : [];
+            if ($rowFields === []) {
+                return array_merge(...array_map(static fn (mixed $item): array => self::answerText($item, $type, $config), array_values($value)));
+            }
+            $texts = [];
+            foreach (array_is_list($value) ? $value : [$value] as $row) {
+                foreach ($rowFields as $rowField) {
+                    if (\is_array($row) && \is_array($rowField) && \is_string($rowField['name'] ?? null)) {
+                        array_push($texts, ...self::answerText($row[$rowField['name']] ?? null, (string) ($rowField['type'] ?? ''), $rowField));
+                    }
+                }
+            }
+
+            return $texts;
+        }
+        if ($value === null || $value === '' || ! \is_scalar($value)) {
+            return [];
+        }
+        foreach (\is_array($config['options'] ?? null) ? $config['options'] : [] as $option) {
+            if (\is_array($option) && (string) ($option['value'] ?? '') === (string) $value) {
+                return [(string) ($option['label'] ?? $value)];
+            }
+        }
+        if (\is_bool($value) || \in_array($type, self::YES_NO_FIELD_TYPES, true)) {
+            $label = \in_array($value, [true, 1, '1'], true)
+                ? $config['receiptLabelYes'] ?? $config['yesLabel'] ?? null
+                : $config['receiptLabelNo'] ?? $config['noLabel'] ?? null;
+
+            return \is_string($label) && $label !== '' ? [$label] : [];
+        }
+        if ($type === 'country' && \is_string($value) && Countries::exists($value)) {
+            return [Countries::getName($value)];
+        }
+        $date = $type === 'date' && \is_string($value) ? \DateTimeImmutable::createFromFormat('!Y-m-d', $value) : false;
+
+        return [$date !== false ? $date->format('d-m-Y') : (string) $value];
     }
 
     private static function withRequiredReferences(Schema $schema): Schema
     {
         $required = $schema->edit()->modifyTableByUnquotedName('fw_submission', static function (TableEditor $editor): void {
             $editor->modifyColumnByUnquotedName('reference', static function (ColumnEditor $columnEditor): void {
+                $columnEditor->setNotNull(true);
+            });
+            $editor->modifyColumnByUnquotedName('search_text', static function (ColumnEditor $columnEditor): void {
                 $columnEditor->setNotNull(true);
             });
         })->create();

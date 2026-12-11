@@ -65,6 +65,9 @@ final class Submission implements SubmissionInterface
     #[ORM\Column(name: 'internal_note', type: 'text', nullable: true)]
     private ?string $internalNote = null;
 
+    #[ORM\Column(name: 'search_text', type: 'text')]
+    private string $searchText;
+
     public function __construct(
         #[ORM\ManyToOne(targetEntity: Form::class)]
         #[ORM\JoinColumn(name: 'form_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
@@ -73,6 +76,7 @@ final class Submission implements SubmissionInterface
     ) {
         $this->uuid = $uuid ?: Uuid::v7()->toRfc4122();
         $this->reference = SubmissionReference::generate()->value;
+        $this->searchText = SearchText::of($this->reference)->value;
         $this->createdAt = new \DateTimeImmutable();
         $this->status = SubmissionStatus::Submitted;
     }
@@ -109,14 +113,16 @@ final class Submission implements SubmissionInterface
     }
 
     /**
-     * The answers by step, stored as the visitor gave them; they no longer change once the submission is final.
+     * The answers by step, stored as the visitor gave them, with the text the inbox search finds them by; they no
+     * longer change once the submission is final.
      *
      * @param array<string, mixed> $data
      */
-    public function recordAnswers(array $data): void
+    public function recordAnswers(array $data, SearchText $searchText): void
     {
         $this->assertOpen();
         $this->data = $data;
+        $this->searchText = SearchText::of($this->reference)->and($searchText)->value;
     }
 
     /**
@@ -151,6 +157,11 @@ final class Submission implements SubmissionInterface
         $live ??= $this->form;
 
         return $this->definition?->definition()->asForm($live) ?? $live;
+    }
+
+    public function getSearchText(): string
+    {
+        return $this->searchText;
     }
 
     public function getCreatedAt(): \DateTimeImmutable
@@ -282,6 +293,7 @@ final class Submission implements SubmissionInterface
     public function anonymize(): void
     {
         $this->data = [];
+        $this->searchText = SearchText::of($this->reference)->value;
         $this->returnUrl = null;
         $this->internalNote = null;
     }

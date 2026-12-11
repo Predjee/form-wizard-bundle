@@ -14,6 +14,7 @@ use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Message\PurgeExpiredSubmissions;
 use Yiggle\Hive\Submission\Application\Retention\SubmissionRecordHoldInterface;
+use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
@@ -395,7 +396,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
         ?string $returnUrl = null,
     ): Submission {
         $submission = new Submission($form, $uuid);
-        $submission->recordAnswers($data);
+        $submission->recordAnswers($data, SearchText::none());
         if ($totalMinor !== null) {
             $submission->price($totalMinor, 'EUR');
         }

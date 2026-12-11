@@ -16,6 +16,7 @@ use Yiggle\Hive\Ordering\Domain\Model\Refund;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
 use Yiggle\Hive\Tests\Support\Ordering\RefundFixtures;
@@ -73,7 +74,7 @@ final class RefundCalculatorTest extends TestCase
     public function testUnitsOfALineAddUpToTheLineWhateverTheRounding(): void
     {
         $submission = new Submission(new Form('odd-form'), 'odd');
-        $submission->recordAnswers([]);
+        $submission->recordAnswers([], SearchText::none());
         $order = new Order($submission, 'EUR', [new OrderLine(0, OrderLineKind::Item, 'Seat', 3, 1000, true, 826, 174, 1000)], new \DateTimeImmutable());
         $line = $order->getLines()[0];
         new \ReflectionProperty($line, 'id')->setValue($line, 7);
@@ -142,7 +143,7 @@ final class RefundCalculatorTest extends TestCase
     public function testAnUnpaidOrderCannotBeRefunded(): void
     {
         $submission = new Submission(new Form('unpaid-form'), 'unpaid');
-        $submission->recordAnswers([]);
+        $submission->recordAnswers([], SearchText::none());
 
         $this->expectRefusal(RefundNotPossible::NOT_PAID);
         RefundCalculator::plan(InvoiceFixtures::order($submission), [], null);

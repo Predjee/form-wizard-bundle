@@ -11,6 +11,7 @@ use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Submission\Application\Admin\PersonNameSubmissionListColumn;
+use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 
 final class PersonNameSubmissionListColumnTest extends TestCase
@@ -142,7 +143,7 @@ final class PersonNameSubmissionListColumnTest extends TestCase
         $submission = new Submission($form, $uuid);
         $submission->recordAnswers([
             'about' => $answers,
-        ]);
+        ], SearchText::none());
 
         return $submission;
     }

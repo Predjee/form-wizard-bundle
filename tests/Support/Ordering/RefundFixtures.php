@@ -8,6 +8,7 @@ use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 
 /**
@@ -28,7 +29,7 @@ final class RefundFixtures
         $form = new Form('refund-form');
         $form->rename('Workshop');
         $submission = new Submission($form, 'refund-submission');
-        $submission->recordAnswers([]);
+        $submission->recordAnswers([], SearchText::none());
         $order = InvoiceFixtures::order($submission);
         foreach ($order->getLines() as $index => $line) {
             new \ReflectionProperty($line, 'id')->setValue($line, $index + 1);

@@ -11,6 +11,7 @@ use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
@@ -140,7 +141,7 @@ final class InboxListFunctionalTest extends FunctionalTestCase
                 'first' => 'Anna',
                 'last' => 'de Vries',
             ],
-        ]);
+        ], SearchText::none());
         $this->em->persist($submission);
         $this->em->flush();
 
@@ -182,7 +183,7 @@ final class InboxListFunctionalTest extends FunctionalTestCase
             'contact' => [
                 'email' => $uuid . '@example.test',
             ],
-        ]);
+        ], SearchText::of($uuid . '@example.test'));
         $submission->price(3500, 'EUR');
         \Yiggle\Hive\Tests\Support\Submission\SubmissionStatuses::put($submission, $status);
         new \ReflectionProperty(Submission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($created));

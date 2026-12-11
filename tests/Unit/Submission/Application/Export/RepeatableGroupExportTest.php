@@ -17,6 +17,7 @@ use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
 use Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts;
+use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
@@ -57,7 +58,7 @@ final class RepeatableGroupExportTest extends TestCase
                     'age' => '8',
                 ]],
             ],
-        ]);
+        ], SearchText::none());
         $submission->complete();
 
         $exporter = $this->exporter($form, new Receipt([

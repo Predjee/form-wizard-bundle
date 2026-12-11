@@ -21,6 +21,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
+use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
@@ -232,7 +233,7 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
             'contact' => [
                 'email' => $uuid . '@example.test',
             ],
-        ]);
+        ], SearchText::of($uuid . '@example.test'));
         if ($totalMinor !== null) {
             $submission->price($totalMinor, 'EUR');
         }

@@ -19,6 +19,7 @@ use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionRowLabel;
+use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\CheckboxFieldTypeHandler;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\ChoiceWithPriceFieldTypeHandler;
@@ -148,7 +149,7 @@ final class SubmissionRowLabelTest extends TestCase
                 'mail' => 'anna@example.com',
                 ...$answers,
             ],
-        ]);
+        ], SearchText::none());
 
         return $submission;
     }

@@ -10,6 +10,7 @@ use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Notification\Domain\Model\SentMail;
+use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
@@ -133,7 +134,7 @@ final class SubmissionAdminFunctionalTest extends FunctionalTestCase
             'contact' => [
                 'email' => $uuid . '@example.test',
             ],
-        ]);
+        ], SearchText::of($uuid . '@example.test'));
         $submission->price(1000, 'EUR');
         \Yiggle\Hive\Tests\Support\Submission\SubmissionStatuses::put($submission, $status);
         new \ReflectionProperty(Submission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($created));

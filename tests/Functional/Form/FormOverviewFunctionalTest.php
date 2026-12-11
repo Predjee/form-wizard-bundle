@@ -14,6 +14,7 @@ use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
+use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
@@ -86,7 +87,7 @@ final class FormOverviewFunctionalTest extends FunctionalTestCase
                 'voornaam' => 'Anna',
                 'achternaam' => 'de Vries',
             ],
-        ]);
+        ], SearchText::none());
         $this->em->persist($submission);
         $this->em->flush();
 
