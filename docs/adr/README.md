@@ -34,7 +34,7 @@ reopen settled questions without new arguments.
 | [021](021-shop-settings-and-tax-rates.md) | Settle each commerce setting on one level, and let administrators keep tax rates current | Accepted | `Commerce`, `Form` |
 | [022](022-admin-workspaces-over-records.md) | Build the admin around editor workspaces, not around records | Accepted | `Submission`, `Commerce`, `Mail`, `Form`, `Shared` |
 | [023](023-one-package-with-catalog-and-shop.md) | Ship forms, commerce, an own PIM and a shop as switchable slices of one package, Yiggle Hive | Accepted | `Catalog`, `Shop`, `Commerce`, `Form`, `Submission`, `Shared` |
-| [024](024-own-settings-screens.md) | Render the Yiggle Hive settings screens ourselves, as one document with an index | Accepted | `Form`, `Mail`, `Commerce`, `Webhook`, `Shared` |
+| [024](024-own-settings-screens.md) | Render the Yiggle Hive settings screens ourselves, as one document with an index | Accepted, palette superseded by 040 | `Form`, `Mail`, `Commerce`, `Webhook`, `Shared` |
 | [025](025-what-a-form-costs-follows-from-its-prices.md) | Derive whether a form costs money from its prices, and ask only how visitors pay | Accepted | `Form`, `Commerce`, `Submission` |
 | [026](026-tax-category-is-shared-rates-are-the-shops.md) | Keep the tax category with what is sold and let administrators choose which categories their shop uses | Accepted | `Shared`, `Form`, `Commerce` |
 | [027](027-vat-follows-the-place-of-supply.md) | Decide whose VAT applies from what is sold, not only from where the customer lives | Accepted | `Shared`, `Commerce`, `Form` |
@@ -50,6 +50,7 @@ reopen settled questions without new arguments.
 | [037](037-definition-warnings-outside-the-aggregate.md) | Keep definition warnings outside the aggregate and price checks in Pricing | Accepted | `Form`, `Pricing`, `Payment`, `Shared` |
 | [038](038-release-based-contracts.md) | Measure every contract from release to release, and stabilise one context group per release | Accepted | all |
 | [039](039-no-old-names-in-0-6.md) | Leave no name of the form wizard in 0.6, also not outside PHP | Accepted | all |
+| [040](040-own-admin-look.md) | Give the Yiggle Hive screens their own look inside Sulu's chrome | Accepted | `Shared`, admin screens |
 
 ## Status legend
 

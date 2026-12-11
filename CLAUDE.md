@@ -61,11 +61,12 @@ Judge a change by whether it moves the code towards the target architecture of A
 - Use what Sulu and Symfony already offer before writing it: Sulu list builders, form metadata, `ResourceRoute`s,
   `sulu_message_bus`, activities, trash, references, security contexts; Symfony Form, Validator, Messenger,
   Scheduler, Clock, Serializer, Translation.
-- **Admin JavaScript uses `sulu-admin-bundle` components** (see https://jsdocs.sulu.io/3.x/): `Button`, `Input`,
-  `Number`, `SingleSelect`, `DatePicker`, `Checkbox`, `Toggler`, `Table`, `Dialog`, `Overlay`, `Loader` and the
-  `containers` form fields. Raw `button`, `input`, `select` or `table` elements only when no Sulu component fits,
-  with the reason in the commit body. Layout and the Yiggle Hive look come from `assets/admin/shared/ui` tokens and
-  components, applied around Sulu components, never by restyling their internals.
+- **Admin JavaScript builds on `assets/admin/shared/ui`** (ADR 040): Yiggle Hive screens use their own tokens and
+  components, in the Yiggle Hive brand. A `sulu-admin-bundle` component (see https://jsdocs.sulu.io/3.x/) is used
+  where it brings behaviour: the text editor, media and page selection, `DatePicker`, `Dialog`, `Loader`. It is
+  wrapped by a Hive component, never restyled inside. Sulu's chrome (navigation, toolbar, Sulu-rendered lists and
+  forms) keeps Sulu's look. Amber `#F5A524` is never text on a light ground; accent text uses `#B45309` or darker.
+  No font or asset from a third-party host.
 - Follow Sulu's conventions for bundles: admin classes register views and navigation only, metadata in XML or
   metadata providers, no business logic in `Admin` classes.
 

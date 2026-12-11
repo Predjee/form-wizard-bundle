@@ -7,6 +7,7 @@ toggle field) and the part of [ADR 015](015-settings-screens-for-editors.md) tha
 view.
 Amended (2026-12-11): the deprecated `collapsed()` and toggle field are removed in 0.6 instead of kept until 2.0
 ([ADR 030](030-target-architecture-before-1-0.md)).
+Point 6 amended: the tokens follow the Yiggle Hive brand instead of Sulu's palette ([ADR 040](040-own-admin-look.md)).
 
 ## Context
 
@@ -64,7 +65,7 @@ are already our own views inside the Sulu shell, so the pattern exists.
    - the existing `MoneyText`, `StatusBadge` and `ConsequenceDialog`.
 
    Sulu components are used inside them where they fit (text editor, media and page selection, date). Tokens stay
-   in `tokens.js`, aligned with Sulu's palette.
+   in `tokens.js`; their look follows the Yiggle Hive brand ([ADR 040](040-own-admin-look.md)).
 7. **Accessibility is part of done.**
    - WCAG 2.2 AA throughout.
    - Errors are tied to their field with `aria-describedby`.
