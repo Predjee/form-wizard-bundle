@@ -55,7 +55,7 @@ final readonly class PaymentMailContextProvider implements MailContextProviderIn
         $payment = $this->charges->collectsOnline($form) ? $this->payments->latestOf($submission) : null;
         $status = $payment === null
             ? ''
-            : $this->translator->trans(self::DOMAIN . '.email.status.' . $payment->getStatus()->value, [], self::DOMAIN);
+            : $this->translator->trans(self::DOMAIN . '.commerce.payment_status.' . $payment->getStatus()->value, [], self::DOMAIN);
 
         return [
             self::STATUS => $status,
