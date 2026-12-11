@@ -8,6 +8,7 @@ namespace Yiggle\Hive\Ordering\Domain\Model;
  * Where an order stands with its payment and refunds. An order on a form that collects no payment stays placed.
  *
  * @api
+ * @experimental
  */
 enum OrderState: string
 {

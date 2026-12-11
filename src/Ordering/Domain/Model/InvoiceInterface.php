@@ -36,6 +36,7 @@ namespace Yiggle\Hive\Ordering\Domain\Model;
  * @phpstan-type TaxRow array{ratePpm: int, scheme: string, jurisdiction: string, name: string, netMinor: int, taxMinor: int, grossMinor: int}
  *
  * @api
+ * @experimental
  * @use-only
  */
 interface InvoiceInterface

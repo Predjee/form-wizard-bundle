@@ -9,6 +9,7 @@ namespace Yiggle\Hive\Tax\Application\Official;
  * Database; a host aliases this interface to read another source. What it returns is compared, never charged.
  *
  * @api
+ * @experimental
  */
 interface OfficialTaxRateSourceInterface
 {

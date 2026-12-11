@@ -10,6 +10,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
  * The tax decision of every line of a transaction, by line key.
  *
  * @api
+ * @experimental
  */
 final readonly class TaxQuote
 {

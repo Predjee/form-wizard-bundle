@@ -9,6 +9,7 @@ namespace Yiggle\Hive\Tax\Application\Regime;
  * first whether it supports the seller's country.
  *
  * @api
+ * @experimental
  */
 #[\Attribute(\Attribute::TARGET_CLASS)]
 final readonly class AsTaxRegime

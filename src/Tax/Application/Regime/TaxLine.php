@@ -11,6 +11,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
  * One price of a sale: what is sold, its tax category and the amount in minor units, with or without the tax in it.
  *
  * @api
+ * @experimental
  */
 final readonly class TaxLine
 {

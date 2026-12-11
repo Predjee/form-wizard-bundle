@@ -8,6 +8,7 @@ namespace Yiggle\Hive\Pricing\Application\OrderSummary;
  * A state the order summary tells the visitor about in plain text.
  *
  * @api
+ * @experimental
  */
 enum OrderSummaryNoticeKind: string
 {

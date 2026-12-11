@@ -13,6 +13,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
  * option from an option source, overrides the field's VAT setting; so does its supply kind the form's.
  *
  * @api
+ * @experimental
  */
 final readonly class PriceItem
 {

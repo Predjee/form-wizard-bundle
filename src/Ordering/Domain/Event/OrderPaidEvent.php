@@ -10,6 +10,7 @@ use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
  * A completed payment paid the order. Dispatched synchronously once per order, after the state is stored.
  *
  * @api
+ * @experimental
  */
 final readonly class OrderPaidEvent
 {

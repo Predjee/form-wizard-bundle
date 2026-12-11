@@ -15,6 +15,7 @@ use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
  * from where, and whether an invoice is sent.
  *
  * @api
+ * @experimental
  */
 #[ORM\Embeddable]
 final class PaymentSettings

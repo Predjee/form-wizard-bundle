@@ -12,6 +12,7 @@ use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
  * customer, the moment of sale and every taxable line, each with a unique key.
  *
  * @api
+ * @experimental
  */
 final readonly class TaxTransaction
 {

@@ -10,6 +10,7 @@ use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
  * The payment provider's answer to a refund: its own reference and where the refund stands.
  *
  * @api
+ * @experimental
  */
 final readonly class ProviderRefund
 {

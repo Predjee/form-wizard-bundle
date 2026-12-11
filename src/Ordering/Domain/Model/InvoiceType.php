@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Ordering\Domain\Model;
 
 /**
  * @api
+ * @experimental
  */
 enum InvoiceType: string
 {

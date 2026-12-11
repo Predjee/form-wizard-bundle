@@ -16,6 +16,7 @@ use Yiggle\Hive\Shared\Domain\Types;
  * @phpstan-import-type Config from Types
  *
  * @api
+ * @experimental
  */
 #[FieldTypePart(self::FIELD_PRICE_TAG)]
 interface FieldPriceInterface

@@ -11,6 +11,7 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
  * Payment settings per form; the form itself does not know them.
  *
  * @api
+ * @experimental
  * @use-only
  */
 interface FormPaymentSettingsRepositoryInterface

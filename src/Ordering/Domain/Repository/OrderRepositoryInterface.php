@@ -11,6 +11,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  * Orders of placed submissions, one per submission at most.
  *
  * @api
+ * @experimental
  * @use-only
  */
 interface OrderRepositoryInterface

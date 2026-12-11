@@ -16,7 +16,8 @@ only uses `@api` types needs no change unless it hooks into the admin screens; s
 3. **Composer.** The package is now `yiggle/hive-bundle`: follow [Yiggle Hive](#05-to-06-yiggle-hive) for the
    package, the bundle class and the admin package path.
 4. **Configuration.** Move `payment` or `notifiers.payment` under `commerce.payment`: Symfony rejects an option it
-   does not know.
+   does not know. Payments are off by default now: a site whose forms have prices or take payments sets
+   `yiggle_hive.commerce.enabled: true`, or those forms become free (`yiggle:hive:check` reports them).
 5. **Database.** Run `bin/console doctrine:migrations:migrate`. The one bundle migration of this release,
    `Version20261215120000`, in order:
    - adds the new permissions to the roles that had the matching access (see

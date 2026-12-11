@@ -9,6 +9,7 @@ namespace Yiggle\Hive\Tax\Application\Official;
  * day it applies. A reduced rate may name what it is for (`BOOKS`, `REGION`, `TEMPORARY`).
  *
  * @api
+ * @experimental
  */
 final readonly class OfficialTaxRate
 {

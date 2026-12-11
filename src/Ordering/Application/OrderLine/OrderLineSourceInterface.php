@@ -12,6 +12,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
  * order; a line with an item reference reserves its quantity through the host's availability.
  *
  * @api
+ * @experimental
  */
 interface OrderLineSourceInterface
 {

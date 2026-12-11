@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tax\Application\Official;
 
 /**
  * @api
+ * @experimental
  */
 final class OfficialTaxRatesUnavailable extends \RuntimeException
 {

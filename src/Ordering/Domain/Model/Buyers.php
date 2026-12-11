@@ -8,6 +8,7 @@ namespace Yiggle\Hive\Ordering\Domain\Model;
  * Who buys through a paying form: the answer to "Who buys?" on the Payment tab.
  *
  * @api
+ * @experimental
  */
 enum Buyers: string
 {

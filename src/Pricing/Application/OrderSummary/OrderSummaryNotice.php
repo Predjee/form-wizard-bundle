@@ -8,6 +8,7 @@ namespace Yiggle\Hive\Pricing\Application\OrderSummary;
  * One message in the order summary; `subject` names the item it is about, such as the sold-out product.
  *
  * @api
+ * @experimental
  */
 final readonly class OrderSummaryNotice
 {

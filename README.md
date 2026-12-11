@@ -13,13 +13,16 @@
 Multi-step forms for **Sulu 3**. Editors build them in a visual form builder in the Sulu admin: add steps and
 fields, drag them into place and say when a field or step shows, without touching code. The website renders them
 with Symfony Forms. Submissions, mails and webhooks are handled in the background, so the bundle runs on shared
-hosting. Payments are optional: a form without prices is a plain form.
+hosting. Payments are optional and experimental until 0.7 (`commerce.enabled`): a form without prices is a plain
+form.
 
 ![Adding a field and a visibility rule in the form builder](https://raw.githubusercontent.com/Predjee/form-wizard-bundle/main/docs/images/form-builder.gif)
 
 The bundle follows [semantic versioning](https://semver.org): build on the types marked `@api`; everything marked
 `@internal` may change in any release
-([ADR 005](https://github.com/Predjee/form-wizard-bundle/blob/main/docs/adr/005-public-api-boundary.md)). Breaking
+([ADR 005](https://github.com/Predjee/form-wizard-bundle/blob/main/docs/adr/005-public-api-boundary.md)). Types also
+marked `@experimental` (prices, payments, discount codes, VAT, orders until 0.7) may change in any release too
+([ADR 038](https://github.com/Predjee/form-wizard-bundle/blob/main/docs/adr/038-release-based-contracts.md)). Breaking
 changes only come in a major release and are listed in
 [UPGRADE](https://github.com/Predjee/form-wizard-bundle/blob/main/UPGRADE.md).
 

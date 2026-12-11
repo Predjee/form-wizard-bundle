@@ -12,6 +12,7 @@ use Yiggle\Hive\Ordering\Domain\Model\InvoiceInterface;
  * customer input or settings: escape it, never render it as HTML.
  *
  * @api
+ * @experimental
  */
 interface InvoiceRendererInterface
 {

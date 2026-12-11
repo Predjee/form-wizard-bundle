@@ -16,6 +16,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
  * Text is shown as plain text everywhere, never as HTML.
  *
  * @api
+ * @experimental
  */
 final readonly class SourceLine
 {

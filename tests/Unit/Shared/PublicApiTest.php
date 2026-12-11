@@ -28,6 +28,11 @@ final class PublicApiTest extends TestCase
      *
      * @var array<string, string|null> glob pattern => heading where checking stops
      */
+    /**
+     * Contexts whose contract may still change at any release.
+     */
+    private const array EXPERIMENTAL_CONTEXTS = ['Pricing', 'Discount', 'Tax', 'Payment', 'Ordering'];
+
     private const array HOST_DOCS = [
         'docs/developer/extending/*.md' => null,
         'docs/developer/reference.md' => null,
@@ -117,6 +122,45 @@ final class PublicApiTest extends TestCase
         }
 
         self::assertSame([], array_values(array_unique($leaks)), 'An @api type must not expose @internal types.');
+    }
+
+    public function testStableApiTypesExposeNoExperimentalTypes(): void
+    {
+        $resolver = TypeResolver::create();
+        $leaks = [];
+        foreach (self::apiTypes() as $class => $reflection) {
+            if (self::isExperimental($class)) {
+                continue;
+            }
+            foreach (self::exposedTypes($reflection, $resolver) as $where => $types) {
+                foreach ($types as $type) {
+                    if (self::isExperimental($type)) {
+                        $leaks[] = sprintf('%s: %s is @experimental', $where, $type);
+                    }
+                }
+            }
+        }
+
+        self::assertSame([], array_values(array_unique($leaks)), 'A stable @api type must not expose @experimental types.');
+    }
+
+    public function testApiTypesOfExperimentalContextsAreMarkedExperimental(): void
+    {
+        $unmarked = [];
+        $misplaced = [];
+        foreach (self::apiTypes() as $class => $reflection) {
+            $marked = self::hasTag((string) $reflection->getDocComment(), 'experimental');
+            $inExperimentalContext = \in_array(explode('\\', substr($class, \strlen(self::NAMESPACE)))[0], self::EXPERIMENTAL_CONTEXTS, true);
+            if ($inExperimentalContext && ! $marked) {
+                $unmarked[] = $class;
+            }
+            if (! $inExperimentalContext && $marked) {
+                $misplaced[] = $class;
+            }
+        }
+
+        self::assertSame([], $unmarked, 'Mark the @api types of an experimental context @experimental.');
+        self::assertSame([], $misplaced, 'Only the types of an experimental context are @experimental.');
     }
 
     /**
@@ -280,6 +324,13 @@ final class PublicApiTest extends TestCase
         preg_match_all('/Yiggle\\\\Hive\\\\[A-Za-z0-9_\\\\]+/', implode(' ', $types), $matches);
 
         return array_values(array_unique($matches[0]));
+    }
+
+    private static function isExperimental(string $class): bool
+    {
+        $type = self::types()[$class] ?? null;
+
+        return $type !== null && self::hasTag((string) $type->getDocComment(), 'experimental');
     }
 
     private static function isApi(string $class): bool

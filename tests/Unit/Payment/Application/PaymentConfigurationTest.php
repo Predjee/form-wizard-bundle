@@ -41,8 +41,10 @@ final class PaymentConfigurationTest extends TestCase
         self::assertSame($expected, $this->load($debug, $payment)->hasDefinition(FakePaymentProvider::class));
     }
 
-    public function testCommerceIsEnabledByDefaultAndHoldsForPayment(): void
+    public function testCommerceIsOffByDefaultAndHoldsForPaymentOnceOn(): void
     {
+        self::assertFalse($this->loadConfig(false, [])->getParameter('yiggle_hive.commerce.enabled'));
+
         $builder = $this->load(false, []);
 
         self::assertTrue($builder->getParameter('yiggle_hive.commerce.enabled'));
@@ -79,6 +81,7 @@ final class PaymentConfigurationTest extends TestCase
     {
         return $this->loadConfig($debug, [
             'commerce' => [
+                'enabled' => true,
                 'payment' => $payment,
             ],
         ]);

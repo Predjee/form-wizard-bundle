@@ -14,6 +14,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  * submission stays `awaiting_payment` and the payment-failed status mail covers it.
  *
  * @api
+ * @experimental
  */
 final readonly class PaymentFailedEvent
 {
