@@ -54,8 +54,10 @@ export const UI_CSS = `
 .yh-copy__button { display: grid; place-items: center; width: 24px; height: 24px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: ${color.muted}; cursor: pointer; transition: ${lift}; }
 .yh-copy__button:hover { background: ${color.sunk}; color: ${color.ink}; }
 
-.yh-menu { display: grid; gap: 2px; margin: -${space.s}px; }
-.yh-menu .yh-btn { justify-content: flex-start; width: 100%; border-radius: ${radius.field}px; }
+.yh-menu { display: grid; gap: 2px; max-height: min(360px, 60vh); margin: -${space.s}px; padding: 4px; overflow-y: auto; }
+.yh-menu .yh-btn { justify-content: flex-start; width: 100%; padding-block: ${space.s}px; border-radius: ${radius.field}px; white-space: normal; text-align: left; }
+.yh-menu__group { margin: ${space.s}px ${space.s}px 2px; color: ${color.muted}; font-family: ${font.family}; font-size: ${fontSize.small}px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.yh-menu__group:first-child { margin-top: ${space.xs}px; }
 .yh-popover--menu { width: 260px; padding: ${space.s + 4}px; }
 
 .yh-card { padding: ${space.l}px; border: 1px solid ${color.line}; border-radius: ${radius.card}px; background: ${color.paper}; box-shadow: ${shadow.rest}; color: ${color.ink}; }

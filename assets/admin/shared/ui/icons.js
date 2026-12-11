@@ -28,6 +28,8 @@ export const ICONS = {
     ['circle', { cx: 12, cy: 12, r: 3 }],
     ['path', { d: 'M12 2.5v3M12 18.5v3M4.2 6.2l2.1 2.1M17.7 15.7l2.1 2.1M2.5 12h3M18.5 12h3M4.2 17.8l2.1-2.1M17.7 8.3l2.1-2.1' }],
   ],
+  trash: [['path', { d: 'M4 7h16M10 11v6M14 11v6' }], ['path', { d: 'M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3' }]],
+  refresh: [['path', { d: 'M20 11a8 8 0 0 0-14.6-4.5M4 13a8 8 0 0 0 14.6 4.5' }], ['path', { d: 'M4 3v4h4M20 21v-4h-4' }]],
   chevronDown: [['path', { d: 'm6 9 6 6 6-6' }]],
   chevronLeft: [['path', { d: 'm15 6-6 6 6 6' }]],
   alert: [['path', { d: 'M12 3.5 2.5 20h19Z' }], ['path', { d: 'M12 10v4.5M12 17.5h.01' }]],

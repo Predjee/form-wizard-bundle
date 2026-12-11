@@ -215,7 +215,8 @@ Both switches are on for a new form.
 
 ### Variables
 
-Use **Insert data** below a subject or text to add a variable:
+Use **Insert data** below a subject or text to add a variable. The list shows general data first, then the fields per
+step; the arrow keys move through it and the data lands where the cursor was:
 
 | Variable | Inserts |
 |----------|---------|

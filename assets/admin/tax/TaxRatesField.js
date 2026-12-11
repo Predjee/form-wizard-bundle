@@ -1,45 +1,45 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { observer } from 'mobx-react';
-import { Button, DatePicker, Input, SingleSelect } from 'sulu-admin-bundle/components';
+import { DatePicker } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
-import { Badge, ConsequenceDialog, buttonAttributes, color, fontSize, radius, space } from '../shared/ui';
+import { Badge, Button, ConsequenceDialog, Note, Select, color, fontSize, radius, space } from '../shared/ui';
 import { isoDate, isValidStartDate, rateFromFinding, ratesOf, suggestedRate, toPpm } from './taxRates';
 
 const h = React.createElement;
 const KEY = 'yiggle_hive.commerce.shop_settings.tax_rates.';
 const t = (key, parameters) => translate(KEY + key, parameters);
 const URL = '/admin/api/hive/shop-settings/shop/tax-rates';
+const TYPE_ID = 'hive-tax-rate-type';
 
 const styles = {
   root: { display: 'grid', gap: space.l },
   heading: { margin: 0, color: color.ink, fontSize: fontSize.body, fontWeight: 700 },
   help: { margin: `${space.xs}px 0 0`, color: color.muted, fontSize: fontSize.small },
-  list: { margin: 0, padding: 0, listStyle: 'none', borderTop: `1px solid ${color.line}` },
-  item: { padding: `${space.s}px 0`, borderBottom: `1px solid ${color.line}` },
-  line: { display: 'flex', alignItems: 'center', gap: space.m, minHeight: 32 },
-  name: { flex: '0 0 12em', color: color.ink },
-  rate: { fontVariantNumeric: 'tabular-nums', fontWeight: 600 },
-  change: { display: 'flex', alignItems: 'center', gap: space.m, minHeight: 32, paddingLeft: '12em', fontSize: fontSize.small, color: color.muted },
+  list: { display: 'grid', gap: space.s, margin: 0, padding: 0, listStyle: 'none' },
+  item: { display: 'grid', gap: space.xs, padding: `${space.m}px ${space.l}px`, border: `1px solid ${color.line}`, borderRadius: radius.field, background: color.paper },
+  line: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: space.m, minHeight: 32 },
+  name: { flex: '1 1 10em', color: color.ink, fontWeight: 600 },
+  rate: { color: color.ink, fontSize: 20, fontWeight: 700, fontVariantNumeric: 'tabular-nums' },
+  change: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: space.m, minHeight: 32, paddingTop: space.xs, borderTop: `1px dashed ${color.line}`, fontSize: fontSize.small, color: color.muted },
   push: { marginLeft: 'auto' },
   empty: { margin: 0, color: color.muted },
-  link: { alignSelf: 'start' },
-  note: { margin: `0 0 ${space.m}px`, color: color.muted, fontSize: fontSize.small },
+  link: { justifySelf: 'start' },
+  form: { display: 'grid', gap: space.m, minWidth: 0, margin: 0, border: 0 },
+  legend: { float: 'left', width: '100%', margin: 0, padding: 0, color: color.ink, fontSize: fontSize.body, fontWeight: 700 },
+  note: { clear: 'both', margin: 0, color: color.ink, fontSize: fontSize.small },
   actions: { display: 'flex', gap: space.s },
   muted: { color: color.muted },
-  fieldset: { margin: 0, padding: space.l, border: `1px solid ${color.line}`, borderRadius: radius.field, background: color.sunk },
-  legend: { padding: `0 ${space.xs}px`, fontWeight: 700, fontSize: fontSize.body },
   row: { display: 'flex', flexWrap: 'wrap', gap: space.m, alignItems: 'flex-end' },
-  label: { display: 'grid', gap: space.xs, fontSize: fontSize.small, color: color.muted },
-  type: { width: 200 },
+  label: { display: 'grid', gap: space.xs, color: color.ink, fontSize: fontSize.small, fontWeight: 600 },
+  type: { width: 220 },
   percent: { display: 'inline-flex', alignItems: 'center', gap: space.xs },
-  rateInput: { width: 96 },
+  rateInput: { width: 96, textAlign: 'right', fontVariantNumeric: 'tabular-nums' },
   date: { width: 180 },
-  error: { margin: `${space.s}px 0 0`, color: color.bad, fontSize: fontSize.small },
+  error: { margin: 0, color: color.bad, fontSize: fontSize.small, fontWeight: 600 },
   status: { margin: 0, color: color.ok, fontSize: fontSize.small },
-  findings: { margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: space.s },
-  finding: { display: 'flex', alignItems: 'center', gap: space.m, padding: space.m, border: `1px solid ${color.waitLine}`, borderRadius: radius.field, background: color.waitWash, color: color.wait, fontSize: fontSize.small },
-  findingText: { flex: 1 },
-  notice: { margin: 0, padding: space.m, border: `1px solid ${color.waitLine}`, borderRadius: radius.field, background: color.waitWash, color: color.wait },
+  findings: { display: 'grid', gap: space.s, margin: `${space.s}px 0 0`, padding: 0, listStyle: 'none' },
+  finding: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: space.m },
+  findingText: { flex: '1 1 16em' },
 };
 
 const categoryLabel = (category) => translate(`yiggle_hive.form.field.tax.${category}`);
@@ -120,6 +120,12 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
     }
     wasSaving.current = saving;
   }, [saving, load]);
+
+  useEffect(() => {
+    if (open) {
+      document.getElementById(TYPE_ID)?.focus();
+    }
+  }, [open]);
 
   if (data === null) {
     return failed ? h('p', { role: 'alert', style: styles.error }, t('load_error')) : null;
@@ -207,16 +213,18 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
 
   const findings = data.findings.length === 0 ? null : h('div', { role: 'region', 'aria-label': t('findings_title') },
     h('p', { style: styles.help }, t('findings_info')),
-    h('ul', { style: styles.findings }, data.findings.map((finding) => h('li', { key: `${finding.country}-${finding.category}-${finding.kind}-${finding.appliesOn}`, style: styles.finding },
-      h('span', { style: styles.findingText }, findingText(finding)),
-      editable && finding.canBeAdded
-        ? h(Button, {
-          skin: 'secondary',
-          disabled: adding,
-          buttonRef: buttonAttributes({ 'aria-label': t('finding_add_label', { category: categoryLabel(finding.category), country: countryName(finding.country), rate: finding.official[0] }) }),
-          onClick: () => takeOver(finding),
-        }, t('finding_add'))
-        : null))));
+    h('ul', { style: styles.findings }, data.findings.map((finding) => h('li', { key: `${finding.country}-${finding.category}-${finding.kind}-${finding.appliesOn}` },
+      h(Note, { tone: 'attention' },
+        h('span', { style: styles.finding },
+          h('span', { style: styles.findingText }, findingText(finding)),
+          editable && finding.canBeAdded
+            ? h(Button, {
+              small: true,
+              disabled: adding,
+              'aria-label': t('finding_add_label', { category: categoryLabel(finding.category), country: countryName(finding.country), rate: finding.official[0] }),
+              onClick: () => takeOver(finding),
+            }, t('finding_add'))
+            : null))))));
 
   const remove = () => request('DELETE', `${URL}/${encodeURIComponent(removing.rate.id)}`).then((saved) => {
     if (!mounted.current) {
@@ -257,36 +265,38 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
       editable && rate.removable
         ? h('span', { style: styles.push },
           h(Button, {
-            skin: 'secondary',
-            buttonRef: buttonAttributes({ 'aria-label': t('remove_label', { category: categoryLabel(category), rate: rate.rate, date: formatDate(rate.since) }) }),
+            variant: 'ghost',
+            small: true,
+            icon: 'trash',
+            'aria-label': t('remove_label', { category: categoryLabel(category), rate: rate.rate, date: formatDate(rate.since) }),
             onClick: () => setRemoving({ category, rate }),
           }, t('remove')))
         : null))));
 
-  const form = h('fieldset', { style: styles.fieldset, onKeyDown },
+  const form = h('fieldset', { className: 'yh-block', style: styles.form, onKeyDown },
     h('legend', { style: styles.legend }, t('add_title')),
     h('p', { style: styles.note }, t('add_note')),
     h('div', { style: styles.row },
       h('label', { style: styles.label }, t('type'),
         h('span', { style: styles.type },
-          h(SingleSelect, {
+          h(Select, {
+            id: TYPE_ID,
             value: draft.category,
+            items: data.types.map(({ category }) => ({ value: category, label: categoryLabel(category) })),
             onChange: (category) => setDraft({ ...draft, category, rate: suggestedRate(data.types, category) }),
-          }, data.types.map(({ category }) => h(SingleSelect.Option, { key: category, value: category }, categoryLabel(category)))))),
+          }))),
       h('label', { style: styles.label }, t('rate'),
         h('span', { style: styles.percent },
-          h('span', { style: styles.rateInput },
-            h(Input, {
-              inputRef: (element) => {
-                rateInput.current = element;
-              },
-              inputMode: 'decimal',
-              autocomplete: 'off',
-              alignment: 'right',
-              value: draft.rate,
-              valid: valid('rate'),
-              onChange: (rate) => setDraft({ ...draft, rate: rate ?? '' }),
-            })),
+          h('input', {
+            ref: rateInput,
+            className: 'yh-input',
+            style: styles.rateInput,
+            inputMode: 'decimal',
+            autoComplete: 'off',
+            value: draft.rate,
+            'aria-invalid': valid('rate') ? undefined : 'true',
+            onChange: (event) => setDraft({ ...draft, rate: event.target.value }),
+          }),
           h('span', { 'aria-hidden': 'true' }, '%'))),
       h('label', { style: styles.label }, t('start'),
         h('span', { style: styles.date },
@@ -296,8 +306,8 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
             onChange: (date) => setDraft({ ...draft, validFrom: date ? isoDate(date) : '' }),
           }))),
       h('div', { style: styles.actions },
-        h(Button, { skin: 'primary', disabled: adding, loading: adding, onClick: add }, t('add')),
-        h(Button, { skin: 'secondary', onClick: closeForm }, t('cancel')))),
+        h(Button, { variant: 'primary', disabled: adding, 'aria-busy': adding ? 'true' : undefined, onClick: add }, t('add')),
+        h(Button, { onClick: closeForm }, t('cancel')))),
     error ? h('p', { role: 'alert', style: styles.error }, error.message) : null);
 
   return h('div', { role: 'group', 'aria-labelledby': 'hive-tax-rates-title', style: styles.root },
@@ -305,7 +315,7 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
       h('h4', { id: 'hive-tax-rates-title', style: styles.heading }, t('title', { country: countryName(data.country) })),
       h('p', { style: styles.help }, t('info'))),
     typeof typedCountry === 'string' && typedCountry !== '' && typedCountry !== data.country
-      ? h('p', { role: 'status', style: styles.notice }, t('country_changed', { country: countryName(typedCountry) }))
+      ? h('div', { role: 'status' }, h(Note, { tone: 'attention' }, t('country_changed', { country: countryName(typedCountry) })))
       : null,
     findings,
     !open && error ? h('p', { role: 'alert', style: styles.error }, error.message) : null,
@@ -313,14 +323,7 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
     editable && open ? form : null,
     editable && !open
       ? h('span', { style: styles.link },
-        h(Button, {
-          skin: 'link',
-          icon: 'su-plus',
-          buttonRef: (element) => {
-            opener.current = element;
-          },
-          onClick: openForm,
-        }, t('add')))
+        h(Button, { ref: opener, small: true, icon: 'plus', onClick: openForm }, t('add')))
       : null,
     h('p', { role: 'status', 'aria-live': 'polite', style: styles.status }, status),
     h(ConsequenceDialog, {

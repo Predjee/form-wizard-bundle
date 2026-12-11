@@ -37,7 +37,7 @@ test('an editor walks the settings by keyboard, gets a refused save marked and t
   await tabTo(page, () => document.activeElement?.closest('[data-field="webhooks"]') !== null
     && document.activeElement?.tagName === 'BUTTON', 'The add connection button');
   await page.keyboard.press('Enter');
-  await page.keyboard.press('Tab');
+  await expect(page.locator('[data-field="webhooks"] input[type="url"]')).toBeFocused();
   await page.keyboard.type('http://127.0.0.1/hook');
   await expect(page.getByRole('status').filter({ hasText: '1 part changed' })).toBeVisible();
 

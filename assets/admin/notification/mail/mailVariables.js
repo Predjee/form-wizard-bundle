@@ -73,6 +73,21 @@ export function mailVariables(steps, labels, blocks = false) {
   return [...generalVariables().map((name) => ({ token: token(name), label: labels.general[name] })), ...unique];
 }
 
+const STEP_SEPARATOR = ' · ';
+
+// The picker's sections: general data first, then one per step, each label without its step.
+export function groupedVariables(variables, generalTitle) {
+  const groups = new Map();
+  variables.forEach((variable) => {
+    const at = variable.label.indexOf(STEP_SEPARATOR);
+    const title = at === -1 ? generalTitle : variable.label.slice(0, at);
+    const label = at === -1 ? variable.label : variable.label.slice(at + STEP_SEPARATOR.length);
+    groups.set(title, [...(groups.get(title) ?? []), { ...variable, label }]);
+  });
+
+  return Array.from(groups, ([title, members]) => ({ title, variables: members }));
+}
+
 export function insertAt(value, insertion, start, end) {
   const text = value ?? '';
   const from = Number.isInteger(start) ? start : text.length;

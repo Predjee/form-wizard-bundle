@@ -39,6 +39,9 @@ test('an administrator adds and removes a VAT rate with the keyboard only', asyn
   const rates = page.getByRole('group', { name: /VAT rates in/ });
   await expect(rates).toBeVisible();
 
+  await tabTo(page, () => document.activeElement?.textContent === 'Add rate', 'The add rate button');
+  await page.keyboard.press('Enter');
+  await expect(rates.getByRole('combobox', { name: 'Rate type' })).toBeFocused();
   await tabTo(page, () => document.activeElement?.getAttribute('inputmode') === 'decimal', 'The rate field');
   await page.keyboard.type('5.5');
   await page.keyboard.press('Tab');
@@ -50,7 +53,7 @@ test('an administrator adds and removes a VAT rate with the keyboard only', asyn
   await page.keyboard.press('Enter');
   expect((await added).status()).toBe(201);
   await expect(page.getByRole('status').filter({ hasText: 'becomes 5.5%' })).toBeVisible();
-  await expect(rates.getByRole('row').filter({ hasText: '5.5%' }).getByText('Set by you')).toBeVisible();
+  await expect(rates.getByRole('listitem').filter({ hasText: '5.5%' }).getByText('Set by you')).toBeVisible();
 
   await tabTo(page, () => /^Remove .* 5\.5% from /.test(document.activeElement?.getAttribute('aria-label') ?? ''), 'The remove button');
   await page.keyboard.press('Enter');
@@ -63,5 +66,5 @@ test('an administrator adds and removes a VAT rate with the keyboard only', asyn
   await page.keyboard.press('Enter');
   expect((await removed).ok()).toBeTruthy();
   await expect(dialog).toBeHidden();
-  await expect(rates.getByRole('row').filter({ hasText: '5.5%' })).toHaveCount(0);
+  await expect(rates.getByRole('listitem').filter({ hasText: '5.5%' })).toHaveCount(0);
 });

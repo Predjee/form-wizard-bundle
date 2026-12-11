@@ -111,6 +111,7 @@ yiggle_hive:
       group_count: aantal
       group_all: 'alle rijen'
       group_in_block: 'binnen herhaalblok'
+      group_general: Algemeen
     condition:
       receiver_title: 'Wanneer naar deze ontvanger sturen?'
       text_block_title: 'Wanneer deze tekst tonen?'
@@ -1059,6 +1060,7 @@ yiggle_hive:
       save_first: 'Sla je wijzigingen eerst op.'
       history_show: 'Eerdere verzendingen tonen ({count})'
       history_hide: 'Eerdere verzendingen verbergen'
+      history_title: 'Eerdere verzendingen'
       advanced_show: Geavanceerd
       advanced_hide: 'Geavanceerd verbergen'
       secret: Geheim

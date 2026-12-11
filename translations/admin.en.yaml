@@ -111,6 +111,7 @@ yiggle_hive:
       group_count: count
       group_all: 'all rows'
       group_in_block: 'inside repeat block'
+      group_general: General
     condition:
       receiver_title: 'When to send to this receiver?'
       text_block_title: 'When to show this text?'
@@ -1059,6 +1060,7 @@ yiggle_hive:
       save_first: 'Save your changes first.'
       history_show: 'Show earlier deliveries ({count})'
       history_hide: 'Hide earlier deliveries'
+      history_title: 'Earlier deliveries'
       advanced_show: Advanced
       advanced_hide: 'Hide advanced'
       secret: Secret

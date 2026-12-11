@@ -1,9 +1,11 @@
 import React from 'react';
 import { Input } from 'sulu-admin-bundle/components';
 import VariablePicker from './VariablePicker';
+import { space } from '../../shared/ui';
 import { insertAt } from './mailVariables';
 
 const h = React.createElement;
+const style = { display: 'grid', gap: space.s, justifyItems: 'start' };
 
 export default class MailSubjectField extends React.Component {
   input = null;
@@ -18,7 +20,10 @@ export default class MailSubjectField extends React.Component {
 
     onChange(next);
     onFinish();
-    requestAnimationFrame(() => this.input?.setSelectionRange(cursor, cursor));
+    requestAnimationFrame(() => {
+      this.input?.focus();
+      this.input?.setSelectionRange(cursor, cursor);
+    });
   };
 
   render() {
@@ -26,7 +31,7 @@ export default class MailSubjectField extends React.Component {
 
     return h(
       'div',
-      null,
+      { style },
       h(Input, { disabled: !!disabled, inputRef: this.setInput, onBlur: onFinish, onChange, value: value ?? '' }),
       h(VariablePicker, { formInspector, onInsert: this.handleInsert }),
     );

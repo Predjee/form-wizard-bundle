@@ -57,3 +57,23 @@ export function focusAfterRemoval(removedIndex, remaining) {
 export function isOutside(target, elements) {
   return !elements.some((element) => element && element.contains(target));
 }
+
+const MENU_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
+
+/** The menu item an arrow, Home or End key moves to, wrapping at the ends; null for any other key. */
+export function menuFocusIndex(key, current, count) {
+  if (!MENU_KEYS.includes(key) || count === 0) {
+    return null;
+  }
+  if (key === 'Home') {
+    return 0;
+  }
+  if (key === 'End') {
+    return count - 1;
+  }
+  if (current < 0) {
+    return key === 'ArrowDown' ? 0 : count - 1;
+  }
+
+  return (current + (key === 'ArrowDown' ? 1 : -1) + count) % count;
+}

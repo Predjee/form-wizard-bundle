@@ -15,9 +15,9 @@ Each connection (a *webhook*) is a card.
      addresses are accepted.
    - The moment is *a form is completed (after payment, if needed)*, *a form is sent*, or both. Without payments a
      form is completed as soon as it is sent.
-   - Tick *Also when a registration is cancelled* to get a message when an editor cancels a registration in the
-     inbox.
-   - With payments, tick *Also when money is refunded* to get a message for every refund as well.
+   - Switch on *Also when a registration is cancelled* to get a message when an editor cancels a registration in
+     the inbox.
+   - With payments, switch on *Also when money is refunded* to get a message for every refund as well.
 3. Save. The connection now gets its secret; open *Advanced* to copy it for the developer.
 
 ## Checking that it works

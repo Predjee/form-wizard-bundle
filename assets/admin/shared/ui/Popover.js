@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Button from './Button';
-import { isOutside } from './components';
+import { isOutside, menuFocusIndex } from './components';
 import { ensureUiStyles } from './uiStyles';
 
 const h = React.createElement;
@@ -12,7 +12,7 @@ let lastId = 0;
 /**
  * A panel that opens from a button. Escape closes it and returns focus to the button; a click outside closes it and
  * leaves focus where the editor clicked. `children` may be a function that receives `close`. A `menu` popover is a
- * narrow list of actions behind a button that may show only its icon.
+ * narrow list of actions behind a button that may show only its icon; the arrow keys, Home and End move through it.
  */
 export default function Popover({
   label, title, icon, variant = 'secondary', small = true, iconOnly = false, menu = false, align = 'start', children,
@@ -51,9 +51,23 @@ export default function Popover({
   }, [open]);
 
   const onKeyDown = (event) => {
-    if (open && event.key === 'Escape') {
+    if (!open) {
+      return;
+    }
+    if (event.key === 'Escape') {
       event.stopPropagation();
       close();
+
+      return;
+    }
+    if (!menu) {
+      return;
+    }
+    const items = Array.from(panel.current?.querySelectorAll('button:not(:disabled)') ?? []);
+    const next = menuFocusIndex(event.key, items.indexOf(document.activeElement), items.length);
+    if (next !== null) {
+      event.preventDefault();
+      items[next].focus();
     }
   };
 

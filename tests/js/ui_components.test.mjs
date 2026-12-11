@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-    buttonClassName, colorIndexOf, countText, focusAfterRemoval, initialsOf, isOutside,
+    buttonClassName, colorIndexOf, countText, focusAfterRemoval, initialsOf, isOutside, menuFocusIndex,
 } from '../../assets/admin/shared/ui/components.js';
 import { ICONS } from '../../assets/admin/shared/ui/icons.js';
 import { keyOfValue, selectEntries, valueOfKey } from '../../assets/admin/shared/ui/selectOptions.js';
@@ -53,6 +53,17 @@ test('a press inside the popover or on its button keeps it open', () => {
     assert.equal(isOutside(inside, [panel, trigger]), false);
     assert.equal(isOutside({}, [panel, trigger]), true);
     assert.equal(isOutside({}, [null, trigger]), true);
+});
+
+test('arrows move through a menu and wrap, Home and End jump to its ends', () => {
+    assert.equal(menuFocusIndex('ArrowDown', -1, 3), 0);
+    assert.equal(menuFocusIndex('ArrowUp', -1, 3), 2);
+    assert.equal(menuFocusIndex('ArrowDown', 2, 3), 0);
+    assert.equal(menuFocusIndex('ArrowUp', 0, 3), 2);
+    assert.equal(menuFocusIndex('Home', 2, 3), 0);
+    assert.equal(menuFocusIndex('End', 0, 3), 2);
+    assert.equal(menuFocusIndex('Enter', 0, 3), null);
+    assert.equal(menuFocusIndex('ArrowDown', -1, 0), null);
 });
 
 test('every icon is drawn from known shapes', () => {

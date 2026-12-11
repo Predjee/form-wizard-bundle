@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { generalVariables, insertAt, mailVariables, setFieldTypes, setGeneralVariables } from '../../assets/admin/notification/mail/mailVariables.js';
+import { generalVariables, groupedVariables, insertAt, mailVariables, setFieldTypes, setGeneralVariables } from '../../assets/admin/notification/mail/mailVariables.js';
 
 setFieldTypes({ content_block: { answers: false, rows: false }, repeatable_group: { answers: true, rows: true }, acme_list: { answers: true, rows: true } });
 
@@ -70,4 +70,18 @@ test('a host field type that repeats rows gets the same group variables as the b
   const groupLabels = { ...labels, group: { repeat: 'Repeat', list: 'All', count: 'Count', all: 'all', in_block: 'in block' } };
 
   assert.ok(mailVariables(steps, groupLabels).some((variable) => variable.token === '{{team.count}}'));
+});
+
+test('the picker shows general data first, then one section per step without the step in each label', () => {
+  setGeneralVariables(undefined);
+  const steps = [
+    { fields: [{ name: 'name', label: 'Name', type: 'text' }] },
+    { fields: [{ name: 'email', label: 'Email · work', type: 'email' }] },
+  ];
+
+  const groups = groupedVariables(mailVariables(steps, labels), 'General');
+
+  assert.deepEqual(groups.map((group) => group.title), ['General', 'Step 1', 'Step 2']);
+  assert.deepEqual(groups[0].variables.map((variable) => variable.label), ['Reference', 'Date', 'Form']);
+  assert.deepEqual(groups[2].variables, [{ token: '{{email}}', label: 'Email · work' }]);
 });

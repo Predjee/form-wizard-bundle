@@ -1,9 +1,8 @@
 import React from 'react';
 import { toJS } from 'mobx';
-import { Button } from 'sulu-admin-bundle/components';
 import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { onSaveResult } from '../../shared/saveErrors';
-import { color, fontSize, space } from '../../shared/ui';
+import { Button, color, fontSize, space } from '../../shared/ui';
 import WebhookCard, { t } from './WebhookCard';
 import { newWebhook, rowsOf, savedAsShown, savedIndex } from './webhookRows';
 
@@ -29,12 +28,24 @@ const request = (url, method = 'GET') =>
  * the server keeps the secret, so a new secret only changes what the card shows.
  */
 export default class WebhooksField extends React.Component {
+  focusIndex = null;
+
+  urlInputs = new Map();
+
   state = { deliveries: {}, saved: savedIndex(toJS(this.props.value)), secrets: {}, testing: {}, tests: {}, rotating: {} };
 
   componentDidMount() {
     this.mounted = true;
     this.stopSaveResult = onSaveResult(this.props.formInspector?.formStore, this.handleSaveResult);
     this.loadDeliveries();
+  }
+
+  componentDidUpdate() {
+    const input = this.focusIndex === null ? undefined : this.urlInputs.get(this.focusIndex);
+    if (input) {
+      input.focus();
+      this.focusIndex = null;
+    }
   }
 
   componentWillUnmount() {
@@ -74,7 +85,18 @@ export default class WebhooksField extends React.Component {
     this.props.onFinish?.();
   }
 
-  handleAdd = () => this.update([...this.rows, newWebhook()]);
+  handleAdd = () => {
+    this.focusIndex = this.rows.length;
+    this.update([...this.rows, newWebhook()]);
+  };
+
+  urlRef = (index) => (element) => {
+    if (element) {
+      this.urlInputs.set(index, element);
+    } else {
+      this.urlInputs.delete(index);
+    }
+  };
 
   handleChange = (index) => (row) => this.update(this.rows.map((current, position) => (position === index ? row : current)));
 
@@ -93,14 +115,15 @@ export default class WebhooksField extends React.Component {
       .finally(() => this.mounted && this.setFor('testing', id, false));
   };
 
+  // The confirmation dialog shows a failure itself, so the error is passed on.
   handleRotate = (id) => () => {
     this.setFor('rotating', id, true);
-    request(`/admin/api/hive/forms/${this.formId}/webhooks/${id}/secret`, 'POST')
+
+    return request(`/admin/api/hive/forms/${this.formId}/webhooks/${id}/secret`, 'POST')
       .then(({ secret }) => {
         this.setFor('secrets', id, secret);
         snackbarStore.add({ type: 'success', text: t('rotated') }, 6000);
       })
-      .catch((error) => snackbarStore.add({ type: 'error', text: error.message }, 6000))
       .finally(() => this.mounted && this.setFor('rotating', id, false));
   };
 
@@ -131,6 +154,7 @@ export default class WebhooksField extends React.Component {
           testing: Boolean(row.id && testing[row.id]),
           testResult: row.id ? tests[row.id] : null,
           rotating: Boolean(row.id && rotating[row.id]),
+          onUrlRef: this.urlRef(index),
           onChange: this.handleChange(index),
           onRemove: this.handleRemove(index),
           onTest: this.handleTest(row.id),
@@ -138,6 +162,6 @@ export default class WebhooksField extends React.Component {
           onCopy: this.handleCopy(secret),
         });
       }),
-      h('div', null, h(Button, { skin: 'secondary', icon: 'su-plus', disabled, onClick: this.handleAdd }, t('add'))));
+      h('div', null, h(Button, { icon: 'plus', disabled, onClick: this.handleAdd }, t('add'))));
   }
 }
