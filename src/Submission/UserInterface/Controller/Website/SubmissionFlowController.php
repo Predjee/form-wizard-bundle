@@ -11,7 +11,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Submission\UserInterface\Flow\SubmissionFlow;
 
 /**
- * @internal Controller responsible for rendering and processing wizard flows.
+ * @internal Controller responsible for rendering and processing submission flows.
  */
 #[Route('/_hive/form/{id}', name: 'hive_form', methods: ['GET', 'POST'])]
 final class SubmissionFlowController extends AbstractController

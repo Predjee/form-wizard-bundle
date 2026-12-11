@@ -29,7 +29,7 @@ use Yiggle\Hive\Submission\Application\Receipt\ReceiptResolver;
 use Yiggle\Hive\Submission\UserInterface\Form\Flow\SubmissionFlowType;
 
 /**
- * Drives the Symfony Form Flow of a website wizard. Decisions are taken by {@see CompletionService};
+ * Drives the Symfony Form Flow of a website form. Decisions are taken by {@see CompletionService};
  * this class translates its outcomes into responses.
  *
  * @internal
@@ -124,7 +124,7 @@ final readonly class SubmissionFlow
     }
 
     /**
-     * Completes a finished wizard once the submit gate lets it through, and turns the outcome into a response.
+     * Completes a finished form once the submit gate lets it through, and turns the outcome into a response.
      *
      * @param FormFlowInterface<mixed> $flow
      */
@@ -176,7 +176,7 @@ final readonly class SubmissionFlow
     }
 
     /**
-     * The response when the submit gate refuses a finished wizard, null when it lets it through. Spam looks finished
+     * The response when the submit gate refuses a finished form, null when it lets it through. Spam looks finished
      * to the bot, so it learns nothing.
      *
      * @param FormFlowInterface<mixed> $flow
@@ -230,7 +230,7 @@ final readonly class SubmissionFlow
     }
 
     /**
-     * The steps of the wizard with the given form view; the receipt shows once it has lines.
+     * The steps of the form with the given form view; the receipt shows once it has lines.
      */
     private function page(FormInterface $hiveForm, FormView $form, ReceiptInterface $receipt, int $status = Response::HTTP_OK): SubmissionFlowResult
     {

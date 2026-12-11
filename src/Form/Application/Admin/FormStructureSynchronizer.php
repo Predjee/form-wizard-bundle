@@ -119,7 +119,7 @@ final readonly class FormStructureSynchronizer
     private function createStep(string $uuid): Step
     {
         if ($this->forms->isStepIdInUse($uuid)) {
-            throw new InvalidFormDefinition(sprintf('Step id "%s" is already used by another wizard.', $uuid));
+            throw new InvalidFormDefinition(sprintf('Step id "%s" is already used by another form.', $uuid));
         }
 
         return new Step($uuid);

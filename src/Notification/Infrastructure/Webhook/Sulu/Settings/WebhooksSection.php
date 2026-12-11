@@ -74,7 +74,7 @@ final readonly class WebhooksSection implements SecuredFormSettingsSectionInterf
         $section->title('yiggle_hive.webhook.settings.title')
             ->help('yiggle_hive.webhook.settings.info')
             ->technical();
-        $section->field('webhooks', 'fw_webhooks');
+        $section->field('webhooks', 'hive_webhooks');
     }
 
     #[\Override]

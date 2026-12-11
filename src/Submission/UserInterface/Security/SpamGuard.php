@@ -11,8 +11,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Yiggle\Hive\Submission\Application\Security\AttemptLimiter;
 
 /**
- * Keeps bots out of public wizards without a captcha or an extra package: a hidden honeypot field,
- * a minimum time between opening and finishing a wizard, and a per-IP limit on finished wizards
+ * Keeps bots out of public forms without a captcha or an extra package: a hidden honeypot field,
+ * a minimum time between opening and finishing a form, and a per-IP limit on finished forms
  * (fixed window in the application cache).
  *
  * @internal
@@ -98,7 +98,7 @@ final readonly class SpamGuard
     }
 
     /**
-     * Whether this client has used up its finished wizards for the current window. Does not count.
+     * Whether this client has used up its finished forms for the current window. Does not count.
      */
     public function isLimited(Request $request): bool
     {
@@ -106,7 +106,7 @@ final readonly class SpamGuard
     }
 
     /**
-     * Counts one finished wizard; false when the client used up its finished wizards for the current window.
+     * Counts one finished form; false when the client used up its finished forms for the current window.
      */
     public function claimCompletion(Request $request): bool
     {

@@ -241,7 +241,7 @@ final class FormSettingsDocumentFunctionalTest extends FunctionalTestCase
             foreach ($section['fields'] as $field) {
                 self::assertIsArray($field);
                 self::assertIsString($field['name']);
-                if ($field['type'] !== 'fw_view_link') {
+                if ($field['type'] !== 'hive_view_link') {
                     $names[] = $field['name'];
                 }
             }

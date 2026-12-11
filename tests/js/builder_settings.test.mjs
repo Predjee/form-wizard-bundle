@@ -20,7 +20,7 @@ const priceSchema = {
   pricesExcludeTax: entry('checkbox'),
   prefillParam: entry('text_line'),
   prefillLocked: entry('checkbox'),
-  conditions: entry('fw_condition', 12),
+  conditions: entry('hive_condition', 12),
 };
 
 const types = { step: { form: { fields: { types: { choice_with_price: { form: priceSchema } } } } } };

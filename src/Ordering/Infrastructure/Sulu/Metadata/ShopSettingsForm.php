@@ -102,6 +102,6 @@ final readonly class ShopSettingsForm implements AdminFormInterface
         $invoices->number('invoiceNumberDigits', self::LABEL . 'invoices.digits')->colspan(4)->required()
             ->param('min', InvoiceNumberFormat::MIN_DIGITS)
             ->param('max', InvoiceNumberFormat::MAX_DIGITS);
-        $invoices->field('invoiceNumberPreview', 'fw_invoice_number_preview');
+        $invoices->field('invoiceNumberPreview', 'hive_invoice_number_preview');
     }
 }

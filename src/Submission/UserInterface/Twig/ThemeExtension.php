@@ -10,7 +10,7 @@ use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
 /**
- * Framework-agnostic styling of the wizard templates. Every element renders a stable `hive-*` hook class
+ * Framework-agnostic styling of the form templates. Every element renders a stable `hive-*` hook class
  * (used by the optional bundle stylesheet and the JavaScript) followed by the classes the host configures
  * under `yiggle_hive.theme.classes`, e.g. Tailwind utilities or Bootstrap classes:
  *
@@ -171,7 +171,7 @@ final class ThemeExtension extends AbstractExtension
     }
 
     /**
-     * Stimulus wiring of the wizard <form>; merge it into form_start(form, { attr: … }) in custom variants.
+     * Stimulus wiring of the form <form>; merge it into form_start(form, { attr: … }) in custom variants.
      *
      * @param array<string, string> $attr
      * @return array<string, string>

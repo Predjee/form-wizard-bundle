@@ -33,7 +33,7 @@ final readonly class DiscountSeriesCodeForm implements AdminFormInterface
         $form->checkbox('active', self::CODE . 'active')->colspan(6)->help(self::SERIES . 'code_active_info');
         $form->text('seriesName', self::SERIES . 'series')->colspan(6)->readOnly();
         $form->text('usedOn', self::SERIES . 'used_on')->colspan(6)->readOnly()->visibleIf('usedOnForm');
-        $form->field('openSubmissions', 'fw_view_link')->colspan(6)->visibleIf('usedOnForm')
+        $form->field('openSubmissions', 'hive_view_link')->colspan(6)->visibleIf('usedOnForm')
             ->param('view', FormAdminKeys::EDIT_VIEW . '.submissions')
             ->param('label', self::SERIES . 'open_submissions')
             ->param('id_property', 'usedOnForm');

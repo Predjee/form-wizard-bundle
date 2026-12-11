@@ -168,10 +168,10 @@ final readonly class PaymentMailsSection implements FormSettingsSectionInterface
 
     private static function mailFields(SettingsSectionBuilder $section, string $prefix, string $textHelp = 'yiggle_hive.form.email.status_text_info'): void
     {
-        $section->field($prefix . 'Subject', 'fw_mail_subject', 'yiggle_hive.form.email.status_subject')
+        $section->field($prefix . 'Subject', 'hive_mail_subject', 'yiggle_hive.form.email.status_subject')
             ->visibleIf(self::enabled($prefix))
             ->help('yiggle_hive.form.email.status_subject_info');
-        $section->field($prefix . 'Text', 'fw_mail_text', 'yiggle_hive.form.email.status_text')
+        $section->field($prefix . 'Text', 'hive_mail_text', 'yiggle_hive.form.email.status_text')
             ->visibleIf(self::enabled($prefix))
             ->help($textHelp);
     }

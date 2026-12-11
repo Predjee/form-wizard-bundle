@@ -300,9 +300,9 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
         h(Button, { skin: 'secondary', onClick: closeForm }, t('cancel')))),
     error ? h('p', { role: 'alert', style: styles.error }, error.message) : null);
 
-  return h('div', { role: 'group', 'aria-labelledby': 'fw-tax-rates-title', style: styles.root },
+  return h('div', { role: 'group', 'aria-labelledby': 'hive-tax-rates-title', style: styles.root },
     h('div', null,
-      h('h4', { id: 'fw-tax-rates-title', style: styles.heading }, t('title', { country: countryName(data.country) })),
+      h('h4', { id: 'hive-tax-rates-title', style: styles.heading }, t('title', { country: countryName(data.country) })),
       h('p', { style: styles.help }, t('info'))),
     typeof typedCountry === 'string' && typedCountry !== '' && typedCountry !== data.country
       ? h('p', { role: 'status', style: styles.notice }, t('country_changed', { country: countryName(typedCountry) }))

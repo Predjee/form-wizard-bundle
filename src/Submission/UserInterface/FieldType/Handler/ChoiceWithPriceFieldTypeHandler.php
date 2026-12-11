@@ -140,7 +140,7 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractFieldTypeHandler imp
                             ],
                             [
                                 'name' => 'capacity',
-                                'type' => 'fw_option_capacity',
+                                'type' => 'hive_option_capacity',
                                 'mandatory' => false,
                                 'colspan' => 4,
                                 'meta' => [

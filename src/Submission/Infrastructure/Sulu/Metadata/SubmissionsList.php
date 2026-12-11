@@ -49,7 +49,7 @@ final readonly class SubmissionsList implements AdminListInterface
             ->filterOptions($statuses);
         if ($this->payments->offersPayments()) {
             $list->column('paymentStatus', 'yiggle_hive.submission.payment_status')->visible()->notSortable()
-                ->type('fw_payment_status')->shrink();
+                ->type('hive_payment_status')->shrink();
         }
         $list->column('confirmation', 'yiggle_hive.submission.confirmation.title')->alwaysVisible()->notSortable();
         $list->column('handled', 'yiggle_hive.submission.handled')->alwaysVisible()->notSortable()

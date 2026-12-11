@@ -10,7 +10,7 @@ test('a visitor completes a two-step form inside its Turbo frame', async ({ page
 
   const cspViolations = await withStrictCsp(page);
   const wizard = `turbo-frame#hive-frame-${id}`;
-  await page.goto(`/fw-browser-smoke/${id}`);
+  await page.goto(`/hive-browser-smoke/${id}`);
   const frame = page.locator(wizard);
   await expect(frame).toBeVisible();
   await expectAccessible(page, wizard, 'step 1');
@@ -47,7 +47,7 @@ test('the order summary announces a new total without breaking the CSP', async (
 
   const cspViolations = await withStrictCsp(page);
   const wizard = `turbo-frame#hive-frame-${id}`;
-  await page.goto(`/fw-browser-smoke/${id}`);
+  await page.goto(`/hive-browser-smoke/${id}`);
   const frame = page.locator(wizard);
   await expect(frame.locator('.hive-order-summary').first()).toBeVisible();
 

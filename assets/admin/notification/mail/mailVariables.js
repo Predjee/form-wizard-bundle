@@ -83,14 +83,14 @@ export function insertAt(value, insertion, start, end) {
 
 // Simple variables ({{name}}, {{name.count}}, {{name|fallback}}); repeat block markers ({{#…}}, {{/…}}) stay text.
 const SIMPLE_TOKEN = /\{\{\s*([A-Za-z0-9_.-]+(?:\|[^{}<>]*)?)\s*\}\}/g;
-const CHIP = /<span data-fw-variable="[^"]*">[^<]*<\/span>/g;
+const CHIP = /<span data-hive-variable="[^"]*">[^<]*<\/span>/g;
 
 // A stored text may hold bare tokens, saved without chips; wrap them so the editor shows them as chips.
 export function wrapTokens(html) {
   const value = String(html ?? '');
   const chips = [];
   const masked = value.replace(CHIP, (chip) => `\u0000${chips.push(chip) - 1}\u0000`);
-  const wrapped = masked.replace(SIMPLE_TOKEN, (match, inner) => `<span data-fw-variable="${escapeAttribute(inner.trim())}">${match}</span>`);
+  const wrapped = masked.replace(SIMPLE_TOKEN, (match, inner) => `<span data-hive-variable="${escapeAttribute(inner.trim())}">${match}</span>`);
 
   return wrapped.replace(/\u0000(\d+)\u0000/g, (match, index) => chips[Number(index)]);
 }

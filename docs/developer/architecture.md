@@ -183,7 +183,7 @@ answered steps and questions; the export still lists the live form's columns.
 The builder's field usage (`GET /admin/api/hive/forms/{id}/field-usage`) counts a form's orders through
 `StoredReceiptsInterface::countForForm()`, 0 in core. Field types with a price part
 (`PriceCalculatorInterface::pricesFieldType()`, [ADR 034](../adr/034-field-type-parts.md)) carry `priced="true"` on
-their `fw_builder` tag, and their settings panel notes that earlier orders keep their price.
+their `hive_builder` tag, and their settings panel notes that earlier orders keep their price.
 
 | Payment event | Order |
 |---------------|-------|

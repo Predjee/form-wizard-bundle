@@ -72,15 +72,15 @@ final readonly class CustomerMailSection implements FormSettingsSectionInterface
         $section->switch('sendCustomerMails', 'yiggle_hive.form.switches.send_customer_mails')->colspan(6);
         $section->singleSelect('customerEmailToField', 'yiggle_hive.form.email.customer_email_field')->colspan(6)
             ->choicesFrom(EmailFieldProvider::class);
-        $section->field('customerSubject', 'fw_mail_subject', 'yiggle_hive.form.email.subject_customer');
-        $section->field('mailTextCustomer', 'fw_mail_text', 'yiggle_hive.form.email.customer_email_text');
+        $section->field('customerSubject', 'hive_mail_subject', 'yiggle_hive.form.email.subject_customer');
+        $section->field('mailTextCustomer', 'hive_mail_text', 'yiggle_hive.form.email.customer_email_text');
 
         $fieldTypes = json_encode($this->conditionFieldTypes->all(), \JSON_THROW_ON_ERROR);
         $section->blocks('customerTextBlocks', 'yiggle_hive.form.email.text_blocks')
             ->help('yiggle_hive.form.email.text_blocks_info')
             ->blockType('text_block', 'yiggle_hive.form.email.text_block', static function (SettingsBlockType $block) use ($fieldTypes): void {
-                $block->field('text', 'fw_mail_text', 'yiggle_hive.form.email.text_block_text');
-                $block->field('conditions', 'fw_condition', 'yiggle_hive.form.condition.text_block_title')
+                $block->field('text', 'hive_mail_text', 'yiggle_hive.form.email.text_block_text');
+                $block->field('conditions', 'hive_condition', 'yiggle_hive.form.condition.text_block_title')
                     ->param('field_types', $fieldTypes)
                     ->param('scope', 'text_block');
             });

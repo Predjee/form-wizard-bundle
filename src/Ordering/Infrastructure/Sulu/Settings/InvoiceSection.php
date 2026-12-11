@@ -88,13 +88,13 @@ final readonly class InvoiceSection implements SecuredFormSettingsSectionInterfa
                 InvoiceMode::Off->value => self::PREFIX . 'send_off',
                 InvoiceMode::OnPayment->value => self::PREFIX . 'send_on_payment',
             ]);
-        $section->field('invoicesBlockedLink', 'fw_view_link')->colspan(6)
+        $section->field('invoicesBlockedLink', 'hive_view_link')->colspan(6)
             ->visibleIf($paying . ' && invoicesBlocked == true && shopSettingsOpen == true')
             ->help(self::PREFIX . 'blocked')
             ->param('view', OrderingAdminKeys::SHOP_SETTINGS_VIEW)
             ->param('label', self::PREFIX . 'complete_details');
         // Without a view the link renders nothing, so only its help says whom to ask.
-        $section->field('invoicesBlockedNote', 'fw_view_link')->colspan(6)
+        $section->field('invoicesBlockedNote', 'hive_view_link')->colspan(6)
             ->visibleIf($paying . ' && invoicesBlocked == true && shopSettingsOpen == false')
             ->help(self::PREFIX . 'blocked_ask');
     }

@@ -38,7 +38,8 @@ only uses `@api` types needs no change unless it hooks into the admin screens; s
    - moves the payment mode to how visitors pay (ADR 025): `none` becomes `offline`, `required`, `afterward` and the
      0.4 `fixed` become `online`. Every form keeps what it did: a form without prices stays free, a form with prices
      and no payment keeps showing them and now says visitors pay in cash or by transfer;
-   - rewrites the field type key `wizard_repeatable_group` to `repeatable_group`;
+   - rewrites the field type key `wizard_repeatable_group` to `repeatable_group`, and the variable chips in mail
+     texts from `data-fw-variable` to `data-hive-variable`;
    - renames every `fw_*` table to `hive_*` and moves role grants, per-form permissions, activities, trash and page
      references to the new names (see [Yiggle Hive](#05-to-06-yiggle-hive)).
 
@@ -209,13 +210,12 @@ that name the bundle; nothing to do unless your own code depends on the old name
   `.integrations`, `.payment` and `.processing`.
 - Own admin code: calls to `/admin/api/fw/…` go to `/admin/api/hive/…`; a decorated list or form uses the new key
   (`hive_forms_list`, `hive_form_settings`, …), a host settings tab is served as `hive_form_<tab>`, and links built
-  from an admin route name use `hive_*`. The bundle's Sulu field types (`fw_condition`, `fw_mail_text`, …) keep
-  their names.
+  from an admin route name use `hive_*`. Form metadata that uses the bundle's Sulu field types writes `hive_*`
+  (`hive_condition`, `hive_mail_text`, …, were `fw_*`).
 
 Per-form permissions stored for the bundle's own form entity move to its new class name; those of a host's own form
 entity stay as they are.
 
-**Names that stay.** The bundle's Sulu field types `fw_*` keep their names.
 
 **Migrations.** The bundle's released migrations keep their namespace `Yiggle\FormWizardBundle\Migrations` for good,
 so `doctrine_migration_versions` needs no change; new migrations use `Yiggle\Hive\Migrations`.

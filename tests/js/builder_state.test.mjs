@@ -10,7 +10,7 @@ const steps = [
   { id: 'step-2', title: 'Payment' },
 ];
 
-const tag = (icon, category) => [{ name: 'fw_builder', priority: null, attributes: { icon, category } }];
+const tag = (icon, category) => [{ name: 'hive_builder', priority: null, attributes: { icon, category } }];
 const types = { step: { title: 'Step', form: { fields: { types: {
   text: { title: 'Text', form: {}, tags: tag('su-pen', 'basic') },
   email: { title: '', form: {}, tags: tag('su-envelope', 'basic') },
@@ -108,8 +108,8 @@ test('step titles are trimmed text', () => {
 
 test('a field type adds to the price only when its presentation tag says so', () => {
   const priced = { step: { form: { fields: { types: {
-    choice_with_price: { tags: [{ name: 'fw_builder', attributes: { icon: 'su-list-ul', category: 'price', priced: 'true' } }] },
-    text: { tags: [{ name: 'fw_builder', attributes: { icon: 'su-pen', category: 'basic', priced: 'false' } }] },
+    choice_with_price: { tags: [{ name: 'hive_builder', attributes: { icon: 'su-list-ul', category: 'price', priced: 'true' } }] },
+    text: { tags: [{ name: 'hive_builder', attributes: { icon: 'su-pen', category: 'basic', priced: 'false' } }] },
     acme_rating: {},
   } } } } };
 

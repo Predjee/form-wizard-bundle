@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Completion;
 
 /**
- * What happened when a finished wizard was submitted, free of HTTP concerns.
+ * What happened when a finished form was submitted, free of HTTP concerns.
  *
  * @internal
  */

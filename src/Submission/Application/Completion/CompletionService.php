@@ -22,7 +22,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
- * Decides availability, captcha, completion and held results of a website wizard. The flow driver in
+ * Decides availability, captcha, completion and held results of a website form. The flow driver in
  * UserInterface translates the neutral outcomes into responses.
  *
  * @internal
@@ -41,7 +41,7 @@ final readonly class CompletionService
     }
 
     /**
-     * @return string|null the reason the wizard takes no submissions, or null when it does
+     * @return string|null the reason the form takes no submissions, or null when it does
      */
     public function unavailability(FormInterface $form): ?string
     {
@@ -118,7 +118,7 @@ final readonly class CompletionService
      * @param bool        $refresh    asks the gate for the current status instead of the one stored with the result
      * @param string|null $retryToken the token of a requested retry, null when no retry was requested
      *
-     * @return HeldResult|null null when no submission is held for this wizard
+     * @return HeldResult|null null when no submission is held for this form
      */
     public function heldResult(FormInterface $form, bool $refresh, ?string $retryToken): ?HeldResult
     {

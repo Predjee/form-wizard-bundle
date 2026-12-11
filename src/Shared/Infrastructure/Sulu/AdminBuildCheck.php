@@ -25,7 +25,7 @@ final readonly class AdminBuildCheck implements SetupCheckInterface
     /**
      * The field type of the visual form builder, registered in `assets/admin/form/builder`.
      */
-    private const string BUILDER_MARKER = 'fw_steps_builder';
+    private const string BUILDER_MARKER = 'hive_steps_builder';
 
     private const string FIX = 'Import the bundle in assets/admin/app.js and run bin/adminconsole sulu:admin:update-build.';
 

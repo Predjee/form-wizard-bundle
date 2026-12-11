@@ -51,7 +51,7 @@ export default class WebhookCard extends React.Component {
 
   renderSentence() {
     const { row, disabled, index } = this.props;
-    const urlId = `fw-webhook-${index}-url`;
+    const urlId = `hive-webhook-${index}-url`;
 
     return h(SentenceRow, null,
       h('label', { htmlFor: urlId, style: styles.word }, t('send_to')),

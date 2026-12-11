@@ -307,7 +307,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
         $names = [];
         foreach ($this->json()['sections'] as $section) {
             foreach ($section['fields'] as $field) {
-                if (! \in_array($field['type'], ['hive_tax_rates', 'fw_invoice_number_preview'], true)) {
+                if (! \in_array($field['type'], ['hive_tax_rates', 'hive_invoice_number_preview'], true)) {
                     $names[] = $field['name'];
                 }
             }

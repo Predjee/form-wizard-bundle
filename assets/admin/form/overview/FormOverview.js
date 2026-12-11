@@ -135,9 +135,9 @@ class FormOverview extends React.Component {
   }
 
   renderWarnings(warnings) {
-    return h('section', { 'aria-labelledby': 'fw-overview-warnings', style: styles.wide },
+    return h('section', { 'aria-labelledby': 'hive-overview-warnings', style: styles.wide },
       h(Card, null,
-        h(SectionHeader, { id: 'fw-overview-warnings', title: t('warnings_title') }),
+        h(SectionHeader, { id: 'hive-overview-warnings', title: t('warnings_title') }),
         warnings.length === 0
           ? h('p', { style: styles.muted }, t('no_warnings'))
           : h('ul', { style: styles.list }, warnings.map((warning) => h('li', { key: `${warning.key}-${warning.section ?? ''}`, style: styles.warning },
@@ -175,9 +175,9 @@ class FormOverview extends React.Component {
       return null;
     }
 
-    return h('section', { 'aria-labelledby': 'fw-overview-settings', style: styles.wide },
+    return h('section', { 'aria-labelledby': 'hive-overview-settings', style: styles.wide },
       h(Card, null,
-        h(SectionHeader, { id: 'fw-overview-settings', title: t('settings_title') }),
+        h(SectionHeader, { id: 'hive-overview-settings', title: t('settings_title') }),
         groups.map((group) => h('div', { key: group.tab },
           h('h5', { style: styles.groupTitle }, TAB_TITLES[group.tab] ? translate(TAB_TITLES[group.tab]) : t('other_tab')),
           h('ul', { style: styles.list }, group.sections.map((entry) => {

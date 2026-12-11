@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\UserInterface\Flow;
 
 /**
- * Whether a finished wizard may be completed, as the submit gate sees it.
+ * Whether a finished form may be completed, as the submit gate sees it.
  *
  * @internal
  */

@@ -22,7 +22,7 @@ use Yiggle\Hive\Upload\Application\Storage\UploadOwnershipInterface;
 use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
 /**
- * Uploads files right away and keeps only references in the wizard data, so files survive going back and forth
+ * Uploads files right away and keeps only references in the answers, so files survive going back and forth
  * between steps. Already uploaded files are posted back as ids and must belong to the visitor's session.
  *
  * @extends AbstractType<list<array{id: string, name: string, size: int, mimeType: string}>>

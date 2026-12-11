@@ -98,8 +98,8 @@ final class SettingsSectionBuilderTest extends TestCase
             [],
         ];
         yield 'custom' => [
-            static fn (SettingsSectionBuilder $s): SettingsField => $s->field('a', 'fw_mail_text', 'l'),
-            'fw_mail_text',
+            static fn (SettingsSectionBuilder $s): SettingsField => $s->field('a', 'hive_mail_text', 'l'),
+            'hive_mail_text',
             [],
         ];
     }

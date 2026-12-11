@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Yiggle\Hive\Submission\UserInterface\HttpCache\VisitorSession;
 
 /**
- * @internal Session storage implementation used internally by the wizard runtime.
+ * @internal Session storage implementation used internally by the submission flow.
  */
 final readonly class MergingSessionDataStorage implements DataStorageInterface
 {

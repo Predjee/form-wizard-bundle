@@ -24,7 +24,7 @@ use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Upload\Application\Storage\UploadFinalizer;
 
 /**
- * @internal This service orchestrates creation of wizard submissions and is considered
+ * @internal This service orchestrates creation of submissions and is considered
  *           an internal implementation detail of the bundle.
  */
 final readonly class SubmissionCreator implements SubmissionCreatorInterface

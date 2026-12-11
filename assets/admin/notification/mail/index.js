@@ -13,8 +13,8 @@ import { setFieldTypes, setGeneralVariables } from './mailVariables';
 export function registerMail() {
   formToolbarActionRegistry.add('yiggle_hive.test_mail', TestMailToolbarAction);
   formToolbarActionRegistry.add('yiggle_hive.mail_preview', MailPreviewToolbarAction);
-  fieldRegistry.add('fw_mail_subject', MailSubjectField);
-  fieldRegistry.add('fw_mail_text', MailTextField);
+  fieldRegistry.add('hive_mail_subject', MailSubjectField);
+  fieldRegistry.add('hive_mail_text', MailTextField);
   ckeditorPluginRegistry.add(MailVariablePlugin);
   Object.entries(MAIL_SETTINGS_EXTENSIONS).forEach(([sectionKey, extension]) => settingsSectionRegistry.add(sectionKey, extension));
 

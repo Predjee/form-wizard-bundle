@@ -26,7 +26,7 @@ final class SettingsSchemaFunctionalTest extends FunctionalTestCase
      * Fields that show something and hold no value of their own. Sections also read values that are not fields:
      * flags for conditions and keys older API clients still send.
      */
-    private const array DISPLAY_TYPES = ['fw_view_link', 'hive_tax_rates', 'fw_invoice_number_preview'];
+    private const array DISPLAY_TYPES = ['hive_view_link', 'hive_tax_rates', 'hive_invoice_number_preview'];
 
     protected function setUp(): void
     {

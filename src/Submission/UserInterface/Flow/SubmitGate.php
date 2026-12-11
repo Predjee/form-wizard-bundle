@@ -13,7 +13,7 @@ use Yiggle\Hive\Submission\Application\Completion\CompletionService;
 use Yiggle\Hive\Submission\UserInterface\Security\SpamGuard;
 
 /**
- * Keeps abuse out of a public form: the rate limit on every post, and before a finished wizard is completed the
+ * Keeps abuse out of a public form: the rate limit on every post, and before a finished form is completed the
  * captcha, the spam checks and the limit on completions. Every refusal is logged with the visitor's network only.
  *
  * @internal

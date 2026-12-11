@@ -16,9 +16,9 @@ test('sets the given attributes as strings and removes empty ones', () => {
   const button = element();
   button.attributes.set('aria-expanded', 'true');
 
-  buttonAttributes({ 'aria-label': 'Remove', 'data-fw-focus': 'step:1', 'aria-expanded': false, title: undefined })(button);
+  buttonAttributes({ 'aria-label': 'Remove', 'data-hive-focus': 'step:1', 'aria-expanded': false, title: undefined })(button);
 
-  assert.deepEqual(Object.fromEntries(button.attributes), { 'aria-label': 'Remove', 'data-fw-focus': 'step:1' });
+  assert.deepEqual(Object.fromEntries(button.attributes), { 'aria-label': 'Remove', 'data-hive-focus': 'step:1' });
 });
 
 test('ignores the null React passes when the button unmounts', () => {

@@ -13,7 +13,7 @@ use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Submission\Application\Completion\CompletionStatus;
 
 /**
- * What the wizard runtime answers: a page to render with its view data, a ready response, or not found.
+ * What the submission flow answers: a page to render with its view data, a ready response, or not found.
  *
  * @internal
  */
@@ -59,7 +59,7 @@ final readonly class SubmissionFlowResult
     }
 
     /**
-     * The steps of the wizard with the given form view.
+     * The steps of the form with the given form view.
      */
     public static function steps(FormInterface $hiveForm, FormView $form, ?ReceiptInterface $receipt, bool $showReceipt, int $status = Response::HTTP_OK): self
     {

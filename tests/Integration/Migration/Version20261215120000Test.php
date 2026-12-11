@@ -204,6 +204,23 @@ final class Version20261215120000Test extends TestCase
         self::assertSame('repeatable_group', $definition->fields()[0]->type);
     }
 
+    public function testMailTextsKeepTheirVariableChips(): void
+    {
+        $this->connection->update('fw_forms', [
+            'mail_text_admin' => '<p>Hi <span data-fw-variable="name">{{name}}</span></p>',
+            'customer_text_blocks' => '[{"text":"<span data-fw-variable=\\"email\\">{{email}}</span>"}]',
+        ], [
+            'uuid' => self::FORM,
+        ]);
+
+        $this->migrate();
+
+        self::assertSame([
+            '<p>Hi <span data-hive-variable="name">{{name}}</span></p>',
+            '[{"text":"<span data-hive-variable=\\"email\\">{{email}}</span>"}]',
+        ], array_values((array) $this->connection->fetchAssociative('SELECT mail_text_admin, customer_text_blocks FROM hive_forms')));
+    }
+
     public function testPaymentModesBecomeHowVisitorsPay(): void
     {
         foreach ([

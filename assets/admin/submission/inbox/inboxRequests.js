@@ -57,7 +57,7 @@ export function downloadExport(formId, format, query) {
           throw new Error(text || `HTTP ${response.status}`);
         });
     }
-    const filename = parseFilenameFromContentDisposition(response.headers.get('Content-Disposition'), `wizard_${formId}_submissions.${format}`);
+    const filename = parseFilenameFromContentDisposition(response.headers.get('Content-Disposition'), `submissions_${formId}_submissions.${format}`);
 
     return response.blob().then((blob) => ({ blob, filename }));
   });

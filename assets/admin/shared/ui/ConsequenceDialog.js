@@ -74,7 +74,7 @@ export default function ConsequenceDialog({
   const [phase, setPhase] = useState(Phase.IDLE);
   const [ids] = useState(() => {
     instances += 1;
-    return { title: `fw-consequence-title-${instances}`, body: `fw-consequence-body-${instances}` };
+    return { title: `hive-consequence-title-${instances}`, body: `hive-consequence-body-${instances}` };
   });
   const dialogRef = useRef(null);
   const cancelRef = useRef(null);

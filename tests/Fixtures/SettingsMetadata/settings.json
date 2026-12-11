@@ -440,7 +440,7 @@
                 "colspan": 12,
                 "visibleCondition": null,
                 "disabledCondition": null,
-                "type": "fw_webhooks",
+                "type": "hive_webhooks",
                 "required": false,
                 "defaultType": null,
                 "options": [],

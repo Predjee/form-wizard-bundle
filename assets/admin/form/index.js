@@ -12,13 +12,13 @@ import PlacesLine from './settings/PlacesLine';
 import UuidField from './UuidField';
 
 export function registerForm() {
-  fieldRegistry.add('fw_condition', ConditionBuilder);
-  fieldRegistry.add('fw_uuid', UuidField);
-  fieldRegistry.add('fw_option_capacity', OptionCapacityField);
-  fieldRegistry.add('fw_steps_builder', StepsBuilder);
+  fieldRegistry.add('hive_condition', ConditionBuilder);
+  fieldRegistry.add('hive_uuid', UuidField);
+  fieldRegistry.add('hive_option_capacity', OptionCapacityField);
+  fieldRegistry.add('hive_steps_builder', StepsBuilder);
   viewRegistry.add('yiggle_hive.form_overview', FormOverview);
   formToolbarActionRegistry.add('yiggle_hive.form_preview', FormPreviewToolbarAction);
-  blockPreviewTransformerRegistry.add('fw_condition', new ConditionBlockPreviewTransformer(), 2048);
+  blockPreviewTransformerRegistry.add('hive_condition', new ConditionBlockPreviewTransformer(), 2048);
   Object.entries(FORM_SETTINGS_EXTENSIONS).forEach(([sectionKey, extension]) => {
     settingsSectionRegistry.add(sectionKey, sectionKey === 'form.registering'
       ? { ...extension, addons: { maxRegistrations: PlacesLine } }

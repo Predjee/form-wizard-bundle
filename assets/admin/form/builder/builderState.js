@@ -164,10 +164,10 @@ export function rowFieldsOf(field) {
 // Mirrors FieldTypePresentationInterface::CATEGORIES; the order is the order of the palette groups.
 export const FIELD_TYPE_CATEGORIES = ['basic', 'choice', 'price', 'content', 'advanced'];
 const FALLBACK_CATEGORY = 'advanced';
-const PRESENTATION_TAG = 'fw_builder';
+const PRESENTATION_TAG = 'hive_builder';
 
 /**
- * Every field type from Sulu's `types` metadata of the steps field (`types.step.form.fields.types`), with its title and the palette icon and category from the `fw_builder` tag. A type without the
+ * Every field type from Sulu's `types` metadata of the steps field (`types.step.form.fields.types`), with its title and the palette icon and category from the `hive_builder` tag. A type without the
  * tag, or with an unknown category, is listed under "advanced" with the default icon.
  */
 export function fieldTypeCatalog(types) {
@@ -190,7 +190,7 @@ export function fieldTypeCatalog(types) {
 }
 
 /**
- * Whether a field type adds to the price, from the `priced` attribute of its `fw_builder` tag. Row fields of a group
+ * Whether a field type adds to the price, from the `priced` attribute of its `hive_builder` tag. Row fields of a group
  * use the same field types, so the main catalog answers for them too.
  */
 export function isPricedType(types, key) {

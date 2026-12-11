@@ -69,7 +69,7 @@ bin/console messenger:failed:retry
 | Uploads fail for larger files | PHP limits are below the field's limit. | Raise `upload_max_filesize` and `post_max_size`. |
 | A webhook keeps failing | The receiver answers non-`2xx`, is slow (> 10 s) or redirects. | See **Connections** on the form's *Settings* tab and use *Send test message*; ask the receiver to answer `2xx` quickly ([Integrations](integrations.md)). |
 | A rule in a mail or field never matches | It points to a deleted field or option. | Run `bin/console yiggle:hive:validate` and fix the rule. |
-| `doctrine:migrations:diff` shows `fw_*` changes | Bundle migrations did not run, or the mapping was changed. | Run `doctrine:migrations:migrate`; never commit a generated `fw_*` migration. |
+| `doctrine:migrations:diff` shows `hive_*` changes | Bundle migrations did not run, or the mapping was changed. | Run `doctrine:migrations:migrate`; never commit a generated `fw_*` migration. |
 | *Missing confirmation* stays above 0 | Failed mails, submissions from before the worker ran, or a worker that stopped while sending (its mail is sent again by the next retry). | Retry the failed messages, or **Send confirmation again**. |
 
 ## HTTP cache and Varnish

@@ -27,12 +27,12 @@ final readonly class FieldMetadataVisitor implements FormMetadataVisitorInterfac
     /**
      * The builder component receives the step and field types through `schema.types`.
      */
-    public const string BUILDER_FIELD_TYPE = 'fw_steps_builder';
+    public const string BUILDER_FIELD_TYPE = 'hive_steps_builder';
 
     /**
      * Tag on every field type with the `icon` and `category` the builder palette shows, and whether it adds a price.
      */
-    public const string PRESENTATION_TAG = 'fw_builder';
+    public const string PRESENTATION_TAG = 'hive_builder';
 
     public const string DEFAULT_ICON = 'su-pen';
 

@@ -105,7 +105,7 @@ export default function SubmissionDetail({ id, editable, deletable, onChanged, o
     return h(Loader);
   }
 
-  const noteId = `fw-internal-note-${id}`;
+  const noteId = `hive-internal-note-${id}`;
 
   return h(
     'div',

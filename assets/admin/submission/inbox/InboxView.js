@@ -251,7 +251,7 @@ class InboxView extends React.Component {
   };
 
   optionId(id) {
-    return `fw-inbox-option-${id}`;
+    return `hive-inbox-option-${id}`;
   }
 
   nameOf(row) {
@@ -337,9 +337,9 @@ class InboxView extends React.Component {
 
     return h('section', { 'aria-label': t('list'), style: styles.column },
       h('div', { style: styles.head },
-        h('label', { htmlFor: 'fw-inbox-search', style: visuallyHidden }, t('search')),
+        h('label', { htmlFor: 'hive-inbox-search', style: visuallyHidden }, t('search')),
         h(Input, {
-          id: 'fw-inbox-search',
+          id: 'hive-inbox-search',
           icon: 'su-search',
           value: this.search,
           placeholder: t('search'),
@@ -356,7 +356,7 @@ class InboxView extends React.Component {
             role: 'listbox',
             tabIndex: 0,
             'aria-label': t('list'),
-            'aria-controls': 'fw-inbox-pane',
+            'aria-controls': 'hive-inbox-pane',
             'aria-activedescendant': this.activeId ? this.optionId(this.activeId) : undefined,
             'aria-busy': this.loading ? 'true' : undefined,
             style: styles.list,
@@ -372,7 +372,7 @@ class InboxView extends React.Component {
     const id = this.selectedId;
 
     return h('section', {
-      id: 'fw-inbox-pane',
+      id: 'hive-inbox-pane',
       ref: this.paneRef,
       tabIndex: -1,
       'aria-label': this.selectedRow ? this.nameOf(this.selectedRow) : t('pane'),

@@ -1,6 +1,6 @@
 /**
  * Where keyboard focus goes after a builder action. Elements that can take focus carry
- * `data-fw-focus="<kind>:<key>"`; a marker on a wrapper focuses the first control inside it.
+ * `data-hive-focus="<kind>:<key>"`; a marker on a wrapper focuses the first control inside it.
  */
 
 const CONTROLS = 'button, input, select, textarea';
@@ -40,7 +40,7 @@ export function positionAfterDelete(index, remaining) {
  * Focuses the element marked `id` inside `root`. Returns `false` when it is not rendered (yet).
  */
 export function focusMarked(root, id) {
-  const marked = Array.from(root?.querySelectorAll('[data-fw-focus]') ?? []).find((element) => element.getAttribute('data-fw-focus') === id);
+  const marked = Array.from(root?.querySelectorAll('[data-hive-focus]') ?? []).find((element) => element.getAttribute('data-hive-focus') === id);
   const target = marked?.matches(CONTROLS) ? marked : marked?.querySelector(CONTROLS);
   if (!target) {
     return false;

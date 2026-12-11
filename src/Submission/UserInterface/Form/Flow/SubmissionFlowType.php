@@ -33,7 +33,7 @@ use Yiggle\Hive\Submission\UserInterface\Security\SpamGuard;
 final class SubmissionFlowType extends AbstractFlowType
 {
     /**
-     * The posted field that names the wizard, so a page with several wizards knows which one was sent.
+     * The posted field that names the form, so a page with several forms knows which one was sent.
      */
     public const string FORM_ID_FIELD = '_hive_form_id';
 
@@ -215,7 +215,7 @@ final class SubmissionFlowType extends AbstractFlowType
     }
 
     /**
-     * Only when every later step has a rule (and could be skipped) can "Next" turn out to finish the wizard.
+     * Only when every later step has a rule (and could be skipped) can "Next" turn out to finish the form.
      *
      * @param list<Step> $steps
      */

@@ -73,7 +73,7 @@ Composer also installs `symfony/stimulus-bundle` and `symfony/ux-turbo`. Check t
 
 ## 2. Create the tables
 
-The bundle owns its tables (`fw_*`), ships the migrations for them and registers them with DoctrineMigrationsBundle
+The bundle owns its tables (`hive_*`), ships the migrations for them and registers them with DoctrineMigrationsBundle
 itself, so there is no migrations path to configure.
 
 ```bash
@@ -84,7 +84,7 @@ On a fresh database the baseline migration creates the tables. On an existing in
 and only the missing upgrade migrations run.
 
 Never generate migrations for the bundle tables in your project. Once the bundle migrations ran,
-`doctrine:migrations:diff` contains no `fw_*` changes; if it does, delete that migration and report it. Why the bundle
+`doctrine:migrations:diff` contains no `hive_*` changes; if it does, delete that migration and report it. Why the bundle
 works this way: [ADR 012](../adr/012-bundle-owned-migrations.md).
 
 ## 3. Add the admin to the Sulu build

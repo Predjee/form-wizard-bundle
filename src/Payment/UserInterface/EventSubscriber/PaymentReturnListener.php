@@ -18,7 +18,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
- * When a customer comes back from paying, refreshes the payment status, remembers it for the wizard and redirects to
+ * When a customer comes back from paying, refreshes the payment status, remembers it for the form and redirects to
  * the same page without the return link's parameters.
  *
  * @internal
@@ -57,7 +57,7 @@ final readonly class PaymentReturnListener
     }
 
     /**
-     * The submission a validly signed return link names, when it belongs to the wizard the link names.
+     * The submission a validly signed return link names, when it belongs to the form the link names.
      */
     private function returningSubmission(Request $request): ?SubmissionInterface
     {

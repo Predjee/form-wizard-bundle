@@ -74,7 +74,7 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
         $section->title('yiggle_hive.commerce.payment.title')
             ->help('yiggle_hive.commerce.payment.info');
         // Only a help text: the sentence a free form shows instead of the payment questions.
-        $section->field('costsNothing', 'fw_view_link')
+        $section->field('costsNothing', 'hive_view_link')
             ->visibleIf(PaymentConditions::FREE)
             ->help('yiggle_hive.commerce.payment.costs_nothing');
         $section->singleSelect('paymentMode', 'yiggle_hive.commerce.payment.how')->required()

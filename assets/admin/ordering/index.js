@@ -6,7 +6,7 @@ import settingsSectionRegistry from '../shared/settings/settingsSectionRegistry'
 import { SHOP_SETTINGS_EXTENSIONS } from './shopSettingsExtensions';
 
 export function registerOrdering() {
-  fieldRegistry.add('fw_invoice_number_preview', InvoiceNumberPreviewField);
+  fieldRegistry.add('hive_invoice_number_preview', InvoiceNumberPreviewField);
   registerActionDialog('refund', RefundDialog);
   Object.entries(SHOP_SETTINGS_EXTENSIONS)
     .forEach(([sectionKey, extension]) => settingsSectionRegistry.add(sectionKey, extension));

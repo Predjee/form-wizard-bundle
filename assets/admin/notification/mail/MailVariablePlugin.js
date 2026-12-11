@@ -2,7 +2,7 @@ import { Command, Plugin } from '@ckeditor/ckeditor5-core';
 import { Widget, toWidget, viewToModelPositionOutsideModelElement } from '@ckeditor/ckeditor5-widget';
 import { color, radius, space } from '../../shared/ui/tokens';
 
-const ATTRIBUTE = 'data-fw-variable';
+const ATTRIBUTE = 'data-hive-variable';
 const labels = new Map();
 let stylesAdded = false;
 
@@ -25,8 +25,8 @@ function addStyles() {
   }
   stylesAdded = true;
   const style = document.createElement('style');
-  style.textContent = `.ck-content .fw-variable-chip{display:inline-block;padding:0 ${space.s}px;margin:0 1px;border:1px solid ${color.accent};border-radius:${radius.pill}px;background:${color.accentWash};color:${color.infoText};font-size:.9em;line-height:1.5;white-space:nowrap}`
-    + `.ck-content .fw-variable-chip.ck-widget_selected{outline:2px solid ${color.accent}}`;
+  style.textContent = `.ck-content .hive-variable-chip{display:inline-block;padding:0 ${space.s}px;margin:0 1px;border:1px solid ${color.accent};border-radius:${radius.pill}px;background:${color.accentWash};color:${color.infoText};font-size:.9em;line-height:1.5;white-space:nowrap}`
+    + `.ck-content .hive-variable-chip.ck-widget_selected{outline:2px solid ${color.accent}}`;
   document.head.appendChild(style);
 }
 
@@ -34,14 +34,14 @@ class InsertVariableCommand extends Command {
   execute({ name }) {
     const model = this.editor.model;
     model.change((writer) => {
-      const variable = writer.createElement('fwVariable', { name });
+      const variable = writer.createElement('hiveVariable', { name });
       model.insertObject(variable, null, null, { setSelection: 'after' });
     });
   }
 
   refresh() {
     const model = this.editor.model;
-    this.isEnabled = model.schema.checkChild(model.document.selection.focus.parent, 'fwVariable');
+    this.isEnabled = model.schema.checkChild(model.document.selection.focus.parent, 'hiveVariable');
   }
 }
 
@@ -59,21 +59,21 @@ export default class MailVariablePlugin extends Plugin {
     const editor = this.editor;
     addStyles();
 
-    editor.model.schema.register('fwVariable', {
+    editor.model.schema.register('hiveVariable', {
       inheritAllFrom: '$inlineObject',
       allowAttributes: ['name'],
     });
 
     editor.conversion.for('upcast').elementToElement({
       view: { name: 'span', attributes: { [ATTRIBUTE]: true } },
-      model: (viewElement, { writer }) => writer.createElement('fwVariable', { name: viewElement.getAttribute(ATTRIBUTE) }),
+      model: (viewElement, { writer }) => writer.createElement('hiveVariable', { name: viewElement.getAttribute(ATTRIBUTE) }),
     });
 
     editor.conversion.for('editingDowncast').elementToElement({
-      model: 'fwVariable',
+      model: 'hiveVariable',
       view: (modelItem, { writer }) => {
         const name = modelItem.getAttribute('name');
-        const chip = writer.createContainerElement('span', { class: 'fw-variable-chip', [ATTRIBUTE]: name, title: `{{${name}}}` });
+        const chip = writer.createContainerElement('span', { class: 'hive-variable-chip', [ATTRIBUTE]: name, title: `{{${name}}}` });
         writer.insert(writer.createPositionAt(chip, 0), writer.createText(labelFor(name)));
 
         return toWidget(chip, writer);
@@ -81,7 +81,7 @@ export default class MailVariablePlugin extends Plugin {
     });
 
     editor.conversion.for('dataDowncast').elementToElement({
-      model: 'fwVariable',
+      model: 'hiveVariable',
       view: (modelItem, { writer }) => {
         const name = modelItem.getAttribute('name');
         const span = writer.createContainerElement('span', { [ATTRIBUTE]: name });

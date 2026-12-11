@@ -42,10 +42,10 @@ const sections = [
     technical: false,
     fields: [
       { name: 'invoiceMode', type: 'single_select' },
-      { name: 'invoicesBlockedLink', type: 'fw_view_link' },
+      { name: 'invoicesBlockedLink', type: 'hive_view_link' },
     ],
   },
-  { key: 'webhook.webhooks', name: 'webhooks', title: 'Connections', technical: true, fields: [{ name: 'webhooks', type: 'fw_webhooks' }] },
+  { key: 'webhook.webhooks', name: 'webhooks', title: 'Connections', technical: true, fields: [{ name: 'webhooks', type: 'hive_webhooks' }] },
   { key: null, name: null, title: null, fields: [{ name: 'code', type: 'text_line' }] },
 ];
 

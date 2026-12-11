@@ -9,6 +9,7 @@ use Doctrine\DBAL\Schema\ForeignKeyConstraint;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Schema\TableEditor;
+use Doctrine\DBAL\Types\Type;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\Migrations\AbstractMigration;
 use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
@@ -23,7 +24,7 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
  *   rates, shop settings, invoices, refunds, reservations, form kinds, the sent-mail log's claim and the definition
  *   every submission was answered against; the form's unused enabled flag goes.
  * - Data: the sent-mail log gets the admin mail of every confirmed submission, price fields get tax categories
- *   instead of Dutch rates, the repeatable group gets its new field type key, existing submissions get a reconstructed form definition, payment modes become how
+ *   instead of Dutch rates, the repeatable group gets its new field type key, mail texts keep their variable chips, existing submissions get a reconstructed form definition, payment modes become how
  *   visitors pay.
  * - Every `fw_*` table becomes `hive_*` with its keys, the Sulu rows that name the bundle follow, and roles get
  *   the permissions per task they had through the forms and submissions permissions.
@@ -827,6 +828,10 @@ final class Version20261215120000 extends AbstractMigration
      */
     private const string OLD_FORM_CLASS = 'Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm';
 
+    private const string OLD_CHIP_ATTRIBUTE = 'data-fw-variable';
+
+    private const string CHIP_ATTRIBUTE = 'data-hive-variable';
+
     /**
      * Field type keys that changed name.
      *
@@ -857,6 +862,7 @@ final class Version20261215120000 extends AbstractMigration
         $this->logAdminMails();
         $this->priceFieldsWithTaxCategories();
         $this->fieldTypes();
+        $this->mailVariableChips($schema);
         $this->reconstructFormDefinitions();
         $this->paymentModes();
         $to = $this->migrateTo($to, self::withClaimedMails($to));
@@ -1204,10 +1210,6 @@ final class Version20261215120000 extends AbstractMigration
         }
     }
 
-    /**
-     * Moves the payment modes to how visitors pay: `none` becomes `offline`, every mode that collected money
-     * (`required`, `afterward` and the 0.4 `fixed`) becomes `online`.
-     */
     private function fieldTypes(): void
     {
         foreach (self::FIELD_TYPES as $old => $new) {
@@ -1215,6 +1217,32 @@ final class Version20261215120000 extends AbstractMigration
         }
     }
 
+    /**
+     * Mail texts keep the variable chips the editor saved, under the attribute the editor reads now.
+     */
+    private function mailVariableChips(Schema $schema): void
+    {
+        foreach (array_keys(self::TABLES) as $name) {
+            if (! $schema->hasTable($name)) {
+                continue;
+            }
+            foreach ($schema->getTable($name)->getColumns() as $column) {
+                if (! \in_array(Type::lookupName($column->getType()), [Types::STRING, Types::TEXT, Types::JSON], true)) {
+                    continue;
+                }
+                $this->addSql(\sprintf(
+                    'UPDATE %1$s SET %2$s = REPLACE(%2$s, ?, ?) WHERE %2$s LIKE ?',
+                    $this->platform->quoteSingleIdentifier($name),
+                    $this->platform->quoteSingleIdentifier($column->getObjectName()->toString()),
+                ), [self::OLD_CHIP_ATTRIBUTE, self::CHIP_ATTRIBUTE, '%' . self::OLD_CHIP_ATTRIBUTE . '%']);
+            }
+        }
+    }
+
+    /**
+     * Moves the payment modes to how visitors pay: `none` becomes `offline`, every mode that collected money
+     * (`required`, `afterward` and the 0.4 `fixed`) becomes `online`.
+     */
     private function paymentModes(): void
     {
         $this->addSql("UPDATE fw_form_payment_settings SET payment_mode = 'offline' WHERE payment_mode = 'none'");

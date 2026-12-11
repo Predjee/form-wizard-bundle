@@ -124,7 +124,7 @@ final class SubmissionDetailBuilderTest extends TestCase
         ], ['website_page']);
 
         $this->expectException(\LogicException::class);
-        $this->expectExceptionMessage('outside the Form Wizard admin API');
+        $this->expectExceptionMessage('outside the Yiggle Hive admin API');
 
         $this->build([$contributor]);
     }

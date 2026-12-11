@@ -38,8 +38,8 @@ function FieldSettings({ field, typeLabel, notice = null, backLabel, schema, sch
       h('span', { style: styles.typeName }, typeLabel),
       h('span', { style: styles.typeHint }, schema ? t('field_type_fixed') : t('unknown_field_type'))),
     notice ? h('p', { role: 'status', style: styles.notice }, notice) : null,
-    readOnlyGroup(disabled, groups.map((group) => h('section', { key: group.key, 'aria-labelledby': `fw-builder-settings-${group.key}`, style: styles.group },
-      h(SectionHeader, { id: `fw-builder-settings-${group.key}`, title: t(`settings_group.${group.key}`) }),
+    readOnlyGroup(disabled, groups.map((group) => h('section', { key: group.key, 'aria-labelledby': `hive-builder-settings-${group.key}`, style: styles.group },
+      h(SectionHeader, { id: `hive-builder-settings-${group.key}`, title: t(`settings_group.${group.key}`) }),
       group.name ? nameSetting : null,
       Object.keys(group.schema).length === 0 ? null : h(Renderer, {
         data,

@@ -4,7 +4,7 @@ import settingsSectionRegistry from '../shared/settings/settingsSectionRegistry'
 import { PAYMENT_SETTINGS_EXTENSIONS } from './paymentSettingsExtensions';
 
 export function registerPayment() {
-  listFieldTransformerRegistry.add('fw_payment_status', new PaymentStatusFieldTransformer());
+  listFieldTransformerRegistry.add('hive_payment_status', new PaymentStatusFieldTransformer());
   Object.entries(PAYMENT_SETTINGS_EXTENSIONS)
     .forEach(([sectionKey, extension]) => settingsSectionRegistry.add(sectionKey, extension));
 }

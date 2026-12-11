@@ -79,7 +79,7 @@ let dialogs = 0;
 export default function RefundDialog({ endpoint, onClose, onDone }) {
   const [name] = useState(() => {
     dialogs += 1;
-    return `fw-refund-${dialogs}`;
+    return `hive-refund-${dialogs}`;
   });
   const [key] = useState(() => newIdempotencyKey());
   const latest = useMemo(createLatest, []);

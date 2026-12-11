@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
 // The inbox's refund dialog on a fixture page, keyboard only: React from its UMD build, the dialog and the
 // UI kit straight from assets/, Sulu's translate as a shim and the refund endpoints answered by the test. No Sulu
 // project needed, so it runs wherever Playwright runs.
-const ORIGIN = 'http://fw-fixture.test';
+const ORIGIN = 'http://hive-fixture.test';
 const ADMIN = new URL('../../assets/admin/', import.meta.url);
 const ENDPOINT = '/admin/api/hive/submissions/sub-1/refund';
 const require = createRequire(import.meta.url);

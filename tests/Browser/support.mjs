@@ -81,7 +81,7 @@ export async function withStrictCsp(page) {
       violations.push(message.text());
     }
   });
-  await page.route('**/fw-browser-smoke/**', async (route) => {
+  await page.route('**/hive-browser-smoke/**', async (route) => {
     const response = await route.fetch();
     await route.fulfill({
       response,

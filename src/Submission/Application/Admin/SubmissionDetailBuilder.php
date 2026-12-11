@@ -185,7 +185,7 @@ final readonly class SubmissionDetailBuilder
     {
         $path = $this->urls->generate($action->route, $action->parameters, UrlGeneratorInterface::ABSOLUTE_PATH);
         if (! str_starts_with($path, self::ADMIN_API)) {
-            throw new \LogicException(\sprintf('The action "%s" posts to "%s", outside the Form Wizard admin API.', $action->key, $path));
+            throw new \LogicException(\sprintf('The action "%s" posts to "%s", outside the Yiggle Hive admin API.', $action->key, $path));
         }
 
         return $path;

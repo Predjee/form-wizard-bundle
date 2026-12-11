@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Submission\Application\Completion;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 
 /**
- * What a visitor's completed or held wizard needs to remember between requests.
+ * What a visitor's completed or held form needs to remember between requests.
  *
  * @internal
  */
@@ -28,7 +28,7 @@ interface CompletionStateInterface
     public function getSummary(string $formId): ?ReceiptInterface;
 
     /**
-     * Whether the wizard was just completed; forgets that it was.
+     * Whether the form was just completed; forgets that it was.
      */
     public function consume(string $formId): bool;
 
