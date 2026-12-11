@@ -35,15 +35,15 @@
                 "defaultType": null,
                 "options": [
                     {
-                        "name": "display",
-                        "type": "string",
-                        "value": "cards",
-                        "title": null
-                    },
-                    {
                         "name": "default_value",
                         "type": "string",
                         "value": "offline",
+                        "title": null
+                    },
+                    {
+                        "name": "display",
+                        "type": "string",
+                        "value": "cards",
                         "title": null
                     },
                     {
@@ -61,6 +61,25 @@
                                 "type": null,
                                 "value": null,
                                 "title": "yiggle_hive.commerce.payment.online"
+                            }
+                        ],
+                        "title": null
+                    },
+                    {
+                        "name": "cards",
+                        "type": "collection",
+                        "value": [
+                            {
+                                "name": "offline",
+                                "type": null,
+                                "value": "banknote",
+                                "title": "yiggle_hive.commerce.payment.offline_info"
+                            },
+                            {
+                                "name": "online",
+                                "type": null,
+                                "value": "card",
+                                "title": "yiggle_hive.commerce.payment.online_info"
                             }
                         ],
                         "title": null
@@ -190,7 +209,14 @@
                 "type": "checkbox",
                 "required": false,
                 "defaultType": null,
-                "options": [],
+                "options": [
+                    {
+                        "name": "type",
+                        "type": "string",
+                        "value": "toggler",
+                        "title": null
+                    }
+                ],
                 "types": []
             }
         ]
@@ -282,7 +308,14 @@
                 "type": "checkbox",
                 "required": false,
                 "defaultType": null,
-                "options": [],
+                "options": [
+                    {
+                        "name": "type",
+                        "type": "string",
+                        "value": "toggler",
+                        "title": null
+                    }
+                ],
                 "types": []
             },
             {
@@ -324,7 +357,14 @@
                 "type": "checkbox",
                 "required": false,
                 "defaultType": null,
-                "options": [],
+                "options": [
+                    {
+                        "name": "type",
+                        "type": "string",
+                        "value": "toggler",
+                        "title": null
+                    }
+                ],
                 "types": []
             },
             {
@@ -380,7 +420,14 @@
                 "type": "checkbox",
                 "required": false,
                 "defaultType": null,
-                "options": [],
+                "options": [
+                    {
+                        "name": "type",
+                        "type": "string",
+                        "value": "toggler",
+                        "title": null
+                    }
+                ],
                 "types": []
             },
             {
@@ -433,7 +480,14 @@
                 "type": "checkbox",
                 "required": false,
                 "defaultType": null,
-                "options": [],
+                "options": [
+                    {
+                        "name": "type",
+                        "type": "string",
+                        "value": "toggler",
+                        "title": null
+                    }
+                ],
                 "types": []
             },
             {

@@ -37,113 +37,18 @@
                 "colspan": 12,
                 "visibleCondition": null,
                 "disabledCondition": null,
-                "type": "block",
+                "type": "hive_recipients",
                 "required": false,
-                "defaultType": "receiver",
-                "options": [],
-                "types": [
+                "defaultType": null,
+                "options": [
                     {
-                        "name": "receiver",
-                        "title": null,
-                        "items": [
-                            {
-                                "name": "receiverType",
-                                "kind": "field",
-                                "label": "yiggle_hive.form.email.receiver_type",
-                                "description": null,
-                                "colspan": 4,
-                                "visibleCondition": null,
-                                "disabledCondition": null,
-                                "type": "single_select",
-                                "required": true,
-                                "defaultType": null,
-                                "options": [
-                                    {
-                                        "name": "values",
-                                        "type": "collection",
-                                        "value": [
-                                            {
-                                                "name": "to",
-                                                "type": null,
-                                                "value": null,
-                                                "title": "yiggle_hive.form.email.choices.to"
-                                            },
-                                            {
-                                                "name": "cc",
-                                                "type": null,
-                                                "value": null,
-                                                "title": "yiggle_hive.form.email.choices.cc"
-                                            },
-                                            {
-                                                "name": "bcc",
-                                                "type": null,
-                                                "value": null,
-                                                "title": "yiggle_hive.form.email.choices.bcc"
-                                            }
-                                        ],
-                                        "title": null
-                                    }
-                                ],
-                                "types": []
-                            },
-                            {
-                                "name": "email",
-                                "kind": "field",
-                                "label": "yiggle_hive.form.email.receiver_email",
-                                "description": null,
-                                "colspan": 4,
-                                "visibleCondition": null,
-                                "disabledCondition": null,
-                                "type": "email",
-                                "required": true,
-                                "defaultType": null,
-                                "options": [],
-                                "types": []
-                            },
-                            {
-                                "name": "name",
-                                "kind": "field",
-                                "label": "yiggle_hive.form.email.receiver_name",
-                                "description": null,
-                                "colspan": 4,
-                                "visibleCondition": null,
-                                "disabledCondition": null,
-                                "type": "text_line",
-                                "required": false,
-                                "defaultType": null,
-                                "options": [],
-                                "types": []
-                            },
-                            {
-                                "name": "conditions",
-                                "kind": "field",
-                                "label": "yiggle_hive.form.condition.receiver_title",
-                                "description": null,
-                                "colspan": 12,
-                                "visibleCondition": null,
-                                "disabledCondition": null,
-                                "type": "hive_condition",
-                                "required": false,
-                                "defaultType": null,
-                                "options": [
-                                    {
-                                        "name": "field_types",
-                                        "type": "string",
-                                        "value": "<volatile>",
-                                        "title": null
-                                    },
-                                    {
-                                        "name": "scope",
-                                        "type": "string",
-                                        "value": "receiver",
-                                        "title": null
-                                    }
-                                ],
-                                "types": []
-                            }
-                        ]
+                        "name": "field_types",
+                        "type": "string",
+                        "value": "<volatile>",
+                        "title": null
                     }
-                ]
+                ],
+                "types": []
             },
             {
                 "name": "subject",
@@ -184,7 +89,14 @@
                 "type": "checkbox",
                 "required": false,
                 "defaultType": null,
-                "options": [],
+                "options": [
+                    {
+                        "name": "type",
+                        "type": "string",
+                        "value": "toggler",
+                        "title": null
+                    }
+                ],
                 "types": []
             },
             {
@@ -198,7 +110,14 @@
                 "type": "checkbox",
                 "required": false,
                 "defaultType": null,
-                "options": [],
+                "options": [
+                    {
+                        "name": "type",
+                        "type": "string",
+                        "value": "toggler",
+                        "title": null
+                    }
+                ],
                 "types": []
             }
         ]
@@ -355,7 +274,14 @@
                 "type": "checkbox",
                 "required": false,
                 "defaultType": null,
-                "options": [],
+                "options": [
+                    {
+                        "name": "type",
+                        "type": "string",
+                        "value": "toggler",
+                        "title": null
+                    }
+                ],
                 "types": []
             },
             {
@@ -369,7 +295,14 @@
                 "type": "checkbox",
                 "required": false,
                 "defaultType": null,
-                "options": [],
+                "options": [
+                    {
+                        "name": "type",
+                        "type": "string",
+                        "value": "toggler",
+                        "title": null
+                    }
+                ],
                 "types": []
             }
         ]
@@ -394,7 +327,14 @@
                 "type": "checkbox",
                 "required": false,
                 "defaultType": null,
-                "options": [],
+                "options": [
+                    {
+                        "name": "type",
+                        "type": "string",
+                        "value": "toggler",
+                        "title": null
+                    }
+                ],
                 "types": []
             },
             {

@@ -108,6 +108,7 @@ final class ExportScaleFunctionalTest extends FunctionalTestCase
                 $connection->insert('hive_submission', [
                     'uuid' => $uuid,
                     'form_uuid' => self::FORM,
+                    'reference' => \sprintf('TEST-%04d', $i),
                     'data' => json_encode([
                         self::STEP => [
                             'name' => 'Participant ' . $i,
@@ -117,6 +118,8 @@ final class ExportScaleFunctionalTest extends FunctionalTestCase
                     'status' => SubmissionStatus::Completed->value,
                     'total_amount_cents' => 1000,
                     'currency' => 'EUR',
+                    'search_text' => '',
+                    'answer_keys' => '',
                 ]);
                 foreach ([PaymentStatus::Failed, PaymentStatus::Completed] as $attempt => $status) {
                     $connection->insert('hive_submission_payment', [

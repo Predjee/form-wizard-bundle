@@ -310,7 +310,14 @@
                 "type": "checkbox",
                 "required": false,
                 "defaultType": null,
-                "options": [],
+                "options": [
+                    {
+                        "name": "type",
+                        "type": "string",
+                        "value": "toggler",
+                        "title": null
+                    }
+                ],
                 "types": []
             }
         ]
@@ -399,7 +406,14 @@
                 "type": "checkbox",
                 "required": false,
                 "defaultType": null,
-                "options": [],
+                "options": [
+                    {
+                        "name": "type",
+                        "type": "string",
+                        "value": "toggler",
+                        "title": null
+                    }
+                ],
                 "types": []
             }
         ]

@@ -177,7 +177,7 @@ final class SettingsSectionBuilderTest extends TestCase
 
     public function testCardsCarryTheirExplanationAndIconBesideTheChoices(): void
     {
-        $field = (new SettingsSectionBuilder('s'))->singleSelect('mode', 'l')->cards([
+        $field = new SettingsSectionBuilder('s')->singleSelect('mode', 'l')->cards([
             'offline' => new SettingsChoiceCard('k.offline', 'k.offline_info', 'banknote'),
             'online' => new SettingsChoiceCard('k.online'),
         ]);

@@ -62,11 +62,9 @@ final readonly class SubmissionRowLabel
     {
         $answers = $this->shortAnswers($submission, $locale);
         $title = self::filled($columns['name'] ?? null) ?? self::filled($columns['email'] ?? null);
-        if ($title === null) {
-            $title = array_shift($answers) ?? $this->translator->trans('yiggle_hive.submission.inbox.row_reference', [
-                '%reference%' => $submission->getReference(),
-            ], self::DOMAIN, $locale);
-        }
+        $title ??= array_shift($answers) ?? $this->translator->trans('yiggle_hive.submission.inbox.row_reference', [
+            '%reference%' => $submission->getReference(),
+        ], self::DOMAIN, $locale);
 
         $summary = \array_slice(array_values(array_filter(
             $answers,

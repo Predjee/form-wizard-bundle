@@ -96,11 +96,11 @@ final class DiscountAdmin extends Admin
                 ->setListKey(DiscountAdminKeys::LIST_KEY_DISCOUNTS)
                 ->setTitle('yiggle_hive.commerce.discount_codes.title')
                 ->addListAdapters([EmptyListState::ADAPTER])
-                ->addAdapterOptions((new EmptyListState(
+                ->addAdapterOptions(new EmptyListState(
                     'yiggle_hive.commerce.discount_codes.empty',
                     'yiggle_hive.commerce.discount_codes.empty_next',
                     $canEdit ? 'yiggle_hive.commerce.discount_codes.add_first' : null,
-                ))->adapterOptions())
+                )->adapterOptions())
                 ->addToolbarActions($listActions)
                 ->setAddView(DiscountAdminKeys::DISCOUNT_KIND_VIEW)
                 ->setEditView(DiscountAdminKeys::DISCOUNT_OPEN_VIEW)
@@ -214,10 +214,10 @@ final class DiscountAdmin extends Admin
                 ->setListKey(DiscountAdminKeys::LIST_KEY_SERIES_CODES)
                 ->setTabTitle('yiggle_hive.commerce.discount_series.codes')
                 ->addListAdapters([EmptyListState::ADAPTER])
-                ->addAdapterOptions((new EmptyListState(
+                ->addAdapterOptions(new EmptyListState(
                     'yiggle_hive.commerce.discount_series.codes_empty',
                     'yiggle_hive.commerce.discount_series.codes_empty_next',
-                ))->adapterOptions())
+                )->adapterOptions())
                 ->addResourceStorePropertiesToListRequest([
                     'id' => 'series',
                 ])

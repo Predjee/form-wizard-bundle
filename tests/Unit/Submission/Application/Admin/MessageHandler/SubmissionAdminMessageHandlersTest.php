@@ -112,9 +112,8 @@ final class SubmissionAdminMessageHandlersTest extends TestCase
     {
         $form = new Form('walk');
         $form->rename('Walk')->followUpSubmissions($followUp);
-        $submission = new Submission($form, 'sub');
 
-        return $submission;
+        return new Submission($form, 'sub');
     }
 
     private function repository(?SubmissionInterface $submission): SubmissionRepositoryInterface

@@ -45,7 +45,7 @@ final class Reservation
     #[ORM\Column(name: 'over_limit', type: 'integer', options: [
         'default' => 0,
     ])]
-    private int $overLimit = 0;
+    private int $overLimit;
 
     public function __construct(
         #[ORM\ManyToOne(targetEntity: Submission::class)]

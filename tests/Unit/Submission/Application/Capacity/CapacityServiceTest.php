@@ -166,7 +166,7 @@ final class CapacityServiceTest extends TestCase
             'taken' => 2,
             'max' => 6,
         ], $service->places($this->form));
-        self::assertCount(4, array_filter($service->items($this->form, $this->walkers('5km', '5km', '5km', '5km')), static fn ($item): bool => $item->value === 'form:form'));
+        self::assertCount(4, array_filter($service->items($this->form, $this->walkers('5km', '5km', '5km', '5km')), static fn (\Yiggle\Hive\Submission\Domain\Model\ItemReference $item): bool => $item->value === 'form:form'));
         $service->assertAvailable($this->form, $this->walkers('5km', '5km', '5km', '5km'));
 
         $this->expectExceptionObject(new CapacityExceeded(CapacityService::FULL));
