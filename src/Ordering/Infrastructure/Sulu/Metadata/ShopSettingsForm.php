@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\Infrastructure\Sulu\Metadata;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
@@ -14,8 +15,8 @@ use Yiggle\Hive\Tax\Infrastructure\Sulu\NonEuVatCountryValuesProvider;
 use Yiggle\Hive\Tax\Infrastructure\Sulu\SellerCountryValuesProvider;
 
 /**
- * The shop settings: business details, VAT status with the rates and invoice numbers, each a section with
- * its summary on the settings document.
+ * The shop settings: business details, VAT status with the rates and, while invoices are on, invoice numbers, each a
+ * section with its summary on the settings document.
  *
  * @internal
  */
@@ -27,6 +28,12 @@ final readonly class ShopSettingsForm implements AdminFormInterface
      * The questions of the EU VAT regime only show while the saved seller sells under it.
      */
     private const string EU_VAT = 'taxRegime == "eu_vat"';
+
+    public function __construct(
+        #[Autowire(param: 'yiggle_hive.commerce.invoices.enabled')]
+        private bool $invoices,
+    ) {
+    }
 
     #[\Override]
     public static function key(): string
@@ -56,9 +63,11 @@ final readonly class ShopSettingsForm implements AdminFormInterface
             ->help(self::LABEL . 'business.iban_info');
         $business->email('invoiceEmail', self::LABEL . 'business.invoice_email')->colspan(6)
             ->help(self::LABEL . 'business.invoice_email_info');
-        $business->number('paymentTermDays', self::LABEL . 'business.payment_term')->colspan(6)
-            ->param('min', 0)
-            ->param('max', 365);
+        if ($this->invoices) {
+            $business->number('paymentTermDays', self::LABEL . 'business.payment_term')->colspan(6)
+                ->param('min', 0)
+                ->param('max', 365);
+        }
 
         $vat = $form->section(ShopSettingsSummaries::TAX)
             ->title(self::LABEL . 'tax.title')
@@ -91,6 +100,10 @@ final readonly class ShopSettingsForm implements AdminFormInterface
         $vat->checkbox('checkVatNumbers', self::LABEL . 'vat.check_vat_numbers')
             ->help(self::LABEL . 'vat.check_vat_numbers_info')
             ->visibleIf(\sprintf('taxStatus == "%s" && %s', ShopSettingsDataMapper::TAX_CHARGED, self::EU_VAT));
+
+        if (! $this->invoices) {
+            return;
+        }
 
         $invoices = $form->section(ShopSettingsSummaries::INVOICES)
             ->title(self::LABEL . 'invoices.title')

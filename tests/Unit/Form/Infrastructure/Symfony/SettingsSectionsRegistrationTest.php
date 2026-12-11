@@ -67,7 +67,7 @@ final class SettingsSectionsRegistrationTest extends TestCase
 
     private const array COMMERCE = [
         PaymentSection::class, PaymentTextsSection::class, DiscountCodesSection::class, PaymentMailsSection::class,
-        CustomerTaxSection::class, InvoiceSection::class,
+        CustomerTaxSection::class,
     ];
 
     /**
@@ -106,6 +106,14 @@ final class SettingsSectionsRegistrationTest extends TestCase
 
         self::assertSame($expected, $tagged);
         self::assertTrue($builder->getDefinition(SettingsFormMetadataLoader::class)->hasTag('sulu_admin.form_metadata_loader'));
+    }
+
+    public function testTheInvoiceSectionComesWithTheInvoiceSwitch(): void
+    {
+        $sections = static fn (ContainerBuilder $builder): array => array_keys($builder->findTaggedServiceIds(FormSettingsSectionInterface::TAG));
+
+        self::assertNotContains(InvoiceSection::class, $sections($this->hostContainer(true)));
+        self::assertContains(InvoiceSection::class, $sections($this->hostContainer(true, invoices: true)));
     }
 
     #[DataProvider('commerceStates')]
@@ -170,7 +178,7 @@ final class SettingsSectionsRegistrationTest extends TestCase
     /**
      * @param (\Closure(ContainerBuilder): void)|null $host
      */
-    private function hostContainer(bool $commerce, ?\Closure $host = null): ContainerBuilder
+    private function hostContainer(bool $commerce, ?\Closure $host = null, bool $invoices = false): ContainerBuilder
     {
         $builder = new ContainerBuilder();
         $builder->setParameter('kernel.debug', false);
@@ -188,6 +196,9 @@ final class SettingsSectionsRegistrationTest extends TestCase
             'enable_sulu' => true,
             'commerce' => [
                 'enabled' => $commerce,
+                'invoices' => [
+                    'enabled' => $invoices,
+                ],
             ],
         ]], $builder);
         if ($host !== null) {

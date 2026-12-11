@@ -251,7 +251,8 @@ With prices the tab asks **How do visitors pay?**:
   no shop settings, no invoices. Put `{{total}}` and your bank account in the confirmation mail to tell visitors what
   to transfer.
 - **Online, when they send the form.** Visitors pay through a payment provider before the submission completes.
-  *Pay through*, *Texts while paying*, *Payment mails* and *Invoices* appear. The form can only go online once the
+  *Pay through*, *Texts while paying* and *Payment mails* appear, and *Invoices* when the site sends invoices
+  (`commerce.invoices.enabled`). The form can only go online once the
   chosen way of paying is ready; *Payment* is marked *Needs attention* until then.
 
 *Customers* is marked *Needs attention* while the form lacks the VAT number or country field your answers need.

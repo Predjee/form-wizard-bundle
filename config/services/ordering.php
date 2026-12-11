@@ -42,7 +42,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     /**
      * @var array{
      *     enable_sulu: bool,
-     *     commerce: array{enabled: bool, invoices: array{keep_years: int}},
+     *     commerce: array{enabled: bool, invoices: array{enabled: bool, keep_years: int}},
      * } $config
      */
     $config = $builder->getParameter('yiggle_hive.config');
@@ -50,6 +50,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         return;
     }
 
+    $invoices = $config['commerce']['invoices']['enabled'];
+    $builder->setParameter('yiggle_hive.commerce.invoices.enabled', $invoices);
     $builder->setParameter('yiggle_hive.commerce.invoices.keep_years', $config['commerce']['invoices']['keep_years']);
     ModuleRoutes::add(
         $builder,
@@ -83,6 +85,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Ordering/Infrastructure/Sulu/',
             __DIR__ . '/../../src/Ordering/Infrastructure/Symfony/OrderLineSourceKindsPass.php',
             __DIR__ . '/../../src/Ordering/UserInterface/Controller/Admin/',
+            // Issuing is the one thing the invoice switch turns on; reading issued invoices always works.
+            ...($invoices ? [] : [__DIR__ . '/../../src/Ordering/Application/Invoice/IssueInvoiceOnPayment.php']),
         ]);
 
     $services->alias(OrderRepositoryInterface::class, OrderRepository::class);
@@ -99,9 +103,12 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->load(
             'Yiggle\\Hive\\Ordering\\Infrastructure\\Sulu\\',
             '../../src/Ordering/Infrastructure/Sulu/'
-        )->exclude(__DIR__ . '/../../src/Ordering/Infrastructure/Sulu/Search/');
+        )->exclude([
+            __DIR__ . '/../../src/Ordering/Infrastructure/Sulu/Search/',
+            ...($invoices ? [] : [__DIR__ . '/../../src/Ordering/Infrastructure/Sulu/Settings/InvoiceSection.php']),
+        ]);
 
-        if ($builder->hasExtension('sulu_search')) {
+        if ($invoices && $builder->hasExtension('sulu_search')) {
             $services->set(AdminInvoiceReindexProvider::class)
                 ->tag('cmsig_seal.reindex_provider');
             $services->set(AdminInvoiceIndexListener::class)

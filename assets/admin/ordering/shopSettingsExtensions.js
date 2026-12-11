@@ -21,7 +21,7 @@ export function missingDetails(data) {
 export function businessSummary(data) {
   return {
     key: `${KEY}business.summary`,
-    parameters: { missing: missingDetails(data).length, company: data.companyName ?? '', city: data.city ?? '' },
+    parameters: { missing: data.invoicesEnabled === true ? missingDetails(data).length : 0, company: data.companyName ?? '', city: data.city ?? '' },
   };
 }
 

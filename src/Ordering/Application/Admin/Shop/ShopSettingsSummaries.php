@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Application\Admin\Shop;
 
 use Psr\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 
@@ -28,6 +29,8 @@ final readonly class ShopSettingsSummaries
 
     public function __construct(
         private ClockInterface $clock,
+        #[Autowire(param: 'yiggle_hive.commerce.invoices.enabled')]
+        private bool $invoices,
     ) {
     }
 
@@ -36,11 +39,9 @@ final readonly class ShopSettingsSummaries
      */
     public function of(ShopSettings $settings, string $locale): array
     {
-        $missing = self::missingDetails($settings);
-
-        return [
+        $summaries = [
             self::BUSINESS => new SettingsSummary(self::KEY . 'business.summary', [
-                'missing' => \count($missing),
+                'missing' => $this->invoices ? \count(self::missingDetails($settings)) : 0,
                 'company' => $settings->getCompanyName() ?? '',
                 'city' => $settings->getCity() ?? '',
             ]),
@@ -48,10 +49,14 @@ final readonly class ShopSettingsSummaries
                 'charges' => $settings->chargesTax() ? 'yes' : 'no',
                 'country' => \Locale::getDisplayRegion('-' . $settings->getCountry(), $locale),
             ]),
-            self::INVOICES => new SettingsSummary(self::KEY . 'invoices.summary', [
-                'number' => $settings->getInvoiceNumberFormat()->format(1, $this->clock->now()),
-            ]),
         ];
+        if ($this->invoices) {
+            $summaries[self::INVOICES] = new SettingsSummary(self::KEY . 'invoices.summary', [
+                'number' => $settings->getInvoiceNumberFormat()->format(1, $this->clock->now()),
+            ]);
+        }
+
+        return $summaries;
     }
 
     /**

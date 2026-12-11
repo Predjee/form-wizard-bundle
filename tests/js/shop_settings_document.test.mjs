@@ -23,6 +23,11 @@ test('missing details follow ShopSettingsSummaries, the VAT number only while VA
   assert.equal(SHOP_SETTINGS_EXTENSIONS.business.attention({ ...complete, iban: '', invoicesInUse: false }), false);
 });
 
+test('without invoices the business sentence never counts missing invoice details', () => {
+  assert.equal(businessSummary({ ...complete, iban: '', invoicesEnabled: true }).parameters.missing, 1);
+  assert.equal(businessSummary({ ...complete, iban: '', invoicesEnabled: false }).parameters.missing, 0);
+});
+
 test('the tax sentence keeps the country name from the server', () => {
   assert.deepEqual(taxSummary({ taxStatus: 'not_charged' }, { parameters: { charges: 'yes', country: 'Netherlands' } }).parameters, {
     charges: 'no', country: 'Netherlands',

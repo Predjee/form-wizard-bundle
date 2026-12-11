@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Application\Admin\Shop;
 
 use Psr\Clock\ClockInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
@@ -23,7 +24,7 @@ use Yiggle\Hive\Tax\Domain\Model\TaxRatePercentage;
 
 /**
  * What the shop settings still need or an administrator should know: business details an invoice lacks
- * (only for a form paid online that sends invoices), and for a seller charging tax on prices that carry it: a category
+ * (only while invoices are on, and for a form only when it is paid online and sends invoices), and for a seller charging tax on prices that carry it: a category
  * without a rate in the seller's country, a bundled rate the administrator overrides, a bundled rate change within {@see self::NOTICE_DAYS} days, and for a form that sells to
  * businesses in other EU countries from a seller in the EU, VAT numbers that are not checked in the EU VAT register.
  *
@@ -37,6 +38,8 @@ final readonly class ShopSetupCheck
         private ShopSettingsRepositoryInterface $settings,
         private TaxRates $rates,
         private ClockInterface $clock,
+        #[Autowire(param: 'yiggle_hive.commerce.invoices.enabled')]
+        private bool $invoices,
         private ?ShopTaxRateFindings $officialRates = null,
     ) {
     }
@@ -51,7 +54,7 @@ final readonly class ShopSetupCheck
         $settings = $this->settings->find() ?? new ShopSettings();
         $issues = [];
         $missing = ShopSettingsSummaries::missingDetails($settings);
-        if ($missing !== [] && ($form === null || ($form->getPaymentMode() === PaymentMode::Online && $form->getInvoiceMode() !== InvoiceMode::Off))) {
+        if ($this->invoices && $missing !== [] && ($form === null || ($form->getPaymentMode() === PaymentMode::Online && $form->getInvoiceMode() !== InvoiceMode::Off))) {
             $issues[] = ShopSetupIssue::missingDetails($missing);
         }
         if (! $settings->chargesTax() || $categories === []) {

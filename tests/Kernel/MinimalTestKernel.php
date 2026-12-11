@@ -33,16 +33,21 @@ class MinimalTestKernel extends Kernel
     #[\Override]
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir() . '/fw_bundle/cache/' . $this->environment . '_minimal_v13' . ($this->commerceEnabled() ? '' : '_nocommerce');
+        return sys_get_temp_dir() . '/fw_bundle/cache/' . $this->environment . '_minimal_v14' . ($this->commerceEnabled() ? '' : '_nocommerce') . ($this->invoicesEnabled() ? '' : '_noinvoices');
     }
 
     #[\Override]
     public function getLogDir(): string
     {
-        return sys_get_temp_dir() . '/fw_bundle/logs_minimal' . ($this->commerceEnabled() ? '' : '_nocommerce');
+        return sys_get_temp_dir() . '/fw_bundle/logs_minimal' . ($this->commerceEnabled() ? '' : '_nocommerce') . ($this->invoicesEnabled() ? '' : '_noinvoices');
     }
 
     protected function commerceEnabled(): bool
+    {
+        return true;
+    }
+
+    protected function invoicesEnabled(): bool
     {
         return true;
     }
@@ -102,6 +107,9 @@ class MinimalTestKernel extends Kernel
                 ],
                 'tax_rate_check' => [
                     'enabled' => true,
+                ],
+                'invoices' => [
+                    'enabled' => $this->invoicesEnabled(),
                 ],
             ],
         ]);

@@ -59,6 +59,8 @@ final class ShopSettingsAdminController extends AbstractController
         private readonly TranslatorInterface $translator,
         #[Autowire(service: 'sulu_message_bus')]
         MessageBusInterface $messageBus,
+        #[Autowire(param: 'yiggle_hive.commerce.invoices.enabled')]
+        private readonly bool $invoices,
         private readonly ?TokenStorageInterface $tokenStorage = null,
     ) {
         $this->messageBus = $messageBus;
@@ -182,7 +184,8 @@ final class ShopSettingsAdminController extends AbstractController
         return [
             'id' => OrderingActivity::SHOP_SETTINGS_ID,
             ...$this->mapper->read($settings),
-            'invoicesInUse' => $this->paymentSettings->anySendsInvoices(),
+            'invoicesEnabled' => $this->invoices,
+            'invoicesInUse' => $this->invoices && $this->paymentSettings->anySendsInvoices(),
             'taxRegime' => $this->taxes->regimeAlias(),
             'sellsAcrossBorders' => $this->paymentSettings->anySellsAcrossBorders(),
             'sellsWhereRegisteredOutsideEu' => $this->paymentSettings->anySellsWhereRegisteredOutsideEu(),
