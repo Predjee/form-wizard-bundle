@@ -90,21 +90,31 @@ sequenceDiagram
     participant Visitor
     participant SubmissionFlowController
     participant SubmissionFlow
-    participant SubmissionFlowType
-    participant Conditions as ConditionEvaluatorInterface
+    participant FlowEndStates
+    participant FlowPages
+    participant FlowFinisher
     participant CompletionService
     Visitor->>SubmissionFlowController: GET or POST /_hive/form/{id}
     SubmissionFlowController->>SubmissionFlow: run(request, form id)
-    SubmissionFlow->>SubmissionFlowType: build the step from field type handlers
-    SubmissionFlowType->>Conditions: visible steps, fields and options
-    alt not the last step
-        SubmissionFlow-->>Visitor: next step, answers kept in the session
-    else last step valid
-        SubmissionFlow->>CompletionService: complete(form, answers)
-        CompletionService-->>SubmissionFlow: finished, or a redirect to the payment
-        SubmissionFlow-->>Visitor: finish page or redirect
+    SubmissionFlow->>FlowEndStates: a page that replaces the steps?
+    alt held payment, just finished or unavailable
+        FlowEndStates-->>Visitor: result, success page, page after sending or reason
+    else the steps
+        SubmissionFlow->>FlowPages: open the flow, handle the step
+        alt not the last step
+            FlowPages-->>Visitor: next step, answers kept in the session
+        else last step valid
+            SubmissionFlow->>FlowFinisher: finish
+            FlowFinisher->>CompletionService: complete(form, answers)
+            CompletionService-->>FlowFinisher: finished, refused, or a redirect to the payment
+            FlowFinisher-->>Visitor: finish page, step with a message, or redirect
+        end
     end
 ```
+
+`SubmissionFlow` only orchestrates: `FlowEndStates` decides what replaces the steps, `FlowPages` runs the Symfony
+form flow and knows when its last visible step was sent, `FlowGate` turns the submit gate's refusals into pages and
+`FlowFinisher` completes a finished form, or finishes an editor's preview without storing anything.
 
 `FormContentController` does the same for a form placed on a Sulu page. Spam checks (`SpamGuard`) run before
 completion. One condition evaluator decides visibility on the server, and the JavaScript mirrors it
