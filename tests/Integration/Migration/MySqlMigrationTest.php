@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Integration\Migration;
 
 use Doctrine\Common\EventManager;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -181,7 +182,7 @@ final class MySqlMigrationTest extends TestCase
 
     /**
      * What 0.6 rewrites in the rows an editor of 0.5.0 saved: VAT rates become tax categories and variable chips
-     * take the new attribute. JSON goes through MySQL, so both sides share its key order.
+     * take the new attribute.
      *
      * @param array<string, list<array<string, mixed>>> $rows
      * @return array<string, list<array<string, mixed>>>
@@ -195,9 +196,12 @@ final class MySqlMigrationTest extends TestCase
             }
             $rewritten = json_encode(Version20261215120000::taxSettings($config), \JSON_PRESERVE_ZERO_FRACTION | \JSON_THROW_ON_ERROR);
 
+            // MySQL normalises a JSON column; MariaDB keeps the text the migration wrote.
             return [
                 ...$row,
-                'config' => $this->connection->fetchOne('SELECT CAST(? AS JSON)', [$rewritten]),
+                'config' => $this->connection->getDatabasePlatform() instanceof MariaDBPlatform
+                    ? $rewritten
+                    : $this->connection->fetchOne('SELECT CAST(? AS JSON)', [$rewritten]),
             ];
         }, $rows['fw_fields'] ?? []);
         $forms = array_map(static fn (array $row): array => array_map(

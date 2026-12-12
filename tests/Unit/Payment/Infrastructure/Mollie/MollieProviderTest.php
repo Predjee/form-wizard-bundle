@@ -62,14 +62,8 @@ final class MollieProviderTest extends TestCase
         $payment = new Payment($client);
         $payment->status = $status;
         $payment->paidAt = $paid ? '2026-10-30T10:00:00+00:00' : null;
-        $payment->amount = (object) [
-            'currency' => 'EUR',
-            'value' => '10.00',
-        ];
-        $payment->amountRefunded = $refunded !== null ? (object) [
-            'currency' => 'EUR',
-            'value' => $refunded,
-        ] : null;
+        $payment->amount = new Money(currency: 'EUR', value: '10.00');
+        $payment->amountRefunded = $refunded !== null ? new Money(currency: 'EUR', value: $refunded) : null;
         $client->method('send')->willReturn($payment);
 
         self::assertSame($expected, $this->provider($client)->fetchStatus('tr_123'));

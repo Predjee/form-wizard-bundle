@@ -25,6 +25,11 @@ parameters:
             paths:
                 - tests/Integration/Migration/*
                 - tests/Support/Migration/*
+        # TypeInfo's Type is generic from Symfony 8 on and not in 7.4, so no annotation fits both.
+        -
+            identifier: missingType.generics
+            path: tests/Smoke/no-dev-autoload.php
+            reportUnmatched: false
 
     doctrine:
         objectManagerLoader: tests/Support/PHPStan/object-manager.php

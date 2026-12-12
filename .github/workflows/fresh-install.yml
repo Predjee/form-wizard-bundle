@@ -143,8 +143,9 @@ jobs:
             $file = "config/packages/messenger.yaml";
             $config = Symfony\Component\Yaml\Yaml::parseFile($file);
             $config["framework"]["messenger"]["failure_transport"] = "failed";
+            $config["framework"]["messenger"]["transports"]["async"] = "%env(MESSENGER_TRANSPORT_DSN)%";
             $config["framework"]["messenger"]["transports"]["failed"] = "doctrine://default?queue_name=failed";
-            foreach (["Submission\\Application\\Message\\ProcessSubmission", "Mail\\Application\\Message\\SendStatusMail", "Webhook\\Application\\Message\\SendWebhook"] as $message) {
+            foreach (["Submission\\Application\\Message\\ProcessSubmission", "Notification\\Application\\Mail\\Message\\SendStatusMail", "Notification\\Application\\Webhook\\Message\\SendWebhook"] as $message) {
                 $config["framework"]["messenger"]["routing"]["Yiggle\\Hive\\" . $message] = "async";
             }
             file_put_contents($file, Symfony\Component\Yaml\Yaml::dump($config, 8, 4));
