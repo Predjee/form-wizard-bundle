@@ -18,9 +18,9 @@ final class WebhookDeliverySummaryTest extends TestCase
     public function testTheNewestAttemptIsTheLastDeliveryPerWebhook(): void
     {
         $summary = WebhookDeliverySummary::of([
-            $this->attempt(1, 'a', '2026-12-01 10:00', 204, null),
-            $this->attempt(2, 'b', '2026-12-01 11:00', 500, 'The receiver answered 500.'),
-            $this->attempt(3, 'a', '2026-12-01 12:00', null, 'Timeout'),
+            $this->deliveryAttempt(1, 'a', '2026-12-01 10:00', 204, null),
+            $this->deliveryAttempt(2, 'b', '2026-12-01 11:00', 500, 'The receiver answered 500.'),
+            $this->deliveryAttempt(3, 'a', '2026-12-01 12:00', null, 'Timeout'),
         ]);
 
         self::assertSame(['a', 'b'], array_keys($summary));
@@ -34,7 +34,7 @@ final class WebhookDeliverySummaryTest extends TestCase
 
     public function testASuccessfulDeliveryCarriesItsDetails(): void
     {
-        $summary = WebhookDeliverySummary::of([$this->attempt(7, 'a', '2026-12-01 09:30', 200, null)]);
+        $summary = WebhookDeliverySummary::of([$this->deliveryAttempt(7, 'a', '2026-12-01 09:30', 200, null)]);
 
         self::assertSame([
             'attemptedAt' => '2026-12-01T09:30:00+00:00',
@@ -50,14 +50,14 @@ final class WebhookDeliverySummaryTest extends TestCase
     public function testAttemptsAtTheSameMomentAreOrderedByTheirId(): void
     {
         $summary = WebhookDeliverySummary::of([
-            $this->attempt(1, 'a', '2026-12-01 10:00', 500, 'The receiver answered 500.'),
-            $this->attempt(2, 'a', '2026-12-01 10:00', 204, null),
+            $this->deliveryAttempt(1, 'a', '2026-12-01 10:00', 500, 'The receiver answered 500.'),
+            $this->deliveryAttempt(2, 'a', '2026-12-01 10:00', 204, null),
         ]);
 
         self::assertTrue($summary['a']['last']['succeeded']);
     }
 
-    private function attempt(int $id, string $webhookId, string $at, ?int $status, ?string $error): WebhookAttempt
+    private function deliveryAttempt(int $id, string $webhookId, string $at, ?int $status, ?string $error): WebhookAttempt
     {
         $attempt = new WebhookAttempt('form', $webhookId, 'submission-' . $id, 'submission.completed', 'https://example.com/hook', $status, $error, 42);
         $reflection = new \ReflectionObject($attempt);
