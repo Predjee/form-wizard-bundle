@@ -31,6 +31,8 @@ test('a visitor completes a two-step form inside its Turbo frame', async ({ page
   await expectAccessible(page, wizard, 'step 2 with errors');
 
   await city.fill('London');
+  // As a visitor would: the corrected field settles before the click, so the button does not move under it.
+  await expect(city).not.toHaveAttribute('aria-invalid', /.*/);
   await frame.getByRole('button', { name: 'Submit' }).click();
 
   await expect(frame.getByText('Thank you')).toBeVisible();

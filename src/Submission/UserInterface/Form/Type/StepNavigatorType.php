@@ -45,9 +45,6 @@ final class StepNavigatorType extends AbstractType
         $builder->add('finish', FinishFlowType::class, [
             'label' => $options['label_finish'],
             'include_if' => $options['is_last_step'],
-            'attr' => [
-                'data-turbo' => 'false',
-            ],
         ]);
     }
 

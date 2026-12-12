@@ -30,6 +30,11 @@ parameters:
             identifier: missingType.generics
             path: tests/Smoke/no-dev-autoload.php
             reportUnmatched: false
+        # mollie/mollie-api-php 3 types a payment amount as stdClass, 4 as Money; the test builds the Money both accept.
+        -
+            identifier: assign.propertyType
+            path: tests/Unit/Payment/Infrastructure/Mollie/MollieProviderTest.php
+            reportUnmatched: false
 
     doctrine:
         objectManagerLoader: tests/Support/PHPStan/object-manager.php

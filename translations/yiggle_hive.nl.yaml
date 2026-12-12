@@ -74,6 +74,7 @@ yiggle_hive:
       row_add: 'Rij toevoegen'
       progress: 'Voortgang: stap %current% van %count%'
       progress_label: Voortgang
+      continue_elsewhere: Verder
       step_done: 'Afgerond:'
       step_announcement: 'Stap %current% van %count%: %title%'
       error_summary: 'Controleer deze antwoorden'

@@ -48,8 +48,10 @@ framework:
 The form needs no inline scripts or styles, so it runs under a strict Content Security Policy
 (`script-src 'self'; style-src 'self'`). The importmap itself is an inline script: give it a nonce, for example
 `importmap('app', { nonce: csp_nonce('script') })` with NelmioSecurityBundle, which also adds it to `script-src`.
-Load your own CSS with a `<link>` rather than `import './styles/app.css'` in `assets/app.js`: AssetMapper turns a CSS
-import into a `data:` script, which such a policy blocks, and with it every controller of the page.
+Turbo adds one small `<style>` for its progress bar and reads its nonce from `<meta name="csp-nonce" content="…">`;
+give it the style nonce of your policy (`csp_nonce('style')` with NelmioSecurityBundle). Load your own CSS with a
+`<link>` rather than `import './styles/app.css'` in `assets/app.js`: AssetMapper turns a CSS import into a `data:`
+script, which such a policy blocks, and with it every controller of the page.
 
 The skeleton's `.env` also sets `APP_ENV=prod`; set `APP_ENV=dev` in `.env.local` while you build locally.
 
@@ -144,6 +146,7 @@ them to `assets/controllers.json`, keeping any setting you changed; the result l
         "@yiggle/hive-bundle": {
             "condition": { "enabled": true, "fetch": "lazy" },
             "field-validation": { "enabled": true, "fetch": "lazy" },
+            "frame-exit": { "enabled": true, "fetch": "lazy" },
             "receipt-trigger": { "enabled": true, "fetch": "lazy" },
             "repeatable": { "enabled": true, "fetch": "lazy" },
             "step-focus": { "enabled": true, "fetch": "lazy" },

@@ -137,6 +137,7 @@ final class ThemeExtension extends AbstractExtension
         'summary_badge' => 'hive-summary-badge',
         'summary_price' => 'hive-summary-price',
         'page' => 'hive-page',
+        'leave' => 'hive-leave',
         'page_card' => 'hive-page-card',
         'page_title' => 'hive-page-title',
         'page_amount' => 'hive-page-amount',

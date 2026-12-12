@@ -1,7 +1,9 @@
 {% trans_default_domain 'yiggle_hive' %}
 
 <div class="{{ hive_class('shell') }}">
-    {% if completionStatus|default(null) in ['open', 'pending', 'cancelled', 'failed', 'expired', 'refunded'] %}
+    {% if leaveTo|default(null) %}
+        {% include '@YiggleHive/submission/flow/_leave.html.twig' with { url: leaveTo } only %}
+    {% elseif completionStatus|default(null) in ['open', 'pending', 'cancelled', 'failed', 'expired', 'refunded'] %}
         {% include '@YiggleHive/payment/flow/_payment_result.html.twig' with { hiveForm: hiveForm, completionStatus: completionStatus, retryToken: retryToken } only %}
     {% elseif unavailable|default(null) %}
         {% include '@YiggleHive/submission/flow/_unavailable.html.twig' with { hiveForm: hiveForm, reason: unavailable } only %}

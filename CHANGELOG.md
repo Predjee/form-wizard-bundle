@@ -100,8 +100,11 @@ orders are experimental until 0.7 and off unless `commerce.enabled` is set.
 - A refused save shows its reason in the admin; a visitor refused for sending too many forms sees why.
 - Logs no longer hold visitors' IP addresses.
 - The step progress bar has a name screen readers announce.
-- A step answered without JavaScript, or a refused last step, shows as a page of the site (`theme.page_template`)
-  with the bundle's styles instead of a bare form, and its error summary takes focus.
+- The last step stays in the form's Turbo frame: a refused finish (a field, a sold-out place, a code) shows its errors
+  in place with the error summary focused, and only a payment leaves the page, through the new `frame-exit`
+  controller. A step answered without JavaScript shows as a page of the site (`theme.page_template`) instead of a
+  bare form.
+- Clicking *Submit* right after correcting a field no longer gets lost when the field's old error disappears.
 - The container builds when `SuluAdminBundle` is registered before this bundle.
 - `make:hive-field-type` writes the field type's name where the builder reads it, so a new type is named in the
   palette.

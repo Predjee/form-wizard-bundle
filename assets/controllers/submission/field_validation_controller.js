@@ -9,8 +9,17 @@ export default class extends Controller {
       }
     })
 
+    // Pressing a submit button blurs the field first. Validating then removes its old error, the button moves up and the
+    // release lands next to it, so the click is lost; the server checks what is submitted anyway.
+    this.element.addEventListener("pointerdown", (e) => {
+      this.pressingSubmit = e.target instanceof Element && e.target.closest('button[type="submit"], input[type="submit"]') !== null
+    })
+    const released = () => setTimeout(() => { this.pressingSubmit = false })
+    this.element.addEventListener("pointerup", released)
+    this.element.addEventListener("pointercancel", released)
+
     this.element.addEventListener("focusout", (e) => {
-      if (this.isFieldInput(e.target)) {
+      if (this.isFieldInput(e.target) && !this.pressingSubmit) {
         e.target.dataset.touched = "1"
         this.validate(e.target)
       }

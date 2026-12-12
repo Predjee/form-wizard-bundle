@@ -28,7 +28,7 @@ test('an administrator adds and removes a VAT rate with the keyboard only', asyn
   const before = await (await page.request.get(RATES)).json();
   test.skip(before.categories?.length === 0, 'The seller country has no VAT rates.');
 
-  await page.goto('/admin/#/shop-settings/details');
+  await page.goto('/admin/#/shop-settings/details?id=shop');
   await expect(page.getByText(/You charge tax|You do not charge tax/).first()).toBeVisible();
 
   // The index jumps to the tax section; the rates sit right below its switch.
@@ -50,10 +50,14 @@ test('an administrator adds and removes a VAT rate with the keyboard only', asyn
   await expect(rates.getByRole('combobox', { name: 'Rate type' })).toBeFocused();
   await tabTo(page, () => document.activeElement?.getAttribute('inputmode') === 'decimal', 'The rate field');
   await page.keyboard.type('5.5');
-  await page.keyboard.press('Tab');
+  // Sulu's date picker puts its calendar button before the text field.
+  await tabTo(page, () => document.activeElement?.getAttribute('placeholder') === 'MM/DD/YYYY', 'The start date field');
+  await page.keyboard.press('ControlOrMeta+A');
   const start = inDays(200);
-  // Chromium's date field in en-US takes month, day and year as typed digits.
-  await page.keyboard.type(`${String(start.getMonth() + 1).padStart(2, '0')}${String(start.getDate()).padStart(2, '0')}${start.getFullYear()}`);
+  await page.keyboard.type(`${String(start.getMonth() + 1).padStart(2, '0')}/${String(start.getDate()).padStart(2, '0')}/${start.getFullYear()}`);
+  // The picker takes the typed date when the field is left; the next stop is the add button.
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Add rate' })).toBeFocused();
 
   const added = page.waitForResponse((response) => response.url().endsWith(RATES) && response.request().method() === 'POST');
   await page.keyboard.press('Enter');

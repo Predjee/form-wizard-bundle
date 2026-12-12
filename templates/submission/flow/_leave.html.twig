@@ -1,0 +1,5 @@
+{% trans_default_domain 'yiggle_hive' %}
+{#- The form goes on at another site (a payment provider): frame-exit takes the whole page there, the link without it. -#}
+<p class="{{ hive_class('leave') }}" role="status" data-controller="yiggle--hive-bundle--frame-exit" data-yiggle--hive-bundle--frame-exit-url-value="{{ url }}">
+    <a class="{{ hive_class('button_primary') }}" href="{{ url }}" data-turbo="false">{{ 'yiggle_hive.submission.flow.continue_elsewhere'|trans }}</a>
+</p>
