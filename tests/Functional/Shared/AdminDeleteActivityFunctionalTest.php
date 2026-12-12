@@ -111,7 +111,7 @@ final class AdminDeleteActivityFunctionalTest extends FunctionalTestCase
 
     public function testAFailedMessageThatIsGoneIsNotLogged(): void
     {
-        $this->expectOutputRegex('/NotFoundHttpException/');
+        $this->expectLoggedErrors('/NotFoundHttpException/');
 
         $this->client->request('DELETE', '/admin/api/hive/processing/failed-messages/unknown');
 

@@ -60,7 +60,7 @@ final class UpgradedDatabaseFunctionalTest extends FunctionalTestCase
     public function testATrashedFormStaysOutOfTheAdminAndTheWebsite(): void
     {
         [$id] = $this->formIds(trashed: true);
-        $this->expectOutputRegex('/NotFoundHttpException/');
+        $this->expectLoggedErrors('/NotFoundHttpException/');
 
         $this->client->request('GET', '/admin/api/hive/forms/' . $id);
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);

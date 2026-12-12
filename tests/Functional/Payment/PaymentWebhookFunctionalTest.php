@@ -45,7 +45,7 @@ final class PaymentWebhookFunctionalTest extends FunctionalTestCase
         $provider = self::getContainer()->get(TestPaymentProvider::class);
         self::assertInstanceOf(TestPaymentProvider::class, $provider);
         $provider->failFetch = true;
-        $this->expectOutputString('[error] Payment webhook: Processing failed' . PHP_EOL);
+        $this->expectLoggedErrors('/^Payment webhook: Processing failed$/');
 
         $this->client->request('POST', '/_hive/webhook/test', [
             'id' => 'tr_123',

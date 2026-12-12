@@ -93,7 +93,7 @@ final class PaymentReturnFunctionalTest extends FunctionalTestCase
     {
         $submission = $this->createSubmission();
         $provider = $this->provider();
-        $this->expectOutputString('[error] Could not refresh payment status.' . PHP_EOL);
+        $this->expectLoggedErrors('/^Could not refresh payment status\.$/');
         $provider->failFetch = true;
         $this->client->request('GET', $this->returnUrl($submission));
         $this->client->followRedirect();

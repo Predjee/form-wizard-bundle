@@ -97,7 +97,7 @@ final class OfficialTaxRateCheckFunctionalTest extends FunctionalTestCase
         $this->runCheck();
 
         $this->source(null);
-        $this->expectOutputString('[error] Official VAT rates could not be read; findings stay as they were: The fake source is down.' . \PHP_EOL);
+        $this->expectLoggedErrors('/^Official VAT rates could not be read; findings stay as they were: The fake source is down\.$/');
         self::assertSame(Command::FAILURE, $this->runCheck());
 
         self::assertCount(1, $this->em->getRepository(TaxRateFinding::class)->findAll());

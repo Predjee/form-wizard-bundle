@@ -191,7 +191,7 @@ final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
 
     public function testModifyingAnUnknownSubmissionIsNotFound(): void
     {
-        $this->expectOutputRegex('/NotFoundHttpException.*\\n.*NotFoundHttpException/');
+        $this->expectLoggedErrors('/NotFoundHttpException/', '/NotFoundHttpException/');
         $this->send('PUT', '/admin/api/hive/submissions/missing', [
             'handled' => true,
         ]);

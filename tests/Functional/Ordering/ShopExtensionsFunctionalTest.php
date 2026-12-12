@@ -66,7 +66,7 @@ final class ShopExtensionsFunctionalTest extends FunctionalTestCase
     {
         $this->hiveForm(WorkshopFormKind::KEY);
         $misbehave($this->cart());
-        $this->expectOutputRegex('/Order line source "workshop_cart" .*; it adds no lines to the order/');
+        $this->expectLoggedErrors(...array_fill(0, 2, '/^Order line source "workshop_cart" .*; it adds no lines to the order\\.$/'));
 
         $this->post('morning');
         self::assertResponseRedirects();

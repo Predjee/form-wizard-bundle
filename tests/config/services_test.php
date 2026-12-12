@@ -100,6 +100,7 @@ use Yiggle\Hive\Tests\Support\Shared\InMemoryTrashItemRepository;
 use Yiggle\Hive\Tests\Support\Shared\QueryCounter;
 use Yiggle\Hive\Tests\Support\Shared\RecordingCacheManager;
 use Yiggle\Hive\Tests\Support\Shared\RecordingDomainEventCollector;
+use Yiggle\Hive\Tests\Support\Shared\RecordingLogger;
 use Yiggle\Hive\Tests\Support\Submission\RecordingAvailability;
 
 return static function (ContainerConfigurator $container): void {
@@ -109,6 +110,10 @@ return static function (ContainerConfigurator $container): void {
         ->autowire()
         ->autoconfigure()
         ->public();
+
+    $services->set('logger', RecordingLogger::class)
+        ->autowire(false)
+        ->autoconfigure(false);
 
     $services->set(SubmissionCsvExporter::class);
 

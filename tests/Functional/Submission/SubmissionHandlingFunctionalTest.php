@@ -186,7 +186,7 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
 
     public function testDeletingUnknownSubmissionIsNotFound(): void
     {
-        $this->expectOutputRegex('/NotFoundHttpException/');
+        $this->expectLoggedErrors('/NotFoundHttpException/');
         $this->client->request('DELETE', '/admin/api/hive/submissions/unknown');
 
         self::assertResponseStatusCodeSame(404);

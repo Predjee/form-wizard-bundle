@@ -60,7 +60,7 @@ final class DiscountListFunctionalTest extends FunctionalTestCase
     public function testDetailTellsTheKindOfASingleCodeOrSeriesOnly(): void
     {
         $this->createDiscounts();
-        $this->expectOutputRegex('/NotFoundHttpException/');
+        $this->expectLoggedErrors('/NotFoundHttpException/');
 
         $this->request('GET', '/admin/api/hive/discounts/code-b');
         self::assertSame('code', $this->json()['kind']);

@@ -93,7 +93,7 @@ final class InboxAnswerFilterFunctionalTest extends FunctionalTestCase
             ],
         ]);
         self::assertResponseStatusCodeSame(400);
-        $this->expectOutputRegex('/BadRequestHttpException/');
+        $this->expectLoggedErrors('/BadRequestHttpException: "Unknown question/', '/BadRequestHttpException: "Unknown option/');
     }
 
     /**
