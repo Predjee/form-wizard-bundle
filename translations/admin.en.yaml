@@ -287,7 +287,7 @@ yiggle_hive:
     submit_label: 'Submit button text'
     success_title: 'Success title'
     success_text: 'Success message'
-    success_link: 'Success link'
+    success_link: 'Page people go to'
     render_variant: 'Render variant'
     steps: Steps
     step: Step

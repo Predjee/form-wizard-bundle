@@ -69,6 +69,7 @@ use Yiggle\Hive\Processing\Application\Monitoring\ProcessingOverviewBuilder;
 use Yiggle\Hive\Processing\Infrastructure\Sulu\Activity\SuluProcessingActivityLog;
 use Yiggle\Hive\Processing\UserInterface\Controller\Admin\ProcessingAdminController;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityLogInterface;
+use Yiggle\Hive\Submission\Application\Completion\AfterSendingPageInterface;
 use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
 use Yiggle\Hive\Submission\Application\Flow\SubmissionCreator;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Activity\SuluSubmissionActivityLog;
@@ -100,6 +101,7 @@ use Yiggle\Hive\Tests\Support\Shared\InMemoryTrashItemRepository;
 use Yiggle\Hive\Tests\Support\Shared\QueryCounter;
 use Yiggle\Hive\Tests\Support\Shared\RecordingCacheManager;
 use Yiggle\Hive\Tests\Support\Shared\RecordingDomainEventCollector;
+use Yiggle\Hive\Tests\Support\Submission\PublishedPages;
 use Yiggle\Hive\Tests\Support\Submission\RecordingAvailability;
 
 return static function (ContainerConfigurator $container): void {
@@ -153,6 +155,9 @@ return static function (ContainerConfigurator $container): void {
     ] as $section) {
         $services->set($section)->tag(FormSettingsSectionInterface::TAG);
     }
+
+    $services->set(PublishedPages::class);
+    $services->alias(AfterSendingPageInterface::class, PublishedPages::class);
 
     $services->set(AdminConditionParser::class);
 

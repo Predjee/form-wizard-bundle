@@ -83,7 +83,7 @@ final readonly class CompletionService
     {
         $this->completionState->markCompleted(
             $form->getUuid(),
-            $form->getShowSummary() ? new CompletionSummary($this->answerSummaries->ofForm($form, $data->steps), $receipt) : null,
+            self::showsSummary($form) ? new CompletionSummary($this->answerSummaries->ofForm($form, $data->steps), $receipt) : null,
         );
     }
 
@@ -115,7 +115,7 @@ final readonly class CompletionService
             return CompletionOutcome::held();
         }
 
-        if ($form->getShowSummary()) {
+        if (self::showsSummary($form)) {
             $this->completionState->storeSummary($id, $this->summaryOf($result->submissionId, $summary));
         }
 
@@ -219,6 +219,11 @@ final readonly class CompletionService
         }
 
         return $result;
+    }
+
+    private static function showsSummary(FormInterface $form): bool
+    {
+        return $form->getShowSummary() && ! $form->getCompletionMessages()->sendsVisitorsAway();
     }
 
     /**

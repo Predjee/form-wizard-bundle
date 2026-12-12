@@ -9,6 +9,7 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityLogInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminQueryInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAnswerSourceInterface;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
+use Yiggle\Hive\Submission\Application\Completion\AfterSendingPageInterface;
 use Yiggle\Hive\Submission\Application\Completion\CompletionGateInterface;
 use Yiggle\Hive\Submission\Application\Completion\DirectCompletionGate;
 use Yiggle\Hive\Submission\Application\Export\SpreadsheetExportWriterInterface;
@@ -30,6 +31,7 @@ use Yiggle\Hive\Submission\Infrastructure\Scheduler\PurgeExpiredSubmissionsHandl
 use Yiggle\Hive\Submission\Infrastructure\Scheduler\RetentionTasks;
 use Yiggle\Hive\Submission\Infrastructure\Security\ReturnUrlService;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Activity\SuluSubmissionActivityLog;
+use Yiggle\Hive\Submission\Infrastructure\Sulu\Link\SuluAfterSendingPage;
 use Yiggle\Hive\Submission\UserInterface\Controller\Website\FormContentController;
 use Yiggle\Hive\Submission\UserInterface\HttpCache\FormPageCacheLifetime;
 use Yiggle\Hive\Submission\UserInterface\Preview\PreviewPageResolverInterface;
@@ -123,6 +125,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             '../../src/Submission/Application/Admin/MessageHandler/'
         );
         $services->alias(SubmissionActivityLogInterface::class, SuluSubmissionActivityLog::class);
+        $services->alias(AfterSendingPageInterface::class, SuluAfterSendingPage::class);
 
         $services->set(FormPageCacheLifetime::class)
             ->arg('$lifetimes', service('sulu_http_cache.cache_lifetime.request_store')->nullOnInvalid())

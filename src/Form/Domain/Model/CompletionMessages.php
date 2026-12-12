@@ -60,6 +60,16 @@ final class CompletionMessages
         return $this->successLink;
     }
 
+    /**
+     * Whether visitors go on to a chosen page after sending, instead of seeing the thank-you step.
+     */
+    public function sendsVisitorsAway(): bool
+    {
+        $target = $this->successLink['href'] ?? null;
+
+        return \is_string($target) && $target !== '';
+    }
+
     public function getPaymentPendingTitle(): ?string
     {
         return $this->paymentPendingTitle;

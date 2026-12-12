@@ -19,10 +19,12 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
+use Yiggle\Hive\Submission\Application\Completion\AfterSendingPageInterface;
 use Yiggle\Hive\Submission\Application\Completion\CompletionOutcome;
 use Yiggle\Hive\Submission\Application\Completion\CompletionOutcomeType;
 use Yiggle\Hive\Submission\Application\Completion\CompletionService;
 use Yiggle\Hive\Submission\Application\Completion\CompletionStateInterface;
+use Yiggle\Hive\Submission\Application\Completion\CompletionStatus;
 use Yiggle\Hive\Submission\Application\Completion\HeldResultType;
 use Yiggle\Hive\Submission\Application\Flow\SubmissionFlowData;
 use Yiggle\Hive\Submission\Application\Receipt\ReceiptResolver;
@@ -49,6 +51,7 @@ final readonly class SubmissionFlow
         private FlowPrefill $prefill,
         private FormPaymentProfileInterface $payments,
         private SubmitGate $gate,
+        private ?AfterSendingPageInterface $afterSending = null,
         private ?TranslatorInterface $translator = null,
         private LoggerInterface $logger = new NullLogger(),
     ) {
@@ -113,9 +116,8 @@ final readonly class SubmissionFlow
 
         $id = $hiveForm->getUuid();
         if ($this->completionState->consume($id)) {
-            $summary = $this->completionState->getSummary($id);
-
-            return SubmissionFlowResult::completed($hiveForm, $summary);
+            return $this->sentAway($request, $hiveForm)
+                ?? SubmissionFlowResult::completed($hiveForm, $this->completionState->getSummary($id));
         }
 
         $unavailable = $preview ? null : $this->completion->unavailability($hiveForm);
@@ -266,8 +268,24 @@ final readonly class SubmissionFlow
             HeldResultType::Forbidden => SubmissionFlowResult::response(new Response('', Response::HTTP_FORBIDDEN)),
             HeldResultType::Redirect => SubmissionFlowResult::redirectOutOfFrame($request, $hiveForm, (string) $held->redirectUrl),
             HeldResultType::SoldOut => SubmissionFlowResult::unavailable($hiveForm, self::SOLD_OUT, Response::HTTP_CONFLICT),
-            HeldResultType::Show => SubmissionFlowResult::completed($hiveForm, $held->summary, $held->status, $held->retryToken),
+            HeldResultType::Show => ($held->status === CompletionStatus::Completed ? $this->sentAway($request, $hiveForm) : null)
+                ?? SubmissionFlowResult::completed($hiveForm, $held->summary, $held->status, $held->retryToken),
         };
+    }
+
+    /**
+     * Sends a visitor who finished the form on to its chosen page, null when it has none. The form forgets the
+     * result, so a later visit shows the form again instead of sending them away once more.
+     */
+    private function sentAway(Request $request, FormInterface $hiveForm): ?SubmissionFlowResult
+    {
+        $url = $this->afterSending?->urlOf($hiveForm);
+        if ($url === null) {
+            return null;
+        }
+        $this->completionState->clear($hiveForm->getUuid());
+
+        return SubmissionFlowResult::redirectOutOfFrame($request, $hiveForm, $url);
     }
 
     /**

@@ -287,7 +287,7 @@ yiggle_hive:
     submit_label: 'Tekst verzendknop'
     success_title: 'Succes titel'
     success_text: Succesbericht
-    success_link: 'Succes link'
+    success_link: 'Pagina waar mensen naartoe gaan'
     render_variant: 'Weergave variant'
     steps: Stappen
     step: Stap

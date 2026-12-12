@@ -213,6 +213,9 @@ left out unless the filter asks for them.
   an override of `_summary_details.html.twig` or `_receipt.html.twig` no longer changes it. Overrides of
   `_sidebar.html.twig`, `_receipt_mobile.html.twig` or the receipt stream pass `hiveForm` on to `_receipt.html.twig`,
   and a copy of `_sidebar.html.twig` adds the `#hive-receipt-announcer` live region.
+- **No button on the thank-you step.** A form with a *Success link* now sends visitors to that page instead of
+  showing the success page with a button; `_success.html.twig` no longer renders `status_actions`. A copy that
+  still shows the button can drop it.
 - **Summary on the thank-you step.** With *Show a summary on the final step* on, the success page also shows the
   visitor's answers from `submission/flow/_answers.html.twig`. A copy of `_success.html.twig` includes it with the
   new `answers` variable.
