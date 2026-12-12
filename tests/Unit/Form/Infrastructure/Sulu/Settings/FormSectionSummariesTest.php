@@ -44,7 +44,7 @@ final class FormSectionSummariesTest extends TestCase
         yield 'message' => [null, false, 'Shows a thank-you message', 'Toont een bedankbericht'];
         yield 'empty link, overview' => [[
             'href' => '',
-        ], true, 'Shows a thank-you message · overview of the answers before sending', 'Toont een bedankbericht · overzicht van de antwoorden voor het versturen'];
+        ], true, 'Shows a thank-you message · with a summary of the answers', 'Toont een bedankbericht · met een samenvatting van de antwoorden'];
         yield 'redirect' => [[
             'href' => '/thanks',
         ], false, 'Visitors go on to another page', 'Bezoekers gaan door naar een andere pagina'];

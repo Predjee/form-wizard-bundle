@@ -86,7 +86,7 @@ yiggle_hive:
       after_sending:
         title: 'After sending'
         info: 'What visitors see once they have sent the form.'
-        summary: '{ending, select, redirect {Visitors go on to another page} other {Shows a thank-you message}}{overview, select, yes { · overview of the answers before sending} other {}}'
+        summary: '{ending, select, redirect {Visitors go on to another page} other {Shows a thank-you message}}{overview, select, yes { · with a summary of the answers} other {}}'
       privacy:
         title: 'Privacy & security'
         info: 'How long submissions are kept and how the form is protected against spam.'

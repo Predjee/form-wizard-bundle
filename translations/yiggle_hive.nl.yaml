@@ -80,6 +80,7 @@ yiggle_hive:
       error_summary: 'Controleer deze antwoorden'
       remove_row: 'Verwijder rij'
       summary:
+        title: Samenvatting
         details_title: Details
     capacity:
       closed_title: 'De inschrijving is gesloten'

@@ -18,6 +18,8 @@ use Yiggle\Hive\Submission\Application\Message\CompleteSubmission;
 use Yiggle\Hive\Submission\Application\Receipt\NoStoredReceipts;
 use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
 use Yiggle\Hive\Submission\Application\Security\CaptchaVerifierInterface;
+use Yiggle\Hive\Submission\Application\Summary\AnswerSummary;
+use Yiggle\Hive\Submission\Application\Summary\AnswerSummaryBuilder;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
@@ -34,6 +36,7 @@ final readonly class CompletionService
         private CompletionStateInterface $completionState,
         private CompletionGateInterface $completionGate,
         private SubmissionRepositoryInterface $submissions,
+        private AnswerSummaryBuilder $answerSummaries,
         private ?CaptchaVerifierInterface $captcha = null,
         private ?CapacityService $capacity = null,
         private StoredReceiptsInterface $receipts = new NoStoredReceipts(),
@@ -73,6 +76,17 @@ final readonly class CompletionService
         $this->completionState->markCompleted($form->getUuid());
     }
 
+    /**
+     * An editor's preview finishes like the real form, but nothing is stored.
+     */
+    public function completePreview(FormInterface $form, SubmissionFlowData $data, ReceiptInterface $receipt): void
+    {
+        $this->completionState->markCompleted(
+            $form->getUuid(),
+            $form->getShowSummary() ? new CompletionSummary($this->answerSummaries->ofForm($form, $data->steps), $receipt) : null,
+        );
+    }
+
     public function complete(
         FormInterface $form,
         SubmissionFlowData $data,
@@ -102,7 +116,7 @@ final readonly class CompletionService
         }
 
         if ($form->getShowSummary()) {
-            $this->completionState->storeSummary($id, $this->placedReceipt($result->submissionId) ?? $summary);
+            $this->completionState->storeSummary($id, $this->summaryOf($result->submissionId, $summary));
         }
 
         if ($result->requiresRedirect()) {
@@ -207,10 +221,16 @@ final readonly class CompletionService
         return $result;
     }
 
-    private function placedReceipt(string $submissionUuid): ?ReceiptInterface
+    /**
+     * The answers as stored and the receipt as placed; the flow's receipt when the submission has none.
+     */
+    private function summaryOf(string $submissionUuid, ReceiptInterface $flowReceipt): CompletionSummary
     {
         $submission = $this->submissions->findByUuid($submissionUuid);
+        if ($submission === null) {
+            return new CompletionSummary(new AnswerSummary([]), $flowReceipt);
+        }
 
-        return $submission === null ? null : $this->receipts->find($submission);
+        return new CompletionSummary($this->answerSummaries->ofSubmission($submission), $this->receipts->find($submission) ?? $flowReceipt);
     }
 }

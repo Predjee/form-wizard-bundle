@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\Application\Completion;
 
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+
 /**
  * What happened when a finished form was submitted, free of HTTP concerns.
  *
@@ -62,5 +64,35 @@ final readonly class CompletionOutcome
     public static function unavailable(string $reason): self
     {
         return new self(CompletionOutcomeType::Unavailable, unavailableReason: $reason);
+    }
+
+    /**
+     * The message for a refused form, in the `yiggle_hive` domain: a full option names its step, so the visitor
+     * knows where to choose another one.
+     *
+     * @return array{string, array<string, string>} translation key and parameters
+     */
+    public function refusalMessage(FormInterface $form): array
+    {
+        if ($this->rejectionMessage !== null) {
+            return [$this->rejectionMessage, []];
+        }
+        foreach ($form->getSteps() as $step) {
+            if ($this->stepUuid !== null && $step->getUuid() === $this->stepUuid && $step->getTitle() !== '') {
+                return ['yiggle_hive.submission.capacity.option_full_on_step', [
+                    '%step%' => $step->getTitle(),
+                ]];
+            }
+        }
+
+        return ['yiggle_hive.submission.capacity.option_full', []];
+    }
+
+    /**
+     * The visitor can change the answers and send them again.
+     */
+    public function isRefusal(): bool
+    {
+        return $this->type === CompletionOutcomeType::OptionFull || $this->type === CompletionOutcomeType::Rejected;
     }
 }

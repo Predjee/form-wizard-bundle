@@ -86,7 +86,7 @@ yiggle_hive:
       after_sending:
         title: 'Na het versturen'
         info: 'Wat bezoekers zien nadat ze het formulier hebben verstuurd.'
-        summary: '{ending, select, redirect {Bezoekers gaan door naar een andere pagina} other {Toont een bedankbericht}}{overview, select, yes { · overzicht van de antwoorden voor het versturen} other {}}'
+        summary: '{ending, select, redirect {Bezoekers gaan door naar een andere pagina} other {Toont een bedankbericht}}{overview, select, yes { · met een samenvatting van de antwoorden} other {}}'
       privacy:
         title: 'Privacy & beveiliging'
         info: 'Hoe lang inzendingen bewaard blijven en hoe het formulier tegen spam is beschermd.'

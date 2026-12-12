@@ -6,7 +6,12 @@
             {{ hiveForm.completionMessages.successText ? hiveForm.completionMessages.successText|sanitize_html('yiggle_hive.admin_html') : 'yiggle_hive.commerce.payment.success_text'|trans }}
         </div>
 
-        {% if hiveForm.showSummary and receipt is defined and receipt is not null and receipt.getTotalMinor > 0 %}
+        {% set answers = answers|default(null) %}
+        {% if answers is not null and not answers.isEmpty() %}
+            {% include '@YiggleHive/submission/flow/_answers.html.twig' with { answers: answers, formId: formId } only %}
+        {% endif %}
+
+        {% if receipt|default(null) is not null and receipt.totalMinor > 0 %}
             <div class="{{ hive_class('summary') }}">
                 <{{ hive_heading(1) }} class="{{ hive_class('summary_title') }}">{{ 'yiggle_hive.submission.flow.summary.details_title'|trans }}</{{ hive_heading(1) }}>
                 {% include '@YiggleHive/pricing/order_summary/_order_summary.html.twig' with { receipt: receipt, locale: hive_form_locale(hiveForm), showTitle: false } only %}

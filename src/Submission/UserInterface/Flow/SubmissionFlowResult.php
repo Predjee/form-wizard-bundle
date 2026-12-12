@@ -11,6 +11,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Submission\Application\Completion\CompletionStatus;
+use Yiggle\Hive\Submission\Application\Completion\CompletionSummary;
+use Yiggle\Hive\Submission\Application\Summary\AnswerSummary;
 
 /**
  * What the submission flow answers: a page to render with its view data, a ready response, or not found.
@@ -71,11 +73,13 @@ final readonly class SubmissionFlowResult
     }
 
     /**
-     * The success page, with the receipt of what was ordered when there is one to show.
+     * The success page, with a summary of the answers and the receipt when the form shows one.
      */
-    public static function completed(FormInterface $hiveForm, ?ReceiptInterface $summary, bool $showReceipt, ?CompletionStatus $status = null, ?string $retryToken = null): self
+    public static function completed(FormInterface $hiveForm, ?CompletionSummary $summary, ?CompletionStatus $status = null, ?string $retryToken = null): self
     {
-        return self::render($hiveForm, $hiveForm->getUuid(), null, $summary, true, $hiveForm->getRenderVariant()->template(), $showReceipt, completionStatus: $status, retryToken: $retryToken);
+        $summary = $hiveForm->getShowSummary() ? $summary : null;
+
+        return self::render($hiveForm, $hiveForm->getUuid(), null, $summary?->receipt, true, $hiveForm->getRenderVariant()->template(), $summary?->receipt !== null, completionStatus: $status, retryToken: $retryToken, answers: $summary?->answers);
     }
 
     /**
@@ -99,6 +103,7 @@ final readonly class SubmissionFlowResult
         ?string $retryToken = null,
         ?string $unavailable = null,
         ?string $leaveTo = null,
+        ?AnswerSummary $answers = null,
     ): self {
         return new self(false, null, [
             'hiveForm' => $hiveForm,
@@ -112,6 +117,7 @@ final readonly class SubmissionFlowResult
             'showReceipt' => $showReceipt,
             'unavailable' => $unavailable,
             'leaveTo' => $leaveTo,
+            'answers' => $answers,
         ], $status);
     }
 }
