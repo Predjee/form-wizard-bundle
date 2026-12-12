@@ -25,7 +25,7 @@ final class FreshInstallSmokeTest extends SuluTestCase
             'CONTENT_TYPE' => 'application/json',
         ], content: json_encode([
             'title' => 'Fresh install',
-            'published' => true,
+            'status' => 'online',
             'steps' => [[
                 'id' => self::STEP,
                 'type' => 'step',

@@ -18,7 +18,7 @@ export async function createForm(page, title, stepFields) {
   const response = await page.request.post('/admin/api/hive/forms', {
     data: {
       title,
-      published: true,
+      status: 'online',
       steps: stepFields.map(([stepTitle, label], index) => ({
         id: randomUUID(),
         type: 'step',
@@ -37,7 +37,7 @@ export async function createPricedForm(page, title, options) {
   const response = await page.request.post('/admin/api/hive/forms', {
     data: {
       title,
-      published: true,
+      status: 'online',
       steps: [{
         id: randomUUID(),
         type: 'step',
