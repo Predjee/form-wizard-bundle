@@ -90,7 +90,7 @@ Attributes and interfaces add these tags through autoconfiguration; you rarely w
 | `hive_class(element, extra = '')` | Hook class, configured classes and `extra`. |
 | `hive_width_class(width)` | `hive-col-N` plus `theme.classes.width_N`. |
 | `hive_heading(offset = 0)` | Heading tag name: `theme.heading_level` plus `offset`. |
-| `hive_form_attributes(formId, attr = {})` | The `<form>` attributes that wire the Stimulus controllers. |
+| `hive_form_attributes(formId, attr = {}, receipt = false)` | The `<form>` attributes that wire the Stimulus controllers; pass `receipt` as `hive_shows_receipt(hiveForm)` to wire the live receipt. |
 | `hive_page_template()` | `theme.page_template`, or `null`. |
 | `hive_captcha(hiveForm)` | `{template, site_key}` of the captcha widget, or `null` when the form asks none. |
 

@@ -171,29 +171,35 @@ final class ThemeExtension extends AbstractExtension
     }
 
     /**
-     * Stimulus wiring of the form <form>; merge it into form_start(form, { attr: … }) in custom variants.
+     * Stimulus wiring of the form <form>; merge it into form_start(form, { attr: … }) in custom variants. Pass
+     * `receipt` as `hive_shows_receipt(hiveForm)`: the live receipt is wired only where the form shows one.
      *
      * @param array<string, string> $attr
      * @return array<string, string>
      */
-    public function formAttributes(string $formId, array $attr = []): array
+    public function formAttributes(string $formId, array $attr = [], bool $receipt = false): array
     {
-        $receipt = 'yiggle--hive-bundle--receipt-trigger';
         $condition = 'yiggle--hive-bundle--condition';
+        $controllers = ['yiggle--hive-bundle--field-validation', $condition];
+        $actions = [\sprintf('input->%1$s#refresh change->%1$s#refresh', $condition)];
+        $wiring = [];
+        if ($receipt) {
+            $trigger = 'yiggle--hive-bundle--receipt-trigger';
+            array_unshift($controllers, $trigger);
+            $actions[] = \sprintf('%2$s:change->%1$s#update hive-repeatable:change->%1$s#update', $trigger, $condition);
+            $wiring = [
+                'data-' . $trigger . '-url-value' => $this->urls->generate('hive_receipt_preview', [
+                    'id' => $formId,
+                ]),
+                'data-' . $trigger . '-target' => 'form',
+            ];
+        }
 
         return [
             ...$attr,
-            'data-controller' => trim($receipt . ' yiggle--hive-bundle--field-validation ' . $condition . ' ' . ($attr['data-controller'] ?? '')),
-            'data-' . $receipt . '-url-value' => $this->urls->generate('hive_receipt_preview', [
-                'id' => $formId,
-            ]),
-            'data-' . $receipt . '-target' => 'form',
-            'data-action' => trim(\sprintf(
-                'input->%2$s#refresh change->%2$s#refresh %2$s:change->%1$s#update hive-repeatable:change->%1$s#update %3$s',
-                $receipt,
-                $condition,
-                $attr['data-action'] ?? '',
-            )),
+            'data-controller' => trim(implode(' ', $controllers) . ' ' . ($attr['data-controller'] ?? '')),
+            ...$wiring,
+            'data-action' => trim(implode(' ', $actions) . ' ' . ($attr['data-action'] ?? '')),
         ];
     }
 

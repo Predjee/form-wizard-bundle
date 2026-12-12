@@ -29,6 +29,7 @@ __MACOSX/
 composer.lock
 
 /config/reference.php
+/config/schema.json
 /tools/bc-check/vendor/
 /tests/Browser/node_modules/
 /tests/Browser/playwright-report/

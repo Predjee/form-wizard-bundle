@@ -35,7 +35,13 @@ test('an administrator adds and removes a VAT rate with the keyboard only', asyn
   await tabTo(page, () => document.activeElement?.closest('nav') !== null
     && /^Tax/.test(document.activeElement?.textContent ?? ''), 'The tax entry in the index');
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('switch', { name: 'You charge tax' })).toBeVisible();
+  const charges = page.getByRole('switch', { name: 'You charge tax' });
+  await expect(charges).toBeVisible();
+  // A new shop charges no tax yet; the rates show once the switch is on.
+  if (await charges.getAttribute('aria-checked') !== 'true') {
+    await charges.focus();
+    await page.keyboard.press('Space');
+  }
   const rates = page.getByRole('group', { name: /Tax rates in/ });
   await expect(rates).toBeVisible();
 

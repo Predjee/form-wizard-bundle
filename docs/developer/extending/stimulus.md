@@ -28,7 +28,7 @@ Pass your controller to `hive_form_attributes()` in an overridden layout; it is 
 
 ```twig
 {# templates/bundles/YiggleHiveBundle/submission/flow/variants/card.html.twig #}
-{{ form_start(form, { attr: hive_form_attributes(formId, { 'data-controller': 'form-analytics' }) }) }}
+{{ form_start(form, { attr: hive_form_attributes(formId, { 'data-controller': 'form-analytics' }, hive_shows_receipt(hiveForm)) }) }}
 ```
 
 ```js

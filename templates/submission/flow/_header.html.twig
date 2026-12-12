@@ -4,7 +4,7 @@
 {% set stepConditions = stepConditions|default({}) %}
 <header class="{{ hive_class('header') }}"{% if stepConditions is not empty %} data-hive-stepper data-hive-progress-text="{{ 'yiggle_hive.submission.flow.progress'|trans({ '%current%': current, '%count%': '__count__' }) }}"{% endif %}{% if stepCount < 2 %} hidden{% endif %}>
     <div class="{{ hive_class('progress') }}">
-        <div class="{{ hive_class('progress_bar') }}" role="progressbar" aria-valuemin="1" aria-valuemax="{{ stepCount }}" aria-valuenow="{{ current }}" aria-valuetext="{{ 'yiggle_hive.submission.flow.progress'|trans({ '%current%': current, '%count%': stepCount }) }}">
+        <div class="{{ hive_class('progress_bar') }}" role="progressbar" aria-label="{{ 'yiggle_hive.submission.flow.progress_label'|trans }}" aria-valuemin="1" aria-valuemax="{{ stepCount }}" aria-valuenow="{{ current }}" aria-valuetext="{{ 'yiggle_hive.submission.flow.progress'|trans({ '%current%': current, '%count%': stepCount }) }}">
             {%- for name, s in stepperSteps -%}
                 <span class="{{ hive_class(not s.is_skipped and s.position <= current ? 'progress_segment_done' : 'progress_segment') }}" data-hive-step="{{ name }}"{% if s.is_skipped %} hidden{% endif %}></span>
             {%- endfor -%}

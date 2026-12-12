@@ -1,0 +1,11 @@
+{#- A step answered without Turbo (no JavaScript, or the finish button): the form as a page of the site, inside
+    yiggle_hive.theme.page_template when set. Later steps run in the Turbo frame again. -#}
+{% extends hive_page_template() ?? '@YiggleHive/shared/pages/_standalone.html.twig' %}
+
+{% block title %}{{ hiveForm.title }}{% endblock %}
+
+{% block body %}
+<main class="{{ hive_class('page') }}">
+    {% include '@YiggleHive/submission/flow/_widget.html.twig' %}
+</main>
+{% endblock %}

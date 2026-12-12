@@ -24,16 +24,32 @@ JavaScript. Install both first, so the Stimulus and Turbo recipes the bundle pul
 composer require symfony/asset-mapper symfony/doctrine-messenger
 ```
 
-Then load the importmap in the `<head>` of your base template:
+The AssetMapper recipe loads the importmap in your base template; check that this line is there (in the `<head>` or
+before `</body>`) and add it only when it is missing, as Twig refuses a second block of the same name:
 
 ```twig
 {# templates/base.html.twig #}
 {% block importmap %}{{ importmap('app') }}{% endblock %}
 ```
 
+AssetMapper maps the whole `assets/` directory, and in a Sulu project that holds the admin build with its
+`node_modules`. Leave it out, or `bin/console asset-map:compile` stops at the first Sulu admin file:
+
+```yaml
+# config/packages/asset_mapper.yaml
+framework:
+    asset_mapper:
+        paths:
+            - assets/
+        excluded_patterns:
+            - '*/assets/admin/*'
+```
+
 The form needs no inline scripts or styles, so it runs under a strict Content Security Policy
 (`script-src 'self'; style-src 'self'`). The importmap itself is an inline script: give it a nonce, for example
 `importmap('app', { nonce: csp_nonce('script') })` with NelmioSecurityBundle, which also adds it to `script-src`.
+Load your own CSS with a `<link>` rather than `import './styles/app.css'` in `assets/app.js`: AssetMapper turns a CSS
+import into a `data:` script, which such a policy blocks, and with it every controller of the page.
 
 The skeleton's `.env` also sets `APP_ENV=prod`; set `APP_ENV=dev` in `.env.local` while you build locally.
 

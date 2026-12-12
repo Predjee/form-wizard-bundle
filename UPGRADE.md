@@ -213,6 +213,8 @@ left out unless the filter asks for them.
   an override of `_summary_details.html.twig` or `_receipt.html.twig` no longer changes it. Overrides of
   `_sidebar.html.twig`, `_receipt_mobile.html.twig` or the receipt stream pass `hiveForm` on to `_receipt.html.twig`,
   and a copy of `_sidebar.html.twig` adds the `#hive-receipt-announcer` live region.
+- **Own form variants.** `hive_form_attributes(formId, attr = {}, receipt = false)` wires the live receipt only when
+  asked: pass `hive_shows_receipt(hiveForm)` as `receipt`, as the bundle's `card` and `inline` variants do.
 - **Error summary.** A failed step shows `_error_summary.html.twig` above its fields, with the theme hooks
   `error_summary`, `error_summary_title`, `error_summary_list` and `error_summary_item`.
 - **Optional.** Set `"fetch": "lazy"` for the bundle's controllers in `assets/controllers.json`, so pages without a

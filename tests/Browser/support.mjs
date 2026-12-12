@@ -38,6 +38,7 @@ export async function createPricedForm(page, title, options) {
     data: {
       title,
       status: 'online',
+      showReceipt: true,
       steps: [{
         id: randomUUID(),
         type: 'step',
