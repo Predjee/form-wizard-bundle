@@ -7,7 +7,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ## [0.7.0] - Unreleased
 
-## [0.6.0] - Unreleased
+## [0.6.0] - 2026-12-12
 
 What changed since 0.5.0. The package is now `yiggle/hive-bundle` and every name follows; [UPGRADE.md](UPGRADE.md)
 has the steps and every old name with its new one. The forms are stable; prices, payments, discount codes, VAT and
