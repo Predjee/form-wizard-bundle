@@ -69,8 +69,8 @@ const reachable = (view) => view !== null && Object.prototype.hasOwnProperty.cal
 
 const rowStyle = (index) => (index === 0 ? { ...styles.row, ...styles.firstRow } : styles.row);
 
-const LinkButton = ({ label, description, variant = 'ghost', onClick }) => h(Button, {
-  variant,
+const LinkButton = ({ label, description, onClick }) => h(Button, {
+  variant: 'secondary',
   small: true,
   'aria-label': description ? `${label}: ${description}` : undefined,
   onClick,
@@ -151,7 +151,7 @@ class FormOverview extends React.Component {
           : h('ul', { style: styles.warnings }, warnings.map((warning) => h('li', { key: `${warning.key}-${warning.section ?? ''}`, style: styles.warning },
             h(Icon, { name: 'alert' }),
             h('span', { style: { flex: '1 1 200px', minWidth: 0 } }, translate(warning.key, warning.parameters)),
-            reachable(warning.view) ? h(LinkButton, { label: t('fix'), variant: 'secondary', description: translate(warning.key, warning.parameters), onClick: () => this.open(warning.view, warning.section, warning.attributes) }) : null)))));
+            reachable(warning.view) ? h(LinkButton, { label: t('fix'), description: translate(warning.key, warning.parameters), onClick: () => this.open(warning.view, warning.section, warning.attributes) }) : null)))));
   }
 
   renderRegistrations(registrations) {

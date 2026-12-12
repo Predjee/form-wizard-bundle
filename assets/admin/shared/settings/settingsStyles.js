@@ -21,7 +21,7 @@ export const SETTINGS_CSS = `
 .yh-index__mark--attention { background: ${color.waitWash}; color: ${color.wait}; }
 .yh-index__group { margin: 20px 0 6px 16px; color: ${color.muted}; font-size: 13px; }
 .yh-section { margin-bottom: ${space.xxl}px; padding: 32px 32px ${space.xl + 4}px; border: 1px solid ${color.line}; border-radius: ${radius.card + 6}px; background: ${color.paper}; box-shadow: ${shadow.rest}; scroll-margin-top: ${space.l}px; }
-.yh-section--technical { border-style: dashed; background: transparent; box-shadow: none; }
+.yh-section--technical { border-style: dashed; border-color: ${color.lineStrong}; box-shadow: none; }
 .yh-section h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
 .yh-section__lead { max-width: 62ch; margin: ${space.xs}px 0 20px; color: ${color.muted}; }
 .yh-fields { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px ${space.xl}px; }
