@@ -184,7 +184,7 @@ jobs:
           cp -R ../bundle/tests/Browser/host/. .
           # What an editor sets up in the admin and a site that takes payments configures (Docs 8 of the guide).
           printf 'yiggle_hive:\n    commerce:\n        enabled: true\n' > config/packages/yiggle_hive.yaml
-          mysql -h 127.0.0.1 -uroot -proot su_fresh -e "INSERT INTO se_permissions (context, permissions, idRoles) SELECT contexts.context, 127, se_roles.id FROM se_roles CROSS JOIN (SELECT 'yiggle.hive.forms' AS context UNION ALL SELECT 'yiggle.hive.submissions' UNION ALL SELECT 'yiggle.hive.submissions_export' UNION ALL SELECT 'yiggle.hive.integrations' UNION ALL SELECT 'yiggle.hive.payment' UNION ALL SELECT 'yiggle.hive.shop_settings' UNION ALL SELECT 'yiggle.hive.processing') AS contexts ON DUPLICATE KEY UPDATE permissions = 127"
+          mysql -h 127.0.0.1 -uroot -proot su_fresh -e "INSERT INTO se_permissions (context, permissions, idRoles) SELECT contexts.context, 127, se_roles.id FROM se_roles CROSS JOIN (SELECT 'yiggle.hive.forms' AS context UNION ALL SELECT 'yiggle.hive.submissions' UNION ALL SELECT 'yiggle.hive.submissions_export' UNION ALL SELECT 'yiggle.hive.integrations' UNION ALL SELECT 'yiggle.hive.payment' UNION ALL SELECT 'yiggle.hive.shop_settings' UNION ALL SELECT 'yiggle.hive.processing') AS contexts WHERE TRUE ON DUPLICATE KEY UPDATE permissions = 127"
           # The specs set a strict CSP: the debug toolbar's scripts and the skeleton's CSS import would break it.
           sed -i 's/toolbar: true/toolbar: false/' config/packages/web_profiler.yaml
           sed -i "/import '.\/styles\/app.css';/d" assets/app.js
