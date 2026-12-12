@@ -63,7 +63,7 @@
     "ext-filter": "*",
     "ext-intl": "*",
     "ext-mbstring": "*",
-    "doctrine/collections": "^2.2",
+    "doctrine/collections": "^2.2 || ^3.0",
     "doctrine/migrations": "^3.8",
     "doctrine/persistence": "^3.4 || ^4.0",
     "psr/cache": "^2.0 || ^3.0",
