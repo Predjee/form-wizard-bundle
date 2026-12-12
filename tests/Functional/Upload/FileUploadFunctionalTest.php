@@ -122,7 +122,7 @@ final class FileUploadFunctionalTest extends FunctionalTestCase
         self::assertStringContainsString('attachment; filename=medical.pdf', (string) $this->client->getResponse()->headers->get('Content-Disposition'));
         self::assertStringStartsWith('%PDF', (string) $this->client->getInternalResponse()->getContent());
 
-        $this->expectOutputRegex('/NotFoundHttpException/');
+        $this->expectLoggedErrors('/NotFoundHttpException/');
         $this->client->request('GET', sprintf('/admin/api/hive/submissions/%s/files/%s', $submission->getUuid(), str_repeat('a', 32)));
         self::assertResponseStatusCodeSame(404);
     }

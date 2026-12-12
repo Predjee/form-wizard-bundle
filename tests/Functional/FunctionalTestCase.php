@@ -9,6 +9,7 @@ use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Yiggle\Hive\Tests\Kernel\MinimalTestKernel;
+use Yiggle\Hive\Tests\Support\Shared\RecordingLogger;
 
 abstract class FunctionalTestCase extends WebTestCase
 {
@@ -16,10 +17,16 @@ abstract class FunctionalTestCase extends WebTestCase
 
     protected KernelBrowser $client;
 
+    /**
+     * @var list<string>
+     */
+    private array $expectedErrors = [];
+
     protected function setUp(): void
     {
         self::ensureKernelShutdown();
         parent::setUp();
+        RecordingLogger::forget();
 
         $this->client = static::createClient();
 
@@ -28,6 +35,16 @@ abstract class FunctionalTestCase extends WebTestCase
         $this->em = $em;
 
         $this->createSchema();
+    }
+
+    #[\Override]
+    protected function assertPostConditions(): void
+    {
+        $logged = RecordingLogger::errors();
+        self::assertCount(\count($this->expectedErrors), $logged, 'Logged errors: ' . implode(' | ', $logged));
+        foreach ($this->expectedErrors as $i => $pattern) {
+            self::assertMatchesRegularExpression($pattern, $logged[$i]);
+        }
     }
 
     protected function tearDown(): void
@@ -47,6 +64,14 @@ abstract class FunctionalTestCase extends WebTestCase
             }
             restore_exception_handler();
         }
+    }
+
+    /**
+     * The test fails unless exactly these errors are logged, in this order; without this call, any logged error fails it.
+     */
+    protected function expectLoggedErrors(string ...$patterns): void
+    {
+        $this->expectedErrors = array_values($patterns);
     }
 
     #[\Override]

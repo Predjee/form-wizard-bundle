@@ -37,7 +37,7 @@ final class InvoiceDownloadFunctionalTest extends FunctionalTestCase
 
     public function testATamperedSignatureIsNotFound(): void
     {
-        $this->expectOutputRegex('/NotFoundHttpException/');
+        $this->expectLoggedErrors('/NotFoundHttpException/');
         $link = $this->link($this->issue('first'));
 
         $this->client->request('GET', preg_replace('/hive_sig=[^&]+/', 'hive_sig=' . str_repeat('A', 43), $link) ?? '');
@@ -47,7 +47,7 @@ final class InvoiceDownloadFunctionalTest extends FunctionalTestCase
 
     public function testAnotherOrdersInvoiceIsNotFound(): void
     {
-        $this->expectOutputRegex('/NotFoundHttpException/');
+        $this->expectLoggedErrors('/NotFoundHttpException/', '/NotFoundHttpException/');
         $mine = $this->issue('first');
         $theirs = $this->issue('second');
         $link = $this->link($mine);
@@ -65,7 +65,7 @@ final class InvoiceDownloadFunctionalTest extends FunctionalTestCase
 
     public function testAnExpiredLinkIsNotFound(): void
     {
-        $this->expectOutputRegex('/NotFoundHttpException/');
+        $this->expectLoggedErrors('/NotFoundHttpException/');
         $invoice = $this->issue('first');
         $signer = self::getContainer()->get('yiggle_hive.uri_signer');
         self::assertInstanceOf(UriSigner::class, $signer);

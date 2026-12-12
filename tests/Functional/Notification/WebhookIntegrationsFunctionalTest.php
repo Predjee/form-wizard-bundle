@@ -145,7 +145,7 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
     public function testAnUnknownWebhookIsNotFound(): void
     {
         $this->persistForm(self::URL);
-        $this->expectOutputRegex('/NotFoundHttpException.*\\n.*NotFoundHttpException/');
+        $this->expectLoggedErrors('/NotFoundHttpException/', '/NotFoundHttpException/');
 
         $this->client->request('POST', '/admin/api/hive/forms/form/webhooks/other/test');
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);

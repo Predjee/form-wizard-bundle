@@ -138,7 +138,7 @@ final class InboxListFunctionalTest extends FunctionalTestCase
             'CONTENT_TYPE' => 'application/json',
         ], content: '{"handled":true}');
         self::assertResponseStatusCodeSame(422);
-        $this->expectOutputRegex('/UnprocessableEntityHttpException/');
+        $this->expectLoggedErrors('/BadRequestHttpException/', '/UnprocessableEntityHttpException/');
     }
 
     public function testRowsCarryTheNameFromTheNameFields(): void

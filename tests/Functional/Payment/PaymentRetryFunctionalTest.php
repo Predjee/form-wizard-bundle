@@ -102,7 +102,7 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
     public function testUnsignedOrTamperedLinksAreNotFound(): void
     {
         $submission = $this->createSubmission(PaymentStatus::Failed);
-        $this->expectOutputRegex('/NotFoundHttpException/');
+        $this->expectLoggedErrors('/NotFoundHttpException/', '/NotFoundHttpException/');
 
         $this->client->request('GET', '/_hive/pay/' . $submission->getUuid());
         self::assertResponseStatusCodeSame(404);

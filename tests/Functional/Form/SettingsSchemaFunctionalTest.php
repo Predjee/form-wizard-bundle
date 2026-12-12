@@ -120,7 +120,7 @@ final class SettingsSchemaFunctionalTest extends FunctionalTestCase
 
     public function testAnUnknownScreenIsNotFound(): void
     {
-        $this->expectOutputRegex('/NotFoundHttpException/');
+        $this->expectLoggedErrors('/NotFoundHttpException/');
         $this->client->request('GET', '/admin/api/hive/settings-schema/no_such_screen');
 
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
