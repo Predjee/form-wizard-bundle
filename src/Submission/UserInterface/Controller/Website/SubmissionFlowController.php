@@ -35,7 +35,7 @@ final class SubmissionFlowController extends AbstractController
 
         $template = $request->headers->has('Turbo-Frame')
             ? '@YiggleHive/submission/flow/_widget.html.twig'
-            : '@YiggleHive/submission/flow/_widget_inner.html.twig';
+            : '@YiggleHive/submission/pages/form_flow_page.html.twig';
 
         return $this->render($template, [
             ...$result->viewData,

@@ -6,8 +6,17 @@ const t = (key, parameters) => translate(`yiggle_hive.settings.${key}`, paramete
 
 const MARKS = { changed: 'mark_changed', error: 'mark_error', attention: 'mark_attention' };
 
+// A sentence that cannot be formatted (a parameter missing while the editor types) leaves the entry without one.
+function summaryText(summary) {
+  try {
+    return summary ? translate(summary.key, summary.parameters) : null;
+  } catch {
+    return null;
+  }
+}
+
 function Entry({ entry, current, onJump }) {
-  const summary = entry.summary ? translate(entry.summary.key, entry.summary.parameters) : null;
+  const summary = summaryText(entry.summary);
 
   return h('li', null,
     h('a', {

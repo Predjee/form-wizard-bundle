@@ -16,6 +16,11 @@
         "fetch": "lazy",
         "enabled": true
       },
+      "frame-exit": {
+        "main": "controllers/submission/frame_exit_controller.js",
+        "fetch": "lazy",
+        "enabled": true
+      },
       "receipt-trigger": {
         "main": "controllers/pricing/receipt_trigger_controller.js",
         "fetch": "lazy",

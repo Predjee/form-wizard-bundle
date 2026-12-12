@@ -82,7 +82,7 @@ Every old name with its new one is in [Renamed names](#05-to-06-renamed-names).
    npm keeps a copied `file:` package that has no version, so remove it first; `npm install` alone leaves the old
    admin in place.
 8. **Website controllers.** In `assets/controllers.json`, rename the key `@yiggle/form-wizard-bundle` to
-   `@yiggle/hive-bundle`, then run `bin/console yiggle:hive:install` to add the new `step-focus` controller.
+   `@yiggle/hive-bundle`, then run `bin/console yiggle:hive:install` to add the new `step-focus` and `frame-exit` controllers.
 9. **Cron and deploy scripts.** Call the console commands by their new names (`yiggle:hive:purge`,
    `yiggle:hive:purge-uploads`, …).
 10. **Caches and workers.** Run `bin/console cache:clear`, restart the Messenger workers and run
@@ -213,6 +213,8 @@ left out unless the filter asks for them.
   an override of `_summary_details.html.twig` or `_receipt.html.twig` no longer changes it. Overrides of
   `_sidebar.html.twig`, `_receipt_mobile.html.twig` or the receipt stream pass `hiveForm` on to `_receipt.html.twig`,
   and a copy of `_sidebar.html.twig` adds the `#hive-receipt-announcer` live region.
+- **Own form variants.** `hive_form_attributes(formId, attr = {}, receipt = false)` wires the live receipt only when
+  asked: pass `hive_shows_receipt(hiveForm)` as `receipt`, as the bundle's `card` and `inline` variants do.
 - **Error summary.** A failed step shows `_error_summary.html.twig` above its fields, with the theme hooks
   `error_summary`, `error_summary_title`, `error_summary_list` and `error_summary_item`.
 - **Optional.** Set `"fetch": "lazy"` for the bundle's controllers in `assets/controllers.json`, so pages without a

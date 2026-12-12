@@ -38,6 +38,7 @@ export async function createPricedForm(page, title, options) {
     data: {
       title,
       status: 'online',
+      showReceipt: true,
       steps: [{
         id: randomUUID(),
         type: 'step',
@@ -68,7 +69,7 @@ export async function fetchForm(page, id) {
 }
 
 // Matches the nonce in host/templates/hive_browser_smoke.html.twig.
-const STRICT_CSP = "default-src 'self'; script-src 'self' 'nonce-hive-browser-smoke'; style-src 'self'; img-src 'self' data:";
+const STRICT_CSP = "default-src 'self'; script-src 'self' 'nonce-hive-browser-smoke'; style-src 'self' 'nonce-hive-browser-smoke'; img-src 'self' data:";
 
 /**
  * Serves the host smoke page under the strict content security policy and returns the violations the page reports.

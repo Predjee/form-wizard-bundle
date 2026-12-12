@@ -170,7 +170,7 @@ final readonly class SubmissionFlow
 
         return match ($outcome->type) {
             CompletionOutcomeType::Held => $this->heldResult($request, $hiveForm) ?? SubmissionFlowResult::notFound(),
-            CompletionOutcomeType::Redirect => SubmissionFlowResult::redirectOutOfFrame($request, (string) $outcome->redirectUrl),
+            CompletionOutcomeType::Redirect => SubmissionFlowResult::redirectOutOfFrame($request, $hiveForm, (string) $outcome->redirectUrl),
             default => SubmissionFlowResult::redirect($this->returnUrl->afterFinishing($request, $id)),
         };
     }
@@ -263,7 +263,7 @@ final readonly class SubmissionFlow
             null => null,
             HeldResultType::NotFound => SubmissionFlowResult::notFound(),
             HeldResultType::Forbidden => SubmissionFlowResult::response(new Response('', Response::HTTP_FORBIDDEN)),
-            HeldResultType::Redirect => SubmissionFlowResult::redirectOutOfFrame($request, (string) $held->redirectUrl),
+            HeldResultType::Redirect => SubmissionFlowResult::redirectOutOfFrame($request, $hiveForm, (string) $held->redirectUrl),
             HeldResultType::SoldOut => SubmissionFlowResult::unavailable($hiveForm, self::SOLD_OUT, Response::HTTP_CONFLICT),
             HeldResultType::Show => SubmissionFlowResult::completed($hiveForm, $held->summary, $hiveForm->getShowSummary(), $held->status, $held->retryToken),
         };

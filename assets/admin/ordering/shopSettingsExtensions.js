@@ -31,7 +31,7 @@ export function businessSummary(data) {
 export function taxSummary(data, server) {
   return {
     key: `${KEY}tax.summary`,
-    parameters: { ...(server?.parameters ?? {}), charges: data.taxStatus === CHARGED ? 'yes' : 'no' },
+    parameters: { country: '', ...(server?.parameters ?? {}), charges: data.taxStatus === CHARGED ? 'yes' : 'no' },
   };
 }
 

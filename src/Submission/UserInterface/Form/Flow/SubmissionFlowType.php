@@ -237,6 +237,6 @@ final class SubmissionFlowType extends AbstractFlowType
     private function hasVisiblePreviousStep(FormFlowCursor $cursor, FormInterface $hiveForm, DataStorageInterface $storage): bool
     {
         $visibility = $this->visibility($hiveForm, $storage->load());
-        return array_any(\array_slice($cursor->getSteps(), 0, $cursor->getStepIndex()), fn ($stepUuid): bool => $visibility->isStepVisible($stepUuid));
+        return array_any(\array_slice($cursor->getSteps(), 0, $cursor->getStepIndex()), fn (string $stepUuid): bool => $visibility->isStepVisible($stepUuid));
     }
 }

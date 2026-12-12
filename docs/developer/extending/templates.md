@@ -28,7 +28,7 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 | Template | Purpose |
 |---|---|
 | `submission/flow/_widget.html.twig` / `_widget_inner.html.twig` | Turbo frame and state switch (form, success, payment result) |
-| `submission/flow/variants/card.html.twig`, `inline.html.twig` | Layout of the form; build your own with `form_start(form, { attr: hive_form_attributes(formId) })` |
+| `submission/flow/variants/card.html.twig`, `inline.html.twig` | Layout of the form; build your own with `form_start(form, { attr: hive_form_attributes(formId, {}, hive_shows_receipt(hiveForm)) })` |
 | `submission/flow/_header.html.twig` | Progress segments and stepper |
 | `submission/flow/_step_intro.html.twig` | Step title (`hive_heading()`) and instruction |
 | `submission/flow/_error_summary.html.twig` | List of the step's errors after a failed validation, each linked to its field |
@@ -39,7 +39,8 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 | `submission/flow/_success.html.twig`, `_summary_details.html.twig`; `payment/flow/_payment_result.html.twig` | End states |
 | `submission/form/form_theme.html.twig` | Form theme; blocks `form_row`, `form_label`, `form_label_content`, `form_widget_simple`, `textarea_widget`, `choice_widget_collapsed`, `form_help`, `form_errors`, `choice_row`, `choice_widget_expanded`, `checkbox_row`, `hive_repeatable_group_row`, `hive_repeatable_row`, `hive_content_block_row`, `hive_file_upload_row`, `hive_width`, `hive_describedby`, `hive_condition_row_attributes` |
 | `payment/retry.html.twig` | Pay-again page, extends `theme.page_template` |
-| `shared/pages/_standalone.html.twig` | Page used when no `theme.page_template` is set; blocks `title`, `stylesheets`, `body` |
+| `submission/pages/form_flow_page.html.twig` | A step answered without Turbo (no JavaScript, or the finish button) as a page, extends `theme.page_template` |
+| `shared/pages/_standalone.html.twig` | Page used when no `theme.page_template` is set, also for a step answered without Turbo; blocks `title`, `stylesheets` (the bundle's `hive.css` by default), `body` |
 | `notification/mail/form_mail.html.twig`, `.txt.twig` | Mail, see [Mails](mails.md) |
 
 The templates, the form-theme blocks and the Twig functions on this page, the [JavaScript contract](#javascript-contract-keep-these-when-you-override)
@@ -55,7 +56,8 @@ and `on…` handlers out of your overrides and use a Stimulus controller instead
 - `hive_class(element, extra = '')` – hook class(es) + configured classes + `extra`.
 - `hive_width_class(width)` – `hive-col-N` + `classes.width_N`.
 - `hive_heading(offset = 0)` – `h2` (or the configured level) plus offset.
-- `hive_form_attributes(formId, attr = {})` – Stimulus wiring of the form.
+- `hive_form_attributes(formId, attr = {}, receipt = false)` – Stimulus wiring of the form; pass `receipt` as
+  `hive_shows_receipt(hiveForm)`, so the live receipt is wired only where the form shows one.
 - `hive_page_template()` – configured page template or null.
 - `hive_form_locale(hiveForm)` – the form's language, for `hive_money(currency, locale)`.
 - `amountMinor|hive_money(currency, locale = null)` – an amount in minor units with its currency's decimals:

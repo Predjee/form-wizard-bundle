@@ -38,7 +38,7 @@ test('the processing dashboard, the shop screens and the payment tab pass axe', 
   await expect(page.locator('[data-hive-screen="processing"]')).toBeVisible();
   await expectAccessible(page, '[data-hive-screen="processing"]', 'processing dashboard');
 
-  await page.goto('/admin/#/shop-settings/details');
+  await page.goto('/admin/#/shop-settings/details?id=shop');
   await expect(page.locator('[data-hive-screen="settings"]')).toBeVisible();
   await expectAccessible(page, '[data-hive-screen="settings"]', 'shop settings');
 

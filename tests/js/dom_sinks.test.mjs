@@ -3,10 +3,10 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-// HTML from strings and code from strings are XSS sinks.
+// HTML from strings, code from strings and navigation to a URL from a value (javascript: runs) are XSS sinks.
 const ASSETS = new URL('../../assets/', import.meta.url);
 const SOURCE = /\.(?:m?js|jsx|ts|tsx)$/;
-const SINKS = /\.(?:innerHTML|outerHTML)\b|\.insertAdjacentHTML\s*\(|\bdocument\.write(?:ln)?\s*\(|(?<![\w.])eval\s*\(|\bnew\s+Function\s*\(/;
+const SINKS = /\.(?:innerHTML|outerHTML)\b|\.insertAdjacentHTML\s*\(|\bdocument\.write(?:ln)?\s*\(|(?<![\w.])eval\s*\(|\bnew\s+Function\s*\(|\blocation\.(?:assign|replace)\s*\(|(?<!(?:const|let|var)\s+)\blocation(?:\.href)?\s*=(?!=)|\bwindow\.open\s*\(\s*[^'\s)]/;
 const REACT_SINK = /\bdangerouslySetInnerHTML\b/;
 
 // File => trimmed lines, each reviewed: say why the HTML cannot carry visitor input.
@@ -15,6 +15,15 @@ const ALLOWLIST = {
     'controllers/submission/repeatable_controller.js': [
         'const html = this.prototypeTarget.innerHTML.replaceAll("__name__", String(index))',
         'this.containerTarget.insertAdjacentHTML("beforeend", html)',
+    ],
+    // The URL comes from the server, which only leaves for http(s); the controller checks the protocol again.
+    'controllers/submission/frame_exit_controller.js': [
+        'window.location.assign(url.href)',
+    ],
+    // The preview link is signed by the bundle's own admin API, for its own website route.
+    'admin/form/FormPreviewToolbarAction.js': [
+        'tab.location.href = data.url;',
+        "window.open(data.url, '_blank', 'noopener');",
     ],
 };
 
@@ -50,6 +59,9 @@ test('the scanner detects every sink', () => {
         'document.write(value)',
         'eval(value)',
         'const run = new Function("return 1")',
+        'window.location.assign(value)',
+        'window.location.href = value',
+        'window.open(value)',
     ]) {
         assert.deepEqual(sinkLines(line, false), [line], line);
     }
@@ -57,4 +69,6 @@ test('the scanner detects every sink', () => {
     assert.deepEqual(sinkLines('<div dangerouslySetInnerHTML={{ __html: value }} />', true).length, 1);
     assert.deepEqual(sinkLines('<div dangerouslySetInnerHTML={{ __html: value }} />', false), []);
     assert.deepEqual(sinkLines('element.textContent = value; retrieval(value); this.evaluate(rule)', false), []);
+    assert.deepEqual(sinkLines("const tab = window.open('', '_blank'); if (location.href === value) {}", false), []);
+    assert.deepEqual(sinkLines('const location = error.location ?? {};', false), []);
 });

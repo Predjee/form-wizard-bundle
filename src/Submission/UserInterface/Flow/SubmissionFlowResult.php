@@ -46,16 +46,20 @@ final readonly class SubmissionFlowResult
     }
 
     /**
-     * Leaves the Turbo frame as well, because the target is usually another site (a payment provider).
+     * Sends the whole page to another site, usually a payment provider. A Turbo frame cannot follow such a redirect,
+     * so it gets a link that its frame-exit controller follows at once.
      */
-    public static function redirectOutOfFrame(Request $request, string $url): self
+    public static function redirectOutOfFrame(Request $request, FormInterface $hiveForm, string $url): self
     {
-        $response = new RedirectResponse($url, Response::HTTP_SEE_OTHER);
-        if ($request->headers->has('Turbo-Frame')) {
-            $response->headers->set('Turbo-Location', $url);
+        $scheme = strtolower((string) parse_url($url, \PHP_URL_SCHEME));
+        if (! \in_array($scheme, ['https', 'http'], true)) {
+            throw new \UnexpectedValueException('A form only leaves for an http or https address.');
+        }
+        if (! $request->headers->has('Turbo-Frame')) {
+            return self::redirect($url);
         }
 
-        return self::response($response);
+        return self::render($hiveForm, $hiveForm->getUuid(), null, null, false, $hiveForm->getRenderVariant()->template(), false, leaveTo: $url);
     }
 
     /**
@@ -94,6 +98,7 @@ final readonly class SubmissionFlowResult
         ?CompletionStatus $completionStatus = null,
         ?string $retryToken = null,
         ?string $unavailable = null,
+        ?string $leaveTo = null,
     ): self {
         return new self(false, null, [
             'hiveForm' => $hiveForm,
@@ -106,6 +111,7 @@ final readonly class SubmissionFlowResult
             'variantTemplate' => $variantTemplate,
             'showReceipt' => $showReceipt,
             'unavailable' => $unavailable,
+            'leaveTo' => $leaveTo,
         ], $status);
     }
 }

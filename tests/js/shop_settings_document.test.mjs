@@ -37,6 +37,8 @@ test('the tax sentence keeps the country name from the server', () => {
   assert.deepEqual(taxSummary({ taxStatus: 'not_charged' }, { parameters: { charges: 'yes', country: 'Netherlands' } }).parameters, {
     charges: 'no', country: 'Netherlands',
   });
+  // Without the server's sentence the summary still names a country, so "at the rates of {country}" can be formatted.
+  assert.deepEqual(taxSummary({ taxStatus: 'charged' }, null).parameters, { country: '', charges: 'yes' });
 });
 
 test('the invoice sentence shows the next number, or the server one while the format is not valid', () => {

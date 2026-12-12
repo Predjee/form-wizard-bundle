@@ -50,7 +50,7 @@ jobs:
       COMPOSER_NO_INTERACTION: '1'
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: bundle
 
@@ -84,8 +84,15 @@ jobs:
         working-directory: project
         run: |
           composer require symfony/asset-mapper symfony/doctrine-messenger --no-progress
-          sed -i "s|^    {% block style %}{% endblock %}|    {% block importmap %}{{ importmap('app') }}{% endblock %}\n&|" templates/base.html.twig
-          grep -q "importmap('app')" templates/base.html.twig
+          grep -q "importmap('app')" templates/base.html.twig || sed -i "s|^    {% block style %}{% endblock %}|    {% block importmap %}{{ importmap('app') }}{% endblock %}\n&|" templates/base.html.twig
+          test "$(grep -c '{% block importmap %}' templates/base.html.twig)" = 1 || { echo '::error::base.html.twig needs exactly one importmap block'; exit 1; }
+          php -r '
+            require "vendor/autoload.php";
+            $file = "config/packages/asset_mapper.yaml";
+            $config = Symfony\Component\Yaml\Yaml::parseFile($file);
+            $config["framework"]["asset_mapper"]["excluded_patterns"][] = "*/assets/admin/*";
+            file_put_contents($file, Symfony\Component\Yaml\Yaml::dump($config, 8, 4));
+          '
 
       - name: 'Docs 1: install the bundle'
         working-directory: project
@@ -160,6 +167,8 @@ jobs:
       - name: 'Docs 8: create, publish and submit a form'
         working-directory: project
         run: |
+          # The test fills in the form within a second; the spam guard's timing check would take it for a bot.
+          printf 'when@test:\n    yiggle_hive:\n        spam_protection:\n            min_seconds: 0\n' > config/packages/yiggle_hive_test.yaml
           jq '."autoload-dev"."psr-4"["Yiggle\\Hive\\Tests\\"] = "../bundle/tests/"' composer.json > composer.json.new
           mv composer.json.new composer.json
           composer dump-autoload
@@ -173,6 +182,12 @@ jobs:
           HIVE_BROWSER_BASE_URL: http://127.0.0.1:8000
         run: |
           cp -R ../bundle/tests/Browser/host/. .
+          # What an editor sets up in the admin and a site that takes payments configures (Docs 8 of the guide).
+          printf 'yiggle_hive:\n    commerce:\n        enabled: true\n' > config/packages/yiggle_hive.yaml
+          mysql -h 127.0.0.1 -uroot -proot su_fresh -e "INSERT INTO se_permissions (context, permissions, idRoles) SELECT contexts.context, 127, se_roles.id FROM se_roles CROSS JOIN (SELECT 'yiggle.hive.forms' AS context UNION ALL SELECT 'yiggle.hive.submissions' UNION ALL SELECT 'yiggle.hive.submissions_export' UNION ALL SELECT 'yiggle.hive.integrations' UNION ALL SELECT 'yiggle.hive.payment' UNION ALL SELECT 'yiggle.hive.shop_settings' UNION ALL SELECT 'yiggle.hive.processing') AS contexts ON DUPLICATE KEY UPDATE permissions = 127"
+          # The specs set a strict CSP: the debug toolbar's scripts and the skeleton's CSS import would break it.
+          sed -i 's/toolbar: true/toolbar: false/' config/packages/web_profiler.yaml
+          sed -i "/import '.\/styles\/app.css';/d" assets/app.js
           bin/console asset-map:compile
           bin/console cache:clear
           php -S 127.0.0.1:8000 -t public > ../php-server.log 2>&1 &
@@ -192,7 +207,7 @@ jobs:
 
       - name: Keep the browser report
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: browser-report
           path: |

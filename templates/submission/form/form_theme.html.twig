@@ -86,7 +86,9 @@
 
 {# Options of an expanded choice: the input sits inside its label (condition_controller hides that label). #}
 {%- block choice_widget_expanded -%}
-    <div class="{{ hive_class('choices', attr.class|default('')) }}">
+    {#- Keeps the other attributes, such as the live receipt's data-action that a priced choice carries. -#}
+    {%- set attr = attr|merge({ class: hive_class('choices', attr.class|default('')) }) -%}
+    <div {{ block('attributes') }}>
         {%- for child in form -%}
             <label class="{{ hive_class('choice') }}">
                 {{- form_widget(child, { attr: child.vars.attr|merge({ class: hive_class('choice_input', child.vars.attr.class|default('')) }) }) -}}

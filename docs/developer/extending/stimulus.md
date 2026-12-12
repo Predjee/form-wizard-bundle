@@ -11,6 +11,7 @@ build step ([ADR 013](../../adr/013-frontend-assets-per-context.md)). `bin/conso
 |------------|------------|--------|------|
 | `condition` | `yiggle--hive-bundle--condition` | eager | Shows and hides fields, steps and options as answers change. |
 | `field-validation` | `yiggle--hive-bundle--field-validation` | eager | Validates a field while the visitor types and when it loses focus, and shows the errors in `.hive-errors`. |
+| `frame-exit` | `yiggle--hive-bundle--frame-exit` | lazy | Takes the whole page to another site, such as the payment provider, when the form inside its Turbo frame finishes there; only http and https addresses. |
 | `receipt-trigger` | `yiggle--hive-bundle--receipt-trigger` | eager | Refreshes the receipt when a priced answer changes. Commerce only. |
 | `repeatable` | `hive-repeatable` | eager | Adds and removes rows of a repeatable group. |
 | `step-focus` | `yiggle--hive-bundle--step-focus` | eager | After a step change moves focus to the step heading, or to the error summary after a failed validation, and announces "Step x of y: title". |
@@ -28,7 +29,7 @@ Pass your controller to `hive_form_attributes()` in an overridden layout; it is 
 
 ```twig
 {# templates/bundles/YiggleHiveBundle/submission/flow/variants/card.html.twig #}
-{{ form_start(form, { attr: hive_form_attributes(formId, { 'data-controller': 'form-analytics' }) }) }}
+{{ form_start(form, { attr: hive_form_attributes(formId, { 'data-controller': 'form-analytics' }, hive_shows_receipt(hiveForm)) }) }}
 ```
 
 ```js
