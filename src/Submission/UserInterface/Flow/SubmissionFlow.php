@@ -115,7 +115,7 @@ final readonly class SubmissionFlow
         if ($this->completionState->consume($id)) {
             $summary = $this->completionState->getSummary($id);
 
-            return SubmissionFlowResult::completed($hiveForm, $summary, $summary !== null && $hiveForm->getShowSummary());
+            return SubmissionFlowResult::completed($hiveForm, $summary);
         }
 
         $unavailable = $preview ? null : $this->completion->unavailability($hiveForm);
@@ -222,9 +222,10 @@ final readonly class SubmissionFlow
      */
     private function finishPreview(Request $request, FormFlowInterface $flow, FormInterface $hiveForm, ReceiptInterface $receipt): SubmissionFlowResult
     {
+        $data = $this->answers($flow);
         $flow->getConfig()->getDataStorage()->clear();
         $this->prefill->forget($request, $hiveForm);
-        $this->completionState->markCompleted($hiveForm->getUuid(), $receipt);
+        $this->completion->completePreview($hiveForm, $data, $receipt);
 
         return SubmissionFlowResult::redirect($request->getSchemeAndHttpHost() . $request->getPathInfo());
     }
@@ -265,7 +266,7 @@ final readonly class SubmissionFlow
             HeldResultType::Forbidden => SubmissionFlowResult::response(new Response('', Response::HTTP_FORBIDDEN)),
             HeldResultType::Redirect => SubmissionFlowResult::redirectOutOfFrame($request, $hiveForm, (string) $held->redirectUrl),
             HeldResultType::SoldOut => SubmissionFlowResult::unavailable($hiveForm, self::SOLD_OUT, Response::HTTP_CONFLICT),
-            HeldResultType::Show => SubmissionFlowResult::completed($hiveForm, $held->summary, $hiveForm->getShowSummary(), $held->status, $held->retryToken),
+            HeldResultType::Show => SubmissionFlowResult::completed($hiveForm, $held->summary, $held->status, $held->retryToken),
         };
     }
 

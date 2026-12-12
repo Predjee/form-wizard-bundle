@@ -8,7 +8,7 @@
     {% elseif unavailable|default(null) %}
         {% include '@YiggleHive/submission/flow/_unavailable.html.twig' with { hiveForm: hiveForm, reason: unavailable } only %}
     {% elseif isCompleted %}
-        {% include '@YiggleHive/submission/flow/_success.html.twig' with { hiveForm: hiveForm, formId: formId, receipt: receipt } only %}
+        {% include '@YiggleHive/submission/flow/_success.html.twig' with { hiveForm: hiveForm, formId: formId, receipt: receipt, answers: answers|default(null) } only %}
     {% else %}
         {% form_theme form '@YiggleHive/submission/form/form_theme.html.twig' %}
 

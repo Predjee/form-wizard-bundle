@@ -213,6 +213,9 @@ left out unless the filter asks for them.
   an override of `_summary_details.html.twig` or `_receipt.html.twig` no longer changes it. Overrides of
   `_sidebar.html.twig`, `_receipt_mobile.html.twig` or the receipt stream pass `hiveForm` on to `_receipt.html.twig`,
   and a copy of `_sidebar.html.twig` adds the `#hive-receipt-announcer` live region.
+- **Summary on the thank-you step.** With *Show a summary on the final step* on, the success page also shows the
+  visitor's answers from `submission/flow/_answers.html.twig`. A copy of `_success.html.twig` includes it with the
+  new `answers` variable.
 - **Own form variants.** `hive_form_attributes(formId, attr = {}, receipt = false)` wires the live receipt only when
   asked: pass `hive_shows_receipt(hiveForm)` as `receipt`, as the bundle's `card` and `inline` variants do.
 - **Error summary.** A failed step shows `_error_summary.html.twig` above its fields, with the theme hooks

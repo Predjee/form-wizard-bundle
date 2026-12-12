@@ -37,6 +37,7 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 | `submission/flow/_sidebar.html.twig`; `pricing/flow/_receipt.html.twig`, `_receipt_mobile.html.twig` | Receipt of a form in progress (sidebar, mobile `<details>` and streams); renders the order summary |
 | `pricing/order_summary/_order_summary.html.twig` | Order summary, see [Order summary](#order-summary) |
 | `submission/flow/_success.html.twig`, `_summary_details.html.twig`; `payment/flow/_payment_result.html.twig` | End states |
+| `submission/flow/_answers.html.twig` | The visitor's answers per step on the thank-you step, when *Show a summary on the final step* is on; takes `answers` and `formId` |
 | `submission/form/form_theme.html.twig` | Form theme; blocks `form_row`, `form_label`, `form_label_content`, `form_widget_simple`, `textarea_widget`, `choice_widget_collapsed`, `form_help`, `form_errors`, `choice_row`, `choice_widget_expanded`, `checkbox_row`, `hive_repeatable_group_row`, `hive_repeatable_row`, `hive_content_block_row`, `hive_file_upload_row`, `hive_width`, `hive_describedby`, `hive_condition_row_attributes` |
 | `payment/retry.html.twig` | Pay-again page, extends `theme.page_template` |
 | `submission/pages/form_flow_page.html.twig` | A step answered without Turbo (no JavaScript, or the finish button) as a page, extends `theme.page_template` |
@@ -223,6 +224,13 @@ stay auto-escaped.
 | `summary_item_details` | `hive-summary-item-details` |
 | `summary_badge` | `hive-summary-badge` |
 | `summary_price` | `hive-summary-price` |
+| `answers` | `hive-answers` |
+| `answers_step` | `hive-answers-step` |
+| `answers_step_title` | `hive-answers-step-title` |
+| `answers_list` | `hive-answers-list` |
+| `answers_row` | `hive-answers-row` |
+| `answers_entries` | `hive-answers-entries` |
+| `answers_entry` | `hive-answers-entry` |
 | `page` | `hive-page` |
 | `page_card` | `hive-page-card` |
 | `page_title` | `hive-page-title` |

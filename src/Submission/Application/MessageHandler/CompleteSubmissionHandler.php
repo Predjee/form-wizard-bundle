@@ -39,11 +39,11 @@ final readonly class CompleteSubmissionHandler
             $this->eventDispatcher->dispatch(new SubmissionCompletedEvent($message->form, $submission));
             $this->bus->dispatch(new ProcessSubmission($submission->getUuid()));
 
-            return new CompletionResult($message->form->getUuid(), null);
+            return new CompletionResult($submission->getUuid(), null);
         }
 
         return new CompletionResult(
-            $message->form->getUuid(),
+            $submission->getUuid(),
             $this->completionGate->start($message->form, $submission),
         );
     }

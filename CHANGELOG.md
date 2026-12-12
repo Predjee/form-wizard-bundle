@@ -38,6 +38,8 @@ orders are experimental until 0.7 and off unless `commerce.enabled` is set.
   goes out and webhooks can receive `submission.cancelled`.
 - **Submissions keep their questions:** mails, webhooks, the inbox and the export show an answer under the question
   the person saw, also after the form changed.
+- **Summary on the thank-you step:** with *Show a summary on the final step* on, the visitor sees what they filled
+  in, per step, above the receipt of a form that costs money; a free form shows the summary alone.
 - **Places per option** and reservations while a payment is open (*12 of 50 taken, 3 awaiting payment*); a place can
   count each entry of a repeatable group, so a family of four takes four places.
 - **Field type *Country*** in the visitor's language.

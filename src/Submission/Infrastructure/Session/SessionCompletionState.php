@@ -6,9 +6,9 @@ namespace Yiggle\Hive\Submission\Infrastructure\Session;
 
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
-use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Submission\Application\Completion\CompletionStateInterface;
 use Yiggle\Hive\Submission\Application\Completion\CompletionStatus;
+use Yiggle\Hive\Submission\Application\Completion\CompletionSummary;
 
 /**
  * @internal Keeps the completion state in the visitor's session.
@@ -25,19 +25,19 @@ final readonly class SessionCompletionState implements CompletionStateInterface
     ) {
     }
 
-    public function markCompleted(string $formId, ?ReceiptInterface $receipt = null): void
+    public function markCompleted(string $formId, ?CompletionSummary $summary = null): void
     {
         $session = $this->requestStack->getSession();
         $session->set($this->key($formId), true);
 
-        if ($receipt !== null) {
-            $this->storeSummary($formId, $receipt);
+        if ($summary !== null) {
+            $this->storeSummary($formId, $summary);
         }
     }
 
-    public function storeSummary(string $formId, ReceiptInterface $receipt): void
+    public function storeSummary(string $formId, CompletionSummary $summary): void
     {
-        $this->requestStack->getSession()->set($this->key($formId) . self::DATA_SUFFIX, $receipt);
+        $this->requestStack->getSession()->set($this->key($formId) . self::DATA_SUFFIX, $summary);
     }
 
     public function markHeldResult(string $formId, string $submissionUuid, CompletionStatus $status): void
@@ -74,11 +74,11 @@ final readonly class SessionCompletionState implements CompletionStateInterface
         return \is_string($status) ? CompletionStatus::tryFrom($status) : null;
     }
 
-    public function getSummary(string $formId): ?ReceiptInterface
+    public function getSummary(string $formId): ?CompletionSummary
     {
         $data = $this->existingSession()?->get($this->key($formId) . self::DATA_SUFFIX);
 
-        return $data instanceof ReceiptInterface ? $data : null;
+        return $data instanceof CompletionSummary ? $data : null;
     }
 
     public function consume(string $formId): bool

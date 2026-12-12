@@ -80,6 +80,7 @@ yiggle_hive:
       error_summary: 'Please check these answers'
       remove_row: 'Remove row'
       summary:
+        title: Summary
         details_title: Details
     capacity:
       closed_title: 'Registration is closed'

@@ -1,0 +1,37 @@
+{#-
+    The answers on the thank-you step, per step. Variables: answers (AnswerSummary), formId.
+    Override by extending '@!YiggleHive/submission/flow/_answers.html.twig'.
+-#}
+{% trans_default_domain 'yiggle_hive' %}
+{% macro rows(questions) %}
+    <dl class="{{ hive_class('answers_list') }}">
+        {% for question in questions %}
+            <div class="{{ hive_class('answers_row') }}">
+                <dt>{{ question.label }}</dt>
+                <dd>
+                    {%- if question.isGroup() -%}
+                        <ol class="{{ hive_class('answers_entries') }}">
+                            {% for entry in question.entries %}
+                                <li class="{{ hive_class('answers_entry') }}">{{ _self.rows(entry) }}</li>
+                            {% endfor %}
+                        </ol>
+                    {%- else -%}
+                        {{ question.answer|nl2br }}
+                    {%- endif -%}
+                </dd>
+            </div>
+        {% endfor %}
+    </dl>
+{% endmacro %}
+
+<section class="{{ hive_class('answers') }}" aria-labelledby="hive-answers-{{ formId }}">
+    <{{ hive_heading(1) }} id="hive-answers-{{ formId }}" class="{{ hive_class('summary_title') }}">{{ 'yiggle_hive.submission.flow.summary.title'|trans }}</{{ hive_heading(1) }}>
+    {% for step in answers.steps %}
+        <section class="{{ hive_class('answers_step') }}">
+            {% if step.title is not empty %}
+                <{{ hive_heading(2) }} class="{{ hive_class('answers_step_title') }}">{{ step.title }}</{{ hive_heading(2) }}>
+            {% endif %}
+            {{ _self.rows(step.questions) }}
+        </section>
+    {% endfor %}
+</section>

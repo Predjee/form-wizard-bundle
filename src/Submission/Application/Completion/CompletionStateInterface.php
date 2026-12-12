@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\Application\Completion;
 
-use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
-
 /**
  * What a visitor's completed or held form needs to remember between requests.
  *
@@ -13,9 +11,9 @@ use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
  */
 interface CompletionStateInterface
 {
-    public function markCompleted(string $formId, ?ReceiptInterface $receipt = null): void;
+    public function markCompleted(string $formId, ?CompletionSummary $summary = null): void;
 
-    public function storeSummary(string $formId, ReceiptInterface $receipt): void;
+    public function storeSummary(string $formId, CompletionSummary $summary): void;
 
     public function markHeldResult(string $formId, string $submissionUuid, CompletionStatus $status): void;
 
@@ -25,7 +23,7 @@ interface CompletionStateInterface
 
     public function consumeHeldStatus(string $formId): ?CompletionStatus;
 
-    public function getSummary(string $formId): ?ReceiptInterface;
+    public function getSummary(string $formId): ?CompletionSummary;
 
     /**
      * Whether the form was just completed; forgets that it was.
