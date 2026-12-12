@@ -19,7 +19,7 @@ Receipts, mails, invoices and the admin use that name: *VAT 21%* and *Subtotal e
 
 ## EU VAT
 
-What you sell, who buys and where they are decide the VAT, as [Building forms](building-forms.md#payments) explains per
+What you sell, who buys and where they are decide the VAT, as [Payments](payments.md) explains per
 answer on the *Payment* tab: your VAT at home, the customer's VAT once you are above the EU threshold, a reverse charge
 for businesses with a valid VAT number. Outside the EU, products you send are an export at 0%; something digital and an
 online event carry your VAT unless you are registered in the customer's country.

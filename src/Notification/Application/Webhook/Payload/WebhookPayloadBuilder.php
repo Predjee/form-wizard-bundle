@@ -17,7 +17,7 @@ use Yiggle\Hive\Submission\Domain\Answer\Answers;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * The JSON document a webhook receives; its schema is documented in docs/user/building-forms.md.
+ * The JSON document a webhook receives; its schema is documented in docs/user/integrations.md.
  *
  * @internal
  */

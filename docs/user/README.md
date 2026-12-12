@@ -9,7 +9,7 @@
 | [Configuration](configuration.md) | Every option, when to change it, mail and upload storage |
 | [Styling](styling.md) | Colours and sizes you can change, how your CSS wins, what stays stable |
 | [Form overview](form-overview.md) | The *Overview* tab of a form: status, registrations, latest submissions, warnings |
-| [Building forms](building-forms.md) | Steps, fields, repeatable groups, conditions, mails, prices |
+| [Building forms](building-forms.md) | Steps, fields, repeatable groups, conditions, mails, places |
 | [Integrations](integrations.md) | Sending submissions to other systems (webhooks), test messages, secrets, payload |
 | [Submissions](submissions.md) | List, detail, export filters, retention and purging |
 | [Permissions per form](form-permissions.md) | Limiting a form, its submissions and exports to the roles of one team |
@@ -24,6 +24,7 @@ settings and PHP contract may still change in a release, with the steps in [UPGR
 
 | Page | Covers |
 |------|--------|
+| [Payments](payments.md) | Prices, paying online or offline, VAT on a form, discount codes, what happens to a payment |
 | [Shop settings](shop-settings.md) | Business details, tax status and invoice numbers for forms that take payments |
 | [Tax](tax.md) | Which tax rules apply to your shop: EU VAT or your own rates, and where you set them up |
 | [Invoices](invoices.md) | Turning invoices on, what an invoice holds, credit notes, numbering |

@@ -112,7 +112,8 @@ bin/adminconsole sulu:admin:update-build
 ```
 
 Answer `n` when the build asks to overwrite `webpack.config.js` and `package.json`. Rebuild after every bundle update;
-run `npm install` in `assets/admin` first so the copy in `node_modules` is refreshed. If you commit the build
+remove the copy in `node_modules` first (`rm -rf node_modules/@yiggle && npm install` in `assets/admin`): npm
+keeps a copied `file:` package without a version, so `npm install` alone leaves the old admin in place. If you commit the build
 (`public/build/admin`), production needs no Node.js.
 
 ## 4. Enable the website controllers

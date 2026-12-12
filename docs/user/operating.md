@@ -65,7 +65,7 @@ bin/console messenger:failed:retry
 | Visitors are rejected as too fast | Autofill finishes the form within `min_seconds`. | Lower `spam_protection.min_seconds`. |
 | The form shows nothing on the page | The form is a draft, closed or full, or the Stimulus controllers are not enabled. | Set the status to *Online*; check *Registrations protection*; check `assets/controllers.json`. |
 | Conditional fields never appear | The `condition` controller is not loaded. | Enable it in `assets/controllers.json`. |
-| The admin misses the Yiggle Hive screens or shows old ones | The admin was not rebuilt after an update. | `npm install` in `assets/admin`, then `bin/adminconsole sulu:admin:update-build`. |
+| The admin misses the Yiggle Hive screens or shows old ones | The admin was not rebuilt after an update, or npm kept its old copy of the admin package. | `rm -rf node_modules/@yiggle && npm install` in `assets/admin`, then `bin/adminconsole sulu:admin:update-build`. |
 | Uploads fail for larger files | PHP limits are below the field's limit. | Raise `upload_max_filesize` and `post_max_size`. |
 | A webhook keeps failing | The receiver answers non-`2xx`, is slow (> 10 s) or redirects. | See **Connections** on the form's *Settings* tab and use *Send test message*; ask the receiver to answer `2xx` quickly ([Integrations](integrations.md)). |
 | A registration is *Over the limit* | Its payment completed after the reservation time (`capacity.reservation_minutes`), for example by bank transfer, and the places were taken by then. | Make room (raise the maximum or an option's *Places*) or cancel and refund the registration. To prevent it, offer only ways of paying that finish within the reservation time in your provider's dashboard. |

@@ -114,7 +114,7 @@ dashboard shows it.
 
 For a service, products you send or something digital, a business customer in another EU country who gives a valid VAT
 number pays no VAT: the VAT is reverse-charged (see
-[What is sold, who buys and where](building-forms.md#what-is-sold-who-buys-and-where)). A VAT number is always checked
+[What is sold, who buys and where](payments.md#what-is-sold-who-buys-and-where)). A VAT number is always checked
 for its format: it starts with the country code (Greece uses `EL`) and has the length and characters that country
 issues. The register is only asked where the number can change the VAT, never for a ticket or products collected. A number in the wrong
 format stops the step with "Enter a valid VAT number, starting with the country code".
