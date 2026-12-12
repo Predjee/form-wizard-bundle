@@ -99,6 +99,8 @@ orders are experimental until 0.7 and off unless `commerce.enabled` is set.
 - A refused save shows its reason in the admin; a visitor refused for sending too many forms sees why.
 - Logs no longer hold visitors' IP addresses.
 - The container builds when `SuluAdminBundle` is registered before this bundle.
+- `make:hive-field-type` writes the field type's name where the builder reads it, so a new type is named in the
+  palette.
 
 ### Money (experimental)
 
