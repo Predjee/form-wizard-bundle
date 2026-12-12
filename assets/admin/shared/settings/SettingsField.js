@@ -87,7 +87,7 @@ export default function SettingsField({ field, suluEntry, formStore, formInspect
   }
 
   return h('div', { className, style, 'data-field': field.name },
-    field.label ? h('label', { className: 'yh-label', htmlFor: id }, field.label, field.required ? ' *' : null) : null,
+    field.label ? h('label', { className: 'yh-label', htmlFor: `/${field.name}` }, field.label, field.required ? ' *' : null) : null,
     h('div', { id: `${id}-control`, 'aria-describedby': describedBy },
       h(FieldType, {
         data: formStore.data,
@@ -113,4 +113,3 @@ export default function SettingsField({ field, suluEntry, formStore, formInspect
     ...after);
 }
 
-export { fieldId };

@@ -96,6 +96,9 @@ export async function withStrictCsp(page) {
 export async function expectAccessible(page, selector, state) {
   const { violations } = await new AxeBuilder({ page })
     .include(selector)
+    // Drawn by Sulu inside our screens, not by us: CKEditor's toolbar and Sulu icons named by their icon class.
+    .exclude('.ck-toolbar')
+    .exclude('[aria-label^="su-"]')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
   const blocking = violations.filter(({ impact }) => impact === 'serious' || impact === 'critical');

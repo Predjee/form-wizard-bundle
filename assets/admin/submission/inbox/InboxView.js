@@ -376,7 +376,7 @@ class InboxView extends React.Component {
             role: 'listbox',
             tabIndex: 0,
             'aria-label': t('list'),
-            'aria-controls': 'hive-inbox-pane',
+            'aria-controls': this.showPane ? 'hive-inbox-pane' : undefined,
             'aria-activedescendant': this.activeId ? this.optionId(this.activeId) : undefined,
             'aria-busy': this.loading ? 'true' : undefined,
             className: 'hive-inbox__rows',
@@ -416,9 +416,13 @@ class InboxView extends React.Component {
       : this.rows.length > 0 ? h('p', { className: 'hive-inbox__hint' }, t('pick_someone')) : null);
   }
 
-  render() {
+  get showPane() {
     // Without anyone in the list there is nobody to pick, so no empty pane next to the empty state.
-    const showPane = this.narrow ? this.selectedId !== null : this.selectedId !== null || this.rows.length > 0;
+    return this.narrow ? this.selectedId !== null : this.selectedId !== null || this.rows.length > 0;
+  }
+
+  render() {
+    const showPane = this.showPane;
     const showList = !this.narrow || this.selectedId === null;
 
     return h(React.Fragment, null,

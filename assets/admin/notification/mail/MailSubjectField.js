@@ -27,12 +27,12 @@ export default class MailSubjectField extends React.Component {
   };
 
   render() {
-    const { disabled, formInspector, onChange, onFinish, value } = this.props;
+    const { dataPath, disabled, formInspector, onChange, onFinish, value } = this.props;
 
     return h(
       'div',
       { style },
-      h(Input, { disabled: !!disabled, inputRef: this.setInput, onBlur: onFinish, onChange, value: value ?? '' }),
+      h(Input, { id: dataPath, disabled: !!disabled, inputRef: this.setInput, onBlur: onFinish, onChange, value: value ?? '' }),
       h(VariablePicker, { formInspector, onInsert: this.handleInsert }),
     );
   }

@@ -1,7 +1,7 @@
 // Design tokens for every Yiggle Hive admin screen, in the Yiggle Hive brand.
 export const color = {
   ink: '#0F172A',
-  muted: '#64748B',
+  muted: '#5B6B82',
   // Icons, placeholders and dividers only: below AA as text.
   faint: '#94A3B8',
   paper: '#FFFFFF',
@@ -40,7 +40,7 @@ export const avatarColors = ['#FDE7B5', '#D6E9FF', '#DCF2E3', '#F6DDE8', '#E6E1F
  */
 export const textOn = {
   ink: ['paper', 'canvas', 'sunk', 'accent', 'accentWash', 'okWash', 'waitWash', 'badWash', 'infoWash', ...avatarColors],
-  muted: ['paper', 'canvas'],
+  muted: ['paper', 'canvas', 'sunk'],
   paper: ['ink', 'accentInk', 'ok', 'bad', 'info'],
   accentInk: ['paper', 'canvas', 'accentWash'],
   ok: ['paper', 'okWash'],

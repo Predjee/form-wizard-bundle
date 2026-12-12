@@ -5,7 +5,6 @@ import { translate } from 'sulu-admin-bundle/utils';
 import { MoneyInput } from '../shared/ui';
 import { parseAmount } from '../shared/ui/money';
 import { ensureUiStyles } from '../shared/ui/uiStyles';
-import { fieldId } from '../shared/settings/SettingsField';
 
 const h = React.createElement;
 const LABEL = 'yiggle_hive.commerce.discount_codes.';
@@ -18,7 +17,7 @@ const amountOf = (value) => (typeof value === 'number' ? value : parseAmount(val
  */
 function DiscountAmountField({ dataPath, disabled, error, formInspector, onChange, onFinish, schemaOptions, value }) {
   ensureUiStyles();
-  const id = fieldId(dataPath.replace(/^\//, ''));
+  const id = dataPath;
   const percentage = formInspector.getValueByPath('/type') !== 'fixed';
   const label = h('label', { className: 'yh-label', htmlFor: id },
     translate(LABEL + (percentage ? 'amount_percentage' : 'amount_fixed')), ' *');

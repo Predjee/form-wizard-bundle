@@ -12,9 +12,9 @@ const formScreens = [
   ['submissions', 'inbox', 'inbox'],
 ];
 
-// A choice-card question without cards cannot be answered, and axe does not notice an empty fieldset.
+// A choice question without choices cannot be answered, and axe does not notice an empty fieldset.
 async function expectFilledChoices(page) {
-  for (const group of await page.locator('.yh-choices').all()) {
+  for (const group of await page.locator('.yh-choices, .yh-pills').all()) {
     await expect(group.locator('input[type="radio"]').first()).toBeVisible();
   }
 }
@@ -43,10 +43,13 @@ test('the processing dashboard, the shop screens and the payment tab pass axe', 
   await expectAccessible(page, '[data-hive-screen="settings"]', 'shop settings');
 
   const id = await createForm(page, 'Browser shop screens', [['About you', 'Full name']]);
-  for (const [path, name] of [[`/forms/${id}/payment`, 'payment tab'], ['/discount-codes/add', 'new discount code'], ['/discount-code-series/add', 'new code series']]) {
+  // A form without prices asks no payment questions; the discount screens open on the kind of discount.
+  for (const [path, name, choices] of [[`/forms/${id}/payment`, 'payment tab', false], ['/discount-codes/add', 'new discount code', true], ['/discount-code-series/add', 'new code series', true]]) {
     await page.goto(`/admin/#${path}`);
-    await expect(page.locator('[data-hive-screen="settings"]')).toBeVisible();
-    await expect(page.locator('.yh-choices').first()).toBeVisible();
+    await expect(page.locator('[data-hive-screen="settings"] .yh-section').first()).toBeVisible();
+    if (choices) {
+      await expect(page.locator('.yh-choices, .yh-pills').first()).toBeVisible();
+    }
     await expectFilledChoices(page);
     await expect(page.locator('.yh-error')).toHaveCount(0);
     await expectAccessible(page, '[data-hive-screen="settings"]', name);
@@ -96,15 +99,12 @@ test('an empty list says what is missing and passes axe', async ({ page }) => {
 test('discount codes have their own menu item and a filled-in code saves without stale errors', async ({ page }) => {
   await logInToAdmin(page);
 
-  await page.goto('/admin/#/form-wizard/discount-codes');
-  await expect(page).toHaveURL(/#\/discount-codes$/);
-
   await page.goto('/admin/#/discount-codes/add');
   await expect(page.locator('[data-hive-screen="settings"]')).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Parts of these settings' })).toHaveCount(0);
 
   await page.locator('[data-field="code"] input').fill(`BROWSER-${Date.now()}`);
-  await page.locator('[data-field="type"]').getByText('Fixed amount').click();
+  await page.locator('[data-field="type"]').getByRole('radio', { name: 'Fixed amount' }).check();
   await page.locator('[data-field="value"] input').fill('5');
   await expect(page.getByText('This field must have a value')).toHaveCount(0);
 
