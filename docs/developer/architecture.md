@@ -286,6 +286,11 @@ text). The base components (`Button`, `ViewChips`, `FilterTokens`, `Popover`, `C
 `Switch`, `ChoiceCards`, `Note`, `Icon`) add one stylesheet to the page on first use for hover, focus, motion and narrow
 screens, and switch motion off under `prefers-reduced-motion`. No colour is written outside `tokens.js`.
 
+Every dialog is a Hive `Dialog` (a title, its content, *Cancel* and an optional confirm button) on `DialogFrame`: a
+labelled `role="dialog"` with `aria-modal`, Tab kept inside, Escape to cancel and focus given back on close. Sulu's own
+`Dialog` is not used, because it has no dialog role; controls inside a dialog are Hive's native ones, since Sulu's
+popovers open below it.
+
 Money screens use three more parts of that kit ([ADR 020](../adr/020-frontend-contract.md) rules 11 to 13):
 
 - `MoneyText` shows an amount in minor units (cents for the euro) with the currency and locale the server sends. `money.js` builds the exact decimal string and lets `Intl` format it, so no float ever holds money.

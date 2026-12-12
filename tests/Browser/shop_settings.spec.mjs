@@ -29,14 +29,14 @@ test('an administrator adds and removes a VAT rate with the keyboard only', asyn
   test.skip(before.categories?.length === 0, 'The seller country has no VAT rates.');
 
   await page.goto('/admin/#/shop-settings/details');
-  await expect(page.getByText(/You charge VAT|You do not charge VAT/)).toBeVisible();
+  await expect(page.getByText(/You charge tax|You do not charge tax/).first()).toBeVisible();
 
-  // The index jumps to the VAT section; the rates sit right below its switch.
+  // The index jumps to the tax section; the rates sit right below its switch.
   await tabTo(page, () => document.activeElement?.closest('nav') !== null
-    && /^VAT/.test(document.activeElement?.textContent ?? ''), 'The VAT entry in the index');
+    && /^Tax/.test(document.activeElement?.textContent ?? ''), 'The tax entry in the index');
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('switch', { name: 'You charge VAT' })).toBeVisible();
-  const rates = page.getByRole('group', { name: /VAT rates in/ });
+  await expect(page.getByRole('switch', { name: 'You charge tax' })).toBeVisible();
+  const rates = page.getByRole('group', { name: /Tax rates in/ });
   await expect(rates).toBeVisible();
 
   await tabTo(page, () => document.activeElement?.textContent === 'Add rate', 'The add rate button');

@@ -1,7 +1,7 @@
 import React from 'react';
 import { observer } from 'mobx-react';
 import { computed, toJS } from 'mobx';
-import { Button, Dialog, DropdownButton, Form, Icon, Input } from 'sulu-admin-bundle/components';
+import { Button, DropdownButton, Form, Icon, Input } from 'sulu-admin-bundle/components';
 import { Renderer } from 'sulu-admin-bundle/containers';
 // Sulu does not re-export TextArea from its components index.
 import TextArea from 'sulu-admin-bundle/components/TextArea';
@@ -30,7 +30,7 @@ import { memoizeLast } from './memoizeLast';
 import { onSaveResult } from '../../shared/saveErrors';
 import { fieldTypeSchema } from './settingsGroups';
 import { uuidV7 } from './uuid';
-import { Badge, Button as HiveButton, EmptyState, Icon as HiveIcon, SectionHeader, buttonAttributes, formatDecimalMoney } from '../../shared/ui';
+import { Badge, Button as HiveButton, Dialog, EmptyState, Icon as HiveIcon, SectionHeader, buttonAttributes, formatDecimalMoney } from '../../shared/ui';
 import { color, visuallyHidden } from '../../shared/ui/tokens';
 import { ensureBuilderStyles } from './builderStyles';
 import { FieldTile } from './BuilderVisuals';

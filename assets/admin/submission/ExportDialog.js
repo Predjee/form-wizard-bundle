@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Dialog, Loader } from 'sulu-admin-bundle/components';
+import { Loader } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
 import { VALUE_INPUT } from '../form/conditionSources';
-import { Button, PillChoices, Select, SentenceRow, color, fontSize, radius, space } from '../shared/ui';
+import { Button, Dialog, PillChoices, Select, SentenceRow, color, fontSize, radius, space } from '../shared/ui';
 
 const h = React.createElement;
 const t = (key) => translate(`yiggle_hive.submission.export.${key}`);
@@ -227,7 +227,6 @@ export default function ExportDialog({ formId, open, loading, onCancel, onConfir
   return h(
     Dialog,
     {
-      align: 'left',
       cancelText: translate('sulu_admin.cancel'),
       confirmDisabled: !options || !complete || !periodValid,
       confirmLoading: loading,
@@ -237,6 +236,7 @@ export default function ExportDialog({ formId, open, loading, onCancel, onConfir
       open,
       size: 'large',
       title: t('dialog_title'),
+      describedByContent: false,
     },
     body,
   );

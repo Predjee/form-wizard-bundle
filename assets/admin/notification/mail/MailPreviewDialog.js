@@ -1,11 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { toJS } from 'mobx';
-import { Checkbox, Dialog, Input, SingleSelect } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
 import { earlierSources, sourceKey } from '../../form/conditionSources';
 import { fieldType } from './mailVariables';
 import { isSatisfied } from '../../shared/condition_rules.js';
-import { color, fontSize, space } from '../../shared/ui/tokens';
+import { Dialog, Select, Switch, color, fontSize, space } from '../../shared/ui';
 
 const h = React.createElement;
 const t = (key) => translate(`yiggle_hive.mail.preview.${key}`);
@@ -28,12 +27,14 @@ const strip = (html) => {
   return text.length > 90 ? `${text.slice(0, 89)}…` : text;
 };
 
+const answerId = (source) => `yh-mail-preview-${source.key.replace(/[^A-Za-z0-9_-]/g, '-')}`;
+
 const hasRules = (conditions) => conditions && Array.isArray(conditions.rules) && conditions.rules.length > 0;
 
-function AnswerInput({ source, value, onChange }) {
+function AnswerInput({ id, source, value, onChange }) {
   const type = fieldType(source.type);
   if (type?.operators?.includes('is_checked')) {
-    return h(Checkbox, { checked: value === true, onChange: (checked) => onChange(checked) }, tc('yes'));
+    return h(Switch, { id, checked: value === true, labelId: `${id}-label`, onChange: (checked) => onChange(checked) });
   }
 
   const options = type?.values === 'yes_no'
@@ -43,14 +44,16 @@ function AnswerInput({ source, value, onChange }) {
       .map((option) => ({ value: String(option.value), label: option.label || String(option.value) }));
 
   if (options.length > 0) {
-    return h(
-      SingleSelect,
-      { onChange, value: value ?? undefined },
-      options.map((option) => h(SingleSelect.Option, { key: option.value, value: option.value }, option.label)),
-    );
+    return h(Select, { id, value: value ?? null, items: options, placeholder: tc('choose_value'), onChange });
   }
 
-  return h(Input, { onChange: (next) => onChange(next ?? null), placeholder: tc('choose_value'), value: value ?? '' });
+  return h('input', {
+    id,
+    className: 'yh-input',
+    placeholder: tc('choose_value'),
+    value: value ?? '',
+    onChange: (event) => onChange(event.target.value === '' ? null : event.target.value),
+  });
 }
 
 // Evaluates the same rules as the server (shared condition_rules.js) on example answers, before saving.
@@ -89,14 +92,14 @@ export default function MailPreviewDialog({ data, open, onClose }) {
 
   return h(
     Dialog,
-    { cancelText: translate('sulu_admin.close'), confirmText: t('reset'), onCancel: onClose, onConfirm: () => setAnswers({}), open, size: 'large', title: t('title') },
+    { cancelText: translate('sulu_admin.close'), confirmText: t('reset'), onCancel: onClose, onConfirm: () => setAnswers({}), open, size: 'large', title: t('title'), describedByContent: false },
     h('p', { style: styles.intro }, used.length > 0 ? t('intro') : t('no_rules')),
     used.length > 0 && h(
       'div',
       { style: styles.grid },
       ...used.flatMap((source) => [
-        h('span', { key: `l-${source.key}` }, source.label),
-        h('div', { key: `i-${source.key}` }, h(AnswerInput, { source, value: answers[source.key], onChange: (value) => setAnswers({ ...answers, [source.key]: value }) })),
+        h('label', { key: `l-${source.key}`, id: `${answerId(source)}-label`, htmlFor: answerId(source) }, source.label),
+        h('div', { key: `i-${source.key}` }, h(AnswerInput, { id: answerId(source), source, value: answers[source.key], onChange: (value) => setAnswers({ ...answers, [source.key]: value }) })),
       ]),
     ),
     h('h3', { style: styles.heading }, t('receivers')),
