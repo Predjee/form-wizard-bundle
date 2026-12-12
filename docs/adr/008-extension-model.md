@@ -2,7 +2,9 @@
 
 ## Status
 
-Accepted (2026-11-27)
+Accepted (2026-11-27). Points 1 (the field type contract) and 3 (replaceable models) are amended by
+[ADR 030](030-target-architecture-before-1-0.md): field types are built from parts, and a host keeps own data in
+an entity of its own instead of replacing the form or submission model.
 
 ## Context
 

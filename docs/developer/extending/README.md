@@ -3,8 +3,10 @@
 > **Who is this for:** developers adding behaviour without modifying the bundle.
 > **What you will know:** which extension points exist, which `@api` types each uses and how it is registered.
 
+New here? [Getting started](../getting-started.md) builds one extension end to end.
+
 You extend the bundle in five ways only: attributes for plug-ins with a key, autoconfigured interfaces, service
-aliases, object configuration for own data, and template overrides ([ADR 008](../../adr/008-extension-model.md)).
+aliases, entities of your own for own data, and template overrides ([ADR 008](../../adr/008-extension-model.md)).
 Every type on these pages is `@api` and keeps its signature within a minor version
 ([ADR 005](../../adr/005-public-api-boundary.md)). Interfaces you implement, such as field types and form
 kinds, get no new methods outside a major release unless the matching `Abstract*` class supplies them. Interfaces
@@ -17,7 +19,7 @@ extending a class that is not `Base*` or `Abstract*`, is unsupported and may bre
 | Add an input type editors can pick | [Field types](field-types.md) | `#[AsFieldType('key')]` |
 | Add a kind of form with its own field types, steps and admin list | [Form kinds](form-kinds.md) | `#[AsFormKind('key')]` |
 | Fill a choice field's options and prices from a catalogue | [Option sources](option-sources.md) | `#[AsOptionSource('key')]` |
-| Store and edit own data on forms or submissions | [Own data](own-data.md) | `objects.*.model`, autoconfigured interfaces |
+| Store and edit own data on forms or submissions | [Own data](own-data.md) | Own entity, autoconfigured interfaces |
 | React to a submission or payment | [Events](events.md) | `#[AsEventListener]` |
 | Hold a submission until an approval or check | [Completion gates](completion-gates.md) | Service alias |
 | Count stock kept elsewhere, with places held while a payment is open | [Availability and reservations](availability.md) | Autoconfigured interface |

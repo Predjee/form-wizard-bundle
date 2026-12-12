@@ -106,7 +106,7 @@ step in full, including the cron lines for shared hosting.
 | Guide | For |
 |-------|-----|
 | [User guide](https://github.com/Predjee/form-wizard-bundle/blob/main/docs/user/README.md) | Installing, configuring, building forms, submissions and operating |
-| [Developer guide](https://github.com/Predjee/form-wizard-bundle/blob/main/docs/developer/README.md) | Architecture, extension points, reference and testing |
+| [Developer guide](https://github.com/Predjee/form-wizard-bundle/blob/main/docs/developer/README.md) | Your first extension in fifteen minutes, every extension point, reference and testing |
 | [Architecture decisions](https://github.com/Predjee/form-wizard-bundle/blob/main/docs/adr/README.md) | Why the bundle is built the way it is |
 | [UPGRADE](https://github.com/Predjee/form-wizard-bundle/blob/main/UPGRADE.md) | Steps for every release |
 | [CHANGELOG](https://github.com/Predjee/form-wizard-bundle/blob/main/CHANGELOG.md) | What changed in every release |
@@ -119,7 +119,7 @@ composer qa
 ```
 
 `composer qa` runs ECS, the dependency analyser, Rector, Deptrac, PHPStan, PHPUnit and the JavaScript tests. How the tests are set up is in
-[Testing](https://github.com/Predjee/form-wizard-bundle/blob/main/docs/developer/testing.md).
+[Contributing](https://github.com/Predjee/form-wizard-bundle/blob/main/CONTRIBUTING.md#how-the-bundle-tests-itself).
 
 ## License
 

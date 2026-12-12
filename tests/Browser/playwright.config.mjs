@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// Browser smoke tests against a running Sulu project with the bundle installed (docs/developer/testing.md).
+// Browser smoke tests against a running Sulu project with the bundle installed (CONTRIBUTING.md).
 export default defineConfig({
   testDir: '.',
   testMatch: '*.spec.mjs',

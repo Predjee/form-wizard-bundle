@@ -37,6 +37,7 @@ final class PublicApiTest extends TestCase
         'docs/developer/extending/*.md' => null,
         'docs/developer/reference.md' => null,
         'docs/developer/testing.md' => null,
+        'docs/developer/getting-started.md' => null,
         'UPGRADE.md' => '## 0.4 to 0.5: reference',
     ];
 

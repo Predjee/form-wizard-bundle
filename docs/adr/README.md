@@ -18,7 +18,7 @@ reopen settled questions without new arguments.
 | [005](005-public-api-boundary.md) | Mark every type `@api` or `@internal` and let a test keep `@api` signatures closed | Accepted | all |
 | [006](006-security-model.md) | Treat every website request as untrusted visitor input and secure each surface on the server | Accepted | `Submission`, `Upload`, `Commerce`, `Mail`, `Webhook`, `Form` |
 | [007](007-bounded-contexts-as-vertical-slices.md) | Split the bundle into bounded contexts as vertical slices with one-way dependencies | Accepted | all |
-| [008](008-extension-model.md) | Extend the bundle through attributes, autoconfigured interfaces, replaceable models and template overrides only | Accepted | `Form`, `Submission`, `Mail`, `Commerce`, `Shared` |
+| [008](008-extension-model.md) | Extend the bundle through attributes, autoconfigured interfaces, replaceable models and template overrides only | Accepted, amended by 030 | `Form`, `Submission`, `Mail`, `Commerce`, `Shared` |
 | [009](009-forms-core-commerce-optional.md) | Keep forms and mails as the core and make Commerce an optional context the core never depends on | Accepted | `Commerce`, `Form`, `Submission` |
 | [010](010-asynchronous-submission-processing.md) | Store the submission in the request and send mails and webhooks through Messenger afterwards | Accepted | `Submission`, `Mail`, `Webhook`, `Processing`, `Commerce` |
 | [011](011-one-condition-evaluator.md) | Evaluate visibility conditions with one evaluator on the server and a tested port in the browser | Accepted | `Form`, `Submission`, `Mail`, `Webhook`, `Commerce` |
