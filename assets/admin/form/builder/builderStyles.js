@@ -78,7 +78,7 @@ const BUILDER_CSS = `
 .hive-field__button { display: flex; flex: 1 1 auto; gap: ${space.m}px; align-items: center; min-width: 0; padding: 10px ${space.s}px; border: 0; border-radius: ${radius.field}px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .hive-field__tile { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: ${radius.field - 2}px; }
 .hive-field__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.hive-field__label { overflow: hidden; font-size: ${fontSize.body}px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.hive-field__label { display: -webkit-box; overflow: hidden; font-size: ${fontSize.body}px; font-weight: 700; line-height: 1.3; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }
 .hive-field__type { color: ${color.muted}; font-size: ${fontSize.small}px; }
 .hive-field__badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: ${space.xs}px; }
 .hive-field__badges .yh-badge { white-space: normal; }

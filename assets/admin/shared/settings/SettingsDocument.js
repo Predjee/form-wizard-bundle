@@ -42,6 +42,7 @@ import { SETTINGS_CSS } from './settingsStyles';
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.settings.${key}`, parameters);
 const SCROLL_OFFSET = 120;
+const USER_SCROLL_EVENTS = ['wheel', 'touchmove', 'keydown'];
 const SAVE_ACTION = 'sulu_admin.save';
 const SAVED_TICK_MS = 1800;
 const extensionOf = (sectionKey) => settingsSectionRegistry.get(sectionKey);
@@ -156,6 +157,7 @@ class SettingsDocument extends React.Component {
     this.snapshotDisposer?.();
     this.routeHookDisposer?.();
     this.scrollTarget?.removeEventListener('scroll', this.spy);
+    USER_SCROLL_EVENTS.forEach((type) => window.removeEventListener(type, this.release, true));
     clearTimeout(this.savedTimer);
     this.toolbarActions.forEach((toolbarAction) => toolbarAction.destroy());
     this.formStore.destroy();
@@ -203,12 +205,19 @@ class SettingsDocument extends React.Component {
     }
     this.scrollTarget = scrollParent(this.root.current);
     this.scrollTarget.addEventListener('scroll', this.spy, { passive: true });
+    USER_SCROLL_EVENTS.forEach((type) => window.addEventListener(type, this.release, { capture: true, passive: true }));
     this.spy();
   }
 
+  // A section picked in the index stays current while the page scrolls to it, also when a short last section can
+  // never reach the top; the editor's own scrolling hands the index back to the spy.
+  release = () => {
+    this.pinned = null;
+  };
+
   spy = action(() => {
     const target = this.scrollTarget;
-    if (!target || !this.root.current) {
+    if (!target || !this.root.current || this.pinned) {
       return;
     }
     const tops = [...this.root.current.querySelectorAll('.yh-section[id]')]
@@ -220,15 +229,17 @@ class SettingsDocument extends React.Component {
     this.current = currentSection(tops.map(({ id, top }) => ({ id, top: top - viewportTop })), SCROLL_OFFSET, atBottom);
   });
 
-  jumpTo = (id) => {
+  jumpTo = action((id) => {
     const section = document.getElementById(id);
     if (!section) {
       return;
     }
+    this.pinned = id;
+    this.current = id;
     const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     section.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
     section.querySelector('h2')?.focus({ preventScroll: true });
-  };
+  });
 
   focusField(name) {
     const field = this.root.current?.querySelector(`[data-field="${CSS.escape(name)}"]`);
@@ -411,7 +422,7 @@ class SettingsDocument extends React.Component {
     const state = saveState(changed.size);
     const single = this.sections.length === 1;
 
-    return h('div', { ref: this.root, 'data-hive-screen': 'settings' },
+    return h('div', { ref: this.root, className: 'yh-doc-host', 'data-hive-screen': 'settings' },
       h('style', null, SETTINGS_CSS),
       // An index of one entry only takes width: a single-section document uses the whole column.
       h('div', { className: single ? 'yh-doc yh-doc--single' : 'yh-doc' },

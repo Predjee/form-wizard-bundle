@@ -69,9 +69,10 @@ attention and an eye icon when it has a visibility rule. Everything under the ro
 Click the step at the top of the left column, or its card in the route, to return to the step's own settings. Use the
 arrow keys to move between steps. Save with the toolbar.
 
-Each field is a card with an icon coloured by its group of field types, its label and type, and badges: *Required*, its
-price (or the lowest and highest price of its choices), the number of fields per row of a repeatable group and its
-visibility rule in words, such as *Only if Distance is 10 km or 15 km*.
+Each field is a card with an icon coloured by its group of field types and its label, on up to two lines. Below it one
+line names the type and, where they apply, *Required*, the price (or the lowest and highest price of its choices) and
+the number of fields per row of a repeatable group. A visibility rule shows as a badge in words, such as *Only if
+Distance is 10 km or 15 km*.
 
 <!-- screenshot: builder overview with steps, fields and settings panel -->
 

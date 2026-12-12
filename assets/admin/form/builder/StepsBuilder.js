@@ -748,7 +748,7 @@ class StepsBuilder extends React.Component {
       h('span', { className: 'hive-step-head__eyebrow' }, t('step_of', { number: index + 1, count })),
       h('span', { className: 'hive-step-head__title' }, title),
       h('span', { className: 'hive-step-head__hint' }, icon('su-cog'), t('step_settings')),
-      this.renderBadges(null, this.analysisOf(builder.steps).statuses.of(index))),
+      this.renderBadges(this.analysisOf(builder.steps).statuses.of(index))),
       this.readOnly ? null : h('span', { className: 'hive-builder-actions' },
         iconButton('chevronLeft', t('move_left', { title }), () => this.handleMove(index, index - 1, 'up'), index === 0, focusId('step-up', key)),
         iconButton('chevronRight', t('move_right', { title }), () => this.handleMove(index, index + 1, 'down'), index === count - 1, focusId('step-down', key)),
@@ -812,8 +812,8 @@ class StepsBuilder extends React.Component {
         h(FieldTile, { icon: row.icon, category: row.category }),
         h('span', { className: 'hive-field__text' },
           h('span', { className: 'hive-field__label' }, label),
-          h('span', { className: 'hive-field__type' }, row.typeLabel),
-          this.renderBadges(fields[index], statuses.of(builder.selectedStep, index)))),
+          h('span', { className: 'hive-field__type' }, [row.typeLabel, ...this.factsOf(fields[index])].join(' · ')),
+          this.renderBadges(statuses.of(builder.selectedStep, index)))),
         this.readOnly ? null : h('span', { className: 'hive-builder-actions' },
           iconButton('chevronUp', t('move_up', { title: label }), () => move(index - 1, 'up'), index === 0, focusId('field-up', row.key)),
           iconButton('chevronDown', t('move_down', { title: label }), () => move(index + 1, 'down'), index === last, focusId('field-down', row.key)))),
@@ -879,8 +879,8 @@ class StepsBuilder extends React.Component {
             h(FieldTile, { icon: row.icon, category: row.category }),
             h('span', { className: 'hive-field__text' },
               h('span', { className: 'hive-field__label' }, label),
-              h('span', { className: 'hive-field__type' }, row.typeLabel),
-              this.renderBadges(rowFields[rowIndex], statuses.of(builder.selectedStep, fieldIndex, rowIndex)))),
+              h('span', { className: 'hive-field__type' }, [row.typeLabel, ...this.factsOf(rowFields[rowIndex])].join(' · ')),
+              this.renderBadges(statuses.of(builder.selectedStep, fieldIndex, rowIndex)))),
             this.readOnly ? null : h('span', { className: 'hive-builder-actions' },
               iconButton('chevronUp', t('move_up', { title: label }), () => this.handleRowMove(fieldIndex, rowIndex, rowIndex - 1, 'up'), rowIndex === 0, focusId('row-up', key)),
               iconButton('chevronDown', t('move_down', { title: label }), () => this.handleRowMove(fieldIndex, rowIndex, rowIndex + 1, 'down'), rowIndex === last, focusId('row-down', key)))),
@@ -1049,28 +1049,33 @@ class StepsBuilder extends React.Component {
     return phrase === null ? null : t('condition_only_if', { rules: phrase });
   }
 
-  renderBadges(field, status) {
+  // Required, price and rows read as one quiet line under the label; only a visibility rule gets a badge.
+  factsOf(field) {
     const amount = (value) => formatDecimalMoney(value, this.currency, this.locale) ?? numberFormat(this.locale).format(value);
-    const badges = fieldBadges(field).map((badge) => {
-      if (badge.kind === 'required') {
-        return h(Badge, { key: 'required', tone: 'info' }, t('badge.required'));
+
+    return fieldBadges(field).map((fact) => {
+      if (fact.kind === 'required') {
+        return t('badge.required');
       }
-      if (badge.kind === 'price') {
-        return h(Badge, { key: 'price', tone: 'accent' }, badge.min === badge.max
-          ? t('badge.price', { amount: amount(badge.min) })
-          : t('badge.price_range', { min: amount(badge.min), max: amount(badge.max) }));
+      if (fact.kind === 'price') {
+        return fact.min === fact.max
+          ? t('badge.price', { amount: amount(fact.min) })
+          : t('badge.price_range', { min: amount(fact.min), max: amount(fact.max) });
       }
 
-      return h(Badge, { key: 'rows', tone: 'neutral' }, t('badge.rows', { count: badge.count }));
+      return t('badge.rows', { count: fact.count });
     });
+  }
 
-    if (status) {
-      badges.push(h(Badge, { key: 'condition', tone: status.broken ? 'warning' : 'neutral' },
-        icon(status.broken ? 'su-exclamation-triangle' : 'su-eye'),
-        status.broken ? t('condition_broken') : (this.conditionText(status) ?? translate('yiggle_hive.form.condition.badge'))));
+  renderBadges(status) {
+    if (!status) {
+      return null;
     }
 
-    return badges.length > 0 ? h('span', { className: 'hive-field__badges' }, badges) : null;
+    return h('span', { className: 'hive-field__badges' },
+      h(Badge, { tone: status.broken ? 'warning' : 'neutral' },
+        icon(status.broken ? 'su-exclamation-triangle' : 'su-eye'),
+        status.broken ? t('condition_broken') : (this.conditionText(status) ?? translate('yiggle_hive.form.condition.badge'))));
   }
 
   // Orders keep the lines they were placed with, so a price change only reaches new orders.

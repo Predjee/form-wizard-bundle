@@ -3,6 +3,8 @@ import { color, focusRing, motion, radius, shadow, space } from '../ui/tokens';
 // One stylesheet for the settings document and its controls: focus rings, hover, the switch and the
 // narrow-screen index need selectors that inline styles cannot express. Every class starts with `yh-`.
 export const SETTINGS_CSS = `
+/* The index and the columns follow the width the screen has, with or without Sulu's navigation open. */
+.yh-doc-host { container: hive-settings / inline-size; }
 .yh-doc { display: grid; grid-template-columns: 260px minmax(0, 760px); gap: 40px; align-items: start; padding: ${space.xl}px 0; color: ${color.ink}; font-size: 15px; line-height: 1.5; }
 .yh-doc--single { grid-template-columns: minmax(0, 1060px); }
 .yh-doc :focus-visible { outline: ${focusRing.outline}; outline-offset: ${focusRing.offset}; box-shadow: ${focusRing.halo}; }
@@ -49,7 +51,7 @@ export const SETTINGS_CSS = `
   .yh-savebar__tick { animation: none; }
   .yh-index a, .yh-index__name::before { transition: none; }
 }
-@media (max-width: 1100px) {
+@container hive-settings (max-width: 820px) {
   .yh-doc { grid-template-columns: minmax(0, 1fr); gap: ${space.xl}px; }
   .yh-index { position: static; }
   .yh-index ol { display: flex; gap: ${space.s}px; overflow-x: auto; padding: 2px 2px ${space.s}px; }
@@ -57,7 +59,7 @@ export const SETTINGS_CSS = `
   .yh-index a[aria-current="true"] { border-color: ${color.ink}; }
   .yh-index__summary, .yh-index__group { display: none; }
 }
-@media (max-width: 760px) {
+@container hive-settings (max-width: 760px) {
   .yh-fields { grid-template-columns: minmax(0, 1fr); }
   .yh-fields > .yh-field { grid-column: 1 / -1 !important; }
   .yh-section { padding: 22px 20px; }

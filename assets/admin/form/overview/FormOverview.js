@@ -30,13 +30,14 @@ const TAB_TITLES = {
 const styles = {
   page: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: space.l, alignItems: 'start', paddingBottom: space.xl },
   wide: { gridColumn: '1 / -1' },
+  column: { display: 'flex', flexDirection: 'column', gap: space.l, minWidth: 0 },
   status: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: space.s, color: color.ink, fontSize: fontSize.body },
   list: { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column' },
   row: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: space.s, padding: `${space.s}px 0`, borderTop: `1px solid ${color.line}` },
   firstRow: { borderTop: 0, paddingTop: 0 },
   text: { margin: 0, flex: '1 1 200px', minWidth: 0, color: color.ink, fontSize: fontSize.body },
   muted: { margin: 0, color: color.muted, fontSize: fontSize.body },
-  submission: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2, flex: '1 1 auto', minWidth: 0, color: color.ink, fontSize: fontSize.body },
+  submission: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: space.s, flex: '1 1 auto', minWidth: 0, color: color.ink, fontSize: fontSize.body },
   submissionDate: { color: color.muted, fontSize: fontSize.small },
   figure: { margin: 0, color: color.ink, fontSize: 30, fontWeight: 700, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' },
   warnings: { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: space.s },
@@ -175,8 +176,7 @@ class FormOverview extends React.Component {
               ? h(LinkButton, { label: item.person, variant: 'ghost', onClick: () => this.open(SUBMISSIONS_VIEW, null, { id: this.formId, submission: item.id }) })
               : h('span', null, item.person ?? formatDate(item.createdAt)),
             typeof item.person === 'string'
-              // The name is a ghost button when it opens the submission; the date lines up with its text.
-              ? h('span', { style: { ...styles.submissionDate, paddingLeft: canOpen ? space.m : 0 } }, formatDate(item.createdAt))
+              ? h('span', { style: styles.submissionDate }, formatDate(item.createdAt))
               : null),
           h(Badge, null, translate(`yiggle_hive.submission.filter.status.${item.status}`))))),
       latest.total > 0 && canOpen
@@ -230,8 +230,10 @@ class FormOverview extends React.Component {
     return h('div', { style: styles.page, 'data-hive-screen': 'overview' },
       empty ? this.renderEmpty() : null,
       this.renderWarnings(warnings),
-      this.renderStatus(data),
-      !empty && registrations ? this.renderRegistrations(registrations) : null,
+      // Status and registrations share one column beside the latest submissions, so neither leaves a gap below it.
+      h('div', { style: styles.column },
+        this.renderStatus(data),
+        !empty && registrations ? this.renderRegistrations(registrations) : null),
       !empty && latest ? this.renderLatest(latest) : null,
       this.renderSummaries(summaryGroups(data.summaries)));
   }
