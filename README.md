@@ -5,10 +5,10 @@
   </picture>
 </h1>
 
-[![CI](https://github.com/Predjee/form-wizard-bundle/actions/workflows/ci.yml/badge.svg)](https://github.com/Predjee/form-wizard-bundle/actions)
+[![CI](https://github.com/Predjee/hive-bundle/actions/workflows/ci.yml/badge.svg)](https://github.com/Predjee/hive-bundle/actions)
 [![Latest Version](https://img.shields.io/packagist/v/yiggle/hive-bundle.svg)](https://packagist.org/packages/yiggle/hive-bundle)
 [![Downloads](https://img.shields.io/packagist/dt/yiggle/hive-bundle.svg)](https://packagist.org/packages/yiggle/hive-bundle)
-[![License](https://img.shields.io/github/license/Predjee/form-wizard-bundle.svg)](https://github.com/Predjee/form-wizard-bundle/blob/main/LICENSE)
+[![License](https://img.shields.io/github/license/Predjee/hive-bundle.svg)](https://github.com/Predjee/hive-bundle/blob/main/LICENSE)
 
 Multi-step forms for **Sulu 3**. Editors build them in a visual form builder in the Sulu admin: add steps and
 fields, drag them into place and say when a field or step shows, without touching code. The website renders them
@@ -16,15 +16,15 @@ with Symfony Forms. Submissions, mails and webhooks are handled in the backgroun
 hosting. Payments are optional and experimental until 0.7 (`commerce.enabled`): a form without prices is a plain
 form.
 
-![Adding a field and a visibility rule in the form builder](https://raw.githubusercontent.com/Predjee/form-wizard-bundle/main/docs/images/form-builder.gif)
+![Adding a field and a visibility rule in the form builder](https://raw.githubusercontent.com/Predjee/hive-bundle/main/docs/images/form-builder.gif)
 
 The bundle follows [semantic versioning](https://semver.org): build on the types marked `@api`; everything marked
 `@internal` may change in any release
-([ADR 005](https://github.com/Predjee/form-wizard-bundle/blob/main/docs/adr/005-public-api-boundary.md)). Types also
+([ADR 005](https://github.com/Predjee/hive-bundle/blob/main/docs/adr/005-public-api-boundary.md)). Types also
 marked `@experimental` (prices, payments, discount codes, VAT, orders until 0.7) may change in any release too
-([ADR 038](https://github.com/Predjee/form-wizard-bundle/blob/main/docs/adr/038-release-based-contracts.md)). Breaking
+([ADR 038](https://github.com/Predjee/hive-bundle/blob/main/docs/adr/038-release-based-contracts.md)). Breaking
 changes only come in a major release and are listed in
-[UPGRADE](https://github.com/Predjee/form-wizard-bundle/blob/main/UPGRADE.md).
+[UPGRADE](https://github.com/Predjee/hive-bundle/blob/main/UPGRADE.md).
 
 ## Features
 
@@ -44,7 +44,7 @@ changes only come in a major release and are listed in
   Mollie built in, retry and reminder mails. Off unless `commerce.enabled` is set; its types may change in any release.
 
 A form has one language; for a multilingual site, create one form per language
-([ADR 001](https://github.com/Predjee/form-wizard-bundle/blob/main/docs/adr/001-one-language-per-form.md)).
+([ADR 001](https://github.com/Predjee/hive-bundle/blob/main/docs/adr/001-one-language-per-form.md)).
 
 ## Compatibility
 
@@ -60,7 +60,7 @@ A form has one language; for a multilingual site, create one form per language
 
 Starting from a new `sulu/skeleton`? Run `composer require symfony/asset-mapper symfony/doctrine-messenger` first and
 load `{{ importmap('app') }}` in your base template; the
-[installation guide](https://github.com/Predjee/form-wizard-bundle/blob/main/docs/user/installation.md#starting-from-the-sulu-skeleton)
+[installation guide](https://github.com/Predjee/hive-bundle/blob/main/docs/user/installation.md#starting-from-the-sulu-skeleton)
 explains why.
 
 1. Install the bundle, add its routes and Stimulus controllers, and set the sender in `.env.local`
@@ -96,20 +96,20 @@ explains why.
 
 7. Grant the *Yiggle Hive* permissions to a role, add a form under *Yiggle Hive > Forms*, build its
    steps on *Steps & fields* and set its *Status* to *Online* on *Settings*.
-8. Add a form block to your page templates ([how](https://github.com/Predjee/form-wizard-bundle/blob/main/docs/user/installation.md#place-a-form-on-a-page)) and select the form on a page.
+8. Add a form block to your page templates ([how](https://github.com/Predjee/hive-bundle/blob/main/docs/user/installation.md#place-a-form-on-a-page)) and select the form on a page.
 
-The [installation guide](https://github.com/Predjee/form-wizard-bundle/blob/main/docs/user/installation.md) has every
+The [installation guide](https://github.com/Predjee/hive-bundle/blob/main/docs/user/installation.md) has every
 step in full, including the cron lines for shared hosting.
 
 ## Documentation
 
 | Guide | For |
 |-------|-----|
-| [User guide](https://github.com/Predjee/form-wizard-bundle/blob/main/docs/user/README.md) | Installing, configuring, building forms, submissions and operating |
-| [Developer guide](https://github.com/Predjee/form-wizard-bundle/blob/main/docs/developer/README.md) | Your first extension in fifteen minutes, every extension point, reference and testing |
-| [Architecture decisions](https://github.com/Predjee/form-wizard-bundle/blob/main/docs/adr/README.md) | Why the bundle is built the way it is |
-| [UPGRADE](https://github.com/Predjee/form-wizard-bundle/blob/main/UPGRADE.md) | Steps for every release |
-| [CHANGELOG](https://github.com/Predjee/form-wizard-bundle/blob/main/CHANGELOG.md) | What changed in every release |
+| [User guide](https://github.com/Predjee/hive-bundle/blob/main/docs/user/README.md) | Installing, configuring, building forms, submissions and operating |
+| [Developer guide](https://github.com/Predjee/hive-bundle/blob/main/docs/developer/README.md) | Your first extension in fifteen minutes, every extension point, reference and testing |
+| [Architecture decisions](https://github.com/Predjee/hive-bundle/blob/main/docs/adr/README.md) | Why the bundle is built the way it is |
+| [UPGRADE](https://github.com/Predjee/hive-bundle/blob/main/UPGRADE.md) | Steps for every release |
+| [CHANGELOG](https://github.com/Predjee/hive-bundle/blob/main/CHANGELOG.md) | What changed in every release |
 
 ## Contributing
 
@@ -119,8 +119,8 @@ composer qa
 ```
 
 `composer qa` runs ECS, the dependency analyser, Rector, Deptrac, PHPStan, PHPUnit and the JavaScript tests. How the tests are set up is in
-[Contributing](https://github.com/Predjee/form-wizard-bundle/blob/main/CONTRIBUTING.md#how-the-bundle-tests-itself).
+[Contributing](https://github.com/Predjee/hive-bundle/blob/main/CONTRIBUTING.md#how-the-bundle-tests-itself).
 
 ## License
 
-MIT, see [LICENSE](https://github.com/Predjee/form-wizard-bundle/blob/main/LICENSE).
+MIT, see [LICENSE](https://github.com/Predjee/hive-bundle/blob/main/LICENSE).

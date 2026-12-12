@@ -90,8 +90,8 @@ stays inside the rules of an existing ADR.
 0.5.0 starts a new log. The earlier ADRs described the layer-first layout and decisions that no longer match the code,
 so they were removed instead of patched:
 
-- ADR 001–007 as released: [tag `v0.4.2`](https://github.com/Predjee/form-wizard-bundle/tree/v0.4.2/docs/adr).
+- ADR 001–007 as released: [tag `v0.4.2`](https://github.com/Predjee/hive-bundle/tree/v0.4.2/docs/adr).
 - ADR 001–013 as last written before the reset (never released):
-  [commit `e15f370`](https://github.com/Predjee/form-wizard-bundle/tree/e15f370dfecf83cc6098a24e1531a3445730a7f9/docs/adr).
+  [commit `e15f370`](https://github.com/Predjee/hive-bundle/tree/e15f370dfecf83cc6098a24e1531a3445730a7f9/docs/adr).
 
 Numbers in code, docs and commit messages from before 0.5.0 refer to those logs; the numbers were reused.
