@@ -188,6 +188,8 @@ jobs:
           # The specs set a strict CSP: the debug toolbar's scripts and the skeleton's CSS import would break it.
           sed -i 's/toolbar: true/toolbar: false/' config/packages/web_profiler.yaml
           sed -i "/import '.\/styles\/app.css';/d" assets/app.js
+          # PHP's built-in server passes no environment to the app, so the database comes from .env.local.
+          printf 'DATABASE_URL="%s"\n' "$DATABASE_URL" >> .env.local
           bin/console asset-map:compile
           bin/console cache:clear
           php -S 127.0.0.1:8000 -t public > ../php-server.log 2>&1 &
@@ -201,8 +203,8 @@ jobs:
         if: github.event_name != 'pull_request'
         working-directory: project
         run: |
-          form=$(mysql -h 127.0.0.1 -uroot -proot su_fresh -N -e 'SELECT id FROM hive_forms ORDER BY id DESC LIMIT 1')
-          submission=$(mysql -h 127.0.0.1 -uroot -proot su_fresh -N -e "SELECT uuid FROM hive_submission WHERE form_uuid = (SELECT uuid FROM hive_forms WHERE id = $form) LIMIT 1")
+          form=$(mysql -h 127.0.0.1 -uroot -proot su_fresh -N -e 'SELECT uuid FROM hive_forms WHERE published = 1 AND trashed_at IS NULL LIMIT 1')
+          submission=$(mysql -h 127.0.0.1 -uroot -proot su_fresh -N -e "SELECT uuid FROM hive_submission WHERE form_uuid = '$form' LIMIT 1")
           ../bundle/tests/Browser/zap-baseline.sh http://127.0.0.1:8000 "$form" "${submission:-00000000-0000-0000-0000-000000000000}"
 
       - name: Keep the browser report
