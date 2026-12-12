@@ -160,7 +160,7 @@ The job runs nightly and on pull requests that touch the installation; before a 
 
 ### Backward compatibility
 
-`composer bc-check` compares the `@api` surface of the last commit (`HEAD`, not uncommitted changes) with the newest `v0.5.*` tag (or the tag you pass:
+`composer bc-check` compares the `@api` surface of the last commit (`HEAD`, not uncommitted changes) with the newest release tag, release candidates left out (or the tag you pass:
 `sh tools/bc-check/check.sh v0.5.0`) using `roave/backward-compatibility-check`. The tool is installed on its own in
 `tools/bc-check/`, so its dependencies never meet the bundle's, and it skips `@internal` types. CI runs it on every
 push. Before 1.0 a reported break gets no adapter or deprecation

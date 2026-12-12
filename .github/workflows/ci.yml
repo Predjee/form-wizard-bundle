@@ -150,7 +150,7 @@ jobs:
         run: composer smoke-no-dev
 
   bc-check:
-    name: Backward compatibility (@api since 0.5)
+    name: Backward compatibility (@api since the last release)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

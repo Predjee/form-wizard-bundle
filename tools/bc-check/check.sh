@@ -1,5 +1,6 @@
 #!/usr/bin/env sh
-# Compares the @api surface of the working tree with a release tag: the first argument, else the newest v0.5.x.
+# Compares the @api surface of the working tree with a release tag: the first argument, else the newest release
+# (pre-releases such as v0.6.0-rc.1 left out). A release that renamed its namespace has no surface to compare with.
 set -eu
 
 tool_dir=$(cd "$(dirname "$0")" && pwd)
@@ -8,11 +9,10 @@ if [ ! -x "$tool_dir/vendor/bin/roave-backward-compatibility-check" ]; then
     composer --working-dir="$tool_dir" update --no-interaction --no-progress --prefer-dist
 fi
 
-# versionsort.suffix makes v0.5.0-rc.4 sort before v0.5.0.
-from=${1:-$(git -c versionsort.suffix=- tag --list 'v0.5.*' --sort=-v:refname | head -n 1)}
+from=${1:-$(git tag --list 'v*' --sort=-v:refname | grep -v -e '-' | head -n 1)}
 
 if [ -z "$from" ]; then
-    echo "No v0.5.x tag found; fetch the tags (git fetch --tags) or pass one." >&2
+    echo "No release tag found; fetch the tags (git fetch --tags) or pass one." >&2
     exit 1
 fi
 
