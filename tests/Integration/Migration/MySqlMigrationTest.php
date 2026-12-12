@@ -176,7 +176,7 @@ final class MySqlMigrationTest extends TestCase
             $this->connection->fetchFirstColumn("SELECT JSON_UNQUOTE(JSON_EXTRACT(config, path)) FROM hive_fields, (SELECT '$.taxCategory' AS path UNION ALL SELECT '$.pricesExcludeTax') AS paths WHERE name IN ('insurance', 'lunch') AND JSON_EXTRACT(config, path) IS NOT NULL ORDER BY name, path DESC"),
         );
         self::assertStringContainsString('data-hive-variable="name"', (string) $this->connection->fetchOne('SELECT mail_text_admin FROM hive_forms WHERE uuid = ?', [self::PAID_FORM]));
-        self::assertSame(['Yiggle\\Hive\\Form\\Domain\\Model\\Form'], $this->connection->fetchFirstColumn('SELECT entityClass FROM se_access_controls'));
+        self::assertSame([\Yiggle\Hive\Form\Domain\Model\Form::class], $this->connection->fetchFirstColumn('SELECT entityClass FROM se_access_controls'));
     }
 
     /**
