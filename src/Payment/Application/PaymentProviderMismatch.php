@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Payment\Application;
 
-/** @internal */
+/**
+ * @internal
+ */
 final class PaymentProviderMismatch extends \RuntimeException
 {
 }

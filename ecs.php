@@ -7,6 +7,7 @@ use PhpCsFixer\Fixer\Strict\DeclareStrictTypesFixer;
 use PhpCsFixer\Fixer\Strict\StrictComparisonFixer;
 use PhpCsFixer\Fixer\Strict\StrictParamFixer;
 use PhpCsFixer\Fixer\Whitespace\MethodChainingIndentationFixer;
+use Symplify\CodingStandard\Fixer\Spacing\SpaceAfterCommaHereNowDocFixer;
 use Symplify\EasyCodingStandard\Config\ECSConfig;
 use Symplify\EasyCodingStandard\ValueObject\Set\SetList;
 
@@ -21,7 +22,7 @@ return ECSConfig::configure()
         SetList::CLEAN_CODE,
         SetList::COMMON,
     ])
-    // What ECS 12 called the strict set; ECS 13 no longer ships it.
+    // The strict set ECS 12 shipped.
     ->withRules([
         StrictComparisonFixer::class,
         StrictParamFixer::class,
@@ -37,4 +38,6 @@ return ECSConfig::configure()
         MethodChainingIndentationFixer::class => [
             __DIR__ . '/src/YiggleHiveBundle.php',
         ],
+        // Moves the comma after a heredoc argument of an attribute onto a line of its own.
+        SpaceAfterCommaHereNowDocFixer::class,
     ]);

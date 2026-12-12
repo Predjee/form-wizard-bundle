@@ -27,7 +27,7 @@ final class Submission implements SubmissionInterface
     private string $reference;
 
     /**
-     * @var array<string, mixed> $data
+     * @var array<string, mixed>
      */
     #[ORM\Column(name: 'data', type: 'json')]
     private array $data = [];

@@ -11,19 +11,29 @@ namespace Yiggle\Hive\Shared\Domain\Tax;
  */
 enum SupplyKind: string
 {
-    /** Admission to an event or activity on location: the VAT of where it takes place, never reverse charged. */
+    /**
+     * Admission to an event or activity on location: the VAT of where it takes place, never reverse charged.
+     */
     case Admission = 'admission';
 
-    /** Any other service: the seller's VAT for consumers, reverse charged for businesses in another EU country. */
+    /**
+     * Any other service: the seller's VAT for consumers, reverse charged for businesses in another EU country.
+     */
     case Service = 'service';
 
-    /** Goods sent to the customer: the customer's VAT above the EU threshold, else the seller's. */
+    /**
+     * Goods sent to the customer: the customer's VAT above the EU threshold, else the seller's.
+     */
     case GoodsSent = 'goods_sent';
 
-    /** Goods the customer collects: the seller's VAT. */
+    /**
+     * Goods the customer collects: the seller's VAT.
+     */
     case GoodsCollected = 'goods_collected';
 
-    /** Digital services: the customer's VAT above the EU threshold, else the seller's. */
+    /**
+     * Digital services: the customer's VAT above the EU threshold, else the seller's.
+     */
     case Digital = 'digital';
 
     /**

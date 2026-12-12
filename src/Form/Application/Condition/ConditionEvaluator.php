@@ -14,7 +14,9 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 
-/** @internal */
+/**
+ * @internal
+ */
 final readonly class ConditionEvaluator implements ConditionEvaluatorInterface
 {
     public function isSatisfied(ConditionSet $conditions, array $answers): bool

@@ -96,7 +96,7 @@ final readonly class SuluPreviewPageResolver implements PreviewPageResolverInter
 
         try {
             $metadata = $this->metadata->getMetadataProvider('form')->getMetadata(self::PAGE_TYPE, $locale, []);
-        } catch (MetadataNotFoundException | MetadataProviderNotFoundException) {
+        } catch (MetadataNotFoundException|MetadataProviderNotFoundException) {
             return null;
         }
 

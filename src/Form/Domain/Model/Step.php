@@ -128,8 +128,7 @@ final class Step
 
         usort(
             $stepFields,
-            static fn (StepField $a, StepField $b): int =>
-                $a->getPosition() <=> $b->getPosition()
+            static fn (StepField $a, StepField $b): int => $a->getPosition() <=> $b->getPosition()
         );
 
         return $stepFields;

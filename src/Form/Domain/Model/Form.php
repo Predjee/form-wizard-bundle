@@ -343,8 +343,7 @@ final class Form implements FormInterface
 
         usort(
             $steps,
-            static fn (Step $a, Step $b): int =>
-                $a->getPosition() <=> $b->getPosition()
+            static fn (Step $a, Step $b): int => $a->getPosition() <=> $b->getPosition()
         );
 
         return $steps;

@@ -8,7 +8,9 @@ use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Twig\Extra\Intl\IntlExtension;
 
-/** @internal */
+/**
+ * @internal
+ */
 final readonly class RegisterIntlExtensionPass implements CompilerPassInterface
 {
     public function process(ContainerBuilder $container): void

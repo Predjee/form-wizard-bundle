@@ -13,9 +13,13 @@ namespace Yiggle\Hive\Payment\Domain\Model;
  */
 enum PaymentMode: string
 {
-    /** In cash or by bank transfer, outside the site: the submission completes at once. */
+    /**
+     * In cash or by bank transfer, outside the site: the submission completes at once.
+     */
     case Offline = 'offline';
 
-    /** Through a payment provider when the visitor sends the form. */
+    /**
+     * Through a payment provider when the visitor sends the form.
+     */
     case Online = 'online';
 }
