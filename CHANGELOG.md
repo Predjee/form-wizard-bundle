@@ -73,7 +73,8 @@ orders are experimental until 0.7 and off unless `commerce.enabled` is set.
   lists are PHP services; the `@api` surface is marked. See [UPGRADE.md](UPGRADE.md#05-to-06-php-code).
 - **Stylesheet** `hive.css` sits in cascade layers, so a site's own CSS wins.
 - **Requirements:** `doctrine/orm` 3.4 (DoctrineBundle 2.19 on version 2), `symfony/lock`, `symfony/intl`,
-  `symfony/expression-language` and `cmsig/seal`; no longer `ext-iconv`.
+  `symfony/expression-language` and `cmsig/seal`; no longer `ext-iconv`. Symfony UX 3 and `doctrine/collections` 3
+  are allowed next to UX 2 and collections 2, and `dragonmantank/cron-expression` needs 3.1 for the scheduler.
 
 #### Removed
 
@@ -136,6 +137,7 @@ release.
 - **Amounts** are named in minor units (`…Minor` instead of `…Cents`) in PHP, templates and webhooks.
 - A choice with several priced options shows one receipt line per option.
 - Payment providers store their reference with `recordCheckout()`.
+- The Mollie provider works with `mollie/mollie-api-php` 3 and 4.
 
 #### Fixed
 
