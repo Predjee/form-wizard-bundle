@@ -117,7 +117,7 @@
     "symfony/dotenv": "^7.4 || ^8.0",
     "symfony/phpunit-bridge": "^8.0",
     "symplify/easy-coding-standard": "^12.5",
-    "mollie/mollie-api-php": "^3.9",
+    "mollie/mollie-api-php": "^3.9 || ^4.0",
     "symfony/maker-bundle": "^1.60",
     "symfony/scheduler": "^7.4 || ^8.0",
     "symfony/ux-twig-component": "^2.32",
