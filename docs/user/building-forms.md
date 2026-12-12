@@ -37,10 +37,8 @@ as keeping answers forever or a closing date that has passed. Without edit permi
   value when you turn it on (the maximum says how many places are taken), and the *Message when full or closed*
   once either is on, see
   [Places and closing date](#places-and-closing-date).
-- **After sending:** the success screen (title and message) and whether it repeats what visitors filled in, or *Send
-  people to another page after sending*: visitors then go straight to the chosen page, after a successful payment for
-  a form that costs money, and the success screen settings are hidden. A page that is no longer published falls back
-  to the success screen. Empty texts use standard texts.
+- **After sending:** the success screen (title and message), *Send people to another page after sending* with the page
+  to go to, and whether visitors see a summary. Empty texts use standard texts.
 - A switch that is on needs its value: saving *Limit the number of registrations* without a maximum tells you what to
   fill in. Turning a switch off removes its value when you save.
 - **Privacy & security:** how long submissions are kept, see [Retention](submissions.md#retention-and-purging), and

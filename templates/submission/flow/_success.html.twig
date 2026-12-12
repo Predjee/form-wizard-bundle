@@ -17,5 +17,11 @@
                 {% include '@YiggleHive/pricing/order_summary/_order_summary.html.twig' with { receipt: receipt, locale: hive_form_locale(hiveForm), showTitle: false } only %}
             </div>
         {% endif %}
+
+        {% if hiveForm.completionMessages.successLink.href|default(null) %}
+            <div class="{{ hive_class('status_actions') }}">
+                <sulu-link data-turbo-frame="_top" class="{{ hive_class('button_primary') }}" href="{{ hiveForm.completionMessages.successLink.href }}" type="button" />
+            </div>
+        {% endif %}
     </div>
 </div>

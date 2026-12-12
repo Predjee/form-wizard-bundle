@@ -19,8 +19,6 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
  */
 final readonly class FormAfterSendingSection implements FormSettingsSectionInterface, FormSettingsSummaryInterface
 {
-    private const string SHOWS_THANK_YOU = 'redirectAfterSending != true';
-
     #[\Override]
     public static function key(): string
     {
@@ -56,11 +54,11 @@ final readonly class FormAfterSendingSection implements FormSettingsSectionInter
     {
         $section->title('yiggle_hive.form.settings.after_sending.title')
             ->help('yiggle_hive.form.settings.after_sending.info');
-        $section->text('successTitle', 'yiggle_hive.form.success_title')->visibleIf(self::SHOWS_THANK_YOU);
-        $section->richText('successText', 'yiggle_hive.form.success_text')->param('enable_all', true)->visibleIf(self::SHOWS_THANK_YOU);
+        $section->text('successTitle', 'yiggle_hive.form.success_title');
+        $section->richText('successText', 'yiggle_hive.form.success_text')->param('enable_all', true);
         $section->switch('redirectAfterSending', 'yiggle_hive.form.switches.redirect_after_sending')->colspan(6);
         $section->link('successLink', 'yiggle_hive.form.success_link')->colspan(6)->visibleWhen('redirectAfterSending');
-        $section->switch('showSummary', 'yiggle_hive.form.show_summary_final_step')->visibleIf(self::SHOWS_THANK_YOU);
+        $section->switch('showSummary', 'yiggle_hive.form.show_summary_final_step');
     }
 
     /**
@@ -74,7 +72,7 @@ final readonly class FormAfterSendingSection implements FormSettingsSectionInter
         return [
             'successTitle' => $messages->getSuccessTitle(),
             'successText' => $messages->getSuccessText(),
-            'redirectAfterSending' => $messages->sendsVisitorsAway(),
+            'redirectAfterSending' => ! self::isEmptyLink($messages->getSuccessLink()),
             'successLink' => $messages->getSuccessLink(),
             'showSummary' => $form->getShowSummary(),
         ];
@@ -101,8 +99,8 @@ final readonly class FormAfterSendingSection implements FormSettingsSectionInter
     public function summary(FormInterface $form): SettingsSummary
     {
         return new SettingsSummary('yiggle_hive.form.settings.after_sending.summary', [
-            'ending' => $form->getCompletionMessages()->sendsVisitorsAway() ? 'redirect' : 'message',
-            'overview' => $form->getShowSummary() && ! $form->getCompletionMessages()->sendsVisitorsAway() ? 'yes' : 'no',
+            'ending' => self::isEmptyLink($form->getCompletionMessages()->getSuccessLink()) ? 'message' : 'redirect',
+            'overview' => $form->getShowSummary() ? 'yes' : 'no',
         ]);
     }
 

@@ -74,9 +74,6 @@ orders are experimental until 0.7 and off unless `commerce.enabled` is set.
 - **PHP:** the entities are final and read-only to hosts; field types are built from parts; settings tabs and admin
   lists are PHP services; the `@api` surface is marked. See [UPGRADE.md](UPGRADE.md#05-to-06-php-code).
 - **Stylesheet** `hive.css` sits in cascade layers, so a site's own CSS wins.
-- **After sending:** *Send people to another page after sending* (the *Success link* of 0.5.0) sends visitors
-  straight to that page, after a successful payment for a form that costs money, instead of showing a button on the
-  thank-you step.
 - **Requirements:** `doctrine/orm` 3.4 (DoctrineBundle 2.19 on version 2), `symfony/lock`, `symfony/intl`,
   `symfony/expression-language` and `cmsig/seal`; no longer `ext-iconv`. Symfony UX 3 and `doctrine/collections` 3
   are allowed next to UX 2 and collections 2, and `dragonmantank/cron-expression` needs 3.1 for the scheduler.

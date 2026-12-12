@@ -98,7 +98,7 @@ sequenceDiagram
     SubmissionFlowController->>SubmissionFlow: run(request, form id)
     SubmissionFlow->>FlowEndStates: a page that replaces the steps?
     alt held payment, just finished or unavailable
-        FlowEndStates-->>Visitor: result, success page, page after sending or reason
+        FlowEndStates-->>Visitor: result, success page or reason
     else the steps
         SubmissionFlow->>FlowPages: open the flow, handle the step
         alt not the last step
