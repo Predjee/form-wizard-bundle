@@ -69,8 +69,8 @@ const reachable = (view) => view !== null && Object.prototype.hasOwnProperty.cal
 
 const rowStyle = (index) => (index === 0 ? { ...styles.row, ...styles.firstRow } : styles.row);
 
-const LinkButton = ({ label, description, onClick }) => h(Button, {
-  variant: 'secondary',
+const LinkButton = ({ label, description, variant = 'secondary', onClick }) => h(Button, {
+  variant,
   small: true,
   'aria-label': description ? `${label}: ${description}` : undefined,
   onClick,
@@ -172,7 +172,7 @@ class FormOverview extends React.Component {
         : h('ul', { style: styles.list }, latest.items.map((item, index) => h('li', { key: item.id, style: { ...rowStyle(index), flexWrap: 'nowrap' } },
           h('span', { style: styles.submission },
             typeof item.person === 'string' && canOpen
-              ? h(LinkButton, { label: item.person, onClick: () => this.open(SUBMISSIONS_VIEW, null, { id: this.formId, submission: item.id }) })
+              ? h(LinkButton, { label: item.person, variant: 'ghost', onClick: () => this.open(SUBMISSIONS_VIEW, null, { id: this.formId, submission: item.id }) })
               : h('span', null, item.person ?? formatDate(item.createdAt)),
             typeof item.person === 'string'
               // The name is a ghost button when it opens the submission; the date lines up with its text.
