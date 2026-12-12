@@ -191,6 +191,9 @@ jobs:
           # PHP's built-in server passes no environment to the app, so the database comes from .env.local.
           printf 'DATABASE_URL="%s"\n' "$DATABASE_URL" >> .env.local
           bin/console asset-map:compile
+          # Without the bundle in the compiled controller map the form runs without its JavaScript, and the specs
+          # below fail far from the cause.
+          grep -q 'hive-bundle' public/assets/@symfony/stimulus-bundle/controllers-*.js || { echo '::error::the compiled Stimulus controllers do not include the bundle'; cat assets/controllers.json; exit 1; }
           bin/console cache:clear
           php -S 127.0.0.1:8000 -t public > ../php-server.log 2>&1 &
           cd ../bundle/tests/Browser
@@ -216,6 +219,8 @@ jobs:
             bundle/tests/Browser/playwright-report
             bundle/tests/Browser/test-results
             project/zap-report
+            project/assets/controllers.json
+            project/public/assets/@symfony/stimulus-bundle
             php-server.log
           if-no-files-found: ignore
 
