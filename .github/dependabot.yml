@@ -14,6 +14,12 @@ updates:
     schedule:
       interval: weekly
     versioning-strategy: widen
+    ignore:
+      # The browser specs load React from its UMD build, which React 19 no longer ships; Sulu's admin runs on 17.
+      - dependency-name: react
+        update-types: ['version-update:semver-major']
+      - dependency-name: react-dom
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
