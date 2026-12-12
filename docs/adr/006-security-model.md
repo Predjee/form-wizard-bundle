@@ -2,7 +2,9 @@
 
 ## Status
 
-Accepted (2026-11-27)
+Accepted (2026-11-27). Amended (2026-12-02): permissions per task, see [Amendment](#amendment-permissions-per-task).
+Amended (2026-12-04): permissions per form, see [Amendment](#amendment-permissions-per-form).
+Amended (2026-12-07): money, documents and customer data, see [Amendment](#amendment-money-documents-and-customer-data).
 
 ## Context
 
@@ -73,7 +75,20 @@ against, so the next feature does not reopen it.
    `NoPrivateNetworkHttpClient`, so a webhook URL cannot reach private or loopback addresses (no SSRF into the host's
    network); such a delivery fails once and is not retried.
 
+9. **Editors preview through a signed link.** `FormPreviewLinkController` (view permission on forms) returns a link
+   to the website route `/_wizard/form-preview/{id}`, signed with `yiggle_form_wizard.uri_signer` and valid for five
+   minutes. Opening it stores a grant for that one form in the session (`FormPreviewAccess`, one hour) and redirects
+   to the address without the signature. The preview runs on the website, because only there the host's layout and
+   assets load. `WizardRuntime` in preview mode never calls `WizardCompletionService::complete()`, so no submission,
+   mail, payment or webhook exists; finishing only marks the session as completed. Responses carry `no-store` and
+   `X-Robots-Tag: noindex`. The receipt preview accepts an unpublished form only with the same grant.
+
 ### Accepted risks
+
+- **A preview link opens an unpublished form for whoever has it.** Within its five minutes the signed link works in
+  any browser, and the grant then lasts an hour in that session. It only shows the form; nothing can be stored or sent
+  through it. Files uploaded in a preview stay in temporary upload storage until `yiggle:hive:purge-uploads`
+  removes them.
 
 - **Prefilled and locked values are visitor input.** Anyone can change a page link. A locked field stops the visitor
   from editing the value in the wizard, not from opening a link with another value. Never put a price, a discount or
@@ -82,14 +97,99 @@ against, so the next feature does not reopen it.
   unless `framework.trusted_proxies` and `trusted_headers` are set. The limits then hit all visitors at once, or none
   when the proxy rotates addresses.
 - **The fake payment provider can be forced on.** It is enabled in debug mode only, unless a host sets
-  `yiggle_form_wizard.commerce.payment.fake.enabled: true`. Its `fw_fake_payment` route lets anyone mark a payment as
-  paid, so that setting must never reach production. The bundle does not refuse it, because staging environments
-  without a provider account need it.
+  `yiggle_hive.commerce.payment.fake.enabled: true`. Its `fw_fake_payment` route lets anyone mark a payment as
+  paid, so that setting must never reach production. The bundle still boots with it, because staging environments
+  without a provider account need it, but `yiggle:hive:check` reports an error for it outside debug mode.
 - **Webhook secrets are stored in plain text.** HMAC needs the secret itself, so it lives in the form's webhook
-  settings in `fw_forms`. Anyone with database access or view permission on forms can read it. Rotate a secret by
+  settings in `hive_forms`. Anyone with database access can read it; in the admin only users with view permission on
+  integrations (see the amendment below). Rotate a secret by
   changing it in the admin and in the receiver.
 - **Limits are best effort.** The fixed-window counters live in the application cache; clearing the cache or using
   a per-server cache on several servers resets or splits them. They stop casual abuse, not a distributed attack.
+
+### Amendment: permissions per task
+
+Point 6 gives anyone who may view a form its webhook secrets, and anyone who may edit it its payment and integration
+settings. With the settings tabs of [ADR 015](015-settings-screens-for-editors.md) permissions follow the tasks:
+
+- **New security contexts** in the *Form Wizard* group, each with view and edit:
+  `yiggle.hive.integrations` (the *Integrations* tab, webhook log, test message, secret rotation) and
+  `yiggle.hive.payment` (the *Payment* tab and discount codes, registered by `Commerce` only when it is
+  installed).
+- **Export is its own permission** on the submissions context, because an export moves personal data out of the
+  admin in bulk; viewing submissions no longer implies it.
+- **Same rule on every path.** Tabs and toolbar actions are only registered when permitted, and every admin controller
+  and the form payload enforce the same rule server-side: without integrations view the secret is never sent to the
+  browser, and without integrations or payment edit those values in a form `PUT` are rejected, not ignored.
+- **Read-only mode.** With view but not edit on forms, the builder and the settings tabs render read-only and offer no
+  action that would fail.
+- **No role loses access on upgrade.** A bundle migration grants the new contexts to every role with the matching
+  form permissions and export to every role with view on submissions; this is the one migration that writes Sulu's
+  `se_permissions` table ([ADR 012](012-bundle-owned-migrations.md), exception).
+
+Sulu permission types are fixed, so export is its own context, `yiggle.hive.submissions_export`, with
+view only. Point 6 is superseded where it differs.
+
+### Amendment: permissions per form
+
+Security contexts are per area, so a role that may view submissions sees those of every form, which blocks
+organisations with several teams. Forms now carry Sulu object permissions:
+
+- **Sulu's own model.** Permissions per role are stored in Sulu's `se_access_controls` table against the configured
+  form class and the form's uuid, edited on a *Permissions* tab built from Sulu's `permission_details` form. The tab
+  and saving need the *security* permission on `FormAdminPermissions::SECURITY_CONTEXT`. `FormAccessControlProvider`
+  accepts the form class for Sulu, so the domain entity does not implement Sulu's `SecuredEntityInterface`.
+- **One form, every context.** `FormAccessInterface::isGranted()` checks a `SecurityCondition` with the endpoint's own
+  security context and the form as object. Sulu then narrows that context's permission by the form's permissions, so
+  one setting covers the form, its submissions, exports, file downloads, resent confirmations and integrations.
+- **Off by default.** A form without permissions of its own falls back to the security contexts, as before.
+- **Every path is checked on the server.** Each admin endpoint for a form or one of its submissions checks the form,
+  with the permission Sulu's security listener derives from the HTTP method. The forms list (and with it the form
+  picker on pages) leaves out `deniedFormUuids()` in SQL; the submissions list is per form.
+
+Accepted risks: Sulu's admin search filters by security context only, so a restricted form's title can appear in its
+results; opening it is refused. The processing dashboard lists across forms and is for technical roles (ADR 017).
+
+Discount codes and code series limited to forms are checked against every one of those forms under the payment
+security context, view for reads and edit for writes, both for the stored forms and for the forms in a write
+payload. Codes for every form stay governed by the payment context alone. Their lists leave out denied forms in SQL
+with a `LIKE` on the encoded JSON `forms` column (`FormsColumnFilter`), so it runs on every supported database.
+
+### Amendment: money, documents and customer data
+
+Phase 10 (orders, VAT, invoices, refunds, availability) added the most sensitive surfaces. A security review checked
+them against the threat table of the commerce plan and OWASP ASVS level 2. The rules:
+
+- **Amounts only from the server.** Order lines are built from field configuration and order line sources;
+  quantities are capped at the field's bounds, the currency comes from the form's payment settings, and an order
+  whose lines do not add up to the receipt is refused. A refund is posted as quantities per line and an idempotency
+  key, never as an amount; the order row is locked while it is reserved and the key is passed to the provider.
+- **Signed customer links.** Invoice links (30 days) and payment retry links (14 days) are signed with
+  `yiggle_hive.uri_signer`; an invoice link also names its order. Every failure is a 404. Opening a retry link only
+  shows a button, and the payment starts on a same-host POST.
+- **Documents served locked down.** Invoices go out with `default-src 'none'`, `frame-ancestors 'none'`,
+  `nosniff`, `no-referrer`, `noindex` and `no-store`. Dompdf runs without remote resources, PHP or JavaScript.
+- **Outbound calls to fixed hosts.** VIES is called on a fixed URL with the number in the body, a 5 second timeout,
+  no redirects and a per-IP limit; no answer leaves the number *pending* and VAT is charged. Webhooks keep
+  `NoPrivateNetworkHttpClient`.
+- **Shop settings are their own permission.** `yiggle.hive.shop_settings` (view, edit) covers the business details,
+  bank account, VAT and invoice numbering, which apply to every form; it is separate from `yiggle.hive.payment`, which
+  object permissions narrow per form. Every change is logged and the old and new invoice address are mailed.
+- **Refunds need payment view and edit plus submissions view, per form.** The *Payment* and *Documents* sections
+  and the invoice download in the inbox need submissions view on the form.
+- **No personal data in logs.** Identifiers only; spam and limit warnings log the network with the host part zeroed.
+
+Accepted risks:
+
+- **Admin API writes rely on Sulu's session cookie.** Like Sulu's own API, the refund, shop settings and discount
+  endpoints carry no CSRF token; the `SameSite=Lax` session cookie (Symfony default) protects them. A host that sets
+  `cookie_samesite: none` opens every Sulu admin write, not only these.
+- **Signed customer links are bearer links.** Whoever has the mail has the invoice and the pay page until the link
+  expires. The link's host comes from the submission's return URL, so `trusted_hosts` is required.
+- **Submission viewers see the money.** Payment lines and documents are part of the person's record.
+- **No VIES answer means VAT is charged.** Correcting it later takes a credit note.
+- **The fresh-install scan runs without Commerce.** The OWASP ZAP baseline therefore does not reach the payment and
+  invoice routes; their headers and access rules are locked by tests instead (see *Enforcement*).
 
 ## Consequences
 
@@ -115,7 +215,7 @@ sharing. Webhook receivers must implement timestamp and delivery-id checks thems
 ## Affected contexts
 
 `Submission` (UserInterface: flow, field types, spam guard, file download), `Upload`, `Commerce` (payment
-processing, discount codes), `Mail` (templates), `Webhook` (delivery), `Form` (webhook settings, admin permissions).
+processing, discount codes, orders, VAT and VIES, invoices, refunds, shop settings), `Mail` (templates), `Webhook` (delivery), `Form` (webhook settings, admin permissions).
 
 ## Enforcement
 
@@ -130,5 +230,33 @@ processing, discount codes), `Mail` (templates), `Webhook` (delivery), `Form` (w
   `tests/Functional/Submission/ExportControllerFunctionalTest.php`: formula prefixes and export access.
 - `tests/Functional/Webhook/WebhookDeliveryFunctionalTest.php`: signature header format and private addresses
   refused.
+- `tests/Functional/Shared/FormObjectPermissionFunctionalTest.php`: a role without access to a form reaches none of
+  its admin endpoints, and other forms stay reachable.
+- `tests/Functional/Commerce/StoredOrderLinesFunctionalTest.php`: order lines from the server only.
+- `tests/Functional/Commerce/RefundAdminFunctionalTest.php` and
+  `tests/Integration/Commerce/Infrastructure/Doctrine/RefundReservationMySqlTest.php`: refund permissions, server
+  amounts, replayed and parallel refunds.
+- `tests/Functional/Commerce/InvoiceDownloadFunctionalTest.php` and
+  `tests/Unit/Commerce/UserInterface/Http/InvoiceResponseTest.php`: signed, expiring, order-bound invoice links,
+  escaped invoice HTML and the invoice response headers.
+- `tests/Functional/Commerce/PaymentRetryFunctionalTest.php`: signed retry links and same-host POST.
+- `tests/Functional/Commerce/ShopSettingsAdminFunctionalTest.php` and
+  `tests/Functional/Shared/AdminPermissionFunctionalTest.php`: the shop settings permission.
+- Guardrails a build fails on:
+  - SQL: `tests/Support/PHPStan/SqlLiteralStringRule.php` (registered in `phpstan.neon`) requires literal query text
+    for `QueryBuilder::where/andWhere/orWhere/having/andHaving/orHaving` (ORM and DBAL),
+    `Connection::executeQuery/executeStatement/prepare/fetch*/iterate*` and `EntityManager::createQuery/createNativeQuery`;
+    values go in as parameters. Only the migration tests, which replay generated migration SQL, are exempt.
+  - Templates: `tests/Unit/Shared/TwigRawOutputTest.php` fails on a `|raw` or `autoescape false` in `templates/` that
+    is not allowlisted with a reason. Rich text goes through `sanitize_html`.
+  - JavaScript: `tests/js/dom_sinks.test.mjs` fails on `innerHTML`, `outerHTML`, `insertAdjacentHTML`,
+    `document.write`, `eval` and `new Function` in `assets/` outside its allowlist, and on `dangerouslySetInnerHTML`
+    in `assets/admin/`.
+  - Dependencies: `composer audit` in CI, `npm audit --omit=dev` on the admin build of the fresh-install job,
+    Dependabot for Composer, npm and GitHub Actions.
+  - Dynamic scan: `tests/Browser/zap-baseline.sh` runs an OWASP ZAP baseline nightly against the wizard page, its
+    Turbo frame, the payment return page and the receipt preview, and fails on a medium or high alert. The CSP and
+    anti-clickjacking headers are left to the host ([ADR 020](020-frontend-contract.md)).
+  - Disclosure: `SECURITY.md`.
 - Code review for the rest: CSRF and auto-escaping are framework defaults a test cannot meaningfully lock, and a new
   admin controller must implement `SecuredControllerInterface`, which reviewers check against this ADR.

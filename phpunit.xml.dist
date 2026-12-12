@@ -11,17 +11,18 @@
          displayDetailsOnTestsThatTriggerDeprecations="true"
 >
     <php>
-        <env name="KERNEL_CLASS" value="Yiggle\FormWizardBundle\Tests\Kernel\MinimalTestKernel" />
+        <env name="KERNEL_CLASS" value="Yiggle\Hive\Tests\Kernel\MinimalTestKernel" />
         <env name="APP_ENV" value="test"/>
         <env name="APP_DEBUG" value="0" />
         <env name="SHELL_VERBOSITY" value="-1"/>
         <env name="SYMFONY_DEPRECATIONS_HELPER" value="max[total]=0" />
-        <env name="YIGGLE_FW_DISABLE_SULU" value="1"/>
     </php>
 
     <testsuites>
-        <testsuite name="YiggleFormWizardBundle Test Suite">
+        <testsuite name="YiggleHiveBundle Test Suite">
             <directory>tests</directory>
+            <!-- Runs inside a fresh Sulu skeleton in CI (.github/workflows/fresh-install.yml). -->
+            <exclude>tests/FreshInstall</exclude>
         </testsuite>
     </testsuites>
 </phpunit>

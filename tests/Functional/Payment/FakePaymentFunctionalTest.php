@@ -1,0 +1,107 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Tests\Functional\Payment;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\HttpFoundation\UriSigner;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Tests\Support\Payment\PaymentLookup;
+
+final class FakePaymentFunctionalTest extends FunctionalTestCase
+{
+    use PaymentLookup;
+
+    private const string REFERENCE = 'fake_0123456789abcdef01234567';
+
+    public function testUnsignedUrlIsNotFound(): void
+    {
+        $this->createSubmission();
+        $this->expectOutputString('[error] Uncaught PHP Exception Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException: "" at FakePaymentController.php line 41' . PHP_EOL);
+        $this->client->request('GET', '/_hive/fake-payment/' . self::REFERENCE);
+
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testSubmissionOfOtherProviderIsNotFound(): void
+    {
+        $this->createSubmission('test');
+        $this->expectOutputString('[error] Uncaught PHP Exception Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException: "" at FakePaymentController.php line 41' . PHP_EOL);
+        $this->client->request('GET', $this->checkoutUrl());
+
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testCheckoutShowsOutcomeButtons(): void
+    {
+        $this->createSubmission();
+        $this->client->request('GET', $this->checkoutUrl());
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('h1', 'Test payment');
+        self::assertSelectorExists('button[name="outcome"][value="paid"]');
+        self::assertSelectorExists('button[name="outcome"][value="cancelled"]');
+        self::assertSelectorExists('button[name="outcome"][value="failed"]');
+    }
+
+    #[DataProvider('outcomes')]
+    public function testOutcomeUpdatesStatusAndRedirectsToSignedReturnUrl(string $button, PaymentStatus $expected): void
+    {
+        $this->createSubmission();
+        $crawler = $this->client->request('GET', $this->checkoutUrl());
+        $this->client->submit($crawler->selectButton($button)->form());
+
+        self::assertResponseStatusCodeSame(303);
+        $location = (string) $this->client->getResponse()->headers->get('Location');
+        self::assertStringStartsWith('http://localhost/test-wizard/fake-wizard?', $location);
+        parse_str((string) parse_url($location, PHP_URL_QUERY), $query);
+        self::assertSame('fake-submission', $query['hive_submission'] ?? null);
+        self::assertSame('fake-wizard', $query['hive_form_id'] ?? null);
+        self::assertTrue($this->signer()->check($location));
+        $this->em->clear();
+        self::assertSame($expected, $this->payments()->findByProviderReference(self::REFERENCE)?->getStatus());
+    }
+
+    /**
+     * @return iterable<string, array{string, PaymentStatus}>
+     */
+    public static function outcomes(): iterable
+    {
+        yield 'paid' => ['Paid', PaymentStatus::Completed];
+        yield 'cancelled' => ['Cancelled', PaymentStatus::Cancelled];
+        yield 'failed' => ['Failed', PaymentStatus::Failed];
+    }
+
+    private function createSubmission(string $provider = FakePaymentProvider::ALIAS): Submission
+    {
+        $this->client->disableReboot();
+        $hiveForm = new Form('fake-wizard');
+        $hiveForm->rename('Fake wizard');
+        $submission = new Submission($hiveForm, 'fake-submission');
+        $submission->price(1000, 'EUR');
+        $submission->returnTo('http://localhost/test-wizard/fake-wizard');
+        $submission->awaitPayment();
+        $this->em->persist(new SubmissionPayment($submission, 1000, 'EUR', $provider)->recordCheckout(self::REFERENCE));
+        $this->em->persist($hiveForm);
+        $this->em->persist($submission);
+        $this->em->flush();
+
+        return $submission;
+    }
+
+    private function checkoutUrl(): string
+    {
+        return $this->signer()->sign('http://localhost/_hive/fake-payment/' . self::REFERENCE, new \DateInterval('PT1H'));
+    }
+
+    private function signer(): UriSigner
+    {
+        return new UriSigner('test', 'hive_sig');
+    }
+}

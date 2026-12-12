@@ -2,26 +2,26 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Mail;
+namespace Yiggle\Hive\Form\Application\Mail;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Mail templates a developer registered under `yiggle_form_wizard.mail.templates`; editors pick one by name.
+ * Mail templates a developer registered under `yiggle_hive.mail.templates`; editors pick one by name.
  *
  * @internal
  */
 final readonly class MailTemplateRegistry
 {
-    public const string DEFAULT_HTML = '@YiggleFormWizard/mail/emails/wizard_mail.html.twig';
+    public const string DEFAULT_HTML = '@YiggleHive/notification/mail/form_mail.html.twig';
 
-    public const string DEFAULT_TEXT = '@YiggleFormWizard/mail/emails/wizard_mail.txt.twig';
+    public const string DEFAULT_TEXT = '@YiggleHive/notification/mail/form_mail.txt.twig';
 
     /**
      * @param array<string, array{label: string, html: string, text: string|null}> $templates
      */
     public function __construct(
-        #[Autowire(param: 'yiggle_form_wizard.mail.templates')]
+        #[Autowire(param: 'yiggle_hive.mail.templates')]
         private array $templates = [],
     ) {
     }

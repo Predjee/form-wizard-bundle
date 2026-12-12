@@ -2,20 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Admin;
+namespace Yiggle\Hive\Submission\Application\Admin;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\DisplayOnlyFieldTypeInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
-use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Everything an editor needs to handle one submission: the answers by label, the receipt and what happened when.
+ * Everything an editor needs to handle one submission, as typed sections: the answers by label, what happened when
+ * and whatever other contexts contribute, such as the payment.
  *
  * @internal
  */
@@ -23,15 +25,19 @@ final readonly class SubmissionDetailBuilder
 {
     private const string DOMAIN = 'admin';
 
+    private const string ADMIN_API = '/admin/api/hive/';
+
+    private const string CURRENT_QUESTIONS = 'yiggle_hive.submission.inbox.detail.current_questions';
+
     /**
      * @param iterable<SubmissionDetailContributorInterface> $contributors
      */
     public function __construct(
         private FieldValueMapper $values,
-        private PriceCalculatorInterface $prices,
         private ConditionEvaluatorInterface $conditions,
-        private WizardFieldTypeRegistryInterface $fieldTypes,
+        private FieldTypeRegistryInterface $fieldTypes,
         private TranslatorInterface $translator,
+        private UrlGeneratorInterface $urls,
         #[AutowireIterator(SubmissionDetailContributorInterface::TAG)]
         private iterable $contributors = [],
     ) {
@@ -40,24 +46,52 @@ final readonly class SubmissionDetailBuilder
     /**
      * @return array<string, mixed>
      */
-    public function build(WizardSubmissionInterface $submission, string $locale): array
+    public function build(SubmissionInterface $submission, string $locale): array
     {
-        $form = $submission->getForm();
+        $form = $submission->answeredForm();
         $data = $submission->getData();
         $visible = $this->conditions->visibleFields($form, $data)->filter($data);
 
+        return [
+            'id' => $submission->getUuid(),
+            'reference' => $submission->getReference(),
+            'status' => $this->translator->trans('yiggle_hive.submission.status.' . $submission->getStatus()->value, [], 'yiggle_hive', $locale),
+            'handled' => $submission->getHandledAt() !== null,
+            'internalNote' => $submission->getInternalNote(),
+            'sections' => array_map(
+                fn (SubmissionDetailSection $section): array => $section->toArray($this->endpoint(...)),
+                $this->sections($submission, $locale, $this->steps($form, $visible, $locale)),
+            ),
+        ];
+    }
+
+    /**
+     * The answers per step, without display-only fields and steps without answers.
+     *
+     * @param array<string, array<string, mixed>> $visible
+     *
+     * @return list<array{title: string, answers: list<array{label: string, value: string, rows?: list<list<array{label: string, value: string}>>}>}>
+     */
+    private function steps(FormInterface $form, array $visible, string $locale): array
+    {
         $steps = [];
         foreach ($form->getOrderedSteps() as $step) {
             $answers = [];
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
-                if ($this->fieldTypes->has($field->getType()) && $this->fieldTypes->get($field->getType()) instanceof DisplayOnlyFieldTypeInterface) {
+                if (! $this->fieldTypes->takesAnswers($field->getType())) {
                     continue;
                 }
-                $value = $visible[$step->getUuid()][$field->getName()] ?? null;
-                $answers[] = [
-                    'label' => $field->getLabel() ?: $field->getName(),
-                    'value' => $this->display($this->values->map($field, $value), $locale),
+                $value = $this->values->map($field, $visible[$step->getUuid()][$field->getName()] ?? null);
+                $label = $field->getLabel() ?: $field->getName();
+                $rows = $this->rows($field, $value, $locale);
+                $answers[] = $rows === null ? [
+                    'label' => $label,
+                    'value' => $this->display($value, $locale),
+                ] : [
+                    'label' => $label,
+                    'value' => $rows === [] ? '–' : (string) \count($rows),
+                    'rows' => $rows,
                 ];
             }
             if ($answers !== []) {
@@ -68,33 +102,99 @@ final readonly class SubmissionDetailBuilder
             }
         }
 
-        $receipt = $this->prices->getReceipt($form, $visible);
+        return $steps;
+    }
 
-        return [
-            'id' => $submission->getUuid(),
-            'handled' => $submission->getHandledAt() !== null,
-            'internalNote' => $submission->getInternalNote(),
-            'overview' => [
-                'reference' => $submission->getUuid(),
-                'status' => $this->translator->trans('yiggle_form_wizard.submission.status.' . $submission->getStatus()->value, [], 'yiggle_form_wizard', $locale),
-                ...$this->contributedOverview($submission, $locale),
-                'steps' => $steps,
-                'receipt' => $receipt->isEmpty() ? null : [
-                    'lines' => array_map(fn (\Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptLine $line): array => [
-                        'label' => trim(($line->itemTitle !== null ? $line->itemTitle . ' – ' : '') . $line->label . ($line->description !== null ? ': ' . $line->description : '')),
-                        'amount' => $this->money($line->amountCents, $submission->getCurrency(), $locale),
-                    ], $receipt->getLines()),
-                    'total' => $this->money($receipt->getTotalCents(), $submission->getCurrency(), $locale),
-                ],
-                'timeline' => $this->timeline($submission, $locale),
-            ],
-        ];
+    /**
+     * The entries of a repeatable group, each as label and value per filled-in field; null for any other field.
+     *
+     * @return list<list<array{label: string, value: string}>>|null
+     */
+    private function rows(Field $field, mixed $value, string $locale): ?array
+    {
+        if (($field->getConfig()['rowFields'] ?? []) === []) {
+            return null;
+        }
+        if (! \is_array($value) || ! array_is_list($value)) {
+            return [];
+        }
+
+        $rows = [];
+        foreach ($value as $entry) {
+            $fields = [];
+            foreach (\is_array($entry) ? $entry : [] as $item) {
+                if (! \is_array($item) || ! \is_string($item['label'] ?? null)) {
+                    continue;
+                }
+                $text = $this->display($item['value'] ?? null, $locale);
+                if ($text !== '–') {
+                    $fields[] = [
+                        'label' => $item['label'],
+                        'value' => $text,
+                    ];
+                }
+            }
+            if ($fields !== []) {
+                $rows[] = $fields;
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @param list<array{title: string, answers: list<array{label: string, value: string, rows?: list<list<array{label: string, value: string}>>}>}> $steps
+     *
+     * @return list<SubmissionDetailSection>
+     */
+    private function sections(SubmissionInterface $submission, string $locale, array $steps): array
+    {
+        $sections = $steps === [] ? [] : [SubmissionDetailSection::answers($steps)];
+        if ($steps !== [] && $submission->isDefinitionReconstructed()) {
+            $sections[] = SubmissionDetailSection::notice(NoticeTone::Info, $this->translator->trans(self::CURRENT_QUESTIONS, [], self::DOMAIN, $locale));
+        }
+        foreach ($this->contributors as $contributor) {
+            $contributed = $contributor->sections($submission, $locale);
+            $this->assertAllowedActions($contributor, $contributed);
+            $sections = [...$sections, ...$contributed];
+        }
+        $sections[] = SubmissionDetailSection::history($this->timeline($submission, $locale));
+
+        // usort is stable, so sections of one type keep the core-first, contributor order.
+        usort($sections, static fn (SubmissionDetailSection $a, SubmissionDetailSection $b): int => $a->type->position() <=> $b->type->position());
+
+        return $sections;
+    }
+
+    /**
+     * @param list<SubmissionDetailSection> $sections
+     */
+    private function assertAllowedActions(SubmissionDetailContributorInterface $contributor, array $sections): void
+    {
+        $allowed = $contributor->actionRoutes();
+        foreach ($sections as $section) {
+            foreach ($section->actions as $action) {
+                if (! \in_array($action->route, $allowed, true)) {
+                    throw new \LogicException(\sprintf('The action "%s" of %s posts to route "%s", which is not in its actionRoutes().', $action->key, $contributor::class, $action->route));
+                }
+            }
+        }
+    }
+
+    private function endpoint(SectionAction $action): string
+    {
+        $path = $this->urls->generate($action->route, $action->parameters, UrlGeneratorInterface::ABSOLUTE_PATH);
+        if (! str_starts_with($path, self::ADMIN_API)) {
+            throw new \LogicException(\sprintf('The action "%s" posts to "%s", outside the Yiggle Hive admin API.', $action->key, $path));
+        }
+
+        return $path;
     }
 
     /**
      * @return list<array{label: string, at: string}>
      */
-    private function timeline(WizardSubmissionInterface $submission, string $locale): array
+    private function timeline(SubmissionInterface $submission, string $locale): array
     {
         // [label key, moment, rank]; the rank orders events of the same second in their natural sequence.
         $events = [['created', $submission->getCreatedAt(), 0]];
@@ -112,29 +212,16 @@ final readonly class SubmissionDetailBuilder
         usort($events, static fn (array $a, array $b): int => [$a[1], $a[2]] <=> [$b[1], $b[2]]);
 
         return array_map(fn (array $event): array => [
-            'label' => $this->label('yiggle_form_wizard.submission.timeline.' . $event[0], $locale),
+            'label' => $this->label('yiggle_hive.submission.timeline.' . $event[0], $locale),
             'at' => $event[1]->format(\DATE_ATOM),
         ], $events);
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function contributedOverview(WizardSubmissionInterface $submission, string $locale): array
-    {
-        $overview = [];
-        foreach ($this->contributors as $contributor) {
-            $overview = [...$overview, ...$contributor->overview($submission, $locale)];
-        }
-
-        return $overview;
     }
 
     private function label(string $key, string $locale): string
     {
         $label = $this->translator->trans($key, [], self::DOMAIN, $locale);
 
-        return $label === $key ? $this->translator->trans('yiggle_form_wizard.submission.timeline.mail.other', [], self::DOMAIN, $locale) : $label;
+        return $label === $key ? $this->translator->trans('yiggle_hive.submission.timeline.mail.other', [], self::DOMAIN, $locale) : $label;
     }
 
     private function display(mixed $value, string $locale): string
@@ -149,7 +236,7 @@ final readonly class SubmissionDetailBuilder
             return $value->trans($this->translator, $locale);
         }
         if (\is_bool($value)) {
-            return $this->translator->trans($value ? 'yiggle_form_wizard.form.value.yes' : 'yiggle_form_wizard.form.value.no', [], 'yiggle_form_wizard', $locale);
+            return $this->translator->trans($value ? 'yiggle_hive.form.value.yes' : 'yiggle_hive.form.value.no', [], 'yiggle_hive', $locale);
         }
         if (\is_array($value)) {
             $parts = [];
@@ -162,12 +249,5 @@ final readonly class SubmissionDetailBuilder
         }
 
         return \is_scalar($value) || $value instanceof \Stringable ? (string) $value : '–';
-    }
-
-    private function money(int $cents, string $currency, string $locale): string
-    {
-        $formatter = new \NumberFormatter($locale, \NumberFormatter::CURRENCY);
-
-        return (string) $formatter->formatCurrency($cents / 100, $currency);
     }
 }

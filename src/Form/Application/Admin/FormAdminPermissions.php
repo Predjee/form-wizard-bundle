@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Admin;
+namespace Yiggle\Hive\Form\Application\Admin;
 
 /**
  * Sulu security context guarding the form definitions in the admin.
@@ -11,7 +11,7 @@ namespace Yiggle\FormWizardBundle\Form\Application\Admin;
  */
 final class FormAdminPermissions
 {
-    public const string SECURITY_CONTEXT = 'yiggle.dynamic_form_wizard';
+    public const string SECURITY_CONTEXT = 'yiggle.hive.forms';
 
     private function __construct()
     {

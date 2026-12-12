@@ -1,0 +1,15 @@
+{# Standalone, so the strict CSP of hiveForm.spec.mjs covers the whole page; the fixed nonce is test-only. #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Form hiveForm browser smoke test</title>
+    <link rel="stylesheet" href="{{ asset('yiggle/hive-bundle/hive.css') }}">
+    {{ importmap('app', { nonce: 'hive-browser-smoke' }) }}
+</head>
+<body>
+<main>
+    {{ hive_form(app.request.attributes.get('id')) }}
+</main>
+</body>
+</html>

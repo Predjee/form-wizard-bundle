@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted (2026-11-27)
+Accepted (2026-11-27). Point 1 (the context list) superseded by
+[ADR 031](031-contexts-after-the-commerce-split.md).
 
 ## Context
 

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Shared;
+namespace Yiggle\Hive\Tests\Unit\Shared;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
 
 /**
- * Keeps ADR 002 true: every event lives in `<Context>/Domain/Event`, is a final readonly value object named `*Event`
+ * Every domain event lives in `<Context>/Domain/Event`, is a final readonly value object named `*Event`
  * and is part of the public API.
  */
 final class DomainEventsTest extends TestCase
@@ -25,7 +25,7 @@ final class DomainEventsTest extends TestCase
             }
         }
 
-        self::assertSame([], $misplaced, 'Events belong in <Context>/Domain/Event (ADR 002).');
+        self::assertSame([], $misplaced, 'Events belong in <Context>/Domain/Event.');
     }
 
     /**
@@ -51,7 +51,7 @@ final class DomainEventsTest extends TestCase
         $files = new Finder()->files()->in(self::SRC)->path('#^[A-Za-z]+/Domain/Event/#')->name('*.php');
         foreach ($files as $file) {
             /** @var class-string $class */
-            $class = 'Yiggle\\FormWizardBundle\\' . str_replace(['/', '.php'], ['\\', ''], $file->getRelativePathname());
+            $class = 'Yiggle\\Hive\\' . str_replace(['/', '.php'], ['\\', ''], $file->getRelativePathname());
             yield $file->getFilename() => [$class];
         }
     }

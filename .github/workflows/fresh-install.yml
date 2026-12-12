@@ -1,0 +1,217 @@
+name: Fresh install
+
+# Installs the bundle into a clean Sulu 3 skeleton by following docs/user/installation.md step by step.
+# A step that has to differ from the docs is a docs bug: fix the docs, not this workflow.
+on:
+  schedule:
+    - cron: '23 2 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/fresh-install.yml'
+      - 'tests/FreshInstall/**'
+      - 'tests/Browser/**'
+      - 'templates/**'
+      - 'docs/user/installation.md'
+      - 'config/**'
+      - 'migrations/**'
+      - 'assets/**'
+      - 'composer.json'
+      - '.gitattributes'
+
+permissions:
+  contents: read
+
+jobs:
+  fresh-install:
+    name: Sulu skeleton · PHP 8.4
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      issues: write
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      # A real environment variable, so the dev and test environments (".env.local" is not read in test) both use it.
+      DATABASE_URL: mysql://root:root@127.0.0.1:3306/su_fresh?serverVersion=8.0.32&charset=utf8mb4
+      COMPOSER_NO_INTERACTION: '1'
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: bundle
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl, gd, zip, pdo_mysql, pdo_sqlite
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Package the bundle as Packagist ships it
+        # git archive honours export-ignore, so the job sees exactly what a release contains.
+        run: |
+          mkdir dist
+          git -C bundle archive --format=tar --prefix=form-wizard-bundle/ HEAD | tar -x -C dist
+
+      - name: Create the Sulu skeleton
+        run: |
+          composer create-project sulu/skeleton:'^3.0' project --no-progress
+          cd project
+          bin/adminconsole sulu:build dev --no-interaction
+          APP_ENV=test bin/adminconsole sulu:build dev --no-interaction
+
+      - name: 'Docs: starting from the Sulu skeleton'
+        working-directory: project
+        run: |
+          composer require symfony/asset-mapper symfony/doctrine-messenger --no-progress
+          sed -i "s|^    {% block style %}{% endblock %}|    {% block importmap %}{{ importmap('app') }}{% endblock %}\n&|" templates/base.html.twig
+          grep -q "importmap('app')" templates/base.html.twig
+
+      - name: 'Docs 1: install the bundle'
+        working-directory: project
+        # The bundle has no Flex recipe: contrib recipes stay off, so the old form-wizard recipe cannot
+        # interfere, and yiggle:hive:install does what a recipe would. Running it twice must change nothing.
+        run: |
+          composer config repositories.form-wizard '{"type": "path", "url": "../dist/form-wizard-bundle", "options": {"symlink": false, "versions": {"yiggle/hive-bundle": "1.0.0"}}}'
+          composer config extra.symfony.allow-contrib false
+          composer require yiggle/hive-bundle --no-progress
+          grep -q 'YiggleHiveBundle' config/bundles.php || { echo '::error::the bundle is not registered in config/bundles.php'; exit 1; }
+          bin/console yiggle:hive:install
+          cp config/routes/yiggle_hive.yaml assets/controllers.json ..
+          bin/console yiggle:hive:install
+          cmp config/routes/yiggle_hive.yaml ../yiggle_hive.yaml && cmp assets/controllers.json ../controllers.json || { echo '::error::a second install changed the host'; exit 1; }
+          printf 'YIGGLE_HIVE_DEFAULT_FROM_EMAIL=forms@example.test\n' >> .env.local
+          bin/console cache:clear
+          grep -q 'stimulus_bootstrap' assets/app.js || { echo '::error::assets/app.js does not import stimulus_bootstrap.js'; exit 1; }
+          grep -q '@yiggle/hive-bundle' assets/controllers.json || { echo '::error::the Stimulus controllers are not registered'; exit 1; }
+
+      - name: 'Docs 2: create the tables'
+        working-directory: project
+        run: |
+          bin/console doctrine:migrations:migrate --no-interaction
+          APP_ENV=test bin/console doctrine:migrations:migrate --no-interaction
+          sql=$(bin/console doctrine:schema:update --dump-sql)
+          if grep -i 'hive_' <<< "$sql"; then echo '::error::The schema still differs from the migrations for hive_* tables'; exit 1; fi
+
+      - name: 'Docs 3: add the admin to the Sulu build'
+        working-directory: project/assets/admin
+        # sulu:admin:update-build asks questions a CI run cannot answer reliably; after them it runs exactly these.
+        run: |
+          jq '.dependencies["@yiggle/hive-bundle"] = "file:../../vendor/yiggle/hive-bundle/assets/admin/"' package.json > package.json.new
+          mv package.json.new package.json
+          echo "import '@yiggle/hive-bundle';" >> app.js
+          npm install --no-audit --no-fund
+          npm run build
+
+      # The bundle's admin package has peer dependencies only; the tree a site builder ships is this one.
+      - name: 'Security: audit the admin build dependencies'
+        working-directory: project/assets/admin
+        run: npm audit --omit=dev
+          grep -rqs 'hive_steps_builder' ../../public/build/admin || { echo '::error::The builder field type is missing from the admin build'; exit 1; }
+
+      - name: 'Docs 4: enable the website controllers'
+        working-directory: project
+        run: |
+          sed -i "s|^    {% block style %}{% endblock %}|    <link rel=\"stylesheet\" href=\"{{ asset('yiggle/hive-bundle/hive.css') }}\">\n&|" templates/base.html.twig
+          grep -q 'hive.css' templates/base.html.twig
+
+      - name: 'Docs 5: route the background messages'
+        working-directory: project
+        run: |
+          php -r '
+            require "vendor/autoload.php";
+            $file = "config/packages/messenger.yaml";
+            $config = Symfony\Component\Yaml\Yaml::parseFile($file);
+            $config["framework"]["messenger"]["failure_transport"] = "failed";
+            $config["framework"]["messenger"]["transports"]["failed"] = "doctrine://default?queue_name=failed";
+            foreach (["Submission\\Application\\Message\\ProcessSubmission", "Mail\\Application\\Message\\SendStatusMail", "Webhook\\Application\\Message\\SendWebhook"] as $message) {
+                $config["framework"]["messenger"]["routing"]["Yiggle\\Hive\\" . $message] = "async";
+            }
+            file_put_contents($file, Symfony\Component\Yaml\Yaml::dump($config, 8, 4));
+          '
+          bin/console messenger:setup-transports
+          APP_ENV=test bin/console messenger:setup-transports
+
+      - name: 'Docs 7: check the setup'
+        working-directory: project
+        run: bin/console yiggle:hive:check
+
+      - name: 'Docs 8: create, publish and submit a form'
+        working-directory: project
+        run: |
+          jq '."autoload-dev"."psr-4"["Yiggle\\Hive\\Tests\\"] = "../bundle/tests/"' composer.json > composer.json.new
+          mv composer.json.new composer.json
+          composer dump-autoload
+          vendor/bin/phpunit ../bundle/tests/FreshInstall/FreshInstallSmokeTest.php
+
+      # In a real browser: a visitor completes a two-step form inside its Turbo frame on a host page, and an
+      # editor adds a field in the admin builder. The host page and its route come from tests/Browser/host.
+      - name: 'Browser: Turbo form and admin builder'
+        working-directory: project
+        env:
+          HIVE_BROWSER_BASE_URL: http://127.0.0.1:8000
+        run: |
+          cp -R ../bundle/tests/Browser/host/. .
+          bin/console asset-map:compile
+          bin/console cache:clear
+          php -S 127.0.0.1:8000 -t public > ../php-server.log 2>&1 &
+          cd ../bundle/tests/Browser
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          npx playwright test
+
+      # Passive scan of the routes a visitor reaches, nightly.
+      - name: 'Security: OWASP ZAP baseline'
+        if: github.event_name != 'pull_request'
+        working-directory: project
+        run: |
+          form=$(mysql -h 127.0.0.1 -uroot -proot su_fresh -N -e 'SELECT id FROM hive_forms ORDER BY id DESC LIMIT 1')
+          submission=$(mysql -h 127.0.0.1 -uroot -proot su_fresh -N -e "SELECT uuid FROM hive_submission WHERE form_uuid = (SELECT uuid FROM hive_forms WHERE id = $form) LIMIT 1")
+          ../bundle/tests/Browser/zap-baseline.sh http://127.0.0.1:8000 "$form" "${submission:-00000000-0000-0000-0000-000000000000}"
+
+      - name: Keep the browser report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-report
+          path: |
+            bundle/tests/Browser/playwright-report
+            bundle/tests/Browser/test-results
+            project/zap-report
+            php-server.log
+          if-no-files-found: ignore
+
+      - name: Notify the maintainer
+        if: failure() && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title='Fresh-install job failed'
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body "Failed again: $RUN_URL"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --assignee "$GITHUB_REPOSITORY_OWNER" \
+              --body "Installing the bundle into a clean Sulu skeleton by following docs/user/installation.md failed: $RUN_URL"
+          fi

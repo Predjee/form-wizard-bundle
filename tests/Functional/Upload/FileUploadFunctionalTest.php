@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Upload;
+namespace Yiggle\Hive\Tests\Functional\Upload;
 
 use League\Flysystem\FilesystemOperator;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 use Symfony\Component\DomCrawler\Field\FileFormField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
-use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
 final class FileUploadFunctionalTest extends FunctionalTestCase
 {
-    private const string FIELD = 'wizard_flow[documents][doc]';
+    private const string FIELD = 'hive_flow[documents][doc]';
 
     private string $pdf;
 
@@ -28,31 +28,31 @@ final class FileUploadFunctionalTest extends FunctionalTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $dir = sys_get_temp_dir() . '/fw_bundle/fixtures';
+        $dir = sys_get_temp_dir() . '/hive_bundle/fixtures';
         @mkdir($dir, 0777, true);
         $this->pdf = $dir . '/medical.pdf';
         file_put_contents($this->pdf, "%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n");
         $this->text = $dir . '/fake.pdf';
         file_put_contents($this->text, 'just some text pretending to be a PDF');
-        $this->wizard();
+        $this->hiveForm();
     }
 
     public function testUploadSurvivesStepsAndMovesToTheSubmission(): void
     {
-        $crawler = $this->client->request('GET', '/_wizard/uploads');
+        $crawler = $this->client->request('GET', '/_hive/form/uploads');
         self::assertSame('multipart/form-data', $crawler->filter('form')->attr('enctype'));
         $crawler = $this->next($crawler, $this->pdf);
 
-        self::assertCount(1, $crawler->filter('input[name="wizard_flow[contact][name]"]'));
+        self::assertCount(1, $crawler->filter('input[name="hive_flow[contact][name]"]'));
         $crawler = $this->client->submit($crawler->filter('button[name$="[back]"]')->form());
 
-        self::assertSame('medical.pdf', trim($crawler->filter('.yw-file-name')->text()));
+        self::assertSame('medical.pdf', trim($crawler->filter('.hive-file-name')->text()));
         $crawler = $this->next($crawler);
         $this->client->submit($crawler->filter('button[name$="[finish]"]')->form([
-            'wizard_flow[contact][name]' => 'Ann',
+            'hive_flow[contact][name]' => 'Ann',
         ]));
 
-        $submission = $this->em->getRepository(WizardSubmission::class)->findAll()[0];
+        $submission = $this->em->getRepository(Submission::class)->findAll()[0];
         $files = FileReference::listFrom($submission->getData()['documents']['doc'] ?? null);
         self::assertCount(1, $files);
         self::assertSame('medical.pdf', $files[0]->name);
@@ -63,18 +63,18 @@ final class FileUploadFunctionalTest extends FunctionalTestCase
 
     public function testContentDecidesTheTypeNotTheExtension(): void
     {
-        $crawler = $this->next($this->client->request('GET', '/_wizard/uploads'), $this->text);
+        $crawler = $this->next($this->client->request('GET', '/_hive/form/uploads'), $this->text);
 
-        self::assertStringContainsString('"fake.pdf" is not an allowed file type.', $crawler->filter('.yw-file-upload')->text());
-        self::assertCount(0, $crawler->filter('input[name="wizard_flow[contact][name]"]'));
+        self::assertStringContainsString('"fake.pdf" is not an allowed file type.', $crawler->filter('.hive-file-upload')->text());
+        self::assertCount(0, $crawler->filter('input[name="hive_flow[contact][name]"]'));
     }
 
     public function testRequiredUploadCannotBeSkipped(): void
     {
-        $crawler = $this->next($this->client->request('GET', '/_wizard/uploads'));
+        $crawler = $this->next($this->client->request('GET', '/_hive/form/uploads'));
 
-        self::assertCount(0, $crawler->filter('input[name="wizard_flow[contact][name]"]'));
-        self::assertCount(1, $crawler->filter('.yw-file-upload .yw-error, .yw-file-upload [id$="_error1"]'));
+        self::assertCount(0, $crawler->filter('input[name="hive_flow[contact][name]"]'));
+        self::assertCount(1, $crawler->filter('.hive-file-upload .hive-error, .hive-file-upload [id$="_error1"]'));
     }
 
     public function testOtherVisitorsFilesCannotBeClaimed(): void
@@ -82,19 +82,19 @@ final class FileUploadFunctionalTest extends FunctionalTestCase
         $foreign = FileReference::create('secret.pdf', 10, 'application/pdf');
         $this->filesystem()->write('tmp/' . $foreign->id, 'secret');
 
-        $crawler = $this->client->request('GET', '/_wizard/uploads');
+        $crawler = $this->client->request('GET', '/_hive/form/uploads');
         $values = $crawler->filter('button[name$="[next]"]')->form()->getPhpValues();
-        $values['wizard_flow']['documents']['doc']['kept'] = [$foreign->id];
-        $values['wizard_flow']['next'] = '';
-        $crawler = $this->client->request('POST', '/_wizard/uploads', $values);
+        $values['hive_flow']['documents']['doc']['kept'] = [$foreign->id];
+        $values['hive_flow']['next'] = '';
+        $crawler = $this->client->request('POST', '/_hive/form/uploads', $values);
 
-        self::assertCount(0, $crawler->filter('.yw-file-name'));
-        self::assertCount(0, $crawler->filter('input[name="wizard_flow[contact][name]"]'));
+        self::assertCount(0, $crawler->filter('.hive-file-name'));
+        self::assertCount(0, $crawler->filter('input[name="hive_flow[contact][name]"]'));
     }
 
     public function testRemovedFileIsDropped(): void
     {
-        $crawler = $this->next($this->client->request('GET', '/_wizard/uploads'), $this->pdf);
+        $crawler = $this->next($this->client->request('GET', '/_hive/form/uploads'), $this->pdf);
         $crawler = $this->client->submit($crawler->filter('button[name$="[back]"]')->form());
         $form = $crawler->filter('button[name$="[next]"]')->form();
         $remove = $form[self::FIELD . '[remove]'];
@@ -103,27 +103,27 @@ final class FileUploadFunctionalTest extends FunctionalTestCase
         $remove[0]->tick();
         $crawler = $this->client->submit($form);
 
-        self::assertCount(0, $crawler->filter('.yw-file-name'));
-        self::assertCount(0, $crawler->filter('input[name="wizard_flow[contact][name]"]'), 'The field is required, so the step stays open.');
+        self::assertCount(0, $crawler->filter('.hive-file-name'));
+        self::assertCount(0, $crawler->filter('input[name="hive_flow[contact][name]"]'), 'The field is required, so the step stays open.');
     }
 
     public function testAdminDownloadOnlyServesFilesOfTheSubmission(): void
     {
-        $crawler = $this->next($this->client->request('GET', '/_wizard/uploads'), $this->pdf);
+        $crawler = $this->next($this->client->request('GET', '/_hive/form/uploads'), $this->pdf);
         $this->client->submit($crawler->filter('button[name$="[finish]"]')->form([
-            'wizard_flow[contact][name]' => 'Ann',
+            'hive_flow[contact][name]' => 'Ann',
         ]));
-        $submission = $this->em->getRepository(WizardSubmission::class)->findAll()[0];
+        $submission = $this->em->getRepository(Submission::class)->findAll()[0];
         $file = FileReference::listFrom($submission->getData()['documents']['doc'])[0];
 
-        $this->client->request('GET', sprintf('/admin/api/fw/submissions/%s/files/%s', $submission->getUuid(), $file->id));
+        $this->client->request('GET', sprintf('/admin/api/hive/submissions/%s/files/%s', $submission->getUuid(), $file->id));
         self::assertResponseIsSuccessful();
         self::assertResponseHeaderSame('Content-Type', 'application/octet-stream');
         self::assertStringContainsString('attachment; filename=medical.pdf', (string) $this->client->getResponse()->headers->get('Content-Disposition'));
         self::assertStringStartsWith('%PDF', (string) $this->client->getInternalResponse()->getContent());
 
         $this->expectOutputRegex('/NotFoundHttpException/');
-        $this->client->request('GET', sprintf('/admin/api/fw/submissions/%s/files/%s', $submission->getUuid(), str_repeat('a', 32)));
+        $this->client->request('GET', sprintf('/admin/api/hive/submissions/%s/files/%s', $submission->getUuid(), str_repeat('a', 32)));
         self::assertResponseStatusCodeSame(404);
     }
 
@@ -141,37 +141,37 @@ final class FileUploadFunctionalTest extends FunctionalTestCase
 
     private function filesystem(): FilesystemOperator
     {
-        $filesystem = self::getContainer()->get('yiggle_form_wizard.uploads.filesystem');
+        $filesystem = self::getContainer()->get('yiggle_hive.uploads.filesystem');
         self::assertInstanceOf(FilesystemOperator::class, $filesystem);
 
         return $filesystem;
     }
 
-    private function wizard(): void
+    private function hiveForm(): void
     {
         $this->client->disableReboot();
-        $wizard = new WizardForm('uploads');
-        $wizard->setTitle('Uploads');
-        $wizard->setMailSettings($wizard->getMailSettings()->withDisableAdminMails(true));
-        $wizard->setMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
+        $hiveForm = new Form('uploads');
+        $hiveForm->rename('Uploads');
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableAdminMails(true));
+        $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableCustomerMails(true));
         foreach ([['documents', 'doc', 'file_upload', [
             'kinds' => ['pdf'],
         ]], ['contact', 'name', 'text', []]] as $position => [$stepId, $name, $type, $config]) {
-            $step = new WizardStep($stepId);
-            $step->setTitle(ucfirst($stepId));
-            $step->setPosition($position);
-            $wizard->addStep($step);
-            $field = new WizardField($stepId . '-' . $name);
-            $field->setName($name);
-            $field->setLabel($name);
-            $field->setType($type);
-            $field->setConfig($config);
-            $link = new WizardStepField($step, $field);
-            $link->setRequired(true);
+            $step = new Step($stepId);
+            $step->retitle(ucfirst($stepId));
+            $step->placeAt($position);
+            $hiveForm->addStep($step);
+            $field = new Field($stepId . '-' . $name);
+            $field->rename($name);
+            $field->relabel($name);
+            $field->changeType($type);
+            $field->configure($config);
+            $link = new StepField($step, $field);
+            $link->makeRequired(true);
             $step->addStepField($link);
             $this->em->persist($field);
         }
-        $this->em->persist($wizard);
+        $this->em->persist($hiveForm);
         $this->em->flush();
     }
 }

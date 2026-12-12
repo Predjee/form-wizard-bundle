@@ -1,0 +1,8 @@
+{#- The receipt of a form in progress: sidebar, mobile overview and stream updates all render this. -#}
+{% set hiveForm = hiveForm|default(null) %}
+{% include '@YiggleHive/pricing/order_summary/_order_summary.html.twig' with {
+    receipt: receipt,
+    compact: compact|default(false),
+    locale: hiveForm ? hive_form_locale(hiveForm) : null,
+    notices: hiveForm ? hive_order_notices(hiveForm, receipt) : [],
+} only %}

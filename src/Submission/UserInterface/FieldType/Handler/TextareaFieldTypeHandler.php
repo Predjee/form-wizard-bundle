@@ -2,21 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler;
+namespace Yiggle\Hive\Submission\UserInterface\FieldType\Handler;
 
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
-use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
+use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
  * @internal Built-in field type handler.
  */
-#[AsWizardFieldType(self::KEY)]
-final class TextareaFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PrefillableFieldTypeInterface
+#[AsFieldType(self::KEY)]
+final class TextareaFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface, PrefillableFieldTypeInterface
 {
     public const string KEY = CoreFieldType::TEXTAREA;
 
@@ -30,12 +31,12 @@ final class TextareaFieldTypeHandler extends AbstractWizardFieldTypeHandler impl
     public function getSuluProperties(): array
     {
         return [
-            ...$this->commonSuluTextProps('yiggle_form_wizard.form.field.textarea'),
+            ...$this->commonSuluTextProps('yiggle_hive.form.field.textarea'),
             [
                 'name' => 'rows',
                 'type' => 'number',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.textarea.rows',
+                    'title' => 'yiggle_hive.form.field.textarea.rows',
                 ],
                 'colspan' => 6,
                 'params' => [
@@ -75,6 +76,18 @@ final class TextareaFieldTypeHandler extends AbstractWizardFieldTypeHandler impl
     public function prefillValue(array $config, string $raw): mixed
     {
         return $this->prefillText($raw);
+    }
+
+    #[\Override]
+    public function getAdminIcon(): string
+    {
+        return 'su-align-left';
+    }
+
+    #[\Override]
+    public function getAdminCategory(): string
+    {
+        return self::CATEGORY_BASIC;
     }
 
     /**

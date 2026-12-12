@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Upload;
+namespace Yiggle\Hive\Tests\Unit\Upload;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -10,20 +10,21 @@ use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\RawMessage;
 use Symfony\Component\Translation\IdentityTranslator;
-use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator;
-use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceipt;
-use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionCsvExporter;
-use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Tests\Support\Mail\BuildsSubmissionMailer;
-use Yiggle\FormWizardBundle\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
-use Yiggle\FormWizardBundle\Upload\Application\Storage\WizardFileStorageInterface;
-use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
+use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
+use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
+use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Form\Domain\Receipt\Receipt;
+use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+use Yiggle\Hive\Tests\Support\Notification\BuildsSubmissionMailer;
+use Yiggle\Hive\Tests\Support\Submission\FieldValueMappers;
+use Yiggle\Hive\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
+use Yiggle\Hive\Upload\Application\Storage\FileStorageInterface;
+use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
 final class UploadMailAndExportTest extends TestCase
 {
@@ -64,8 +65,9 @@ final class UploadMailAndExportTest extends TestCase
 
     public function testCsvShowsNameAndAdminLink(): void
     {
-        $exporter = new SubmissionCsvExporter($this->prices(), new FieldValueMapper(), new IdentityTranslator(), new ConditionEvaluator(), downloads: $this->downloads());
-        $rows = $exporter->rowsForSubmission($this->wizard('link'), $this->submission());
+        $exporter = new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($this->prices()), FieldValueMappers::core(), new IdentityTranslator(), new ConditionEvaluator(), new \Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])), downloads: $this->downloads());
+        $form = $this->form('link');
+        $rows = $exporter->rowsForSubmission($form, $this->submission($form));
 
         self::assertSame('medical.pdf https://example.test/admin/file/' . $this->file->id, $rows[0]['Document']);
     }
@@ -81,50 +83,52 @@ final class UploadMailAndExportTest extends TestCase
             self::assertInstanceOf(TemplatedEmail::class, $message);
             $sent[] = $message;
         });
-        $storage = $this->createStub(WizardFileStorageInterface::class);
+        $storage = $this->createStub(FileStorageInterface::class);
         $storage->method('readStream')->willReturnCallback(static fn () => fopen('php://memory', 'rb'));
 
-        self::submissionMailer($mailer, new FieldValueMapper(), new IdentityTranslator(), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $this->prices(), files: $storage, downloads: $this->downloads())
-            ->sendSubmissionMails($this->wizard($delivery), $this->submission());
+        self::submissionMailer($mailer, FieldValueMappers::core(), new IdentityTranslator(), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $this->prices(), files: $storage, downloads: $this->downloads())
+            ->sendSubmissionMails($this->form($delivery), $this->submission());
 
         self::assertCount(2, $sent);
 
         return [$sent[0], $sent[1]];
     }
 
-    private function wizard(string $delivery): WizardForm
+    private function form(string $delivery): Form
     {
-        $wizard = new WizardForm('form');
-        $wizard->setTitle('Uploads');
-        $wizard->setMailSettings($wizard->getMailSettings()->withCustomerEmailToField('email'));
-        $wizard->setMailSettings($wizard->getMailSettings()->withReceivers([[
+        $form = new Form('form');
+        $form->rename('Uploads');
+        $form->changeMailSettings($form->getMailSettings()->withCustomerEmailToField('email'));
+        $form->changeMailSettings($form->getMailSettings()->withReceivers([[
             'type' => 'receiver',
             'email' => 'office@example.test',
         ]]));
-        $step = new WizardStep('step');
-        $wizard->addStep($step);
+        $step = new Step('step');
+        $form->addStep($step);
         foreach ([
             'doc' => 'file_upload',
             'email' => 'email',
         ] as $name => $type) {
-            $field = new WizardField($name . '-field');
-            $field->setName($name);
-            $field->setLabel($name === 'doc' ? 'Document' : 'Email');
-            $field->setType($type);
-            $field->setConfig($name === 'doc' ? [
+            $field = new Field($name . '-field');
+            $field->rename($name);
+            $field->relabel($name === 'doc' ? 'Document' : 'Email');
+            $field->changeType($type);
+            $field->configure($name === 'doc' ? [
                 'adminMail' => $delivery,
             ] : []);
-            $link = new WizardStepField($step, $field);
-            $link->setIncludeInCustomerMail(true);
+            $link = new StepField($step, $field);
+            $link->includeInCustomerMail(true);
             $step->addStepField($link);
         }
 
-        return $wizard;
+        return $form;
     }
 
-    private function submission(): WizardSubmissionInterface
+    private function submission(?Form $answered = null): SubmissionInterface
     {
-        $submission = $this->createStub(WizardSubmissionInterface::class);
+        $submission = $this->createStub(SubmissionInterface::class);
+        $submission->method('answeredForm')->willReturnArgument(0);
+        $submission->method('getDefinition')->willReturn(FormDefinition::of($answered ?? $this->form('link')));
         $submission->method('getData')->willReturn([
             'step' => [
                 'doc' => [$this->file->toArray()],
@@ -142,7 +146,7 @@ final class UploadMailAndExportTest extends TestCase
     private function prices(): PriceCalculatorInterface
     {
         $prices = $this->createStub(PriceCalculatorInterface::class);
-        $prices->method('getReceipt')->willReturn(new WizardReceipt([], 0));
+        $prices->method('getReceipt')->willReturn(new Receipt([], 0));
 
         return $prices;
     }

@@ -1,0 +1,2272 @@
+{
+  "_comment": "Tax decision matrix; 'profileCases' start from the Payment tab answers and the role fields of a form sold by an NL seller charging VAT; with 'vies' set the shop checks VAT numbers and the EU VAT register answers registered, not_registered or down (ADR 019, ADR 021). Expected rates in parts per million. 'administratorRates' are entries as an administrator adds them in the shop settings; every case runs with them, so dates before 2027 show the bundled rates. Every case names what is sold ('supplyKind') and whether the seller is above the EU threshold of EUR 10,000 or registered for OSS ('sellerAboveEuThreshold'), which decide whose VAT applies abroad (ADR 027).",
+  "administratorRates": [
+    {
+      "country": "NL",
+      "category": "standard",
+      "ratePpm": 220000,
+      "validFrom": "2027-01-01"
+    },
+    {
+      "country": "AT",
+      "category": "reduced",
+      "ratePpm": 140000,
+      "validFrom": "2000-01-01"
+    },
+    {
+      "country": "NL",
+      "category": "reduced_2",
+      "ratePpm": 50000,
+      "validFrom": "2027-01-01"
+    },
+    {
+      "country": "BE",
+      "category": "standard",
+      "ratePpm": 215000,
+      "validFrom": "2027-06-01"
+    }
+  ],
+  "cases": [
+    {
+      "case": "NL standard at home",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "NL reduced at home",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "reduced",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 90000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "NL zero at home",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "zero",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 0,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "NL exempt at home",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "exempt",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "exempt",
+        "ratePpm": 0,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "NL customer in NL",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "NL",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "NL business in NL with VAT number stays domestic",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "NL",
+      "business": true,
+      "validVatNumber": true,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "NL reduced the day before 9% took over",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "reduced",
+      "date": "2018-12-31",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 60000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "NL reduced the day 9% took over",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "reduced",
+      "date": "2019-01-01",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 90000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "EE standard before 24%",
+      "seller": "EE",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2025-06-30",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 220000,
+        "jurisdiction": "EE"
+      }
+    },
+    {
+      "case": "EE standard from 24%",
+      "seller": "EE",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2025-07-01",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 240000,
+        "jurisdiction": "EE"
+      }
+    },
+    {
+      "case": "BE consumer gets the Belgian standard rate",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "BE consumer gets the Belgian reduced rate",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "reduced",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 120000,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "DE consumer gets the German reduced rate",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "DE",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "reduced",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 70000,
+        "jurisdiction": "DE"
+      }
+    },
+    {
+      "case": "BE business without a VAT number pays the Belgian rate",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": true,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "BE business with an unchecked VAT number pays the Belgian rate",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": true,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "BE business with a valid VAT number is reverse charged",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": true,
+      "validVatNumber": true,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "reverse_charge",
+        "ratePpm": 0,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "BE business reverse charged on reduced too",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": true,
+      "validVatNumber": true,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "reduced",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "reverse_charge",
+        "ratePpm": 0,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "BE consumer, exempt price",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "exempt",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "exempt",
+        "ratePpm": 0,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "BE consumer, zero rate",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "zero",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 0,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "BE consumer, second reduced",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "reduced_2",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 60000,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "DE consumer, second reduced Germany lacks, falls back to seller",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "DE",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "reduced_2",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 0,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "US consumer",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "US",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "zero_rated",
+        "ratePpm": 0,
+        "jurisdiction": "US"
+      }
+    },
+    {
+      "case": "CH business with a VAT number",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "CH",
+      "business": true,
+      "validVatNumber": true,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "zero_rated",
+        "ratePpm": 0,
+        "jurisdiction": "CH"
+      }
+    },
+    {
+      "case": "GB consumer",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "GB",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "reduced",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "zero_rated",
+        "ratePpm": 0,
+        "jurisdiction": "GB"
+      }
+    },
+    {
+      "case": "Invalid country code falls back to the seller",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "xx",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Seller without VAT, standard",
+      "seller": "NL",
+      "sellerChargesVat": false,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "exempt",
+        "ratePpm": 0,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Seller without VAT, BE consumer",
+      "seller": "NL",
+      "sellerChargesVat": false,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "exempt",
+        "ratePpm": 0,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Seller without VAT, US consumer",
+      "seller": "NL",
+      "sellerChargesVat": false,
+      "customer": "US",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "reduced",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "exempt",
+        "ratePpm": 0,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Administrator rate from its start date",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2027-01-01",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 220000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Bundled rate the day before an administrator rate",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-31",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Administrator wins on the same date as a bundled rate",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "AT",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "reduced",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 140000,
+        "jurisdiction": "AT"
+      }
+    },
+    {
+      "case": "Administrator second reduced rate for NL",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "reduced_2",
+      "date": "2027-01-01",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 50000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "DE consumer, a second reduced rate the administrator added falls back to it (ADR 026)",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "DE",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "reduced_2",
+      "date": "2027-01-01",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 50000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Administrator rate for a BE consumer",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2027-06-01",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 215000,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "Admission, below threshold: NL consumer pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "admission",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Admission, below threshold: BE consumer pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "admission",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Admission, below threshold: BE business with a valid VAT number pays NL VAT, not reverse charged",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": true,
+      "validVatNumber": true,
+      "supplyKind": "admission",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Admission, below threshold: US consumer pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "US",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "admission",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Admission, below threshold: US business pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "US",
+      "business": true,
+      "validVatNumber": true,
+      "supplyKind": "admission",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Admission, above threshold: NL consumer pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "admission",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Admission, above threshold: BE consumer pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "admission",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Admission, above threshold: BE business with a valid VAT number pays NL VAT, not reverse charged",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": true,
+      "validVatNumber": true,
+      "supplyKind": "admission",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Admission, above threshold: US consumer pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "US",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "admission",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Admission, above threshold: US business pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "US",
+      "business": true,
+      "validVatNumber": true,
+      "supplyKind": "admission",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Goods collected, below threshold: NL consumer pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_collected",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Goods collected, below threshold: BE consumer pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_collected",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Goods collected, below threshold: BE business with a valid VAT number pays NL VAT, not reverse charged",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": true,
+      "validVatNumber": true,
+      "supplyKind": "goods_collected",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Goods collected, below threshold: US consumer pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "US",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_collected",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Goods collected, below threshold: US business pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "US",
+      "business": true,
+      "validVatNumber": true,
+      "supplyKind": "goods_collected",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Goods collected, above threshold: NL consumer pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_collected",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Goods collected, above threshold: BE consumer pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_collected",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Goods collected, above threshold: BE business with a valid VAT number pays NL VAT, not reverse charged",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": true,
+      "validVatNumber": true,
+      "supplyKind": "goods_collected",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Goods collected, above threshold: US consumer pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "US",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_collected",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Goods collected, above threshold: US business pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "US",
+      "business": true,
+      "validVatNumber": true,
+      "supplyKind": "goods_collected",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Service, below threshold: BE consumer pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "service",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Service, below threshold: US consumer pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "US",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "service",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Service, below threshold: BE business with a valid VAT number is reverse charged",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": true,
+      "validVatNumber": true,
+      "supplyKind": "service",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "reverse_charge",
+        "ratePpm": 0,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "Service, below threshold: BE business without a valid VAT number pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": true,
+      "validVatNumber": false,
+      "supplyKind": "service",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Service, below threshold: US business pays no VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "US",
+      "business": true,
+      "validVatNumber": false,
+      "supplyKind": "service",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "zero_rated",
+        "ratePpm": 0,
+        "jurisdiction": "US"
+      }
+    },
+    {
+      "case": "Service, above threshold: BE consumer pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "service",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Service, above threshold: US consumer pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "US",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "service",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Service, above threshold: BE business with a valid VAT number is reverse charged",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": true,
+      "validVatNumber": true,
+      "supplyKind": "service",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "reverse_charge",
+        "ratePpm": 0,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "Service, above threshold: BE business without a valid VAT number pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": true,
+      "validVatNumber": false,
+      "supplyKind": "service",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Service, above threshold: US business pays no VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "US",
+      "business": true,
+      "validVatNumber": false,
+      "supplyKind": "service",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "zero_rated",
+        "ratePpm": 0,
+        "jurisdiction": "US"
+      }
+    },
+    {
+      "case": "Goods sent, below threshold: BE consumer pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Goods sent, above threshold: BE consumer pays BE VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "Goods sent, above threshold: FR consumer pays FR VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "FR",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 200000,
+        "jurisdiction": "FR"
+      }
+    },
+    {
+      "case": "Goods sent, below threshold: BE business with a valid VAT number is reverse charged",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": true,
+      "validVatNumber": true,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "reverse_charge",
+        "ratePpm": 0,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "Goods sent, below threshold: BE business without a valid VAT number pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": true,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Goods sent, below threshold: US consumer pays no VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "US",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "zero_rated",
+        "ratePpm": 0,
+        "jurisdiction": "US"
+      }
+    },
+    {
+      "case": "Goods sent, NL consumer pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Digital, below threshold: BE consumer pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Digital, above threshold: BE consumer pays BE VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "Digital, above threshold: FR consumer pays FR VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "FR",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 200000,
+        "jurisdiction": "FR"
+      }
+    },
+    {
+      "case": "Digital, below threshold: BE business with a valid VAT number is reverse charged",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": true,
+      "validVatNumber": true,
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "reverse_charge",
+        "ratePpm": 0,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "Digital, below threshold: BE business without a valid VAT number pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": true,
+      "validVatNumber": false,
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Digital, below threshold: US consumer pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "US",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Digital, NL consumer pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Admission, zero rate for a BE business stays NL zero",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": true,
+      "validVatNumber": true,
+      "supplyKind": "admission",
+      "sellerAboveEuThreshold": false,
+      "category": "zero",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 0,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Seller without VAT is exempt whatever is sold",
+      "seller": "NL",
+      "sellerChargesVat": false,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "exempt",
+        "ratePpm": 0,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Virtual event, below threshold: NL consumer pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "virtual_event",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Virtual event, below threshold: BE consumer pays BE VAT from the first euro",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "virtual_event",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "Virtual event, below threshold: FR consumer pays FR VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "FR",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "virtual_event",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 200000,
+        "jurisdiction": "FR"
+      }
+    },
+    {
+      "case": "Virtual event, below threshold: BE business with a valid VAT number is reverse charged",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": true,
+      "validVatNumber": true,
+      "supplyKind": "virtual_event",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "reverse_charge",
+        "ratePpm": 0,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "Virtual event, below threshold: BE business without a valid VAT number pays BE VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": true,
+      "validVatNumber": false,
+      "supplyKind": "virtual_event",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "Virtual event, below threshold: US consumer pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "US",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "virtual_event",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Virtual event, above threshold: NL consumer pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "virtual_event",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Virtual event, above threshold: BE consumer pays BE VAT from the first euro",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "virtual_event",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "Virtual event, above threshold: FR consumer pays FR VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "FR",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "virtual_event",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 200000,
+        "jurisdiction": "FR"
+      }
+    },
+    {
+      "case": "Virtual event, above threshold: BE business with a valid VAT number is reverse charged",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": true,
+      "validVatNumber": true,
+      "supplyKind": "virtual_event",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "reverse_charge",
+        "ratePpm": 0,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "Virtual event, above threshold: BE business without a valid VAT number pays BE VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": true,
+      "validVatNumber": false,
+      "supplyKind": "virtual_event",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "Virtual event, above threshold: US consumer pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "US",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "virtual_event",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Registered in GB: GB consumer of something digital pays GB VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "GB",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "GB",
+        "NO",
+        "CH"
+      ],
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 200000,
+        "jurisdiction": "GB"
+      }
+    },
+    {
+      "case": "Registered in NO: NO consumer pays the Norwegian reduced rate",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "NO",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "GB",
+        "NO",
+        "CH"
+      ],
+      "category": "reduced",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 150000,
+        "jurisdiction": "NO"
+      }
+    },
+    {
+      "case": "Registered in CH: CH consumer pays the Swiss rate of 2026",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "CH",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "GB",
+        "NO",
+        "CH"
+      ],
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 81000,
+        "jurisdiction": "CH"
+      }
+    },
+    {
+      "case": "Registered in CH: CH consumer pays the Swiss rate of 2023",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "CH",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "GB",
+        "NO",
+        "CH"
+      ],
+      "category": "standard",
+      "date": "2023-12-31",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 77000,
+        "jurisdiction": "CH"
+      }
+    },
+    {
+      "case": "Registered in GB: a GB business without a checkable number pays GB VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "GB",
+      "business": true,
+      "validVatNumber": true,
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "GB",
+        "NO",
+        "CH"
+      ],
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 200000,
+        "jurisdiction": "GB"
+      }
+    },
+    {
+      "case": "Registered in GB: zero rate stays zero",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "GB",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "GB",
+        "NO",
+        "CH"
+      ],
+      "category": "zero",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 0,
+        "jurisdiction": "GB"
+      }
+    },
+    {
+      "case": "Registered in GB: an exempt price stays exempt",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "GB",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "GB",
+        "NO",
+        "CH"
+      ],
+      "category": "exempt",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "exempt",
+        "ratePpm": 0,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Registered in NO only: GB consumer of something digital pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "GB",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "NO"
+      ],
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Registered in GB: US consumer of something digital pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "US",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "GB",
+        "NO",
+        "CH"
+      ],
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Registered in GB: goods sent to a GB consumer carry no VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "GB",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "GB",
+        "NO",
+        "CH"
+      ],
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "zero_rated",
+        "ratePpm": 0,
+        "jurisdiction": "GB"
+      }
+    },
+    {
+      "case": "Registered in GB: an online event for a GB consumer carries NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "GB",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "virtual_event",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "GB",
+        "NO",
+        "CH"
+      ],
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Registered in GB: a service to a GB consumer carries NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "GB",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "service",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "GB",
+        "NO",
+        "CH"
+      ],
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    }
+  ],
+  "profileCases": [
+    {
+      "case": "Consumers in the own country ignore the country answer",
+      "buyers": "consumers",
+      "salesRegion": "home_country",
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "answers": {
+        "country": "BE",
+        "companyName": null,
+        "taxId": "BE0123456789"
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Consumer in BE with other EU countries on",
+      "buyers": "consumers",
+      "salesRegion": "abroad",
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "answers": {
+        "country": "BE",
+        "companyName": null,
+        "taxId": null
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "Consumers only never reverse charge, even with a VAT number",
+      "buyers": "consumers",
+      "salesRegion": "abroad",
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "answers": {
+        "country": "BE",
+        "companyName": "Acme BV",
+        "taxId": "BE0123456789"
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "Business in BE with a VAT number is reverse charged",
+      "buyers": "consumers_and_businesses",
+      "salesRegion": "abroad",
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "answers": {
+        "country": "BE",
+        "companyName": "Acme BV",
+        "taxId": "BE 0123.456.789"
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "reverse_charge",
+        "ratePpm": 0,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "Business in BE without a VAT number pays the BE rate",
+      "buyers": "consumers_and_businesses",
+      "salesRegion": "abroad",
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "answers": {
+        "country": "BE",
+        "companyName": "Acme BV",
+        "taxId": null
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "Consumer in DE pays the German reduced rate",
+      "buyers": "consumers_and_businesses",
+      "salesRegion": "abroad",
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "answers": {
+        "country": "DE",
+        "companyName": null,
+        "taxId": null
+      },
+      "category": "reduced",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 70000,
+        "jurisdiction": "DE"
+      }
+    },
+    {
+      "case": "Businesses only in BE with a VAT number",
+      "buyers": "businesses",
+      "salesRegion": "abroad",
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "answers": {
+        "country": "BE",
+        "companyName": null,
+        "taxId": "BE0123456789"
+      },
+      "category": "reduced",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "reverse_charge",
+        "ratePpm": 0,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "Businesses only in the own country stay domestic",
+      "buyers": "businesses",
+      "salesRegion": "home_country",
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "answers": {
+        "country": "BE",
+        "companyName": "Acme BV",
+        "taxId": "BE0123456789"
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Dutch business with a VAT number stays domestic",
+      "buyers": "businesses",
+      "salesRegion": "abroad",
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "answers": {
+        "country": "NL",
+        "companyName": "Acme BV",
+        "taxId": "NL123456789B01"
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Goods sent to a country outside the EU are an export at 0%",
+      "buyers": "consumers",
+      "salesRegion": "abroad",
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "answers": {
+        "country": "US",
+        "companyName": null,
+        "taxId": null
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "zero_rated",
+        "ratePpm": 0,
+        "jurisdiction": "US"
+      }
+    },
+    {
+      "case": "No country answer falls back to the own country",
+      "buyers": "businesses",
+      "salesRegion": "abroad",
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "answers": {
+        "country": null,
+        "companyName": "Acme BV",
+        "taxId": "BE0123456789"
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "VIES confirms the BE number: reverse charge",
+      "buyers": "businesses",
+      "salesRegion": "abroad",
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "vies": "registered",
+      "answers": {
+        "country": "BE",
+        "companyName": "Acme BV",
+        "taxId": "BE0123456789"
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "reverse_charge",
+        "ratePpm": 0,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "VIES does not know the BE number: BE rate",
+      "buyers": "businesses",
+      "salesRegion": "abroad",
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "vies": "not_registered",
+      "answers": {
+        "country": "BE",
+        "companyName": "Acme BV",
+        "taxId": "BE0123456789"
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "VIES down: BE rate until the number is checked",
+      "buyers": "businesses",
+      "salesRegion": "abroad",
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "vies": "down",
+      "answers": {
+        "country": "BE",
+        "companyName": "Acme BV",
+        "taxId": "BE0123456789"
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "A VAT number in the wrong format counts as none",
+      "buyers": "businesses",
+      "salesRegion": "abroad",
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "answers": {
+        "country": "BE",
+        "companyName": "Acme BV",
+        "taxId": "BE123"
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "A German number for a Belgian customer is not reverse charged",
+      "buyers": "businesses",
+      "salesRegion": "abroad",
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "answers": {
+        "country": "BE",
+        "companyName": "Acme BV",
+        "taxId": "DE123456789"
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
+      }
+    },
+    {
+      "case": "Greek numbers start with EL",
+      "buyers": "businesses",
+      "salesRegion": "abroad",
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": true,
+      "vies": "registered",
+      "answers": {
+        "country": "GR",
+        "companyName": "Acme AE",
+        "taxId": "EL123456789"
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "reverse_charge",
+        "ratePpm": 0,
+        "jurisdiction": "GR"
+      }
+    },
+    {
+      "case": "Digital, registered in GB: a GB customer pays GB VAT",
+      "buyers": "consumers",
+      "salesRegion": "abroad",
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "GB"
+      ],
+      "answers": {
+        "country": "GB",
+        "companyName": null,
+        "taxId": null
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "destination",
+        "ratePpm": 200000,
+        "jurisdiction": "GB"
+      }
+    },
+    {
+      "case": "Digital, not registered in GB: a GB customer falls back to the own country",
+      "buyers": "consumers",
+      "salesRegion": "abroad",
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [],
+      "answers": {
+        "country": "GB",
+        "companyName": null,
+        "taxId": null
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    },
+    {
+      "case": "Goods sent, registered in GB: a GB customer gets an export at 0%",
+      "buyers": "consumers",
+      "salesRegion": "abroad",
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "GB"
+      ],
+      "answers": {
+        "country": "GB",
+        "companyName": null,
+        "taxId": null
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "zero_rated",
+        "ratePpm": 0,
+        "jurisdiction": "GB"
+      }
+    },
+    {
+      "case": "Digital for the own country only, registered in GB: the country answer is ignored",
+      "buyers": "consumers",
+      "salesRegion": "home_country",
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "GB"
+      ],
+      "answers": {
+        "country": "GB",
+        "companyName": null,
+        "taxId": null
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
+      }
+    }
+  ]
+}

@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Shared\Infrastructure\Symfony\DependencyInjection\Compiler;
+namespace Yiggle\Hive\Tests\Unit\Shared\Infrastructure\Symfony\DependencyInjection\Compiler;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
-use Yiggle\FormWizardBundle\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\UniqueTaggedKeysPass;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\UniqueTaggedKeysPass;
 
 final class UniqueTaggedKeysPassTest extends TestCase
 {
-    private const string TAG = 'yiggle_form_wizard.field_type_handler';
+    private const string TAG = 'yiggle_hive.field_type_handler';
 
     public function testUniqueKeysPass(): void
     {

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Domain\FieldType;
+namespace Yiggle\Hive\Form\Domain\FieldType;
 
-use Yiggle\FormWizardBundle\Shared\Domain\Types;
+use Yiggle\Hive\Shared\Domain\Types;
 
 /**
  * Field types whose value the server always sets: the link value when there is one, else this fixed value.

@@ -7,10 +7,10 @@ namespace Yiggle\FormWizardBundle\Migrations;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\Migrations\AbstractMigration;
-use Yiggle\FormWizardBundle\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
+use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
 
 /**
- * FW-800a: baseline, the v0.4.2 schema. Creates the bundle tables on a fresh database, so the later bundle
+ * Baseline, the v0.4.2 schema. Creates the bundle tables on a fresh database, so the later bundle
  * migrations always find a known starting point. Hosts that already have `fw_forms` (installed with 0.4.x via
  * `migrations:diff`) skip it; Doctrine still records it as executed.
  *

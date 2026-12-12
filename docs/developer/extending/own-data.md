@@ -1,131 +1,244 @@
 # Own data on forms and submissions
 
 > **Who is this for:** developers who store extra data on forms or submissions and edit or list it in the Sulu admin.
-> **What you will know:** how to replace the form and submission entities, add admin fields and add list columns.
+> **What you will know:** where to keep own data next to a form or submission, how to add admin fields and list
+> columns.
 
 | `@api` type | Role |
 |-------------|------|
-| `Form\Domain\Model\BaseWizardForm`, `Submission\Domain\Model\BaseWizardSubmission` | Base classes your entities extend. |
-| `Form\Domain\Model\WizardFormFactoryInterface`, `Submission\Domain\Model\WizardSubmissionFactoryInterface` | Create instances of the configured class. |
-| `Form\Application\Admin\WizardFormAdminSectionInterface` | Reads and writes your fields in the form admin (autoconfigured). |
-| `Form\Application\Admin\WizardFormListColumnInterface`, `Submission\Application\Admin\SubmissionListColumnInterface` | Add values to the admin lists (autoconfigured). |
+| `Form\Domain\Repository\FormRepositoryInterface`, `Submission\Domain\Repository\SubmissionRepositoryInterface` | Read forms and submissions. |
+| `Form\Application\Admin\Settings\FormSettingsSectionInterface` | A section of your own on a form settings tab: fields, availability and storage (autoconfigured). |
+| `Form\Application\Admin\FormListColumnInterface`, `Submission\Application\Admin\SubmissionListColumnInterface` | Add values to the admin lists (autoconfigured). |
 
-## Replace the entity
+## Keep your data in an entity of your own
 
-The bundle ships default form and submission entities. To store your own data, **extend `BaseWizardForm` or
-`BaseWizardSubmission`; do not implement `WizardFormInterface` or `WizardSubmissionInterface` yourself**. The base classes carry the
-mapping, invariants and relations the bundle relies on.
+The bundle's entities are final: you do not extend them or add columns to their tables. Store your data in an entity
+of your own that refers to the form or submission by its uuid, so it survives bundle updates and its migrations
+stay yours.
 
 ```php
-// src/Entity/WizardForm.php
+// src/Entity/FormCostCenter.php
 namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
-use Yiggle\FormWizardBundle\Form\Domain\Model\BaseWizardForm;
 
 #[ORM\Entity]
-#[ORM\Table(name: 'fw_forms')] // keep the bundle table, add your columns to it
-class WizardForm extends BaseWizardForm
+#[ORM\Table(name: 'app_form_cost_center')]
+class FormCostCenter
 {
-    #[ORM\Column(name: 'cost_center', length: 32, nullable: true)]
-    private ?string $costCenter = null;
+    public function __construct(
+        #[ORM\Id]
+        #[ORM\Column(name: 'form_uuid', length: 36)]
+        private string $formUuid,
+        #[ORM\Column(name: 'cost_center', length: 32)]
+        private string $costCenter,
+    ) {
+    }
 
-    public function getCostCenter(): ?string { return $this->costCenter; }
-    public function setCostCenter(?string $costCenter): void { $this->costCenter = $costCenter; }
+    public function getCostCenter(): string { return $this->costCenter; }
+    public function changeTo(string $costCenter): void { $this->costCenter = $costCenter; }
 }
 ```
 
-Submissions work the same way with `Submission\Domain\Model\BaseWizardSubmission` and table `fw_submission`.
+Delete your rows when a form is removed for good, for example in a listener on the form's removal, or give the
+column a foreign key to `hive_forms.uuid` with `ON DELETE CASCADE` in your migration.
 
-```yaml
-# config/packages/yiggle_form_wizard.yaml
-yiggle_form_wizard:
-    objects:
-        form:
-            model: App\Entity\WizardForm
-        submission:
-            model: App\Entity\WizardSubmission
-```
+## Own settings in the form admin
 
-- The bundle resolves `WizardFormInterface` / `WizardSubmissionInterface` to your class for Doctrine and unmaps
-  its own default entity, so only your class maps the table. Generate a migration for your columns.
-- Create instances through `WizardFormFactoryInterface` / `WizardSubmissionFactoryInterface`, never with `new`
-  on the bundle classes. Type-hint the interfaces; check `instanceof` your class where you need your fields.
-- `objects.{form,submission}.repository` takes a service id implementing the repository interface, if you need
-  your own queries. Extend the bundle repository rather than rewriting it.
-- The default configuration needs no change and no migration.
-
-## Own settings fields in the form admin
-
-The form settings tab is the Sulu form `fw_form_details` (the email tab is `fw_form_email`). Sulu merges forms
-with the same key, so add a form XML with that key in a directory Sulu reads; your items appear below the bundle
-sections.
-
-```yaml
-# config/packages/sulu_admin.yaml
-sulu_admin:
-    forms:
-        directories:
-            - '%kernel.project_dir%/config/forms'
-```
-
-```xml
-<!-- config/forms/fw_form_details.xml -->
-<?xml version="1.0" ?>
-<form xmlns="http://schemas.sulu.io/template/template"
-      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-      xsi:schemaLocation="http://schemas.sulu.io/template/template http://schemas.sulu.io/template/form-1.0.xsd">
-    <key>fw_form_details</key>
-    <properties>
-        <section name="accounting">
-            <meta><title>Accounting</title></meta>
-            <properties>
-                <property name="costCenter" type="text_line" colspan="6">
-                    <meta><title>Cost center</title></meta>
-                </property>
-            </properties>
-        </section>
-    </properties>
-</form>
-```
-
-The form admin API reads and writes those fields through a `Form\Application\Admin\WizardFormAdminSectionInterface`
-service (autoconfigured). `read()` returns fields merged into the form resource; `write()` takes them from the raw
-payload, the caller flushes. Throw `InvalidWizardDefinition` for a readable 422.
+Every section on a form settings tab is a `Form\Application\Admin\Settings\FormSettingsSectionInterface` service
+([ADR 016](../../adr/016-settings-sections-in-php.md)); the bundle builds its own sections the same way. One class
+holds the fields, when the section exists and how its values are stored. Implementing the interface is enough: it is
+tagged through autoconfiguration, and no Sulu XML is needed.
 
 ```php
-final readonly class CostCenterAdminSection implements WizardFormAdminSectionInterface
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
+
+final readonly class CostCenterSection implements FormSettingsSectionInterface
 {
-    public function read(WizardFormInterface $form): array
-    {
-        return ['costCenter' => $form instanceof WizardForm ? $form->getCostCenter() : null];
+    public function __construct(
+        private FormCostCenterRepository $costCenters,
+        private EntityManagerInterface $entityManager,
+    ) {
     }
 
-    public function write(WizardFormInterface $form, array $payload): void
+    public static function key(): string
     {
-        if ($form instanceof WizardForm && \array_key_exists('costCenter', $payload)) {
-            $form->setCostCenter(\is_string($payload['costCenter']) && $payload['costCenter'] !== '' ? $payload['costCenter'] : null);
+        return 'app.cost_center';
+    }
+
+    public static function payloadKeys(): array
+    {
+        return ['costCenter'];
+    }
+
+    public function tab(): string
+    {
+        return FormSettingsTab::SETTINGS;
+    }
+
+    public function position(): int
+    {
+        return 950;
+    }
+
+    public function isAvailable(): bool
+    {
+        return true;
+    }
+
+    public function build(SettingsSectionBuilder $section): void
+    {
+        $section->title('app.cost_center.title')->help('app.cost_center.help');
+        $section->text('costCenter', 'app.cost_center.code')->colspan(6);
+    }
+
+    public function read(FormInterface $form): array
+    {
+        return ['costCenter' => $this->costCenters->find($form->getUuid())?->getCostCenter()];
+    }
+
+    public function write(FormInterface $form, array $payload): void
+    {
+        if (! \array_key_exists('costCenter', $payload)) {
+            return;
         }
+
+        $costCenter = \is_string($payload['costCenter']) && $payload['costCenter'] !== '' ? $payload['costCenter'] : null;
+        $stored = $this->costCenters->find($form->getUuid());
+        match (true) {
+            $costCenter === null && $stored !== null => $this->entityManager->remove($stored),
+            $costCenter === null => null,
+            $stored !== null => $stored->changeTo($costCenter),
+            default => $this->entityManager->persist(new FormCostCenter($form->getUuid(), $costCenter)),
+        };
     }
 }
 ```
 
-Clear the admin cache after adding the XML (`bin/adminconsole cache:clear`). The bundle tests run this setup in
+- **`key()`** is unique and prefixed by its owner (`app.`); the part after the first dot names the section on its
+  tab. **`payloadKeys()`** lists the top-level admin payload keys the section reads and writes. Both are static: the
+  container build fails, naming both services, when two sections share a key or a payload key.
+- **`tab()`** is `FormSettingsTab::SETTINGS`, `EMAILS` or `PAYMENT`, or a key of your own: a tab `billing` is served
+  as the Sulu form `hive_form_billing` for a form view you add in your own `Admin` class.
+- **`position()`** orders the sections of a tab. The bundle's use steps of 100 (*Settings*: general 100,
+  registering 200, after sending 300, privacy 400, advanced 500, connections 600; *Emails*: admin mail 100, customer
+  mail 200, sender 300, branding 400; *Payment*: payment 100, texts 200, payment mails 250, discount codes 300).
+- **`isAvailable()`** may depend on installation and configuration, never on the current user: Sulu caches form
+  metadata. Check permissions on the tab view and in `write()`.
+- **`build()`** adds the title, a one-line help text and the fields. `$section->colspan(6)` lets two short sections
+  share a row; keep rich text, mail text and blocks at full width (ADR 017). Labels are translation keys in the `admin`
+  domain. Field kinds: `text`, `textArea`, `richText`, `number`, `email`, `url`, `link`, `dateTime`, `color`,
+  `image`, `switch` (every on/off setting), `singleSelect`, `select`, `blocks` (with `blockType()`) and `field()` for any other
+  Sulu field type. Each field takes `colspan()`, `required()`, `help()`, `visibleWhen('aSwitch')`,
+  `visibleIf('jexl condition')`, `choices([...])`, `choicesFrom(ServiceWithGetValues::class)` and `param()`. A
+  `singleSelect` with a few choices that have consequences takes `cards([...])` instead of `choices()`: each value
+  maps to a `SettingsChoiceCard` with a label, a one-line explanation and an icon of the admin icon set, drawn as
+  cards side by side.
+- **`read()`** returns values merged into the form resource; **`write()`** takes them from the raw payload, keeps the
+  stored value for a missing key, and the caller flushes. Throw `InvalidFormDefinition` for a readable 422. Pass
+  `stepId` and `fieldId` (and `row` for a field inside a repeatable group) when the problem belongs to one part of the
+  form: the 422 then carries a `location` and the visual builder links the message to that step or field.
+
+**A summary sentence.** A section that is rarely changed can also implement
+`FormSettingsSummaryInterface` ([ADR 017](../../adr/017-admin-follows-editor-tasks.md)). `summary()` returns a
+`SettingsSummary` with a translation key in the `admin` domain and its parameters, or `null` when there is nothing to
+say. Write the message in ICU format in plain words, without technical terms:
+
+```php
+public function summary(FormInterface $form): ?SettingsSummary
+{
+    $code = $this->costCenters->find($form->getUuid())?->getCostCenter();
+
+    return new SettingsSummary('app.cost_center.summary', [
+        'booked' => $code === null ? 'no' : 'yes',
+        'code' => $code ?? '',
+    ]);
+}
+```
+
+```yaml
+# translations/admin.en.yaml
+app:
+  cost_center:
+    summary: '{booked, select, yes {Booked on cost center {code}} other {No cost center}}'
+```
+
+A summary that needs the editor's attention passes a third argument, the key of a warning in the `admin` domain that
+takes the same parameters: `new SettingsSummary($key, $parameters, 'app.cost_center.missing')`. The form overview
+then lists that warning, linked to the section, so it says the same as the tab's *Needs attention* mark.
+
+The same sentence is used by the settings index and by the form overview. The settings document recomputes it
+while the editor types only when the section registers a client formula in the admin JavaScript
+(`settingsSectionRegistry.add('app.cost_center', { summary: (data, server) => … })`); otherwise it shows the
+server's sentence as last saved. The interface is optional, so a section
+without it keeps working.
+
+**A section for administrators.** Call `technical()` in `build()` for a section only administrators change, such as
+a connection to another system. The *Settings* tab lists it apart, under *For administrators*, and draws it quieter.
+
+**Replacing or removing a bundle section.** Decorate its service with your own section that keeps the same `key()`;
+return `false` from `isAvailable()` to remove it. `bin/console debug:container --tag=yiggle_hive.admin.settings_section`
+lists the service ids.
+
+Host XML with the keys `hive_form_settings`, `hive_form_emails`, or `hive_form_payment` is not read: the bundle's loader
+answers those keys before Sulu's XML loader. The bundle tests run this setup in
 `tests/Kernel/ExtendedModelTestKernel.php`.
 
 ## Own columns in the admin lists
 
-Add values to the forms list with a `Form\Application\Admin\WizardFormListColumnInterface` service and to the
-submissions list with a `Submission\Application\Admin\SubmissionListColumnInterface` service (both autoconfigured).
-The submissions hook gets a whole page at once, so it can load its data in one query; it returns the fields per
-submission uuid. Declare the matching `<property>` in a list XML with the key `fw_forms_list` or `fw_submissions_list`.
+Add values to the forms list with a `Form\Application\Admin\FormListColumnInterface` service and to the
+submissions list response with a `Submission\Application\Admin\SubmissionListColumnInterface` service (both
+autoconfigured). The submissions hook gets a whole page at once, so it can load its data in one query; it returns the
+fields per submission uuid. The *Submissions* tab is an inbox, not a table, so those fields arrive in the response of
+`GET /admin/api/hive/forms/{id}/submissions` but are not shown as columns. On the forms list, show a value as a column
+by decorating the bundle's list service (key `hive_forms_list`; `bin/console debug:container
+--tag=yiggle_hive.admin.list` lists the service ids) and adding it after the bundle's columns:
 
 ```php
-final readonly class CostCenterListColumn implements WizardFormListColumnInterface
+#[AsDecorator('Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormsList')]
+final readonly class CostCenterFormsList implements AdminListInterface
 {
-    public function columns(WizardFormInterface $form): array
+    public function __construct(
+        #[AutowireDecorated]
+        private AdminListInterface $inner,
+    ) {
+    }
+
+    public static function key(): string
     {
-        return ['costCenter' => $form instanceof WizardForm ? $form->getCostCenter() : null];
+        return 'hive_forms_list';
+    }
+
+    public function build(AdminListBuilder $list): void
+    {
+        $this->inner->build($list);
+        $list->column('costCenter', 'app.cost_center.code')->visible()->entityField('costCenter');
+    }
+}
+```
+
+`column()` takes a translation key (domain `admin`) and is hidden until the editor shows it; `visible()`,
+`alwaysVisible()`, `searchable()`, `notSortable()`, `shrink()`, `type('datetime')`, `filter('date')` and
+`filterOptions([...])` change that. `entityField()` only matters on the forms list, which reads the form entity with
+Sulu's list builder; the other lists get their values from the column hooks above.
+
+Every admin list and every admin form that is not a settings tab (`hive_form_add`, `hive_discount_code_details`) is a
+service implementing `AdminListInterface` or `AdminFormInterface` (`Form\Application\Admin\Metadata`); replace or
+extend one the same way. Host list or form XML with a bundle key is not read: the bundle's loaders answer first.
+
+```php
+final readonly class CostCenterListColumn implements FormListColumnInterface
+{
+    public function __construct(
+        private FormCostCenterRepository $costCenters,
+    ) {
+    }
+
+    public function columns(FormInterface $form): array
+    {
+        return ['costCenter' => $this->costCenters->find($form->getUuid())?->getCostCenter()];
     }
 }
 ```

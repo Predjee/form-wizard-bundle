@@ -2,14 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Infrastructure\Maker;
+namespace Yiggle\Hive\Tests\Unit\Form\Infrastructure\Maker;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Constraints\NotBlank;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderInterface;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\AsPaymentProvider;
-use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeHandlerInterface;
+use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
+use Yiggle\Hive\Payment\Application\AsPaymentProvider;
+use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
  * The makers only pass variables to these templates; what can break is the generated code drifting away
@@ -19,7 +20,7 @@ final class SkeletonTemplateTest extends TestCase
 {
     private const string SKELETON = __DIR__ . '/../../../../../config/skeleton/';
 
-    private const string NAMESPACE = 'Yiggle\\FormWizardBundle\\Tests\\Generated';
+    private const string NAMESPACE = 'Yiggle\\Hive\\Tests\\Generated';
 
     public function testFieldTypeHandlerSkeletonImplementsTheContract(): void
     {
@@ -27,12 +28,13 @@ final class SkeletonTemplateTest extends TestCase
             'key' => 'rating',
         ]);
 
-        $attributes = new \ReflectionClass($class)->getAttributes(AsWizardFieldType::class);
+        $attributes = new \ReflectionClass($class)->getAttributes(AsFieldType::class);
         self::assertCount(1, $attributes);
         self::assertSame('rating', $attributes[0]->newInstance()->key);
 
         $handler = new $class();
-        self::assertInstanceOf(WizardFieldTypeHandlerInterface::class, $handler);
+        self::assertInstanceOf(FieldTypeHandlerInterface::class, $handler);
+        self::assertInstanceOf(WebsiteFieldTypeInterface::class, $handler);
         self::assertNotEmpty(array_filter(
             $handler->getConstraints([
                 'required' => true,
@@ -47,16 +49,16 @@ final class SkeletonTemplateTest extends TestCase
     public function testFieldTypeHandlerTestSkeletonIsValidPhpForTheHandler(): void
     {
         $code = $this->render('FieldTypeHandlerTest.tpl.php', [
-            'namespace' => 'App\\Tests\\FormWizard\\FieldType',
+            'namespace' => 'App\\Tests\\HiveForm\\FieldType',
             'class_name' => 'RatingFieldTypeHandlerTest',
-            'handler_class' => 'App\\FormWizard\\FieldType\\RatingFieldTypeHandler',
+            'handler_class' => 'App\\HiveForm\\FieldType\\RatingFieldTypeHandler',
             'handler_short' => 'RatingFieldTypeHandler',
             'key' => 'rating',
         ]);
 
         self::assertNotEmpty(token_get_all($code, \TOKEN_PARSE));
-        self::assertStringContainsString('namespace App\\Tests\\FormWizard\\FieldType;', $code);
-        self::assertStringContainsString('use App\\FormWizard\\FieldType\\RatingFieldTypeHandler;', $code);
+        self::assertStringContainsString('namespace App\\Tests\\HiveForm\\FieldType;', $code);
+        self::assertStringContainsString('use App\\HiveForm\\FieldType\\RatingFieldTypeHandler;', $code);
         self::assertStringContainsString("self::assertSame('rating', RatingFieldTypeHandler::KEY);", $code);
     }
 
@@ -89,7 +91,7 @@ final class SkeletonTemplateTest extends TestCase
             ]);
             self::assertNotEmpty(token_get_all($code, \TOKEN_PARSE));
 
-            $file = tempnam(sys_get_temp_dir(), 'fw_skeleton_');
+            $file = tempnam(sys_get_temp_dir(), 'hive_skeleton_');
             self::assertIsString($file);
             file_put_contents($file, $code);
             try {

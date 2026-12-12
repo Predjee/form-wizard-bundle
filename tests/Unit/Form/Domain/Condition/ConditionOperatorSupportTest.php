@@ -2,31 +2,31 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Domain\Condition;
+namespace Yiggle\Hive\Tests\Unit\Form\Domain\Condition;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\FieldType\WizardFieldTypeRegistry;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeHandlerInterface;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\CheckboxFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\CheckboxWithPriceFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\ChoiceWithPriceFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\DateFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\EmailFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\IntegerFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\NumberFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\RadioWithPriceFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\RepeatableGroupFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\TelFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\TextareaFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\TextFieldTypeHandler;
+use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
+use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\CheckboxFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\CheckboxWithPriceFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\ChoiceWithPriceFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\DateFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\EmailFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\IntegerFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\NumberFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\RadioWithPriceFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\RepeatableGroupFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\TelFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\TextareaFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\TextFieldTypeHandler;
 
 final class ConditionOperatorSupportTest extends TestCase
 {
-    /** @param class-string<WizardFieldTypeHandlerInterface> $class
+    /** @param class-string<FieldTypeHandlerInterface> $class
      * @param list<string> $expected
      */
     #[DataProvider('handlers')]
@@ -35,14 +35,14 @@ final class ConditionOperatorSupportTest extends TestCase
         $translator = $this->createStub(TranslatorInterface::class);
         $handler = match ($class) {
             CheckboxFieldTypeHandler::class, TextFieldTypeHandler::class, TextareaFieldTypeHandler::class => new $class(),
-            RepeatableGroupFieldTypeHandler::class => new RepeatableGroupFieldTypeHandler(new WizardFieldTypeRegistry(new ServiceLocator([])), $translator, 50),
+            RepeatableGroupFieldTypeHandler::class => new RepeatableGroupFieldTypeHandler(new FieldTypeRegistry(new ServiceLocator([])), $translator, 50),
             default => new $class($translator),
         };
         self::assertSame($expected, array_map(static fn (ConditionOperator $operator): string => $operator->value, $handler->getSupportedConditionOperators()));
     }
 
     /**
-     * @return iterable<string, array{class-string<WizardFieldTypeHandlerInterface>, list<string>}>
+     * @return iterable<string, array{class-string<FieldTypeHandlerInterface>, list<string>}>
      */
     public static function handlers(): iterable
     {

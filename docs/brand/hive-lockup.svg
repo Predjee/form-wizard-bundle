@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 238 64" width="476" height="128" role="img" aria-label="Yiggle Hive">
+  <defs>
+    <mask id="hive-y">
+      <rect width="64" height="64" fill="#fff"/>
+      <path d="M32 35 L-4 -1 M32 35 L68 -1 M32 35 V68" stroke="#000" stroke-width="4.5" fill="none"/>
+    </mask>
+    <clipPath id="hive-disc">
+      <circle cx="32" cy="32" r="28"/>
+    </clipPath>
+  </defs>
+  <g mask="url(#hive-y)" clip-path="url(#hive-disc)">
+    <rect width="64" height="64" fill="#0F172A"/>
+    <path d="M32 35 L-4 -1 H68 Z" fill="#F5A524"/>
+  </g>
+  <text x="80" y="43" font-family="Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="30" letter-spacing="-0.6"><tspan font-weight="400" fill="#64748B">Yiggle</tspan><tspan font-weight="700" fill="#0F172A" dx="8">Hive</tspan></text>
+</svg>

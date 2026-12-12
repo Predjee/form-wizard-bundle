@@ -9,12 +9,12 @@ Accepted (2026-11-25)
 Sulu content is multilingual by design: a page has dimension content per locale and a draft and a live stage. A
 wizard form does not. Everything an editor enters is stored once:
 
-- `fw_forms`: `title`, `closed_message`, `submit_label`, the success and payment screens (`success_title`,
+- `hive_forms`: `title`, `closed_message`, `submit_label`, the success and payment screens (`success_title`,
   `success_text`, `payment_pending_*`, `payment_failed_*`), mail subjects and texts (`subject`, `customer_subject`,
   `mail_text_admin`, `mail_text_customer`) and the JSON columns `customer_text_blocks` and `status_mails`;
-- `fw_steps`: `title`, `step_instruction`;
-- `fw_fields`: `label` and the JSON `config` (options, help texts, placeholders);
-- `fw_step_fields`: the JSON `overrides`.
+- `hive_steps`: `title`, `step_instruction`;
+- `hive_fields`: `label` and the JSON `config` (options, help texts, placeholders);
+- `hive_step_fields`: the JSON `overrides`.
 
 The texts the bundle ships (buttons, validation messages, receipt headings, defaults for empty settings) come from
 the `yiggle_form_wizard` translation domain (English and Dutch) and follow the current translator locale. In a web
@@ -23,7 +23,7 @@ request that is the request locale. In a Messenger worker it is the application'
 sent asynchronously. The form itself does not know its language.
 
 0.5.0 is the release in which the schema is settled (one baseline migration and one upgrade migration from 0.4.2).
-The admin write messages (FW-820) and the Sulu Trash payload (FW-821) serialise the form aggregate. Whatever model
+The admin write messages and the Sulu Trash payload serialise the form aggregate. Whatever model
 we choose now becomes their payload, so the decision cannot wait until after 0.5.0.
 
 The bundle's users build registration and order forms for one event, club or shop. A form collects submissions,
@@ -38,7 +38,7 @@ text and has no draft/live stages for forms.
 
 The form records its language, so that work outside the request renders in the form's language:
 
-- `fw_forms.locale` (nullable string, `WizardFormInterface::getLocale(): ?string`). `null` means "the application's
+- `hive_forms.locale` (nullable string, `WizardFormInterface::getLocale(): ?string`). `null` means "the application's
   default locale", which is also what every form upgraded from 0.4.2 gets.
 - The Sulu admin shows it as a select of the webspace locales on the form's *Details* tab.
 - Code that renders texts for a form outside the frontend request (mails, receipts, PDFs, webhook labels, the test
@@ -65,7 +65,7 @@ flowchart LR
 
 - The schema stays as it is, plus one nullable column. The upgrade migration from 0.4.2 adds `locale` and touches
   no existing data.
-- The FW-820 message payloads and the FW-821 Trash payload carry one value per text, not a map per locale.
+- The admin message payloads and the Trash payload carry one value per text, not a map per locale.
 - Submissions, exports and the processing dashboard stay per form, which is how organisers already work: the Dutch
   and German registrations are separate lists with their own mail settings and receivers.
 - Mails, receipts and PDFs sent from a worker use the form's language instead of the default locale.
@@ -85,7 +85,7 @@ flowchart LR
   to a translation table or a per-locale JSON map, including the keys inside `config`, `overrides`,
   `customer_text_blocks` and `status_mails`. The admin needs Sulu's locale switcher with fallback rules for missing
   translations, a submission must record its locale, the export needs a header language, and the upgrade migration
-  must move all existing text into the default locale. FW-820 and FW-821 payloads become maps per locale. That is the
+  must move all existing text into the default locale. Those payloads become maps per locale. That is the
   largest change in the release, for a need no current user has. If it is ever needed, the columns of this ADR remain
   the default-locale text and a translation overlay can be added without changing them, so choosing one language now
   does not force a second schema break later.
@@ -98,7 +98,7 @@ flowchart LR
 
 ## Affected contexts
 
-- `Form`: `WizardFormInterface::getLocale()`, the `fw_forms.locale` column, the admin form metadata.
+- `Form`: `WizardFormInterface::getLocale()`, the `hive_forms.locale` column, the admin form metadata.
 - `Mail`: composition and branding switch to the form's locale; the test mail and confirmation resend do the same.
 - `Submission`, `Commerce`, `Webhook`: receipts, PDFs and webhook payload labels rendered outside the request use the
   form's locale.

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Domain\Model;
+namespace Yiggle\Hive\Tests\Unit\Form\Domain\Model;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Commerce\Domain\Mail\StatusMailType;
-use Yiggle\FormWizardBundle\Form\Domain\Mail\MailBranding;
-use Yiggle\FormWizardBundle\Form\Domain\Mail\StatusMail;
-use Yiggle\FormWizardBundle\Form\Domain\Model\MailSettings;
+use Yiggle\Hive\Form\Domain\Mail\MailBranding;
+use Yiggle\Hive\Form\Domain\Mail\StatusMail;
+use Yiggle\Hive\Form\Domain\Model\MailSettings;
+use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 
 final class MailSettingsTest extends TestCase
 {

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Upload\Application\Storage;
+namespace Yiggle\Hive\Upload\Application\Storage;
 
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
 /**
  * @internal Moves the uploads of a finished form from temporary storage to the submission.
@@ -15,7 +15,7 @@ final readonly class UploadFinalizer
     public const string FIELD_TYPE = 'file_upload';
 
     public function __construct(
-        private WizardFileStorageInterface $storage,
+        private FileStorageInterface $storage,
     ) {
     }
 
@@ -23,7 +23,7 @@ final readonly class UploadFinalizer
      * @param array<string, array<string, mixed>> $data visible answers, keyed by step uuid
      * @return array<string, array<string, mixed>>
      */
-    public function finalize(WizardFormInterface $form, array $data, string $submissionUuid): array
+    public function finalize(FormInterface $form, array $data, string $submissionUuid): array
     {
         foreach ($form->getSteps() as $step) {
             foreach ($step->getStepFields() as $stepField) {

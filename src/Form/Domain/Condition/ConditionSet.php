@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Domain\Condition;
+namespace Yiggle\Hive\Form\Domain\Condition;
 
 /**
  * @api
@@ -51,8 +51,52 @@ final readonly class ConditionSet
         ];
     }
 
+    /**
+     * Whether "all" rules ask the impossible of one field, such as "is A" and "is B", so what they show stays hidden.
+     * Mirrors `rulesContradict()` in `assets/admin/form/builder/definitionProblems.js`.
+     */
+    public function contradicts(): bool
+    {
+        if ($this->match !== 'all') {
+            return false;
+        }
+
+        foreach ($this->rules as $index => $rule) {
+            foreach (\array_slice($this->rules, $index + 1) as $other) {
+                if (self::pairContradicts($rule, $other)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     private static function isRule(mixed $rule): bool
     {
         return $rule instanceof ConditionRule;
+    }
+
+    private static function pairContradicts(ConditionRule $a, ConditionRule $b): bool
+    {
+        if ($a->field->stepUuid !== $b->field->stepUuid || $a->field->fieldName !== $b->field->fieldName) {
+            return false;
+        }
+
+        if ($a->operator->isOppositeOf($b->operator)) {
+            return true;
+        }
+
+        if (! \is_scalar($a->value) || ! \is_scalar($b->value)) {
+            return false;
+        }
+        $same = (string) $a->value === (string) $b->value;
+
+        return match (true) {
+            $a->operator === ConditionOperator::Is && $b->operator === ConditionOperator::Is => ! $same,
+            $a->operator === ConditionOperator::Is && $b->operator === ConditionOperator::IsNot,
+            $a->operator === ConditionOperator::IsNot && $b->operator === ConditionOperator::Is => $same,
+            default => false,
+        };
     }
 }

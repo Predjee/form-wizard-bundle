@@ -1,0 +1,6 @@
+{% trans_default_domain 'yiggle_hive' %}
+<p class="{{ hive_class('preview_banner') }}" role="status">
+    <strong>{{ 'yiggle_hive.submission.preview.label'|trans }}</strong>
+    {{ 'yiggle_hive.submission.preview.notice'|trans }}
+</p>
+{% include '@YiggleHive/submission/flow/_widget.html.twig' %}

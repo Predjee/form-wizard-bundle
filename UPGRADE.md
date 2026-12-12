@@ -1,5 +1,346 @@
 # Upgrading
 
+## 0.5 to 0.6
+
+0.6 renames the package to Yiggle Hive, turns payments off unless you switch them on, and gives editors a new admin
+(a visual form builder, an inbox and settings pages). No old name keeps working: there are no aliases, so a name you
+miss fails with Symfony's own error (unknown class, configuration key, command, route or Twig function). Plan an hour
+for a site without own code against the bundle.
+
+| You … | Read |
+|-------|------|
+| run a site with forms | [Steps](#05-to-06-steps) |
+| take payments | also step 4 and [Money](#05-to-06-money-experimental) |
+| override templates or style the form | also [Templates and styles](#05-to-06-templates-and-styles) |
+| receive webhooks, read exports or call the admin API | also [Integrations](#05-to-06-integrations) |
+| have PHP code against the bundle | also [PHP code](#05-to-06-php-code) |
+
+Every old name with its new one is in [Renamed names](#05-to-06-renamed-names).
+
+## 0.5 to 0.6: steps
+
+1. **Back up the database.** The migration has no `down()` step; restoring the backup is the way back (see
+   [recovery](#05-to-06-recovery)).
+2. **Wait until no payment is open, then drain Messenger.** The payment webhook moves to a new URL, so a payment
+   started before the upgrade is not confirmed afterwards. Stop the workers and let the async transports run empty
+   (`bin/console messenger:stats` shows 0): 0.6 cannot read a message queued under a class name from 0.5.
+3. **Composer and bundle.** In `composer.json`, replace `"yiggle/form-wizard-bundle"` by
+   `"yiggle/hive-bundle": "^0.6"` and run `composer update yiggle/hive-bundle`. In `config/bundles.php`, register
+   `Yiggle\Hive\YiggleHiveBundle::class => ['all' => true]` instead of the old class.
+4. **Configuration.**
+   - Rename the key `yiggle_form_wizard:` to `yiggle_hive:` (and the file `config/packages/yiggle_form_wizard.yaml`),
+     and service ids, parameters and tags from `yiggle_form_wizard.` to `yiggle_hive.`.
+   - **Payments are off by default.** A site whose forms take payments sets `yiggle_hive.commerce.enabled: true`;
+     otherwise its forms become free. `yiggle:hive:check` reports forms that took payments while it is off.
+   - Move `payment` or `notifiers.payment` (deprecated in 0.5) under `commerce.payment`.
+   - The sender and Mollie settings read `YIGGLE_HIVE_DEFAULT_FROM_EMAIL`, `YIGGLE_HIVE_DEFAULT_FROM_NAME`,
+     `YIGGLE_HIVE_MOLLIE_API_KEY` and `YIGGLE_HIVE_MOLLIE_WEBHOOK_URL_BASE` by default. Rename the
+     `YIGGLE_FORM_WIZARD_*` variables in `.env.local`; a configuration file that only read them can go.
+   - **Uploads.** Without `uploads.directory`, files are now kept in `var/hive_uploads` instead of
+     `var/form_wizard_uploads`. Move the directory, or set
+     `yiggle_hive.uploads.directory: '%kernel.project_dir%/var/form_wizard_uploads'`; until then the admin cannot
+     open files uploaded before.
+   - The bundle now uses Symfony's lock for its spam and guessing limits. With more than one web server, configure a
+     shared lock store (`framework.lock`); see *Before you go live* in [Operating](docs/user/operating.md).
+   - If `config/packages/doctrine_migrations.yaml` maps `Yiggle\FormWizardBundle\Migrations` to
+     `vendor/yiggle/form-wizard-bundle/migrations`, remove that line. The bundle registers its migrations itself.
+5. **Code, templates and translations.**
+   - Run the Rector set the bundle ships and review the diff:
+     `->withSets([__DIR__ . '/vendor/yiggle/hive-bundle/rector/hive-rename.php'])`. It renames every PHP class.
+     Rector does not see strings: rename message classes in `framework.messenger.routing` and a Sulu page
+     template's `<controller>` yourself.
+   - Move template overrides from `templates/bundles/YiggleFormWizardBundle/` to `templates/bundles/YiggleHiveBundle/`,
+     to their [new paths](#05-to-06-renamed-names), and write `@YiggleHive/` instead of `@YiggleFormWizard/`.
+   - Rename the Twig functions, form theme blocks, CSS classes and data attributes in your templates, styles and
+     scripts, and link the stylesheet as `asset('yiggle/hive-bundle/hive.css')`.
+   - Move translation overrides: `yiggle_form_wizard.<locale>.yaml` becomes `yiggle_hive.<locale>.yaml`, and keys
+     under `yiggle_form_wizard:` (also in `admin.<locale>.yaml`) move under `yiggle_hive:`. Old overrides are
+     ignored without a warning.
+   - In your route imports, write `@YiggleHiveBundle` and the type `yiggle_hive`.
+6. **Database.** Run `bin/console doctrine:migrations:migrate`. The release's one migration, `Version20261215120000`,
+   keeps every row of 0.5 and:
+   - renames every `fw_*` table to `hive_*`, and moves the role grants, per-form permissions, activities, trash
+     items and page references that name the bundle;
+   - gives roles the new [task permissions](#05-to-06-integrations) they had through forms and submissions;
+   - gives every submission a readable reference (`K7M4-Q2XP`) and the questions it was answered against, rebuilt
+     from its form;
+   - rewrites the VAT rate of price fields to a tax category, the repeatable group's key to `repeatable_group`, the
+     variable chips in mail texts and the payment mode (`none` becomes `offline`, a paid mode `online`);
+   - logs the organisation mail of every confirmed submission, turns on *Follow up each submission* for forms with a
+     handled submission and drops the unused `enabled` column of forms;
+   - adds the empty tables of orders, invoices, refunds, reservations, discount code series, shop settings and tax
+     rates.
+7. **Sulu admin.** In `assets/admin/package.json`, replace the `@yiggle/form-wizard-bundle` dependency by
+   `"@yiggle/hive-bundle": "file:../../vendor/yiggle/hive-bundle/assets/admin/"` and write
+   `import '@yiggle/hive-bundle';` in `assets/admin/app.js`. Then refresh the copy and rebuild:
+
+   ```bash
+   cd assets/admin && rm -rf node_modules/@yiggle && npm install && cd ../..
+   bin/adminconsole sulu:admin:update-build
+   ```
+
+   npm keeps a copied `file:` package that has no version, so remove it first; `npm install` alone leaves the old
+   admin in place.
+8. **Website controllers.** In `assets/controllers.json`, rename the key `@yiggle/form-wizard-bundle` to
+   `@yiggle/hive-bundle`, then run `bin/console yiggle:hive:install` to add the new `step-focus` controller.
+9. **Cron and deploy scripts.** Call the console commands by their new names (`yiggle:hive:purge`,
+   `yiggle:hive:purge-uploads`, …).
+10. **Caches and workers.** Run `bin/console cache:clear`, restart the Messenger workers and run
+    `bin/console yiggle:hive:check`. Clear the HTTP cache once (empty `var/cache/<env>/http_cache`, or purge your
+    proxy), and run `bin/adminconsole cmsig:seal:reindex --index=admin` once so existing forms show up in Sulu's
+    admin search.
+11. **Outside the site.** Point webhook receivers at the [new headers and payload](#05-to-06-integrations), and move
+    rate limits, firewall rules or a payment provider allowlist from `/_wizard/…` and `/wizard/webhook/…` to
+    `/_hive/…`.
+12. **Roles.** In *Settings > User roles*, narrow the new *Integrations*, *Payment*, *Shop settings* and *Export
+    submissions* permissions where a role should not have them.
+
+## 0.5 to 0.6: renamed names
+
+**Package and PHP.**
+
+| 0.5 | 0.6 |
+|-----|-----|
+| `yiggle/form-wizard-bundle`, `Yiggle\FormWizardBundle\YiggleFormWizardBundle` | `yiggle/hive-bundle`, `Yiggle\Hive\YiggleHiveBundle` |
+| namespace `Yiggle\FormWizardBundle\` | `Yiggle\Hive\`; the Rector set renames every class |
+| `Wizard*` types (`WizardFormInterface`, `WizardSubmissionInterface`, `#[AsWizardFieldType]`, `WizardSubmissionCompletedEvent`, …) | without `Wizard` (`FormInterface`, `SubmissionInterface`, `#[AsFieldType]`, `SubmissionCompletedEvent`, …) |
+| `Commerce\…`, `Mail\…`, `Webhook\…` | `Pricing`, `Discount`, `Tax`, `Payment`, `Ordering`, `Notification` |
+| `@YiggleFormWizard`, `templates/bundles/YiggleFormWizardBundle/` | `@YiggleHive`, `templates/bundles/YiggleHiveBundle/` |
+| `@yiggle/form-wizard-bundle` (admin and Stimulus), `yiggle--form-wizard-bundle--*` | `@yiggle/hive-bundle`, `yiggle--hive-bundle--*` |
+| `form_wizard.css` | `hive.css` |
+
+**Configuration, commands and makers.**
+
+| 0.5 | 0.6 |
+|-----|-----|
+| `yiggle_form_wizard:`, services, parameters and tags `yiggle_form_wizard.*` | `yiggle_hive:`, `yiggle_hive.*` |
+| `objects` | gone, see [PHP code](#05-to-06-php-code) |
+| `YIGGLE_FORM_WIZARD_*` | `YIGGLE_HIVE_*` |
+| `yiggle:form-wizard:check`, `:validate`, `:purge`, `:purge-uploads`, `:personal-data`, `debug:form-wizard` | `yiggle:hive:check`, `:validate`, `:purge`, `:purge-uploads`, `:personal-data`, `debug:hive` |
+| `make:wizard-field-type`, `make:wizard-payment-provider` | `make:hive-field-type`, `make:hive-payment-provider` |
+
+**Website.**
+
+| 0.5 | 0.6 |
+|-----|-----|
+| `/_wizard/{id}`, `fw_wizard` | `/_hive/form/{id}`, `hive_form` |
+| `/_wizard/pay/{submission}`, `fw_wizard_pay` | `/_hive/pay/{submission}`, `hive_pay` |
+| `POST /wizard/webhook/{provider}`, `fw_wizard_payment_webhook` | `POST /_hive/webhook/{provider}`, `hive_payment_webhook` |
+| `POST /_wizard/preview/{id}`, `fw_wizard_preview` | `POST /_hive/receipt-preview/{id}`, `hive_receipt_preview` |
+| `/_wizard/fake-payment/{reference}`, `fw_fake_payment` | `/_hive/fake-payment/{reference}`, `hive_fake_payment` |
+| URL parameters `fw_submission`, `fw_wizard_id`, `fw_sig` | `hive_submission`, `hive_form_id`, `hive_sig` |
+| `form_wizard()`, `form_wizard_shows_receipt()` | `hive_form()`, `hive_shows_receipt()` |
+| `form_wizard_commerce_enabled()` | `hive_costs_money(form)` |
+| `yw_captcha()`, `yw_class()`, `yw_form_attributes()`, `yw_heading()`, `yw_page_template()`, `yw_width_class()` | `hive_captcha()`, `hive_class()`, `hive_form_attributes()`, `hive_heading()`, `hive_page_template()`, `hive_width_class()` |
+| `<twig:FormWizard id="…" />` | `<twig:HiveForm id="…" />` |
+| theme blocks `wizard_flow`, `dynamic_wizard_step`, `wizard_navigator`, `wizard_content_block`, `wizard_file_upload`, `wizard_repeatable_group`, `wizard_repeatable_row` | `hive_flow`, `hive_step`, `hive_navigator`, `hive_content_block`, `hive_file_upload`, `hive_repeatable_group`, `hive_repeatable_row` |
+| theme helpers `yw_width`, `yw_describedby`, `yw_condition_row_attributes` | `hive_width`, `hive_describedby`, `hive_condition_row_attributes` |
+| posted names `wizard_flow[…]`, `_wizard_id`; step option `wizard_step` | `hive_flow[…]`, `_hive_form_id`; `step` |
+| template variables `wizard`, `wizardId`, `wizard_views` | `hiveForm`, `formId`, `hive_form_views` |
+| `yw-*` classes, `data-yw-*`, `--yw-*` tokens | `hive-*`, `data-hive-*`, `--hive-*` |
+| element ids `wizard-frame-{id}`, `wizard-receipt-*` | `hive-frame-{id}`, `hive-receipt-*` |
+| translation domain `yiggle_form_wizard`, keys `…submission.wizard.*` | `yiggle_hive`, `…submission.flow.*` |
+| Sulu property types `single_wizard_selection`, `wizard_selection` | `single_hive_form_selection`, `hive_form_selection`; stored page content keeps its value |
+| newsletter mail templates `mail/form_wizard/newsletter.*.twig` | `mail/hive/newsletter.*.twig` |
+
+**Templates** (under `templates/bundles/YiggleHiveBundle/`).
+
+| 0.5 | 0.6 |
+|-----|-----|
+| `submission/wizard/FormWizard.html.twig` | `submission/flow/HiveForm.html.twig` |
+| `submission/wizard/…` (every partial, `captcha/`, `variants/`) | `submission/flow/…` |
+| `submission/form/wizard_theme.html.twig` | `submission/form/form_theme.html.twig` |
+| `submission/pages/wizard_page.html.twig` | `submission/pages/form_page.html.twig` |
+| `commerce/wizard/_receipt.html.twig`, `_receipt_mobile.html.twig` | `pricing/flow/_receipt.html.twig`, `_receipt_mobile.html.twig` |
+| `commerce/streams/receipt/update.stream.html.twig` | `pricing/streams/receipt/update.stream.html.twig` |
+| `commerce/wizard/_payment_result.html.twig` | `payment/flow/_payment_result.html.twig` |
+| `commerce/payment/fake.html.twig`, `retry.html.twig` | `payment/fake.html.twig`, `retry.html.twig` |
+| `mail/emails/wizard_mail.html.twig`, `wizard_mail.txt.twig` | `notification/mail/form_mail.html.twig`, `form_mail.txt.twig` |
+
+**Database, roles and admin.**
+
+| 0.5 | 0.6 |
+|-----|-----|
+| tables, indexes and keys `fw_*` | `hive_*` (renamed by the migration) |
+| security contexts `yiggle.dynamic_form_wizard`, `_submissions`, `_processing` | `yiggle.hive.forms`, `.submissions`, `.processing` |
+| admin API `/admin/api/fw/…`, route names, resource, list and form keys `fw_*` | `/admin/api/hive/…`, `hive_*` |
+| admin field types `fw_*` (`fw_condition`, `fw_mail_text`, …) | `hive_*` |
+| admin addresses `#/form-wizard/forms`, `#/forms/{id}/webhook-log` | `#/hive/forms`; the webhook log is on each webhook's card |
+
+Own queries, Doctrine mappings, role fixtures or admin code that name a `fw_*` table, an old context or an
+`/admin/api/fw/` path need the new name. Released migrations keep the namespace `Yiggle\FormWizardBundle\Migrations`,
+so `doctrine_migration_versions` needs no change.
+
+## 0.5 to 0.6: integrations
+
+**Webhooks.** Payloads say `"version": 2` and come with the user agent `yiggle-hive-webhook/2`; headers are
+`X-Hive-Signature`, `X-Hive-Event`, `X-Hive-Delivery` and `X-Hive-Test`. In the payload:
+
+- `submission.reference` is the readable reference (`K7M4-Q2XP`); the uuid is `submission.id`.
+- Amounts end in `Minor` instead of `Cents` (`submission.totalMinor`, `receipt.lines[].amountMinor`,
+  `subtotalMinor`, `totalMinor`, `vat[].netMinor`, `vat[].vatMinor`): minor units of the currency.
+- Each `vat` row adds `category`, `jurisdiction`, `scheme` and `name`; `rate` stays (`"21"`, `"exempt"`).
+- Without payments, `submission.currency`, `submission.totalMinor` and `receipt` are left out instead of `null`.
+- New keys `submission.invoiceNumber` and `submission.creditNoteNumber`, and the events `submission.cancelled` and
+  `submission.refunded`, each switched on per webhook.
+
+**Export.** The column *Reference ID* (the uuid) is *Reference* (the readable reference). Amounts show for every form
+with prices, the payment status column only for forms paid online, and tax columns say *Tax*. A renamed question
+stays one column under its current label; a removed one keeps its column at the end. Cancelled registrations are
+left out unless the filter asks for them.
+
+**Admin API.**
+
+- A form has `status` (`draft` or `online`) instead of `published` and `enabled`; `POST /admin/api/hive/forms`
+  creates a draft unless it sends `status: online`, and a form without questions cannot go online (422).
+- `GET` returns `revision`; a `PUT` with an older one answers `409`. A `PUT` without a settings key keeps its stored
+  value (0.5 cleared texts that were not sent).
+- A form `GET` leaves out what the user may not see (`_hidden`) and marks what they may not change (`_readOnly`).
+- New task permissions guard what used to need the form or submission permission: `yiggle.hive.integrations`
+  (webhooks, their secret and deliveries), `yiggle.hive.payment` (payment settings, discount codes, refunds),
+  `yiggle.hive.shop_settings` and `yiggle.hive.submissions_export`. The migration grants them to every role that had
+  the access, so nobody loses it.
+- The submission detail returns `reference`, `status` and ordered `sections` instead of `overview`.
+
+## 0.5 to 0.6: templates and styles
+
+- **Cascade layers.** `hive.css` sits in the layers `yiggle.tokens`, `yiggle.base` and `yiggle.components`, so CSS
+  outside a layer now always wins. Check buttons, inputs and choice cards; `!important` added only to beat the bundle
+  can go. If your CSS uses layers, declare `@layer yiggle.tokens, yiggle.base, yiggle.components, site;` first.
+- **Colours.** For contrast the main button's text is dark (`--hive-on-primary: #0f172a`) and `--hive-danger` is
+  `#be123c`. Set the tokens to keep the old look.
+- **Order summary.** The success page shows the cost overview from `pricing/order_summary/_order_summary.html.twig`;
+  an override of `_summary_details.html.twig` or `_receipt.html.twig` no longer changes it. Overrides of
+  `_sidebar.html.twig`, `_receipt_mobile.html.twig` or the receipt stream pass `hiveForm` on to `_receipt.html.twig`,
+  and a copy of `_sidebar.html.twig` adds the `#hive-receipt-announcer` live region.
+- **Error summary.** A failed step shows `_error_summary.html.twig` above its fields, with the theme hooks
+  `error_summary`, `error_summary_title`, `error_summary_list` and `error_summary_item`.
+- **Optional.** Set `"fetch": "lazy"` for the bundle's controllers in `assets/controllers.json`, so pages without a
+  form load none of its JavaScript.
+
+## 0.5 to 0.6: PHP code
+
+**Entities are final.** The bundle's entities are `final` and `@internal`; a host no longer replaces the form or
+submission model. The `objects` option, `BaseForm`, `BaseSubmission`, the factories and extending the repositories are
+gone, and `resolve_target_entities` no longer maps `FormInterface` or `SubmissionInterface`. Keep own data in an entity
+of your own that stores the form or submission uuid ([Own data](docs/developer/extending/own-data.md)):
+
+1. Create the entity with a unique `formUuid` column and your columns.
+2. In a migration, copy the data: `INSERT INTO app_form_cost_center (form_uuid, cost_center) SELECT uuid, cost_center
+   FROM hive_forms`, then drop the columns from the bundle table.
+3. Read and write it in a settings section by `$form->getUuid()`.
+
+The bundle needs `doctrine/orm` 3.4 and, on DoctrineBundle 2, version 2.19.
+
+**Reading, not writing.** `FormInterface` and `SubmissionInterface` lost their setters; the admin, the settings
+sections and the bundle's flow change them. `FormInterface::isEnabled()` is gone: read `isPublished()`. Steps, fields
+and the mail, availability and completion settings are `@internal`. `FormInterface`, `SubmissionInterface`, their
+repositories, `FormProviderInterface`, `ConditionEvaluatorInterface` and `SubmissionMailerInterface` are for calling,
+not implementing: a minor release may add methods. `SubmissionRepositoryInterface::remove()` no longer flushes.
+
+**Field types.** A field type is built from parts ([Field types](docs/developer/extending/field-types.md)). Every own
+field type adds `implements Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface`; one without it
+stops the container build with its name. Override `getValueKind()` when conditions should offer a number, a date or
+its options.
+
+| 0.5 | 0.6 |
+|-----|-----|
+| `implements DisplayOnlyFieldTypeInterface` | `takesAnswers()` returning `false` |
+| `implements FieldTypePresentationInterface` | drop it; `getAdminIcon()` and `getAdminCategory()` are on every handler |
+| `AdminComplexityAwareInterface` | part of `FieldTypeDefinitionInterface` |
+| `PriceAwareFieldTypeHandlerInterface`, `ItemizedPriceFieldTypeHandlerInterface` | `Pricing\Domain\FieldType\FieldPriceInterface::priceItems()` |
+| `ReceiptAwareFieldTypeHandlerInterface::getReceiptDescription()` | `FieldPriceInterface::receiptDescription()` |
+| `ReceiptTriggeringFieldTypeHandlerInterface::shouldTriggerReceiptUpdate()` | `FieldPriceInterface::triggersReceiptUpdate()` |
+| `FieldRole::forType()`, `fitsType()` | the field type's `getFieldRoles()` |
+| a field type key the bundle compared | `AnswerDisplayInterface`, `EmailAnswerInterface`, `FileAnswerInterface`, `OptionSourceFieldTypeInterface`, `RowContainerFieldTypeInterface` |
+
+A setting only a price needs is marked `AdminFieldTypeInterface::PART => CoreFieldType::PRICE_PART` in
+`getSuluProperties()`.
+
+**Settings tabs and admin lists in PHP.** The *Details* tab is *Settings*, and the *Settings*, *Emails* and *Payment*
+tabs are drawn by the bundle from `FormSettingsSectionInterface` services (form keys `hive_form_settings`,
+`hive_form_emails`, `hive_form_payment`). `config/forms/fw_form_*.xml`, `WizardFormAdminSectionInterface` and host XML
+for these tabs are gone; a section keeps `read()` and `write()` and adds `build()`:
+
+```php
+final readonly class CostCenterSection implements FormSettingsSectionInterface
+{
+    public static function key(): string { return 'app.cost_center'; }
+    public static function payloadKeys(): array { return ['costCenter']; }
+    public function tab(): string { return FormSettingsTab::SETTINGS; }
+    public function position(): int { return 950; }
+    public function isAvailable(): bool { return true; }
+    public function build(SettingsSectionBuilder $section): void
+    {
+        $section->title('app.accounting');
+        $section->text('costCenter', 'app.cost_center')->colspan(6);
+    }
+    public function read(FormInterface $form): array { /* as before */ }
+    public function write(FormInterface $form, array $payload): void { /* as before */ }
+}
+```
+
+Admin lists and forms (`hive_forms_list`, `hive_submissions_list`, `hive_form_add`, …) are `AdminListInterface` and
+`AdminFormInterface` services; `config/lists/` and `config/forms/` are gone. Add a column by decorating the list:
+
+```php
+#[AsDecorator('Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormsList')]
+final readonly class CostCenterFormsList implements AdminListInterface
+{
+    public function __construct(#[AutowireDecorated] private AdminListInterface $inner) {}
+    public static function key(): string { return 'hive_forms_list'; }
+    public function build(AdminListBuilder $list): void
+    {
+        $this->inner->build($list);
+        $list->column('costCenter', 'app.cost_center')->visible()->entityField('costCenter');
+    }
+}
+```
+
+**Admin screens.** The *Steps* tab is the visual form builder and the *Submissions* tab an inbox; Sulu's block editor
+and the submissions table are gone, and with them the toolbar actions `yiggle_form_wizard.export`,
+`.open_submission` and `.resend_confirmation` and the view `yiggle_form_wizard.root`. A host tab gets a `tabOrder`
+(*Steps & fields* 1024, *Settings* 2048, *Emails* 3072, *Payment* 3584, *Submissions* 5120).
+
+**Other changes.**
+
+- Each extension point has its interface, attribute and base class in one namespace: `AsFieldType` and
+  `AbstractFieldTypeHandler` in `Form\Domain\FieldType`, `AsPaymentProvider` in `Payment\Application`.
+- Removing a step field from its step only detaches it; code that deletes step fields removes them from the entity
+  manager.
+- The queue sends the two confirmation mails one by one; decorating `SubmissionMailerInterface::sendSubmissionMails()`
+  no longer changes them. Reports on `hive_sent_notifications` count rows with a `sent_at`.
+- `InvalidFormDefinition` takes an optional `property`, `stepId`, `fieldId` and `row`, returned in the 422 response.
+
+## 0.5 to 0.6: money (experimental)
+
+Prices, payments, discount codes, VAT and orders are experimental until 0.7: their `@api` types are also
+`@experimental` and may change in any release.
+
+- **Payment modes.** `PaymentMode` has `Offline` and `Online`; `None`, `Required` and `Afterward` are gone and the
+  admin API takes `paymentMode: offline|online`. Whether a form costs money follows from its prices: code that
+  compared `PaymentMode::None` checks the prices, code that compared `Required` compares `Online`.
+- **Tax categories.** A price field stores `taxCategory` (`standard`, `reduced`, `reduced_2`, `zero`, `exempt`) and
+  `pricesExcludeTax` instead of `vatRate` and `pricesExcludeVat`; code or imports that write field configuration use
+  the new keys. Templates that used `vat.rate.value` use `vat.rate.percentage` and `vat.rate.exempt`, and the
+  receipt keys `vat_rate`, `vat_exempt` and `vat_rate_country` are `tax_rate`, `tax_exempt` and `tax_rate_country`.
+- **Amounts in minor units.** Every `@api` name, payload key and template variable that ended in `Cents` ends in
+  `Minor`. `FieldPriceInterface::priceItems()` and `receiptDescription()` take the form's `Currency` as their last
+  argument; templates format amounts with `amount|hive_money(currency, locale)`.
+- **Payment providers.** Type the attempt as `SubmissionPaymentInterface` and store the provider's reference with
+  `$payment->recordCheckout($reference, $checkoutUrl)`; `setProviderReference()` and `setReturnUrl()` are gone. A
+  provider that can refund implements `RefundingPaymentProviderInterface`.
+- **Events.** `WizardPaymentInitiatedEvent` and `WizardPaymentFailedEvent` are `Payment\Domain\Event\PaymentInitiatedEvent`
+  and `PaymentFailedEvent`.
+- **Own webhook keys and export columns.** `WebhookSubmissionFieldsInterface` is
+  `WebhookPayloadContributorInterface` (`submissionFields()`, `sections()`).
+
+## 0.5 to 0.6: recovery
+
+Restore the database backup, run `composer remove yiggle/hive-bundle` and `composer require
+yiggle/form-wizard-bundle:^0.5`, put the old bundle class back in `config/bundles.php`, restore the admin package and
+rebuild the admin.
+
 ## 0.4 to 0.5: steps
 
 Work through the list in order. The [reference](#04-to-05-reference) below maps every v0.4.2 name to its 0.5.0
@@ -72,7 +413,7 @@ describe what works differently.
 14. **Sulu admin.** Refresh a copied `file:` admin package first, then run `bin/adminconsole sulu:admin:update-build`.
 15. **References.** Run `bin/adminconsole sulu:reference:refresh` once, so pages saved before the upgrade show up on
     a form's *Insights → References* tab and in the delete warning.
-15. **Cache and workers.** Run `bin/console cache:clear` and restart the Messenger workers.
+16. **Cache and workers.** Run `bin/console cache:clear` and restart the Messenger workers.
 
 ## 0.4 to 0.5: behaviour changes
 
@@ -190,7 +531,7 @@ templates receive a `showReceipt` variable instead of `wizard.showReceipt`; over
 **Custom entities.** Extend `BaseWizardForm` and `BaseWizardSubmission` and register them under
 `objects.form` / `objects.submission` instead of implementing the interfaces from scratch; create instances through
 `WizardFormFactoryInterface` / `WizardSubmissionFactoryInterface`. Steps, fields and step fields are plain classes
-(`Form\Domain\Model\WizardStep`, `WizardField`, `WizardStepField`) without interfaces or factories.
+without interfaces or factories (`@internal` since 0.6).
 `WizardFormInterface` gained `getLocale()` / `setLocale()`; `BaseWizardForm` implements them.
 
 **Field types.** The key moves to the attribute and `getKey()` is gone. Direct implementations of
@@ -231,7 +572,7 @@ are gone: listen to `WizardSubmissionCompletedEvent` or configure a webhook. Sen
 - `FieldValueMapperInterface` and `WizardMountResolverInterface` are gone; mapping answers and resolving the wizard
   mount are internal.
 - The receipt model is internal now.
-- `WizardPaymentInitiatedEvent` and `WizardPaymentFailedEvent` carry the `SubmissionPayment`.
+- `WizardPaymentInitiatedEvent` and `WizardPaymentFailedEvent` carry the payment attempt.
 - `EntityManager::getRepository()` for the bundle entities returns Doctrine's default repository; inject the
   repository interfaces instead.
 
@@ -315,8 +656,8 @@ These tables compare v0.4.2 with 0.5.0. Look up a name you use in your own code,
 | `Infrastructure\Factory\WizardStepFactory` | removed: `new WizardStep($uuid)` |
 | `Infrastructure\Factory\WizardStepFieldFactory` | removed: `new WizardStepField($step, $field, $uuid)` |
 | `Infrastructure\Factory\WizardSubmissionFactory` | `Submission\Infrastructure\Doctrine\WizardSubmissionFactory` |
-| `Infrastructure\FieldType\AbstractWizardFieldTypeHandler` | `Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler` |
-| `Infrastructure\FieldType\AsWizardFieldType` | `Form\Application\FieldType\AsWizardFieldType` |
+| `Infrastructure\FieldType\AbstractWizardFieldTypeHandler` | `Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler` (0.6: `Form\Domain\FieldType\AbstractWizardFieldTypeHandler`) |
+| `Infrastructure\FieldType\AsWizardFieldType` | `Form\Application\FieldType\AsWizardFieldType` (0.6: `Form\Domain\FieldType\AsWizardFieldType`) |
 | `Infrastructure\FieldType\Handler\CheckboxFieldTypeHandler` | `Submission\UserInterface\FieldType\Handler\CheckboxFieldTypeHandler` |
 | `Infrastructure\FieldType\Handler\CheckboxWithPriceFieldTypeHandler` | `Submission\UserInterface\FieldType\Handler\CheckboxWithPriceFieldTypeHandler` |
 | `Infrastructure\FieldType\Handler\ChoiceWithPriceFieldTypeHandler` | `Submission\UserInterface\FieldType\Handler\ChoiceWithPriceFieldTypeHandler` |
@@ -331,7 +672,7 @@ These tables compare v0.4.2 with 0.5.0. Look up a name you use in your own code,
 | `Infrastructure\FieldType\Handler\TextFieldTypeHandler` | `Submission\UserInterface\FieldType\Handler\TextFieldTypeHandler` |
 | `Infrastructure\FieldType\WizardFieldTypeRegistry` | `Form\Application\FieldType\WizardFieldTypeRegistry` |
 | `Infrastructure\Notification\EmailNotifier` | `Mail\Infrastructure\Symfony\SubmissionMailer` (inject `SubmissionMailerInterface`) |
-| `Infrastructure\Payment\Attribute\AsPaymentProvider` | `Commerce\Infrastructure\Symfony\AsPaymentProvider` |
+| `Infrastructure\Payment\Attribute\AsPaymentProvider` | `Commerce\Infrastructure\Symfony\AsPaymentProvider` (0.6: `Payment\Application\AsPaymentProvider`) |
 | `Infrastructure\Payment\Mollie\MollieClientFactory` | `Commerce\Infrastructure\Mollie\MollieClientFactory` |
 | `Infrastructure\Payment\Provider\MollieProvider` | `Commerce\Infrastructure\Mollie\MollieProvider` |
 | `Infrastructure\Persistence\Doctrine\Repository\WizardFieldRepository` | removed: load fields through `Form\Domain\Repository\WizardFormRepositoryInterface` |
@@ -356,7 +697,7 @@ These tables compare v0.4.2 with 0.5.0. Look up a name you use in your own code,
 | `Infrastructure\Sulu\Content\ResourceLoader\WizardResourceLoader` | `Form\Infrastructure\Sulu\Content\WizardResourceLoader` |
 | `Infrastructure\Symfony\Serializer\WizardFieldDenormalizer` | `Form\Infrastructure\Symfony\Serializer\WizardFieldDenormalizer` |
 | `Infrastructure\Symfony\SymfonyEventBus` | removed: inject `Symfony\Contracts\EventDispatcher\EventDispatcherInterface` |
-| `Message\ProcessSubmission` | `Submission\Application\Message\ProcessSubmission` (old name kept as `class_alias`, removed in 0.6) |
+| `Message\ProcessSubmission` | `Submission\Application\Message\ProcessSubmission` (old name kept as `class_alias`, removed in 2.0) |
 | `Presentation\Web\Controller\PaymentWebhookController` | `Commerce\UserInterface\Controller\Website\PaymentWebhookController` |
 | `Presentation\Web\Controller\ReceiptPreviewController` | `Commerce\UserInterface\Controller\Website\ReceiptPreviewController` |
 | `Presentation\Web\Controller\WizardContentController` | `Submission\UserInterface\Controller\Website\WizardContentController` |
@@ -434,7 +775,8 @@ Website (`translations/yiggle_form_wizard.*.yaml`):
 | `field.radio.receipt.true_label`, `false_label` | `form.receipt.radio_yes`, `form.receipt.radio_no` |
 | `field.choice.select_option` | `form.choice.select_option` |
 | `file_upload.*` | `upload.*` |
-| `email.status.*`, `email.status_mail.*` | `commerce.payment_status.*`, `commerce.status_mail.*` |
+| `email.status.*` | `commerce.payment_status.*` |
+| `email.status_mail.*` | `mail.status_mail.*` |
 | `email.pay_now`, `email.payment_status` | `commerce.mail.pay_now`, `commerce.mail.payment_status` |
 | `email.*` | `mail.*` |
 | `payment.*`, `payment_fake.*`, `payment_retry.*` | `commerce.payment.*`, `commerce.payment_fake.*`, `commerce.payment_retry.*` |
@@ -477,7 +819,7 @@ The event names are the same; only the namespaces moved (see Classes). `WizardCo
 
 | Message (0.5.0) | v0.4.2 | Routing |
 | --- | --- | --- |
-| `Submission\Application\Message\ProcessSubmission` | `Message\ProcessSubmission` (alias until 0.6, so queued messages still arrive) | async; rename the class in your `routing` |
+| `Submission\Application\Message\ProcessSubmission` | `Message\ProcessSubmission` (alias until 2.0, so queued messages still arrive) | async; rename the class in your `routing` |
 | `Mail\Application\Message\SendStatusMail` | new | async (the payment reminder is a delayed message) |
 | `Webhook\Application\Message\SendWebhook` | new | async |
 | `Submission\Application\Message\CompleteWizard` | new; replaces `WizardManager` | must stay synchronous: do not route it, also not through `'*'` |

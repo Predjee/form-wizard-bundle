@@ -3,29 +3,43 @@
 declare(strict_types=1);
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
+use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\Hive\Form\Domain\Model\Form;
 
 return static function (ContainerBuilder $builder): void {
     $builder->prependExtensionConfig('doctrine', [
         'orm' => [
             'mappings' => [
-                'YiggleFormWizardBundleForm' => [
+                'YiggleHiveBundleForm' => [
                     'is_bundle' => false,
                     'type' => 'attribute',
                     'dir' => \dirname(__DIR__, 2) . '/src/Form/Domain/Model',
-                    'prefix' => 'Yiggle\FormWizardBundle\Form\Domain\Model',
+                    'prefix' => 'Yiggle\Hive\Form\Domain\Model',
                 ],
-            ],
-            'resolve_target_entities' => [
-                WizardStep::class => WizardStep::class,
-                WizardField::class => WizardField::class,
-                WizardStepField::class => WizardStepField::class,
             ],
         ],
     ]);
+
+    if ($builder->hasExtension('sulu_search')) {
+        $builder->prependExtensionConfig('sulu_search', [
+            'admin' => [
+                'resources' => [
+                    FormAdminKeys::RESOURCE_KEY => [
+                        'name' => 'yiggle_hive.form.forms',
+                        'icon' => 'su-forms',
+                        'route' => [
+                            'name' => FormAdminKeys::EDIT_VIEW,
+                            'resultToRoute' => [
+                                'resourceId' => 'id',
+                            ],
+                        ],
+                        'securityContext' => FormAdminPermissions::SECURITY_CONTEXT,
+                    ],
+                ],
+            ],
+        ]);
+    }
 
     if (! $builder->hasExtension('sulu_admin')) {
         return;
@@ -34,7 +48,7 @@ return static function (ContainerBuilder $builder): void {
     $builder->prependExtensionConfig('sulu_admin', [
         'field_type_options' => [
             'selection' => [
-                'wizard_selection' => [
+                'hive_form_selection' => [
                     'default_type' => 'list_overlay',
                     'resource_key' => FormAdminKeys::RESOURCE_KEY,
                     'types' => [
@@ -43,18 +57,18 @@ return static function (ContainerBuilder $builder): void {
                             'list_key' => FormAdminKeys::LIST_KEY,
                             'display_properties' => ['title'],
                             'icon' => 'su-forms',
-                            'label' => 'yiggle_form_wizard.commerce.discount_codes.forms_label',
-                            'overlay_title' => 'yiggle_form_wizard.select_form',
+                            'label' => 'yiggle_hive.commerce.discount_codes.forms_label',
+                            'overlay_title' => 'yiggle_hive.select_form',
                         ],
                     ],
                 ],
             ],
             'single_selection' => [
-                'single_wizard_selection' => [
+                'single_hive_form_selection' => [
                     'default_type' => 'list_overlay',
                     'resource_key' => FormAdminKeys::RESOURCE_KEY,
                     'view' => [
-                        'name' => 'fw_forms_list',
+                        'name' => FormAdminKeys::EDIT_VIEW,
                         'result_to_view' => [
                             'id' => 'id',
                             'title' => 'title',
@@ -63,11 +77,11 @@ return static function (ContainerBuilder $builder): void {
                     'types' => [
                         'list_overlay' => [
                             'adapter' => 'table',
-                            'list_key' => 'fw_forms_list',
+                            'list_key' => FormAdminKeys::LIST_KEY,
                             'display_properties' => ['title'],
                             'icon' => 'su-forms',
-                            'overlay_title' => 'yiggle_form_wizard.select_form',
-                            'empty_text' => 'yiggle_form_wizard.no_form_selected',
+                            'overlay_title' => 'yiggle_hive.select_form',
+                            'empty_text' => 'yiggle_hive.no_form_selected',
                         ],
                     ],
                 ],
@@ -76,9 +90,12 @@ return static function (ContainerBuilder $builder): void {
         'resources' => [
             FormAdminKeys::RESOURCE_KEY => [
                 'routes' => [
-                    'list' => 'fw_forms_list',
-                    'detail' => 'fw_forms_detail',
+                    'list' => 'hive_forms_list',
+                    'detail' => 'hive_forms_detail',
                 ],
+                // Read by Sulu's permissions tab.
+                'security_context' => FormAdminPermissions::SECURITY_CONTEXT,
+                'security_class' => Form::class,
             ],
         ],
     ]);

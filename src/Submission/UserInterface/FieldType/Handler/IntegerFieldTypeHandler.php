@@ -2,23 +2,25 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler;
+namespace Yiggle\Hive\Submission\UserInterface\FieldType\Handler;
 
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
-use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
+use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FieldValueKind;
+use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
+use Yiggle\Hive\Submission\UserInterface\FieldType\NumberRangeConstraint;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
  * @internal Built-in field type handler.
  */
-#[AsWizardFieldType(self::KEY)]
-final class IntegerFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PrefillableFieldTypeInterface
+#[AsFieldType(self::KEY)]
+final class IntegerFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface, PrefillableFieldTypeInterface
 {
     public const string KEY = CoreFieldType::INTEGER;
 
@@ -31,6 +33,12 @@ final class IntegerFieldTypeHandler extends AbstractWizardFieldTypeHandler imple
     public function getSupportedConditionOperators(): array
     {
         return [...parent::getSupportedConditionOperators(), ConditionOperator::GreaterThan, ConditionOperator::LessThan];
+    }
+
+    #[\Override]
+    public function getValueKind(): FieldValueKind
+    {
+        return FieldValueKind::Number;
     }
 
     #[\Override]
@@ -47,7 +55,7 @@ final class IntegerFieldTypeHandler extends AbstractWizardFieldTypeHandler imple
                 'name' => 'min',
                 'type' => 'number',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.integer.min',
+                    'title' => 'yiggle_hive.form.field.integer.min',
                 ],
                 'colspan' => 6,
                 'params' => [[
@@ -59,7 +67,7 @@ final class IntegerFieldTypeHandler extends AbstractWizardFieldTypeHandler imple
                 'name' => 'max',
                 'type' => 'number',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.integer.max',
+                    'title' => 'yiggle_hive.form.field.integer.max',
                 ],
                 'colspan' => 6,
                 'params' => [[
@@ -79,12 +87,7 @@ final class IntegerFieldTypeHandler extends AbstractWizardFieldTypeHandler imple
         $max = FieldConfig::of($config)->nullableInt('max');
 
         if ($min !== null || $max !== null) {
-            $constraints[] = new Assert\Range(
-                minMessage: $this->translator->trans('yiggle_form_wizard.form.validation.range.min', [], 'yiggle_form_wizard'),
-                maxMessage: $this->translator->trans('yiggle_form_wizard.form.validation.range.max', [], 'yiggle_form_wizard'),
-                min: $min,
-                max: $max,
-            );
+            $constraints[] = NumberRangeConstraint::create($this->translator, $min, $max);
         }
 
         return $constraints;
@@ -123,5 +126,17 @@ final class IntegerFieldTypeHandler extends AbstractWizardFieldTypeHandler imple
         }
 
         return $value;
+    }
+
+    #[\Override]
+    public function getAdminIcon(): string
+    {
+        return 'su-list-ol';
+    }
+
+    #[\Override]
+    public function getAdminCategory(): string
+    {
+        return self::CATEGORY_BASIC;
     }
 }

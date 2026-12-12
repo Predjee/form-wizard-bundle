@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Console;
+namespace Yiggle\Hive\Submission\Infrastructure\Console;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -13,23 +13,24 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
-use Yiggle\FormWizardBundle\Submission\Application\Privacy\PersonalDataSectionInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
-use Yiggle\FormWizardBundle\Upload\Application\Storage\WizardFileStorageInterface;
+use Yiggle\Hive\Submission\Application\Privacy\PersonalDataSectionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\PersonalDataFinder;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionPurger;
 
 /**
  * GDPR access and erasure requests: finds every submission, over all forms, that contains the given
- * e-mail address as an answer. Shows them, writes them as JSON, or deletes them including uploads.
+ * e-mail address as an answer. Shows them, writes them as JSON, or deletes them including uploads; a submission
+ * whose invoice the law requires to keep stays as a record without answers.
  *
  * @internal
  */
-#[AsCommand(name: 'yiggle:form-wizard:personal-data', description: 'Find, export or delete the submissions that contain an e-mail address.')]
+#[AsCommand(name: 'yiggle:hive:personal-data', description: 'Find, export or delete the submissions that contain an e-mail address.')]
 final class PersonalDataCommand extends Command
 {
     public function __construct(
-        private readonly WizardSubmissionRepository $submissions,
-        private readonly WizardFileStorageInterface $storage,
+        private readonly PersonalDataFinder $finder,
+        private readonly SubmissionPurger $purger,
         private readonly EntityManagerInterface $em,
         /**
          * @var iterable<PersonalDataSectionInterface>
@@ -60,19 +61,30 @@ final class PersonalDataCommand extends Command
             return Command::INVALID;
         }
 
-        $found = [];
-        foreach ($this->submissions->iterateCreatedBefore(new \DateTimeImmutable('+1 day')) as $submission) {
-            if ($this->contains($submission->getData(), $email)) {
-                $found[] = $submission;
-            } else {
-                $this->em->detach($submission);
-            }
+        $found = $this->finder->withEmail($email);
+        $sections = array_values([...$this->sections]);
+        $this->show($io, $found, $sections);
+
+        $export = $input->getOption('export');
+        if (\is_string($export) && $export !== '' && ! $this->export($io, $found, $sections, $export)) {
+            return Command::FAILURE;
+        }
+        if ($input->getOption('delete') === true && $found !== []) {
+            $this->erase($io, $found);
         }
 
-        $sections = [...$this->sections];
+        return Command::SUCCESS;
+    }
+
+    /**
+     * @param list<SubmissionInterface> $found
+     * @param list<PersonalDataSectionInterface> $sections
+     */
+    private function show(SymfonyStyle $io, array $found, array $sections): void
+    {
         $io->table(
             ['Form', 'Submission', 'Date', 'Status', ...array_map(static fn (PersonalDataSectionInterface $section): string => $section->label(), $sections)],
-            array_map(static fn (WizardSubmissionInterface $submission): array => [
+            array_map(static fn (SubmissionInterface $submission): array => [
                 $submission->getForm()->getTitle(),
                 $submission->getUuid(),
                 $submission->getCreatedAt()->format('d-m-Y H:i'),
@@ -80,46 +92,52 @@ final class PersonalDataCommand extends Command
                 ...array_map(static fn (PersonalDataSectionInterface $section): string => $section->summarize($submission), $sections),
             ], $found),
         );
-
-        $export = $input->getOption('export');
-        if (\is_string($export) && $export !== '') {
-            $json = json_encode(array_map(static fn (WizardSubmissionInterface $submission): array => [
-                'form' => $submission->getForm()->getTitle(),
-                'submission' => $submission->getUuid(),
-                'createdAt' => $submission->getCreatedAt()->format(\DATE_ATOM),
-                'status' => $submission->getStatus()->value,
-                ...array_combine(
-                    array_map(static fn (PersonalDataSectionInterface $section): string => $section->key(), $sections),
-                    array_map(static fn (PersonalDataSectionInterface $section): array => $section->export($submission), $sections),
-                ),
-                'total' => $submission->getTotalAmount(),
-                'answers' => $submission->getData(),
-            ], $found), \JSON_PRETTY_PRINT | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR);
-            file_put_contents($export, $json);
-            $io->success(\sprintf('Wrote %d submission(s) to %s.', \count($found), $export));
-        }
-
-        if ($input->getOption('delete') === true && $found !== []) {
-            if (! $io->confirm(\sprintf('Delete %d submission(s) and their uploads permanently?', \count($found)), false)) {
-                return Command::SUCCESS;
-            }
-            foreach ($found as $submission) {
-                $this->storage->deleteSubmissionFiles($submission->getUuid());
-                $this->em->remove($submission);
-            }
-            $this->em->flush();
-            $io->success(\sprintf('Deleted %d submission(s).', \count($found)));
-        }
-
-        return Command::SUCCESS;
     }
 
-    private function contains(mixed $data, string $email): bool
+    /**
+     * @param list<SubmissionInterface> $found
+     * @param list<PersonalDataSectionInterface> $sections
+     */
+    private function export(SymfonyStyle $io, array $found, array $sections, string $path): bool
     {
-        if (\is_string($data)) {
-            return mb_strtolower(trim($data)) === $email;
-        }
+        $json = json_encode(array_map(static fn (SubmissionInterface $submission): array => [
+            'form' => $submission->getForm()->getTitle(),
+            'submission' => $submission->getUuid(),
+            'createdAt' => $submission->getCreatedAt()->format(\DATE_ATOM),
+            'status' => $submission->getStatus()->value,
+            ...array_combine(
+                array_map(static fn (PersonalDataSectionInterface $section): string => $section->key(), $sections),
+                array_map(static fn (PersonalDataSectionInterface $section): array => $section->export($submission), $sections),
+            ),
+            'total' => $submission->getTotalAmount(),
+            'answers' => $submission->getData(),
+        ], $found), \JSON_PRETTY_PRINT | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR);
+        if (@file_put_contents($path, $json) === false) {
+            $io->error(\sprintf('Could not write %s.', $path));
 
-        return \is_array($data) && array_any($data, fn (mixed $value): bool => $this->contains($value, $email));
+            return false;
+        }
+        $io->success(\sprintf('Wrote %d submission(s) to %s.', \count($found), $path));
+
+        return true;
+    }
+
+    /**
+     * @param non-empty-list<SubmissionInterface> $found
+     */
+    private function erase(SymfonyStyle $io, array $found): void
+    {
+        if (! $io->confirm(\sprintf('Delete %d submission(s) and their uploads permanently?', \count($found)), false)) {
+            return;
+        }
+        $deleted = 0;
+        foreach ($found as $submission) {
+            $deleted += $this->purger->erase($submission) ? 1 : 0;
+        }
+        $this->em->flush();
+        $io->success(\sprintf('Deleted %d submission(s).', $deleted));
+        if ($deleted < \count($found)) {
+            $io->note(\sprintf('Kept %d submission(s) as a record without answers and uploads, as the law requires keeping their invoice.', \count($found) - $deleted));
+        }
     }
 }

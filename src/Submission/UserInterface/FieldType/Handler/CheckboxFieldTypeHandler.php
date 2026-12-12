@@ -2,22 +2,23 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler;
+namespace Yiggle\Hive\Submission\UserInterface\FieldType\Handler;
 
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Validator\Constraints\IsTrue;
-use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
+use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
  * @internal Built-in field type handler.
  */
-#[AsWizardFieldType(self::KEY)]
-final class CheckboxFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PrefillableFieldTypeInterface
+#[AsFieldType(self::KEY)]
+final class CheckboxFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface, PrefillableFieldTypeInterface
 {
     public const string KEY = CoreFieldType::CHECKBOX;
 
@@ -41,7 +42,7 @@ final class CheckboxFieldTypeHandler extends AbstractWizardFieldTypeHandler impl
                 'name' => 'defaultChecked',
                 'type' => 'checkbox',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.checkbox.default_checked',
+                    'title' => 'yiggle_hive.form.field.checkbox.default_checked',
                     'type' => 'toggler',
                 ],
                 'colspan' => 6,
@@ -68,6 +69,18 @@ final class CheckboxFieldTypeHandler extends AbstractWizardFieldTypeHandler impl
     public function prefillValue(array $config, string $raw): mixed
     {
         return $this->prefillBool($raw);
+    }
+
+    #[\Override]
+    public function getAdminIcon(): string
+    {
+        return 'su-check';
+    }
+
+    #[\Override]
+    public function getAdminCategory(): string
+    {
+        return self::CATEGORY_CHOICE;
     }
 
     #[\Override]

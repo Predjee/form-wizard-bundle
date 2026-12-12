@@ -1,0 +1,133 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Tests\Unit\Payment\Application;
+
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Payment\Application\PaymentCompletionGate;
+use Yiggle\Hive\Payment\Application\PaymentInitiatorInterface;
+use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
+use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Submission\Application\Completion\CompletionStartFailed;
+use Yiggle\Hive\Submission\Application\Completion\CompletionStatus;
+use Yiggle\Hive\Submission\Application\Completion\DirectCompletionGate;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
+use Yiggle\Hive\Tests\Support\Payment\BuildsPaymentCompletionGate;
+use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Payment\InMemorySubmissionPayments;
+
+#[CoversClass(PaymentCompletionGate::class)]
+#[CoversClass(DirectCompletionGate::class)]
+final class PaymentCompletionGateTest extends TestCase
+{
+    use BuildsPaymentCompletionGate;
+
+    private InMemoryFormPaymentSettings $paymentSettings;
+
+    #[\Override]
+    protected function setUp(): void
+    {
+        $this->paymentSettings = new InMemoryFormPaymentSettings();
+    }
+
+    #[DataProvider('holdCases')]
+    public function testHoldsOnlyAPositiveTotalOnAFormThatTakesPayments(PaymentMode $mode, ?int $total, bool $expected): void
+    {
+        [$form, $submission] = $this->submission($mode, $total);
+        $gate = $this->paymentCompletionGate($this->createStub(PaymentInitiatorInterface::class), $this->paymentSettings);
+
+        self::assertSame($expected, $gate->holds($form, $submission));
+        self::assertFalse(new DirectCompletionGate()->holds($form, $submission));
+    }
+
+    /**
+     * @return iterable<string, array{PaymentMode, ?int, bool}>
+     */
+    public static function holdCases(): iterable
+    {
+        yield 'required with total' => [PaymentMode::Online, 500, true];
+        yield 'afterward with total' => [PaymentMode::Online, 500, true];
+        yield 'required, free' => [PaymentMode::Online, 0, false];
+        yield 'required, no total' => [PaymentMode::Online, null, false];
+        yield 'no payments' => [PaymentMode::Offline, 500, false];
+    }
+
+    public function testStartReturnsTheCheckoutUrl(): void
+    {
+        [$form, $submission] = $this->submission(PaymentMode::Online, 500);
+        $initiator = $this->createMock(PaymentInitiatorInterface::class);
+        $initiator->expects(self::once())->method('startPayment')->with($form, $submission)->willReturn('https://pay.example');
+
+        self::assertSame('https://pay.example', $this->paymentCompletionGate($initiator, $this->paymentSettings)->start($form, $submission));
+    }
+
+    public function testStartFailureIsWrappedWithTheSubmissionReference(): void
+    {
+        [$form, $submission] = $this->submission(PaymentMode::Online, 500);
+        $failure = new \RuntimeException('Provider unavailable.');
+        $initiator = $this->createStub(PaymentInitiatorInterface::class);
+        $initiator->method('startPayment')->willThrowException($failure);
+
+        try {
+            $this->paymentCompletionGate($initiator, $this->paymentSettings)->start($form, $submission);
+            self::fail('Expected payment initiation to fail.');
+        } catch (CompletionStartFailed $exception) {
+            self::assertSame('submission', $exception->submissionUuid);
+            self::assertSame($failure, $exception->getPrevious());
+        }
+    }
+
+    #[DataProvider('statusCases')]
+    public function testStatusMapsTheLatestPaymentToANeutralStatus(?PaymentStatus $payment, CompletionStatus $expected): void
+    {
+        [, $submission] = $this->submission(PaymentMode::Online, 500);
+        $payments = new InMemorySubmissionPayments();
+        if ($payment !== null) {
+            $attempt = new SubmissionPayment($submission, 500, 'EUR', 'fake');
+            $attempt->transitionTo($payment);
+            $payments->add($attempt);
+        }
+        $submissions = $this->createStub(SubmissionRepositoryInterface::class);
+        $submissions->method('findByUuid')->willReturn($submission);
+
+        $gate = $this->paymentCompletionGate($this->createStub(PaymentInitiatorInterface::class), $this->paymentSettings, $submissions, $payments);
+
+        self::assertSame($expected, $gate->status($submission));
+        self::assertSame(CompletionStatus::Pending, new DirectCompletionGate()->status($submission));
+    }
+
+    /**
+     * @return iterable<string, array{?PaymentStatus, CompletionStatus}>
+     */
+    public static function statusCases(): iterable
+    {
+        yield 'no attempt' => [null, CompletionStatus::Pending];
+        yield 'open' => [PaymentStatus::Open, CompletionStatus::Pending];
+        yield 'completed' => [PaymentStatus::Completed, CompletionStatus::Completed];
+        yield 'cancelled' => [PaymentStatus::Cancelled, CompletionStatus::Cancelled];
+        yield 'failed' => [PaymentStatus::Failed, CompletionStatus::Failed];
+        yield 'expired' => [PaymentStatus::Expired, CompletionStatus::Expired];
+    }
+
+    /**
+     * @return array{Form, Submission}
+     */
+    private function submission(PaymentMode $mode, ?int $total): array
+    {
+        $form = new Form('wizard');
+        $this->paymentSettings->save($form, new PaymentSettings(paymentMode: $mode));
+        $submission = new Submission($form, 'submission');
+        if ($total !== null) {
+            $submission->price($total, 'EUR');
+        }
+
+        return [$form, $submission];
+    }
+}

@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Integration\Submission\Infrastructure\Doctrine;
+namespace Yiggle\Hive\Tests\Integration\Submission\Infrastructure\Doctrine;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\DoctrineCapacityCounter;
-use Yiggle\FormWizardBundle\Tests\Integration\IntegrationTestCase;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\DoctrineCapacityCounter;
+use Yiggle\Hive\Tests\Integration\IntegrationTestCase;
 
 final class DoctrineCapacityCounterTest extends IntegrationTestCase
 {
     private DoctrineCapacityCounter $counter;
 
-    private WizardForm $form;
+    private Form $form;
 
     private \DateTimeImmutable $since;
 
@@ -28,10 +28,10 @@ final class DoctrineCapacityCounterTest extends IntegrationTestCase
         $this->counter = new DoctrineCapacityCounter($this->em);
         $this->since = new \DateTimeImmutable('-30 minutes');
 
-        $this->form = new WizardForm('form');
-        $this->form->setTitle('Form');
-        $other = new WizardForm('other');
-        $other->setTitle('Other');
+        $this->form = new Form('form');
+        $this->form->rename('Form');
+        $other = new Form('other');
+        $other->rename('Other');
         $this->em->persist($this->form);
         $this->em->persist($other);
 
@@ -49,18 +49,18 @@ final class DoctrineCapacityCounterTest extends IntegrationTestCase
 
     public function testCountsCompletedAndRecentlyOpenedSubmissionsOfTheForm(): void
     {
-        self::assertSame(3, $this->counter->countTaken('form', $this->since));
+        self::assertSame(3, $this->counter->countRegistrations('form', $this->since));
     }
 
     public function testCreationTimeHoldsThePlaceWhenNoPaymentStarted(): void
     {
         // In a window starting after every creation and payment start, only the completed submission holds a place.
-        self::assertSame(1, $this->counter->countTaken('form', new \DateTimeImmutable('+1 minute')));
+        self::assertSame(1, $this->counter->countRegistrations('form', new \DateTimeImmutable('+1 minute')));
     }
 
     public function testExcludedSubmissionDoesNotCount(): void
     {
-        self::assertSame(2, $this->counter->countTaken('form', $this->since, 'open-recent'));
+        self::assertSame(2, $this->counter->countRegistrations('form', $this->since, 'open-recent'));
     }
 
     public function testTakenAnswersAreThoseOfTheCountedSubmissions(): void
@@ -84,7 +84,7 @@ final class DoctrineCapacityCounterTest extends IntegrationTestCase
 
     public function testExclusivelyRunsInsideATransactionAndReturnsTheResult(): void
     {
-        $form = $this->em->find(WizardForm::class, 'form');
+        $form = $this->em->find(Form::class, 'form');
         self::assertNotNull($form);
 
         $result = $this->counter->exclusively($form, fn (): bool => $this->em->getConnection()->isTransactionActive());
@@ -93,16 +93,13 @@ final class DoctrineCapacityCounterTest extends IntegrationTestCase
         self::assertFalse($this->em->getConnection()->isTransactionActive());
     }
 
-    private function submission(string $uuid, SubmissionStatus $status, ?\DateTimeImmutable $paymentStartedAt, PaymentStatus $paymentStatus = PaymentStatus::Open, ?WizardForm $form = null): void
+    private function submission(string $uuid, SubmissionStatus $status, ?\DateTimeImmutable $paymentStartedAt, PaymentStatus $paymentStatus = PaymentStatus::Open, ?Form $form = null): void
     {
-        $submission = new WizardSubmission($uuid)
-            ->setForm($form ?? $this->form)
-            ->setData([
-                'step' => [
-                    'id' => $uuid,
-                ],
-            ])
-            ->setStatus($status);
+        $submission = \Yiggle\Hive\Tests\Support\Submission\Submissions::make($form ?? $this->form, $uuid, data: [
+            'step' => [
+                'id' => $uuid,
+            ],
+        ], status: $status);
         if ($paymentStartedAt !== null) {
             $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test')->markStarted($paymentStartedAt);
             $payment->transitionTo($paymentStatus);

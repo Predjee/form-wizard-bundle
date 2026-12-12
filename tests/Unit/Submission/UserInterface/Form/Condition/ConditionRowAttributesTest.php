@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\UserInterface\Form\Condition;
+namespace Yiggle\Hive\Tests\Unit\Submission\UserInterface\Form\Condition;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionFieldReference;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionRule;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Condition\ConditionRowAttributes;
+use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
+use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
+use Yiggle\Hive\Form\Domain\Condition\ConditionRule;
+use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Submission\UserInterface\Form\Condition\ConditionRowAttributes;
 
 final class ConditionRowAttributesTest extends TestCase
 {
     public function testUnconditionalVisibleFieldOnlyCarriesItsReference(): void
     {
         self::assertSame([
-            'data-yw-condition-step' => 'current',
-            'data-yw-condition-name' => 'target',
+            'data-hive-condition-step' => 'current',
+            'data-hive-condition-name' => 'target',
         ], new ConditionRowAttributes()->build('current', $this->stepField(null), [], false));
     }
 
@@ -51,7 +51,7 @@ final class ConditionRowAttributesTest extends TestCase
         ], true);
 
         self::assertTrue($attributes['hidden']);
-        $decoded = json_decode((string) $attributes['data-yw-condition'], true, flags: \JSON_THROW_ON_ERROR);
+        $decoded = json_decode((string) $attributes['data-hive-condition'], true, flags: \JSON_THROW_ON_ERROR);
         self::assertSame([
             'earlier' => [
                 'date' => '2026-10-30',
@@ -70,12 +70,12 @@ final class ConditionRowAttributesTest extends TestCase
         return new ConditionRule(new ConditionFieldReference($step, $name), $operator);
     }
 
-    private function stepField(?ConditionSet $conditions): WizardStepField
+    private function stepField(?ConditionSet $conditions): StepField
     {
-        $field = new WizardField('target-field');
-        $field->setName('target');
-        $stepField = new WizardStepField(new WizardStep('current'), $field);
-        $stepField->setConditions($conditions);
+        $field = new Field('target-field');
+        $field->rename('target');
+        $stepField = new StepField(new Step('current'), $field);
+        $stepField->showWhen($conditions);
 
         return $stepField;
     }

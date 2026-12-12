@@ -2,12 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\Infrastructure\Export;
+namespace Yiggle\Hive\Tests\Unit\Submission\Infrastructure\Export;
 
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Submission\Application\Export\ExportAmount;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Export\XlsxWriter;
+use Yiggle\Hive\Shared\Domain\Money\Currency;
+use Yiggle\Hive\Submission\Application\Export\ExportAmount;
+use Yiggle\Hive\Submission\Infrastructure\Export\XlsxWriter;
 
 #[RequiresPhpExtension('zip')]
 final class XlsxWriterTest extends TestCase
@@ -16,7 +17,7 @@ final class XlsxWriterTest extends TestCase
     {
         $writer = new XlsxWriter('Inschrijving: scholen/2026');
         $writer->addHeader(['Datum', 'Naam', 'Totaal']);
-        $writer->addRow([new \DateTimeImmutable('2026-03-01 10:30'), '=HYPERLINK("x")', new ExportAmount(1250)]);
+        $writer->addRow([new \DateTimeImmutable('2026-03-01 10:30'), '=HYPERLINK("x")', new ExportAmount(1250, Currency::of('EUR'))]);
         $path = $writer->finish();
 
         $zip = new \ZipArchive();
@@ -34,6 +35,26 @@ final class XlsxWriterTest extends TestCase
         self::assertStringContainsString('<v>12.5</v>', $sheet);
         self::assertStringContainsString('name="Inschrijving  scholen 2026"', $workbook);
         self::assertStringContainsString('_xlnm._FilterDatabase', $workbook);
+    }
+
+    public function testAnAmountShowsTheDecimalsOfItsCurrency(): void
+    {
+        $writer = new XlsxWriter('Amounts');
+        $writer->addHeader(['Euro', 'Yen', 'Dinar']);
+        $writer->addRow([new ExportAmount(1250, Currency::of('EUR')), new ExportAmount(1500, Currency::of('JPY')), new ExportAmount(1250, Currency::of('KWD'))]);
+        $path = $writer->finish();
+
+        $zip = new \ZipArchive();
+        self::assertTrue($zip->open($path));
+        $sheet = (string) $zip->getFromName('xl/worksheets/sheet1.xml');
+        $styles = (string) $zip->getFromName('xl/styles.xml');
+        $zip->close();
+        unlink($path);
+
+        self::assertMatchesRegularExpression('/<c r="A2" s="3"><v>12\.5<\/v>/', $sheet);
+        self::assertMatchesRegularExpression('/<c r="B2" s="4"><v>1500<\/v>/', $sheet);
+        self::assertMatchesRegularExpression('/<c r="C2" s="5"><v>1\.25<\/v>/', $sheet);
+        self::assertStringContainsString('formatCode="#,##0.000"', $styles);
     }
 
     public function testStripsCharactersThatAreInvalidInXml(): void

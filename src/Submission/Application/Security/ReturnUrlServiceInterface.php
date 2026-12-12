@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Security;
+namespace Yiggle\Hive\Submission\Application\Security;
 
 /**
  * Validates and signs the URLs a visitor returns to. Takes plain values, so the caller reads them from the request.
@@ -18,7 +18,7 @@ interface ReturnUrlServiceInterface
      */
     public function resolveReturnTo(string $host, ?string ...$candidates): ?string;
 
-    public function buildSignedFinalUrl(string $returnUrl, string $submissionUuid, string $wizardId): string;
+    public function buildSignedFinalUrl(string $returnUrl, string $submissionUuid, string $formId): string;
 
     /**
      * Whether `$uri`, the full URL of the current request, is a signed return URL on `$host` that has not expired.

@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Form\Application\Admin\MessageHandler;
+
+use Psr\Clock\ClockInterface;
+use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+use Yiggle\Hive\Form\Application\Admin\FormActivity;
+use Yiggle\Hive\Form\Application\Admin\FormActivityLogInterface;
+use Yiggle\Hive\Form\Application\Admin\FormPageCacheInvalidatorInterface;
+use Yiggle\Hive\Form\Application\Admin\FormTrashInterface;
+use Yiggle\Hive\Form\Application\Admin\Message\RemoveFormMessage;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
+
+/**
+ * Moves the form to Sulu's trash; it is deleted for good when the trash item is removed.
+ *
+ * @internal
+ */
+#[AsMessageHandler(bus: 'sulu_message_bus')]
+final readonly class RemoveFormMessageHandler
+{
+    public function __construct(
+        private FormRepositoryInterface $forms,
+        private FormTrashInterface $trash,
+        private FormActivityLogInterface $activity,
+        private ClockInterface $clock,
+        private FormPageCacheInvalidatorInterface $pageCache,
+    ) {
+    }
+
+    public function __invoke(RemoveFormMessage $message): void
+    {
+        $form = $this->forms->findByUuid($message->uuid);
+        if ($form === null) {
+            return;
+        }
+
+        $form->moveToTrash($this->clock->now());
+        $this->trash->store($form);
+        $this->activity->record(FormActivity::removed($form->getUuid(), $form->getTitle()));
+        $this->pageCache->invalidate($form->getUuid());
+    }
+}

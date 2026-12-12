@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Console;
+namespace Yiggle\Hive\Submission\Infrastructure\Console;
 
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -10,7 +10,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\SubmissionPurger;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionPurger;
 
 /**
  * GDPR retention: deletes submissions (and their uploads) older than the retention period. Paid submissions
@@ -20,14 +20,14 @@ use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\SubmissionPurger;
  * @internal
  */
 #[AsCommand(
-    name: 'yiggle:form-wizard:purge',
+    name: 'yiggle:hive:purge',
     description: 'Delete or anonymise submissions older than their retention period.',
 )]
 final class PurgeSubmissionsCommand extends Command
 {
     public function __construct(
         private readonly SubmissionPurger $purger,
-        #[Autowire(param: 'yiggle_form_wizard.retention.anonymize_paid')]
+        #[Autowire(param: 'yiggle_hive.retention.anonymize_paid')]
         private readonly bool $anonymizePaidByDefault = false,
     ) {
         parent::__construct();
@@ -39,7 +39,7 @@ final class PurgeSubmissionsCommand extends Command
         $this
             ->addOption('older-than', null, InputOption::VALUE_REQUIRED, 'Retention in months for all forms; without it every form uses its own retention period')
             ->addOption('form', null, InputOption::VALUE_REQUIRED, 'Only submissions of this form (UUID), requires --older-than')
-            ->addOption('anonymize-paid', null, InputOption::VALUE_NONE, 'Keep paid or refunded submissions without their answers and files instead of deleting them (default: yiggle_form_wizard.retention.anonymize_paid)')
+            ->addOption('anonymize-paid', null, InputOption::VALUE_NONE, 'Keep paid or refunded submissions without their answers and files instead of deleting them (default: yiggle_hive.retention.anonymize_paid)')
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Only count what would happen');
     }
 

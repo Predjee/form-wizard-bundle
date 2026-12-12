@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Domain\Model;
+namespace Yiggle\Hive\Tests\Unit\Form\Domain\Model;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 
 final class FieldConfigTest extends TestCase
 {
@@ -125,6 +125,10 @@ final class FieldConfigTest extends TestCase
                 'price' => '4.50',
                 'capacity' => null,
                 'conditions' => null,
+                'priceMinor' => null,
+                'taxCategory' => null,
+                'supplyKind' => null,
+                'itemReference' => null,
             ],
             [
                 'label' => 'Ten km',
@@ -132,6 +136,10 @@ final class FieldConfigTest extends TestCase
                 'price' => null,
                 'capacity' => 100,
                 'conditions' => [],
+                'priceMinor' => null,
+                'taxCategory' => null,
+                'supplyKind' => null,
+                'itemReference' => null,
             ],
         ], $config->options());
     }

@@ -2,10 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Shared;
+namespace Yiggle\Hive\Tests\Unit\Shared;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\ArrayNode;
 use Symfony\Component\Config\Definition\BaseNode;
@@ -15,7 +14,7 @@ use Symfony\Component\Config\Definition\Processor;
 use Symfony\Component\Config\Definition\PrototypedArrayNode;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\ConfigurationExtensionInterface;
-use Yiggle\FormWizardBundle\YiggleFormWizardBundle;
+use Yiggle\Hive\YiggleHiveBundle;
 
 /**
  * The configuration tree is the first documentation a host reads (config:dump-reference, config/reference.php).
@@ -28,58 +27,6 @@ final class ConfigurationTest extends TestCase
         $this->collectUndocumented($this->tree(), $undocumented);
 
         self::assertSame([], $undocumented, 'Add an info() to these options in config/definition.php.');
-    }
-
-    #[IgnoreDeprecations]
-    public function testRecipe02PaymentUnderNotifiersMovesToCommerce(): void
-    {
-        $this->expectUserDeprecationMessage('Since yiggle/form-wizard-bundle 0.5: The "yiggle_form_wizard.notifiers.payment" option is deprecated, move it to "yiggle_form_wizard.commerce.payment"; it will be removed in 0.6.');
-
-        $config = $this->process([
-            'notifiers' => [
-                'email' => [
-                    'default_from_email' => 'forms@example.com',
-                ],
-                'payment' => [
-                    'mollie' => [
-                        'enabled' => false,
-                        'api_key' => '',
-                        'webhook_url_base' => 'https://example.com',
-                    ],
-                ],
-            ],
-        ]);
-
-        self::assertSame([
-            'enabled' => false,
-            'api_key' => '',
-            'webhook_url_base' => 'https://example.com',
-        ], $config['commerce']['payment']['mollie']);
-        self::assertSame('forms@example.com', $config['notifiers']['email']['default_from_email']);
-        self::assertArrayNotHasKey('payment', $config['notifiers']);
-    }
-
-    #[IgnoreDeprecations]
-    public function testExplicitCommercePaymentWinsOverNotifiersPayment(): void
-    {
-        $config = $this->process([
-            'notifiers' => [
-                'payment' => [
-                    'mollie' => [
-                        'api_key' => 'test_old',
-                    ],
-                ],
-            ],
-            'commerce' => [
-                'payment' => [
-                    'mollie' => [
-                        'api_key' => 'test_new',
-                    ],
-                ],
-            ],
-        ]);
-
-        self::assertSame('test_new', $config['commerce']['payment']['mollie']['api_key']);
     }
 
     public function testEnableSuluDefaultsToAutomaticDetection(): void
@@ -109,7 +56,7 @@ final class ConfigurationTest extends TestCase
     public function testInvalidThemeTokenNamesTheProblem(array $theme, string $message): void
     {
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessage('yiggle_form_wizard.mail.theme');
+        $this->expectExceptionMessage('yiggle_hive.mail.theme');
         $this->expectExceptionMessage($message);
 
         $this->process([
@@ -180,7 +127,7 @@ final class ConfigurationTest extends TestCase
     {
         $builder = new ContainerBuilder();
         $builder->setParameter('kernel.project_dir', sys_get_temp_dir());
-        $extension = new YiggleFormWizardBundle()->getContainerExtension();
+        $extension = new YiggleHiveBundle()->getContainerExtension();
         self::assertInstanceOf(ConfigurationExtensionInterface::class, $extension);
         $configuration = $extension->getConfiguration([], $builder);
         self::assertNotNull($configuration);

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Flow;
+namespace Yiggle\Hive\Submission\Application\Flow;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * Rewrites the visible answers before a submission is stored and priced, for example to replace a typed
@@ -16,11 +16,11 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 #[AutoconfigureTag(self::TAG)]
 interface SubmittedDataProcessorInterface
 {
-    public const string TAG = 'yiggle_form_wizard.submitted_data_processor';
+    public const string TAG = 'yiggle_hive.submitted_data_processor';
 
     /**
      * @param array<string, array<string, mixed>> $submittedData answers per step uuid
      * @return array<string, array<string, mixed>>
      */
-    public function process(WizardFormInterface $form, array $submittedData): array;
+    public function process(FormInterface $form, array $submittedData): array;
 }

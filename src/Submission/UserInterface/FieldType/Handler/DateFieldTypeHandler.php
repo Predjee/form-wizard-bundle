@@ -2,27 +2,43 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler;
+namespace Yiggle\Hive\Submission\UserInterface\FieldType\Handler;
 
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AnswerDisplayInterface;
+use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FieldValueKind;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
+use Yiggle\Hive\Submission\Application\FieldValue\DateAnswer;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
  * @internal Built-in field type handler.
  */
-#[AsWizardFieldType(self::KEY)]
-final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler
+#[AsFieldType(self::KEY)]
+final class DateFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface, AnswerDisplayInterface
 {
     public const string KEY = CoreFieldType::DATE;
 
     public function __construct(
         private readonly TranslatorInterface $translator,
     ) {
+    }
+
+    #[\Override]
+    public function getValueKind(): FieldValueKind
+    {
+        return FieldValueKind::Date;
+    }
+
+    #[\Override]
+    public function displayValue(array $config, mixed $value): mixed
+    {
+        return DateAnswer::fromStored($value) ?? $value;
     }
 
     #[\Override]
@@ -41,14 +57,14 @@ final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler
         if (FieldConfig::of($config)->has('min')) {
             $min = \DateTimeImmutable::createFromFormat('Y-m-d', FieldConfig::of($config)->string('min')) ?: null;
             if ($min) {
-                $constraints[] = new Assert\GreaterThanOrEqual(value: $min, message: $this->translator->trans('yiggle_form_wizard.form.validation.date.min', [], 'yiggle_form_wizard'));
+                $constraints[] = new Assert\GreaterThanOrEqual(value: $min, message: $this->translator->trans('yiggle_hive.form.validation.date.min', [], 'yiggle_hive'));
             }
         }
 
         if (FieldConfig::of($config)->has('max')) {
             $max = \DateTimeImmutable::createFromFormat('Y-m-d', FieldConfig::of($config)->string('max')) ?: null;
             if ($max) {
-                $constraints[] = new Assert\LessThanOrEqual(value: $max, message: $this->translator->trans('yiggle_form_wizard.form.validation.date.max', [], 'yiggle_form_wizard'));
+                $constraints[] = new Assert\LessThanOrEqual(value: $max, message: $this->translator->trans('yiggle_hive.form.validation.date.max', [], 'yiggle_hive'));
             }
         }
 
@@ -58,18 +74,18 @@ final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler
         if ($minAge !== null) {
             $constraints[] = new Assert\LessThanOrEqual(
                 value: $today->modify(\sprintf('-%d years', $minAge)),
-                message: $this->translator->trans('yiggle_form_wizard.form.validation.age.min', [
+                message: $this->translator->trans('yiggle_hive.form.validation.age.min', [
                     '%age%' => $minAge,
-                ], 'yiggle_form_wizard'),
+                ], 'yiggle_hive'),
             );
         }
         $maxAge = $this->years(FieldConfig::of($config)->get('maxAge'));
         if ($maxAge !== null) {
             $constraints[] = new Assert\GreaterThan(
                 value: $today->modify(\sprintf('-%d years', $maxAge + 1)),
-                message: $this->translator->trans('yiggle_form_wizard.form.validation.age.max', [
+                message: $this->translator->trans('yiggle_hive.form.validation.age.max', [
                     '%age%' => $maxAge,
-                ], 'yiggle_form_wizard'),
+                ], 'yiggle_hive'),
             );
         }
 
@@ -84,7 +100,7 @@ final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler
                 'name' => 'min',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.date.min',
+                    'title' => 'yiggle_hive.form.field.date.min',
                 ],
                 'colspan' => 6,
             ],
@@ -92,7 +108,7 @@ final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler
                 'name' => 'max',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.date.max',
+                    'title' => 'yiggle_hive.form.field.date.max',
                 ],
                 'colspan' => 6,
             ],
@@ -100,7 +116,7 @@ final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler
                 'name' => 'minAge',
                 'type' => 'number',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.date.min_age',
+                    'title' => 'yiggle_hive.form.field.date.min_age',
                 ],
                 'colspan' => 6,
                 'params' => [[
@@ -115,7 +131,7 @@ final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler
                 'name' => 'maxAge',
                 'type' => 'number',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.date.max_age',
+                    'title' => 'yiggle_hive.form.field.date.max_age',
                 ],
                 'colspan' => 6,
                 'params' => [[
@@ -147,6 +163,18 @@ final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler
             'html5' => true,
             'attr' => $attr,
         ];
+    }
+
+    #[\Override]
+    public function getAdminIcon(): string
+    {
+        return 'su-calendar';
+    }
+
+    #[\Override]
+    public function getAdminCategory(): string
+    {
+        return self::CATEGORY_BASIC;
     }
 
     private function years(mixed $value): ?int

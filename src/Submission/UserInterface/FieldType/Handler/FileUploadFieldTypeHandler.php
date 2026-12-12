@@ -2,36 +2,44 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler;
+namespace Yiggle\Hive\Submission\UserInterface\FieldType\Handler;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\FileUploadAdminMail;
-use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
-use Yiggle\FormWizardBundle\Form\Domain\Model\FileKind;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardFileUploadType;
+use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
+use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FileAnswerInterface;
+use Yiggle\Hive\Form\Domain\FieldType\FileUploadAdminMail;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
+use Yiggle\Hive\Form\Domain\Model\FileKind;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
+use Yiggle\Hive\Submission\UserInterface\Form\Type\FileUploadType;
 
 /**
  * @internal Built-in field type handler.
  */
-#[AsWizardFieldType(self::KEY)]
-final class FileUploadFieldTypeHandler extends AbstractWizardFieldTypeHandler
+#[AsFieldType(self::KEY)]
+final class FileUploadFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface, FileAnswerInterface
 {
     public const string KEY = CoreFieldType::FILE_UPLOAD;
 
     public function __construct(
-        #[Autowire(param: 'yiggle_form_wizard.uploads.max_file_size_mb')]
+        #[Autowire(param: 'yiggle_hive.uploads.max_file_size_mb')]
         private readonly int $maxFileSizeMb = 10,
     ) {
     }
 
     #[\Override]
+    public function adminMail(array $config): FileUploadAdminMail
+    {
+        return FileUploadAdminMail::fromConfig($config);
+    }
+
+    #[\Override]
     public function getSymfonyType(): string
     {
-        return WizardFileUploadType::class;
+        return FileUploadType::class;
     }
 
     #[\Override]
@@ -54,8 +62,8 @@ final class FileUploadFieldTypeHandler extends AbstractWizardFieldTypeHandler
                 'name' => 'kinds',
                 'type' => 'select',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.file_upload.kinds',
-                    'info_text' => 'yiggle_form_wizard.form.field.file_upload.kinds_info',
+                    'title' => 'yiggle_hive.form.field.file_upload.kinds',
+                    'info_text' => 'yiggle_hive.form.field.file_upload.kinds_info',
                 ],
                 'colspan' => 12,
                 'params' => [[
@@ -63,7 +71,7 @@ final class FileUploadFieldTypeHandler extends AbstractWizardFieldTypeHandler
                     'type' => 'collection',
                     'value' => array_map(static fn (FileKind $kind): array => [
                         'name' => $kind->value,
-                        'title' => 'yiggle_form_wizard.form.field.file_upload.kind.' . $kind->value,
+                        'title' => 'yiggle_hive.form.field.file_upload.kind.' . $kind->value,
                     ], FileKind::cases()),
                 ]],
             ],
@@ -71,7 +79,7 @@ final class FileUploadFieldTypeHandler extends AbstractWizardFieldTypeHandler
                 'name' => 'maxSizeMb',
                 'type' => 'number',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.file_upload.max_size',
+                    'title' => 'yiggle_hive.form.field.file_upload.max_size',
                 ],
                 'colspan' => 4,
                 'params' => [[
@@ -86,7 +94,7 @@ final class FileUploadFieldTypeHandler extends AbstractWizardFieldTypeHandler
                 'name' => 'maxFiles',
                 'type' => 'number',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.file_upload.max_files',
+                    'title' => 'yiggle_hive.form.field.file_upload.max_files',
                 ],
                 'colspan' => 4,
                 'params' => [[
@@ -101,7 +109,7 @@ final class FileUploadFieldTypeHandler extends AbstractWizardFieldTypeHandler
                 'name' => FileUploadAdminMail::CONFIG_KEY,
                 'type' => 'single_select',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.file_upload.admin_mail',
+                    'title' => 'yiggle_hive.form.field.file_upload.admin_mail',
                 ],
                 'colspan' => 4,
                 'params' => [[
@@ -109,10 +117,10 @@ final class FileUploadFieldTypeHandler extends AbstractWizardFieldTypeHandler
                     'type' => 'collection',
                     'value' => [[
                         'name' => FileUploadAdminMail::Link->value,
-                        'title' => 'yiggle_form_wizard.form.field.file_upload.admin_mail_link',
+                        'title' => 'yiggle_hive.form.field.file_upload.admin_mail_link',
                     ], [
                         'name' => FileUploadAdminMail::Attachment->value,
-                        'title' => 'yiggle_form_wizard.form.field.file_upload.admin_mail_attachment',
+                        'title' => 'yiggle_hive.form.field.file_upload.admin_mail_attachment',
                     ]],
                 ]],
             ],
@@ -120,7 +128,7 @@ final class FileUploadFieldTypeHandler extends AbstractWizardFieldTypeHandler
                 'name' => 'help',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.text.help',
+                    'title' => 'yiggle_hive.form.field.text.help',
                 ],
                 'colspan' => 12,
             ],
@@ -138,6 +146,18 @@ final class FileUploadFieldTypeHandler extends AbstractWizardFieldTypeHandler
             'max_files' => max(1, FieldConfig::of($config)->int('maxFiles', 1)),
             'help' => FieldConfig::of($config)->nullableString('help'),
         ];
+    }
+
+    #[\Override]
+    public function getAdminIcon(): string
+    {
+        return 'su-upload';
+    }
+
+    #[\Override]
+    public function getAdminCategory(): string
+    {
+        return self::CATEGORY_ADVANCED;
     }
 
     #[\Override]

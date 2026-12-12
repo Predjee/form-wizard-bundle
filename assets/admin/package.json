@@ -1,10 +1,11 @@
 {
-  "name": "@yiggle/form-wizard-bundle",
-  "description": "Yiggle Form Wizard Bundle with Sulu Admin integration",
+  "name": "@yiggle/hive-bundle",
+  "description": "Yiggle Hive Sulu admin integration",
   "license": "MIT",
   "peerDependencies": {
     "@ckeditor/ckeditor5-core": "*",
     "@ckeditor/ckeditor5-widget": "*",
+    "jexl": "^2.1.0",
     "mobx": "^4.0.0 || ^5.0.0",
     "mobx-react": "^5.0.0",
     "react": "^16.8.0 || ^17.0.0",

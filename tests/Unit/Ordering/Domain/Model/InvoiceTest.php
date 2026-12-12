@@ -1,0 +1,133 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Tests\Unit\Ordering\Domain\Model;
+
+use PHPUnit\Framework\TestCase;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Ordering\Application\Refund\RefundCalculator;
+use Yiggle\Hive\Ordering\Domain\Model\Invoice;
+use Yiggle\Hive\Ordering\Domain\Model\InvoiceType;
+use Yiggle\Hive\Ordering\Domain\Model\Refund;
+use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
+use Yiggle\Hive\Tax\Domain\Model\TaxIdCheck;
+use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
+use Yiggle\Hive\Tests\Support\Ordering\RefundFixtures;
+
+final class InvoiceTest extends TestCase
+{
+    public function testTheBreakdownPerRateIsSummedFromTheStoredLines(): void
+    {
+        $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission()), InvoiceFixtures::completeShop(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
+
+        self::assertSame([
+            [
+                'ratePpm' => 210000,
+                'scheme' => 'origin',
+                'jurisdiction' => 'NL',
+                'name' => 'tax',
+                'netMinor' => 1488,
+                'taxMinor' => 312,
+                'grossMinor' => 1800,
+            ],
+            [
+                'ratePpm' => 90000,
+                'scheme' => 'origin',
+                'jurisdiction' => 'NL',
+                'name' => 'tax',
+                'netMinor' => 917,
+                'taxMinor' => 83,
+                'grossMinor' => 1000,
+            ],
+        ], $invoice->getTaxBreakdown());
+        self::assertSame(2405, $invoice->getNetMinor());
+        self::assertSame(395, $invoice->getTaxMinor());
+        self::assertSame(2800, $invoice->getTotalMinor());
+        self::assertSame($invoice->getTotalMinor(), $invoice->getNetMinor() + $invoice->getTaxMinor());
+        self::assertFalse($invoice->isReverseCharged());
+    }
+
+    public function testTheInvoiceKeepsASnapshotOfSellerAndCustomer(): void
+    {
+        $customer = new CustomerTaxProfile('BE', true, 'Klant BV', 'BE0123456789', TaxIdCheck::Verified);
+        $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission(), $customer), InvoiceFixtures::completeShop(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
+
+        self::assertSame('Yiggle B.V.', $invoice->getSeller()['companyName']);
+        self::assertSame('NL123456789B01', $invoice->getSeller()['taxNumber']);
+        self::assertSame('NL91 ABNA 0417 1643 00', $invoice->getSeller()['iban']);
+        self::assertSame([
+            'country' => 'BE',
+            'business' => true,
+            'companyName' => 'Klant BV',
+            'taxId' => 'BE0123456789',
+        ], $invoice->getCustomer());
+        self::assertSame('Ticket', $invoice->getLines()[0]['label']);
+        self::assertSame(Invoice::INVOICE_KEY, $invoice->getIssueKey());
+    }
+
+    public function testAReverseChargedLineAsksForTheReverseChargeNote(): void
+    {
+        $customer = new CustomerTaxProfile('BE', true, 'Klant BV', 'BE0123456789', TaxIdCheck::Verified);
+        $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission(), $customer, TaxScheme::ReverseCharge), InvoiceFixtures::completeShop(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
+
+        self::assertTrue($invoice->isReverseCharged());
+        self::assertSame(0, $invoice->getTaxMinor());
+    }
+
+    public function testACreditNoteNegatesTheInvoiceAndNamesIt(): void
+    {
+        $shop = InvoiceFixtures::completeShop();
+        $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission()), $shop, '2027-00001', new \DateTimeImmutable('2027-03-01'));
+
+        $credit = Invoice::creditNoteFor($invoice, $shop, '2027-00002', 'refund:payment', new \DateTimeImmutable('2027-03-05'));
+
+        self::assertSame(InvoiceType::CreditNote, $credit->getType());
+        self::assertSame('2027-00001', $credit->getCreditedInvoiceNumber());
+        self::assertSame(-2800, $credit->getTotalMinor());
+        self::assertSame(-395, $credit->getTaxMinor());
+        self::assertSame(-312, $credit->getTaxBreakdown()[0]['taxMinor']);
+        self::assertSame(2, $credit->getLines()[0]['quantity']);
+        self::assertSame(-2000, $credit->getLines()[0]['grossMinor']);
+    }
+
+    public function testAPartialCreditNoteCreditsTheRefundedLinesOnly(): void
+    {
+        [$order, $payment] = RefundFixtures::paidOrder();
+        $shop = InvoiceFixtures::completeShop();
+        $invoice = Invoice::forOrder($order, $shop, '2027-00001', new \DateTimeImmutable('2027-03-01'));
+        $plan = RefundCalculator::plan($order, [], [
+            RefundFixtures::TICKETS => 1,
+            RefundFixtures::BOOK => 1,
+        ]);
+        $refund = new Refund($order, $payment, 1, 'dialog', $plan->amount->minor, $plan->lines, new \DateTimeImmutable('2027-03-05'));
+
+        $credit = Invoice::creditNoteForRefund($invoice, $refund, $shop, '2027-00002', 'refund:' . $refund->getId(), new \DateTimeImmutable('2027-03-05'));
+
+        self::assertSame(InvoiceType::CreditNote, $credit->getType());
+        self::assertSame('2027-00001', $credit->getCreditedInvoiceNumber());
+        self::assertSame(-1900, $credit->getTotalMinor());
+        self::assertSame(-(156 + 83), $credit->getTaxMinor());
+        self::assertSame(-1900, $credit->getNetMinor() + $credit->getTaxMinor());
+        self::assertSame([1, 1], array_column($credit->getLines(), 'quantity'));
+        self::assertSame([-900, -1000], array_column($credit->getLines(), 'unitPriceMinor'));
+        self::assertSame([-156, -83], array_column($credit->getTaxBreakdown(), 'taxMinor'));
+    }
+
+    public function testACreditNoteIsNotCreditedAgain(): void
+    {
+        $shop = InvoiceFixtures::completeShop();
+        $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission()), $shop, '2027-00001', new \DateTimeImmutable('2027-03-01'));
+        $credit = Invoice::creditNoteFor($invoice, $shop, '2027-00002', 'refund:payment', new \DateTimeImmutable('2027-03-05'));
+
+        $this->expectException(\LogicException::class);
+        Invoice::creditNoteFor($credit, $shop, '2027-00003', 'refund:again', new \DateTimeImmutable('2027-03-06'));
+    }
+
+    private function submission(): Submission
+    {
+        return new Submission(new Form('form'), 'submission');
+    }
+}

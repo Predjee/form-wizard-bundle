@@ -1,0 +1,214 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Ordering\Domain\Model;
+
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Uid\Uuid;
+use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Shared\Domain\Money\Money;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
+
+/**
+ * The money side of one placed submission: the lines the customer agreed to, stored once and never
+ * recalculated. The order follows the payment; the submission's own status stays independent.
+ *
+ * @internal
+ */
+#[ORM\Entity]
+#[ORM\Table(name: 'hive_orders')]
+final class Order implements OrderInterface
+{
+    #[ORM\Id]
+    #[ORM\Column(name: 'id', type: 'string', length: 36)]
+    private string $id;
+
+    #[ORM\Column(name: 'currency', type: 'string', length: 3)]
+    private string $currency;
+
+    #[ORM\Column(name: 'total_cents', type: 'integer')]
+    private int $totalMinor;
+
+    #[ORM\Column(name: 'state', length: 20, enumType: OrderState::class)]
+    private OrderState $state = OrderState::Placed;
+
+    #[ORM\Column(name: 'paid_at', type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $paidAt = null;
+
+    #[ORM\Column(name: 'cancelled_at', type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $cancelledAt = null;
+
+    #[ORM\Column(name: 'refunded_at', type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $refundedAt = null;
+
+    /**
+     * @var Collection<int, OrderLine>
+     */
+    #[ORM\OneToMany(targetEntity: OrderLine::class, mappedBy: 'order', cascade: ['persist'])]
+    #[ORM\OrderBy([
+        'position' => 'ASC',
+        'id' => 'ASC',
+    ])]
+    private Collection $lines;
+
+    /**
+     * @param non-empty-list<OrderLine> $lines
+     *
+     * @internal orders are placed by the bundle together with their submission
+     */
+    public function __construct(
+        #[ORM\OneToOne(targetEntity: Submission::class)]
+        #[ORM\JoinColumn(name: 'submission_uuid', referencedColumnName: 'uuid', unique: true, nullable: false, onDelete: 'CASCADE')]
+        private Submission $submission,
+        string $currency,
+        array $lines,
+        #[ORM\Column(name: 'placed_at', type: 'datetime_immutable')]
+        private \DateTimeImmutable $placedAt,
+        ?string $id = null,
+        #[ORM\Embedded(class: CustomerTaxProfile::class, columnPrefix: 'customer_')]
+        private CustomerTaxProfile $customer = new CustomerTaxProfile(),
+    ) {
+        $this->id = $id ?? Uuid::v7()->toRfc4122();
+        $this->currency = (new Money(0, $currency))->currency;
+        $this->lines = new ArrayCollection();
+        $this->totalMinor = 0;
+        foreach ($lines as $line) {
+            $line->attachTo($this);
+            $this->lines->add($line);
+            $this->totalMinor += $line->getGrossMinor();
+        }
+        if ($this->totalMinor < 0) {
+            throw new \InvalidArgumentException('An order total cannot be negative.');
+        }
+    }
+
+    /**
+     * The bundle's Order behind the interface it hands out; only the bundle implements the interface.
+     */
+    public static function of(OrderInterface $order): self
+    {
+        return $order instanceof self ? $order : throw new \LogicException(\sprintf('Expected a %s, got %s.', self::class, $order::class));
+    }
+
+    public function getId(): string
+    {
+        return $this->id;
+    }
+
+    public function getSubmission(): SubmissionInterface
+    {
+        return $this->submission;
+    }
+
+    /**
+     * The customer's country and business details the VAT of the lines was decided on.
+     */
+    public function getCustomer(): CustomerTaxProfile
+    {
+        return $this->customer;
+    }
+
+    public function getCurrency(): string
+    {
+        return $this->currency;
+    }
+
+    /**
+     * The sum of the lines' gross amounts.
+     */
+    public function getTotal(): Money
+    {
+        return new Money($this->totalMinor, $this->currency);
+    }
+
+    public function getState(): OrderState
+    {
+        return $this->state;
+    }
+
+    public function getPlacedAt(): \DateTimeImmutable
+    {
+        return $this->placedAt;
+    }
+
+    public function getPaidAt(): ?\DateTimeImmutable
+    {
+        return $this->paidAt;
+    }
+
+    public function getCancelledAt(): ?\DateTimeImmutable
+    {
+        return $this->cancelledAt;
+    }
+
+    /**
+     * When the order last moved to partially refunded or refunded.
+     */
+    public function getRefundedAt(): ?\DateTimeImmutable
+    {
+        return $this->refundedAt;
+    }
+
+    /**
+     * @return list<OrderLine> in receipt order
+     */
+    public function getLines(): array
+    {
+        return array_values($this->lines->toArray());
+    }
+
+    /**
+     * A completed payment pays the order, also after an earlier attempt cancelled it: the customer may retry.
+     * A failed, expired or cancelled latest attempt cancels an order that is not paid.
+     *
+     * @return bool whether the state changed
+     *
+     * @internal driven by the bundle's payment processing
+     */
+    public function followPayment(PaymentStatus $status, bool $latestAttempt, \DateTimeImmutable $at): bool
+    {
+        if ($status === PaymentStatus::Completed && \in_array($this->state, [OrderState::Placed, OrderState::Cancelled], true)) {
+            $this->state = OrderState::Paid;
+            $this->paidAt = $at;
+
+            return true;
+        }
+
+        $failed = \in_array($status, [PaymentStatus::Failed, PaymentStatus::Expired, PaymentStatus::Cancelled], true);
+        if ($failed && $latestAttempt && $this->state === OrderState::Placed) {
+            $this->state = OrderState::Cancelled;
+            $this->cancelledAt = $at;
+
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * A paid order is partially refunded once some of its money went back, and refunded once all of it did.
+     *
+     * @return bool whether the state changed
+     *
+     * @internal driven by the bundle's refund service
+     */
+    public function followRefunds(int $refundedMinor, \DateTimeImmutable $at): bool
+    {
+        if (! \in_array($this->state, [OrderState::Paid, OrderState::PartiallyRefunded], true) || $refundedMinor <= 0) {
+            return false;
+        }
+        $state = $refundedMinor >= $this->totalMinor ? OrderState::Refunded : OrderState::PartiallyRefunded;
+        if ($state === $this->state) {
+            return false;
+        }
+        $this->state = $state;
+        $this->refundedAt = $at;
+
+        return true;
+    }
+}

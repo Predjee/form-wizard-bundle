@@ -2,15 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler;
+namespace Yiggle\Hive\Submission\UserInterface\FieldType\Handler;
 
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
-use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\FixedValueFieldTypeInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
+use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FixedValueFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
  * A value the visitor never sees or changes: a fixed value, or the value of the field's link parameter
@@ -18,8 +19,8 @@ use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFie
  *
  * @internal
  */
-#[AsWizardFieldType(self::KEY)]
-final class HiddenFieldTypeHandler extends AbstractWizardFieldTypeHandler implements FixedValueFieldTypeInterface
+#[AsFieldType(self::KEY)]
+final class HiddenFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface, FixedValueFieldTypeInterface
 {
     public const string KEY = CoreFieldType::HIDDEN;
 
@@ -43,7 +44,7 @@ final class HiddenFieldTypeHandler extends AbstractWizardFieldTypeHandler implem
                 'name' => 'value',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.hidden.value',
+                    'title' => 'yiggle_hive.form.field.hidden.value',
                 ],
                 'colspan' => 6,
             ],
@@ -82,6 +83,18 @@ final class HiddenFieldTypeHandler extends AbstractWizardFieldTypeHandler implem
     public function isAllowedInsideRepeatableGroup(): bool
     {
         return false;
+    }
+
+    #[\Override]
+    public function getAdminIcon(): string
+    {
+        return 'su-hide';
+    }
+
+    #[\Override]
+    public function getAdminCategory(): string
+    {
+        return self::CATEGORY_ADVANCED;
     }
 
     /**

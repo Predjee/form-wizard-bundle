@@ -2,16 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine;
+namespace Yiggle\Hive\Submission\Infrastructure\Doctrine;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Upload\Application\Storage\WizardFileStorageInterface;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
+use Yiggle\Hive\Submission\Application\Retention\SubmissionRecordHoldInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Upload\Application\Storage\FileStorageInterface;
 
 /**
- * Deletes submissions after their retention period, or keeps paid ones without answers and files.
+ * Deletes submissions after their retention period or on request, or keeps paid and held ones without answers and
+ * files.
  *
  * @internal
  */
@@ -20,12 +24,17 @@ final readonly class SubmissionPurger
     private const int BATCH = 100;
 
     public function __construct(
-        private WizardSubmissionRepository $submissions,
-        private WizardFormRepositoryInterface $forms,
-        private WizardFileStorageInterface $storage,
+        private SubmissionRepository $submissions,
+        private FormRepositoryInterface $forms,
+        private FileStorageInterface $storage,
         private EntityManagerInterface $em,
-        #[Autowire(param: 'yiggle_form_wizard.retention.months')]
+        #[Autowire(param: 'yiggle_hive.retention.months')]
         private ?int $defaultMonths = null,
+        /**
+         * @var iterable<SubmissionRecordHoldInterface>
+         */
+        #[AutowireIterator(SubmissionRecordHoldInterface::TAG)]
+        private iterable $holds = [],
     ) {
     }
 
@@ -63,21 +72,18 @@ final readonly class SubmissionPurger
         $anonymized = 0;
         foreach ($this->submissions->iterateCreatedBefore($before, $formUuid) as $submission) {
             $paid = $submission->getStatus() === SubmissionStatus::Completed;
-            if ($anonymizePaid && $paid) {
+            if (($anonymizePaid && $paid) || $this->isHeld($submission)) {
                 if ($submission->getData() === []) {
                     continue;
                 }
                 ++$anonymized;
                 if (! $dryRun) {
-                    $this->storage->deleteSubmissionFiles($submission->getUuid());
-                    $submission->setData([]);
-                    $submission->setReturnUrl(null);
-                    $submission->setInternalNote(null);
+                    $this->anonymize($submission);
                 }
             } else {
                 ++$deleted;
                 if (! $dryRun) {
-                    $this->storage->deleteSubmissionFiles($submission->getUuid());
+                    // The files go once the flush succeeded (RemoveSubmissionFilesListener).
                     $this->em->remove($submission);
                 }
             }
@@ -96,5 +102,40 @@ final readonly class SubmissionPurger
             'deleted' => $deleted,
             'anonymized' => $anonymized,
         ];
+    }
+
+    /**
+     * Erases one submission on a person's request: deleted, or kept as a record without answers and files while a
+     * record hold (such as an invoice the law requires to keep) applies.
+     *
+     * @return bool true when deleted, false when kept as a record
+     */
+    public function erase(SubmissionInterface $submission): bool
+    {
+        if ($this->isHeld($submission)) {
+            $this->anonymize($submission);
+
+            return false;
+        }
+        $this->em->remove($submission);
+
+        return true;
+    }
+
+    private function anonymize(SubmissionInterface $submission): void
+    {
+        $this->storage->deleteSubmissionFiles($submission->getUuid());
+        $submission->anonymize();
+    }
+
+    private function isHeld(SubmissionInterface $submission): bool
+    {
+        foreach ($this->holds as $hold) {
+            if ($hold->holds($submission)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

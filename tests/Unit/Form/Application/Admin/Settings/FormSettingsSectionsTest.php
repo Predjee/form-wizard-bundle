@@ -1,0 +1,156 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Tests\Unit\Form\Application\Admin\Settings;
+
+use PHPUnit\Framework\TestCase;
+use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsAccessDenied;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAfterSendingSection;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormPrivacySection;
+use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailSenderSection;
+use Yiggle\Hive\Notification\Infrastructure\Webhook\Sulu\Settings\WebhooksSection;
+use Yiggle\Hive\Tests\Support\Form\FixedSettingsAccess;
+use Yiggle\Hive\Tests\Support\Form\RecordingSettingsSection;
+use Yiggle\Hive\Tests\Support\Notification\InMemoryWebhookAttempts;
+
+final class FormSettingsSectionsTest extends TestCase
+{
+    private const string CONTEXT = 'app.secured';
+
+    public function testValuesOfASecuredSectionAreOnlyReadWithView(): void
+    {
+        $form = new Form('form');
+
+        self::assertSame([
+            'secured' => 'stored',
+        ], $this->sections(new FixedSettingsAccess())->read($form));
+        self::assertSame([], $this->sections(new FixedSettingsAccess(viewable: []))->read($form));
+    }
+
+    public function testASecuredSectionIsWrittenWithEdit(): void
+    {
+        $section = $this->section();
+
+        $this->sections(new FixedSettingsAccess(), $section)->write(new Form('form'), [
+            'secured' => 'changed',
+        ]);
+
+        self::assertSame('changed', $section->stored);
+    }
+
+    public function testUnchangedValuesPassWithoutEditAndAreNotWritten(): void
+    {
+        $section = $this->section();
+
+        $this->sections(new FixedSettingsAccess(editable: []), $section)->write(new Form('form'), [
+            'secured' => 'stored',
+            'other' => 'value',
+        ]);
+
+        self::assertSame(0, $section->writes);
+    }
+
+    public function testAMissingValuePassesWithoutView(): void
+    {
+        $section = $this->section();
+
+        $this->sections(new FixedSettingsAccess(viewable: []), $section)->write(new Form('form'), []);
+
+        self::assertSame(0, $section->writes);
+    }
+
+    public function testAChangedValueIsRefusedWithoutEdit(): void
+    {
+        $this->expectException(SettingsAccessDenied::class);
+
+        $this->sections(new FixedSettingsAccess(editable: []))->write(new Form('form'), [
+            'secured' => 'changed',
+        ]);
+    }
+
+    public function testAnyValueIsRefusedWithoutView(): void
+    {
+        $this->expectException(SettingsAccessDenied::class);
+
+        $this->sections(new FixedSettingsAccess(viewable: []))->write(new Form('form'), [
+            'secured' => 'stored',
+        ]);
+    }
+
+    public function testNothingIsReadOnlyForAnEditor(): void
+    {
+        self::assertSame([], $this->sections(new FixedSettingsAccess())->readOnly());
+    }
+
+    public function testASectionWithoutEditIsReadOnly(): void
+    {
+        self::assertSame(['app.secured'], $this->sections(new FixedSettingsAccess(editable: [FormAdminPermissions::SECURITY_CONTEXT]))->readOnly());
+    }
+
+    public function testEverythingIsReadOnlyWithoutFormEdit(): void
+    {
+        self::assertSame(
+            [FormSettingsSections::STEPS, 'app.secured'],
+            $this->sections(new FixedSettingsAccess(editable: [self::CONTEXT]))->readOnly(),
+        );
+    }
+
+    public function testNothingIsHiddenForAViewer(): void
+    {
+        self::assertSame([], $this->sections(new FixedSettingsAccess(editable: []))->hidden());
+    }
+
+    public function testASectionWithoutViewIsHidden(): void
+    {
+        self::assertSame(['app.secured'], $this->sections(new FixedSettingsAccess(viewable: []))->hidden());
+    }
+
+    public function testSummariesOfOneTabInPositionOrderWithoutSectionsThatHaveNone(): void
+    {
+        $summaries = $this->summarySections(new FixedSettingsAccess())->summaries(new Form('form'), FormSettingsTab::SETTINGS);
+
+        self::assertSame(['form.after_sending', 'form.privacy', 'webhook.webhooks'], array_keys($summaries));
+        self::assertSame('yiggle_hive.form.settings.privacy.summary', $summaries['form.privacy']->key);
+    }
+
+    public function testSummariesLeaveOutSectionsTheUserMayNotSee(): void
+    {
+        $summaries = $this->summarySections(new FixedSettingsAccess(viewable: [self::CONTEXT]))->summaries(new Form('form'), FormSettingsTab::SETTINGS);
+
+        self::assertArrayNotHasKey('webhook.webhooks', $summaries);
+        self::assertArrayHasKey('form.privacy', $summaries);
+    }
+
+    public function testSummariesOfAllTabsWithoutATab(): void
+    {
+        $summaries = $this->summarySections(new FixedSettingsAccess())->summaries(new Form('form'));
+
+        self::assertSame(['mail.sender', 'form.after_sending', 'form.privacy', 'webhook.webhooks'], array_keys($summaries));
+    }
+
+    private function summarySections(FixedSettingsAccess $access): FormSettingsSections
+    {
+        return new FormSettingsSections($access, [
+            new WebhooksSection(new InMemoryWebhookAttempts()),
+            new MailSenderSection(),
+            $this->section(),
+            new FormPrivacySection(),
+            new FormAfterSendingSection(),
+        ]);
+    }
+
+    private function sections(FixedSettingsAccess $access, ?RecordingSettingsSection $section = null): FormSettingsSections
+    {
+        return new FormSettingsSections($access, [$section ?? $this->section()]);
+    }
+
+    private function section(): RecordingSettingsSection
+    {
+        return new RecordingSettingsSection(self::CONTEXT);
+    }
+}

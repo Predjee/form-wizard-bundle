@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Integration;
+namespace Yiggle\Hive\Tests\Integration;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use Yiggle\FormWizardBundle\Tests\Kernel\MinimalTestKernel;
+use Yiggle\Hive\Tests\Kernel\MinimalTestKernel;
 
 abstract class IntegrationTestCase extends KernelTestCase
 {

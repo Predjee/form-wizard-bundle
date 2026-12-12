@@ -1,6 +1,6 @@
 {
   "controllers": {
-    "@yiggle/form-wizard-bundle": {
+    "@yiggle/hive-bundle": {
       "condition": {
         "enabled": true,
         "fetch": "eager"
@@ -14,6 +14,10 @@
         "fetch": "eager"
       },
       "repeatable": {
+        "enabled": true,
+        "fetch": "eager"
+      },
+      "step-focus": {
         "enabled": true,
         "fetch": "eager"
       },

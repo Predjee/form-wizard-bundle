@@ -36,11 +36,23 @@ jobs:
         image: mysql:8.0
         env:
           MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: fw_bundle_migration_test
+          MYSQL_DATABASE: hive_migration_test
         ports:
           - 3306:3306
         options: >-
           --health-cmd="mysqladmin ping -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: hive_migration_test
+        ports:
+          - 3307:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
           --health-interval=5s
           --health-timeout=5s
           --health-retries=20
@@ -86,6 +98,11 @@ jobs:
         if: matrix.quality
         run: composer deps
 
+      # Fails on any advisory for the resolved dependencies of this leg.
+      - name: Security advisories
+        if: matrix.quality
+        run: composer audit --no-interaction
+
       - name: Coding Standard
         if: matrix.quality
         run: composer cs
@@ -116,9 +133,37 @@ jobs:
         env:
           APP_ENV: test
           SYMFONY_DEPRECATIONS_HELPER: weak
-          FW_TEST_MYSQL_URL: mysql://root:root@127.0.0.1:3306/fw_bundle_migration_test?serverVersion=8.0.32&charset=utf8mb4
+          HIVE_TEST_MYSQL_URL: mysql://root:root@127.0.0.1:3306/hive_migration_test?serverVersion=8.0.32&charset=utf8mb4
         run: composer test
+
+      # The upgrade and concurrency tests again on the other supported database; MySQL is covered by
+      # the step above.
+      - name: Migration, upgrade and concurrency tests on MariaDB
+        env:
+          APP_ENV: test
+          SYMFONY_DEPRECATIONS_HELPER: weak
+          HIVE_TEST_MYSQL_URL: mysql://root:root@127.0.0.1:3307/hive_migration_test?serverVersion=10.11.0-MariaDB&charset=utf8mb4
+        run: vendor/bin/phpunit --filter 'MySql|UpgradedDatabaseFunctionalTest'
 
       # Last: dumps the autoloader without autoload-dev and require-dev, so runtime code importing a dev-only class fails here.
       - name: Runtime without dev autoload
         run: composer smoke-no-dev
+
+  bc-check:
+    name: Backward compatibility (@api since 0.5)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The tool checks out the baseline tag from history.
+          fetch-depth: 0
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+
+      - name: Backward-compatibility check
+        run: composer bc-check

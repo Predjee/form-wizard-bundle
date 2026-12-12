@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Form\Infrastructure\Sulu\Trash;
+
+use Sulu\Bundle\TrashBundle\Application\RestoreConfigurationProvider\RestoreConfiguration;
+use Sulu\Bundle\TrashBundle\Application\RestoreConfigurationProvider\RestoreConfigurationProviderInterface;
+use Sulu\Bundle\TrashBundle\Application\TrashItemHandler\RemoveTrashItemHandlerInterface;
+use Sulu\Bundle\TrashBundle\Application\TrashItemHandler\RestoreTrashItemHandlerInterface;
+use Sulu\Bundle\TrashBundle\Application\TrashItemHandler\StoreTrashItemHandlerInterface;
+use Sulu\Bundle\TrashBundle\Domain\Model\TrashItemInterface;
+use Sulu\Bundle\TrashBundle\Domain\Repository\TrashItemRepositoryInterface;
+use Yiggle\Hive\Form\Application\Admin\FormActivity;
+use Yiggle\Hive\Form\Application\Admin\FormActivityLogInterface;
+use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
+use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\Hive\Form\Application\Admin\FormNotFound;
+use Yiggle\Hive\Form\Application\Admin\FormPageCacheInvalidatorInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
+
+/**
+ * Sulu trash for forms. The form is only marked trashed, so the trash item holds nothing but its uuid:
+ * submissions, files, payments and mails stay in place. Restoring clears the mark; removing the trash item deletes
+ * the form for good, which removes its submissions and files as before.
+ *
+ * Sulu's trash controller flushes after restore and remove; the remove message handler is flushed by the bus.
+ *
+ * @internal
+ */
+final readonly class FormTrashItemHandler implements StoreTrashItemHandlerInterface, RestoreTrashItemHandlerInterface, RemoveTrashItemHandlerInterface, RestoreConfigurationProviderInterface
+{
+    public function __construct(
+        private TrashItemRepositoryInterface $trashItems,
+        private FormRepositoryInterface $forms,
+        private FormActivityLogInterface $activity,
+        private FormPageCacheInvalidatorInterface $pageCache,
+    ) {
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     */
+    #[\Override]
+    public function store(object $resource, array $options = []): TrashItemInterface
+    {
+        if (! $resource instanceof FormInterface || ! $resource->isTrashed()) {
+            throw new \InvalidArgumentException(\sprintf('Only a trashed %s can be stored in the trash.', FormInterface::class));
+        }
+
+        return $this->trashItems->create(
+            FormAdminKeys::RESOURCE_KEY,
+            $resource->getUuid(),
+            $resource->getTitle(),
+            [],
+            null,
+            $options,
+            FormAdminPermissions::SECURITY_CONTEXT,
+            null,
+            null,
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $restoreFormData
+     */
+    #[\Override]
+    public function restore(TrashItemInterface $trashItem, array $restoreFormData = []): \Yiggle\Hive\Form\Infrastructure\Sulu\Trash\RestoredForm
+    {
+        $form = $this->forms->findTrashedByUuid($trashItem->getResourceId())
+            ?? throw FormNotFound::withUuid($trashItem->getResourceId());
+        $form->restoreFromTrash();
+        $this->activity->record(FormActivity::restored($form->getUuid(), $form->getTitle()));
+        $this->pageCache->invalidate($form->getUuid());
+
+        return new RestoredForm($form->getUuid());
+    }
+
+    /**
+     * Removed by hand from the database already: the trash item can go, there is nothing left to delete.
+     */
+    #[\Override]
+    public function remove(TrashItemInterface $trashItem): void
+    {
+        $form = $this->forms->findTrashedByUuid($trashItem->getResourceId());
+        if ($form !== null) {
+            $this->forms->remove($form);
+        }
+    }
+
+    #[\Override]
+    public function getConfiguration(): RestoreConfiguration
+    {
+        return new RestoreConfiguration(null, FormAdminKeys::EDIT_VIEW, [
+            'id' => 'id',
+        ]);
+    }
+
+    #[\Override]
+    public static function getResourceKey(): string
+    {
+        return FormAdminKeys::RESOURCE_KEY;
+    }
+}

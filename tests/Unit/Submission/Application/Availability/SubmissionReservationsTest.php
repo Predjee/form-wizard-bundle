@@ -1,0 +1,135 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Tests\Unit\Submission\Application\Availability;
+
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
+use Yiggle\Hive\Form\Domain\Model\AvailabilitySettings;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
+use Yiggle\Hive\Submission\Application\Capacity\CapacityExceeded;
+use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
+use Yiggle\Hive\Submission\Domain\Model\ItemReference;
+use Yiggle\Hive\Submission\Domain\Model\Reservation;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Tests\Support\Submission\InMemoryCapacityCounter;
+use Yiggle\Hive\Tests\Support\Submission\InMemoryReservations;
+use Yiggle\Hive\Tests\Support\Submission\RecordingAvailability;
+
+final class SubmissionReservationsTest extends TestCase
+{
+    private const string NOW = '2026-06-01 12:00:00';
+
+    private Form $form;
+
+    private InMemoryReservations $reservations;
+
+    protected function setUp(): void
+    {
+        $this->form = new Form('form');
+        $this->form->changeAvailability(new AvailabilitySettings(maxRegistrations: 10));
+        $step = new Step('step');
+        $field = new Field('size');
+        $field->rename('size');
+        $field->changeType('choice_with_price');
+        $field->configure([
+            'options' => [[
+                'label' => 'Large',
+                'value' => 'L',
+                'capacity' => 5,
+            ], [
+                'label' => 'Small',
+                'value' => 'S',
+            ]],
+        ]);
+        $this->form->addStep($step);
+        $step->addStepField(new StepField($step, $field));
+        $this->reservations = new InMemoryReservations();
+    }
+
+    public function testAnUnpaidSubmissionHoldsTheFormAndItsChosenOptionForTheReservationPeriod(): void
+    {
+        $availability = new RecordingAvailability();
+        $submission = $this->submission(SubmissionStatus::AwaitingPayment);
+
+        $this->service($availability)->place($this->form, $submission, [
+            'step' => [
+                'size' => 'L',
+            ],
+        ]);
+
+        self::assertSame([
+            'reserve form:form 1 sub until 12:30',
+            'reserve form:form:option:step:size:L 1 sub until 12:30',
+        ], $availability->calls);
+    }
+
+    public function testAFreeSubmissionConfirmsItsPlacesAtOnce(): void
+    {
+        $availability = new RecordingAvailability();
+
+        $this->service($availability)->place($this->form, $this->submission(SubmissionStatus::Completed), [
+            'step' => [
+                'size' => 'S',
+            ],
+        ]);
+
+        self::assertSame(['reserve form:form 1 sub until 12:30', 'confirm sub'], $availability->calls);
+    }
+
+    public function testAnItemWithoutPlacesLeftRefusesTheSubmission(): void
+    {
+        $this->expectException(CapacityExceeded::class);
+        $this->expectExceptionMessage('full');
+
+        $this->service(new RecordingAvailability(left: 0))->place($this->form, $this->submission(SubmissionStatus::AwaitingPayment), []);
+    }
+
+    public function testReleaseAndConfirmReachEveryAvailability(): void
+    {
+        $own = new RecordingAvailability();
+        $shop = new RecordingAvailability('shop:');
+        $service = $this->service($own, $shop);
+        $submission = $this->submission(SubmissionStatus::AwaitingPayment);
+
+        $service->release($submission);
+        $service->confirm($submission);
+
+        self::assertSame(['release sub', 'confirm sub'], $own->calls);
+        self::assertSame(['release sub', 'confirm sub'], $shop->calls);
+    }
+
+    public function testHeldPlacesCountOnlyActiveReservationsOnce(): void
+    {
+        $submission = $this->submission(SubmissionStatus::Completed);
+        $now = new \DateTimeImmutable(self::NOW);
+        $form = new Reservation($submission, ItemReference::form('form'), 1, $now->modify('+30 minutes'), $now);
+        $option = new Reservation($submission, ItemReference::option('form', 'step', 'size', 'L'), 1, $now->modify('+30 minutes'), $now);
+        $this->reservations->save($form, $option);
+        $service = $this->service(new RecordingAvailability());
+
+        self::assertSame(1, $service->heldPlaces($submission));
+
+        $form->release($now);
+        $option->release($now);
+        self::assertSame(0, $service->heldPlaces($submission));
+    }
+
+    private function service(RecordingAvailability ...$availabilities): SubmissionReservations
+    {
+        $clock = new MockClock(self::NOW);
+
+        return new SubmissionReservations(new CapacityService(new InMemoryCapacityCounter(), 30, $clock), $this->reservations, $availabilities, $clock);
+    }
+
+    private function submission(SubmissionStatus $status): Submission
+    {
+        return \Yiggle\Hive\Tests\Support\Submission\Submissions::make($this->form, 'sub', status: $status);
+    }
+}

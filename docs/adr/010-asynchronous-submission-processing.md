@@ -37,8 +37,10 @@ Doctrine transport and `messenger:consume` from cron, not on a persistent worker
 
 3. **Handlers load by id and are idempotent.** Messages carry the submission UUID, never an entity, and a handler
    whose submission, webhook or mail type is gone returns without error. Mails claim a row in the sent-mail log
-   (`SentMailLogInterface::claim()`, a unique key on submission and type) before sending and release it when
-   sending fails, so a retry sends again and a duplicate does not. `SendStatusMailHandler` checks settings and
+   (`SentMailLogInterface::claim()`, a unique key on submission and type) before sending, mark it sent after and
+   release it when sending fails, so a retry sends again and a duplicate does not. A claim a crashed worker left
+   unsent can be claimed again after 15 minutes. The organisation mail and the customer confirmation have
+   a claim each, so a retry only sends what is missing. `SendStatusMailHandler` checks settings and
    status when it runs, so a payment made or a mail switched off in the meantime wins.
 
 4. **Failures go to Messenger's retry and failure transport.** A handler that fails throws; the transport's retry
@@ -48,7 +50,7 @@ Doctrine transport and `messenger:consume` from cron, not on a persistent worker
    `WebhookAttemptRepositoryInterface`. The `Processing` context shows queue, failed messages and worker
    heartbeat in the admin, where an editor can retry a failed message.
 
-5. **The setup check enforces the routing.** `MessengerCheck` (run by `yiggle:form-wizard:check`) fails when the
+5. **The setup check enforces the routing.** `MessengerCheck` (run by `yiggle:hive:check`) fails when the
    transports do not exist, when one of the three messages is not routed to the queue transport, or when the
    consumer has been silent while messages wait.
 
@@ -108,5 +110,5 @@ content in messages.
 - `tests/Functional/Webhook/WebhookDeliveryFunctionalTest.php`: signed delivery, failure throws for retry.
 - `tests/Functional/Processing/ProcessingAdminFunctionalTest.php`: processing signals and
   throughput in the admin.
-- In a host, `bin/console yiggle:form-wizard:check` (`MessengerCheck`) fails on wrong routing; that is the only
+- In a host, `bin/console yiggle:hive:check` (`MessengerCheck`) fails on wrong routing; that is the only
   place the host's `framework.messenger.routing` can be checked.

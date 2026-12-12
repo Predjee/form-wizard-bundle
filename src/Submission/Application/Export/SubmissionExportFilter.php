@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Export;
+namespace Yiggle\Hive\Submission\Application\Export;
 
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionFieldReference;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
+use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
+use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
  * Which submissions (and which repeatable group rows) an export contains.
@@ -25,8 +25,8 @@ final readonly class SubmissionExportFilter
         public ?\DateTimeImmutable $from = null,
         public ?\DateTimeImmutable $until = null,
         public array $statuses = [],
-        public ?int $minTotalCents = null,
-        public ?int $maxTotalCents = null,
+        public ?int $minTotalMinor = null,
+        public ?int $maxTotalMinor = null,
         public array $fields = [],
     ) {
     }
@@ -45,7 +45,6 @@ final readonly class SubmissionExportFilter
             $set = new ConditionSet('all', [$field->rule]);
 
             if (! $field->isRowFilter()) {
-                /** @var array<string, array<string, mixed>> $data */
                 if (! $evaluator->isSatisfied($set, $data)) {
                     return false;
                 }
@@ -55,7 +54,6 @@ final readonly class SubmissionExportFilter
             $rows = $data[$field->stepUuid][$field->group] ?? [];
             $matching = [];
             foreach (\is_array($rows) ? array_values($rows) : [] as $index => $row) {
-                /** @var array<string, array<string, mixed>> $context */
                 $context = [
                     ...$data,
                     ConditionFieldReference::CURRENT_ROW => \is_array($row) ? $row : [],

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Shared\Infrastructure\Symfony\DependencyInjection\Compiler;
+namespace Yiggle\Hive\Tests\Unit\Shared\Infrastructure\Symfony\DependencyInjection\Compiler;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Twig\Environment;
 use Twig\Extra\Intl\IntlExtension;
 use Twig\Loader\ArrayLoader;
-use Yiggle\FormWizardBundle\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\RegisterIntlExtensionPass;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\RegisterIntlExtensionPass;
 
 final class RegisterIntlExtensionPassTest extends TestCase
 {
@@ -17,7 +17,7 @@ final class RegisterIntlExtensionPassTest extends TestCase
     {
         $container = new ContainerBuilder();
         new RegisterIntlExtensionPass()->process($container);
-        $definition = $container->getDefinition('yiggle_form_wizard.twig.intl');
+        $definition = $container->getDefinition('yiggle_hive.twig.intl');
         self::assertSame(IntlExtension::class, $definition->getClass());
         self::assertTrue($definition->hasTag('twig.extension'));
         $twig = new Environment(new ArrayLoader());
@@ -30,7 +30,7 @@ final class RegisterIntlExtensionPassTest extends TestCase
         $container = new ContainerBuilder();
         $container->register('host.intl', IntlExtension::class)->addTag('twig.extension');
         new RegisterIntlExtensionPass()->process($container);
-        self::assertFalse($container->hasDefinition('yiggle_form_wizard.twig.intl'));
+        self::assertFalse($container->hasDefinition('yiggle_hive.twig.intl'));
         self::assertCount(1, $container->findTaggedServiceIds('twig.extension'));
     }
 
@@ -40,6 +40,6 @@ final class RegisterIntlExtensionPassTest extends TestCase
         $container->setParameter('host.intl_class', IntlExtension::class);
         $container->register('host.intl', '%host.intl_class%')->addTag('twig.extension');
         new RegisterIntlExtensionPass()->process($container);
-        self::assertFalse($container->hasDefinition('yiggle_form_wizard.twig.intl'));
+        self::assertFalse($container->hasDefinition('yiggle_hive.twig.intl'));
     }
 }

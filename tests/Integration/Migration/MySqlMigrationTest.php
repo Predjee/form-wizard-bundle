@@ -2,58 +2,44 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Integration\Migration;
+namespace Yiggle\Hive\Tests\Integration\Migration;
 
 use Doctrine\Common\EventManager;
 use Doctrine\DBAL\Connection;
-use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Schema;
-use Doctrine\DBAL\Tools\DsnParser;
-use Doctrine\Migrations\AbstractMigration;
-use Doctrine\Migrations\Exception\SkipMigration;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
 use Symfony\Component\HttpKernel\KernelInterface;
-use Yiggle\FormWizardBundle\Migrations\Version20260401000000;
-use Yiggle\FormWizardBundle\Migrations\Version20261125120000;
-use Yiggle\FormWizardBundle\Tests\Kernel\IsolatedKernel;
-use Yiggle\FormWizardBundle\Tests\Kernel\MinimalTestKernel;
-
-require_once __DIR__ . '/../../../migrations/Version20260401000000.php';
-require_once __DIR__ . '/../../../migrations/Version20261125120000.php';
+use Yiggle\Hive\Migrations\Version20261215120000;
+use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
+use Yiggle\Hive\Tests\Kernel\IsolatedKernel;
+use Yiggle\Hive\Tests\Kernel\MinimalTestKernel;
+use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
 
 /**
- * Bundle migrations on a real MySQL server (FW-802): a v0.4.2 database and an empty one both end
- * on exactly the schema of the ORM mapping, the check `doctrine:schema:validate` does.
+ * Bundle migrations on a real MySQL or MariaDB server: an empty database and the databases of the
+ * released versions 0.4.2 and 0.5.0 all end on exactly the schema of the ORM mapping, the check
+ * `doctrine:schema:validate` does, without losing a row.
  *
- * Runs only when FW_TEST_MYSQL_URL points to a database whose name ends in "_test"; every table
- * in it is dropped.
+ * Runs only when HIVE_TEST_MYSQL_URL points to a database whose name ends in "_test"; every table in it is dropped.
  */
 final class MySqlMigrationTest extends TestCase
 {
-    private const string V042_FIXTURE = __DIR__ . '/../../Fixtures/Migration/v0.4.2-mysql.sql';
+    private const string PAID_FORM = '01a237a9-5b36-72e6-a28d-a953996d033c';
+
+    private const string ANSWERED_STEP = '0192e7a0-0000-7000-8000-00000000a002';
 
     private Connection $connection;
 
     protected function setUp(): void
     {
-        $url = getenv('FW_TEST_MYSQL_URL');
-        if (! \is_string($url) || $url === '') {
-            self::markTestSkipped('Set FW_TEST_MYSQL_URL to run the MySQL migration tests.');
+        $connection = MigrationDatabase::connect();
+        if ($connection === null) {
+            self::markTestSkipped('Set HIVE_TEST_MYSQL_URL to run the MySQL migration tests.');
         }
-
-        $this->connection = DriverManager::getConnection(new DsnParser([
-            'mysql' => 'pdo_mysql',
-        ])->parse($url));
-        $database = $this->connection->getDatabase();
-        if ($database === null || ! str_ends_with($database, '_test')) {
-            self::fail('FW_TEST_MYSQL_URL must name a database ending in "_test"; all its tables are dropped.');
-        }
-
-        $this->dropAllTables();
+        $this->connection = $connection;
     }
 
     protected function tearDown(): void
@@ -65,22 +51,18 @@ final class MySqlMigrationTest extends TestCase
 
     public function testFreshInstallMatchesTheOrmMapping(): void
     {
-        $this->execute(new Version20260401000000($this->connection, new NullLogger()));
-        $this->upgrade();
+        self::assertTrue(MigrationDatabase::baseline($this->connection));
+        MigrationDatabase::upgrade($this->connection);
 
         self::assertSame([], $this->schemaDiff());
     }
 
     public function testV042DatabaseIsUpgradedToTheOrmMapping(): void
     {
-        $this->loadV042Fixture();
+        MigrationDatabase::load($this->connection, MigrationDatabase::V042);
 
-        try {
-            $this->execute(new Version20260401000000($this->connection, new NullLogger()));
-            self::fail('The baseline must skip a database that already has the bundle tables.');
-        } catch (SkipMigration) {
-        }
-        $this->upgrade();
+        self::assertFalse(MigrationDatabase::baseline($this->connection), 'The baseline must skip a database that already has the bundle tables.');
+        MigrationDatabase::upgrade($this->connection);
 
         self::assertSame([], $this->schemaDiff());
         self::assertSame([
@@ -92,7 +74,7 @@ final class MySqlMigrationTest extends TestCase
             'open' => 'awaiting_payment',
             'pending-free' => 'submitted',
             'refunded' => 'completed',
-        ], $this->keyValue('SELECT uuid, status FROM fw_submission ORDER BY uuid'));
+        ], $this->keyValue('SELECT uuid, status FROM hive_submission ORDER BY uuid'));
         self::assertSame([
             'cancelled' => 'cancelled',
             'completed' => 'completed',
@@ -100,54 +82,302 @@ final class MySqlMigrationTest extends TestCase
             'failed' => 'failed',
             'open' => 'open',
             'refunded' => 'refunded',
-        ], $this->keyValue('SELECT submission_uuid, status FROM fw_submission_payment ORDER BY submission_uuid'));
+        ], $this->keyValue('SELECT submission_uuid, status FROM hive_submission_payment ORDER BY submission_uuid'));
         self::assertEquals([
             'form_uuid' => 'form',
-            'payment_mode' => 'fixed',
+            'payment_mode' => 'online',
             'payment_provider' => 'mollie',
             'currency' => 'EUR',
             'fixed_amount' => '12.50',
             'discount_codes_enabled' => 0,
             'show_receipt' => 1,
-        ], $this->connection->fetchAssociative('SELECT form_uuid, payment_mode, payment_provider, currency, fixed_amount, discount_codes_enabled, show_receipt FROM fw_form_payment_settings'));
-        self::assertSame(1, (int) $this->connection->fetchOne("SELECT COUNT(*) FROM fw_step_fields WHERE step_uuid = 'step' AND field_uuid = 'field'"));
+        ], $this->connection->fetchAssociative('SELECT form_uuid, payment_mode, payment_provider, currency, fixed_amount, discount_codes_enabled, show_receipt FROM hive_form_payment_settings'));
+        self::assertSame(1, (int) $this->connection->fetchOne("SELECT COUNT(*) FROM hive_step_fields WHERE step_uuid = 'step' AND field_uuid = 'field'"));
     }
 
-    private function upgrade(): void
+    public function testV050DatabaseIsUpgradedWithoutChangingAnyRow(): void
     {
-        $this->execute(new Version20261125120000($this->connection, new NullLogger()));
-    }
+        MigrationDatabase::load($this->connection, MigrationDatabase::V050);
+        $tables = MigrationDatabase::bundleTables($this->connection, 'fw_');
+        $before = $this->withTaxCategoriesAndChips(self::withRenamedFieldTypes(self::withoutEnabledFlag(self::withPaymentModesOf025(MigrationDatabase::rows($this->connection, $tables)))));
+        $grants = $this->keyValue("SELECT CONCAT(idRoles, ' ', context), permissions FROM se_permissions WHERE context LIKE 'yiggle.%'");
+        $references = $this->keyValue('SELECT id, resourceKey FROM re_references');
 
-    private function execute(AbstractMigration $migration): void
-    {
-        $migration->up($this->connection->createSchemaManager()->introspectSchema());
-        foreach ($migration->getSql() as $query) {
-            $this->connection->executeStatement($query->getStatement(), $query->getParameters(), $query->getTypes());
+        self::assertFalse(MigrationDatabase::baseline($this->connection), 'The baseline must skip a database that already has the bundle tables.');
+        MigrationDatabase::upgrade($this->connection);
+        MigrationDatabase::rerunLatest($this->connection);
+
+        self::assertSame([], $this->schemaDiff());
+        self::assertSame([], MigrationDatabase::bundleTables($this->connection, 'fw_'));
+        $renamed = array_map(static fn (string $table): string => 'hive_' . substr($table, 3), $tables);
+        $added = ['hive_discount_code_series', 'hive_form_definitions', 'hive_invoice_sequences', 'hive_invoices', 'hive_order_lines', 'hive_orders', 'hive_refunds', 'hive_reservations', 'hive_shop_settings', 'hive_tax_rate_findings', 'hive_tax_rates'];
+        $expectedTables = [...$renamed, ...$added];
+        sort($expectedTables);
+        self::assertSame($expectedTables, MigrationDatabase::bundleTables($this->connection));
+
+        $after = MigrationDatabase::rows($this->connection, $renamed);
+        $after['hive_sent_notifications'] = $this->withoutAdminMailEntries($after['hive_sent_notifications']);
+        self::assertFalse($this->connection->createSchemaManager()->introspectTableByUnquotedName('hive_forms')->hasColumn('enabled'));
+        foreach ($after['hive_submission'] as $index => $submission) {
+            self::assertIsString($submission['definition_hash'], 'Every submission keeps a definition.');
+            self::assertMatchesRegularExpression('/^[2-9A-Z]{4}-[2-9A-Z]{4}$/', (string) $submission['reference'], 'Every submission gets a reference.');
+            self::assertMatchesRegularExpression('/^' . preg_quote(mb_strtolower((string) $submission['reference']), '/') . '( |$)/', (string) $submission['search_text'], 'Every submission is found by its reference.');
+            self::assertIsString($submission['answer_keys'], 'Every submission keeps the choices the inbox filters on.');
+            unset($after['hive_submission'][$index]['definition_hash'], $after['hive_submission'][$index]['reference'], $after['hive_submission'][$index]['search_text'], $after['hive_submission'][$index]['answer_keys']);
         }
-    }
-
-    private function loadV042Fixture(): void
-    {
-        $sql = (string) preg_replace('/^--.*$/m', '', (string) file_get_contents(self::V042_FIXTURE));
-        foreach (array_filter(array_map(trim(...), explode(";\n", $sql))) as $statement) {
-            $this->connection->executeStatement($statement);
+        $ada = (string) $this->connection->fetchOne("SELECT search_text FROM hive_submission WHERE uuid = '01a237a9-4b4c-76d0-80ae-32386a68a57b'");
+        foreach (['ada lovelace', 'ada@example.test', 'adult', 'ada medium byron large'] as $shown) {
+            self::assertStringContainsString($shown, $ada, 'An answer is found as the inbox shows it.');
         }
-    }
-
-    private function dropAllTables(): void
-    {
-        $this->connection->executeStatement('SET FOREIGN_KEY_CHECKS = 0');
-        try {
-            foreach ($this->connection->createSchemaManager()->introspectTableNames() as $table) {
-                $this->connection->executeStatement('DROP TABLE ' . $table->toSQL($this->connection->getDatabasePlatform()));
-            }
-        } finally {
-            $this->connection->executeStatement('SET FOREIGN_KEY_CHECKS = 1');
+        foreach (['fullname', 'participants', '0192e7a0', 'm l'] as $hidden) {
+            self::assertStringNotContainsString($hidden, $ada, 'Names, step ids and option values are not searched.');
         }
+        $adaChoices = (string) $this->connection->fetchOne("SELECT answer_keys FROM hive_submission WHERE uuid = '01a237a9-4b4c-76d0-80ae-32386a68a57b'");
+        foreach ([['ticket', 'adult'], ['lunch', '1'], ['participants::size', 'm'], ['participants::size', 'l']] as [$question, $value]) {
+            self::assertStringContainsString(AnswerKeys::needle(self::ANSWERED_STEP . '::' . $question, $value), $adaChoices, 'A choice is found by the inbox filter.');
+        }
+        $handledForms = array_column(array_filter($after['hive_submission'], static fn (array $row): bool => $row['handled_at'] !== null), 'form_uuid');
+        self::assertNotSame([], $handledForms, 'The 0.5 database has a handled submission.');
+        foreach ($after['hive_forms'] as $index => $form) {
+            self::assertSame(\in_array($form['uuid'], $handledForms, true), (bool) $form['follow_up'], 'Only a form with a handled submission follows up.');
+            unset($after['hive_forms'][$index]['follow_up']);
+        }
+        $after = $this->withoutColumns($after, [
+            'hive_discount_codes' => ['series_uuid', 'held_by', 'held_until', 'used_by'],
+        ]);
+        self::assertSame(array_combine($renamed, $before), $this->withoutDefaults($after, [
+            'hive_forms' => [
+                'kind' => 'form',
+                'place_per_row_of' => null,
+            ],
+            'hive_steps' => [
+                'kind_step' => null,
+            ],
+            'hive_form_payment_settings' => [
+                'buyers' => 'consumers',
+                'sales_region' => 'home_country',
+                'invoice_mode' => 'off',
+                'supply_kind' => 'admission',
+            ],
+        ]));
+
+        $grantsAfter = $this->keyValue("SELECT CONCAT(idRoles, ' ', context), permissions FROM se_permissions WHERE context LIKE 'yiggle.%'");
+        ksort($grantsAfter);
+        self::assertSame($this->expectedGrants($grants), $grantsAfter);
+        self::assertSame(array_map(static fn (string $key): string => str_replace('fw_forms', 'hive_forms', $key), $references), $this->keyValue('SELECT id, resourceKey FROM re_references'));
+
+        self::assertSame(
+            ['1 hive_forms yiggle.hive.forms', '2 pages '],
+            $this->connection->fetchFirstColumn("SELECT CONCAT(id, ' ', resourceKey, ' ', COALESCE(resourceSecurityContext, '')) FROM ac_activities ORDER BY id"),
+        );
+        self::assertSame(['hive_forms yiggle.hive.forms'], $this->connection->fetchFirstColumn("SELECT CONCAT(resourceKey, ' ', resourceSecurityContext) FROM tr_trash_items"));
+        self::assertSame(
+            ['reduced', 'true', 'standard'],
+            $this->connection->fetchFirstColumn("SELECT JSON_UNQUOTE(JSON_EXTRACT(config, path)) FROM hive_fields, (SELECT '$.taxCategory' AS path UNION ALL SELECT '$.pricesExcludeTax') AS paths WHERE name IN ('insurance', 'lunch') AND JSON_EXTRACT(config, path) IS NOT NULL ORDER BY name, path DESC"),
+        );
+        self::assertStringContainsString('data-hive-variable="name"', (string) $this->connection->fetchOne('SELECT mail_text_admin FROM hive_forms WHERE uuid = ?', [self::PAID_FORM]));
+        self::assertSame([\Yiggle\Hive\Form\Domain\Model\Form::class], $this->connection->fetchFirstColumn('SELECT entityClass FROM se_access_controls'));
     }
 
     /**
-     * SQL that would bring the fw_ tables in line with the ORM mapping; empty when they match.
+     * What 0.6 rewrites in the rows an editor of 0.5.0 saved: VAT rates become tax categories and variable chips
+     * take the new attribute. JSON goes through MySQL, so both sides share its key order.
+     *
+     * @param array<string, list<array<string, mixed>>> $rows
+     * @return array<string, list<array<string, mixed>>>
+     */
+    private function withTaxCategoriesAndChips(array $rows): array
+    {
+        $fields = array_map(function (array $row): array {
+            $config = json_decode((string) $row['config'], true, flags: \JSON_THROW_ON_ERROR);
+            if (! \is_array($config) || ! str_contains((string) $row['config'], 'vatRate')) {
+                return $row;
+            }
+            $rewritten = json_encode(Version20261215120000::taxSettings($config), \JSON_PRESERVE_ZERO_FRACTION | \JSON_THROW_ON_ERROR);
+
+            return [
+                ...$row,
+                'config' => $this->connection->fetchOne('SELECT CAST(? AS JSON)', [$rewritten]),
+            ];
+        }, $rows['fw_fields'] ?? []);
+        $forms = array_map(static fn (array $row): array => array_map(
+            static fn (mixed $value): mixed => \is_string($value) ? str_replace('data-fw-variable', 'data-hive-variable', $value) : $value,
+            $row,
+        ), $rows['fw_forms'] ?? []);
+        foreach ([
+            'fw_fields' => $fields,
+            'fw_forms' => $forms,
+        ] as $table => $tableRows) {
+            usort($tableRows, static fn (array $a, array $b): int => serialize($a) <=> serialize($b));
+            $rows[$table] = $tableRows;
+        }
+
+        return $rows;
+    }
+
+    /**
+     * The column 0.6 drops: the enabled flag that the published status replaced.
+     *
+     * @param array<string, list<array<string, mixed>>> $rows
+     * @return array<string, list<array<string, mixed>>>
+     */
+    private static function withoutEnabledFlag(array $rows): array
+    {
+        $rows['fw_forms'] = array_map(static fn (array $row): array => array_diff_key($row, [
+            'enabled' => true,
+        ]), $rows['fw_forms'] ?? []);
+
+        return $rows;
+    }
+
+    /**
+     * The field type key 0.6 renames.
+     *
+     * @param array<string, list<array<string, mixed>>> $rows
+     * @return array<string, list<array<string, mixed>>>
+     */
+    private static function withRenamedFieldTypes(array $rows): array
+    {
+        $rows['fw_fields'] = array_map(static fn (array $row): array => [
+            ...$row,
+            'type' => $row['type'] === 'wizard_repeatable_group' ? 'repeatable_group' : $row['type'],
+        ], $rows['fw_fields'] ?? []);
+
+        return $rows;
+    }
+
+    /**
+     * How visitors pay, which 0.6 changes on purpose.
+     *
+     * @param array<string, list<array<string, mixed>>> $rows
+     * @return array<string, list<array<string, mixed>>>
+     */
+    private static function withPaymentModesOf025(array $rows): array
+    {
+        $settings = array_map(static fn (array $row): array => [
+            ...$row,
+            'payment_mode' => $row['payment_mode'] === 'none' ? 'offline' : 'online',
+        ], $rows['fw_form_payment_settings'] ?? []);
+        usort($settings, static fn (array $a, array $b): int => serialize($a) <=> serialize($b));
+        $rows['fw_form_payment_settings'] = $settings;
+
+        return $rows;
+    }
+
+    /**
+     * The grants of a 0.5 database after 0.6: the same ones under the new contexts, plus the permissions per task
+     * for roles that had the matching access.
+     *
+     * @param array<string, string> $grants "role context" => permissions
+     *
+     * @return array<string, string>
+     */
+    private function expectedGrants(array $grants): array
+    {
+        $contexts = [
+            'yiggle.dynamic_form_wizard_submissions' => 'yiggle.hive.submissions',
+            'yiggle.dynamic_form_wizard_processing' => 'yiggle.hive.processing',
+            'yiggle.dynamic_form_wizard' => 'yiggle.hive.forms',
+        ];
+        $expected = [];
+        foreach ($grants as $roleContext => $permissions) {
+            $expected[strtr($roleContext, $contexts)] = $permissions;
+            [$role, $context] = explode(' ', $roleContext);
+            $permissions = (int) $permissions;
+            if ($context === 'yiggle.dynamic_form_wizard' && ($permissions & 64) !== 0) {
+                $expected[$role . ' yiggle.hive.integrations'] = (string) ($permissions & 80);
+                $expected[$role . ' yiggle.hive.payment'] = (string) ($permissions & 80);
+                $expected[$role . ' yiggle.hive.shop_settings'] = (string) ($permissions & 80);
+            }
+            if ($context === 'yiggle.dynamic_form_wizard_submissions' && ($permissions & 64) !== 0) {
+                $expected[$role . ' yiggle.hive.submissions_export'] = '64';
+            }
+        }
+        ksort($expected);
+
+        return $expected;
+    }
+
+    /**
+     * Checks that every logged confirmation got an admin mail entry and that every entry is claimed at its send time,
+     * then returns the entries as they were before.
+     *
+     * @param list<array<string, mixed>> $rows
+     * @return list<array<string, mixed>>
+     */
+    private function withoutAdminMailEntries(array $rows): array
+    {
+        $kept = [];
+        $admin = [];
+        $confirmed = [];
+        foreach ($rows as $row) {
+            self::assertSame($row['sent_at'], $row['claimed_at']);
+            unset($row['claimed_at']);
+            $key = $row['submission_uuid'] . ' ' . $row['sent_at'];
+            if ($row['type'] === 'admin_notification') {
+                $admin[] = $key;
+                continue;
+            }
+            if ($row['type'] === 'confirmation') {
+                $confirmed[] = $key;
+            }
+            $kept[] = $row;
+        }
+
+        sort($admin);
+        sort($confirmed);
+        self::assertSame($confirmed, $admin);
+        usort($kept, static fn (array $a, array $b): int => serialize($a) <=> serialize($b));
+
+        return $kept;
+    }
+
+    /**
+     * Drops the columns later migrations added, all empty on an upgraded database, so the rows can be compared.
+     *
+     * @param array<string, list<array<string, mixed>>> $rows
+     * @param array<string, list<string>> $columns
+     * @return array<string, list<array<string, mixed>>>
+     */
+    private function withoutColumns(array $rows, array $columns): array
+    {
+        foreach ($columns as $table => $names) {
+            foreach ($rows[$table] ?? [] as $index => $row) {
+                foreach ($names as $name) {
+                    self::assertNull($row[$name] ?? null);
+                    unset($row[$name]);
+                }
+                $rows[$table][$index] = $row;
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Checks that existing rows got the default of every added column, then returns the rows as they were before.
+     *
+     * @param array<string, list<array<string, mixed>>> $rows
+     * @param array<string, array<string, scalar|null>> $defaults
+     * @return array<string, list<array<string, mixed>>>
+     */
+    private function withoutDefaults(array $rows, array $defaults): array
+    {
+        foreach ($defaults as $table => $columns) {
+            foreach ($rows[$table] ?? [] as $index => $row) {
+                foreach ($columns as $name => $default) {
+                    self::assertSame($default, $row[$name] ?? null, $table . '.' . $name);
+                    unset($row[$name]);
+                }
+                $rows[$table][$index] = $row;
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
+     * SQL that would bring the hive_ tables in line with the ORM mapping; empty when they match. Host tables are ignored.
      *
      * @return list<string>
      */
@@ -163,15 +393,18 @@ final class MySqlMigrationTest extends TestCase
             return new SchemaTool($mysql)->getSchemaFromMetadata($mysql->getMetadataFactory()->getAllMetadata());
         });
 
-        foreach ($target->getTables() as $table) {
-            $name = $table->getObjectName()->toString();
-            if (! str_starts_with($name, 'fw_')) {
-                $target->dropTable($name);
+        $schemaManager = $this->connection->createSchemaManager();
+        $current = $schemaManager->introspectSchema();
+        foreach ([$target, $current] as $schema) {
+            foreach ($schema->getTables() as $table) {
+                $name = $table->getObjectName()->toString();
+                if (! str_starts_with($name, 'hive_')) {
+                    $schema->dropTable($name);
+                }
             }
         }
 
-        $schemaManager = $this->connection->createSchemaManager();
-        $diff = $schemaManager->createComparator()->compareSchemas($schemaManager->introspectSchema(), $target);
+        $diff = $schemaManager->createComparator()->compareSchemas($current, $target);
 
         return $this->connection->getDatabasePlatform()->getAlterSchemaSQL($diff);
     }
@@ -181,7 +414,7 @@ final class MySqlMigrationTest extends TestCase
      */
     private function keyValue(string $sql): array
     {
-        /** @var array<string, string> */
-        return $this->connection->fetchAllKeyValue($sql);
+        // pdo_mysql returns integer columns as int or string depending on driver and PHP version.
+        return array_map(strval(...), $this->connection->fetchAllKeyValue($sql));
     }
 }

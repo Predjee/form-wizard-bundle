@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Processing\Infrastructure\Check;
+namespace Yiggle\Hive\Processing\Infrastructure\Check;
 
 use Psr\Clock\ClockInterface;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Messenger\Transport\Receiver\MessageCountAwareInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Message\SendStatusMail;
-use Yiggle\FormWizardBundle\Processing\Application\Monitoring\ProcessingHealth;
-use Yiggle\FormWizardBundle\Processing\Application\Queue\MessageQueueInterface;
-use Yiggle\FormWizardBundle\Processing\Application\Queue\WorkerHeartbeatInterface;
-use Yiggle\FormWizardBundle\Shared\Application\Check\CheckResult;
-use Yiggle\FormWizardBundle\Shared\Application\Check\SetupCheckInterface;
-use Yiggle\FormWizardBundle\Shared\Application\Check\SetupCheckParameters;
-use Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission;
-use Yiggle\FormWizardBundle\Webhook\Application\Message\SendWebhook;
+use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
+use Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook;
+use Yiggle\Hive\Processing\Application\Monitoring\ProcessingHealth;
+use Yiggle\Hive\Processing\Application\Queue\MessageQueueInterface;
+use Yiggle\Hive\Processing\Application\Queue\WorkerHeartbeatInterface;
+use Yiggle\Hive\Shared\Application\Check\CheckResult;
+use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
+use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
+use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
 
 /**
  * The bundle messages are routed to the queue transport, both transports exist and can be read, and a consumer
@@ -44,9 +44,9 @@ final readonly class MessengerCheck implements SetupCheckInterface
         private WorkerHeartbeatInterface $heartbeat,
         #[Autowire(param: SetupCheckParameters::MESSENGER_ROUTING)]
         private array $routing,
-        #[Autowire(param: 'yiggle_form_wizard.processing.queue_transport')]
+        #[Autowire(param: 'yiggle_hive.processing.queue_transport')]
         private string $queueTransport,
-        #[Autowire(param: 'yiggle_form_wizard.processing.failure_transport')]
+        #[Autowire(param: 'yiggle_hive.processing.failure_transport')]
         private string $failureTransport,
         private ClockInterface $clock = new NativeClock(),
     ) {
@@ -66,7 +66,7 @@ final readonly class MessengerCheck implements SetupCheckInterface
             fn (string $name): bool => ! $this->receivers->has($name),
         ));
         if ($missing !== []) {
-            return CheckResult::error($label, \sprintf('Transport(s) "%s" not found; define them in framework.messenger.transports or set yiggle_form_wizard.processing.queue_transport / failure_transport.', implode('", "', $missing)));
+            return CheckResult::error($label, \sprintf('Transport(s) "%s" not found; define them in framework.messenger.transports or set yiggle_hive.processing.queue_transport / failure_transport.', implode('", "', $missing)));
         }
 
         foreach ([$this->queueTransport, $this->failureTransport] as $name) {

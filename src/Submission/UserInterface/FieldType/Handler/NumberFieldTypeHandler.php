@@ -2,23 +2,25 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler;
+namespace Yiggle\Hive\Submission\UserInterface\FieldType\Handler;
 
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
-use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
+use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FieldValueKind;
+use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
+use Yiggle\Hive\Submission\UserInterface\FieldType\NumberRangeConstraint;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
  * @internal Built-in field type handler.
  */
-#[AsWizardFieldType(self::KEY)]
-final class NumberFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PrefillableFieldTypeInterface
+#[AsFieldType(self::KEY)]
+final class NumberFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface, PrefillableFieldTypeInterface
 {
     public const string KEY = CoreFieldType::NUMBER;
 
@@ -31,6 +33,12 @@ final class NumberFieldTypeHandler extends AbstractWizardFieldTypeHandler implem
     public function getSupportedConditionOperators(): array
     {
         return [...parent::getSupportedConditionOperators(), ConditionOperator::GreaterThan, ConditionOperator::LessThan];
+    }
+
+    #[\Override]
+    public function getValueKind(): FieldValueKind
+    {
+        return FieldValueKind::Number;
     }
 
     #[\Override]
@@ -47,7 +55,7 @@ final class NumberFieldTypeHandler extends AbstractWizardFieldTypeHandler implem
                 'name' => 'min',
                 'type' => 'number',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.number.min',
+                    'title' => 'yiggle_hive.form.field.number.min',
                 ],
                 'colspan' => 4,
             ],
@@ -55,7 +63,7 @@ final class NumberFieldTypeHandler extends AbstractWizardFieldTypeHandler implem
                 'name' => 'max',
                 'type' => 'number',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.number.max',
+                    'title' => 'yiggle_hive.form.field.number.max',
                 ],
                 'colspan' => 4,
             ],
@@ -63,7 +71,7 @@ final class NumberFieldTypeHandler extends AbstractWizardFieldTypeHandler implem
                 'name' => 'step',
                 'type' => 'number',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.number.step',
+                    'title' => 'yiggle_hive.form.field.number.step',
                 ],
                 'colspan' => 4,
                 'params' => [[
@@ -83,12 +91,7 @@ final class NumberFieldTypeHandler extends AbstractWizardFieldTypeHandler implem
         $max = FieldConfig::of($config)->nullableFloat('max');
 
         if ($min !== null || $max !== null) {
-            $constraints[] = new Assert\Range(
-                minMessage: $this->translator->trans('yiggle_form_wizard.form.validation.range.min', [], 'yiggle_form_wizard'),
-                maxMessage: $this->translator->trans('yiggle_form_wizard.form.validation.range.max', [], 'yiggle_form_wizard'),
-                min: $min,
-                max: $max,
-            );
+            $constraints[] = NumberRangeConstraint::create($this->translator, $min, $max);
         }
 
         return $constraints;
@@ -129,5 +132,17 @@ final class NumberFieldTypeHandler extends AbstractWizardFieldTypeHandler implem
         }
 
         return $value;
+    }
+
+    #[\Override]
+    public function getAdminIcon(): string
+    {
+        return 'su-percent';
+    }
+
+    #[\Override]
+    public function getAdminCategory(): string
+    {
+        return self::CATEGORY_BASIC;
     }
 }

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Kernel;
+namespace Yiggle\Hive\Tests\Kernel;
 
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use Doctrine\Bundle\MigrationsBundle\DoctrineMigrationsBundle;
@@ -13,7 +13,7 @@ use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Kernel;
-use Yiggle\FormWizardBundle\YiggleFormWizardBundle;
+use Yiggle\Hive\YiggleHiveBundle;
 
 /**
  * A host like a fresh symfony/skeleton: no Sulu bundles, no bundle-specific doctrine_migrations configuration.
@@ -43,19 +43,19 @@ final class PlainSymfonyTestKernel extends Kernel implements CompilerPassInterfa
         yield new TwigBundle();
         yield new DoctrineBundle();
         yield new DoctrineMigrationsBundle();
-        yield new YiggleFormWizardBundle();
+        yield new YiggleHiveBundle();
     }
 
     #[\Override]
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir() . '/fw_bundle/cache/plain_' . md5(serialize([$this->formWizardConfig, $this->migrationsConfig]));
+        return sys_get_temp_dir() . '/hive_bundle/cache/plain_' . md5(serialize([$this->formWizardConfig, $this->migrationsConfig]));
     }
 
     #[\Override]
     public function getLogDir(): string
     {
-        return sys_get_temp_dir() . '/fw_bundle/logs_plain';
+        return sys_get_temp_dir() . '/hive_bundle/logs_plain';
     }
 
     public function process(ContainerBuilder $container): void
@@ -96,9 +96,9 @@ final class PlainSymfonyTestKernel extends Kernel implements CompilerPassInterfa
 
         $container->loadFromExtension('doctrine_migrations', $this->migrationsConfig);
 
-        $container->loadFromExtension('yiggle_form_wizard', [
+        $container->loadFromExtension('yiggle_hive', [
             'uploads' => [
-                'directory' => sys_get_temp_dir() . '/fw_bundle/uploads',
+                'directory' => sys_get_temp_dir() . '/hive_bundle/uploads',
             ],
         ] + $this->formWizardConfig);
     }

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Composer\InstalledVersions;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 /*
@@ -13,7 +14,7 @@ return static function (ContainerBuilder $builder): void {
     $builder->prependExtensionConfig('framework', [
         'html_sanitizer' => [
             'sanitizers' => [
-                'yiggle_form_wizard.admin_html' => [
+                'yiggle_hive.admin_html' => [
                     'allow_safe_elements' => true,
                     'allowed_link_schemes' => ['http', 'https', 'mailto', 'tel'],
                     'drop_elements' => ['script', 'style', 'iframe', 'object', 'embed', 'svg', 'math', 'form'],
@@ -28,28 +29,24 @@ return static function (ContainerBuilder $builder): void {
         ],
     ]);
 
-    if (class_exists(\Symfony\Component\AssetMapper\AssetMapper::class)) {
-        $builder->prependExtensionConfig('framework', [
-            'asset_mapper' => [
-                'paths' => [
-                    $bundlePath . '/assets/styles' => 'yiggle/form-wizard-bundle',
-                    // Same logical path a host used to map by hand, so both setups keep working.
-                    $bundlePath . '/assets/controllers' => 'yiggle/form-wizard-bundle/controllers',
-                ],
+    // The entities are final, which Doctrine can only load lazily as native lazy objects; DoctrineBundle 3 always
+    // uses them, 2.x needs the switch.
+    if ($builder->hasExtension('doctrine') && version_compare(InstalledVersions::getVersion('doctrine/doctrine-bundle') ?? '3', '3.0.0', '<')) {
+        $builder->prependExtensionConfig('doctrine', [
+            'orm' => [
+                'enable_native_lazy_objects' => true,
             ],
         ]);
     }
 
-    if (! $builder->hasExtension('sulu_admin')) {
-        return;
+    if (class_exists(\Symfony\Component\AssetMapper\AssetMapper::class)) {
+        $builder->prependExtensionConfig('framework', [
+            'asset_mapper' => [
+                'paths' => [
+                    $bundlePath . '/assets/styles' => 'yiggle/hive-bundle',
+                    $bundlePath . '/assets/controllers' => 'yiggle/hive-bundle/controllers',
+                ],
+            ],
+        ]);
     }
-
-    $builder->prependExtensionConfig('sulu_admin', [
-        'lists' => [
-            'directories' => [$bundlePath . '/config/lists'],
-        ],
-        'forms' => [
-            'directories' => [$bundlePath . '/config/forms'],
-        ],
-    ]);
 };

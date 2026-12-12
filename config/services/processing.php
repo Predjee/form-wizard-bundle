@@ -5,21 +5,23 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\FormWizardBundle\Processing\Application\Query\ProcessingQueryInterface;
-use Yiggle\FormWizardBundle\Processing\Application\Queue\MessageQueueInterface;
-use Yiggle\FormWizardBundle\Processing\Application\Queue\WorkerHeartbeatInterface;
-use Yiggle\FormWizardBundle\Processing\Infrastructure\Doctrine\DoctrineProcessingQuery;
-use Yiggle\FormWizardBundle\Processing\Infrastructure\Messenger\MessageQueueInspector;
-use Yiggle\FormWizardBundle\Processing\Infrastructure\Messenger\WorkerHeartbeat;
+use Yiggle\Hive\Processing\Application\Admin\ProcessingActivityLogInterface;
+use Yiggle\Hive\Processing\Application\Query\ProcessingQueryInterface;
+use Yiggle\Hive\Processing\Application\Queue\MessageQueueInterface;
+use Yiggle\Hive\Processing\Application\Queue\WorkerHeartbeatInterface;
+use Yiggle\Hive\Processing\Infrastructure\Doctrine\DoctrineProcessingQuery;
+use Yiggle\Hive\Processing\Infrastructure\Messenger\MessageQueueInspector;
+use Yiggle\Hive\Processing\Infrastructure\Messenger\WorkerHeartbeat;
+use Yiggle\Hive\Processing\Infrastructure\Sulu\Activity\SuluProcessingActivityLog;
 
 /*
  * Processing context: background queue monitoring and the processing dashboard.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
     /** @var array{enable_sulu: bool, processing: array{queue_transport: string, failure_transport: string}} $config */
-    $config = $builder->getParameter('yiggle_form_wizard.config');
-    $builder->setParameter('yiggle_form_wizard.processing.queue_transport', $config['processing']['queue_transport']);
-    $builder->setParameter('yiggle_form_wizard.processing.failure_transport', $config['processing']['failure_transport']);
+    $config = $builder->getParameter('yiggle_hive.config');
+    $builder->setParameter('yiggle_hive.processing.queue_transport', $config['processing']['queue_transport']);
+    $builder->setParameter('yiggle_hive.processing.failure_transport', $config['processing']['failure_transport']);
 
     $services = $container->services();
 
@@ -27,7 +29,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->autowire()
         ->autoconfigure();
 
-    $services->load('Yiggle\\FormWizardBundle\\Processing\\', '../../src/Processing/')
+    $services->load('Yiggle\\Hive\\Processing\\', '../../src/Processing/')
         ->exclude([
             __DIR__ . '/../../src/Processing/Infrastructure/Sulu/',
             __DIR__ . '/../../src/Processing/UserInterface/Controller/Admin/',
@@ -39,9 +41,10 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
     if ($config['enable_sulu']) {
         $services->load(
-            'Yiggle\\FormWizardBundle\\Processing\\UserInterface\\Controller\\Admin\\',
+            'Yiggle\\Hive\\Processing\\UserInterface\\Controller\\Admin\\',
             '../../src/Processing/UserInterface/Controller/Admin/'
         );
-        $services->load('Yiggle\\FormWizardBundle\\Processing\\Infrastructure\\Sulu\\', '../../src/Processing/Infrastructure/Sulu/');
+        $services->load('Yiggle\\Hive\\Processing\\Infrastructure\\Sulu\\', '../../src/Processing/Infrastructure/Sulu/');
+        $services->alias(ProcessingActivityLogInterface::class, SuluProcessingActivityLog::class);
     }
 };

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Submission;
+namespace Yiggle\Hive\Tests\Functional\Submission;
 
 use League\Flysystem\FilesystemOperator;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -10,19 +10,23 @@ use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Message\PurgeExpiredSubmissions;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\SubmissionPurger;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Scheduler\PurgeExpiredSubmissionsHandler;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
-use Yiggle\FormWizardBundle\Upload\Application\Storage\WizardFileStorageInterface;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
+use Yiggle\Hive\Submission\Application\Message\PurgeExpiredSubmissions;
+use Yiggle\Hive\Submission\Application\Retention\SubmissionRecordHoldInterface;
+use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
+use Yiggle\Hive\Submission\Domain\Model\SearchText;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionPurger;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionRepository;
+use Yiggle\Hive\Submission\Infrastructure\Scheduler\PurgeExpiredSubmissionsHandler;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Upload\Application\Storage\FileStorageInterface;
 
 /**
- * FW-502: retention per form, scheduled purge, anonymising paid submissions and personal-data requests.
+ * Retention per form, scheduled purge, anonymising paid submissions and personal-data requests.
  */
 final class RetentionFunctionalTest extends FunctionalTestCase
 {
@@ -57,19 +61,46 @@ final class RetentionFunctionalTest extends FunctionalTestCase
         self::assertSame(['old'], $this->remainingUuids());
     }
 
+    public function testAHeldSubmissionIsAnonymisedInsteadOfDeleted(): void
+    {
+        $form = $this->persistForm('form', 3);
+        $held = $this->persistSubmission($form, 'held', '-4 months', SubmissionStatus::Completed);
+        $held->writeNote('Called back');
+        $this->persistSubmission($form, 'free', '-4 months', SubmissionStatus::Completed);
+        $this->em->flush();
+        $this->writeUpload('held');
+        $hold = new class() implements SubmissionRecordHoldInterface {
+            public function holds(SubmissionInterface $submission): bool
+            {
+                return $submission->getUuid() === 'held';
+            }
+        };
+
+        self::assertSame([
+            'deleted' => 1,
+            'anonymized' => 1,
+        ], $this->purger(null, [$hold])->purgeExpired(false));
+
+        $this->em->clear();
+        self::assertSame(['held'], $this->remainingUuids());
+        $kept = $this->em->find(Submission::class, 'held');
+        self::assertNotNull($kept);
+        self::assertSame([], $kept->getData());
+        self::assertNull($kept->getInternalNote());
+        self::assertFalse($this->filesystem()->fileExists('submissions/held/file'));
+    }
+
     public function testPaidSubmissionsAreAnonymisedAndUploadsDeleted(): void
     {
         $form = $this->persistForm('form', 3);
-        $paid = $this->persistSubmission($form, 'paid', '-4 months', SubmissionStatus::Completed);
-        $paid->setReturnUrl('https://example.com/return');
-        $paid->setInternalNote('Called back');
-        $paid->setTotalAmountCents(1250);
+        $paid = $this->persistSubmission($form, 'paid', '-4 months', SubmissionStatus::Completed, totalMinor: 1250, returnUrl: 'https://example.com/return');
+        $paid->writeNote('Called back');
         $this->persistSubmission($form, 'open', '-4 months', SubmissionStatus::AwaitingPayment);
         $this->em->flush();
         $this->writeUpload('paid');
         $this->writeUpload('open');
 
-        $tester = $this->tester('yiggle:form-wizard:purge');
+        $tester = $this->tester('yiggle:hive:purge');
         self::assertSame(Command::SUCCESS, $tester->execute([
             '--anonymize-paid' => true,
         ]));
@@ -77,12 +108,12 @@ final class RetentionFunctionalTest extends FunctionalTestCase
 
         $this->em->clear();
         self::assertSame(['paid'], $this->remainingUuids());
-        $kept = $this->em->find(WizardSubmission::class, 'paid');
-        self::assertInstanceOf(WizardSubmission::class, $kept);
+        $kept = $this->em->find(Submission::class, 'paid');
+        self::assertInstanceOf(Submission::class, $kept);
         self::assertSame([], $kept->getData());
         self::assertNull($kept->getReturnUrl());
         self::assertNull($kept->getInternalNote());
-        self::assertSame(1250, $kept->getTotalAmountCents());
+        self::assertSame(1250, $kept->getTotalAmountMinor());
         self::assertSame(SubmissionStatus::Completed, $kept->getStatus());
         self::assertFalse($this->filesystem()->fileExists('submissions/paid/file'));
         self::assertFalse($this->filesystem()->fileExists('submissions/open/file'));
@@ -98,7 +129,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
     {
         $this->persistSubmission($this->persistForm('form', 3), 'paid', '-4 months', SubmissionStatus::Completed);
 
-        self::assertSame(Command::SUCCESS, $this->tester('yiggle:form-wizard:purge')->execute([]));
+        self::assertSame(Command::SUCCESS, $this->tester('yiggle:hive:purge')->execute([]));
 
         self::assertSame([], $this->remainingUuids());
     }
@@ -108,7 +139,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
         $this->persistSubmission($this->persistForm('a', 0), 'a-old', '-2 months');
         $this->persistSubmission($this->persistForm('b', 0), 'b-old', '-2 months');
 
-        $tester = $this->tester('yiggle:form-wizard:purge');
+        $tester = $this->tester('yiggle:hive:purge');
         self::assertSame(Command::SUCCESS, $tester->execute([
             '--older-than' => '1',
             '--form' => 'a',
@@ -126,7 +157,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
         $this->persistSubmission($form, 'paid', '-4 months', SubmissionStatus::Completed);
         $this->writeUpload('old');
 
-        $tester = $this->tester('yiggle:form-wizard:purge');
+        $tester = $this->tester('yiggle:hive:purge');
         self::assertSame(Command::SUCCESS, $tester->execute([
             '--anonymize-paid' => true,
             '--dry-run' => true,
@@ -135,7 +166,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
 
         $this->em->clear();
         self::assertSame(['old', 'paid'], $this->remainingUuids());
-        self::assertNotSame([], $this->em->find(WizardSubmission::class, 'paid')?->getData());
+        self::assertNotSame([], $this->em->find(Submission::class, 'paid')?->getData());
         self::assertTrue($this->filesystem()->fileExists('submissions/old/file'));
     }
 
@@ -145,7 +176,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
     #[DataProvider('invalidOptions')]
     public function testInvalidOptionsAreRejected(array $options, string $message): void
     {
-        $tester = $this->tester('yiggle:form-wizard:purge');
+        $tester = $this->tester('yiggle:hive:purge');
 
         self::assertSame(Command::INVALID, $tester->execute($options));
         self::assertStringContainsString($message, $tester->getDisplay());
@@ -178,7 +209,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
 
         $this->em->clear();
         self::assertSame(['new', 'old'], $this->remainingUuids());
-        self::assertSame([], $this->em->find(WizardSubmission::class, 'old')?->getData());
+        self::assertSame([], $this->em->find(Submission::class, 'old')?->getData());
     }
 
     public function testPersonalDataFindsNestedAddressesAndExportsThem(): void
@@ -206,9 +237,9 @@ final class RetentionFunctionalTest extends FunctionalTestCase
                 'email' => 'joanne@example.com',
             ],
         ]);
-        $export = sys_get_temp_dir() . '/fw_bundle/personal-data-' . bin2hex(random_bytes(4)) . '.json';
+        $export = sys_get_temp_dir() . '/hive_bundle/personal-data-' . bin2hex(random_bytes(4)) . '.json';
 
-        $tester = $this->tester('yiggle:form-wizard:personal-data');
+        $tester = $this->tester('yiggle:hive:personal-data');
         self::assertSame(Command::SUCCESS, $tester->execute([
             'email' => 'ANN@example.com',
             '--export' => $export,
@@ -236,7 +267,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
         $this->writeUpload('match');
         $this->writeUpload('other');
 
-        $tester = $this->tester('yiggle:form-wizard:personal-data');
+        $tester = $this->tester('yiggle:hive:personal-data');
         $tester->setInputs(['yes']);
         self::assertSame(Command::SUCCESS, $tester->execute([
             'email' => 'ann@example.com',
@@ -250,13 +281,41 @@ final class RetentionFunctionalTest extends FunctionalTestCase
         self::assertTrue($this->filesystem()->fileExists('submissions/other/file'));
     }
 
+    public function testErasingAHeldSubmissionKeepsItAsARecordWithoutAnswers(): void
+    {
+        $form = $this->persistForm('form', 0);
+        $held = $this->persistSubmission($form, 'held', '-1 day', SubmissionStatus::Completed, [
+            'email' => 'ann@example.com',
+        ]);
+        $free = $this->persistSubmission($form, 'free', '-1 day', SubmissionStatus::Completed, [
+            'email' => 'ann@example.com',
+        ]);
+        $this->writeUpload('held');
+        $hold = new class() implements SubmissionRecordHoldInterface {
+            public function holds(SubmissionInterface $submission): bool
+            {
+                return $submission->getUuid() === 'held';
+            }
+        };
+        $purger = $this->purger(null, [$hold]);
+
+        self::assertFalse($purger->erase($held));
+        self::assertTrue($purger->erase($free));
+        $this->em->flush();
+
+        $this->em->clear();
+        self::assertSame(['held'], $this->remainingUuids());
+        self::assertSame([], $this->em->find(Submission::class, 'held')?->getData());
+        self::assertFalse($this->filesystem()->fileExists('submissions/held/file'));
+    }
+
     public function testPersonalDataKeepsEverythingWhenDeletionIsDeclined(): void
     {
         $this->persistSubmission($this->persistForm('form', 0), 'match', '-1 day', data: [
             'email' => 'ann@example.com',
         ]);
 
-        $tester = $this->tester('yiggle:form-wizard:personal-data');
+        $tester = $this->tester('yiggle:hive:personal-data');
         $tester->setInputs(['no']);
         self::assertSame(Command::SUCCESS, $tester->execute([
             'email' => 'ann@example.com',
@@ -267,9 +326,23 @@ final class RetentionFunctionalTest extends FunctionalTestCase
         self::assertSame(['match'], $this->remainingUuids());
     }
 
+    public function testPersonalDataFailsWhenTheExportCannotBeWritten(): void
+    {
+        $this->persistSubmission($this->persistForm('form', 0), 'match', '-1 day', data: [
+            'email' => 'ann@example.com',
+        ]);
+
+        $tester = $this->tester('yiggle:hive:personal-data');
+        self::assertSame(Command::FAILURE, $tester->execute([
+            'email' => 'ann@example.com',
+            '--export' => sys_get_temp_dir() . '/no-such-directory-' . bin2hex(random_bytes(4)) . '/ann.json',
+        ]));
+        self::assertStringContainsString('Could not write', $tester->getDisplay());
+    }
+
     public function testPersonalDataRejectsAnInvalidAddress(): void
     {
-        $tester = $this->tester('yiggle:form-wizard:personal-data');
+        $tester = $this->tester('yiggle:hive:personal-data');
 
         self::assertSame(Command::INVALID, $tester->execute([
             'email' => 'not-an-address',
@@ -277,17 +350,20 @@ final class RetentionFunctionalTest extends FunctionalTestCase
         self::assertStringContainsString('Pass a valid e-mail address.', $tester->getDisplay());
     }
 
-    private function purger(?int $defaultMonths): SubmissionPurger
+    /**
+     * @param list<SubmissionRecordHoldInterface> $holds
+     */
+    private function purger(?int $defaultMonths, array $holds = []): SubmissionPurger
     {
         $container = self::getContainer();
-        $submissions = $container->get(WizardSubmissionRepository::class);
-        $forms = $container->get(WizardFormRepositoryInterface::class);
-        $storage = $container->get(WizardFileStorageInterface::class);
-        self::assertInstanceOf(WizardSubmissionRepository::class, $submissions);
-        self::assertInstanceOf(WizardFormRepositoryInterface::class, $forms);
-        self::assertInstanceOf(WizardFileStorageInterface::class, $storage);
+        $submissions = $container->get(SubmissionRepository::class);
+        $forms = $container->get(FormRepositoryInterface::class);
+        $storage = $container->get(FileStorageInterface::class);
+        self::assertInstanceOf(SubmissionRepository::class, $submissions);
+        self::assertInstanceOf(FormRepositoryInterface::class, $forms);
+        self::assertInstanceOf(FileStorageInterface::class, $storage);
 
-        return new SubmissionPurger($submissions, $forms, $storage, $this->em, $defaultMonths);
+        return new SubmissionPurger($submissions, $forms, $storage, $this->em, $defaultMonths, $holds);
     }
 
     private function tester(string $name): CommandTester
@@ -295,11 +371,11 @@ final class RetentionFunctionalTest extends FunctionalTestCase
         return new CommandTester(new Application(static::$kernel ?? self::bootKernel())->find($name));
     }
 
-    private function persistForm(string $uuid, ?int $retentionMonths): WizardForm
+    private function persistForm(string $uuid, ?int $retentionMonths): Form
     {
-        $form = new WizardForm($uuid);
-        $form->setTitle('Form ' . $uuid);
-        $form->setRetentionMonths($retentionMonths);
+        $form = new Form($uuid);
+        $form->rename('Form ' . $uuid);
+        $form->keepSubmissionsFor($retentionMonths);
         $this->em->persist($form);
         $this->em->flush();
 
@@ -310,23 +386,28 @@ final class RetentionFunctionalTest extends FunctionalTestCase
      * @param array<string, mixed> $data
      */
     private function persistSubmission(
-        WizardForm $form,
+        Form $form,
         string $uuid,
         string $age,
         SubmissionStatus $status = SubmissionStatus::AwaitingPayment,
         array $data = [
             'name' => 'Ann',
         ],
-    ): WizardSubmission {
-        $submission = new WizardSubmission($uuid);
-        $submission->setForm($form);
-        $submission->setStatus($status);
-        $submission->setData($data);
+        ?int $totalMinor = null,
+        ?string $returnUrl = null,
+    ): Submission {
+        $submission = new Submission($form, $uuid);
+        $submission->recordAnswers($data, SearchText::none(), AnswerKeys::none());
+        if ($totalMinor !== null) {
+            $submission->price($totalMinor, 'EUR');
+        }
+        $submission->returnTo($returnUrl);
+        \Yiggle\Hive\Tests\Support\Submission\SubmissionStatuses::put($submission, $status);
         $this->em->persist($submission);
         $this->em->flush();
 
         // createdAt has no setter; backdate it in the database and on the managed entity.
-        $this->em->createQuery(\sprintf('UPDATE %s s SET s.createdAt = :createdAt WHERE s.uuid = :uuid', WizardSubmission::class))
+        $this->em->createQuery(\sprintf('UPDATE %s s SET s.createdAt = :createdAt WHERE s.uuid = :uuid', Submission::class))
             ->setParameter('createdAt', new \DateTimeImmutable($age))
             ->setParameter('uuid', $uuid)
             ->execute();
@@ -341,8 +422,8 @@ final class RetentionFunctionalTest extends FunctionalTestCase
     private function remainingUuids(): array
     {
         $uuids = array_map(
-            static fn (WizardSubmission $submission): string => $submission->getUuid(),
-            $this->em->getRepository(WizardSubmission::class)->findAll(),
+            static fn (Submission $submission): string => $submission->getUuid(),
+            $this->em->getRepository(Submission::class)->findAll(),
         );
         sort($uuids);
 
@@ -356,7 +437,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
 
     private function filesystem(): FilesystemOperator
     {
-        $filesystem = self::getContainer()->get('yiggle_form_wizard.uploads.filesystem');
+        $filesystem = self::getContainer()->get('yiggle_hive.uploads.filesystem');
         self::assertInstanceOf(FilesystemOperator::class, $filesystem);
 
         return $filesystem;

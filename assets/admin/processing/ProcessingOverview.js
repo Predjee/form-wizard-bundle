@@ -1,77 +1,55 @@
 import React from 'react';
 import { action, extendObservable } from 'mobx';
 import { observer } from 'mobx-react';
-import { Icon, Loader } from 'sulu-admin-bundle/components';
+import { Loader } from 'sulu-admin-bundle/components';
 import { withToolbar } from 'sulu-admin-bundle/containers';
 import { userStore } from 'sulu-admin-bundle/stores';
 import { translate } from 'sulu-admin-bundle/utils';
+import { Badge, Card, Icon, color, font, fontSize, radius, space, visuallyHidden } from '../shared/ui';
 
 const h = React.createElement;
-const t = (key, parameters) => translate(`yiggle_form_wizard.processing.${key}`, parameters);
+const t = (key, parameters) => translate(`yiggle_hive.processing.${key}`, parameters);
 
-const ENDPOINT = '/admin/api/fw/processing';
+const ENDPOINT = '/admin/api/hive/processing';
 const REFRESH_INTERVAL = 30000;
 
 const TONES = {
-  ok: { color: '#1b6e3a', background: '#e8f5ec', border: '#b7dfc3', icon: 'su-check-circle' },
-  unknown: { color: '#4b5563', background: '#f3f4f6', border: '#d1d5db', icon: 'su-information' },
-  warning: { color: '#8a4b00', background: '#fff4e0', border: '#f3cf8f', icon: 'su-exclamation-triangle' },
-  error: { color: '#a21b1b', background: '#fdecec', border: '#f2b8b8', icon: 'su-exclamation-circle' },
+  ok: { badge: 'success', color: color.ok, background: color.okWash, border: color.okLine, icon: 'check' },
+  unknown: { badge: 'neutral', color: color.ink, background: color.sunk, border: color.lineStrong, icon: 'eye' },
+  warning: { badge: 'warning', color: color.wait, background: color.waitWash, border: color.waitLine, icon: 'alert' },
+  error: { badge: 'danger', color: color.bad, background: color.badWash, border: color.badLine, icon: 'alert' },
 };
 
 const styles = {
-  page: { display: 'flex', flexDirection: 'column', gap: 32, maxWidth: 1200 },
+  page: { display: 'flex', flexDirection: 'column', gap: space.xl, maxWidth: 1200, paddingBottom: space.xl, fontFamily: font.family },
   banner: (tone) => ({
     display: 'flex',
     alignItems: 'center',
-    gap: 16,
-    padding: '16px 20px',
-    borderRadius: 6,
+    gap: space.m,
+    padding: `${space.m}px ${space.l}px`,
+    borderRadius: radius.card,
     border: `1px solid ${tone.border}`,
-    borderLeft: `6px solid ${tone.color}`,
     background: tone.background,
     color: tone.color,
   }),
-  bannerIcon: { fontSize: 24 },
-  bannerTitle: { fontSize: 18, fontWeight: 700, margin: 0 },
-  bannerMeta: { fontSize: 13, color: '#4b5563', marginTop: 2 },
-  sectionTitle: { fontSize: 16, fontWeight: 700, margin: '0 0 12px', color: '#1f2937' },
-  grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 16 },
-  card: (tone) => ({
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 8,
-    padding: 16,
-    borderRadius: 6,
-    background: '#fff',
-    border: '1px solid #e5e7eb',
-    borderTop: `4px solid ${tone.color}`,
-    boxShadow: '0 1px 2px rgba(0, 0, 0, 0.04)',
-  }),
-  cardHeader: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  cardLabel: { fontSize: 13, fontWeight: 600, color: '#4b5563', textTransform: 'uppercase', letterSpacing: '0.03em' },
-  badge: (tone) => ({
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: 4,
-    padding: '2px 8px',
-    borderRadius: 999,
-    fontSize: 12,
-    fontWeight: 600,
-    whiteSpace: 'nowrap',
-    color: tone.color,
-    background: tone.background,
-  }),
-  value: { fontSize: 30, fontWeight: 700, lineHeight: 1.1, color: '#111827', fontVariantNumeric: 'tabular-nums' },
-  valueSmall: { fontSize: 18, fontWeight: 700, lineHeight: 1.3, color: '#111827' },
-  hint: { fontSize: 12, lineHeight: 1.5, color: '#6b7280', margin: 0 },
-  table: { width: '100%', maxWidth: 640, borderCollapse: 'collapse', background: '#fff', border: '1px solid #e5e7eb', borderRadius: 6 },
-  th: { textAlign: 'left', fontSize: 12, fontWeight: 600, color: '#4b5563', textTransform: 'uppercase', letterSpacing: '0.03em', padding: '10px 16px', borderBottom: '1px solid #e5e7eb' },
+  bannerIcon: (tone) => ({ display: 'grid', placeItems: 'center', width: 40, height: 40, flex: 'none', borderRadius: radius.pill, background: color.paper, color: tone.color }),
+  bannerTitle: { margin: 0, fontSize: fontSize.title, fontWeight: 700 },
+  bannerMeta: { marginTop: 2, color: color.ink, fontSize: fontSize.small },
+  sectionTitle: { margin: `0 0 ${space.m}px`, color: color.muted, fontSize: fontSize.small, fontWeight: 700 },
+  grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: space.m },
+  card: { display: 'flex', flexDirection: 'column', gap: space.s, height: '100%', boxSizing: 'border-box' },
+  cardHeader: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: space.s },
+  cardLabel: { color: color.muted, fontSize: fontSize.small, fontWeight: 700 },
+  value: { color: color.ink, fontSize: 30, fontWeight: 700, lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' },
+  valueSmall: { color: color.ink, fontSize: fontSize.title, fontWeight: 700, lineHeight: 1.3 },
+  hint: { margin: 0, color: color.muted, fontSize: fontSize.small, lineHeight: 1.5 },
+  tableCard: { maxWidth: 640, padding: 0, overflow: 'hidden' },
+  table: { width: '100%', borderCollapse: 'collapse' },
+  th: { padding: `${space.s}px ${space.l}px`, borderBottom: `1px solid ${color.line}`, background: color.canvas, color: color.muted, fontSize: fontSize.small, fontWeight: 700, textAlign: 'left' },
   thNumber: { textAlign: 'right' },
-  td: { padding: '10px 16px', borderBottom: '1px solid #f3f4f6', fontSize: 14, color: '#1f2937' },
+  td: { padding: `${space.s}px ${space.l}px`, borderBottom: `1px solid ${color.line}`, color: color.ink, fontSize: fontSize.body },
   tdNumber: { textAlign: 'right', fontVariantNumeric: 'tabular-nums' },
-  visuallyHidden: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' },
-  error: { padding: 16, borderRadius: 6, background: TONES.error.background, color: TONES.error.color },
+  error: { padding: `${space.m}px ${space.l}px`, borderRadius: radius.field, border: `1px solid ${color.badLine}`, background: color.badWash, color: color.bad, fontSize: fontSize.body },
 };
 
 const tone = (status) => TONES[status] || TONES.unknown;
@@ -113,19 +91,15 @@ function SignalValue({ signal }) {
 
 function SignalCard({ signal, data }) {
   const signalTone = tone(signal.status);
+  const labelId = `hive-signal-${signal.key}`;
 
-  return h(
-    'section',
-    { style: styles.card(signalTone), 'aria-label': t(`signal.${signal.key}.label`) },
-    h(
-      'div',
-      { style: styles.cardHeader },
-      h('span', { style: styles.cardLabel }, t(`signal.${signal.key}.label`)),
-      h('span', { style: styles.badge(signalTone) }, h(Icon, { name: signalTone.icon }), t(`status.${signal.status}`))
-    ),
-    h(SignalValue, { signal }),
-    h('p', { style: styles.hint }, t(`signal.${signal.key}.hint`, hintParameters(signal, data)))
-  );
+  return h(Card, { as: 'section', 'aria-labelledby': labelId },
+    h('div', { style: styles.card },
+      h('div', { style: styles.cardHeader },
+        h('h3', { id: labelId, style: { ...styles.cardLabel, margin: 0 } }, t(`signal.${signal.key}.label`)),
+        h(Badge, { tone: signalTone.badge, icon: signalTone.icon }, t(`status.${signal.status}`))),
+      h(SignalValue, { signal }),
+      h('p', { style: styles.hint }, t(`signal.${signal.key}.hint`, hintParameters(signal, data)))));
 }
 
 function ThroughputTable({ throughput }) {
@@ -133,11 +107,11 @@ function ThroughputTable({ throughput }) {
   const rows = [
     ['registrations', (period) => period.registrations],
     // Payment rows are only sent when commerce is enabled.
-    ...['paid', 'open', 'unpaid'].filter((key) => key in day).map((key) => [key, (period) => period[key]]),
+    ...['paid', 'open', 'cancelled'].filter((key) => key in day).map((key) => [key, (period) => period[key]]),
     ...Object.keys(day.mails).map((type) => [`mail.${type}`, (period) => period.mails[type] || 0]),
   ];
 
-  return h(
+  return h(Card, { style: styles.tableCard }, h(
     'table',
     { style: styles.table },
     h(
@@ -146,7 +120,7 @@ function ThroughputTable({ throughput }) {
       h(
         'tr',
         null,
-        h('th', { style: styles.th, scope: 'col' }, h('span', { style: styles.visuallyHidden }, t('throughput.title'))),
+        h('th', { style: styles.th, scope: 'col' }, h('span', { style: visuallyHidden }, t('throughput.title'))),
         h('th', { style: { ...styles.th, ...styles.thNumber }, scope: 'col' }, t('throughput.day')),
         h('th', { style: { ...styles.th, ...styles.thNumber }, scope: 'col' }, t('throughput.week'))
       )
@@ -158,13 +132,13 @@ function ThroughputTable({ throughput }) {
         h(
           'tr',
           { key },
-          h('th', { style: { ...styles.td, fontWeight: 400 }, scope: 'row' }, t(`throughput.${key}`)),
+          h('th', { style: { ...styles.td, fontWeight: 400, textAlign: 'left' }, scope: 'row' }, t(`throughput.${key}`)),
           h('td', { style: { ...styles.td, ...styles.tdNumber } }, formatNumber(value(day))),
           h('td', { style: { ...styles.td, ...styles.tdNumber } }, formatNumber(value(week)))
         )
       )
     )
-  );
+  ));
 }
 
 class ProcessingOverview extends React.Component {
@@ -225,11 +199,11 @@ class ProcessingOverview extends React.Component {
 
     return h(
       'div',
-      { style: styles.page },
+      { style: styles.page, 'data-hive-screen': 'processing' },
       h(
         'div',
         { style: styles.banner(overallTone), role: 'status', 'aria-live': 'polite' },
-        h(Icon, { name: overallTone.icon, style: styles.bannerIcon }),
+        h('span', { style: styles.bannerIcon(overallTone) }, h(Icon, { name: overallTone.icon, size: 22 })),
         h(
           'div',
           null,

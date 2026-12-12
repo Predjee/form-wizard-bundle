@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Upload\Infrastructure\Session;
+namespace Yiggle\Hive\Upload\Infrastructure\Session;
 
 use Symfony\Component\HttpFoundation\RequestStack;
-use Yiggle\FormWizardBundle\Upload\Application\Storage\UploadOwnershipInterface;
-use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
+use Yiggle\Hive\Upload\Application\Storage\UploadOwnershipInterface;
+use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
 /**
  * Keeps the visitor's uploads in their session.
@@ -15,7 +15,7 @@ use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
  */
 final readonly class SessionUploadOwnership implements UploadOwnershipInterface
 {
-    private const string KEY = 'yiggle_form_wizard.uploads';
+    private const string KEY = 'yiggle_hive.uploads';
 
     private const int LIMIT = 200;
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Processing\Application\Queue;
+namespace Yiggle\Hive\Processing\Application\Queue;
 
 /**
  * @internal

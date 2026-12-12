@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Form\Application\Admin;
+
+use Yiggle\Hive\Form\Domain\Model\StepField;
+
+/**
+ * Deletes a step field the editor removed. Step fields are not orphan-removed because the builder may move them
+ * to another step, which orphan removal would turn into a delete.
+ *
+ * @internal
+ */
+interface StepFieldRemoverInterface
+{
+    public function remove(StepField $stepField): void;
+}

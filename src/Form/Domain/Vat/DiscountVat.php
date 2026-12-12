@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Domain\Vat;
+namespace Yiggle\Hive\Form\Domain\Vat;
 
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 
 /**
- * A discount lowers every VAT rate in proportion to its share of the total; the last rate takes the rounding rest.
+ * A discount lowers every tax decision in proportion to its share of the total; the last rate takes the rounding rest.
  *
  * @internal
  */
@@ -15,30 +15,33 @@ final class DiscountVat
 {
     /**
      * @param list<ReceiptLine> $lines the receipt lines the discount applies to
-     * @return list<VatPart> negative parts, one per VAT rate found on the lines
+     * @return list<VatPart> negative parts, one per tax decision found on the lines
      */
-    public static function parts(array $lines, int $discountCents, int $totalCents): array
+    public static function parts(array $lines, int $discountMinor, int $totalMinor): array
     {
         $grossPerRate = [];
+        $decisions = [];
         foreach ($lines as $line) {
             foreach ($line->vatParts as $part) {
-                $grossPerRate[$part->rate->value] = ($grossPerRate[$part->rate->value] ?? 0) + $part->grossCents;
+                $key = $part->tax->key();
+                $decisions[$key] = $part->tax;
+                $grossPerRate[$key] = ($grossPerRate[$key] ?? 0) + $part->grossMinor;
             }
         }
-        if ($grossPerRate === [] || $totalCents <= 0) {
+        if ($grossPerRate === [] || $totalMinor <= 0) {
             return [];
         }
 
         $parts = [];
         $assigned = 0;
         $last = array_key_last($grossPerRate);
-        foreach ($grossPerRate as $rate => $gross) {
-            $share = $rate === $last
-                ? (int) round($discountCents * array_sum($grossPerRate) / $totalCents) - $assigned
-                : intdiv($discountCents * $gross + intdiv($totalCents, 2), $totalCents);
+        foreach ($grossPerRate as $key => $gross) {
+            $share = $key === $last
+                ? (int) round($discountMinor * array_sum($grossPerRate) / $totalMinor) - $assigned
+                : intdiv($discountMinor * $gross + intdiv($totalMinor, 2), $totalMinor);
             $assigned += $share;
-            $part = VatPart::forLine(VatRate::from((string) $rate), $share, true);
-            $parts[] = new VatPart($part->rate, -$part->grossCents, -$part->vatCents);
+            $part = VatPart::forLine($decisions[$key], $share, true);
+            $parts[] = new VatPart($part->tax, -$part->grossMinor, -$part->vatMinor);
         }
 
         return $parts;

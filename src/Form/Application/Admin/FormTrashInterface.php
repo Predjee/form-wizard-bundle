@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Admin;
+namespace Yiggle\Hive\Form\Application\Admin;
 
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * Keeps a form that was moved to the trash restorable until the trash item is removed (ADR 004 §3).
+ * Keeps a form that was moved to the trash restorable until the trash item is removed.
  *
  * @internal
  */
 interface FormTrashInterface
 {
-    public function store(WizardFormInterface $form): void;
+    public function store(FormInterface $form): void;
 }

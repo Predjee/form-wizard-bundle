@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Submission;
+namespace Yiggle\Hive\Tests\Functional\Submission;
 
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 final class RepeatableGroupLimitFunctionalTest extends FunctionalTestCase
 {
@@ -17,18 +17,18 @@ final class RepeatableGroupLimitFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
 
-        $wizard = new WizardForm('wizard-repeatable-limit');
-        $wizard->setTitle('Registration');
+        $hiveForm = new Form('wizard-repeatable-limit');
+        $hiveForm->rename('Registration');
 
-        $step = new WizardStep('step-participants');
-        $step->setTitle('Participants');
-        $wizard->addStep($step);
+        $step = new Step('step-participants');
+        $step->retitle('Participants');
+        $hiveForm->addStep($step);
 
-        $field = new WizardField('field-participants');
-        $field->setName('participants');
-        $field->setLabel('Participants');
-        $field->setType('wizard_repeatable_group');
-        $field->setConfig([
+        $field = new Field('field-participants');
+        $field->rename('participants');
+        $field->relabel('Participants');
+        $field->changeType('repeatable_group');
+        $field->configure([
             'maxRows' => 2,
             'rowFields' => [
                 [
@@ -39,11 +39,11 @@ final class RepeatableGroupLimitFunctionalTest extends FunctionalTestCase
             ],
         ]);
 
-        $stepField = new WizardStepField($step, $field, 'step-field-participants');
+        $stepField = new StepField($step, $field, 'step-field-participants');
         $step->addStepField($stepField);
 
         $this->em->persist($field);
-        $this->em->persist($wizard);
+        $this->em->persist($hiveForm);
         $this->em->flush();
 
         $crawler = $this->client->request('GET', '/test-wizard/wizard-repeatable-limit');
@@ -51,7 +51,7 @@ final class RepeatableGroupLimitFunctionalTest extends FunctionalTestCase
 
         $form = $crawler->filter('button[name$="[finish]"]')->form();
         $values = $form->getPhpValues();
-        $values['wizard_flow']['step-participants']['participants'] = [
+        $values['hive_flow']['step-participants']['participants'] = [
             [
                 'name' => 'Ada',
             ],

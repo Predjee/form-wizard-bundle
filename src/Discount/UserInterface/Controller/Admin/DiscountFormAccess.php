@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Discount\UserInterface\Controller\Admin;
+
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
+use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
+
+/**
+ * Per-form permissions on discount codes and series: one limited to forms needs the permission on every one
+ * of them; one valid for every form is governed by the payment security context alone.
+ *
+ * @internal
+ */
+final readonly class DiscountFormAccess
+{
+    public function __construct(
+        private FormAccessInterface $formAccess,
+    ) {
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function deniedForms(string $permission): array
+    {
+        return $this->formAccess->deniedFormUuids(PaymentAdminKeys::SECURITY_CONTEXT, $permission);
+    }
+
+    /**
+     * @param list<string> $forms
+     */
+    public function require(array $forms, string $permission): void
+    {
+        foreach ($forms as $formUuid) {
+            $this->formAccess->isGranted($formUuid, PaymentAdminKeys::SECURITY_CONTEXT, $permission) || throw new AccessDeniedHttpException();
+        }
+    }
+
+    /**
+     * The forms an editor sends in a create or update payload, unvalidated: the data mapper validates them afterwards.
+     *
+     * @param array<mixed> $payload
+     * @return list<string>
+     */
+    public static function payloadForms(array $payload): array
+    {
+        $forms = $payload['forms'] ?? null;
+
+        return \is_array($forms) ? array_values(array_filter($forms, \is_string(...))) : [];
+    }
+}

@@ -2,15 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\UserInterface\Controller\Admin;
+namespace Yiggle\Hive\Tests\Unit\Submission\UserInterface\Controller\Admin;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\SubmissionFileDownloadController;
-use Yiggle\FormWizardBundle\Upload\Application\Storage\WizardFileStorageInterface;
-use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
+use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
+use Yiggle\Hive\Submission\Domain\Model\SearchText;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\UserInterface\Controller\Admin\SubmissionFileDownloadController;
+use Yiggle\Hive\Upload\Application\Storage\FileStorageInterface;
+use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
 final class SubmissionFileDownloadControllerTest extends TestCase
 {
@@ -35,17 +39,20 @@ final class SubmissionFileDownloadControllerTest extends TestCase
 
     private function controller(FileReference $file): SubmissionFileDownloadController
     {
-        $submission = new WizardSubmission('sub-1');
-        $submission->setData([
+        $submission = new Submission(new Form('form-1'), 'sub-1');
+        $submission->recordAnswers([
             'step' => [
                 'upload' => [$file->toArray()],
             ],
-        ]);
-        $submissions = $this->createStub(WizardSubmissionRepositoryInterface::class);
+        ], SearchText::none(), AnswerKeys::none());
+        $submissions = $this->createStub(SubmissionRepositoryInterface::class);
         $submissions->method('findByUuid')->willReturn($submission);
-        $storage = $this->createStub(WizardFileStorageInterface::class);
+        $storage = $this->createStub(FileStorageInterface::class);
         $storage->method('readStream')->willReturnCallback(static fn () => fopen('php://memory', 'rb'));
 
-        return new SubmissionFileDownloadController($submissions, $storage);
+        $formAccess = $this->createStub(FormAccessInterface::class);
+        $formAccess->method('isGranted')->willReturn(true);
+
+        return new SubmissionFileDownloadController($submissions, $storage, $formAccess);
     }
 }

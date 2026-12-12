@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+// One visitor for CapacityLockMySqlTest: at the shared start moment, takes the single place of the form inside
+// DoctrineCapacityCounter::exclusively when it is still free. Prints "taken" or "full".
+
+use Doctrine\ORM\EntityManagerInterface;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\DoctrineCapacityCounter;
+use Yiggle\Hive\Tests\Kernel\MySqlTestKernel;
+
+require __DIR__ . '/../../../vendor/autoload.php';
+
+[, $formUuid, $submissionUuid, $startAt] = $_SERVER['argv'];
+
+$kernel = new MySqlTestKernel('test', false);
+$kernel->boot();
+$em = $kernel->getContainer()->get('doctrine.orm.entity_manager');
+assert($em instanceof EntityManagerInterface);
+$counter = new DoctrineCapacityCounter($em);
+$form = $em->find(Form::class, $formUuid);
+assert($form instanceof Form);
+
+time_sleep_until((float) $startAt);
+
+echo $counter->exclusively($form, static function () use ($em, $counter, $form, $submissionUuid): string {
+    if ($counter->countRegistrations($form->getUuid(), new DateTimeImmutable('-1 hour')) > 0) {
+        return 'full';
+    }
+    // Gives the other visitor time to count as well, which only the lock prevents.
+    usleep(500_000);
+    $em->persist(\Yiggle\Hive\Tests\Support\Submission\Submissions::make($form, $submissionUuid, data: [], status: SubmissionStatus::Completed));
+    $em->flush();
+
+    return 'taken';
+});
+
+$kernel->shutdown();

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Shared\Infrastructure\Doctrine\Migration;
+namespace Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration;
 
 use Doctrine\Migrations\DependencyFactory;
-use Yiggle\FormWizardBundle\Shared\Application\Check\CheckResult;
-use Yiggle\FormWizardBundle\Shared\Application\Check\SetupCheckInterface;
+use Yiggle\Hive\Shared\Application\Check\CheckResult;
+use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
 
 /**
  * The bundle migrations are registered with DoctrineMigrationsBundle and all of them have run.

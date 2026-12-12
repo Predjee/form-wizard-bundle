@@ -2,15 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Submission;
+namespace Yiggle\Hive\Tests\Functional\Submission;
 
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
+use Yiggle\Hive\Submission\Domain\Model\SearchText;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 final class ExportControllerFunctionalTest extends FunctionalTestCase
 {
@@ -18,21 +20,21 @@ final class ExportControllerFunctionalTest extends FunctionalTestCase
     {
         $em = $this->em;
 
-        $form = new WizardForm();
-        $form->setTitle('Test form');
+        $form = new Form();
+        $form->rename('Test form');
         $em->persist($form);
         $em->flush();
 
         $uuid = $form->getUuid();
 
-        $this->client->request('GET', sprintf('/_test/fw/forms/%s/submissions.csv', $uuid));
+        $this->client->request('GET', '/admin/api/hive/forms/' . $uuid . '/submissions.csv');
 
         $response = $this->client->getResponse();
 
         self::assertSame(Response::HTTP_OK, $response->getStatusCode());
         self::assertStringContainsString('text/csv', (string) $response->headers->get('Content-Type'));
 
-        $content = (string) $response->getContent();
+        $content = $this->client->getInternalResponse()->getContent();
 
         $this->assertStringStartsWith("\xEF\xBB\xBF", $content, 'The CSV must start with a UTF-8 BOM.');
 
@@ -41,41 +43,41 @@ final class ExportControllerFunctionalTest extends FunctionalTestCase
 
     public function testExportSanitizesFormulaPrefixesInHeadersAndValues(): void
     {
-        $form = new WizardForm('formula-export-form');
-        $form->setTitle('Formula export');
+        $form = new Form('formula-export-form');
+        $form->rename('Formula export');
 
-        $step = new WizardStep('formula-step');
-        $step->setTitle('Formula step');
+        $step = new Step('formula-step');
+        $step->retitle('Formula step');
         $form->addStep($step);
 
-        $field = new WizardField('formula-field');
-        $field->setName('formula');
-        $field->setLabel('=Dangerous header');
-        $field->setType('text');
-        $step->addStepField(new WizardStepField($step, $field, 'formula-step-field'));
+        $field = new Field('formula-field');
+        $field->rename('formula');
+        $field->relabel('=Dangerous header');
+        $field->changeType('text');
+        $step->addStepField(new StepField($step, $field, 'formula-step-field'));
 
-        $submission = new WizardSubmission('formula-submission');
-        $submission->setForm($form);
-        $submission->setData([
+        $submission = new Submission($form, 'formula-submission');
+        $submission->recordAnswers([
             'formula-step' => [
                 'formula' => '=HYPERLINK("https://evil.tld")',
             ],
-        ]);
+        ], SearchText::none(), AnswerKeys::none());
 
         $this->em->persist($field);
         $this->em->persist($form);
         $this->em->persist($submission);
         $this->em->flush();
 
-        $this->client->request('GET', '/_test/fw/forms/formula-export-form/submissions.csv');
+        $this->client->request('GET', '/admin/api/hive/forms/formula-export-form/submissions.csv');
 
         self::assertResponseIsSuccessful();
-        $content = (string) $this->client->getResponse()->getContent();
+        $content = $this->client->getInternalResponse()->getContent();
         $lines = explode("\n", ltrim($content, "\xEF\xBB\xBF"));
-        $headers = str_getcsv($lines[0], escape: '\\');
-        $values = str_getcsv($lines[1], escape: '\\');
+        $headers = str_getcsv($lines[0], ';', escape: '');
+        $values = str_getcsv($lines[1], ';', escape: '');
 
-        self::assertSame("'=Dangerous header", $headers[2]);
-        self::assertSame("'=HYPERLINK(\"https://evil.tld\")", $values[2]);
+        $column = array_search("'=Dangerous header", $headers, true);
+        self::assertIsInt($column, 'The formula in the header is defused.');
+        self::assertSame("'=HYPERLINK(\"https://evil.tld\")", $values[$column]);
     }
 }

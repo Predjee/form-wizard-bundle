@@ -2,43 +2,41 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Application\Condition;
+namespace Yiggle\Hive\Tests\Unit\Form\Application\Condition;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
-use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\FormPaymentProfile;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Pricing\PriceCalculator;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
-use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
-use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator;
-use Yiggle\FormWizardBundle\Form\Application\FieldType\WizardFieldTypeRegistry;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionFieldReference;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionRule;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionCsvExporter;
-use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
-use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
-use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardSubmissionCreator;
-use Yiggle\FormWizardBundle\Submission\Domain\Event\WizardSubmissionCreatedEvent;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionFactory;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\CheckboxWithPriceFieldTypeHandler;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\BuildsPaymentCompletionGate;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryFormPaymentSettings;
-use Yiggle\FormWizardBundle\Tests\Support\Mail\BuildsSubmissionMailer;
+use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
+use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
+use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
+use Yiggle\Hive\Form\Domain\Condition\ConditionRule;
+use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Payment\Application\PaymentInitiatorInterface;
+use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
+use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Pricing\Application\PriceCalculator;
+use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
+use Yiggle\Hive\Submission\Application\Flow\SubmissionCreator;
+use Yiggle\Hive\Submission\Application\Flow\SubmissionFlowData;
+use Yiggle\Hive\Submission\Domain\Event\SubmissionCreatedEvent;
+use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
+use Yiggle\Hive\Submission\Domain\Model\SearchText;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
+use Yiggle\Hive\Tests\Support\Notification\BuildsSubmissionMailer;
+use Yiggle\Hive\Tests\Support\Payment\BuildsPaymentCompletionGate;
+use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
+use Yiggle\Hive\Tests\Support\Pricing\FieldPrices;
+use Yiggle\Hive\Tests\Support\Submission\FieldValueMappers;
+use Yiggle\Hive\Tests\Support\Tax\EuVatTaxes;
 
 final class ConditionConsumersTest extends TestCase
 {
@@ -56,34 +54,33 @@ final class ConditionConsumersTest extends TestCase
 
     public function testPricingSkipsHiddenFieldAndBasePricesButIncludesVisiblePrices(): void
     {
-        $wizard = $this->wizard();
+        $form = $this->form();
         $data = $this->answers();
-        self::assertSame(1000, $this->calculator()->getReceipt($wizard, $data)->getTotalCents());
+        self::assertSame(1000, $this->calculator()->getReceipt($form, $data)->getTotalMinor());
         $data['first']['gate'] = true;
-        self::assertSame(6700, $this->calculator()->getReceipt($wizard, $data)->getTotalCents());
+        self::assertSame(6700, $this->calculator()->getReceipt($form, $data)->getTotalMinor());
     }
 
     public function testReceiptPreviewReplacesCurrentStepIncludingMissingCheckboxes(): void
     {
-        $wizard = $this->wizard();
+        $form = $this->form();
         $saved = $this->answers();
         $saved['first']['gate'] = true;
-        $resolver = new \Yiggle\FormWizardBundle\Submission\Application\Receipt\ReceiptResolver($this->calculator());
-        self::assertSame(1000, $resolver->fromSessionWithPost($wizard, $saved, [
+        $resolver = new \Yiggle\Hive\Submission\Application\Receipt\ReceiptResolver($this->calculator());
+        self::assertSame(1000, $resolver->fromSessionWithPost($form, $saved, [
             'first' => [],
-        ])->getTotalCents());
+        ])->getTotalMinor());
     }
 
     public function testCsvKeepsHiddenColumnsEmptyIncludingRepeatableGroups(): void
     {
-        $wizard = $this->wizard();
-        $submission = new WizardSubmission('submission');
-        $submission->setForm($wizard);
-        $submission->setData($this->answers());
-        $submission->setStatus(SubmissionStatus::Completed);
-        $exporter = new SubmissionCsvExporter($this->calculator(), new FieldValueMapper(), $this->translator(), new ConditionEvaluator(), commerce: new CommerceFeature(true, new FormPaymentProfile($this->paymentSettings)));
-        $headers = $exporter->buildHeaders($wizard);
-        $rows = $exporter->rowsForSubmission($wizard, $submission);
+        $form = $this->form();
+        $submission = new Submission($form, 'submission');
+        $submission->recordAnswers($this->answers(), SearchText::none(), AnswerKeys::none());
+        $submission->complete();
+        $exporter = new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($this->calculator()), FieldValueMappers::core(), $this->translator(), new ConditionEvaluator(), new \Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])), payments: PaymentProfiles::of($this->paymentSettings, FieldPrices::calculator()));
+        $headers = $exporter->buildHeaders($form);
+        $rows = $exporter->rowsForSubmission($form, $submission);
         self::assertContains('Extra', $headers);
         self::assertContains('People - Name', $headers);
         self::assertCount(1, $rows);
@@ -91,23 +88,22 @@ final class ConditionConsumersTest extends TestCase
         self::assertSame('', $rows[0]['Details']);
         self::assertSame('', $rows[0]['Email']);
         self::assertSame('', $rows[0]['People - Name']);
-        self::assertSame('', $rows[0]['People - yiggle_form_wizard.submission.csv.row_price']);
-        self::assertSame('10,00', $rows[0]['yiggle_form_wizard.submission.csv.total_paid']);
+        self::assertSame('', $rows[0]['People - yiggle_hive.submission.csv.row_price']);
+        self::assertSame('10,00', $rows[0]['yiggle_hive.submission.csv.total_paid']);
     }
 
     public function testEmailOmitsHiddenFieldsAndDoesNotUseHiddenRecipient(): void
     {
-        $wizard = $this->wizard();
-        $wizard->setMailSettings($wizard->getMailSettings()->withCustomerEmailToField('email'));
-        $wizard->setMailSettings($wizard->getMailSettings()->withReceivers([[
+        $form = $this->form();
+        $form->changeMailSettings($form->getMailSettings()->withCustomerEmailToField('email'));
+        $form->changeMailSettings($form->getMailSettings()->withReceivers([[
             'email' => 'admin@example.test',
             'name' => 'Admin',
             'receiverType' => 'to',
             'type' => 'receiver',
         ]]));
-        $submission = new WizardSubmission('submission');
-        $submission->setForm($wizard);
-        $submission->setData($this->answers());
+        $submission = new Submission($form, 'submission');
+        $submission->recordAnswers($this->answers(), SearchText::none(), AnswerKeys::none());
         $mailer = $this->createMock(MailerInterface::class);
         $mailer->expects(self::once())->method('send')->with(self::callback(static function (TemplatedEmail $email): bool {
             self::assertSame('admin@example.test', $email->getTo()[0]->getAddress());
@@ -115,14 +111,14 @@ final class ConditionConsumersTest extends TestCase
 
             return true;
         }));
-        $notifier = self::submissionMailer($mailer, new FieldValueMapper(), $this->translator(), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $this->createStub(\Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface::class));
-        $notifier->sendSubmissionMails($wizard, $submission);
+        $notifier = self::submissionMailer($mailer, FieldValueMappers::core(), $this->translator(), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $this->createStub(\Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface::class));
+        $notifier->sendSubmissionMails($form, $submission);
     }
 
     public function testCompletionRemovesStaleHiddenAnswersFromAllStepsBeforeSavingAndEvents(): void
     {
-        $wizard = $this->wizard();
-        $data = new WizardFlowData();
+        $form = $this->form();
+        $data = new SubmissionFlowData();
         $data->steps = $this->answers();
         $data->steps['unknown'] = [
             'injected' => 'secret',
@@ -133,26 +129,24 @@ final class ConditionConsumersTest extends TestCase
             ],
             'second' => [],
         ];
-        $repository = $this->createMock(WizardSubmissionRepositoryInterface::class);
-        $repository->expects(self::once())->method('save')->with(self::callback(static function (WizardSubmission $submission) use ($expected): bool {
+        $repository = $this->createMock(SubmissionRepositoryInterface::class);
+        $repository->expects(self::once())->method('save')->with(self::callback(static function (Submission $submission) use ($expected): bool {
             self::assertSame($expected, $submission->getData());
-            self::assertSame(1000, $submission->getTotalAmountCents());
+            self::assertSame(1000, $submission->getTotalAmountMinor());
 
             return true;
         }));
         $events = $this->createMock(EventDispatcherInterface::class);
-        $events->expects(self::once())->method('dispatch')->with(self::callback(static fn (WizardSubmissionCreatedEvent $event): bool => $event->payload === $expected));
-        $creator = new WizardSubmissionCreator($this->calculator(), $repository, new WizardSubmissionFactory(WizardSubmission::class), $events, new ConditionEvaluator(), $this->paymentCompletionGate($this->createStub(WizardPaymentInitiatorInterface::class), $this->paymentSettings));
-        $result = $creator->create($wizard, $data, 'EUR');
+        $events->expects(self::once())->method('dispatch')->with(self::callback(static fn (SubmissionCreatedEvent $event): bool => $event->payload === $expected));
+        $creator = new SubmissionCreator($this->calculator(), $repository, $events, new ConditionEvaluator(), $this->paymentCompletionGate($this->createStub(PaymentInitiatorInterface::class), $this->paymentSettings), FieldValueMappers::searchText(), FieldValueMappers::choiceAnswers());
+        $result = $creator->create($form, $data, 'EUR');
         self::assertTrue($result['held']);
         self::assertArrayHasKey('paid', $data->steps['second']);
     }
 
     private function calculator(): PriceCalculator
     {
-        return new PriceCalculator(new WizardFieldTypeRegistry(new ServiceLocator([
-            CheckboxWithPriceFieldTypeHandler::KEY => fn (): CheckboxWithPriceFieldTypeHandler => new CheckboxWithPriceFieldTypeHandler($this->translator()),
-        ])), new ConditionEvaluator(), paymentSettings: $this->paymentSettings);
+        return new PriceCalculator(FieldPrices::registry(), new ConditionEvaluator(), paymentSettings: $this->paymentSettings, taxes: EuVatTaxes::quoter());
     }
 
     private function translator(): TranslatorInterface
@@ -183,30 +177,30 @@ final class ConditionConsumersTest extends TestCase
         ];
     }
 
-    private function wizard(): WizardForm
+    private function form(): Form
     {
-        $wizard = new WizardForm('wizard');
-        $wizard->setTitle('Registration');
-        $this->paymentSettings->save($wizard, new PaymentSettings(paymentMode: PaymentMode::Required, fixedAmount: '10.00'));
-        $first = new WizardStep('first');
-        $wizard->addStep($first);
+        $form = new Form('wizard');
+        $form->rename('Registration');
+        $this->paymentSettings->save($form, new PaymentSettings(paymentMode: PaymentMode::Online, fixedAmount: '10.00'));
+        $first = new Step('first');
+        $form->addStep($first);
         $this->field($first, 'gate', 'Gate', 'checkbox', 0);
-        $second = new WizardStep('second');
-        $second->setPosition(1);
-        $wizard->addStep($second);
+        $second = new Step('second');
+        $second->placeAt(1);
+        $form->addStep($second);
         $conditions = new ConditionSet(rules: [new ConditionRule(new ConditionFieldReference('first', 'gate'), ConditionOperator::IsChecked)]);
         $price = $this->field($second, 'paid', 'Extra', 'checkbox_with_price', 0);
-        $price->setBasePrice('7.00');
-        $price->getField()->setConfig([
+        $price->chargeBasePrice('7.00');
+        $price->getField()->configure([
             'price' => '50.00',
             'receiptLabel' => 'Extra',
         ]);
-        $price->setConditions($conditions);
-        $this->field($second, 'details', 'Details', 'text', 1)->setConditions($conditions);
-        $this->field($second, 'email', 'Email', 'email', 2)->setConditions($conditions);
-        $group = $this->field($second, 'people', 'People', 'wizard_repeatable_group', 3);
-        $group->setConditions($conditions);
-        $group->getField()->setConfig([
+        $price->showWhen($conditions);
+        $this->field($second, 'details', 'Details', 'text', 1)->showWhen($conditions);
+        $this->field($second, 'email', 'Email', 'email', 2)->showWhen($conditions);
+        $group = $this->field($second, 'people', 'People', 'repeatable_group', 3);
+        $group->showWhen($conditions);
+        $group->getField()->configure([
             'rowFields' => [[
                 'name' => 'name',
                 'label' => 'Name',
@@ -214,17 +208,17 @@ final class ConditionConsumersTest extends TestCase
             ]],
         ]);
 
-        return $wizard;
+        return $form;
     }
 
-    private function field(WizardStep $step, string $name, string $label, string $type, int $position): WizardStepField
+    private function field(Step $step, string $name, string $label, string $type, int $position): StepField
     {
-        $field = new WizardField($name);
-        $field->setName($name);
-        $field->setLabel($label);
-        $field->setType($type);
-        $link = new WizardStepField($step, $field);
-        $link->setPosition($position);
+        $field = new Field($name);
+        $field->rename($name);
+        $field->relabel($label);
+        $field->changeType($type);
+        $link = new StepField($step, $field);
+        $link->placeAt($position);
         $step->addStepField($link);
 
         return $link;

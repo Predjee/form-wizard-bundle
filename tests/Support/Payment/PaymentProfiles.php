@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Tests\Support\Payment;
+
+use Yiggle\Hive\Form\Application\Pricing\FormPrices;
+use Yiggle\Hive\Form\Application\Pricing\NullPriceCalculator;
+use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
+use Yiggle\Hive\Payment\Application\FormCharges;
+use Yiggle\Hive\Payment\Application\FormPaymentProfile;
+use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+
+/**
+ * Wires the payment profile with the charges it reads, as the container does.
+ */
+final class PaymentProfiles
+{
+    /**
+     * @param PriceCalculatorInterface $prices which field types carry a price; none by default
+     */
+    public static function of(FormPaymentSettingsRepositoryInterface $settings, PriceCalculatorInterface $prices = new NullPriceCalculator()): FormPaymentProfile
+    {
+        return new FormPaymentProfile($settings, self::charges($settings, $prices));
+    }
+
+    public static function charges(FormPaymentSettingsRepositoryInterface $settings, PriceCalculatorInterface $prices = new NullPriceCalculator()): FormCharges
+    {
+        return new FormCharges(new FormPrices($prices), $settings);
+    }
+}

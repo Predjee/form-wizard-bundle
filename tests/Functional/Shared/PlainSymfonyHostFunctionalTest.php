@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Shared;
+namespace Yiggle\Hive\Tests\Functional\Shared;
 
 use Doctrine\Migrations\DependencyFactory;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\HttpKernel\KernelInterface;
-use Yiggle\FormWizardBundle\Tests\Kernel\IsolatedKernel;
-use Yiggle\FormWizardBundle\Tests\Kernel\PlainSymfonyTestKernel;
+use Yiggle\Hive\Tests\Kernel\IsolatedKernel;
+use Yiggle\Hive\Tests\Kernel\PlainSymfonyTestKernel;
 
 /**
- * A fresh install works with the old recipe, the new recipe or no recipe at all (FW-814).
+ * A fresh install works with the old recipe, the new recipe or no recipe at all.
  */
 final class PlainSymfonyHostFunctionalTest extends TestCase
 {

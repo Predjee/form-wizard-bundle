@@ -36,12 +36,12 @@ use Symfony\Component\TypeInfo\Type\GenericType;
 use Symfony\Component\TypeInfo\Type\ObjectType;
 use Symfony\Component\TypeInfo\Type\WrappingTypeInterface;
 use Symfony\Component\TypeInfo\TypeResolver\TypeResolverInterface;
-use Yiggle\FormWizardBundle\YiggleFormWizardBundle;
+use Yiggle\Hive\YiggleHiveBundle;
 
 $root = dirname(__DIR__, 2);
 require $root . '/vendor/autoload.php';
 
-const BUNDLE_NAMESPACE = 'Yiggle\\FormWizardBundle\\';
+const BUNDLE_NAMESPACE = 'Yiggle\\Hive\\';
 
 if (class_exists(PHPUnit\Framework\TestCase::class)) {
     fwrite(STDERR, "The dev autoloader is active. Run `composer smoke-no-dev` instead.\n");
@@ -59,7 +59,7 @@ final class NoDevSmokeKernel extends Kernel implements CompilerPassInterface
         yield new FrameworkBundle();
         yield new TwigBundle();
         yield new DoctrineBundle();
-        yield new YiggleFormWizardBundle();
+        yield new YiggleHiveBundle();
     }
 
     #[\Override]
@@ -71,13 +71,13 @@ final class NoDevSmokeKernel extends Kernel implements CompilerPassInterface
     #[\Override]
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir() . '/fw_bundle/no_dev_smoke/cache';
+        return sys_get_temp_dir() . '/hive_bundle/no_dev_smoke/cache';
     }
 
     #[\Override]
     public function getLogDir(): string
     {
-        return sys_get_temp_dir() . '/fw_bundle/no_dev_smoke/logs';
+        return sys_get_temp_dir() . '/hive_bundle/no_dev_smoke/logs';
     }
 
     /**
@@ -111,9 +111,9 @@ final class NoDevSmokeKernel extends Kernel implements CompilerPassInterface
                 : [],
         ]);
 
-        $container->loadFromExtension('yiggle_form_wizard', [
+        $container->loadFromExtension('yiggle_hive', [
             'uploads' => [
-                'directory' => sys_get_temp_dir() . '/fw_bundle/no_dev_smoke/uploads',
+                'directory' => sys_get_temp_dir() . '/hive_bundle/no_dev_smoke/uploads',
             ],
         ]);
     }

@@ -1,0 +1,17 @@
+{% set locale = hive_form_locale(hiveForm) %}
+<turbo-stream action="update" target="hive-receipt-container">
+    <template>
+        {% include '@YiggleHive/pricing/flow/_receipt.html.twig' with { receipt: receipt, hiveForm: hiveForm } only %}
+    </template>
+</turbo-stream>
+<turbo-stream action="update" target="hive-receipt-container-mobile">
+    <template>{{ receipt.totalMinor|hive_money(receipt.currency, locale) }}</template>
+</turbo-stream>
+<turbo-stream action="update" target="hive-receipt-mobile-body">
+    <template>
+        {% include '@YiggleHive/pricing/flow/_receipt.html.twig' with { receipt: receipt, hiveForm: hiveForm, compact: true } only %}
+    </template>
+</turbo-stream>
+<turbo-stream action="update" target="hive-receipt-announcer">
+    <template>{{ 'yiggle_hive.form.receipt.total'|trans({}, 'yiggle_hive') }}: {{ receipt.totalMinor|hive_money(receipt.currency, locale) }}</template>
+</turbo-stream>

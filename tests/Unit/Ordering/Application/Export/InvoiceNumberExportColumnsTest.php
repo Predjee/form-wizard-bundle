@@ -1,0 +1,86 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Tests\Unit\Ordering\Application\Export;
+
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Translation\IdentityTranslator;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Ordering\Application\Export\InvoiceNumberExportColumns;
+use Yiggle\Hive\Ordering\Domain\Model\Invoice;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Tests\Support\Ordering\InMemoryInvoices;
+use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
+
+final class InvoiceNumberExportColumnsTest extends TestCase
+{
+    private InMemoryInvoices $invoices;
+
+    private Form $form;
+
+    #[\Override]
+    protected function setUp(): void
+    {
+        $this->invoices = new InMemoryInvoices();
+        $this->form = new Form('form');
+    }
+
+    public function testFormsWithoutInvoicesGetNoColumns(): void
+    {
+        self::assertSame([], $this->columns()->headers($this->form));
+        self::assertSame([], $this->columns()->cells($this->form, [$this->submission('a')]));
+    }
+
+    public function testEachSubmissionGetsItsInvoiceAndCreditNoteNumbers(): void
+    {
+        $paid = $this->submission('paid');
+        $refunded = $this->submission('refunded');
+        $open = $this->submission('open');
+        $this->issue($paid, '2027-00001');
+        $this->creditNote($this->issue($refunded, '2027-00002'), '2027-00003');
+
+        $columns = $this->columns();
+
+        self::assertSame(['yiggle_hive.commerce.csv.invoice_number', 'yiggle_hive.commerce.csv.credit_note_number'], $columns->headers($this->form));
+        self::assertSame([
+            'paid' => [
+                'yiggle_hive.commerce.csv.invoice_number' => '2027-00001',
+                'yiggle_hive.commerce.csv.credit_note_number' => '',
+            ],
+            'refunded' => [
+                'yiggle_hive.commerce.csv.invoice_number' => '2027-00002',
+                'yiggle_hive.commerce.csv.credit_note_number' => '2027-00003',
+            ],
+            'open' => [
+                'yiggle_hive.commerce.csv.invoice_number' => '',
+                'yiggle_hive.commerce.csv.credit_note_number' => '',
+            ],
+        ], $columns->cells($this->form, [$paid, $refunded, $open]));
+    }
+
+    private function columns(): InvoiceNumberExportColumns
+    {
+        return new InvoiceNumberExportColumns($this->invoices, new IdentityTranslator());
+    }
+
+    private function submission(string $uuid): Submission
+    {
+        $submission = new Submission($this->form, $uuid);
+
+        return $submission;
+    }
+
+    private function issue(Submission $submission, string $number, string $issuedAt = '2027-03-01'): Invoice
+    {
+        $invoice = Invoice::forOrder(InvoiceFixtures::order($submission), InvoiceFixtures::completeShop(), $number, new \DateTimeImmutable($issuedAt));
+        $this->invoices->issued[] = $invoice;
+
+        return $invoice;
+    }
+
+    private function creditNote(Invoice $invoice, string $number): void
+    {
+        $this->invoices->issued[] = Invoice::creditNoteFor($invoice, InvoiceFixtures::completeShop(), $number, 'refund-1', new \DateTimeImmutable('2027-04-01'));
+    }
+}

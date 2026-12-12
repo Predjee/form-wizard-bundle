@@ -1,0 +1,22 @@
+{% trans_default_domain 'yiggle_hive' %}
+<div class="{{ hive_class('status') }}" role="status">
+    <div class="{{ hive_class('status_card') }}">
+        <{{ hive_heading() }} class="{{ hive_class('status_title') }}">{{ hiveForm.completionMessages.successTitle ?: 'yiggle_hive.commerce.payment.success_title'|trans }}</{{ hive_heading() }}>
+        <div class="{{ hive_class('status_text') }}">
+            {{ hiveForm.completionMessages.successText ? hiveForm.completionMessages.successText|sanitize_html('yiggle_hive.admin_html') : 'yiggle_hive.commerce.payment.success_text'|trans }}
+        </div>
+
+        {% if hiveForm.showSummary and receipt is defined and receipt is not null and receipt.getTotalMinor > 0 %}
+            <div class="{{ hive_class('summary') }}">
+                <{{ hive_heading(1) }} class="{{ hive_class('summary_title') }}">{{ 'yiggle_hive.submission.flow.summary.details_title'|trans }}</{{ hive_heading(1) }}>
+                {% include '@YiggleHive/pricing/order_summary/_order_summary.html.twig' with { receipt: receipt, locale: hive_form_locale(hiveForm), showTitle: false } only %}
+            </div>
+        {% endif %}
+
+        {% if hiveForm.completionMessages.successLink.href|default(null) %}
+            <div class="{{ hive_class('status_actions') }}">
+                <sulu-link data-turbo-frame="_top" class="{{ hive_class('button_primary') }}" href="{{ hiveForm.completionMessages.successLink.href }}" type="button" />
+            </div>
+        {% endif %}
+    </div>
+</div>

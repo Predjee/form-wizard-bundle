@@ -5,25 +5,39 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminQueryInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionGateInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\DirectCompletionGate;
-use Yiggle\FormWizardBundle\Submission\Application\Export\SpreadsheetExportWriterInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionExportSourceInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Provider\WizardFormProviderInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Security\CaptchaVerifierInterface;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Captcha\TurnstileCaptchaVerifier;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\DoctrineWizardFormProvider;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Export\XlsxExportWriter;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Scheduler\PurgeExpiredSubmissionsHandler;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Scheduler\RetentionScheduleProvider;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Security\ReturnUrlService;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Website\WizardContentController;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Twig\Component\FormWizard;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityLogInterface;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminQueryInterface;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionAnswerSourceInterface;
+use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
+use Yiggle\Hive\Submission\Application\Completion\CompletionGateInterface;
+use Yiggle\Hive\Submission\Application\Completion\DirectCompletionGate;
+use Yiggle\Hive\Submission\Application\Export\SpreadsheetExportWriterInterface;
+use Yiggle\Hive\Submission\Application\Export\SubmissionExportSourceInterface;
+use Yiggle\Hive\Submission\Application\Provider\FormProviderInterface;
+use Yiggle\Hive\Submission\Application\Receipt\NoStoredReceipts;
+use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
+use Yiggle\Hive\Submission\Application\Security\CaptchaVerifierInterface;
+use Yiggle\Hive\Submission\Domain\Repository\FormDefinitionRecordsInterface;
+use Yiggle\Hive\Submission\Domain\Repository\ReservationRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\Infrastructure\Captcha\TurnstileCaptchaVerifier;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\DoctrineFormProvider;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\FormDefinitionRecords;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\ReservationRepository;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionRepository;
+use Yiggle\Hive\Submission\Infrastructure\Export\XlsxExportWriter;
+use Yiggle\Hive\Submission\Infrastructure\Scheduler\PurgeExpiredSubmissionsHandler;
+use Yiggle\Hive\Submission\Infrastructure\Scheduler\RetentionTasks;
+use Yiggle\Hive\Submission\Infrastructure\Security\ReturnUrlService;
+use Yiggle\Hive\Submission\Infrastructure\Sulu\Activity\SuluSubmissionActivityLog;
+use Yiggle\Hive\Submission\UserInterface\Controller\Website\FormContentController;
+use Yiggle\Hive\Submission\UserInterface\HttpCache\FormPageCacheLifetime;
+use Yiggle\Hive\Submission\UserInterface\Preview\PreviewPageResolverInterface;
+use Yiggle\Hive\Submission\UserInterface\Preview\SuluPreviewPageResolver;
+use Yiggle\Hive\Submission\UserInterface\Twig\Component\HiveForm;
 
 /*
- * Submission context: running a wizard, completion, capacity, retention, spam protection and the website theme.
+ * Submission context: running a form, completion, capacity, retention, spam protection and the website theme.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
     /**
@@ -32,6 +46,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
      *     capacity: array{reservation_minutes: int},
      *     retention: array{months: ?int, anonymize_paid: bool},
      *     theme: array{classes: array<string, mixed>, heading_level: int, page_template: ?string},
+     *     preview: array{template: ?string},
      *     spam_protection: array{
      *         honeypot: bool,
      *         min_seconds: int,
@@ -40,19 +55,21 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
      *         max_previews: int,
      *         max_customer_mails: int,
      *         max_discount_attempts: int,
+     *         max_vat_checks: int,
      *         captcha: array{provider: ?string, site_key: ?string, secret_key: ?string},
      *     },
      * } $config
      */
-    $config = $builder->getParameter('yiggle_form_wizard.config');
-    $builder->setParameter('yiggle_form_wizard.capacity.reservation_minutes', $config['capacity']['reservation_minutes']);
-    $builder->setParameter('yiggle_form_wizard.retention.months', $config['retention']['months']);
-    $builder->setParameter('yiggle_form_wizard.retention.anonymize_paid', $config['retention']['anonymize_paid']);
-    $builder->setParameter('yiggle_form_wizard.theme.classes', array_map(strval(...), $config['theme']['classes']));
-    $builder->setParameter('yiggle_form_wizard.theme.heading_level', $config['theme']['heading_level']);
-    $builder->setParameter('yiggle_form_wizard.theme.page_template', $config['theme']['page_template']);
-    foreach (['honeypot', 'min_seconds', 'max_completions', 'interval', 'max_previews', 'max_customer_mails', 'max_discount_attempts'] as $option) {
-        $builder->setParameter('yiggle_form_wizard.spam_protection.' . $option, $config['spam_protection'][$option]);
+    $config = $builder->getParameter('yiggle_hive.config');
+    $builder->setParameter('yiggle_hive.capacity.reservation_minutes', $config['capacity']['reservation_minutes']);
+    $builder->setParameter('yiggle_hive.retention.months', $config['retention']['months']);
+    $builder->setParameter('yiggle_hive.retention.anonymize_paid', $config['retention']['anonymize_paid']);
+    $builder->setParameter('yiggle_hive.theme.classes', array_map(strval(...), $config['theme']['classes']));
+    $builder->setParameter('yiggle_hive.theme.heading_level', $config['theme']['heading_level']);
+    $builder->setParameter('yiggle_hive.theme.page_template', $config['theme']['page_template']);
+    $builder->setParameter('yiggle_hive.preview.template', $config['preview']['template']);
+    foreach (['honeypot', 'min_seconds', 'max_completions', 'interval', 'max_previews', 'max_customer_mails', 'max_discount_attempts', 'max_vat_checks'] as $option) {
+        $builder->setParameter('yiggle_hive.spam_protection.' . $option, $config['spam_protection'][$option]);
     }
 
     $services = $container->services();
@@ -62,45 +79,70 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->autoconfigure();
 
     // Optional integrations and the Sulu parts have their own registration.
-    $services->load('Yiggle\\FormWizardBundle\\Submission\\', '../../src/Submission/')
+    $services->load('Yiggle\\Hive\\Submission\\', '../../src/Submission/')
         ->exclude([
+            __DIR__ . '/../../src/Submission/Application/Admin/Message/',
+            __DIR__ . '/../../src/Submission/Application/Admin/MessageHandler/',
             __DIR__ . '/../../src/Submission/Infrastructure/Captcha/',
             __DIR__ . '/../../src/Submission/Infrastructure/Scheduler/',
             __DIR__ . '/../../src/Submission/Infrastructure/Sulu/',
             __DIR__ . '/../../src/Submission/UserInterface/Controller/Admin/',
-            __DIR__ . '/../../src/Submission/UserInterface/Controller/Website/WizardContentController.php',
+            __DIR__ . '/../../src/Submission/UserInterface/Controller/Website/FormContentController.php',
+            __DIR__ . '/../../src/Submission/UserInterface/FieldType/AbstractFieldTypeHandler.php',
+            __DIR__ . '/../../src/Submission/UserInterface/HttpCache/',
+            __DIR__ . '/../../src/Submission/UserInterface/Preview/SuluPreviewPageResolver.php',
             __DIR__ . '/../../src/Submission/UserInterface/Twig/Component/',
         ]);
 
-    $services->alias(WizardFormProviderInterface::class, DoctrineWizardFormProvider::class)->public();
-    $services->alias(SubmissionAdminQueryInterface::class, WizardSubmissionRepository::class);
-    $services->alias(SubmissionExportSourceInterface::class, WizardSubmissionRepository::class);
+    $services->alias(FormProviderInterface::class, DoctrineFormProvider::class)->public();
+    $services->alias(SubmissionRepositoryInterface::class, SubmissionRepository::class);
+    $services->alias(FormDefinitionRecordsInterface::class, FormDefinitionRecords::class);
+    $services->alias(SubmissionAdminQueryInterface::class, SubmissionRepository::class);
+    $services->alias(SubmissionExportSourceInterface::class, SubmissionRepository::class);
+    $services->alias(SubmissionAnswerSourceInterface::class, SubmissionRepository::class);
     $services->alias(SpreadsheetExportWriterInterface::class, XlsxExportWriter::class);
+    $services->alias(ReservationRepositoryInterface::class, ReservationRepository::class);
 
     $services->get(ReturnUrlService::class)
-        ->arg('$uriSigner', service('yiggle_form_wizard.uri_signer'));
+        ->arg('$uriSigner', service('yiggle_hive.uri_signer'));
 
-    // Commerce replaces this alias with its payment gate.
+    // Payment replaces this alias with its payment gate.
     $services->alias(CompletionGateInterface::class, DirectCompletionGate::class);
+    // Ordering replaces this alias with its orders.
+    $services->alias(StoredReceiptsInterface::class, NoStoredReceipts::class);
 
     if ($config['enable_sulu']) {
         $services->load(
-            'Yiggle\\FormWizardBundle\\Submission\\UserInterface\\Controller\\Admin\\',
+            'Yiggle\\Hive\\Submission\\UserInterface\\Controller\\Admin\\',
             '../../src/Submission/UserInterface/Controller/Admin/'
         );
-        $services->load('Yiggle\\FormWizardBundle\\Submission\\Infrastructure\\Sulu\\', '../../src/Submission/Infrastructure/Sulu/');
+        $services->load('Yiggle\\Hive\\Submission\\Infrastructure\\Sulu\\', '../../src/Submission/Infrastructure/Sulu/');
+        // Admin writes are messages on Sulu's bus, which only exists with Sulu.
+        $services->load(
+            'Yiggle\\Hive\\Submission\\Application\\Admin\\MessageHandler\\',
+            '../../src/Submission/Application/Admin/MessageHandler/'
+        );
+        $services->alias(SubmissionActivityLogInterface::class, SuluSubmissionActivityLog::class);
 
-        $services->set(WizardContentController::class)
+        $services->set(FormPageCacheLifetime::class)
+            ->arg('$lifetimes', service('sulu_http_cache.cache_lifetime.request_store')->nullOnInvalid())
+            ->arg('$capacity', service(CapacityService::class)->nullOnInvalid())
+            ->arg('$reservationMinutes', param('yiggle_hive.capacity.reservation_minutes'));
+
+        $services->set(FormContentController::class)
             ->public()
             ->tag('controller.service_arguments');
+
+        $services->set(SuluPreviewPageResolver::class);
+        $services->alias(PreviewPageResolverInterface::class, SuluPreviewPageResolver::class);
     }
 
     if (class_exists(\Symfony\UX\TwigComponent\Attribute\AsTwigComponent::class)) {
-        $container->services()->set(FormWizard::class)->autoconfigure();
+        $container->services()->set(HiveForm::class)->autoconfigure();
     }
 
     if (interface_exists(\Symfony\Component\Scheduler\ScheduleProviderInterface::class)) {
-        $container->services()->set(RetentionScheduleProvider::class)->autoconfigure();
+        $container->services()->set(RetentionTasks::class)->autoconfigure();
         $container->services()->set(PurgeExpiredSubmissionsHandler::class)->autowire()->autoconfigure();
     }
 

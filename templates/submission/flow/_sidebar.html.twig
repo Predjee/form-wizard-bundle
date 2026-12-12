@@ -1,0 +1,14 @@
+{% trans_default_domain 'yiggle_hive' %}
+{% set hiveForm = hiveForm|default(null) %}
+<aside class="{{ hive_class('aside') }}">
+    <div class="{{ hive_class('aside_card') }}" id="hive-receipt-container">
+        {% include '@YiggleHive/pricing/flow/_receipt.html.twig' with { receipt: receipt, hiveForm: hiveForm } only %}
+    </div>
+</aside>
+
+{% include '@YiggleHive/pricing/flow/_receipt_mobile.html.twig' with { receipt: receipt, hiveForm: hiveForm } only %}
+
+{# Outside the aside and the mobile bar, so the new total is announced at every screen width. #}
+<p class="hive-sr-only" id="hive-receipt-announcer" aria-live="polite" aria-atomic="true">
+    {{- 'yiggle_hive.form.receipt.total'|trans }}: {{ receipt.totalMinor|hive_money(receipt.currency, hiveForm ? hive_form_locale(hiveForm) : null) -}}
+</p>

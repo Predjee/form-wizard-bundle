@@ -2,80 +2,91 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Export;
+namespace Yiggle\Hive\Submission\Application\Export;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
-use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
-use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptGroup;
-use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
-use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
+use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
+use Yiggle\Hive\Form\Application\Pricing\NoPaymentProfile;
+use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
+use Yiggle\Hive\Form\Domain\Condition\VisibilityMap;
+use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptGroup;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
+use Yiggle\Hive\Shared\Domain\Money\Currency;
+use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
+use Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts;
+use Yiggle\Hive\Submission\Domain\Answer\Answers;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
 
 /**
- * @internal Utility service used for exporting submission data.
+ * The submissions of a form as export rows: headers, one row per submission or per row of its repeatable groups,
+ * the extra columns of other contexts, and the amounts when the form costs money.
+ *
+ * @internal
  */
 final readonly class SubmissionCsvExporter
 {
-    private const string TRANSLATION_DOMAIN = 'yiggle_form_wizard';
+    private const string TRANSLATION_DOMAIN = 'yiggle_hive';
 
-    private const string CONTENT_BLOCK = 'content_block';
-
-    private const string REPEATABLE_GROUP = 'wizard_repeatable_group';
+    private ExportFieldCells $fieldCells;
 
     /**
      * @param iterable<SubmissionExportColumnsInterface> $columns
      */
     public function __construct(
-        private PriceCalculatorInterface $priceCalculator,
-        private FieldValueMapper $fieldValueMapper,
+        private SubmissionReceipts $receipts,
+        FieldValueMapper $fieldValueMapper,
         private TranslatorInterface $translator,
         private ConditionEvaluatorInterface $conditionEvaluator,
+        private FieldTypeRegistryInterface $fieldTypes,
         private string $translationDomain = self::TRANSLATION_DOMAIN,
-        private ?FileDownloadUrlGeneratorInterface $downloads = null,
-        private CommerceFeature $commerce = new CommerceFeature(true),
+        ?FileDownloadUrlGeneratorInterface $downloads = null,
+        private FormPaymentProfileInterface $payments = new NoPaymentProfile(),
         #[AutowireIterator(SubmissionExportColumnsInterface::TAG)]
         private iterable $columns = [],
     ) {
+        $this->fieldCells = new ExportFieldCells($fieldValueMapper, $translator, $this->trans(...), $downloads);
+    }
+
+    /**
+     * The questions of the form now and of the definitions the exported submissions were answered against.
+     *
+     * @param list<FormDefinition> $answeredAgainst newest first
+     */
+    public function questions(FormInterface $form, array $answeredAgainst): ExportQuestions
+    {
+        return ExportQuestions::of([FormDefinition::of($form), ...$answeredAgainst], $this->fieldTypes->takesAnswers(...));
     }
 
     /**
      * @return list<string>
      */
-    public function buildHeaders(WizardFormInterface $wizard): array
+    public function buildHeaders(FormInterface $form, ?ExportQuestions $questions = null): array
     {
-        $hasPayment = $this->commerce->collectsPayment($wizard);
-
         $headers = [
             $this->trans('submission.csv.date'),
-            $this->trans('submission.csv.reference_id'),
+            $this->trans('submission.csv.reference'),
         ];
 
-        if ($hasPayment) {
-            $headers[] = $this->trans('submission.csv.total_paid');
+        if ($this->payments->costsMoney($form)) {
+            $headers[] = $this->totalHeader($form);
             $headers[] = $this->trans('submission.csv.total_excl_vat');
             $headers[] = $this->trans('submission.csv.vat');
+        }
+        if ($this->payments->collectsPayment($form)) {
             $headers[] = $this->trans('submission.csv.status');
         }
         foreach ($this->columns as $columns) {
-            array_push($headers, ...$columns->headers($wizard));
+            array_push($headers, ...$columns->headers($form));
         }
 
-        foreach ($wizard->getSteps() as $step) {
-            foreach ($step->getStepFields() as $stepField) {
-                $field = $stepField->getField();
-                if ($field->getType() === self::CONTENT_BLOCK) {
-                    continue;
-                }
-                array_push($headers, ...$this->fieldColumns($field, $hasPayment));
-            }
+        foreach (($questions ?? $this->questions($form, []))->all() as [, $field]) {
+            array_push($headers, ...$this->fieldCells->columns($field, $this->payments->costsMoney($form)));
         }
 
         return $headers;
@@ -86,15 +97,15 @@ final readonly class SubmissionCsvExporter
      *
      * @return array<int, array<string, string>>
      */
-    public function rowsForSubmission(WizardFormInterface $wizard, WizardSubmissionInterface $submission): array
+    public function rowsForSubmission(FormInterface $form, SubmissionInterface $submission): array
     {
-        if ($this->commerce->collectsPayment($wizard) && $submission->getStatus() !== SubmissionStatus::Completed) {
+        if ($this->payments->collectsPayment($form) && $submission->getStatus() !== SubmissionStatus::Completed) {
             return [];
         }
 
         return array_map(
             static fn (array $row): array => array_map(self::formatCell(...), $row),
-            $this->exportRows($wizard, $submission, new SubmissionExportFilter()),
+            $this->exportRows($form, $submission, new SubmissionExportFilter()),
         );
     }
 
@@ -104,138 +115,32 @@ final readonly class SubmissionCsvExporter
      *
      * @return array<int, array<string, string|\DateTimeImmutable|ExportAmount>>
      */
-    public function exportRows(WizardFormInterface $wizard, WizardSubmissionInterface $submission, SubmissionExportFilter $filter): array
+    public function exportRows(FormInterface $form, SubmissionInterface $submission, SubmissionExportFilter $filter): array
     {
-        $hasPayment = $this->commerce->collectsPayment($wizard);
+        return iterator_to_array($this->exportBatch($form, [$submission], $filter, $this->questions($form, [$submission->getDefinition()])), false);
+    }
 
-        $data = $submission->getData();
-        $visibility = $this->conditionEvaluator->visibleFields($wizard, $data);
-        $data = $visibility->filter($data);
-
-        $allowedRows = $filter->matchingRows($this->conditionEvaluator, $data);
-        if ($allowedRows === false) {
-            return [];
-        }
-
-        /** @var ReceiptGroup[] $grouped */
-        $grouped = [];
-        $receipt = null;
-
-        if ($hasPayment) {
-            $receipt = $this->priceCalculator->getReceipt($wizard, $data);
-            $grouped = $receipt->getGroupedLines();
-        }
-
-        $staticRow = [
-            $this->trans('submission.csv.date') => $submission->getCreatedAt(),
-            $this->trans('submission.csv.reference_id') => $submission->getUuid(),
-        ];
-
-        if ($hasPayment && $receipt !== null) {
-            $staticRow[$this->trans('submission.csv.total_paid')] = new ExportAmount($receipt->getTotalCents());
-            $staticRow[$this->trans('submission.csv.total_excl_vat')] = new ExportAmount($receipt->getSubtotalCents());
-            $staticRow[$this->trans('submission.csv.vat')] = new ExportAmount($receipt->getVatCents());
-            $staticRow[$this->trans('submission.csv.status')] = $this->trans('submission.status.' . $submission->getStatus()->value);
-        }
+    /**
+     * The rows of a batch of submissions, in order. Extra columns are looked up once for the whole batch.
+     *
+     * @param list<SubmissionInterface> $submissions
+     *
+     * @return \Generator<int, array<string, string|\DateTimeImmutable|ExportAmount>>
+     */
+    public function exportBatch(FormInterface $form, array $submissions, SubmissionExportFilter $filter, ExportQuestions $questions): \Generator
+    {
+        $extraCells = [];
         foreach ($this->columns as $columns) {
-            $staticRow = [...$staticRow, ...$columns->cells($wizard, $submission)];
-        }
-
-        /** @var array<int, array<string, string|ExportAmount>> $nestedRows */
-        $nestedRows = [];
-
-        foreach ($wizard->getSteps() as $step) {
-            /** @var array<string, mixed> $stepData */
-            $stepData = $data[$step->getUuid()] ?? [];
-
-            foreach ($step->getStepFields() as $sf) {
-                $field = $sf->getField();
-                if ($field->getType() === self::CONTENT_BLOCK) {
-                    continue;
-                }
-                $name = $field->getName();
-
-                /** @var array{
-                 *   rowFields?: array<int, array{name: string, label?: string, options?: array<int, mixed>}>,
-                 *   options?: array<int, mixed>,
-                 *   yesLabel?: string,
-                 *   noLabel?: string,
-                 *   receiptLabelYes?: string,
-                 *   receiptLabelNo?: string
-                 * } $cfg
-                 */
-                $cfg = $field->getConfig();
-
-                if (! $visibility->isVisible($step->getUuid(), $name)) {
-                    foreach ($this->fieldColumns($field, $hasPayment) as $column) {
-                        $staticRow[$column] = '';
-                    }
-                    continue;
-                }
-                $val = $stepData[$name] ?? null;
-                $lbl = $field->getLabel() ?: $name;
-
-                if ($field->getType() === self::REPEATABLE_GROUP && is_array($val)) {
-                    $receiptGroup = null;
-
-                    if ($hasPayment) {
-                        foreach ($grouped as $group) {
-                            if ($group->key === $name) {
-                                $receiptGroup = $group;
-                                break;
-                            }
-                        }
-                    }
-
-                    foreach (array_values($val) as $idx => $entry) {
-                        $itemTitle = '# ' . ($idx + 1);
-
-                        foreach ($cfg['rowFields'] ?? [] as $rf) {
-                            $col = $this->columnName($lbl, $rf['label'] ?? $rf['name']);
-                            $options = is_array($rf['options'] ?? null) ? $rf['options'] : [];
-
-                            $nestedRows[$idx][$col] = $this->translateValue(
-                                $this->fieldValueMapper->mapFromConfig(
-                                    $entry[$rf['name']] ?? null,
-                                    $rf,
-                                    $options,
-                                )
-                            );
-                        }
-
-                        if ($hasPayment && $receiptGroup !== null) {
-                            $column = $this->columnName($lbl, $this->trans('submission.csv.row_price'));
-                            $nestedRows[$idx][$column] = new ExportAmount($receiptGroup->itemTotalCents($itemTitle));
-                        }
-                    }
-                } elseif ($field->getType() === 'file_upload') {
-                    $staticRow[$lbl] = implode(', ', array_map(
-                        fn (FileReference $file): string => trim($file->name . ' ' . ($this->downloads?->generate($submission->getUuid(), $file->id) ?? '')),
-                        FileReference::listFrom($val),
-                    ));
-                } else {
-                    $options = is_array($cfg['options'] ?? null) ? $cfg['options'] : [];
-
-                    $staticRow[$lbl] = $this->translateValue(
-                        $this->fieldValueMapper->mapFromConfig($val, $cfg, $options)
-                    );
-                }
+            foreach ($columns->cells($form, $submissions) as $uuid => $cells) {
+                $extraCells[$uuid] = [...$extraCells[$uuid] ?? [], ...$cells];
             }
         }
 
-        if ($allowedRows !== null) {
-            $nestedRows = array_intersect_key($nestedRows, array_flip($allowedRows));
-            if ($nestedRows === []) {
-                return [];
-            }
-        }
+        $storedReceipts = $this->payments->costsMoney($form) ? $this->receipts->storedOf($submissions) : [];
 
-        return empty($nestedRows)
-            ? [$staticRow]
-            : array_map(
-                static fn (array $row): array => array_merge($staticRow, $row),
-                $nestedRows
-            );
+        foreach ($submissions as $submission) {
+            yield from $this->rowsOf($form, $submission, $filter, $questions, $extraCells[$submission->getUuid()] ?? [], $storedReceipts);
+        }
     }
 
     public static function formatCell(string|\DateTimeImmutable|ExportAmount $value): string
@@ -248,47 +153,109 @@ final readonly class SubmissionCsvExporter
     }
 
     /**
-     * The export columns of one field: its label, or one column per row field (plus the row price) for a
-     * repeatable group.
+     * The rows of one submission: one row of its answers, or one per row of its repeatable groups with the answers
+     * repeated on each.
      *
-     * @return list<string>
+     * @param array<string, string> $extraCells
+     * @param array<string, ReceiptInterface> $storedReceipts
+     *
+     * @return array<int, array<string, string|\DateTimeImmutable|ExportAmount>>
      */
-    private function fieldColumns(WizardField $field, bool $hasPayment): array
+    private function rowsOf(FormInterface $form, SubmissionInterface $submission, SubmissionExportFilter $filter, ExportQuestions $questions, array $extraCells, array $storedReceipts): array
     {
-        $label = $field->getLabel() ?: $field->getName();
-        if ($field->getType() !== self::REPEATABLE_GROUP) {
-            return [$label];
+        $costsMoney = $this->payments->costsMoney($form);
+        $visibility = $this->conditionEvaluator->visibleFields($submission->answeredForm($form), $submission->getData());
+        $data = $visibility->filter($submission->getData());
+
+        $allowedRows = $filter->matchingRows($this->conditionEvaluator, $data);
+        if ($allowedRows === false) {
+            return [];
         }
 
-        /** @var array{rowFields?: array<int, array{name: string, label?: string}>} $config */
-        $config = $field->getConfig();
-        $columns = array_map(
-            fn (array $rowField): string => $this->columnName($label, $rowField['label'] ?? $rowField['name']),
-            array_values($config['rowFields'] ?? []),
-        );
-        if ($hasPayment) {
-            $columns[] = $this->columnName($label, $this->trans('submission.csv.row_price'));
+        $receipt = $costsMoney ? $this->receipts->of($submission, $data, $storedReceipts) : null;
+        [$answers, $groupRows] = $this->answerCells($questions, $submission, $visibility, $data, $receipt, $costsMoney);
+        $row = [...$this->summaryCells($form, $submission, $receipt), ...$extraCells, ...$answers];
+
+        if ($allowedRows !== null) {
+            $groupRows = array_intersect_key($groupRows, array_flip($allowedRows));
+            if ($groupRows === []) {
+                return [];
+            }
         }
 
-        return $columns;
+        return $groupRows === []
+            ? [$row]
+            : array_map(static fn (array $groupRow): array => array_merge($row, $groupRow), $groupRows);
     }
 
-    private function columnName(string $fieldLabel, string $subLabel): string
+    /**
+     * The answer cells of one submission under the export's columns, and the cells of each repeated row apart. A
+     * question the submission's definition lacks, or one the person never saw, stays empty.
+     *
+     * @param array<string, mixed> $data the visible answers by step
+     *
+     * @return array{array<string, string|\DateTimeImmutable|ExportAmount>, array<int, array<string, string|ExportAmount>>}
+     */
+    private function answerCells(ExportQuestions $questions, SubmissionInterface $submission, VisibilityMap $visibility, array $data, ?ReceiptInterface $receipt, bool $costsMoney): array
     {
-        return sprintf('%s - %s', $fieldLabel, $subLabel);
+        $answers = [];
+        foreach (Answers::of($submission->getDefinition(), $data, $this->fieldTypes->takesAnswers(...)) as $answer) {
+            $answers[$answer->field->uuid] = $answer;
+        }
+
+        $cells = [];
+        $groupRows = [];
+        foreach ($questions->all() as [, $column]) {
+            $answer = $answers[$column->uuid] ?? null;
+            if ($answer === null || ! $visibility->isVisible($answer->stepUuid, $answer->field->name)) {
+                $cells = [...$cells, ...$this->fieldCells->hidden($column, $costsMoney)];
+                continue;
+            }
+
+            if (ExportFieldCells::isGroupAnswer($answer)) {
+                $rows = $answer->value;
+                $groupRows = array_replace_recursive($groupRows, $this->fieldCells->groupRows($column, $answer->field, $rows, $receipt === null ? null : self::group($receipt, $answer->field->name), Currency::of($receipt?->getCurrency() ?? $submission->getCurrency())));
+            } else {
+                $cells = [...$cells, ...$this->fieldCells->answer($column, $answer, $submission)];
+            }
+        }
+
+        return [$cells, $groupRows];
     }
 
-    private function translateValue(mixed $value): string
+    /**
+     * When it was sent, its reference, and with prices the amounts and, when paid online, the status.
+     *
+     * @return array<string, string|\DateTimeImmutable|ExportAmount>
+     */
+    private function summaryCells(FormInterface $form, SubmissionInterface $submission, ?ReceiptInterface $receipt): array
     {
-        if ($value instanceof TranslatableInterface) {
-            return $value->trans($this->translator);
+        $cells = [
+            $this->trans('submission.csv.date') => $submission->getCreatedAt(),
+            $this->trans('submission.csv.reference') => $submission->getReference(),
+        ];
+        if ($receipt !== null) {
+            $currency = Currency::of($receipt->getCurrency());
+            $cells[$this->totalHeader($form)] = new ExportAmount($receipt->getTotalMinor(), $currency);
+            $cells[$this->trans('submission.csv.total_excl_vat')] = new ExportAmount($receipt->getSubtotalMinor(), $currency);
+            $cells[$this->trans('submission.csv.vat')] = new ExportAmount($receipt->getVatMinor(), $currency);
+        }
+        if ($this->payments->collectsPayment($form)) {
+            $cells[$this->trans('submission.csv.status')] = $this->trans('submission.status.' . $submission->getStatus()->value);
         }
 
-        if (is_array($value)) {
-            return implode(', ', array_map($this->translateValue(...), $value));
+        return $cells;
+    }
+
+    private static function group(ReceiptInterface $receipt, string $key): ?ReceiptGroup
+    {
+        foreach ($receipt->getGroupedLines() as $group) {
+            if ($group->key === $key) {
+                return $group;
+            }
         }
 
-        return (string) $value;
+        return null;
     }
 
     private function trans(string $id): string
@@ -298,5 +265,13 @@ final readonly class SubmissionCsvExporter
             [],
             $this->translationDomain
         );
+    }
+
+    /**
+     * Paid online, the total is what was paid; paid in cash or by transfer, it is what is owed.
+     */
+    private function totalHeader(FormInterface $form): string
+    {
+        return $this->trans($this->payments->collectsPayment($form) ? 'submission.csv.total_paid' : 'submission.csv.total');
     }
 }

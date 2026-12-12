@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Locale;
+namespace Yiggle\Hive\Form\Application\Locale;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Translation\LocaleSwitcher;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * Runs work for a form in the form's language (ADR 001), so mails, receipts and webhook labels rendered
+ * Runs work for a form in the form's language, so mails, receipts and webhook labels rendered
  * outside the frontend request do not fall back to whatever locale the worker or admin happens to have.
  *
  * @internal
@@ -23,7 +23,7 @@ final readonly class FormLocale
     ) {
     }
 
-    public function of(WizardFormInterface $form): string
+    public function of(FormInterface $form): string
     {
         return $form->getLocale() ?? $this->defaultLocale;
     }
@@ -34,7 +34,7 @@ final readonly class FormLocale
      * @param callable(): T $callback
      * @return T
      */
-    public function run(WizardFormInterface $form, callable $callback): mixed
+    public function run(FormInterface $form, callable $callback): mixed
     {
         return $this->switcher->runWithLocale($this->of($form), static fn (): mixed => $callback());
     }

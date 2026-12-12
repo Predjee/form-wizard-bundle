@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Processing\UserInterface\Controller\Admin;
+namespace Yiggle\Hive\Processing\UserInterface\Controller\Admin;
 
 use Psr\Clock\ClockInterface;
 use Sulu\Component\Security\SecuredControllerInterface;
@@ -14,16 +14,17 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Message\SendStatusMail;
-use Yiggle\FormWizardBundle\Mail\Application\MessageHandler\SendConfirmationMailsHandler;
-use Yiggle\FormWizardBundle\Processing\Application\Admin\ProcessingAdminKeys;
-use Yiggle\FormWizardBundle\Processing\Application\Monitoring\ProcessingOverviewBuilder;
-use Yiggle\FormWizardBundle\Processing\Application\Query\ProcessingQueryInterface;
-use Yiggle\FormWizardBundle\Processing\Application\Queue\FailedMessage;
-use Yiggle\FormWizardBundle\Processing\Application\Queue\MessageQueueInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Notification\Application\Mail\Confirmation\ConfirmationDelivery;
+use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
+use Yiggle\Hive\Processing\Application\Admin\ProcessingActivityLogInterface;
+use Yiggle\Hive\Processing\Application\Admin\ProcessingAdminKeys;
+use Yiggle\Hive\Processing\Application\Monitoring\ProcessingOverviewBuilder;
+use Yiggle\Hive\Processing\Application\Query\ProcessingQueryInterface;
+use Yiggle\Hive\Processing\Application\Queue\FailedMessage;
+use Yiggle\Hive\Processing\Application\Queue\MessageQueueInterface;
+use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
  * Technical view on the background processing: queue, consumer, failed messages and confirmations that never went out.
@@ -31,7 +32,7 @@ use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionReposit
  *
  * @internal
  */
-#[Route('/admin/api/fw/processing')]
+#[Route('/admin/api/hive/processing')]
 final class ProcessingAdminController extends AbstractController implements SecuredControllerInterface
 {
     private const int LIST_LIMIT = 100;
@@ -42,23 +43,24 @@ final class ProcessingAdminController extends AbstractController implements Secu
         private readonly ProcessingOverviewBuilder $overview,
         private readonly MessageQueueInterface $queue,
         private readonly ProcessingQueryInterface $processing,
-        private readonly WizardSubmissionRepositoryInterface $submissions,
+        private readonly SubmissionRepositoryInterface $submissions,
         private readonly TranslatorInterface $translator,
+        private readonly ProcessingActivityLogInterface $activity,
         private readonly ClockInterface $clock = new NativeClock(),
     ) {
     }
 
-    #[Route('', name: 'fw_processing_overview', methods: ['GET'])]
+    #[Route('', name: 'hive_processing_overview', methods: ['GET'])]
     public function overview(): JsonResponse
     {
         return new JsonResponse($this->overview->build($this->clock->now()));
     }
 
-    #[Route('/failed-messages', name: 'fw_processing_failed_messages', methods: ['GET'])]
+    #[Route('/failed-messages', name: 'hive_processing_failed_messages', methods: ['GET'])]
     public function failedMessages(Request $request): JsonResponse
     {
         $messages = $this->queue->failedMessages(self::LIST_LIMIT) ?? [];
-        $forms = $this->formTitles(array_values(array_filter(array_map(
+        $submissions = $this->submissionsByUuid(array_values(array_filter(array_map(
             static fn (FailedMessage $message): ?string => $message->submissionUuid,
             $messages,
         ))));
@@ -69,8 +71,10 @@ final class ProcessingAdminController extends AbstractController implements Secu
                 'id' => $message->id,
                 'failedAt' => $message->failedAt?->format(\DATE_ATOM),
                 'message' => $this->messageLabel($message, $locale),
-                'form' => $message->submissionUuid !== null ? ($forms[$message->submissionUuid] ?? $this->trans('yiggle_form_wizard.processing.submission_gone', $locale)) : null,
-                'reference' => $message->submissionUuid,
+                'form' => $message->submissionUuid !== null
+                    ? ($submissions[$message->submissionUuid]?->getForm()->getTitle() ?? $this->trans('yiggle_hive.processing.submission_gone', $locale))
+                    : null,
+                'reference' => $message->submissionUuid !== null ? $submissions[$message->submissionUuid]?->getReference() : null,
                 'error' => $message->error,
                 'errorClass' => $message->errorClass,
                 'retries' => $message->retries,
@@ -79,17 +83,19 @@ final class ProcessingAdminController extends AbstractController implements Secu
         ));
     }
 
-    #[Route('/failed-messages/{id}', name: 'fw_processing_failed_message', methods: ['DELETE'])]
+    #[Route('/failed-messages/{id}', name: 'hive_processing_failed_message', methods: ['DELETE'])]
     public function removeFailedMessage(string $id): Response
     {
         if (! $this->queue->remove($id)) {
             throw new NotFoundHttpException();
         }
 
+        $this->activity->failedMessageRemoved($id);
+
         return new Response(null, Response::HTTP_NO_CONTENT);
     }
 
-    #[Route('/failed-messages/{id}/retry', name: 'fw_processing_failed_message_retry', methods: ['POST'])]
+    #[Route('/failed-messages/{id}/retry', name: 'hive_processing_failed_message_retry', methods: ['POST'])]
     public function retryFailedMessage(string $id, Request $request): JsonResponse
     {
         if (! $this->queue->retry($id)) {
@@ -97,26 +103,27 @@ final class ProcessingAdminController extends AbstractController implements Secu
         }
 
         return new JsonResponse([
-            'message' => $this->trans('yiggle_form_wizard.processing.retry.queued', $request->getLocale()),
+            'message' => $this->trans('yiggle_hive.processing.retry.queued', $request->getLocale()),
         ]);
     }
 
-    #[Route('/unconfirmed', name: 'fw_processing_unconfirmed', methods: ['GET'])]
+    #[Route('/unconfirmed', name: 'hive_processing_unconfirmed', methods: ['GET'])]
     public function unconfirmed(Request $request): JsonResponse
     {
         $before = ProcessingOverviewBuilder::unconfirmedBefore($this->clock->now());
-        $items = $this->processing->findUnconfirmed(SendConfirmationMailsHandler::TYPE, $before, self::LIST_LIMIT);
+        $items = $this->processing->findUnconfirmed(ConfirmationDelivery::TYPES, $before, self::LIST_LIMIT);
         $locale = $request->getLocale();
 
         return $this->collection(
             ProcessingAdminKeys::RESOURCE_KEY_UNCONFIRMED,
-            array_map(fn (WizardSubmissionInterface $submission): array => [
+            array_map(fn (SubmissionInterface $submission): array => [
                 'id' => $submission->getUuid(),
+                'reference' => $submission->getReference(),
                 'createdAt' => $submission->getCreatedAt()->format(\DATE_ATOM),
                 'form' => $submission->getForm()->getTitle(),
-                'status' => $this->translator->trans('yiggle_form_wizard.submission.status.' . $submission->getStatus()->value, [], 'yiggle_form_wizard', $locale),
+                'status' => $this->translator->trans('yiggle_hive.submission.status.' . $submission->getStatus()->value, [], 'yiggle_hive', $locale),
             ], $items),
-            $this->processing->countUnconfirmed(SendConfirmationMailsHandler::TYPE, $before),
+            $this->processing->countUnconfirmed(ConfirmationDelivery::TYPES, $before),
         );
     }
 
@@ -135,27 +142,25 @@ final class ProcessingAdminController extends AbstractController implements Secu
     private function messageLabel(FailedMessage $message, string $locale): string
     {
         return match ($message->messageClass) {
-            ProcessSubmission::class => $this->trans('yiggle_form_wizard.processing.message.confirmation', $locale),
-            SendStatusMail::class => $this->trans('yiggle_form_wizard.processing.message.' . ($message->mailType ?? 'status_mail'), $locale),
+            ProcessSubmission::class => $this->trans('yiggle_hive.processing.message.confirmation', $locale),
+            SendStatusMail::class => $this->trans('yiggle_hive.processing.message.' . ($message->mailType ?? 'status_mail'), $locale),
             default => $message->messageClass,
         };
     }
 
     /**
      * @param list<string> $uuids
-     * @return array<string, string> form title per submission uuid
+     *
+     * @return array<string, SubmissionInterface|null> by uuid, null for a submission that no longer exists
      */
-    private function formTitles(array $uuids): array
+    private function submissionsByUuid(array $uuids): array
     {
-        $titles = [];
+        $submissions = [];
         foreach (array_unique($uuids) as $uuid) {
-            $submission = $this->submissions->findByUuid($uuid);
-            if ($submission !== null) {
-                $titles[$uuid] = $submission->getForm()->getTitle();
-            }
+            $submissions[$uuid] = $this->submissions->findByUuid($uuid);
         }
 
-        return $titles;
+        return $submissions;
     }
 
     /**

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\Form\Condition;
+namespace Yiggle\Hive\Submission\UserInterface\Form\Condition;
 
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionFieldReference;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
+use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 
 /**
  * @internal Builds the row attributes the condition Stimulus controller reads.
@@ -26,7 +26,7 @@ final readonly class ConditionRowAttributes
      * @param array<string, array<string, mixed>> $visibleAnswers
      * @return array<string, string|bool>
      */
-    public function build(string $stepUuid, WizardStepField $stepField, array $visibleAnswers, bool $hidden): array
+    public function build(string $stepUuid, StepField $stepField, array $visibleAnswers, bool $hidden): array
     {
         return $this->forField($stepUuid, $stepField->getField()->getName(), $stepField->getConditions(), $visibleAnswers, $hidden);
     }
@@ -39,7 +39,7 @@ final readonly class ConditionRowAttributes
     {
         return [
             ...$this->forField(ConditionFieldReference::CURRENT_ROW, $name, $conditions, $this->withoutStep($visibleAnswers, $stepUuid), $hidden),
-            'data-yw-condition-row' => true,
+            'data-hive-condition-row' => true,
         ];
     }
 
@@ -59,7 +59,6 @@ final readonly class ConditionRowAttributes
             }
 
             try {
-                /** @var array<string, mixed> $data */
                 $data = $option['conditions'];
                 $conditions = ConditionSet::fromArray($data);
             } catch (\InvalidArgumentException) {
@@ -67,7 +66,7 @@ final readonly class ConditionRowAttributes
             }
 
             $attributes[(string) $option['value']] = [
-                'data-yw-option-condition' => $this->encode($ownStep, $conditions, $visibleAnswers),
+                'data-hive-option-condition' => $this->encode($ownStep, $conditions, $visibleAnswers),
             ];
         }
 
@@ -110,12 +109,12 @@ final readonly class ConditionRowAttributes
     private function forField(string $stepUuid, string $name, ?ConditionSet $conditions, array $visibleAnswers, bool $hidden): array
     {
         $attributes = [
-            'data-yw-condition-step' => $stepUuid,
-            'data-yw-condition-name' => $name,
+            'data-hive-condition-step' => $stepUuid,
+            'data-hive-condition-name' => $name,
         ];
 
         if ($conditions !== null) {
-            $attributes['data-yw-condition'] = $this->encode($stepUuid, $conditions, $visibleAnswers);
+            $attributes['data-hive-condition'] = $this->encode($stepUuid, $conditions, $visibleAnswers);
         }
 
         if ($hidden) {

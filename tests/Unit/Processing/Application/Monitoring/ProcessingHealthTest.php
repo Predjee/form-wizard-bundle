@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Processing\Application\Monitoring;
+namespace Yiggle\Hive\Tests\Unit\Processing\Application\Monitoring;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Processing\Application\Monitoring\ProcessingHealth;
-use Yiggle\FormWizardBundle\Processing\Application\Monitoring\ProcessingSnapshot;
-use Yiggle\FormWizardBundle\Processing\Application\Monitoring\Signal;
-use Yiggle\FormWizardBundle\Processing\Application\Monitoring\SignalStatus;
+use Yiggle\Hive\Processing\Application\Monitoring\ProcessingHealth;
+use Yiggle\Hive\Processing\Application\Monitoring\ProcessingSnapshot;
+use Yiggle\Hive\Processing\Application\Monitoring\Signal;
+use Yiggle\Hive\Processing\Application\Monitoring\SignalStatus;
 
 final class ProcessingHealthTest extends TestCase
 {

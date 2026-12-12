@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Form\Infrastructure\Sulu\Content;
+
+use Sulu\Content\Application\ResourceLoader\Loader\ResourceLoaderInterface;
+use Yiggle\Hive\Form\Application\Content\FormContentKeys;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
+
+/**
+ * @internal
+ */
+final readonly class FormResourceLoader implements ResourceLoaderInterface
+{
+    public const string RESOURCE_LOADER_KEY = FormContentKeys::RESOURCE_LOADER;
+
+    public function __construct(
+        private FormRepositoryInterface $formRepository,
+    ) {
+    }
+
+    #[\Override]
+    public function load(array $ids, ?string $locale, array $params = []): array
+    {
+        $cleanIds = array_map(static fn (int|string $id): string => (string) $id, array_values($ids));
+
+        if (empty($cleanIds)) {
+            return [];
+        }
+
+        $results = $this->formRepository->findByUuids($cleanIds);
+
+        $mappedResults = [];
+        foreach ($results as $form) {
+            $mappedResults[$form->getUuid()] = $form;
+        }
+
+        return $mappedResults;
+    }
+
+    #[\Override]
+    public static function getKey(): string
+    {
+        return self::RESOURCE_LOADER_KEY;
+    }
+}

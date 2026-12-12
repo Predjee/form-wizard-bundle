@@ -1,0 +1,201 @@
+yiggle_hive:
+  tax:
+    name:
+      vat: Btw
+      tax: Belasting
+    number:
+      vat: Btw-nummer
+      tax: Belastingnummer
+    in_sentence:
+      vat: btw
+      tax: belasting
+  form:
+    validation:
+      age:
+        min: 'De minimale leeftijd is %age% jaar.'
+        max: 'De maximale leeftijd is %age% jaar.'
+      repeatable_group:
+        exact_rows: 'Voeg precies {{ limit }} rijen toe.'
+        min_rows: 'Voeg minimaal {{ limit }} rijen toe.'
+        max_rows: 'Voeg maximaal {{ limit }} rijen toe.'
+      tel_format: 'Ongeldige telefoonnummerformaat'
+      email_format: 'Ongeldige e-mailadresformaat'
+      date:
+        min: 'Datum moet na'
+        max: 'Datum moet voor'
+      range:
+        between: 'Vul een waarde in van {{ min }} tot en met {{ max }}'
+        min: 'Minimum moet groter zijn dan'
+        max: 'Maximum moet kleiner zijn dan'
+    choice:
+      select_option: 'Maak je keuze...'
+    country:
+      select: 'Kies een land...'
+    receipt:
+      checkbox_label: Ja
+      radio_yes: Ja
+      radio_no: Nee
+      title: Overzicht
+      total: Totaal
+      empty: 'Nog niets toegevoegd.'
+      mobile_toggle: Overzicht
+      subtotal: 'Subtotaal excl. %name%'
+      tax_rate: '%name% %rate%%'
+      tax_exempt: '%name%: vrijgesteld'
+    order_summary:
+      tax_rate_country: '%name% %rate%% (%country%)'
+      vat_reverse_charge: 'Btw verlegd'
+      reverse_charge_note: 'Btw verlegd: je draagt de btw af in je eigen land.'
+      notice:
+        vat_number_checking: 'Je btw-nummer wordt gecontroleerd…'
+        vat_number_invalid: 'Dit btw-nummer kon niet worden bevestigd, dus rekenen we btw. Controleer het nummer of ga verder als particulier.'
+        sold_out: 'Een van je keuzes is uitverkocht. Kies iets anders om verder te gaan.'
+        sold_out_named: '%item% is uitverkocht. Kies iets anders om verder te gaan.'
+        price_changed: 'Een prijs is gewijzigd sinds je deze pagina opende. Controleer het totaal voordat je verdergaat.'
+    value:
+      'yes': Ja
+      'no': Nee
+  submission:
+    preview:
+      title: 'Voorbeeld: %title%'
+      label: 'Voorbeeld'
+      notice: 'Zo zien bezoekers het formulier. Niets wat je invult wordt opgeslagen of verstuurd.'
+    validation:
+      rate_limited: 'Er zijn vanaf deze verbinding te veel inschrijvingen verstuurd. Probeer het later opnieuw.'
+      captcha: 'Bevestig dat je geen robot bent en probeer het opnieuw.'
+      option_unavailable: 'Deze keuze is niet beschikbaar bij je eerdere antwoorden.'
+      required: 'Dit veld is verplicht.'
+    flow:
+      prev: Vorige
+      next: Volgende
+      finish: Verzenden
+      reset: 'Opnieuw beginnen'
+      row_label: Rij
+      row_add: 'Rij toevoegen'
+      progress: 'Voortgang: stap %current% van %count%'
+      step_done: 'Afgerond:'
+      step_announcement: 'Stap %current% van %count%: %title%'
+      error_summary: 'Controleer deze antwoorden'
+      remove_row: 'Verwijder rij'
+      summary:
+        details_title: Details
+    capacity:
+      closed_title: 'De inschrijving is gesloten'
+      closed_text: 'Je kunt je hiervoor niet meer inschrijven.'
+      full_title: Volgeboekt
+      full_text: 'Alle plekken zijn bezet.'
+      option_full: 'Deze keuze is vol. Kies een andere.'
+      option_full_label: vol
+      option_full_on_step: 'Een van je keuzes bij "%step%" is net uitverkocht. Ga terug naar die stap om een andere te kiezen.'
+      sold_out_title: Uitverkocht
+      sold_out_text: 'De plekken die je koos zijn bezet terwijl je betaling openstond. Er is niets afgeschreven.'
+    csv:
+      status: Status
+      date: Indiendatum
+      reference: Referentie
+      total: 'Totaal'
+      total_paid: 'Totaal Betaald'
+      total_excl_vat: 'Totaal excl. belasting'
+      vat: Belasting
+      row_price: 'Regel Prijs'
+    status:
+      submitted: Ingediend
+      awaiting_payment: 'Wacht op betaling'
+      completed: Afgerond
+      cancelled: Geannuleerd
+  commerce:
+    validation:
+      discount_invalid: 'Deze kortingscode is niet geldig.'
+      discount_rate_limited: 'Er zijn te veel kortingscodes geprobeerd. Probeer het later opnieuw.'
+      tax_id_format: 'Vul een geldig belastingnummer in. Een btw-nummer in de EU begint met de landcode (bijvoorbeeld BE0123456789).'
+      tax_id_unknown: 'Dit btw-nummer is niet bekend in het EU-btw-register (VIES). Controleer het nummer.'
+    discount_code:
+      label: Kortingscode
+      help: 'Heb je een kortingscode? Vul die hier in.'
+    receipt:
+      discount: 'Korting (%code%)'
+    mail:
+      pay_now: 'Nu betalen'
+      payment_status: Betaalstatus
+      invoice: 'Download je factuur'
+      credit_note: 'Download je creditfactuur'
+    invoice:
+      invoice: Factuur
+      credit_note: Creditfactuur
+      date: Datum
+      credits: 'Corrigeert factuur %number%'
+      customer: Klant
+      chamber_of_commerce: KvK-nummer
+      iban: IBAN
+      description: Omschrijving
+      quantity: Aantal
+      unit_price: Prijs
+      amount: Bedrag
+      over: 'over %amount%'
+      no_vat: 'Er wordt geen belasting berekend.'
+      paid: 'Dit bedrag is betaald.'
+    payment_status:
+      open: 'Nog niet betaald'
+      pending: 'In behandeling'
+      completed: Betaald
+      cancelled: Geannuleerd
+      failed: Mislukt
+      expired: Verlopen
+      refunded: Terugbetaald
+    payment_fake:
+      title: Testbetaling
+      intro: 'Dit is een testbetaling voor %form%. Er wordt geen geld afgeschreven. Kies de uitkomst:'
+      paid: Betaald
+      cancelled: Geannuleerd
+      failed: Mislukt
+    payment_retry:
+      intro: 'Je aanmelding is ontvangen, maar nog niet betaald. Klik op de knop om te betalen.'
+      button: Betalen
+      error: 'Het starten van de betaling is niet gelukt. Probeer het later opnieuw.'
+      not_payable:
+        paid: 'Deze aanmelding is al betaald. Je hoeft niets meer te doen.'
+        other: 'Voor deze aanmelding kan nu niet betaald worden.'
+    csv:
+      payment_status: Betaalstatus
+      invoice_number: Factuurnummer
+      credit_note_number: Creditnotanummer
+    payment:
+      description: '%form% %reference%'
+      success_title: Bedankt
+      success_text: 'Je inzending is afgerond.'
+      pending_title: 'Betaling wordt verwerkt'
+      pending_text: 'Je betaling is nog niet bevestigd. Vernieuw deze pagina om de status te bekijken.'
+      failed_title: 'Betaling niet gelukt'
+      failed_text: 'Je betaling kon niet worden afgerond. Probeer het opnieuw.'
+      retry: 'Opnieuw betalen'
+      refunded_title: 'Betaling terugbetaald'
+      refunded_text: 'Je betaling is terugbetaald.'
+  upload:
+    validation:
+      type: '"%name%" is geen toegestaan bestandstype.'
+      size: 'Een bestand mag maximaal %size% MB zijn.'
+      count: 'Je kunt maximaal %count% bestand(en) uploaden.'
+      failed: 'Het uploaden is mislukt. Probeer het opnieuw.'
+    remove: Verwijderen
+    limit_reached: 'Je hebt het maximale aantal bestanden geüpload.'
+  mail:
+    status_mail:
+      payment_failed:
+        subject: 'Je betaling is niet gelukt'
+        text: 'Je betaling voor %form% is niet gelukt of afgebroken. Je aanmelding is nog niet compleet. Met de knop hieronder kun je alsnog betalen.'
+      payment_reminder:
+        subject: 'Je betaling staat nog open'
+        text: 'Je betaling voor %form% hebben we nog niet ontvangen. Met de knop hieronder kun je alsnog betalen.'
+      payment_refunded:
+        subject: 'Je krijgt geld terug'
+        text: 'We hebben geld voor %form% aan je terugbetaald. Het kan een paar dagen duren voordat het op je rekening staat.'
+      registration_cancelled:
+        subject: 'Je aanmelding is geannuleerd'
+        text: 'Je aanmelding voor %form% is geannuleerd. Neem contact met ons op als je dit niet verwachtte.'
+    summary_title: 'Ingevulde gegevens'
+    over_limit: 'Boven het maximum: deze inschrijving is betaald nadat de plaatsen vol waren en neemt één plaats meer dan er zijn.|Boven het maximum: deze inschrijving is betaald nadat de plaatsen vol waren en neemt %count% plaatsen meer dan er zijn.'
+    'yes': Ja
+    'no': Nee
+    receipt_title: 'Overzicht van kosten'
+    total: Totaal
+    reference: Referentie

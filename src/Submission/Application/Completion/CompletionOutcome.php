@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Completion;
+namespace Yiggle\Hive\Submission\Application\Completion;
 
 /**
- * What happened when a finished wizard was submitted, free of HTTP concerns.
+ * What happened when a finished form was submitted, free of HTTP concerns.
  *
  * @internal
  */
@@ -15,6 +15,8 @@ final readonly class CompletionOutcome
         public CompletionOutcomeType $type,
         public ?string $redirectUrl = null,
         public ?string $unavailableReason = null,
+        public ?string $rejectionMessage = null,
+        public ?string $stepUuid = null,
     ) {
     }
 
@@ -40,11 +42,21 @@ final readonly class CompletionOutcome
     }
 
     /**
-     * A chosen option is full; the visitor can pick another one.
+     * A chosen option is full; the visitor can pick another one on the step named by `stepUuid`, when known.
      */
-    public static function optionFull(): self
+    public static function optionFull(?string $stepUuid = null): self
     {
-        return new self(CompletionOutcomeType::OptionFull);
+        return new self(CompletionOutcomeType::OptionFull, stepUuid: $stepUuid);
+    }
+
+    /**
+     * A data processor refused the answers; the visitor can change them.
+     *
+     * @param string $translationKey in the `yiggle_hive` domain
+     */
+    public static function rejected(string $translationKey): self
+    {
+        return new self(CompletionOutcomeType::Rejected, rejectionMessage: $translationKey);
     }
 
     public static function unavailable(string $reason): self

@@ -2,31 +2,33 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler;
+namespace Yiggle\Hive\Submission\UserInterface\FieldType\Handler;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
-use Yiggle\FormWizardBundle\Form\Application\FieldType\WizardFieldTypeRegistry;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardRepeatableGroupType;
+use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
+use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
+use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\RowContainerFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
+use Yiggle\Hive\Submission\UserInterface\Form\Type\RepeatableGroupType;
 
 /**
  * @internal Built-in field type handler.
  */
-#[AsWizardFieldType(self::KEY)]
-final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandler
+#[AsFieldType(self::KEY)]
+final class RepeatableGroupFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface, RowContainerFieldTypeInterface
 {
     public const string KEY = CoreFieldType::REPEATABLE_GROUP;
 
     public function __construct(
-        private readonly WizardFieldTypeRegistry $registry,
+        private readonly FieldTypeRegistry $registry,
         private readonly TranslatorInterface $translator,
-        #[Autowire(param: 'yiggle_form_wizard.limits.max_repeatable_rows')]
+        #[Autowire(param: 'yiggle_hive.limits.max_repeatable_rows')]
         private readonly int $maxRepeatableRows,
     ) {
     }
@@ -40,7 +42,7 @@ final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandl
     #[\Override]
     public function getSymfonyType(): string
     {
-        return WizardRepeatableGroupType::class;
+        return RepeatableGroupType::class;
     }
 
     #[\Override]
@@ -57,7 +59,7 @@ final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandl
 
             $types[$key] = [
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.type.' . $key,
+                    'title' => 'yiggle_hive.form.field.type.' . $key,
                 ],
                 'properties' => $handler->getSuluProperties(),
             ];
@@ -68,7 +70,7 @@ final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandl
                 'name' => 'minRows',
                 'type' => 'number',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.repeatable_group.min_rows',
+                    'title' => 'yiggle_hive.form.field.repeatable_group.min_rows',
                 ],
                 'colspan' => 6,
                 'params' => [
@@ -86,7 +88,7 @@ final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandl
                 'name' => 'maxRows',
                 'type' => 'number',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.repeatable_group.max_rows',
+                    'title' => 'yiggle_hive.form.field.repeatable_group.max_rows',
                 ],
                 'colspan' => 6,
                 'params' => [
@@ -104,7 +106,7 @@ final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandl
                 'name' => 'addLabel',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.repeatable_group.add_label',
+                    'title' => 'yiggle_hive.form.field.repeatable_group.add_label',
                 ],
                 'colspan' => 6,
             ],
@@ -112,7 +114,7 @@ final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandl
                 'name' => 'removeLabel',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.repeatable_group.remove_label',
+                    'title' => 'yiggle_hive.form.field.repeatable_group.remove_label',
                 ],
                 'colspan' => 6,
             ],
@@ -120,7 +122,7 @@ final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandl
                 'name' => 'rowFields',
                 'type' => 'block',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.repeatable_group.row_fields',
+                    'title' => 'yiggle_hive.form.field.repeatable_group.row_fields',
                 ],
                 'types' => $types,
             ],
@@ -134,7 +136,7 @@ final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandl
             'fields_config' => $config,
             'label' => FieldConfig::of($config)->nullableString('label'),
             'required' => FieldConfig::of($config)->bool('required'),
-            'translation_domain' => 'yiggle_form_wizard',
+            'translation_domain' => 'yiggle_hive',
             'data_class' => null,
             'error_bubbling' => false,
         ];
@@ -155,19 +157,19 @@ final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandl
             min: $minimum,
             max: $maximum,
             exactMessage: $this->translator->trans(
-                'yiggle_form_wizard.form.validation.repeatable_group.exact_rows',
+                'yiggle_hive.form.validation.repeatable_group.exact_rows',
                 [],
-                'yiggle_form_wizard'
+                'yiggle_hive'
             ),
             minMessage: $this->translator->trans(
-                'yiggle_form_wizard.form.validation.repeatable_group.min_rows',
+                'yiggle_hive.form.validation.repeatable_group.min_rows',
                 [],
-                'yiggle_form_wizard'
+                'yiggle_hive'
             ),
             maxMessage: $this->translator->trans(
-                'yiggle_form_wizard.form.validation.repeatable_group.max_rows',
+                'yiggle_hive.form.validation.repeatable_group.max_rows',
                 [],
-                'yiggle_form_wizard'
+                'yiggle_hive'
             ),
         );
 
@@ -178,5 +180,17 @@ final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandl
     public function isAllowedInsideRepeatableGroup(): bool
     {
         return false;
+    }
+
+    #[\Override]
+    public function getAdminIcon(): string
+    {
+        return 'su-th-list';
+    }
+
+    #[\Override]
+    public function getAdminCategory(): string
+    {
+        return self::CATEGORY_ADVANCED;
     }
 }

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Support\Submission;
+namespace Yiggle\Hive\Tests\Support\Submission;
 
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityCounterInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Submission\Application\Capacity\CapacityCounterInterface;
 
 final class InMemoryCapacityCounter implements CapacityCounterInterface
 {
@@ -24,7 +24,7 @@ final class InMemoryCapacityCounter implements CapacityCounterInterface
     }
 
     #[\Override]
-    public function countTaken(string $formUuid, \DateTimeImmutable $reservedSince, ?string $excludeSubmission = null): int
+    public function countRegistrations(string $formUuid, \DateTimeImmutable $reservedSince, ?string $excludeSubmission = null): int
     {
         $this->reservedSince = $reservedSince;
         $this->excluded = $excludeSubmission;
@@ -42,7 +42,7 @@ final class InMemoryCapacityCounter implements CapacityCounterInterface
     }
 
     #[\Override]
-    public function exclusively(WizardFormInterface $form, callable $operation): mixed
+    public function exclusively(FormInterface $form, callable $operation): mixed
     {
         ++$this->exclusiveRuns;
 

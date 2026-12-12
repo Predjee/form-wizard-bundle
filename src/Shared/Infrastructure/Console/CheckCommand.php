@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Shared\Infrastructure\Console;
+namespace Yiggle\Hive\Shared\Infrastructure\Console;
 
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -11,15 +11,15 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
-use Yiggle\FormWizardBundle\Shared\Application\Check\CheckResult;
-use Yiggle\FormWizardBundle\Shared\Application\Check\CheckStatus;
-use Yiggle\FormWizardBundle\Shared\Application\Check\SetupCheckInterface;
+use Yiggle\Hive\Shared\Application\Check\CheckResult;
+use Yiggle\Hive\Shared\Application\Check\CheckStatus;
+use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
 
 /**
  * @internal
  */
 #[AsCommand(
-    name: 'yiggle:form-wizard:check',
+    name: 'yiggle:hive:check',
     description: 'Check the host setup: migrations, Messenger, admin build, uploads, mailer and Commerce.',
     help: <<<'HELP'
         Runs every setup check and exits non-zero when one fails, so deploy and CI scripts can stop on it.
@@ -63,7 +63,7 @@ final class CheckCommand extends Command
             }
         }
 
-        $io->title('Yiggle Form Wizard setup check');
+        $io->title('Yiggle Hive setup check');
         $io->table(['', 'Check', 'Result'], $rows);
 
         if ($failed > 0) {

@@ -9,18 +9,18 @@ test tools cover it.
 
 ## Field types
 
-A handler has no dependencies on a request or the database; test it directly. `make:wizard-field-type` writes a
+A handler has no dependencies on a request or the database; test it directly. `make:hive-field-type` writes a
 test like this next to the handler:
 
 ```php
-// tests/FormWizard/RatingFieldTypeHandlerTest.php
+// tests/HiveForm/RatingFieldTypeHandlerTest.php
 <?php
 
 declare(strict_types=1);
 
-namespace App\Tests\FormWizard;
+namespace App\Tests\HiveForm;
 
-use App\FormWizard\RatingFieldTypeHandler;
+use App\HiveForm\RatingFieldTypeHandler;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
@@ -68,15 +68,15 @@ use App\Message\SyncSubmissionToCrm;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Event\WizardSubmissionCompletedEvent;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Submission\Domain\Event\SubmissionCompletedEvent;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 final class PushToCrmTest extends TestCase
 {
     public function testDispatchesTheSubmissionUuid(): void
     {
-        $submission = self::createStub(WizardSubmissionInterface::class);
+        $submission = self::createStub(SubmissionInterface::class);
         $submission->method('getUuid')->willReturn('0193f5c2-0000-7000-8000-000000000001');
 
         $bus = $this->createMock(MessageBusInterface::class);
@@ -85,7 +85,7 @@ final class PushToCrmTest extends TestCase
             ->with(self::callback(static fn (SyncSubmissionToCrm $m): bool => $m->submissionUuid === '0193f5c2-0000-7000-8000-000000000001'))
             ->willReturnCallback(static fn (object $m): Envelope => new Envelope($m));
 
-        (new PushToCrm($bus))(new WizardSubmissionCompletedEvent(self::createStub(WizardFormInterface::class), $submission));
+        (new PushToCrm($bus))(new SubmissionCompletedEvent(self::createStub(FormInterface::class), $submission));
     }
 }
 ```
@@ -113,31 +113,11 @@ These commands fail when an extension is not registered or two claim the same ke
 
 ```bash
 bin/console lint:container
-bin/console debug:form-wizard
-bin/console yiggle:form-wizard:check
+bin/console debug:hive
+bin/console yiggle:hive:check
 ```
 
-`debug:form-wizard` lists every field type and payment provider by key; a missing one means the class is not
+`debug:hive` lists every field type and payment provider by key; a missing one means the class is not
 autoconfigured. A duplicate key already fails `lint:container`.
 
-## How the bundle tests itself
-
-Contributors run the suites with `composer qa`, or one part: `composer test`, `composer test-js`, `composer analyse`,
-`composer deptrac`. The PHP suites boot small kernels from `tests/Kernel/`:
-
-| Kernel | Boots |
-|--------|-------|
-| `MinimalTestKernel` | Framework, Doctrine (SQLite) and the bundle with Commerce; Sulu stays off (`YIGGLE_FW_DISABLE_SULU=1` in `phpunit.xml.dist`). |
-| `CommerceDisabledTestKernel` | The same with `commerce.enabled: false`, to prove the core works alone. |
-| `ExtendedModelTestKernel` | A host with replaced form and submission entities and an own admin section (fixtures in `tests/Fixtures/Extension/`). |
-| `UnderscoreNamingTestKernel` | Doctrine's underscore naming strategy, as many hosts use. |
-
-`tests/Integration/IntegrationTestCase.php` and `tests/Functional/FunctionalTestCase.php` boot `MinimalTestKernel`
-and create the schema from the mapping for every test. `tests/Support/` holds in-memory repositories and recording
-buses for unit tests. `tests/js/` tests the browser's condition rules and the admin's mail variables with
-`node --test`; the condition cases in `tests/Fixtures/condition-cases.json` run against the PHP evaluator too
-([ADR 011](../adr/011-one-condition-evaluator.md)).
-
-`tests/Unit/Shared/PublicApiTest.php` keeps the `@api` boundary: it fails when an `@api` type exposes an
-`@internal` one, and when a page under `docs/developer/extending/`, `reference.md` or `testing.md` names an
-`@internal` type ([ADR 005](../adr/005-public-api-boundary.md)).
+How the bundle's own test suites are set up is in [Contributing](../../CONTRIBUTING.md#how-the-bundle-tests-itself).

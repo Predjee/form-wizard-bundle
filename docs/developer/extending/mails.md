@@ -5,26 +5,26 @@
 
 | `@api` type | Role |
 |-------------|------|
-| `Mail\Application\Type\LifecycleMailTypeProviderInterface` | Contributes lifecycle mail types (autoconfigured). |
+| `Notification\Application\Mail\Type\LifecycleMailTypeProviderInterface` | Contributes lifecycle mail types (autoconfigured). |
 | `Form\Domain\Mail\LifecycleMailTypeInterface` | One mail type: its key and whether it is delayed. |
-| `Mail\Application\Port\SubmissionMailerInterface` | Sends the confirmation and notification mails of a submission. |
+| `Notification\Application\Mail\Port\SubmissionMailerInterface` | Sends the confirmation and notification mails of a submission. |
 
 ## Lifecycle mails
 
-Status mails come from `Mail\Application\Type\LifecycleMailTypeProviderInterface` (autoconfigured). Each provider yields `Form\Domain\Mail\LifecycleMailTypeInterface` objects with `key()` and `isDelayed()`, and decides with `appliesToSubmission($type, $submission)` whether one of its mails still fits when it is about to be sent. The commerce module registers `payment_failed` and `payment_reminder`; implement a provider to add mails for your own lifecycle states.
+Status mails come from `Notification\Application\Mail\Type\LifecycleMailTypeProviderInterface` (autoconfigured). Each provider yields `Form\Domain\Mail\LifecycleMailTypeInterface` objects with `key()` and `isDelayed()`, and decides with `appliesToSubmission($type, $submission)` whether one of its mails still fits when it is about to be sent. The commerce module registers `payment_failed`, `payment_reminder` and `payment_refunded` (sent once per refund); implement a provider to add mails for your own lifecycle states.
 
 ```php
-// src/FormWizard/ApprovalMails.php
+// src/HiveForm/ApprovalMails.php
 <?php
 
 declare(strict_types=1);
 
-namespace App\FormWizard;
+namespace App\HiveForm;
 
-use Yiggle\FormWizardBundle\Form\Domain\Mail\LifecycleMailTypeInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Type\LifecycleMailTypeProviderInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Form\Domain\Mail\LifecycleMailTypeInterface;
+use Yiggle\Hive\Notification\Application\Mail\Type\LifecycleMailTypeProviderInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 final readonly class ApprovalMails implements LifecycleMailTypeProviderInterface
 {
@@ -43,7 +43,7 @@ final readonly class ApprovalMails implements LifecycleMailTypeProviderInterface
         };
     }
 
-    public function appliesToSubmission(LifecycleMailTypeInterface $type, WizardSubmissionInterface $submission): bool
+    public function appliesToSubmission(LifecycleMailTypeInterface $type, SubmissionInterface $submission): bool
     {
         return $submission->getStatus() === SubmissionStatus::AwaitingPayment;
     }
@@ -55,16 +55,16 @@ the number of hours set on the form.
 
 ## Mail templates
 
-Register extra designs editors can pick per form with `yiggle_form_wizard.mail.templates`, or override the default
-template; both are described in [Configuration](../../user/configuration.md#mails). Overridden templates receive
-the variables listed there.
+Register extra designs editors can pick per form with `yiggle_hive.mail.templates`, or override the default
+template; both are described in [Configuration](../../user/configuration.md#look-of-the-mails). Overridden
+templates receive the variables listed there.
 
 ## Mail design tokens
 
 Mails need inline styles, so the template takes every color, the font and the radii from tokens instead of a stylesheet. Set them to your design system:
 
 ```yaml
-yiggle_form_wizard:
+yiggle_hive:
     mail:
         brand_color: '#a3c644'      # top bar, button, links (per form overridable in the admin)
         theme:

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Shared\Infrastructure\Symfony\DependencyInjection\Compiler;
+namespace Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler;
 
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\FormWizardBundle\Shared\Application\Check\SetupCheckParameters;
+use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 
 /**
  * Records the framework configuration the setup checks need but that the compiled container does not expose: the

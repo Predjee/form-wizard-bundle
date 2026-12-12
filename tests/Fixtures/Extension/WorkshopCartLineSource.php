@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Tests\Fixtures\Extension;
+
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Ordering\Application\OrderLine\AsOrderLineSource;
+use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceInterface;
+use Yiggle\Hive\Ordering\Application\OrderLine\SourceLine;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
+
+/**
+ * A cart that adds workshop materials to the order of a workshop form, built on `@api` types only, as a host or shop
+ * bridge would. Empty until a test fills it.
+ */
+#[AsOrderLineSource(self::KEY, kind: WorkshopFormKind::KEY)]
+final class WorkshopCartLineSource implements OrderLineSourceInterface
+{
+    public const string KEY = 'workshop_cart';
+
+    /**
+     * @var list<mixed>
+     */
+    private array $lines = [];
+
+    private bool $failing = false;
+
+    /**
+     * @param list<mixed> $lines
+     */
+    public function fill(array $lines): void
+    {
+        $this->lines = $lines;
+    }
+
+    public function fillWithMaterials(): void
+    {
+        $this->fill([
+            new SourceLine('Workbook', quantity: 2, unitMinor: 1500, taxCategory: TaxCategory::Standard, itemReference: WorkshopOptionSource::ITEM_PREFIX . 'workbook', description: '<b>Printed</b> & bound'),
+            new SourceLine('Parking', unitMinor: 500, currency: 'EUR'),
+        ]);
+    }
+
+    public function fail(): void
+    {
+        $this->failing = true;
+    }
+
+    #[\Override]
+    public function lines(FormInterface $form): array
+    {
+        if ($this->failing) {
+            throw new \RuntimeException('The cart is unreachable.');
+        }
+
+        return $this->lines;
+    }
+}

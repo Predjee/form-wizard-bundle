@@ -2,15 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Processing\Infrastructure\Messenger;
+namespace Yiggle\Hive\Processing\Infrastructure\Messenger;
 
 use Psr\Cache\CacheItemPoolInterface;
+use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Messenger\Event\WorkerRunningEvent;
 use Symfony\Component\Messenger\Event\WorkerStartedEvent;
 use Symfony\Component\Messenger\Worker;
-use Yiggle\FormWizardBundle\Processing\Application\Queue\WorkerHeartbeatInterface;
+use Yiggle\Hive\Processing\Application\Queue\WorkerHeartbeatInterface;
 
 /**
  * Records the heartbeat in the app cache on worker events, throttled to one write per interval.
@@ -19,7 +21,7 @@ use Yiggle\FormWizardBundle\Processing\Application\Queue\WorkerHeartbeatInterfac
  */
 final class WorkerHeartbeat implements WorkerHeartbeatInterface
 {
-    private const string CACHE_KEY = 'yiggle_form_wizard.worker_heartbeat';
+    private const string CACHE_KEY = 'yiggle_hive.worker_heartbeat';
 
     private const int WRITE_INTERVAL_SECONDS = 30;
 
@@ -28,8 +30,9 @@ final class WorkerHeartbeat implements WorkerHeartbeatInterface
     public function __construct(
         #[Autowire(service: 'cache.app')]
         private readonly CacheItemPoolInterface $cache,
-        #[Autowire(param: 'yiggle_form_wizard.processing.queue_transport')]
+        #[Autowire(param: 'yiggle_hive.processing.queue_transport')]
         private readonly string $queueTransport,
+        private readonly ClockInterface $clock = new NativeClock(),
     ) {
     }
 
@@ -59,7 +62,7 @@ final class WorkerHeartbeat implements WorkerHeartbeatInterface
             return;
         }
 
-        $now = time();
+        $now = $this->clock->now()->getTimestamp();
         // The running event fires on every loop; one cache write per interval is enough.
         if ($this->lastWrite !== null && $now - $this->lastWrite < self::WRITE_INTERVAL_SECONDS) {
             return;

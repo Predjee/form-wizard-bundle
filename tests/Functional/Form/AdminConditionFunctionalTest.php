@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Form;
+namespace Yiggle\Hive\Tests\Functional\Form;
 
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 final class AdminConditionFunctionalTest extends FunctionalTestCase
 {
@@ -31,14 +31,14 @@ final class AdminConditionFunctionalTest extends FunctionalTestCase
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
 
         $created = $this->json();
-        $this->client->request('GET', '/admin/api/fw/forms/' . $created['id']);
+        $this->client->request('GET', '/admin/api/hive/forms/' . $created['id']);
         $form = $this->json();
 
         self::assertNull($form['steps'][0]['fields'][0]['conditions']);
         self::assertSame('is_checked', $form['steps'][0]['fields'][1]['conditions']['rules'][0]['operator']);
         self::assertSame(self::FIRST, $form['steps'][1]['conditions']['rules'][0]['field']['step']);
 
-        $stepField = $this->em->getRepository(WizardStepField::class)->findAll();
+        $stepField = $this->em->getRepository(StepField::class)->findAll();
         foreach ($stepField as $link) {
             self::assertArrayNotHasKey('conditions', $link->getField()->getConfig());
         }
@@ -52,7 +52,7 @@ final class AdminConditionFunctionalTest extends FunctionalTestCase
         ]));
 
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
-        $form = $this->em->getRepository(WizardForm::class)->findAll()[0];
+        $form = $this->em->getRepository(Form::class)->findAll()[0];
         foreach ($form->getSteps() as $step) {
             foreach ($step->getStepFields() as $stepField) {
                 self::assertNull($stepField->getConditions());
@@ -73,7 +73,54 @@ final class AdminConditionFunctionalTest extends FunctionalTestCase
 
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
         self::assertStringContainsString('Details', $this->json()['message']);
-        self::assertSame(0, $this->em->getRepository(WizardForm::class)->count([]));
+        self::assertSame($this->json()['message'], $this->json()['detail']);
+        self::assertSame(0, $this->em->getRepository(Form::class)->count([]));
+    }
+
+    public function testRejectionsNameTheStepFieldAndRowTheyBelongTo(): void
+    {
+        $payload = $this->payload([
+            'match' => 'all',
+            'rules' => [[
+                'field' => null,
+                'operator' => null,
+                'value' => null,
+            ]],
+        ]);
+        $payload['steps'][0]['fields'][1]['id'] = '0192e7a0-0000-7000-8000-0000000000f1';
+        $this->post($payload);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSame([
+            'step' => self::FIRST,
+            'field' => '0192e7a0-0000-7000-8000-0000000000f1',
+            'row' => null,
+        ], $this->json()['location']);
+
+        $payload = $this->payload(null);
+        $payload['steps'][1]['fields'][] = [
+            'id' => '0192e7a0-0000-7000-8000-0000000000f2',
+            'type' => 'repeatable_group',
+            'name' => 'people',
+            'label' => 'People',
+            'rowFields' => [[
+                'type' => 'text',
+                'name' => 'age',
+                'label' => 'Age',
+            ], [
+                'type' => 'text',
+                'name' => 'age',
+                'label' => 'Age again',
+            ]],
+        ];
+        $this->post($payload);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSame([
+            'step' => self::SECOND,
+            'field' => '0192e7a0-0000-7000-8000-0000000000f2',
+            'row' => 1,
+        ], $this->json()['location']);
     }
 
     public function testStepIdOfAnotherWizardCannotBeReused(): void
@@ -132,7 +179,7 @@ final class AdminConditionFunctionalTest extends FunctionalTestCase
         $this->post($payload);
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
 
-        $this->client->request('GET', '/admin/api/fw/forms/' . $this->json()['id']);
+        $this->client->request('GET', '/admin/api/hive/forms/' . $this->json()['id']);
         $form = $this->json();
 
         self::assertNull($form['receivers'][0]['conditions']);
@@ -154,7 +201,7 @@ final class AdminConditionFunctionalTest extends FunctionalTestCase
         $this->post($payload);
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
 
-        $this->client->request('GET', '/admin/api/fw/forms/' . $this->json()['id']);
+        $this->client->request('GET', '/admin/api/hive/forms/' . $this->json()['id']);
         $form = $this->json();
 
         self::assertTrue($form['failedMailEnabled']);
@@ -178,7 +225,7 @@ final class AdminConditionFunctionalTest extends FunctionalTestCase
         $this->post($payload);
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
 
-        $this->client->request('GET', '/admin/api/fw/forms/' . $this->json()['id']);
+        $this->client->request('GET', '/admin/api/hive/forms/' . $this->json()['id']);
         $form = $this->json();
 
         self::assertSame('#ff6600', $form['mailBrandColor']);
@@ -225,7 +272,7 @@ final class AdminConditionFunctionalTest extends FunctionalTestCase
     {
         $payload = $this->payload(null);
         $payload['steps'][0]['fields'][] = [
-            'type' => 'wizard_repeatable_group',
+            'type' => 'repeatable_group',
             'name' => 'participants',
             'label' => 'Participants',
             'rowFields' => [
@@ -262,7 +309,7 @@ final class AdminConditionFunctionalTest extends FunctionalTestCase
 
         $this->post($payload);
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
-        $this->client->request('GET', '/admin/api/fw/forms/' . $this->json()['id']);
+        $this->client->request('GET', '/admin/api/hive/forms/' . $this->json()['id']);
         $rowFields = $this->json()['steps'][0]['fields'][2]['rowFields'];
 
         self::assertArrayNotHasKey('conditions', $rowFields[0]['options'][0]);
@@ -331,7 +378,7 @@ final class AdminConditionFunctionalTest extends FunctionalTestCase
     private function post(array $payload): void
     {
         $this->client->disableReboot();
-        $this->client->request('POST', '/admin/api/fw/forms', server: [
+        $this->client->request('POST', '/admin/api/hive/forms', server: [
             'CONTENT_TYPE' => 'application/json',
         ], content: json_encode($payload, \JSON_THROW_ON_ERROR));
     }

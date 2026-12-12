@@ -1,15 +1,103 @@
-yiggle_form_wizard:
+yiggle_hive:
   form:
-    forms: 'Form Wizards'
+    kind:
+      form: 'Form'
+    revision_conflict: 'Someone else changed this form. Reload to see their changes.'
+    switches:
+      limit_registrations: 'Limit the number of registrations'
+      close_on_date: 'Close the form on a date'
+      redirect_after_sending: 'Send people to another page after sending'
+      send_admin_mails: 'Send a mail to your organisation'
+      send_customer_mails: 'Send a confirmation to the person who filled in the form'
+    switch_errors:
+      maxRegistrations: 'Enter the maximum number of registrations, or turn off "Limit the number of registrations".'
+      openUntil: 'Choose the date the form closes, or turn off "Close the form on a date".'
+      successLink: 'Choose the page people go to, or turn off "Send people to another page after sending".'
+    preview:
+      button: 'Preview'
+      save_first: 'Save your changes first; the preview shows the saved form.'
+      error: 'The preview could not be opened.'
+    forms: 'Forms'
+    list_empty: 'No forms yet'
+    list_empty_next: 'Build a form, then add it to a page so visitors can fill it in.'
+    list_add_first: 'Add the first form'
     navigation:
-      forms: 'Yiggle Form Wizard'
+      forms: 'Yiggle Hive'
       manage: Forms
     tabs:
-      steps: 'Wizard Steps'
-      email: 'Email Settings'
+      overview: 'Overview'
+      steps: 'Steps & fields'
+      settings: 'Settings'
+      email: Emails
+    overview:
+      status_title: 'Status'
+      closes_on: 'Open until {date}'
+      never_closes: 'Never closes'
+      warnings_title: 'Needs your attention'
+      no_warnings: 'Nothing needs your attention.'
+      fix: 'Fix'
+      registrations_title: 'Registrations'
+      registrations_count: '{taken, plural, one {# registration} other {# registrations}}'
+      registrations_of_max: '{taken} of {max} places taken'
+      latest_title: 'Latest submissions'
+      latest_empty: 'No submissions yet.'
+      all_submissions: 'All submissions ({count})'
+      settings_title: 'At a glance'
+      other_tab: 'Other'
+      change: 'Change'
+      empty_title: 'This form has no questions yet'
+      empty_text: 'Add a step with the questions visitors answer. The form can only go online once it has one.'
+      add_first: 'Add the first question'
+      load_error: 'The overview could not be loaded. Reload the page to try again.'
+      warnings:
+        draft: 'The form is a draft: visitors cannot see it.'
+        no_steps: 'The form has no questions yet.'
+        step_problems: '{count, plural, one {One thing in the steps and fields needs a look} other {# things in the steps and fields need a look}}.'
+        no_receivers: 'Nobody receives the mail for your organisation.'
+        no_customer_address: 'The confirmation goes nowhere: choose the question that asks for the email address.'
+        closed: 'The closing date has passed: nobody can register any more.'
+        full: 'All {max} places are taken: nobody can register any more.'
+        over_limit: '{over, plural, one {One place too many is taken} other {# places too many are taken}}: there are {max}, but a payment came in after they were all taken. See the registrations marked Over the limit.'
+        options_over_limit: '{count, plural, one {One choice has} other {# choices have}} more registrations than places, because a payment came in after the places were taken.'
+        no_provider: 'Visitors pay online, but no way of paying is ready.'
+        missing_role:
+          tax_id: 'You sell to businesses, but the form has no tax number field.'
+          billing_country: 'You sell abroad, but the form has no country field.'
+        shop:
+          missing_details: '{count, plural, one {The shop settings still lack one business detail for invoices.} other {The shop settings still lack # business details for invoices.}}'
+          rate_missing: 'There is no {category, select, standard {standard rate} reduced {reduced rate} other {second reduced rate}} for your country yet, so prices at it carry no tax. Add it in the shop settings.'
+          rate_overridden: 'You charge {category, select, standard {standard rate} reduced {reduced rate} other {second reduced rate}} at {rate}%, where the official rate is {other}%.'
+          rate_change_overridden: 'The official {category, select, standard {standard rate} reduced {reduced rate} other {second reduced rate}} changes to {other}% on {date}, but you set {rate}% from then on.'
+          rate_change_coming: 'On {date} the {category, select, standard {standard rate} reduced {reduced rate} other {second reduced rate}} changes from {other}% to {rate}%. This happens by itself.'
+          vat_numbers_unchecked: 'You sell to businesses in other EU countries, but their VAT numbers are only checked for their format. Turn on the check in the EU VAT register in the shop settings.'
+          official_rates_differ: '{count, plural, one {One VAT rate differs} other {# VAT rates differ}} from the official rates of the European Commission. Check them in the shop settings.'
+          eu_threshold_unanswered: 'This form sells products you send or something digital. Answer in the shop settings whether you sell more than €10,000 a year to consumers in other EU countries; it decides whose VAT applies.'
+    settings:
+      add:
+        title: 'New form'
+        info: 'Give the form a name. You add steps and fields right after saving.'
+      general:
+        title: 'General'
+        info: 'The name, language and whether visitors can see the form.'
+      registering:
+        title: 'Registering'
+        info: 'Limit how many people can register and until when.'
+        closing_passed: 'This date has passed: nobody can register any more.'
+      after_sending:
+        title: 'After sending'
+        info: 'What visitors see once they have sent the form.'
+        summary: '{ending, select, redirect {Visitors go on to another page} other {Shows a thank-you message}}{overview, select, yes { · overview of the answers before sending} other {}}'
+      privacy:
+        title: 'Privacy & security'
+        info: 'How long submissions are kept and how the form is protected against spam.'
+        never_delete: 'Answers are never deleted on their own. Remove personal data yourself once you no longer need it.'
+        summary: '{retention, select, forever {Answers kept forever} other {Answers kept {months, plural, one {# month} other {# months}}}} · {captcha, select, on {captcha on} other {no captcha}}'
+      advanced:
+        title: 'Advanced'
+        info: 'Only needed when the website shows the form in a different way.'
+        summary: '{variant, select, inline {Shown within the page} other {Shown as a card}} · {button, select, own {button says “{label}”} other {standard button text}}'
     choices:
       none: None
-      afterward: Afterwards
       required: Required
       to: To
       cc: CC
@@ -26,6 +114,7 @@ yiggle_form_wizard:
       group_count: count
       group_all: 'all rows'
       group_in_block: 'inside repeat block'
+      group_general: General
     condition:
       receiver_title: 'When to send to this receiver?'
       text_block_title: 'When to show this text?'
@@ -33,10 +122,7 @@ yiggle_form_wizard:
       send_only_if: 'Only send if…'
       send_match_prefix: 'Send if'
       send_never_visible: 'These conditions can never be met, so this receiver never gets the mail.'
-      row_title: 'When to show in this row?'
-      option_title: 'When to show this option?'
       this_row: 'In this row'
-      field_title: 'When to show?'
       step_title: 'When to show this step?'
       always: 'Always show'
       only_if: 'Only show if…'
@@ -45,9 +131,15 @@ yiggle_form_wizard:
       match_any: 'any condition is met'
       joiner_all: and
       joiner_any: or
-      choose_field: 'Choose a field'
       choose_value: 'Choose a value'
       choose_values: 'Choose one or more values'
+      choose_field: 'Choose a field'
+      choose_operator: 'Choose a condition'
+      part_field: Field
+      part_operator: Condition
+      part_value: Value
+      mode_legend: 'When to show'
+      send_mode_legend: 'When to send'
       add_rule: 'Add condition'
       remove_rule: Remove
       step: Step
@@ -71,16 +163,131 @@ yiggle_form_wizard:
         is_not_checked: 'is not checked'
         greater_than: 'is more than'
         less_than: 'is less than'
+    builder:
+      live_form: 'This form is live. Changes apply to new submissions immediately.'
+      price_change_notice: '{count, plural, one {This applies to new orders. One earlier order keeps the price it paid.} other {This applies to new orders. # earlier orders keep the price they paid.}}'
+      steps: Steps
+      fields: 'Fields in this step'
+      settings: Settings
+      untitled_step: 'Untitled step'
+      untitled_field: 'Untitled field'
+      no_steps_title: 'This form has no steps yet'
+      no_steps: 'Add a step above to start asking questions.'
+      no_fields_title: 'This step has no fields yet'
+      no_fields: 'Choose the first question with Add field below.'
+      step_field_count: '{count, plural, =0 {No fields yet} one {# field} other {# fields}}'
+      condition_only_if: 'Only if {rules}'
+      badge:
+        required: Required
+        price: 'Price {amount}'
+        price_range: 'Price {min} – {max}'
+        rows: '{count, plural, =0 {No fields per row yet} one {# field per row} other {# fields per row}}'
+      settings_empty: 'Select a step or field to see its settings.'
+      step_settings: 'Step settings'
+      step_of: 'Step {number} of {count}'
+      settings_of:
+        step: 'Settings of step {number}'
+        field: 'Settings of this field'
+        row_field: 'Settings of a field in "{group}"'
+      condition_broken: 'Check the visibility rule: it uses a field or option that no longer comes earlier in the form.'
+      field_type_fixed: 'The type of a field cannot be changed. To use another type, add a new field.'
+      unknown_field_type: 'This field type is not available. Its settings are kept as they are.'
+      settings_group:
+        general: General
+        options: Options
+        visibility: Visibility
+        mail: Mail
+        advanced: Advanced
+      add_step: 'Add step'
+      move_up: 'Move "{title}" up'
+      move_down: 'Move "{title}" down'
+      move_left: 'Move "{title}" left'
+      move_right: 'Move "{title}" right'
+      delete_step: 'Delete "{title}"'
+      last_step: 'A form needs at least one step'
+      step_title: Title
+      step_title_required: 'Give this step a title.'
+      step_instruction: Instruction
+      step_has_errors: 'This step needs your attention'
+      problems:
+        label: 'Things to check in this form'
+        title: '{count, plural, one {# thing to check} other {# things to check}}'
+        hint: 'Saving is checked again; some of these stop the form from being saved.'
+        empty_step: 'Step "{step}" has no fields yet.'
+        missing_label: 'A field in step "{step}" has no label.'
+        missing_label_in_group: 'A field in the group "{field}" has no label.'
+        duplicate_name: 'Two fields in step "{step}" have the name "{name}". Every field needs its own name.'
+        duplicate_role: 'Field "{field}" is used for the same details as an earlier field. Choose "Used for" on one field only.'
+        duplicate_name_in_group: 'Two fields in the group "{field}" have the name "{name}". Every field needs its own name.'
+        broken_condition: 'The visibility rule of "{owner}" uses a field or option that no longer comes earlier in the form.'
+        broken_option_condition: 'The rule of the choice "{option}" in "{field}" uses a field or option that no longer comes earlier in the form.'
+        never_visible: '"{owner}" is required, but its visibility rules can never all be true at once, so it is never shown.'
+        empty_group: 'The group "{field}" has no fields to repeat yet.'
+      delete_dialog_title: 'Delete step "{title}"?'
+      delete_dialog_fields: '{count, plural, =0 {This step has no fields.} one {The field in this step is deleted as well.} other {The # fields in this step are deleted as well.}}'
+      delete_dialog_conditions: 'These parts of the form are only shown depending on answers in this step. After deleting, check their visibility rules:'
+      add_field: 'Add field'
+      search_field_types: 'Search field types'
+      no_field_types_found: 'No field type matches your search.'
+      field_actions: 'Actions for "{label}"'
+      move_to_step: 'Move to step'
+      step_has_field_name: '{title} (already has a field with this name)'
+      duplicate_field: Duplicate
+      delete_field: Delete
+      dismiss_warning: 'Hide this message'
+      announce:
+        step_added: 'Step added'
+        step_moved: 'Step "{title}" moved to position {position} of {count}'
+        step_deleted: 'Step "{title}" deleted'
+        field_added: 'Field "{label}" added'
+        field_moved: 'Field "{label}" moved to position {position} of {count}'
+        field_moved_to_step: 'Field "{label}" moved to step "{step}"'
+        field_duplicated: 'Field "{label}" duplicated'
+        field_deleted: 'Field "{label}" deleted'
+      move_warning_dependents: 'These parts are only shown depending on "{label}", but now come before it. Their visibility rules only work with fields that come earlier, so move them after it or change their rules:'
+      move_warning_sources: '"{label}" is only shown depending on fields that now come after it. Move it back or change its visibility rule:'
+      move_warning_mail: 'Mail recipients or text blocks are only used depending on "{label}". Check those rules on the Email Settings tab.'
+      delete_field_dialog_title: 'Delete field "{label}"?'
+      delete_field_dialog_text: 'The field and its settings are removed from this step.'
+      delete_field_dialog_conditions: 'These parts of the form are only shown depending on this field. After deleting, check their visibility rules:'
+      delete_field_dialog_mails: 'These mails use this field. After deleting, check them on the Email Settings tab:'
+      delete_field_dialog_prefill: 'Links that fill in this field with the name "{name}" will no longer fill anything in.'
+      field_name: 'Name in export and links'
+      field_name_description: 'Used as the column in exports and as the key of the answers. Use letters, digits, - and _ only.'
+      field_name_locked: 'This form already has submissions. Their answers are stored under this name.'
+      field_name_invalid: 'Use letters, digits, - and _ only, and a name no other field in this form uses.'
+      field_name_change: 'Change anyway'
+      field_name_dialog_title: 'Change the name of "{label}"?'
+      field_name_dialog_text: 'Answers that were already sent stay stored under the current name. Only change it when you know where it is used.'
+      field_name_dialog_submissions: '{count, plural, =0 {No submission has an answer for this field yet.} one {One submission has an answer for this field. Exports and mails no longer show it for this field after the change.} other {# submissions have an answer for this field. Exports and mails no longer show those answers for this field after the change.}}'
+      field_name_dialog_conditions: 'These parts of the form are shown depending on this field. Check their visibility rules after the change:'
+      field_name_dialog_mails: 'These mails use data of this field. Check them on the Emails tab after the change:'
+      field_name_dialog_prefill: 'Links that fill in this field use "{name}" and keep working.'
+      field_name_dialog_webhooks: '{count, plural, one {The connection of this form receives the answers by name. Tell the receiving system about the new name.} other {The # connections of this form receive the answers by name. Tell the receiving systems about the new name.}}'
+      field_name_dialog_confirm: 'Change name'
+      row_fields: 'Fields in each row of "{label}"'
+      no_row_fields: 'No fields in this group yet. Add the fields each row asks for.'
+      add_row_field: 'Add field to group'
+      back_to_group: 'Back to group'
+      delete_row_field_dialog_text: 'The field and its settings are removed from every row of this group.'
+      mail_kind:
+        admin: 'Mail to us'
+        customer: 'Mail to the customer'
+        payment_failed: 'Mail when the payment fails'
+        payment_reminder: 'Payment reminder'
+        payment_refunded: 'Mail when money is refunded'
+      field_category:
+        basic: Basic
+        choice: Choices
+        price: Prices
+        content: 'Text & media'
+        advanced: Advanced
     title: Title
-    enabled: Enabled
-    display_settings: 'Display settings'
-    show_summary: 'Show summary'
     show_summary_final_step: 'Show a summary on the final step'
     submit_label: 'Submit button text'
     success_title: 'Success title'
     success_text: 'Success message'
     success_link: 'Success link'
-    website_configuration: 'Website configuration'
     render_variant: 'Render variant'
     steps: Steps
     step: Step
@@ -92,30 +299,41 @@ yiggle_form_wizard:
       include_copy_admin: 'Show submitted data'
       subject_customer: 'Subject (empty = same as the mail to us)'
       subject_admin: Subject
-      section_customer: 'Mail to the customer'
-      section_admin: 'Mail to us'
+      section_customer: 'Confirmation to the person who filled in the form'
+      section_customer_info: 'Sent to the email address they filled in, so they know their form arrived.'
+      section_admin: 'Mail to your organisation'
+      section_admin_info: 'Lets you know a form was sent, with the answers if you want.'
+      section_admin_summary: '{state, select, off {No mail to your organisation} missing {Mail to your organisation, but nobody receives it} other {Mail to {to}{more, plural, =0 {} other { and # more}}}}'
+      section_customer_summary: '{state, select, off {No confirmation} missing {Confirmation, but no address field chosen} other {Confirmation to the address in “{field}”}}'
       section_sender: Sender
+      section_sender_info: 'Who the mails come from. Leave empty to use the standard settings of the website.'
+      section_sender_summary: '{sender, select, own {Sent from {address}} other {Sent from the website’s standard address}}'
+      section_branding: Branding
+      section_branding_info: 'How the mails look. Leave empty for the standard look.'
+      section_branding_summary: '{changed, plural, =0 {Standard look} other {{logo, select, yes {With logo} other {No logo}} · {color, select, yes {own color} other {standard color}}{footer, select, yes { · own footer text} other {}}{design, select, yes { · own template} other {}}}}'
       subject: 'Email subject'
       from_email: 'Sender email address'
       from_name: 'Sender name'
       customer_email_field: "Field with the customer's email address"
-      disable_admin: 'Do not send a mail to us'
-      disable_customer: 'Do not send a mail to the customer'
       include_copy: 'Show submitted data'
-      include_receipt_admin: 'Show cost overview in mail to us'
-      include_receipt_customer: 'Show cost overview in mail to the customer'
-      section_branding: 'Look of the mails'
-      section_branding_info: 'Leave empty to use the standard look of this website.'
       brand_color: 'Brand color'
       logo: Logo
       footer_text: 'Footer text'
       template: 'Mail template'
       template_default: Standard
-      section_payment: 'Payment mails to the customer'
-      section_payment_info: 'The mail to the customer above is the confirmation after a successful payment. These mails contain a button to pay again and are sent at most once per registration.'
+      section_payment: 'Payment mails'
+      section_payment_info: 'The mail to the customer above is the confirmation after a successful payment. The payment mails contain a button to pay again and are sent at most once per registration. The refund mail is sent for every refund.'
+      section_payment_summary: '{failed, select, yes {Mail when a payment fails} other {No mail when a payment fails}} · {reminder, select, yes {reminder after {hours, plural, one {# hour} other {# hours}}} other {no reminder}}{refunded, select, yes { · mail when money is refunded} other {}}'
       payment_failed_mail: 'Send a mail when the payment fails or is cancelled'
       payment_reminder_mail: 'Send a reminder when the payment is still open'
       payment_reminder_after: 'Remind after (hours)'
+      payment_refunded_mail: 'Send a mail when money is refunded'
+      refund_text_info: 'Leave empty for a standard text. When the form sends invoices, a link to the credit note is added below the text.'
+      section_cancellation: 'Mail when a registration is cancelled'
+      section_cancellation_info: 'Sent to the person who filled in the form when you cancel their registration in the inbox.'
+      section_cancellation_summary: '{enabled, select, yes {Mail when a registration is cancelled} other {No mail when a registration is cancelled}}'
+      cancelled_mail: 'Send a mail when a registration is cancelled'
+      cancelled_text_info: 'Leave empty for a standard text. A cancellation does not refund money; a refund sends its own mail.'
       status_subject: Subject
       status_subject_info: 'Leave empty for a standard subject.'
       status_text: Text
@@ -124,10 +342,16 @@ yiggle_form_wizard:
       text_blocks_info: 'Shown below the main text, only when their condition is met. Use this for e.g. route information that depends on a chosen distance.'
       text_block: Text
       text_block_text: Text
-      receivers: Receivers
-      receiver_type: 'Receiver type'
+      receivers: 'Send a mail to'
+      receivers_info: 'Add one or more addresses. A receiver can get the mail only when a rule is met.'
       receiver_email: 'Receiver email address'
+      receiver_email_invalid: 'Every receiver needs a valid email address.'
       receiver_name: 'Receiver name'
+      recipient_title: 'Recipient {number}'
+      recipient_add: 'Add recipient'
+      recipient_remove: 'Remove this recipient'
+      recipients_empty: 'Nobody receives this mail yet. Add the address that should get it.'
+      recipient_receives: 'Receives it as'
       admin_email_text: Text
       customer_email_text: Text
       choices:
@@ -140,6 +364,7 @@ yiggle_form_wizard:
       width: Width
       name: 'Name (key)'
       label: Label
+      question: 'Question as visitors see it'
       value: Value
       required: Required
       include_in_admin_mail: 'Include in admin email'
@@ -154,6 +379,7 @@ yiggle_form_wizard:
         textarea: 'Text field (multiple lines)'
         email: 'Email address'
         tel: 'Phone number'
+        country: Country
         date: Date
         integer: 'Number (integer)'
         number: 'Number (decimal)'
@@ -163,7 +389,7 @@ yiggle_form_wizard:
         choice_with_price: 'Choice field (with price)'
         quantity_with_price: 'Quantity (with price)'
         radio_with_price: 'Radio (with price)'
-        wizard_repeatable_group: 'Repeatable group'
+        repeatable_group: 'Repeatable group'
         file_upload: 'File upload'
         content_block: 'Text / image'
         hidden: 'Hidden value'
@@ -200,6 +426,19 @@ yiggle_form_wizard:
         admin_mail: 'In the mail to us'
         admin_mail_link: 'As download link (admins only)'
         admin_mail_attachment: 'As attachment'
+      country:
+        help: 'Help text'
+      role:
+        label: 'Used for'
+        info: 'What this answer is used for, such as the name in the list of submissions or the tax details of a payment. Use each option on one field only.'
+        none: 'Nothing else'
+        first_name: 'First name'
+        last_name: 'Last name'
+        billing_country: 'Billing country'
+        billing_region: 'Billing state or province'
+        billing_postal_code: 'Billing postal code'
+        company_name: 'Company name'
+        tax_id: 'Tax number'
       tel:
         placeholder: Placeholder
         help: 'Help text'
@@ -236,6 +475,7 @@ yiggle_form_wizard:
         option: Option
         price: Price
         capacity: 'Places (empty = unlimited)'
+        places: '{taken} of {capacity} taken{waiting, plural, =0 {} other {, # waiting for payment}}'
       radio_with_price:
         yes_label: "Label 'Yes'"
         no_label: "Label 'No'"
@@ -246,37 +486,63 @@ yiggle_form_wizard:
         add_label: "Label 'Add' button"
         remove_label: "Label 'Remove' button"
         row_fields: 'Fields per row'
-      vat:
-        rate: 'VAT rate'
-        none: 'No VAT on the receipt'
-        standard: 21%
-        reduced: 9%
-        zero: 0%
-        exempt: Exempt
-        excludes: 'Prices are entered excluding VAT'
-    published: Published
-    published_info: 'Allow visitors to view and submit this form.'
-    registration: 'Registrations and protection'
+      option_source:
+        label: 'Options from'
+        info: 'Take the options, prices and VAT from a list kept elsewhere, such as your shop. The options below then show that list and cannot be changed here.'
+        none: 'Enter the options myself'
+      tax:
+        rate: 'Tax rate'
+        none: 'No tax on the receipt'
+        standard: 'Standard rate'
+        reduced: 'Reduced rate'
+        reduced_2: 'Second reduced rate'
+        zero: 'Zero rate'
+        exempt: 'No tax (exempt)'
+        with_rate: '%label% (%rate%%)'
+        excludes: 'Prices are entered excluding tax'
+    status: Status
+    status_info: 'Online: visitors can view and submit this form. Draft: only shown as a preview. The form can only go online once it has a question.'
+    status_needs_questions: 'The form can only go online once it has a question.'
+    status_needs_payment: 'Visitors pay online, so the form can only go online once a way of paying is ready. Choose one under Payment.'
+    status_draft: Draft
+    status_online: Online
     captcha: 'Ask for a captcha'
     captcha_info: 'Visitors confirm on the last step that they are not a robot. Only works when the developer has set up a captcha.'
     locale: Language
     locale_info: 'Mails, receipts and other texts sent for this form use this language. Make one form per language.'
     locale_default: 'Site default: %locale%'
-    max_registrations: 'Maximum number of registrations'
-    max_registrations_info: 'Paid and completed registrations count; an open payment holds a place for a while. Leave empty for unlimited.'
+    max_registrations: 'Maximum number of places'
+    max_registrations_info: 'Paid and completed registrations count; an open payment holds a place for a while.'
+    place_unit: 'What counts as a place?'
+    place_unit_info: 'Count every person in a group such as participants, so a family that registers four walkers takes four places.'
+    place_unit_registration: 'One registration'
+    place_unit_row: 'Every entry in "%group%"'
     open_until: 'Open until'
-    open_until_info: 'After this moment the form shows the closed message instead of the questions.'
     closed_message: 'Message when full or closed'
-    closed_message_info: 'Shown instead of the form. Leave empty for a standard text.'
+    closed_message_info: 'Leave empty for the standard text.'
     places: 'Places taken'
     places_taken: '{taken} of {max}'
+  settings:
+    index_label: 'Parts of these settings'
+    technical: 'For administrators'
+    mark_changed: Changed
+    mark_error: Error
+    mark_attention: 'Needs attention'
+    all_saved: 'Everything is saved'
+    changed: '{count, plural, one {# part changed} other {# parts changed}}'
+    undo: 'Undo changes'
+    undone: 'Changes undone'
+    saved: Saved
+    save_bar: 'Save your changes'
+    save_failed: '{count, plural, one {Not saved: one field is not right yet.} other {Not saved: # fields are not right yet.}}'
+    save_failed_one: 'Not saved: this field is not right yet.'
+    load_error: 'These settings could not be loaded. Reload the page to try again.'
   submission:
     export:
-      button_label: Export
+      period_invalid: 'The end date is before the start date.'
       preparing: "Export is being prepared, the download will start once it's ready."
       success: 'Export is finished and is being downloaded.'
       error: 'Something went wrong during export. Please try again.'
-      error_no_id: 'No record selected for export.'
       dialog_title: 'Export submissions'
       download: Download
       format: 'File type'
@@ -292,6 +558,11 @@ yiggle_form_wizard:
       answers_hint: 'Only submissions where every filter matches. A filter on a field in a repeatable group (e.g. participants) keeps only the rows that match.'
       add_filter: 'Add a field filter'
       options_error: 'The export options could not be loaded.'
+    follow_up:
+      title: 'Follow-up'
+      info: 'Whether someone in your organisation takes action on each submission.'
+      label: 'Follow up each submission'
+      hint: 'New submissions show as “Not handled yet” in the inbox until you mark them as handled.'
     retention:
       title: 'Keep submissions'
       info: 'Older submissions and their files are deleted automatically (paid ones can be kept without answers for the accounts).'
@@ -312,28 +583,139 @@ yiggle_form_wizard:
       sent: 'Sent %date%'
       unsent: 'Not sent yet'
       not_applicable: 'Not paid'
-    resend:
-      button: 'Send confirmation again'
-      sent_all: 'The confirmation has been sent.'
-      sent_to_customer: 'The confirmation has been sent to the participant again.'
-      no_customer_address: 'This submission has no email address to send the confirmation to.'
-      not_finished: 'Only paid or free submissions get a confirmation.'
-      error: 'The confirmation could not be sent. Please try again later.'
-      done: 'Confirmations sent: {count}.'
+      none: 'No confirmation'
+    inbox:
+      list: People
+      pane: 'Selected person'
+      search: 'Search by name, email, reference or answer'
+      search_placeholder: 'Search'
+      filters: 'Show'
+      filter:
+        button: Filter
+        button_count: 'Filter ({count})'
+        title: 'Filter people'
+        active: 'Active filters'
+        when: Submitted
+        when_any: 'Any time'
+        when_today: Today
+        when_week: 'This week'
+        when_period: 'A period'
+        from: From
+        to: Until
+        token_today: 'Submitted today'
+        token_week: 'Submitted this week'
+        period_between: 'Submitted {from} – {to}'
+        period_from: 'Submitted from {from}'
+        period_until: 'Submitted until {to}'
+        handled: Handled
+        handled_choice_either: Either
+        handled_choice_yes: Handled
+        handled_choice_no: 'Not handled yet'
+        handled_yes: Handled
+        handled_no: 'Not handled yet'
+        clear: 'Clear filters'
+        done: Done
+      chip:
+        all: Everything
+        to_do: 'To do'
+        awaiting_payment: 'Awaiting payment'
+        refunded: Refunded
+        cancelled: Cancelled
+      not_handled: 'Not handled yet'
+      over_limit: 'Over the limit'
+      row_reference: 'Submission %reference%'
+      load_more: 'Load more'
+      load_error: 'The list could not be loaded. Reload the page to try again.'
+      pick_someone: 'Choose someone on the left to see their answers.'
+      back_to_list: 'Back to list'
+      download_list: 'Download list'
+      empty:
+        nobody: 'Nobody has filled in this form yet.'
+        draft: 'The form is a draft. Put it online so visitors can fill it in.'
+        no_page: 'No page shows this form yet. Add it to a page so visitors can fill it in.'
+        on_pages: 'Visitors find it on: {pages}.'
+        put_online: 'Put online'
+        search: 'Nobody found for “{search}”.'
+        filters: 'Nobody matches these filters.'
+        show_all: 'Show everything'
+        chip:
+          all: 'Nobody found.'
+          to_do: 'Nothing left to do.'
+          awaiting_payment: 'Nobody is awaiting payment.'
+          refunded: 'Nobody has been refunded.'
+          cancelled: 'Nobody has been cancelled.'
+          other: 'Nobody matches this filter.'
+      delete:
+        title: 'Delete this submission?'
+        consequence: 'The answers and uploaded files of {name} are deleted.'
+        irreversible: 'This cannot be undone.'
+        confirm: 'Delete submission'
+        error: 'The submission could not be deleted. Please try again.'
+      cancel:
+        title: 'Cancel this registration?'
+        record_stays: 'The registration of {name} stays in the list as cancelled, with its answers.'
+        release_places: 'Give {count, plural, one {the place} other {the # places}} to someone else'
+        places_released: '{count, plural, one {The place is} other {The # places are}} free for someone else.'
+        places_kept: '{count, plural, one {The place stays} other {The # places stay}} taken.'
+        no_places: 'The places held while waiting for payment become free.'
+        no_refund: 'No money is refunded. Use “Refund money…” afterwards if the person gets money back.'
+        mail: 'The person gets a mail that their registration is cancelled.'
+        irreversible: 'A cancelled registration cannot be restored.'
+        confirm: 'Cancel registration'
+        loading: 'Loading…'
+        load_error: 'The registration could not be loaded. Please try again.'
+        error: 'The registration could not be cancelled. Please try again.'
+        done: 'The registration is cancelled.'
+        already_cancelled: 'This registration is already cancelled.'
+      resend:
+        button: 'Send confirmation again'
+        sent_all: 'The confirmation has been sent.'
+        done: '{count, plural, one {# confirmation sent.} other {# confirmations sent.}}'
+        sent_to_customer: 'The confirmation has been sent to the participant again.'
+        no_customer_address: 'This submission has no email address to send the confirmation to.'
+        not_finished: 'Only paid or free submissions get a confirmation.'
+        error: 'The confirmation could not be sent. Please try again later.'
+      detail:
+        current_questions: 'This submission was placed before questions were kept with it, so it shows the current questions. Questions changed since then may read differently from what the person saw.'
+        over_limit: 'Paid after the places were taken: this registration takes one place more than there are.|Paid after the places were taken: this registration takes %count% places more than there are.'
+        reference: Reference
+        status: Status
+        vat_number_pending: 'The VAT number still has to be checked in the EU VAT register.'
+        payment: Payment
+        quantity: '{quantity} × {price}'
+        total: Total
+        paid_via: 'Payment via %provider%'
+        documents: Documents
+        documents_empty: 'No documents yet.'
+        document:
+          invoice: 'Invoice %number% · %date% · %amount%'
+          credit_note: 'Credit note %number% · %date% · %amount%'
+        download: Download
+        refund_action: 'Refund money…'
+        refund_elsewhere: 'This payment cannot be refunded from here. Refund it in the dashboard of the payment provider.'
+        refunded: Refunded
+        line_refunded: Refunded
+        line_refunded_count: '%refunded% of %quantity% refunded'
+        notice:
+          awaiting_payment: 'Started paying, not finished. A reminder goes out after %hours% hours.'
+          payment_failed: 'The payment failed.'
+          payment_stopped: 'Started paying, but the payment was cancelled or has expired.'
+          refund_pending: '%amount% is on its way to the customer.'
+        timeline: History
+        handling: Handling
+        handled: 'Mark as handled'
+        mark_not_handled: 'Mark as not handled'
+        answers: Answers
+        note: Note
+        note_placeholder: 'Only visible to administrators'
+        more: 'More actions'
+        internal_note: 'Internal note (only visible to administrators)'
+        error: 'The submission could not be loaded or saved.'
+        action_error: 'That did not work. Please try again.'
+        cancel: 'Cancel registration…'
+        delete: Delete
+    payment_status: 'Payment status'
     handled: Handled
-    detail:
-      open: Open
-      title: Submission
-      reference: Reference
-      status: Status
-      payment_status: 'Payment status'
-      receipt: Costs
-      total: Total
-      timeline: History
-      handling: Handling
-      handled: 'Mark as handled'
-      internal_note: 'Internal note (only visible to administrators)'
-      error: 'The submission could not be loaded or saved.'
     timeline:
       created: Submitted
       payment_started: 'Payment started'
@@ -341,9 +723,12 @@ yiggle_form_wizard:
       refunded: Refunded
       completed: Completed
       mail:
+        admin_notification: 'Mail to your organisation sent'
         confirmation: 'Confirmation sent'
         payment_failed: 'Payment failed mail sent'
         payment_reminder: 'Payment reminder sent'
+        payment_refunded: 'Refund mail sent'
+        registration_cancelled: 'Cancellation mail sent'
         other: 'Mail sent'
       handled: 'Marked as handled'
     filter:
@@ -372,12 +757,219 @@ yiggle_form_wizard:
       no_texts: 'There are no extra texts.'
       reset: 'Clear answers'
   commerce:
-    show_receipt: 'Show receipt'
-    payment_mode: 'Payment mode'
+    navigation:
+      discount_codes: 'Discount codes'
+      shop_settings: 'Shop settings'
+    shop_settings:
+      title: 'Shop settings'
+      business:
+        title: 'Business details'
+        info: 'Who sells: these details appear on invoices and receipts.'
+        summary: '{missing, plural, =0 {{filled, select, no {Not filled in yet} other {{seller}}}} one {# detail still missing} other {# details still missing}}'
+        company_name: 'Company or organisation name'
+        address: 'Street and number'
+        postal_code: 'Postal code'
+        city: 'City'
+        country: 'Country'
+        country_info: 'The tax rules of this country apply to what you sell.'
+        subdivision: 'State or province'
+        subdivision_info: 'Only where taxes differ per state or province: its code, for example CA for California or ON for Ontario.'
+        vat_number: 'Tax number'
+        vat_number_info: 'As it goes on your invoices. In the EU your VAT number with the country code, for example NL123456789B01.'
+        chamber_of_commerce_number: 'Chamber of commerce number'
+        iban: 'Bank account (IBAN)'
+        iban_info: 'Customers who pay by bank transfer pay into this account.'
+        invoice_email: 'E-mail address for invoices'
+        invoice_email_info: 'Shown on invoices. A change to the bank account, VAT number or VAT status is also reported to this address.'
+        payment_term: 'Payment term in days'
+        change_alert: '{count, plural, =0 {Nobody is told about this change: fill in the e-mail address for invoices.} other {Saving tells {recipients} about this change, so a change nobody made is noticed.}}'
+      tax:
+        title: 'Tax'
+        info: 'Whether you charge tax on what you sell, and at which rates.'
+        summary: '{charges, select, yes {You charge tax, at the rates of {country}} other {You do not charge tax}}'
+        charges: 'You charge tax'
+        charges_info: 'Turn off under a small-business scheme or as an exempt organisation.'
+        charged: 'I charge tax'
+        not_charged: 'I do not charge tax (small-business scheme or exempt organisation)'
+      vat:
+        check_vat_numbers: 'Check VAT numbers of business customers in the EU VAT register (VIES)'
+        check_vat_numbers_info: 'Without this check, a VAT number from another EU country only needs the right format to sell without VAT (reverse charge). With it, only numbers the EU knows do. If the register cannot be reached, the order still goes through with VAT and is marked "VAT number still to be checked".'
+        eu_threshold: 'Did you sell more than €10,000 in products you send or digital services to consumers in other EU countries, this calendar year or last, or are you registered for OSS?'
+        eu_threshold_info: 'Counted without VAT, over all EU countries together; Yiggle Hive does not count your sales. The threshold only applies when your business is established in one EU country. Below it you charge your own VAT; from the sale that crosses it, the VAT of the customer''s country. Online events never use the threshold.'
+        eu_threshold_below: 'No, I charge my own VAT'
+        eu_threshold_above: 'Yes, I charge the VAT of the customer''s country'
+        eu_threshold_below_info: 'Every customer pays the VAT rate of your own country.'
+        eu_threshold_above_info: 'Each consumer in another EU country pays the VAT rate of their own country.'
+        registrations_outside_eu: 'Countries outside the EU where you are registered for VAT'
+        registrations_outside_eu_info: 'Consumers in these countries pay their own country''s VAT on something digital, also from your first sale in the United Kingdom. Norway asks you to register from NOK 50,000 a year, Switzerland from CHF 100,000 a year worldwide. Leave empty if you are not registered: they then pay no VAT.'
+      invoices:
+        title: 'Invoices'
+        info: 'How your invoice numbers look.'
+        summary: 'Your next invoice: {number}'
+        prefix: 'Text in front'
+        prefix_info: 'Optional, up to 12 letters, digits, - _ / or .'
+        with_year: 'Start with the year'
+        digits: 'Number of digits'
+        preview: 'Your next invoice:'
+        preview_invalid: 'Choose 3 to 8 digits and a text in front of up to 12 letters, digits, - _ / or . to see your next invoice number.'
+      tax_rates:
+        title: 'Tax rates in {country}'
+        info: 'These rates apply to your prices. Official changes arrive with Yiggle Hive updates.'
+        type: 'Rate type'
+        empty: 'No tax rates yet. Add the rates your business charges.'
+        rate: 'Rate'
+        set_by_you: 'Set by you'
+        becomes: 'Becomes {rate}% on {date}'
+        none_yet: 'Not yet in force'
+        add_title: 'New rate'
+        add_note: 'A rate in force cannot be changed, only replaced from a date. Price fields offer a new rate type from that date.'
+        start: 'From'
+        add: 'Add rate'
+        added: '{category} becomes {rate}% from {date}.'
+        removed: 'The {rate}% {category} is removed.'
+        remove: 'Remove'
+        remove_label: 'Remove {category} {rate}% from {date}'
+        remove_title: 'Remove this rate?'
+        remove_consequence: '{category} will not become {rate}% on {date}; the rate before it stays in force.'
+        remove_alert: 'The e-mail address for invoices gets a message about this change.'
+        remove_error: 'The rate could not be removed. It may have taken effect already; reload the page.'
+        cancel: 'Cancel'
+        invalid_rate: 'Enter a rate from 0 to 100%, with at most four decimals.'
+        invalid_date: 'Choose a start date from today on.'
+        load_error: 'The VAT rates could not be loaded. Reload the page.'
+        country_changed: 'Save the shop settings to see the VAT rates of {country}.'
+        findings_title: 'Differences with the official rates'
+        findings_info: 'The weekly check compared your rates with the official rates of the European Commission. Check a difference against the law before you change anything.'
+        finding_add: 'Add this rate'
+        finding_add_label: 'Add {category} of {rate}% in {country}'
+        finding_none: 'no rate'
+        finding:
+          standard_differs: '{category} in {country}: officially {official} from {date}, you charge {yours}.'
+          standard_ambiguous: '{category} in {country}: the official data lists several rates from {date} ({official}). Check which one applies.'
+          reduced_not_official: '{category} in {country}: you charge {yours} from {date}, which is not one of the official reduced rates ({official}).'
+      errors:
+        text: 'This text is too long or contains characters that are not allowed.'
+        country: 'Choose a country.'
+        subdivision: 'Use the code of the state or province, for example CA or ON.'
+        tax_number: 'Use only letters, digits, spaces, dots, - or / in the tax number.'
+        vat_number: 'This VAT number does not match the format of the chosen country. Start with the country code, for example NL123456789B01.'
+        chamber_of_commerce_number: 'Use only letters, digits, spaces, dots, - or / in the chamber of commerce number.'
+        iban: 'This is not a valid IBAN. Check the bank account number.'
+        invoice_email: 'This is not a valid e-mail address.'
+        payment_term: 'Choose a payment term from 0 to 365 days.'
+        tax_status: 'Choose whether you charge tax.'
+        eu_threshold: 'Choose whether you sell more than €10,000 a year across EU borders.'
+        vat_registrations: 'Choose countries from the list.'
+        invoice_number_digits: 'Choose 3 to 8 digits.'
+        invoice_prefix: 'The text in front holds up to 12 letters, digits, - _ / or .'
+        tax_rate: 'Enter a rate from 0 to 100%, with at most four decimals.'
+        tax_category: 'Choose a kind of VAT your country has.'
+        tax_rate_date: 'Choose a start date from today on.'
+        tax_rate_in_force: 'This rate is in force and cannot be removed. Add a new rate from a date instead.'
+      alert:
+        subject: 'Your shop settings have been changed'
+        body: "These shop settings have just been changed in the website administration:\n\n{settings}\n\nDid you or a colleague make this change? Then you can ignore this message. If not, check the shop settings right away: payments and invoices depend on them."
+        settings:
+          iban: 'Bank account (IBAN)'
+          taxNumber: 'Tax number'
+          chargesTax: 'Whether you charge tax'
+          checkVatNumbers: 'Whether VAT numbers are checked in the EU VAT register'
+          aboveEuThreshold: 'Whether you sell more than €10,000 a year to consumers in other EU countries'
+          vatRegistrationsOutsideEu: 'The countries outside the EU where you are registered for VAT'
+          invoiceEmail: 'E-mail address for invoices'
+          taxRate: 'A tax rate'
+    show_receipt: 'Show visitors what they pay for, line by line'
+    tabs:
+      payment: 'Payment'
+    payment:
+      title: 'Payment'
+      info: 'A form costs money as soon as a question has a price or you fill in a fixed amount.'
+      costs_nothing: 'This form costs nothing. Give a question a price or fill in a fixed amount to let visitors pay.'
+      how: 'How do visitors pay?'
+      offline: 'Themselves, in cash or by bank transfer'
+      online: 'Online, when they send the form'
+      offline_info: 'The form has no payment step: you collect the money yourself.'
+      online_info: 'Visitors pay right after sending, through the way of paying you choose below.'
+      online_needs_provider: 'The form is online: choose a way of paying that is ready before visitors pay online.'
+      amount: 'Fixed amount'
+      amount_info: 'Added to the prices of the fields. Leave empty when only the fields have a price.'
+      provider: 'Pay through'
+      no_provider: 'Choose a way of paying that is ready, or visitors cannot pay.'
+    customers:
+      title: 'Customers'
+      info: 'What visitors pay for, who buys and where they live decide the VAT each customer pays.'
+      supply_kind: 'What do visitors pay for?'
+      supply_kind_admission: 'A ticket or place at an event or activity'
+      supply_kind_service: 'A membership, fee or other service'
+      supply_kind_goods_sent: 'Products we send'
+      supply_kind_goods_collected: 'Products they collect'
+      supply_kind_digital: 'Something digital: a download or online access'
+      supply_kind_virtual_event: 'An event or activity attended online, live-streamed'
+      supply_kind_admission_info: 'Such as a run, a workshop, a concert or a course on location.'
+      supply_kind_service_info: 'Such as a club membership, advice or a subscription.'
+      supply_kind_goods_sent_info: 'Such as T-shirts or books sent by post.'
+      supply_kind_goods_collected_info: 'Such as merchandise picked up at the event.'
+      supply_kind_digital_info: 'Such as an e-book, a recording or a course without a live teacher.'
+      supply_kind_virtual_event_info: 'Such as a webinar or a live-streamed class.'
+      supply_kind_invalid: 'Choose what visitors pay for.'
+      tax_id_invoice_only: 'For what visitors pay for here, a tax number does not change the tax. Ask for it only if businesses want it on their invoice.'
+      abroad_eu_vat_export: 'Customers outside the EU pay no VAT on products you send them: it is an export. Keep proof that the products left the EU. Their own country may charge import taxes.'
+      abroad_eu_vat_registration: 'Customers outside the EU pay your VAT on this, unless you are registered for VAT in their country: choose such countries in the shop settings and Yiggle Hive charges that country''s VAT instead.'
+      abroad_eu_vat_seller_vat: 'Customers outside the EU pay your VAT on this. Their own country may tax it too.'
+      abroad_own_rates: 'Every customer pays your own rate, wherever they live. Their own country may tax the sale too.'
+      buyers: 'Who buys?'
+      buyers_consumers: 'Consumers only'
+      buyers_consumers_and_businesses: 'Consumers and businesses'
+      buyers_businesses: 'Businesses only'
+      region: 'Where are your customers?'
+      region_info: 'With customers abroad, add a Country field used for the billing country. Whose tax applies then follows from what visitors pay for and the tax rules of your country.'
+      region_home_country: 'Only in my own country'
+      region_abroad: 'Also abroad'
+      summary: '{kind, select, service {A service} goods_sent {Products sent} goods_collected {Products collected} digital {Something digital} virtual_event {An online event} other {A ticket or place}} for {buyers, select, businesses {businesses} consumers_and_businesses {consumers and businesses} other {consumers}} {region, select, abroad {at home and abroad} other {in your own country}}'
+    invoices:
+      title: 'Invoices'
+      info: 'An invoice with a number goes to the customer when the payment comes in. Refunds get a credit note.'
+      send: 'Send an invoice?'
+      send_off: 'Off'
+      send_on_payment: 'When the payment comes in'
+      blocked: 'An invoice needs your business details. Fill them in first.'
+      blocked_ask: 'An invoice needs your business details. Ask someone who may change the shop settings to fill them in.'
+      complete_details: 'Fill in business details'
+      summary: '{mode, select, on_payment {Invoice when the payment comes in} other {No invoice}}'
+    refund:
+      errors:
+        not_paid: 'Only a paid order can be refunded.'
+        nothing_selected: 'Choose what to refund.'
+        unknown_line: 'This line is not part of the order.'
+        more_than_left: 'That is more than is left to refund.'
+        provider_cannot_refund: 'This payment cannot be refunded from here. Refund it in the dashboard of the payment provider.'
+        provider_failed: 'The payment provider could not be reached. Try again in a moment; the money is never refunded twice.'
+      dialog:
+        title: 'Refund money'
+        what: 'What goes back to the customer?'
+        everything: 'Everything that is left'
+        part: 'Part of it'
+        left: '{left, plural, =0 {nothing left} one {# of {quantity} left} other {# of {quantity} left}}'
+        amount_sentence: '%amount% goes back to the customer''s bank account.'
+        credit_note: 'A credit note is created.'
+        mail: 'The customer gets a mail that the money is on its way.'
+        release_places: '{count, plural, one {Release the place for someone else} other {Release # places for someone else}}'
+        places_released: '{count, plural, one {The place becomes free for someone else once the money is refunded.} other {# places become free for someone else once the money is refunded.}}'
+        irreversible: 'This cannot be undone.'
+        confirm: Refund
+        cancel: Cancel
+        calculating: 'Working out the amount…'
+        load_error: 'The refund could not be prepared. Close this window and try again.'
+        error: 'The refund did not go through. Please try again.'
+        done: '%amount% has been refunded.'
+        on_its_way: '%amount% is on its way to the customer.'
+    payment_texts:
+      title: 'Texts while paying'
+      info: 'What visitors see while their payment is processed and when it fails. Leave empty for the standard text.'
+      summary: '{count, plural, =0 {Standard texts} one {# text changed} other {# texts changed}}'
     payment_provider:
       mollie: Mollie
       fake: 'Test payment (development only)'
-    fixed_amount: 'Fixed amount'
     payment_pending_title: 'Payment processing title'
     payment_pending_text: 'Payment processing message'
     payment_failed_title: 'Payment failure title'
@@ -385,19 +977,35 @@ yiggle_form_wizard:
     currency: Currency
     discount_codes:
       title: 'Discount codes'
+      empty: 'No discount codes yet'
+      empty_next: 'Give visitors a discount with one code for everyone, or with a personal code per person for a mailing.'
+      add_first: 'Add a discount code'
+      name: 'Code or name'
+      kind: Kind
+      kind_question: 'What kind of discount do you want to add?'
+      kind_code: 'One code for everyone'
+      kind_code_info: 'You choose the code, for example SPRING10. Everyone may use it, as often as you allow.'
+      kind_series: 'A personal code per person'
+      kind_series_info: 'We make as many codes as you need, each to be used once. Handy for a mailing to members.'
+      next: Next
+      open_failed: 'This discount could not be opened. It may have been removed; go back to the list and try again.'
+      active_switch: 'Visitors can use this code'
+      section_info: 'Let visitors lower the price with a code.'
+      summary: '{enabled, select, yes {Visitors can use a discount code} other {No discount codes}}'
+      manage: 'Manage discount codes'
       code: Code
       code_info: 'Letters, digits, - and _ only. Visitors may type it in lower or upper case.'
       active: Active
       type: 'Kind of discount'
       type_percentage: 'Percentage of the total'
       type_fixed: 'Fixed amount'
-      value: Discount
-      value_info: 'A percentage (1–100) or an amount in euros. The total never goes below zero.'
+      amount_percentage: Percentage
+      amount_fixed: Amount
       discount: Discount
       valid_from: 'Valid from'
       valid_until: 'Valid until'
-      max_uses: 'Maximum number of uses'
-      max_uses_info: 'Leave empty for unlimited. A use counts once the registration is paid or completed.'
+      max_uses: 'Maximum number of uses (empty: unlimited)'
+      max_uses_info: 'A use counts once the registration is paid or completed.'
       uses: Used
       uses_of: '{used} of {max}'
       forms: 'Only for these forms'
@@ -408,30 +1016,93 @@ yiggle_form_wizard:
       duplicate_code: 'This code already exists.'
       invalid_value: 'Enter a discount above zero; a percentage can be 100 at most.'
       invalid_date: 'One of the dates is not valid.'
-    discount_codes_enabled: 'Show a discount code field'
-    discount_codes_enabled_info: 'Visitors can enter a discount code on the last step. Manage the codes under Discount codes.'
+      until_before_from: 'The end date is before the start date.'
+    discount_codes_enabled: 'Show a discount code field on the last step'
+    discount_series:
+      codes_empty: 'No codes in this series yet'
+      codes_empty_next: 'Add codes under Details, then download them for your mailing.'
+      active_switch: 'Visitors can use the codes of this series'
+      name: Name
+      name_info: 'Only you see it, for example "Members 2027".'
+      count: 'Number of codes'
+      count_info: 'Each code can be used once. Hand out one code per person.'
+      prefix: 'Codes start with'
+      prefix_info: 'Optional, for example SPRING-. Letters, digits and dashes.'
+      code_length: 'Characters after the start'
+      code_length_info: '9 to 20. Longer codes are harder to guess.'
+      usage: Codes
+      usage_summary: '{total} codes: {used} used, {left} left'
+      add_codes: 'Add codes'
+      add_codes_info: 'Number of new codes to make when you save. They look like the codes you have.'
+      codes: Codes
+      code_used: Used
+      used_on: 'Used on'
+      series: Series
+      code_active_info: 'Switch off to stop only this code; the other codes of the series keep working.'
+      open_submissions: 'Show the registrations of this form'
+      download: 'Download codes'
+      download_failed: 'The codes could not be downloaded. Please try again.'
+      export_code: Code
+      export_used: Used
+      export_used_on: 'Used on'
+      export_yes: 'Yes'
+      export_no: 'No'
+      invalid_name: 'Enter a name of at most 120 characters.'
+      invalid_count: 'Enter a number of codes from 1 to {max}.'
+      invalid_prefix: 'The start of the codes can have at most 20 letters, digits or dashes.'
+      invalid_length: 'Choose 9 to 20 characters after the start.'
   webhook:
     settings:
-      title: Webhooks
+      title: Connections
       info: 'Send every registration to another system, such as a CRM. The developer of that system needs the address, the moment and the secret.'
-      webhook: Webhook
-      url: 'Address (https)'
-      events: When
-      event_created: 'On a new submission'
-      event_completed: 'When the payment succeeded (or no payment was needed)'
+      summary: '{count, plural, =0 {No connections} one {# connection active} other {# connections active}}{last, select, failed { · last delivery failed} succeeded { · last delivery succeeded} other {}}'
+    card:
+      title: 'Connection {number}'
+      remove: 'Remove this connection'
+      add: 'Add a connection'
+      empty: 'No connections yet. Add one to send the answers to another system.'
+      send_to: 'Send the answers to'
+      when: when
+      when_completed: 'a form is completed (after payment, if needed)'
+      when_created: 'a form is sent'
+      when_both: 'a form is sent and when it is completed'
+      when_cancelled: 'Also when a registration is cancelled'
+      when_refunded: 'Also when money is refunded'
+      test: 'Send test message'
+      save_first: 'Save your changes first.'
+      history_show: 'Show earlier deliveries ({count})'
+      history_hide: 'Hide earlier deliveries'
+      history_title: 'Earlier deliveries'
+      advanced_show: Advanced
+      advanced_hide: 'Hide advanced'
       secret: Secret
-      secret_info: 'Created when you save. The receiving system uses it to check that a message really comes from this site.'
-    attempts:
-      tab: 'Webhook log'
-      time: Time
-      event: Moment
-      url: Address
-      result: Result
-      reference: Reference
-      duration: Duration
-      ok: 'Delivered ({status})'
-      failed: 'Failed: {error}'
+      secret_info: 'The receiving system uses it to check that a message really comes from this site.'
+      secret_masked: 'Secret, hidden except for its last four characters'
+      secret_after_save: 'The secret is created when you save.'
+      copy: Copy
+      copied: 'The secret is copied.'
+      copy_failed: 'The secret could not be copied.'
+      rotate: 'New secret'
+      rotate_title: 'Create a new secret?'
+      rotate_text: 'The old secret stops working right away. Give the new secret to the developer of the receiving system, otherwise it will reject the messages from this site.'
+      rotate_confirm: 'Create new secret'
+      rotated: 'A new secret is saved. Give it to the receiving system.'
+      request_failed: 'That did not work. Please try again.'
+      outcome:
+        never: 'Nothing sent yet'
+        delivered: Delivered
+        delivered_at: 'Delivered on {time}'
+        refused: 'Not sent: use an https address on the internet'
+        refused_at: 'Not sent on {time}: use an https address on the internet'
+        answered_error: 'The receiving system answered with an error ({status})'
+        answered_error_at: 'Failed on {time}: the receiving system answered with an error ({status})'
+        unreachable: 'The receiving system could not be reached'
+        unreachable_at: 'Failed on {time}: the receiving system could not be reached'
   processing:
+    failed_empty: 'Nothing failed'
+    failed_empty_next: 'Every message was handled. A message that fails is listed here, so you can retry it.'
+    unconfirmed_empty: 'Every confirmation was sent'
+    unconfirmed_empty_next: 'A submission whose confirmation mail did not go out is listed here, so you can send it again.'
     navigation: Processing
     title: Processing
     tabs:
@@ -469,6 +1140,9 @@ yiggle_form_wizard:
       open_payments:
         label: 'Open payments'
         hint: "Payments of the last {days} days still open after {minutes} minutes. Usually the payment provider's webhook did not arrive."
+      tax_rate_check:
+        label: 'Official VAT rate check'
+        hint: 'Weekly comparison with the rates of the European Commission. The count is the differences that concern this shop, shown in the shop settings. An error means the last check could not read the official rates; the log says why.'
     throughput:
       title: Throughput
       day: 'Last 24 hours'
@@ -476,11 +1150,13 @@ yiggle_form_wizard:
       registrations: 'Registrations started'
       paid: 'Completed (paid or free)'
       open: 'Awaiting payment'
-      unpaid: Cancelled
+      cancelled: Cancelled
       mail:
         confirmation: 'Confirmations sent'
         payment_failed: 'Payment failed mails'
         payment_reminder: 'Payment reminders'
+        payment_refunded: 'Refund mails'
+        registration_cancelled: 'Cancellation mails'
     columns:
       id: Id
       failed_at: 'Failed at'
@@ -494,6 +1170,8 @@ yiggle_form_wizard:
       confirmation: 'Confirmation after registration'
       payment_failed: 'Payment failed mail'
       payment_reminder: 'Payment reminder'
+      payment_refunded: 'Refund mail'
+      registration_cancelled: 'Cancellation mail'
       status_mail: 'Status mail'
     submission_gone: 'Registration no longer exists'
     retry:
@@ -501,14 +1179,63 @@ yiggle_form_wizard:
       queued: 'The message is back in the queue.'
       done: 'Back in the queue: {count}.'
       error: 'The message could not be put back in the queue.'
+  ui:
+    clear_search: 'Clear search'
+    copy: 'Copy {value}'
+    copied: Copied
+    remove_filter: 'Remove filter: {filter}'
+  status:
+    unknown: Unknown
+    payment:
+      open: 'Not paid yet'
+      pending: Pending
+      completed: Paid
+      cancelled: Cancelled
+      failed: Failed
+      expired: Expired
+      refunded: Refunded
+    order:
+      placed: Placed
+      paid: Paid
+      cancelled: Cancelled
+      partially_refunded: 'Partly refunded'
+      refunded: Refunded
+    invoice:
+      search_resource: 'Invoices and credit notes'
+      issued: Issued
+      credited: Credited
+    refund:
+      pending: 'Being refunded'
+      completed: Refunded
+      failed: 'Refund failed'
+  select_form: 'Choose forms'
+  no_form_selected: 'No form chosen'
 
 # Sulu activity log (ADR 004); Sulu expects these exact keys.
 sulu_activity:
   resource:
-    fw_forms: Form
+    hive_forms: Form
+    hive_submissions: Submission
+    hive_discount_codes: 'Discount code'
+    hive_discount_code_series: 'Discount code series'
+    hive_failed_messages: 'Failed background message'
+    hive_shop_settings: 'Shop settings'
   description:
-    fw_forms:
+    hive_forms:
       created: '{userFullName} has created the form "{resourceTitle}"'
       modified: '{userFullName} has changed the form "{resourceTitle}"'
       removed: '{userFullName} has removed the form "{resourceTitle}"'
       restored: '{userFullName} has restored the form "{resourceTitle}" from the trash'
+    hive_submissions:
+      modified: '{userFullName} has changed a submission of the form "{resourceTitle}"'
+      cancelled: '{userFullName} has cancelled a registration for the form "{resourceTitle}"'
+      removed: '{userFullName} has deleted a submission of the form "{resourceTitle}"'
+      refunded: '{userFullName} has refunded money for a submission of the form "{resourceTitle}"'
+    hive_discount_codes:
+      removed: '{userFullName} has deleted the discount code "{resourceTitle}"'
+    hive_discount_code_series:
+      removed: '{userFullName} has deleted the discount code series "{resourceTitle}" and its codes'
+    hive_failed_messages:
+      removed: '{userFullName} has deleted the failed background message "{resourceTitle}"'
+    hive_shop_settings:
+      modified: '{userFullName} has changed the shop settings'

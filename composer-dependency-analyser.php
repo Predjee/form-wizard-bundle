@@ -17,6 +17,7 @@ return $config
 
     // Optional integrations: guarded by class_exists()/interface_exists() and listed under "suggest".
     ->ignoreErrorsOnPackages([
+        'dompdf/dompdf',
         'mollie/mollie-api-php',
         'symfony/maker-bundle',
         'symfony/scheduler',
@@ -32,7 +33,7 @@ return $config
     ->ignoreUnknownClasses(['NoDevSmokeKernel'])
 
     // Loaded by doctrine/migrations from the migrations path, not by the Composer autoloader.
-    ->ignoreUnknownClassesRegex('~^Yiggle\\\\FormWizardBundle\\\\Migrations\\\\~')
+    ->ignoreUnknownClassesRegex('~^Yiggle\\\\(FormWizardBundle|Hive)\\\\Migrations\\\\~')
 
     // Renders the bundle templates (Twig paths, form themes); no PHP symbol of its own is referenced.
     ->ignoreErrorsOnPackage('symfony/twig-bundle', [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV])
@@ -48,4 +49,8 @@ return $config
         // Property-info type extraction for the serializer (typed arrays in field definitions).
         'phpdocumentor/type-resolver',
         'phpstan/phpdoc-parser',
-    ], [ErrorType::UNUSED_DEPENDENCY]);
+    ], [ErrorType::UNUSED_DEPENDENCY])
+    // The PHPStan rule of the security guardrails uses the parser that phpstan/phpstan ships in its phar.
+    ->ignoreErrorsOnPackageAndPath('nikic/php-parser', __DIR__ . '/tests/Support/PHPStan', [ErrorType::SHADOW_DEPENDENCY])
+    // The MySQL test kernel only boots when HIVE_TEST_MYSQL_URL is set (CI); other test runs skip it, so no install needs it.
+    ->ignoreErrorsOnExtensionAndPath('ext-pdo_mysql', __DIR__ . '/tests/Kernel/MySqlTestKernel.php', [ErrorType::SHADOW_DEPENDENCY]);

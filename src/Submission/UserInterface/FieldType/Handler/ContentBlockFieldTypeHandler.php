@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler;
+namespace Yiggle\Hive\Submission\UserInterface\FieldType\Handler;
 
 use Symfony\Component\Translation\LocaleSwitcher;
-use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
-use Yiggle\FormWizardBundle\Form\Application\Media\MediaUrlResolverInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\DisplayOnlyFieldTypeInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardContentBlockType;
+use Yiggle\Hive\Form\Application\Media\MediaUrlResolverInterface;
+use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
+use Yiggle\Hive\Submission\UserInterface\Form\Type\ContentBlockType;
 
 /**
  * @internal Built-in field type handler.
  */
-#[AsWizardFieldType(self::KEY)]
-final class ContentBlockFieldTypeHandler extends AbstractWizardFieldTypeHandler implements DisplayOnlyFieldTypeInterface
+#[AsFieldType(self::KEY)]
+final class ContentBlockFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface
 {
     public const string KEY = CoreFieldType::CONTENT_BLOCK;
 
@@ -28,9 +28,15 @@ final class ContentBlockFieldTypeHandler extends AbstractWizardFieldTypeHandler 
     }
 
     #[\Override]
+    public function takesAnswers(): bool
+    {
+        return false;
+    }
+
+    #[\Override]
     public function getSymfonyType(): string
     {
-        return WizardContentBlockType::class;
+        return ContentBlockType::class;
     }
 
     #[\Override]
@@ -47,7 +53,7 @@ final class ContentBlockFieldTypeHandler extends AbstractWizardFieldTypeHandler 
                 'name' => 'content',
                 'type' => 'text_editor',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.content_block.content',
+                    'title' => 'yiggle_hive.form.field.content_block.content',
                 ],
                 'colspan' => 12,
             ],
@@ -55,7 +61,7 @@ final class ContentBlockFieldTypeHandler extends AbstractWizardFieldTypeHandler 
                 'name' => 'image',
                 'type' => 'single_media_selection',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.content_block.image',
+                    'title' => 'yiggle_hive.form.field.content_block.image',
                 ],
                 'colspan' => 6,
                 'params' => [[
@@ -67,7 +73,7 @@ final class ContentBlockFieldTypeHandler extends AbstractWizardFieldTypeHandler 
                 'name' => 'imageAlt',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.content_block.image_alt',
+                    'title' => 'yiggle_hive.form.field.content_block.image_alt',
                 ],
                 'colspan' => 6,
             ],
@@ -75,7 +81,7 @@ final class ContentBlockFieldTypeHandler extends AbstractWizardFieldTypeHandler 
                 'name' => 'showLabel',
                 'type' => 'checkbox',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.content_block.show_label',
+                    'title' => 'yiggle_hive.form.field.content_block.show_label',
                 ],
                 'colspan' => 12,
             ],
@@ -101,5 +107,17 @@ final class ContentBlockFieldTypeHandler extends AbstractWizardFieldTypeHandler 
             'image_alt' => FieldConfig::of($config)->string('imageAlt'),
             'show_label' => FieldConfig::of($config)->bool('showLabel'),
         ];
+    }
+
+    #[\Override]
+    public function getAdminIcon(): string
+    {
+        return 'su-newspaper';
+    }
+
+    #[\Override]
+    public function getAdminCategory(): string
+    {
+        return self::CATEGORY_CONTENT;
     }
 }

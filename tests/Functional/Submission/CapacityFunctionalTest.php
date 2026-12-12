@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Submission;
+namespace Yiggle\Hive\Tests\Functional\Submission;
 
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 final class CapacityFunctionalTest extends FunctionalTestCase
 {
@@ -33,12 +33,12 @@ final class CapacityFunctionalTest extends FunctionalTestCase
 
     private function persistForm(string $uuid, ?string $message): void
     {
-        $wizard = new WizardForm($uuid);
-        $wizard->setTitle('Registration');
-        $wizard->setAvailabilitySettings($wizard->getAvailabilitySettings()->withOpenUntil(new \DateTimeImmutable('-1 hour')));
-        $wizard->setAvailabilitySettings($wizard->getAvailabilitySettings()->withClosedMessage($message));
+        $form = new Form($uuid);
+        $form->rename('Registration');
+        $form->changeAvailability($form->getAvailabilitySettings()->withOpenUntil(new \DateTimeImmutable('-1 hour')));
+        $form->changeAvailability($form->getAvailabilitySettings()->withClosedMessage($message));
 
-        $this->em->persist($wizard);
+        $this->em->persist($form);
         $this->em->flush();
     }
 }

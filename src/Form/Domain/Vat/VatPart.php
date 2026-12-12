@@ -2,42 +2,45 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Domain\Vat;
+namespace Yiggle\Hive\Form\Domain\Vat;
+
+use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 
 /**
- * The part of a receipt line at one VAT rate: the amount paid (gross) and the VAT in it, in cents.
+ * The part of a receipt line under one tax decision: the amount paid (gross) and the VAT in it, in minor units.
  *
  * @internal
  */
 final readonly class VatPart
 {
     public function __construct(
-        public VatRate $rate,
-        public int $grossCents,
-        public int $vatCents,
+        public TaxDecision $tax,
+        public int $grossMinor,
+        public int $vatMinor,
     ) {
     }
 
     /**
-     * The one rounding rule: VAT is calculated per receipt line and rounded half up to whole cents.
+     * The one rounding rule: VAT is calculated per receipt line and rounded half up to whole minor units.
      * Prices entered including VAT keep their amount; prices excluding VAT get the VAT added.
      */
-    public static function forLine(VatRate $rate, int $priceCents, bool $includesVat): self
+    public static function forLine(TaxDecision $tax, int $priceMinor, bool $includesVat): self
     {
-        $percentage = $rate->percentage();
+        $rate = $tax->ratePpm;
+        $whole = TaxDecision::MAX_RATE_PPM;
         if ($includesVat) {
-            $net = intdiv($priceCents * 100 + intdiv(100 + $percentage, 2), 100 + $percentage);
+            $net = intdiv($priceMinor * $whole + intdiv($whole + $rate, 2), $whole + $rate);
 
-            return new self($rate, $priceCents, $priceCents - $net);
+            return new self($tax, $priceMinor, $priceMinor - $net);
         }
 
-        $vat = intdiv($priceCents * $percentage + 50, 100);
+        $vat = intdiv($priceMinor * $rate + intdiv($whole, 2), $whole);
 
-        return new self($rate, $priceCents + $vat, $vat);
+        return new self($tax, $priceMinor + $vat, $vat);
     }
 
-    public function netCents(): int
+    public function netMinor(): int
     {
-        return $this->grossCents - $this->vatCents;
+        return $this->grossMinor - $this->vatMinor;
     }
 }

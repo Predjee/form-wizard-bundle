@@ -1,0 +1,128 @@
+{
+    "description": "A host's own field type and option source, and config keys the admin does not know on fields, row fields and options.",
+    "form": {
+        "title": "Custom field type",
+        "steps": [
+            {
+                "id": "0192e7a0-0000-7000-8000-00000000d001",
+                "type": "step",
+                "title": "Rate us",
+                "fields": [
+                    {
+                        "type": "acme_rating",
+                        "name": "rating",
+                        "label": "Rating",
+                        "required": true,
+                        "stars": 5,
+                        "acme": {
+                            "centsPerStar": 150,
+                            "theme": "gold",
+                            "flags": [
+                                "animated",
+                                "half-stars"
+                            ]
+                        },
+                        "acmeLegacyId": 42
+                    },
+                    {
+                        "type": "choice_with_price",
+                        "name": "package",
+                        "label": "Package",
+                        "acmeSyncedAt": "2026-01-01T00:00:00+00:00",
+                        "options": [
+                            {
+                                "type": "option",
+                                "label": "Basic",
+                                "value": "basic",
+                                "price": 9.99,
+                                "acmeSku": "SKU-BASIC"
+                            },
+                            {
+                                "type": "option",
+                                "label": "Plus",
+                                "value": "plus",
+                                "price": 19.99,
+                                "acmeSku": "SKU-PLUS",
+                                "conditions": {
+                                    "match": "all",
+                                    "rules": [
+                                        {
+                                            "field": {
+                                                "step": "0192e7a0-0000-7000-8000-00000000d001",
+                                                "name": "rating"
+                                            },
+                                            "operator": "is_filled",
+                                            "value": null
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "type": "choice_with_price",
+                        "name": "session",
+                        "label": "Session",
+                        "optionSource": "workshops"
+                    },
+                    {
+                        "type": "repeatable_group",
+                        "name": "reviews",
+                        "label": "Reviews",
+                        "acmeGroupMode": "compact",
+                        "rowFields": [
+                            {
+                                "type": "acme_rating",
+                                "name": "score",
+                                "label": "Score",
+                                "acme": {
+                                    "centsPerStar": 10
+                                },
+                                "acmeNote": "row level"
+                            },
+                            {
+                                "type": "textarea",
+                                "name": "comment",
+                                "label": "Comment",
+                                "acmeModeration": true,
+                                "conditions": {
+                                    "match": "all",
+                                    "rules": [
+                                        {
+                                            "field": {
+                                                "step": "@row",
+                                                "name": "score"
+                                            },
+                                            "operator": "is_not",
+                                            "value": "5"
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    "answers": [
+        {
+            "0192e7a0-0000-7000-8000-00000000d001": {
+                "rating": 4,
+                "package": "plus",
+                "reviews": [
+                    {
+                        "score": 5,
+                        "comment": "Great"
+                    },
+                    {
+                        "score": 2,
+                        "comment": "Meh"
+                    }
+                ],
+                "session": "morning"
+            }
+        },
+        {}
+    ]
+}

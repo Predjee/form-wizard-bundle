@@ -34,21 +34,25 @@ export default class extends Controller {
       this.clearRowErrors(newRow)
       this.refreshTitles()
     }
+
+    this.dispatch("change")
   }
 
   removeRow(event) {
-    const row = event.currentTarget.closest("[data-yw-repeatable-target='row']")
+    const row = event.currentTarget.closest("[data-hive-repeatable-target='row']")
     if (!row) return
 
     if (this.rowTargets.length <= 1) {
       this.clearRowValues(row)
       this.clearRowErrors(row)
       this.refreshTitles()
+      this.dispatch("change")
       return
     }
 
     row.remove()
     this.refreshTitles()
+    this.dispatch("change")
   }
 
   nextIndex() {
@@ -66,23 +70,23 @@ export default class extends Controller {
       }
 
       el.removeAttribute("aria-invalid")
-      el.classList.remove("yw-input--valid")
+      el.classList.remove("hive-input--valid")
       delete el.dataset.dirty
       delete el.dataset.touched
     })
 
-    row.querySelectorAll(".yw-field").forEach((field) => {
-      field.classList.remove("yw-field--invalid", "yw-field--valid")
+    row.querySelectorAll(".hive-field").forEach((field) => {
+      field.classList.remove("hive-field--invalid", "hive-field--valid")
     })
   }
 
   clearRowErrors(row) {
-    row.querySelectorAll(".yw-errors").forEach((el) => el.replaceChildren())
+    row.querySelectorAll(".hive-errors").forEach((el) => el.replaceChildren())
   }
 
   refreshTitles() {
     this.rowTargets.forEach((row, index) => {
-      const title = row.querySelector("[data-yw-repeatable-target='title']")
+      const title = row.querySelector("[data-hive-repeatable-target='title']")
       if (!title) return
 
       title.textContent = rowTitle(this.rowLabelValue, index)

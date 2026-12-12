@@ -5,6 +5,143 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ---
 
+## [0.7.0] - Unreleased
+
+## [0.6.0] - Unreleased
+
+What changed since 0.5.0. The package is now `yiggle/hive-bundle` and every name follows; [UPGRADE.md](UPGRADE.md)
+has the steps and every old name with its new one. The forms are stable; prices, payments, discount codes, VAT and
+orders are experimental until 0.7 and off unless `commerce.enabled` is set.
+
+### Forms
+
+#### Added
+
+- **Visual form builder** on the *Steps & fields* tab, instead of Sulu's block editor: steps as numbered cards,
+  fields as cards with their type, *Required*, price and visibility rule in words, and the settings of the selected
+  step or field beside them. Add fields from a searchable palette, drag or move steps and fields (also to another
+  step), duplicate and delete them with a warning that names what depends on them, and build visibility rules as a
+  sentence from earlier fields only. Repeatable groups show their fields nested. A problems bar lists what to fix
+  before saving; the server refuses the same. Works by keyboard and with a screen reader.
+- **Safe editing.** A field's name is made from its label and locked once the form has submissions (*Change anyway*
+  names what depends on it). Saving a form someone else changed meanwhile is refused instead of overwriting.
+- **Preview** of the saved form as visitors see it, inside a page of the site, also while it is a draft; it stores
+  nothing and sends nothing. `preview.template` picks the page template.
+- **Overview tab:** status, registrations against the maximum, closing date, the five latest submissions, warnings
+  that link to where they are fixed, and one line per settings section.
+- **Inbox** on the *Submissions* tab: people as cards, the chosen person's answers, costs, note and history beside
+  them; views with counts, search on answers as editors read them, a filter panel and keyboard navigation.
+- **Readable references** such as `K7M4-Q2XP` in mails (`{{reference}}`), the inbox, its search, the export and
+  webhooks; existing submissions get one.
+- **Follow up each submission** (per form, off by default): *Not handled yet*, a *To do* view and *Mark as handled*.
+- **Cancel a registration** from the inbox: the record stays as *Cancelled*, its places are freed, an optional mail
+  goes out and webhooks can receive `submission.cancelled`.
+- **Submissions keep their questions:** mails, webhooks, the inbox and the export show an answer under the question
+  the person saw, also after the form changed.
+- **Places per option** and reservations while a payment is open (*12 of 50 taken, 3 awaiting payment*); a place can
+  count each entry of a repeatable group, so a family of four takes four places.
+- **Field type *Country*** in the visitor's language.
+- **Permissions per form** (a *Permissions* tab) and **per task**: *Integrations*, *Payment*, *Shop settings* and
+  *Export submissions* next to forms and submissions.
+- **Webhooks** as the *Connections* section of *Settings*, each with its delivery log, a signed test message and a
+  new secret on demand.
+- **Forms in Sulu's admin search.**
+- **Install without a recipe:** `bin/console yiggle:hive:install` imports the routes and registers the Stimulus
+  controllers; the sender and Mollie settings read `YIGGLE_HIVE_*` environment variables, so no configuration file is
+  needed.
+- **Extension points:** form kinds (`#[AsFormKind]`, `make:hive-form-kind`) and option sources
+  (`#[AsOptionSource]`, `make:hive-option-source`); see [Extending](docs/developer/extending/README.md).
+- **Website accessibility:** after *Next* focus moves to the step title, a failed step lists its errors with links,
+  and the default colours meet WCAG 2.2 AA.
+
+#### Changed
+
+- **Renamed to Yiggle Hive:** package, namespace, bundle class, configuration key, services, commands, Twig
+  functions, templates, routes and URLs (`/_hive/…`), tables (`hive_*`), security contexts, CSS classes and
+  translation domain. No old name keeps working; see [UPGRADE.md](UPGRADE.md#05-to-06-renamed-names).
+- **Admin:** the *Details* tab is *Settings* and *Email Settings* is *Emails*, each one page with an index, a
+  sentence per section and switches for optional settings; payment settings have their own tab. Adding a form asks
+  only its title, and the *Integrations* and *Webhook log* tabs are gone. Yiggle Hive screens take the Yiggle Hive look
+  while Sulu's navigation and lists keep theirs.
+- **Status:** a form is *Draft* or *Online* instead of *Published* and *Enabled*, and a new form starts as a draft.
+- **Webhooks** send payload version 2: `submission.reference` is the readable reference and the uuid moved to
+  `submission.id`; headers are `X-Hive-*`. See [UPGRADE.md](UPGRADE.md#05-to-06-integrations).
+- **Export:** *Reference* replaces *Reference ID*, renamed questions stay one column and cancelled registrations are
+  left out unless asked for.
+- **Admin API:** a `PUT` keeps the settings it does not send, and a form has `status` and `revision`.
+- **PHP:** the entities are final and read-only to hosts; field types are built from parts; settings tabs and admin
+  lists are PHP services; the `@api` surface is marked. See [UPGRADE.md](UPGRADE.md#05-to-06-php-code).
+- **Stylesheet** `hive.css` sits in cascade layers, so a site's own CSS wins.
+- **Requirements:** `doctrine/orm` 3.4 (DoctrineBundle 2.19 on version 2), `symfony/lock`, `symfony/intl`,
+  `symfony/expression-language` and `cmsig/seal`; no longer `ext-iconv`.
+
+#### Removed
+
+- The `objects` option and replacing the form or submission model; `BaseForm`, `BaseSubmission` and the factories.
+- The options `payment` and `notifiers.payment`, deprecated in 0.5; use `commerce.payment`.
+- The XML of the settings tabs, lists and forms (`config/forms/`, `config/lists/`) and `WizardFormAdminSectionInterface`.
+- The Flex recipe.
+
+#### Fixed
+
+- A *Quantity × price* or number field with a minimum and maximum no longer fails on the website.
+- A confirmation no longer shows as sent when the worker died before sending it, and a retry no longer mails your
+  organisation twice.
+- Spam and guessing limits hold when requests arrive at the same moment.
+- Exporting many submissions no longer runs out of memory or time.
+- Pages with a form no longer stay in the HTTP cache after the form changed.
+- The nightly retention purge is no longer skipped when the scheduler runs from cron.
+- Uploads of deleted submissions are removed once the deletion succeeded, also by the retention purge.
+- Dates show as dates in the inbox, export, mails and webhooks; the export shows countries by name.
+- *Send confirmation again* on the *Unconfirmed* list works again.
+- Clicking a form selected in a page block opens it in the admin.
+- The export refuses a date that does not exist or a period that ends before it starts.
+- A refused save shows its reason in the admin; a visitor refused for sending too many forms sees why.
+- Logs no longer hold visitors' IP addresses.
+- The container builds when `SuluAdminBundle` is registered before this bundle.
+- `make:hive-field-type` writes the field type's name where the builder reads it, so a new type is named in the
+  palette.
+
+### Money (experimental)
+
+Experimental until 0.7: it works and runs on live sites, but its settings and `@api` types may change in any
+release.
+
+#### Added
+
+- **Prices decide whether a form costs money;** the *Payment* tab asks only how visitors pay: themselves (cash or bank
+  transfer, the default) or online.
+- **Orders** keep the lines a customer saw, so a later price change no longer alters receipts, mails, exports or
+  webhooks. One order summary serves the receipt step, the payment retry page and the success page.
+- **Shop settings** (*Yiggle Hive > Shop settings*): business details, tax and invoice numbering.
+- **Tax** follows the seller's country and what is sold: tax categories with the rates of the seller's country or
+  rates of your own, place-of-supply rules for EU VAT (tickets, services, goods, digital, online events), customers
+  abroad and businesses with a VAT number, an optional VIES check, registrations in the UK, Norway and Switzerland,
+  and a weekly comparison with the official EU rates. See [Tax](docs/user/tax.md).
+- **Invoices and credit notes** behind their own switch, with gap-free numbers and a PDF when `dompdf/dompdf` is
+  installed. See [Invoices](docs/user/invoices.md).
+- **Refunds** from the inbox, partial or full, with a credit note and the webhook event `submission.refunded`. See
+  [Refunds](docs/user/refunds.md).
+- **Discount code series:** personal single-use codes made in one go, with *Add codes* and *Download codes*. Single
+  and series codes share one list with its own menu item, and a single-use code is held while its payment is open.
+- **Currencies keep their own decimals** (¥1,500, KWD 1.250).
+- **Order line sources** (`#[AsOrderLineSource]`) add lines from a cart or a catalogue.
+- A late payment never overbooks silently: the registration is marked *Over limit*.
+
+#### Changed
+
+- **Off by default:** a site that takes payments sets `commerce.enabled: true`.
+- **Payment modes** are *Offline* and *Online*; the migration moves every form.
+- **Price fields** store a tax category instead of a Dutch VAT percentage; the migration converts them.
+- **Amounts** are named in minor units (`…Minor` instead of `…Cents`) in PHP, templates and webhooks.
+- A choice with several priced options shows one receipt line per option.
+- Payment providers store their reference with `recordCheckout()`.
+
+#### Fixed
+
+- A price line whose answer equals the field's label shows the label once.
+- The receipt beside the form stays in view while scrolling a long step.
+
 ## [0.5.0] - 2026-12-03
 
 Changes since 0.4.2. Rebuild the Sulu admin and run `doctrine:migrations:migrate` after updating. `v0.5.0-rc.3` and

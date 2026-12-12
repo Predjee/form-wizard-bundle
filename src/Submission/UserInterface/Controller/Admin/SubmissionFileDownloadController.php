@@ -2,39 +2,44 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin;
+namespace Yiggle\Hive\Submission\UserInterface\Controller\Admin;
 
+use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\SecuredControllerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
-use Yiggle\FormWizardBundle\Upload\Application\Storage\WizardFileStorageInterface;
-use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
+use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
+use Yiggle\Hive\Upload\Application\Storage\FileStorageInterface;
+use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
 /**
  * Serves an uploaded file to admins with access to submissions; the file must belong to the submission.
  *
  * @internal
  */
-#[Route('/admin/api/fw/submissions/{submission}/files/{file}', name: 'fw_admin_submission_file', requirements: [
+#[Route('/admin/api/hive/submissions/{submission}/files/{file}', name: 'hive_admin_submission_file', requirements: [
     'file' => '[a-f0-9]{32}',
 ], methods: ['GET'])]
 final class SubmissionFileDownloadController extends AbstractController implements SecuredControllerInterface
 {
     public function __construct(
-        private readonly WizardSubmissionRepositoryInterface $submissions,
-        private readonly WizardFileStorageInterface $storage,
+        private readonly SubmissionRepositoryInterface $submissions,
+        private readonly FileStorageInterface $storage,
+        private readonly FormAccessInterface $formAccess,
     ) {
     }
 
     public function __invoke(string $submission, string $file): StreamedResponse
     {
         $found = $this->submissions->findByUuid($submission) ?? throw new NotFoundHttpException();
+        $this->formAccess->isGranted($found->getForm()->getUuid(), SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW) || throw new AccessDeniedHttpException();
         $reference = $this->find($found->getData(), $file) ?? throw new NotFoundHttpException();
         $stream = $this->storage->readStream($found->getUuid(), $reference->id) ?? throw new NotFoundHttpException();
 

@@ -1,0 +1,95 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings;
+
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsPayload;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+
+/**
+ * Who the form's mails come from.
+ *
+ * @internal
+ */
+final readonly class MailSenderSection implements FormSettingsSectionInterface, FormSettingsSummaryInterface
+{
+    #[\Override]
+    public static function key(): string
+    {
+        return 'mail.sender';
+    }
+
+    #[\Override]
+    public static function payloadKeys(): array
+    {
+        return ['fromEmail', 'fromName'];
+    }
+
+    #[\Override]
+    public function tab(): string
+    {
+        return FormSettingsTab::EMAILS;
+    }
+
+    #[\Override]
+    public function position(): int
+    {
+        return 300;
+    }
+
+    #[\Override]
+    public function isAvailable(): bool
+    {
+        return true;
+    }
+
+    #[\Override]
+    public function build(SettingsSectionBuilder $section): void
+    {
+        $section->colspan(6)
+            ->title('yiggle_hive.form.email.section_sender')
+            ->help('yiggle_hive.form.email.section_sender_info')
+            ->technical();
+        $section->email('fromEmail', 'yiggle_hive.form.email.from_email')->colspan(6);
+        $section->text('fromName', 'yiggle_hive.form.email.from_name')->colspan(6);
+    }
+
+    #[\Override]
+    public function read(FormInterface $form): array
+    {
+        return [
+            'fromEmail' => $form->getMailSettings()->getFromEmail(),
+            'fromName' => $form->getMailSettings()->getFromName(),
+        ];
+    }
+
+    #[\Override]
+    public function summary(FormInterface $form): SettingsSummary
+    {
+        $mail = $form->getMailSettings();
+        $email = trim($mail->getFromEmail() ?? '');
+        $name = trim($mail->getFromName() ?? '');
+
+        return new SettingsSummary('yiggle_hive.form.email.section_sender_summary', [
+            'sender' => $email === '' ? 'standard' : 'own',
+            'address' => $name === '' ? $email : \sprintf('%s (%s)', $name, $email),
+        ]);
+    }
+
+    #[\Override]
+    public function write(FormInterface $form, array $payload): void
+    {
+        $values = new SettingsPayload($payload);
+        $mail = $form->getMailSettings();
+
+        $form->changeMailSettings($mail
+            ->withFromEmail($values->stringOr('fromEmail', $mail->getFromEmail()))
+            ->withFromName($values->stringOr('fromName', $mail->getFromName())));
+    }
+}

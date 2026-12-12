@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Privacy;
+namespace Yiggle\Hive\Submission\Application\Privacy;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Adds data that another context stores for a submission (for example its payments) to the personal-data
@@ -16,7 +16,7 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 #[AutoconfigureTag(self::TAG)]
 interface PersonalDataSectionInterface
 {
-    public const string TAG = 'yiggle_form_wizard.personal_data_section';
+    public const string TAG = 'yiggle_hive.personal_data_section';
 
     /**
      * Key of the section in the JSON export.
@@ -31,10 +31,10 @@ interface PersonalDataSectionInterface
     /**
      * One-line value for the overview table.
      */
-    public function summarize(WizardSubmissionInterface $submission): string;
+    public function summarize(SubmissionInterface $submission): string;
 
     /**
      * @return array<mixed> the section in the JSON export
      */
-    public function export(WizardSubmissionInterface $submission): array;
+    public function export(SubmissionInterface $submission): array;
 }

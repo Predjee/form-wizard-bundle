@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="{{ app.request.locale }}">
+<head>
+    <title>{{ content.title }}</title>
+    <meta name="robots" content="{{ extension.seo.noIndex ? 'noindex' : 'index' }}">
+    <link rel="stylesheet" href="/assets/yiggle/hive-bundle/hive.css">
+    <script type="importmap">{"imports": {}}</script>
+</head>
+<body data-webspace="{{ app.request.attributes.get('webspace') }}">
+<header class="site-header">Example site</header>
+<main>{% block content %}{% endblock %}</main>
+</body>
+</html>

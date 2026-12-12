@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Kernel;
+namespace Yiggle\Hive\Tests\Kernel;
 
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use Sulu\Messenger\Infrastructure\Symfony\HttpKernel\SuluMessengerBundle;
@@ -14,7 +14,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
-use Yiggle\FormWizardBundle\YiggleFormWizardBundle;
+use Yiggle\Hive\YiggleHiveBundle;
 
 class MinimalTestKernel extends Kernel
 {
@@ -27,24 +27,34 @@ class MinimalTestKernel extends Kernel
         yield new DoctrineBundle();
         // The admin writes go over sulu_message_bus, as in a Sulu host.
         yield new SuluMessengerBundle();
-        yield new YiggleFormWizardBundle();
+        yield new YiggleHiveBundle();
     }
 
     #[\Override]
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir() . '/fw_bundle/cache/' . $this->environment . '_minimal_v12' . ($this->commerceEnabled() ? '' : '_nocommerce');
+        return sys_get_temp_dir() . '/hive_bundle/cache/' . $this->environment . '_minimal_v14' . ($this->commerceEnabled() ? '' : '_nocommerce') . ($this->invoicesEnabled() ? '' : '_noinvoices');
     }
 
     #[\Override]
     public function getLogDir(): string
     {
-        return sys_get_temp_dir() . '/fw_bundle/logs_minimal' . ($this->commerceEnabled() ? '' : '_nocommerce');
+        return sys_get_temp_dir() . '/hive_bundle/logs_minimal' . ($this->commerceEnabled() ? '' : '_nocommerce') . ($this->invoicesEnabled() ? '' : '_noinvoices');
     }
 
     protected function commerceEnabled(): bool
     {
         return true;
+    }
+
+    protected function invoicesEnabled(): bool
+    {
+        return true;
+    }
+
+    protected function configurationKey(): string
+    {
+        return 'yiggle_hive';
     }
 
     protected function configureContainer(ContainerBuilder $container, LoaderInterface $loader): void
@@ -77,10 +87,10 @@ class MinimalTestKernel extends Kernel
             'default_path' => dirname(__DIR__) . '/Fixtures/templates',
         ]);
 
-        $container->loadFromExtension('yiggle_form_wizard', [
+        $container->loadFromExtension($this->configurationKey(), [
             'enable_sulu' => false,
             'uploads' => [
-                'directory' => sys_get_temp_dir() . '/fw_bundle/uploads',
+                'directory' => sys_get_temp_dir() . '/hive_bundle/uploads',
             ],
             // Functional tests finish wizards instantly and many times from one IP; SpamGuard has its own unit tests.
             'spam_protection' => [
@@ -94,6 +104,12 @@ class MinimalTestKernel extends Kernel
                     'fake' => [
                         'enabled' => true,
                     ],
+                ],
+                'tax_rate_check' => [
+                    'enabled' => true,
+                ],
+                'invoices' => [
+                    'enabled' => $this->invoicesEnabled(),
                 ],
             ],
         ]);
@@ -112,29 +128,23 @@ class MinimalTestKernel extends Kernel
                     ] : []),
                 ]),
                 'mappings' => [
-                    'YiggleFormWizardBundleForm' => [
+                    'YiggleHiveBundleForm' => [
                         'is_bundle' => false,
                         'type' => 'attribute',
                         'dir' => dirname(__DIR__, 2) . '/src/Form/Domain/Model',
-                        'prefix' => 'Yiggle\FormWizardBundle\Form\Domain\Model',
+                        'prefix' => 'Yiggle\Hive\Form\Domain\Model',
                     ],
-                    'YiggleFormWizardBundleSubmission' => [
+                    'YiggleHiveBundleSubmission' => [
                         'is_bundle' => false,
                         'type' => 'attribute',
                         'dir' => dirname(__DIR__, 2) . '/src/Submission/Domain/Model',
-                        'prefix' => 'Yiggle\FormWizardBundle\Submission\Domain\Model',
+                        'prefix' => 'Yiggle\Hive\Submission\Domain\Model',
                     ],
-                    'YiggleFormWizardBundleMail' => [
+                    'YiggleHiveBundleNotification' => [
                         'is_bundle' => false,
                         'type' => 'attribute',
-                        'dir' => dirname(__DIR__, 2) . '/src/Mail/Domain/Model',
-                        'prefix' => 'Yiggle\FormWizardBundle\Mail\Domain\Model',
-                    ],
-                    'YiggleFormWizardBundleWebhook' => [
-                        'is_bundle' => false,
-                        'type' => 'attribute',
-                        'dir' => dirname(__DIR__, 2) . '/src/Webhook/Domain/Model',
-                        'prefix' => 'Yiggle\FormWizardBundle\Webhook\Domain\Model',
+                        'dir' => dirname(__DIR__, 2) . '/src/Notification/Domain/Model',
+                        'prefix' => 'Yiggle\Hive\Notification\Domain\Model',
                     ],
                 ],
             ],
@@ -150,7 +160,12 @@ class MinimalTestKernel extends Kernel
     {
         $routes->import(dirname(__DIR__) . '/config/routes.yaml');
         if ($this->commerceEnabled()) {
-            $routes->import(dirname(__DIR__, 2) . '/src/Commerce/UserInterface/Controller/Admin/DiscountCodeAdminController.php', 'attribute');
+            $routes->import(dirname(__DIR__, 2) . '/src/Discount/UserInterface/Controller/Admin/DiscountAdminController.php', 'attribute');
+            $routes->import(dirname(__DIR__, 2) . '/src/Discount/UserInterface/Controller/Admin/DiscountCodeAdminController.php', 'attribute');
+            $routes->import(dirname(__DIR__, 2) . '/src/Discount/UserInterface/Controller/Admin/DiscountCodeSeriesAdminController.php', 'attribute');
+            $routes->import(dirname(__DIR__, 2) . '/src/Ordering/UserInterface/Controller/Admin/ShopSettingsAdminController.php', 'attribute');
+            $routes->import(dirname(__DIR__, 2) . '/src/Ordering/UserInterface/Controller/Admin/InvoiceAdminController.php', 'attribute');
+            $routes->import(dirname(__DIR__, 2) . '/src/Ordering/UserInterface/Controller/Admin/RefundAdminController.php', 'attribute');
         }
     }
 }

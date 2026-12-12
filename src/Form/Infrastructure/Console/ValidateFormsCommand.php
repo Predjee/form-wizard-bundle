@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Infrastructure\Console;
+namespace Yiggle\Hive\Form\Infrastructure\Console;
 
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -10,19 +10,18 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use Yiggle\FormWizardBundle\Form\Application\Validation\WizardDefinitionValidator;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\Application\Validation\FormDefinitionValidator;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 
 /**
  * @internal
  */
-#[AsCommand(name: 'yiggle:form-wizard:validate', description: 'Check all forms for broken rules, missing receivers and invalid prices.')]
+#[AsCommand(name: 'yiggle:hive:validate', description: 'Check all forms for empty steps, unlabelled fields, broken or contradicting rules, missing receivers and invalid prices.')]
 final class ValidateFormsCommand extends Command
 {
     public function __construct(
-        private readonly WizardFormRepositoryInterface $forms,
-        private readonly WizardDefinitionValidator $validator,
+        private readonly FormRepositoryInterface $forms,
+        private readonly FormDefinitionValidator $validator,
     ) {
         parent::__construct();
     }
@@ -48,7 +47,6 @@ final class ValidateFormsCommand extends Command
 
         $invalid = 0;
         foreach ($forms as $form) {
-            /** @var WizardFormInterface $form */
             $problems = $this->validator->validate($form);
             if ($problems === []) {
                 $io->writeln(\sprintf('<info>✔</info> %s <comment>(%s)</comment>', $form->getTitle(), $form->getUuid()));

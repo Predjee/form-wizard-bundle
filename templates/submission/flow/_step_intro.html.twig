@@ -1,0 +1,11 @@
+{% trans_default_domain 'yiggle_hive' %}
+{%- if step -%}
+    {%- set count = stepCount|default(1) -%}
+    {%- set announcement = count > 1
+        ? 'yiggle_hive.submission.flow.step_announcement'|trans({ '%current%': stepIndex|default(0) + 1, '%count%': count, '%title%': step.title })
+        : step.title -%}
+    <{{ hive_heading() }} class="{{ hive_class('title') }}" tabindex="-1" data-hive-step-heading data-hive-step-announcement="{{ announcement }}">{{ step.title }}</{{ hive_heading() }}>
+    {%- if step.stepInstruction -%}
+        <div class="{{ hive_class('lead') }}">{{ step.stepInstruction|sanitize_html('yiggle_hive.admin_html') }}</div>
+    {%- endif -%}
+{%- endif -%}

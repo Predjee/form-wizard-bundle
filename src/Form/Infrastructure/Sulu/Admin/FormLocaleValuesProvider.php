@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin;
+namespace Yiggle\Hive\Form\Infrastructure\Sulu\Admin;
 
 use Sulu\Component\Webspace\Manager\WebspaceManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -32,7 +32,7 @@ final readonly class FormLocaleValuesProvider
     {
         $values = [[
             'name' => self::DEFAULT,
-            'title' => $this->translator->trans('yiggle_form_wizard.form.locale_default', [
+            'title' => $this->translator->trans('yiggle_hive.form.locale_default', [
                 '%locale%' => $this->title($this->defaultLocale),
             ], 'admin'),
         ]];

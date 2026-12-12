@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Domain\Webhook;
+namespace Yiggle\Hive\Form\Domain\Webhook;
 
 /**
  * Webhooks only go to public https addresses. This check runs on save; at send time the HTTP client also

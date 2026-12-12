@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\Application\Security;
+namespace Yiggle\Hive\Tests\Unit\Submission\Application\Security;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
-use Yiggle\FormWizardBundle\Submission\Application\Security\AttemptLimiter;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\InMemoryStore;
+use Yiggle\Hive\Submission\Application\Security\AttemptLimiter;
 
 final class AttemptLimiterTest extends TestCase
 {
@@ -14,7 +16,7 @@ final class AttemptLimiterTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->limiter = new AttemptLimiter(new ArrayAdapter());
+        $this->limiter = new AttemptLimiter(new ArrayAdapter(), new LockFactory(new InMemoryStore()));
     }
 
     public function testAttemptAllowsUpToTheMaximumThenRefuses(): void
@@ -60,5 +62,22 @@ final class AttemptLimiterTest extends TestCase
         self::assertTrue($this->limiter->isExhausted('limit', '10.0.0.1', 1));
         self::assertFalse($this->limiter->isExhausted('limit', '10.0.0.2', 1));
         self::assertFalse($this->limiter->isExhausted('preview', '10.0.0.1', 1));
+    }
+
+    public function testRefundGivesBackOneAttempt(): void
+    {
+        self::assertTrue($this->limiter->attempt('discount', '10.0.0.1', 1, 3600));
+        $this->limiter->refund('discount', '10.0.0.1');
+
+        self::assertFalse($this->limiter->isExhausted('discount', '10.0.0.1', 1));
+        self::assertTrue($this->limiter->attempt('discount', '10.0.0.1', 1, 3600));
+    }
+
+    public function testRefundWithoutAnAttemptDoesNothing(): void
+    {
+        $this->limiter->refund('discount', '10.0.0.1');
+
+        self::assertTrue($this->limiter->attempt('discount', '10.0.0.1', 1, 3600));
+        self::assertFalse($this->limiter->attempt('discount', '10.0.0.1', 1, 3600));
     }
 }

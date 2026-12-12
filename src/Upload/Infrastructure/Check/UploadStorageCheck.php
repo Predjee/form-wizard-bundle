@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Upload\Infrastructure\Check;
+namespace Yiggle\Hive\Upload\Infrastructure\Check;
 
 use League\Flysystem\FilesystemOperator;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\FormWizardBundle\Shared\Application\Check\CheckResult;
-use Yiggle\FormWizardBundle\Shared\Application\Check\SetupCheckInterface;
+use Yiggle\Hive\Shared\Application\Check\CheckResult;
+use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
 
 /**
  * The upload storage accepts writes, and a local upload directory is not served by the web server.
@@ -22,9 +22,9 @@ final readonly class UploadStorageCheck implements SetupCheckInterface
      * @param array{uploads: array{filesystem: ?string, directory: string}} $config
      */
     public function __construct(
-        #[Autowire(service: 'yiggle_form_wizard.uploads.filesystem')]
+        #[Autowire(service: 'yiggle_hive.uploads.filesystem')]
         private FilesystemOperator $filesystem,
-        #[Autowire(param: 'yiggle_form_wizard.config')]
+        #[Autowire(param: 'yiggle_hive.config')]
         private array $config,
         #[Autowire(param: 'kernel.project_dir')]
         private string $projectDir,
@@ -39,7 +39,7 @@ final readonly class UploadStorageCheck implements SetupCheckInterface
             ? \sprintf('filesystem service "%s"', $uploads['filesystem'])
             : \sprintf('directory "%s"', $uploads['directory']);
 
-        $probe = \sprintf('.form-wizard-check-%s', bin2hex(random_bytes(6)));
+        $probe = \sprintf('.hive-check-%s', bin2hex(random_bytes(6)));
         try {
             $this->filesystem->write($probe, 'ok');
             $this->filesystem->delete($probe);
@@ -48,7 +48,7 @@ final readonly class UploadStorageCheck implements SetupCheckInterface
         }
 
         if ($storage === \sprintf('directory "%s"', $uploads['directory']) && $this->isPublic($uploads['directory'])) {
-            return [CheckResult::warning(self::LABEL, \sprintf('The %s is inside public/, so uploads can be downloaded without a check; move yiggle_form_wizard.uploads.directory outside the webroot.', $storage))];
+            return [CheckResult::warning(self::LABEL, \sprintf('The %s is inside public/, so uploads can be downloaded without a check; move yiggle_hive.uploads.directory outside the webroot.', $storage))];
         }
 
         return [CheckResult::ok(self::LABEL, \sprintf('The %s is writable.', $storage))];

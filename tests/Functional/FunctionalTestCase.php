@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional;
+namespace Yiggle\Hive\Tests\Functional;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Yiggle\FormWizardBundle\Tests\Kernel\MinimalTestKernel;
+use Yiggle\Hive\Tests\Kernel\MinimalTestKernel;
 
 abstract class FunctionalTestCase extends WebTestCase
 {
@@ -32,7 +32,10 @@ abstract class FunctionalTestCase extends WebTestCase
 
     protected function tearDown(): void
     {
-        $this->em->close();
+        // A test skipped in setUp() never reaches the entity manager.
+        if (isset($this->em)) {
+            $this->em->close();
+        }
         parent::tearDown();
         static::ensureKernelShutdown();
 
@@ -52,7 +55,7 @@ abstract class FunctionalTestCase extends WebTestCase
         return MinimalTestKernel::class;
     }
 
-    private function createSchema(): void
+    protected function createSchema(): void
     {
         $metadata = $this->em->getMetadataFactory()->getAllMetadata();
         $tool = new SchemaTool($this->em);

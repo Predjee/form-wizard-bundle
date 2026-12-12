@@ -2,23 +2,31 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler;
+namespace Yiggle\Hive\Submission\UserInterface\FieldType\Handler;
 
 use Symfony\Component\Form\Extension\Core\Type\TextType;
-use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
+use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
+use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
  * @internal Built-in field type handler.
  */
-#[AsWizardFieldType(self::KEY)]
-final class TextFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PrefillableFieldTypeInterface
+#[AsFieldType(self::KEY)]
+final class TextFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface, PrefillableFieldTypeInterface
 {
     public const string KEY = CoreFieldType::TEXT;
+
+    #[\Override]
+    public function getFieldRoles(): array
+    {
+        return [FieldRole::FirstName, FieldRole::LastName, FieldRole::CompanyName, FieldRole::TaxId, FieldRole::BillingRegion, FieldRole::BillingPostalCode];
+    }
 
     #[\Override]
     public function getSymfonyType(): string
@@ -30,7 +38,7 @@ final class TextFieldTypeHandler extends AbstractWizardFieldTypeHandler implemen
     public function getSuluProperties(): array
     {
         return [
-            ...$this->commonSuluTextProps('yiggle_form_wizard.form.field.text'),
+            ...$this->commonSuluTextProps('yiggle_hive.form.field.text'),
         ];
     }
 
@@ -56,6 +64,18 @@ final class TextFieldTypeHandler extends AbstractWizardFieldTypeHandler implemen
     public function prefillValue(array $config, string $raw): mixed
     {
         return $this->prefillText($raw);
+    }
+
+    #[\Override]
+    public function getAdminIcon(): string
+    {
+        return 'su-pen';
+    }
+
+    #[\Override]
+    public function getAdminCategory(): string
+    {
+        return self::CATEGORY_BASIC;
     }
 
     /**

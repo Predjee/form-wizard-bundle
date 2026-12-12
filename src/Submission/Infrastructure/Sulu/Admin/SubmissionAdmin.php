@@ -2,30 +2,32 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Admin;
+namespace Yiggle\Hive\Submission\Infrastructure\Sulu\Admin;
 
 use Sulu\Bundle\AdminBundle\Admin\Admin;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItem;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItemCollection;
-use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
+use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
+use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
- * Submissions tab on a form. The list shows personal data, so it has its own permission next to managing forms.
+ * Submissions tab on a form, shown as the inbox. It shows personal data, so it has its own permission next to
+ * managing forms.
  *
  * @internal
  */
 #[AutoconfigureTag('sulu.admin')]
 final class SubmissionAdmin extends Admin
 {
-    private const string VIEW = FormAdminKeys::EDIT_VIEW . '.submissions';
+    private const string VIEW = SubmissionAdminKeys::INBOX_VIEW;
+
+    private const string INBOX_VIEW_TYPE = 'yiggle_hive.inbox';
 
     public function __construct(
         private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
@@ -62,29 +64,15 @@ final class SubmissionAdmin extends Admin
             return;
         }
 
-        $canEdit = $this->securityChecker->hasPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT);
-        $canDelete = $this->securityChecker->hasPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::DELETE);
-
-        $listActions = [new ToolbarAction('yiggle_form_wizard.open_submission', [
-            'editable' => $canEdit,
-        ])];
-        if ($canEdit) {
-            $listActions[] = new ToolbarAction('yiggle_form_wizard.resend_confirmation');
-        }
-        if ($canDelete) {
-            $listActions[] = new ToolbarAction('sulu_admin.delete');
-        }
-
         $viewCollection->add(
             $this->viewBuilderFactory
-                ->createListViewBuilder(self::VIEW, '/submissions')
-                ->setResourceKey(SubmissionAdminKeys::RESOURCE_KEY)
-                ->setListKey(SubmissionAdminKeys::LIST_KEY)
-                ->setTabTitle('yiggle_form_wizard.submission.tab')
-                ->addListAdapters(['table'])
-                ->addRouterAttributesToListRequest(['id'])
-                ->addToolbarActions($listActions)
-                ->disableColumnOptions()
+                ->createViewBuilder(self::VIEW, '/submissions', self::INBOX_VIEW_TYPE)
+                ->setOption('tabTitle', 'yiggle_hive.submission.tab')
+                ->setOption('tabOrder', FormAdminKeys::TAB_SUBMISSIONS)
+                ->setOption('resourceKey', SubmissionAdminKeys::RESOURCE_KEY)
+                ->setOption('editable', $this->securityChecker->hasPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT))
+                ->setOption('deletable', $this->securityChecker->hasPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::DELETE))
+                ->setOption('exportable', $this->securityChecker->hasPermission(SubmissionAdminKeys::EXPORT_SECURITY_CONTEXT, PermissionTypes::VIEW))
                 ->setParent(FormAdminKeys::EDIT_VIEW)
         );
     }
@@ -94,12 +82,13 @@ final class SubmissionAdmin extends Admin
     {
         return [
             'Sulu' => [
-                'Form Wizard' => [
+                FormAdminKeys::SECURITY_GROUP => [
                     SubmissionAdminKeys::SECURITY_CONTEXT => [
                         PermissionTypes::VIEW,
                         PermissionTypes::EDIT,
                         PermissionTypes::DELETE,
                     ],
+                    SubmissionAdminKeys::EXPORT_SECURITY_CONTEXT => [PermissionTypes::VIEW],
                 ],
             ],
         ];

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Export;
+namespace Yiggle\Hive\Submission\Application\Export;
 
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionRule;
+use Yiggle\Hive\Form\Domain\Condition\ConditionRule;
 
 /**
  * One answer filter of an export. A filter on a field inside a repeatable group ($group set) keeps only

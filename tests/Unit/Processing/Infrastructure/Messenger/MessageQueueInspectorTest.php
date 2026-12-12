@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Processing\Infrastructure\Messenger;
+namespace Yiggle\Hive\Tests\Unit\Processing\Infrastructure\Messenger;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ServiceLocator;
@@ -10,11 +10,11 @@ use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Stamp\ErrorDetailsStamp;
 use Symfony\Component\Messenger\Stamp\RedeliveryStamp;
 use Symfony\Component\Messenger\Stamp\TransportMessageIdStamp;
-use Yiggle\FormWizardBundle\Mail\Application\Message\SendStatusMail;
-use Yiggle\FormWizardBundle\Processing\Infrastructure\Messenger\MessageQueueInspector;
-use Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission;
-use Yiggle\FormWizardBundle\Tests\Support\Processing\FakeReceiver;
-use Yiggle\FormWizardBundle\Tests\Support\Shared\RecordingBus;
+use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
+use Yiggle\Hive\Processing\Infrastructure\Messenger\MessageQueueInspector;
+use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
+use Yiggle\Hive\Tests\Support\Processing\FakeReceiver;
+use Yiggle\Hive\Tests\Support\Shared\RecordingBus;
 
 final class MessageQueueInspectorTest extends TestCase
 {

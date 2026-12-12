@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Domain\Model;
+namespace Yiggle\Hive\Form\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
-use Yiggle\FormWizardBundle\Form\Domain\Mail\LifecycleMailTypeInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Mail\MailBranding;
-use Yiggle\FormWizardBundle\Form\Domain\Mail\StatusMail;
+use Yiggle\Hive\Form\Domain\Mail\LifecycleMailTypeInterface;
+use Yiggle\Hive\Form\Domain\Mail\MailBranding;
+use Yiggle\Hive\Form\Domain\Mail\StatusMail;
 
 /**
  * Everything about the mails a form sends: sender, receivers, subjects, texts, attachments, status mails and branding.
@@ -15,7 +15,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Mail\StatusMail;
  * @phpstan-type Receiver array{type: string, email: string, name?: string|null, receiverType?: string, conditions?: array<string, mixed>}
  * @phpstan-type TextBlock array{text: string, conditions?: array<string, mixed>}
  *
- * @api
+ * @internal
  */
 #[ORM\Embeddable]
 final class MailSettings

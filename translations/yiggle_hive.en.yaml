@@ -1,0 +1,201 @@
+yiggle_hive:
+  tax:
+    name:
+      vat: VAT
+      tax: Tax
+    number:
+      vat: 'VAT number'
+      tax: 'Tax number'
+    in_sentence:
+      vat: VAT
+      tax: tax
+  form:
+    validation:
+      age:
+        min: 'The minimum age is %age% years.'
+        max: 'The maximum age is %age% years.'
+      repeatable_group:
+        exact_rows: 'Add exactly {{ limit }} rows.'
+        min_rows: 'Add at least {{ limit }} rows.'
+        max_rows: 'Add no more than {{ limit }} rows.'
+      tel_format: 'Invalid phone number format'
+      email_format: 'Invalid email address format'
+      date:
+        min: 'Date must be after'
+        max: 'Date must be before'
+      range:
+        between: 'Enter a value from {{ min }} to {{ max }}'
+        min: 'Minimum must be greater than'
+        max: 'Maximum must be less than'
+    choice:
+      select_option: 'Make your choice...'
+    country:
+      select: 'Choose a country...'
+    receipt:
+      checkbox_label: 'Yes'
+      radio_yes: 'Yes'
+      radio_no: 'No'
+      title: Overview
+      total: Total
+      empty: 'Nothing added yet.'
+      mobile_toggle: Overview
+      subtotal: 'Subtotal excl. %name%'
+      tax_rate: '%name% %rate%%'
+      tax_exempt: '%name% exempt'
+    order_summary:
+      tax_rate_country: '%name% %rate%% (%country%)'
+      vat_reverse_charge: 'VAT reverse-charged'
+      reverse_charge_note: 'VAT reverse-charged: you account for the VAT in your own country.'
+      notice:
+        vat_number_checking: 'Checking your VAT number…'
+        vat_number_invalid: 'This VAT number could not be confirmed, so VAT is charged. Check the number or continue as a private customer.'
+        sold_out: 'One of your choices is sold out. Choose something else to continue.'
+        sold_out_named: '%item% is sold out. Choose something else to continue.'
+        price_changed: 'A price changed since you opened this page. Check the total before you continue.'
+    value:
+      'yes': 'Yes'
+      'no': 'No'
+  submission:
+    preview:
+      title: 'Preview: %title%'
+      label: 'Preview'
+      notice: 'This is how visitors see the form. Nothing you fill in is saved or sent.'
+    validation:
+      rate_limited: 'Too many submissions were sent from this connection. Please try again later.'
+      captcha: 'Please confirm that you are not a robot and try again.'
+      option_unavailable: 'This choice is not available for your earlier answers.'
+      required: 'This field is required.'
+    flow:
+      prev: Previous
+      next: Next
+      finish: Submit
+      reset: 'Start over'
+      row_label: Row
+      row_add: 'Add row'
+      progress: 'Progress: step %current% of %count%'
+      step_done: 'Done:'
+      step_announcement: 'Step %current% of %count%: %title%'
+      error_summary: 'Please check these answers'
+      remove_row: 'Remove row'
+      summary:
+        details_title: Details
+    capacity:
+      closed_title: 'Registration is closed'
+      closed_text: 'You can no longer register for this.'
+      full_title: 'Fully booked'
+      full_text: 'All places have been taken.'
+      option_full: 'This option is full. Please choose another one.'
+      option_full_label: full
+      option_full_on_step: 'One of your choices in "%step%" has just sold out. Go back to that step to choose another one.'
+      sold_out_title: 'Sold out'
+      sold_out_text: 'The places you chose were taken while your payment was open. Nothing has been charged.'
+    csv:
+      status: Status
+      date: 'Submission Date'
+      reference: Reference
+      total: 'Total'
+      total_paid: 'Total Paid'
+      total_excl_vat: 'Total excl. tax'
+      vat: Tax
+      row_price: 'Row Price'
+    status:
+      submitted: Submitted
+      awaiting_payment: 'Awaiting payment'
+      completed: Completed
+      cancelled: Cancelled
+  commerce:
+    validation:
+      discount_invalid: 'This discount code is not valid.'
+      discount_rate_limited: 'Too many discount codes were tried. Please try again later.'
+      tax_id_format: 'Enter a valid tax number. A VAT number in the EU starts with the country code (for example BE0123456789).'
+      tax_id_unknown: 'This VAT number is not known in the EU VAT register (VIES). Check the number.'
+    discount_code:
+      label: 'Discount code'
+      help: 'Have a discount code? Enter it here.'
+    receipt:
+      discount: 'Discount (%code%)'
+    mail:
+      pay_now: 'Pay now'
+      payment_status: 'Payment status'
+      invoice: 'Download your invoice'
+      credit_note: 'Download your credit note'
+    invoice:
+      invoice: Invoice
+      credit_note: 'Credit note'
+      date: Date
+      credits: 'Corrects invoice %number%'
+      customer: Customer
+      chamber_of_commerce: 'Chamber of commerce'
+      iban: IBAN
+      description: Description
+      quantity: Quantity
+      unit_price: Price
+      amount: Amount
+      over: 'over %amount%'
+      no_vat: 'No tax is charged.'
+      paid: 'This amount has been paid.'
+    payment_status:
+      open: 'Not paid yet'
+      pending: Pending
+      completed: Paid
+      cancelled: Cancelled
+      failed: Failed
+      expired: Expired
+      refunded: Refunded
+    payment_fake:
+      title: 'Test payment'
+      intro: 'This is a test payment for %form%. No money is charged. Choose the outcome:'
+      paid: Paid
+      cancelled: Cancelled
+      failed: Failed
+    payment_retry:
+      intro: 'We received your registration, but it has not been paid yet. Click the button to pay.'
+      button: Pay
+      error: 'The payment could not be started. Please try again later.'
+      not_payable:
+        paid: 'This registration has already been paid. There is nothing left to do.'
+        other: 'This registration cannot be paid right now.'
+    csv:
+      payment_status: 'Payment status'
+      invoice_number: 'Invoice number'
+      credit_note_number: 'Credit note number'
+    payment:
+      description: '%form% %reference%'
+      success_title: 'Thank you'
+      success_text: 'Your submission has been completed.'
+      pending_title: 'Your payment is being processed'
+      pending_text: 'Your payment has not been confirmed yet. Refresh this page to check its status.'
+      failed_title: 'Payment unsuccessful'
+      failed_text: 'Your payment could not be completed. Please try again.'
+      retry: 'Retry payment'
+      refunded_title: 'Payment refunded'
+      refunded_text: 'Your payment has been refunded.'
+  upload:
+    validation:
+      type: '"%name%" is not an allowed file type.'
+      size: 'A file can be at most %size% MB.'
+      count: 'You can upload at most %count% file(s).'
+      failed: 'The upload failed. Please try again.'
+    remove: Remove
+    limit_reached: 'You have uploaded the maximum number of files.'
+  mail:
+    status_mail:
+      payment_failed:
+        subject: 'Your payment did not go through'
+        text: 'Your payment for %form% failed or was cancelled, so your registration is not complete yet. Use the button below to pay.'
+      payment_reminder:
+        subject: 'Your payment is still open'
+        text: 'We have not received your payment for %form% yet. Use the button below to pay.'
+      payment_refunded:
+        subject: 'Money is on its way back to you'
+        text: 'We have refunded money for %form% to you. It can take a few days before it is in your account.'
+      registration_cancelled:
+        subject: 'Your registration is cancelled'
+        text: 'Your registration for %form% is cancelled. Contact us if this is not what you expected.'
+    summary_title: 'Submitted data'
+    over_limit: 'Over the limit: this registration was paid after the places were taken and takes one place more than there are.|Over the limit: this registration was paid after the places were taken and takes %count% places more than there are.'
+    'yes': 'Yes'
+    'no': 'No'
+    receipt_title: 'Cost overview'
+    total: Total
+    reference: Reference

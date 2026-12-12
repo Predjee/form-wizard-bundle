@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Pricing;
+namespace Yiggle\Hive\Form\Application\Pricing;
 
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
-use Yiggle\FormWizardBundle\Shared\Domain\Types;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
+use Yiggle\Hive\Shared\Domain\Types;
 
 /**
  * @phpstan-import-type SubmittedData from Types
@@ -19,5 +19,10 @@ interface PriceCalculatorInterface
     /**
      * @param SubmittedData $submittedData
      */
-    public function getReceipt(WizardFormInterface $form, array $submittedData): WizardReceiptInterface;
+    public function getReceipt(FormInterface $form, array $submittedData): ReceiptInterface;
+
+    /**
+     * True when an answer to the field type can carry a price.
+     */
+    public function pricesFieldType(string $fieldType): bool;
 }

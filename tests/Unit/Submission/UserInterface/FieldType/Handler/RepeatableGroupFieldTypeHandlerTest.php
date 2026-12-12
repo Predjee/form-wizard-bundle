@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\UserInterface\FieldType\Handler;
+namespace Yiggle\Hive\Tests\Unit\Submission\UserInterface\FieldType\Handler;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Validator\Constraints\Count;
 use Symfony\Component\Validator\Validation;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\FieldType\WizardFieldTypeRegistry;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\RepeatableGroupFieldTypeHandler;
+use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\RepeatableGroupFieldTypeHandler;
 
 final class RepeatableGroupFieldTypeHandlerTest extends TestCase
 {
@@ -57,7 +57,7 @@ final class RepeatableGroupFieldTypeHandlerTest extends TestCase
         );
 
         $handler = new RepeatableGroupFieldTypeHandler(
-            new WizardFieldTypeRegistry(new ServiceLocator([])),
+            new FieldTypeRegistry(new ServiceLocator([])),
             $translator,
             50
         );

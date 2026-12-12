@@ -2,23 +2,25 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler;
+namespace Yiggle\Hive\Submission\UserInterface\FieldType\Handler;
 
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
+use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\EmailAnswerInterface;
+use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
  * @internal Built-in field type handler.
  */
-#[AsWizardFieldType(self::KEY)]
-final class EmailFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PrefillableFieldTypeInterface
+#[AsFieldType(self::KEY)]
+final class EmailFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface, PrefillableFieldTypeInterface, EmailAnswerInterface
 {
     public const string KEY = CoreFieldType::EMAIL;
 
@@ -37,7 +39,7 @@ final class EmailFieldTypeHandler extends AbstractWizardFieldTypeHandler impleme
     public function getSuluProperties(): array
     {
         return [
-            ...$this->commonSuluTextProps('yiggle_form_wizard.form.field.email'),
+            ...$this->commonSuluTextProps('yiggle_hive.form.field.email'),
         ];
     }
 
@@ -45,7 +47,7 @@ final class EmailFieldTypeHandler extends AbstractWizardFieldTypeHandler impleme
     public function getConstraints(array $config): array
     {
         $constraints = parent::getConstraints($config);
-        $constraints[] = new Assert\Email(message: $this->translator->trans('yiggle_form_wizard.form.validation.email_format', [], 'yiggle_form_wizard'));
+        $constraints[] = new Assert\Email(message: $this->translator->trans('yiggle_hive.form.validation.email_format', [], 'yiggle_hive'));
         return $constraints;
     }
 
@@ -75,6 +77,18 @@ final class EmailFieldTypeHandler extends AbstractWizardFieldTypeHandler impleme
         $value = $this->prefillText($raw);
 
         return $value !== null && filter_var($value, \FILTER_VALIDATE_EMAIL) !== false ? $value : null;
+    }
+
+    #[\Override]
+    public function getAdminIcon(): string
+    {
+        return 'su-envelope';
+    }
+
+    #[\Override]
+    public function getAdminCategory(): string
+    {
+        return self::CATEGORY_BASIC;
     }
 
     /**

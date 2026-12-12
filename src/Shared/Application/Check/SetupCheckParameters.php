@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Shared\Application\Check;
+namespace Yiggle\Hive\Shared\Application\Check;
 
 /**
  * Container parameters holding framework configuration the setup checks need but the compiled container does not
@@ -12,9 +12,9 @@ namespace Yiggle\FormWizardBundle\Shared\Application\Check;
  */
 final class SetupCheckParameters
 {
-    public const string MESSENGER_ROUTING = 'yiggle_form_wizard.check.messenger_routing';
+    public const string MESSENGER_ROUTING = 'yiggle_hive.check.messenger_routing';
 
-    public const string MAILER_DSNS = 'yiggle_form_wizard.check.mailer_dsns';
+    public const string MAILER_DSNS = 'yiggle_hive.check.mailer_dsns';
 
     private function __construct()
     {

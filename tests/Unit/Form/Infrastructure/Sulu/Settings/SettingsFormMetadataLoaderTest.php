@@ -1,0 +1,111 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Tests\Unit\Form\Infrastructure\Sulu\Settings;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SchemaMetadataProvider;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SectionMetadata;
+use Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata\PropertyMetadataMapperRegistry;
+use Symfony\Component\DependencyInjection\ServiceLocator;
+use Symfony\Component\Translation\IdentityTranslator;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormSchema;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAdvancedSection;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAfterSendingSection;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormGeneralSection;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormPrivacySection;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormRegisteringSection;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsFormMetadataLoader;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
+use Yiggle\Hive\Notification\Infrastructure\Webhook\Sulu\Settings\WebhooksSection;
+use Yiggle\Hive\Tests\Fixtures\Extension\CostCenterSection;
+use Yiggle\Hive\Tests\Support\Form\FixedSettingsAccess;
+use Yiggle\Hive\Tests\Support\Notification\InMemoryWebhookAttempts;
+
+final class SettingsFormMetadataLoaderTest extends TestCase
+{
+    public function testSectionsFollowTheirPositionWithHostSectionsInBetween(): void
+    {
+        $form = $this->load('hive_form_settings', new CostCenterSection(), new WebhooksSection(new InMemoryWebhookAttempts()), new FormPrivacySection(), new FormGeneralSection(), new FormAdvancedSection(), new FormRegisteringSection(), new FormAfterSendingSection());
+
+        self::assertInstanceOf(FormMetadata::class, $form);
+        self::assertSame('hive_form_settings', $form->getKey());
+        self::assertSame(
+            ['general', 'registering', 'after_sending', 'privacy', 'advanced', 'webhooks', 'cost_center'],
+            array_keys($form->getItems()),
+        );
+    }
+
+    public function testAnUnavailableSectionIsLeftOut(): void
+    {
+        $form = $this->load('hive_form_settings', new FormPrivacySection(), new StubSection(available: false));
+
+        self::assertInstanceOf(FormMetadata::class, $form);
+        self::assertSame('yiggle_hive.form.settings.privacy.title', $form->getItems()['privacy']->getLabel('en'));
+    }
+
+    public function testATabWithoutAvailableSectionsFallsThroughToOtherLoaders(): void
+    {
+        self::assertNull($this->load('hive_form_payment', new FormPrivacySection(), new StubSection(available: false, tab: 'payment')));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function otherKeys(): iterable
+    {
+        yield 'add form' => ['hive_form_add'];
+        yield 'builder' => ['hive_form_steps'];
+        yield 'other bundle' => ['page'];
+        yield 'bare prefix' => ['hive_form_'];
+    }
+
+    #[DataProvider('otherKeys')]
+    public function testFormsThatAreNoSettingsTabAreNotAnswered(string $key): void
+    {
+        self::assertNull($this->load($key, new FormPrivacySection(), new CostCenterSection()));
+    }
+
+    public function testAHostTabIsServedUnderItsOwnKey(): void
+    {
+        $form = $this->load('hive_form_billing', new FormPrivacySection(), new StubSection(tab: 'billing'));
+
+        self::assertInstanceOf(FormMetadata::class, $form);
+        self::assertSame(['privacy'], array_keys($form->getItems()));
+    }
+
+    public function testEverySectionShowsItsFieldsWithoutAToggle(): void
+    {
+        $form = $this->load('hive_form_settings', new FormPrivacySection(), new FormGeneralSection());
+
+        self::assertInstanceOf(FormMetadata::class, $form);
+        $privacy = $form->getItems()['privacy'];
+        self::assertInstanceOf(SectionMetadata::class, $privacy);
+        self::assertSame(['retentionMonths', 'captchaEnabled'], array_keys($privacy->getItems()));
+        self::assertNull($privacy->getItems()['retentionMonths']->getVisibleCondition());
+        self::assertSame(SettingsMetadataFactory::disabledFor('form.privacy'), $privacy->getItems()['retentionMonths']->getDisabledCondition());
+    }
+
+    public function testTwoSectionsWithTheSameNameOnOneTabFail(): void
+    {
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('Two settings sections on the "settings" tab are named "privacy"');
+        $this->load('hive_form_settings', new FormPrivacySection(), new StubSection());
+    }
+
+    private function load(string $key, FormSettingsSectionInterface ...$sections): ?FormMetadata
+    {
+        $loader = new SettingsFormMetadataLoader(
+            new FormSettingsSections(new FixedSettingsAccess(), $sections),
+            new SettingsMetadataFactory(new IdentityTranslator()),
+            new FormSchema(new SchemaMetadataProvider(new PropertyMetadataMapperRegistry(new ServiceLocator([])))),
+        );
+
+        return $loader->getMetadata($key, 'en');
+    }
+}

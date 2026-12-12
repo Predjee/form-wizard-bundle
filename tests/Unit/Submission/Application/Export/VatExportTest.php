@@ -2,32 +2,33 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\Application\Export;
+namespace Yiggle\Hive\Tests\Unit\Submission\Application\Export;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\FormPaymentProfile;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
-use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
-use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionCsvExporter;
-use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryFormPaymentSettings;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\VatFormFixture;
+use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
+use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
+use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
+use Yiggle\Hive\Submission\Domain\Model\SearchText;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
+use Yiggle\Hive\Tests\Support\Submission\FieldValueMappers;
+use Yiggle\Hive\Tests\Support\Tax\VatFormFixture;
 
 final class VatExportTest extends TestCase
 {
     use VatFormFixture;
 
-    private const string TOTAL = 'yiggle_form_wizard.submission.csv.total_paid';
+    private const string TOTAL = 'yiggle_hive.submission.csv.total_paid';
 
-    private const string EXCL_VAT = 'yiggle_form_wizard.submission.csv.total_excl_vat';
+    private const string EXCL_VAT = 'yiggle_hive.submission.csv.total_excl_vat';
 
-    private const string VAT = 'yiggle_form_wizard.submission.csv.vat';
+    private const string VAT = 'yiggle_hive.submission.csv.vat';
 
     private InMemoryFormPaymentSettings $paymentSettings;
 
@@ -61,28 +62,41 @@ final class VatExportTest extends TestCase
         self::assertSame([], $this->exporter()->rowsForSubmission($form, $this->submission($form, SubmissionStatus::AwaitingPayment)));
     }
 
-    public function testFormWithoutPaymentHasNoAmountColumns(): void
+    public function testAFreeFormHasNoAmountColumns(): void
     {
-        $headers = $this->exporter()->buildHeaders($this->form());
+        $headers = $this->exporter()->buildHeaders(new Form('free'));
 
         self::assertNotContains(self::EXCL_VAT, $headers);
         self::assertNotContains(self::VAT, $headers);
     }
 
-    private function paidForm(): WizardForm
+    public function testAFormPaidOfflineExportsWhatIsOwedWithoutAPaymentStatus(): void
     {
         $form = $this->form();
-        $this->paymentSettings->save($form, new PaymentSettings(PaymentMode::Required));
+        $exporter = $this->exporter();
+
+        $headers = $exporter->buildHeaders($form);
+        self::assertContains('yiggle_hive.submission.csv.total', $headers);
+        self::assertNotContains(self::TOTAL, $headers);
+        self::assertNotContains('yiggle_hive.submission.csv.status', $headers);
+
+        $row = $exporter->rowsForSubmission($form, $this->submission($form, SubmissionStatus::Completed))[0];
+        self::assertSame('20,55', $row['yiggle_hive.submission.csv.total']);
+    }
+
+    private function paidForm(): Form
+    {
+        $form = $this->form();
+        $this->paymentSettings->save($form, new PaymentSettings(PaymentMode::Online));
 
         return $form;
     }
 
-    private function submission(WizardForm $form, SubmissionStatus $status): WizardSubmission
+    private function submission(Form $form, SubmissionStatus $status): Submission
     {
-        $submission = new WizardSubmission('submission');
-        $submission->setForm($form);
-        $submission->setData($this->data());
-        $submission->setStatus($status);
+        $submission = new Submission($form, 'submission');
+        $submission->recordAnswers($this->data(), SearchText::none(), AnswerKeys::none());
+        \Yiggle\Hive\Tests\Support\Submission\SubmissionStatuses::put($submission, $status);
 
         return $submission;
     }
@@ -92,6 +106,6 @@ final class VatExportTest extends TestCase
         $translator = $this->createStub(TranslatorInterface::class);
         $translator->method('trans')->willReturnCallback(static fn (string $id): string => $id);
 
-        return new SubmissionCsvExporter($this->calculator(), new FieldValueMapper(), $translator, new ConditionEvaluator(), commerce: new CommerceFeature(true, new FormPaymentProfile($this->paymentSettings)));
+        return new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($this->calculator()), FieldValueMappers::core(), $translator, new ConditionEvaluator(), new \Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])), payments: PaymentProfiles::of($this->paymentSettings));
     }
 }

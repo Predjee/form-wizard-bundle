@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Shared;
+namespace Yiggle\Hive\Tests\Unit\Shared;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
@@ -11,8 +11,8 @@ use Symfony\Component\TypeInfo\TypeResolver\TypeResolverInterface;
 
 /**
  * Keeps the public API boundary honest: every type is either `@api` or `@internal`, an `@api` type exposes only
- * `@api` bundle types (parents, interfaces, signatures, also in PHPDoc), and the host-facing docs name only `@api`
- * types.
+ * `@api` bundle types (parents, interfaces, signatures, also in PHPDoc), only `@use-only` interfaces may gain methods
+ * in a minor release, and the host-facing docs name only `@api` types.
  */
 final class PublicApiTest extends TestCase
 {
@@ -20,7 +20,7 @@ final class PublicApiTest extends TestCase
 
     private const string ROOT = __DIR__ . '/../../..';
 
-    private const string NAMESPACE = 'Yiggle\\FormWizardBundle\\';
+    private const string NAMESPACE = 'Yiggle\\Hive\\';
 
     /**
      * Pages a host developer copies from. docs/developer/architecture.md is for contributors and names internals.
@@ -28,10 +28,16 @@ final class PublicApiTest extends TestCase
      *
      * @var array<string, string|null> glob pattern => heading where checking stops
      */
+    /**
+     * Contexts whose contract may still change at any release.
+     */
+    private const array EXPERIMENTAL_CONTEXTS = ['Pricing', 'Discount', 'Tax', 'Payment', 'Ordering'];
+
     private const array HOST_DOCS = [
         'docs/developer/extending/*.md' => null,
         'docs/developer/reference.md' => null,
         'docs/developer/testing.md' => null,
+        'docs/developer/getting-started.md' => null,
         'UPGRADE.md' => '## 0.4 to 0.5: reference',
     ];
 
@@ -42,7 +48,7 @@ final class PublicApiTest extends TestCase
      */
     private const array UNMARKED = [
         // Used from migrations/, outside the autoloaded source: an @internal tag makes IDEs flag every migration.
-        \Yiggle\FormWizardBundle\Shared\Infrastructure\Doctrine\Migration\MigrationSchema::class => 'migrations',
+        \Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema::class => 'migrations',
     ];
 
     /**
@@ -70,6 +76,38 @@ final class PublicApiTest extends TestCase
         self::assertSame([], $both, 'These types are marked both @api and @internal.');
     }
 
+    public function testUseOnlyMarksApiInterfaces(): void
+    {
+        $misplaced = [];
+        foreach (self::types() as $class => $reflection) {
+            if (self::hasTag((string) $reflection->getDocComment(), 'use-only')
+                && (! $reflection->isInterface() || ! self::isApi($class))) {
+                $misplaced[] = $class;
+            }
+        }
+
+        self::assertSame([], $misplaced, 'Only @api interfaces can be @use-only.');
+    }
+
+    /**
+     * A @use-only interface may gain methods in a minor release; the BC check must know exactly these.
+     */
+    public function testBcBaselineAllowsAddedMethodsOnlyOnUseOnlyInterfaces(): void
+    {
+        $useOnly = array_keys(array_filter(
+            self::types(),
+            static fn (\ReflectionClass $r): bool => self::hasTag((string) $r->getDocComment(), 'use-only'),
+        ));
+
+        $baseline = (string) file_get_contents(self::ROOT . '/.roave-backward-compatibility-check.xml');
+        preg_match_all('/was added to interface ([^<$]+)\$#<\/ignored-regex>/', $baseline, $matches);
+        $allowed = array_map(stripslashes(...), $matches[1]);
+        sort($allowed);
+
+        self::assertNotSame([], $useOnly);
+        self::assertSame($useOnly, $allowed, 'Add one "was added to interface" regex per @use-only interface.');
+    }
+
     public function testApiTypesExposeOnlyApiTypes(): void
     {
         $resolver = TypeResolver::create();
@@ -85,6 +123,64 @@ final class PublicApiTest extends TestCase
         }
 
         self::assertSame([], array_values(array_unique($leaks)), 'An @api type must not expose @internal types.');
+    }
+
+    public function testStableApiTypesExposeNoExperimentalTypes(): void
+    {
+        $resolver = TypeResolver::create();
+        $leaks = [];
+        foreach (self::apiTypes() as $class => $reflection) {
+            if (self::isExperimental($class)) {
+                continue;
+            }
+            foreach (self::exposedTypes($reflection, $resolver) as $where => $types) {
+                foreach ($types as $type) {
+                    if (self::isExperimental($type)) {
+                        $leaks[] = sprintf('%s: %s is @experimental', $where, $type);
+                    }
+                }
+            }
+        }
+
+        self::assertSame([], array_values(array_unique($leaks)), 'A stable @api type must not expose @experimental types.');
+    }
+
+    public function testApiTypesOfExperimentalContextsAreMarkedExperimental(): void
+    {
+        $unmarked = [];
+        $misplaced = [];
+        foreach (self::apiTypes() as $class => $reflection) {
+            $marked = self::hasTag((string) $reflection->getDocComment(), 'experimental');
+            $inExperimentalContext = \in_array(explode('\\', substr($class, \strlen(self::NAMESPACE)))[0], self::EXPERIMENTAL_CONTEXTS, true);
+            if ($inExperimentalContext && ! $marked) {
+                $unmarked[] = $class;
+            }
+            if (! $inExperimentalContext && $marked) {
+                $misplaced[] = $class;
+            }
+        }
+
+        self::assertSame([], $unmarked, 'Mark the @api types of an experimental context @experimental.');
+        self::assertSame([], $misplaced, 'Only the types of an experimental context are @experimental.');
+    }
+
+    /**
+     * Released migrations keep their namespace, so their rows in doctrine_migration_versions keep matching.
+     */
+    public function testNoNameFromBeforeYiggleHiveIsLeft(): void
+    {
+        $files = new Finder()->files()->in([self::ROOT . '/src', self::ROOT . '/config', self::ROOT . '/templates'])
+            // Generated by the Symfony kernel in the test app.
+            ->notPath('reference.php');
+
+        $offending = [];
+        foreach ($files as $file) {
+            if (preg_match('/Yiggle\\\\+FormWizardBundle\\\\++(?!Migrations)|YiggleFormWizardBundle|yiggle_form_wizard|form-wizard-bundle|:form-wizard/', $file->getContents()) === 1) {
+                $offending[] = substr($file->getRealPath(), \strlen((string) realpath(self::ROOT)) + 1);
+            }
+        }
+
+        self::assertSame([], $offending);
     }
 
     public function testHostDocsNameOnlyApiTypes(): void
@@ -110,7 +206,7 @@ final class PublicApiTest extends TestCase
                 $text = strstr($text, $stopAt, true);
             }
 
-            preg_match_all('/`\\\\?(?:Yiggle\\\\FormWizardBundle\\\\)?([A-Z][A-Za-z0-9\\\\]*)(?:::\w+)?(?:\([^`]*\))?`/', (string) $text, $matches);
+            preg_match_all('/`\\\\?(?:Yiggle\\\\Hive\\\\)?([A-Z][A-Za-z0-9\\\\]*)(?:::\w+)?(?:\([^`]*\))?`/', (string) $text, $matches);
             foreach (array_unique($matches[1]) as $name) {
                 $candidates = str_contains($name, '\\')
                     ? array_filter([self::NAMESPACE . $name], static fn (string $c): bool => isset(self::types()[$c]))
@@ -226,9 +322,16 @@ final class PublicApiTest extends TestCase
      */
     private static function bundleTypes(array $types): array
     {
-        preg_match_all('/Yiggle\\\\FormWizardBundle\\\\[A-Za-z0-9_\\\\]+/', implode(' ', $types), $matches);
+        preg_match_all('/Yiggle\\\\Hive\\\\[A-Za-z0-9_\\\\]+/', implode(' ', $types), $matches);
 
         return array_values(array_unique($matches[0]));
+    }
+
+    private static function isExperimental(string $class): bool
+    {
+        $type = self::types()[$class] ?? null;
+
+        return $type !== null && self::hasTag((string) $type->getDocComment(), 'experimental');
     }
 
     private static function isApi(string $class): bool

@@ -2,14 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Domain\Model;
+namespace Yiggle\Hive\Form\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * When a form accepts submissions: a capacity, a closing moment and the message shown once it is closed.
+ * When a form accepts submissions: a capacity, what one place is, a closing moment and the message shown once it is
+ * closed. A place is one registration, or one row of the repeatable group the form names.
  *
- * @api
+ * @internal
  */
 #[ORM\Embeddable]
 final class AvailabilitySettings
@@ -23,8 +24,11 @@ final class AvailabilitySettings
         private ?\DateTimeImmutable $openUntil = null,
         #[ORM\Column(name: 'closed_message', type: 'text', nullable: true)]
         private ?string $closedMessage = null,
+        #[ORM\Column(name: 'place_per_row_of', type: 'string', length: 255, nullable: true)]
+        private ?string $placePerRowOf = null,
     ) {
         $this->maxRegistrations = self::capacity($maxRegistrations);
+        $this->placePerRowOf = self::group($placePerRowOf);
     }
 
     public function getMaxRegistrations(): ?int
@@ -40,6 +44,14 @@ final class AvailabilitySettings
     public function getClosedMessage(): ?string
     {
         return $this->closedMessage;
+    }
+
+    /**
+     * The name of the repeatable group whose every row takes a place, or null when a registration takes one.
+     */
+    public function getPlacePerRowOf(): ?string
+    {
+        return $this->placePerRowOf;
     }
 
     public function withMaxRegistrations(?int $maxRegistrations): self
@@ -64,6 +76,19 @@ final class AvailabilitySettings
         $clone->closedMessage = $closedMessage;
 
         return $clone;
+    }
+
+    public function withPlacePerRowOf(?string $group): self
+    {
+        $clone = clone $this;
+        $clone->placePerRowOf = self::group($group);
+
+        return $clone;
+    }
+
+    private static function group(?string $group): ?string
+    {
+        return $group === null || trim($group) === '' ? null : $group;
     }
 
     private static function capacity(?int $maxRegistrations): ?int

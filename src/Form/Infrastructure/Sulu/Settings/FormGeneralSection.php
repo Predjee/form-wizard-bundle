@@ -1,0 +1,129 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Form\Infrastructure\Sulu\Settings;
+
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsPayload;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\FormLocaleValuesProvider;
+
+/**
+ * Title, status (draft or online) and language of a form.
+ *
+ * @internal
+ */
+final readonly class FormGeneralSection implements FormSettingsSectionInterface
+{
+    public const string STATUS_DRAFT = 'draft';
+
+    public const string STATUS_ONLINE = 'online';
+
+    #[\Override]
+    public static function key(): string
+    {
+        return 'form.general';
+    }
+
+    #[\Override]
+    public static function payloadKeys(): array
+    {
+        return ['title', 'status', 'locale'];
+    }
+
+    #[\Override]
+    public function tab(): string
+    {
+        return FormSettingsTab::SETTINGS;
+    }
+
+    #[\Override]
+    public function position(): int
+    {
+        return 100;
+    }
+
+    #[\Override]
+    public function isAvailable(): bool
+    {
+        return true;
+    }
+
+    #[\Override]
+    public function build(SettingsSectionBuilder $section): void
+    {
+        $section->title('yiggle_hive.form.settings.general.title')
+            ->help('yiggle_hive.form.settings.general.info');
+        $section->text('title', 'yiggle_hive.form.title')->required()->colspan(8);
+        $section->singleSelect('status', 'yiggle_hive.form.status')->colspan(4)
+            ->help('yiggle_hive.form.status_info')
+            ->defaultValue(self::STATUS_DRAFT)
+            ->choices([
+                self::STATUS_DRAFT => 'yiggle_hive.form.status_draft',
+                self::STATUS_ONLINE => 'yiggle_hive.form.status_online',
+            ]);
+        $section->singleSelect('locale', 'yiggle_hive.form.locale')->colspan(8)
+            ->help('yiggle_hive.form.locale_info')
+            ->defaultValue(FormLocaleValuesProvider::DEFAULT)
+            ->choicesFrom(FormLocaleValuesProvider::class);
+    }
+
+    /**
+     * The title is part of every form payload and stays with the form editor's input.
+     */
+    #[\Override]
+    public function read(FormInterface $form): array
+    {
+        return [
+            'status' => $form->isPublished() ? self::STATUS_ONLINE : self::STATUS_DRAFT,
+            'locale' => $form->getLocale() ?? FormLocaleValuesProvider::DEFAULT,
+        ];
+    }
+
+    #[\Override]
+    public function write(FormInterface $form, array $payload): void
+    {
+        $values = new SettingsPayload($payload);
+        $status = $values->string('status');
+        $online = $this->online($status, $form->isPublished());
+        if ($online && $status !== null && ! $this->hasQuestions($form)) {
+            throw InvalidFormDefinition::forSetting('status', 'yiggle_hive.form.status_needs_questions');
+        }
+
+        $online ? $form->publish() : $form->unpublish();
+        $form->changeLocale($this->locale($values->string('locale'), $form->getLocale()));
+    }
+
+    private function online(?string $status, bool $current): bool
+    {
+        return match ($status) {
+            self::STATUS_ONLINE => true,
+            self::STATUS_DRAFT => false,
+            null => $current,
+            default => throw new InvalidFormDefinition(\sprintf('"%s" is not a status.', $status), property: 'status'),
+        };
+    }
+
+    private function hasQuestions(FormInterface $form): bool
+    {
+        return array_any($form->getOrderedSteps(), static fn (Step $step): bool => $step->getStepFields() !== []);
+    }
+
+    /**
+     * "default" (or empty) follows the application's default locale.
+     */
+    private function locale(?string $choice, ?string $current): ?string
+    {
+        return match (true) {
+            $choice === null => $current,
+            $choice === FormLocaleValuesProvider::DEFAULT, trim($choice) === '' => null,
+            preg_match('/^[a-z]{2,3}(?:_[a-z0-9]{2,8})*$/i', $choice) === 1 => $choice,
+            default => throw new InvalidFormDefinition(\sprintf('"%s" is not a language.', $choice), property: 'locale'),
+        };
+    }
+}

@@ -2,16 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Export;
+namespace Yiggle\Hive\Submission\Application\Export;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
-use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionFieldTypes;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionFieldReference;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionRule;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
+use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
+use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
+use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
+use Yiggle\Hive\Form\Domain\Condition\ConditionRule;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Shared\Domain\Money\Currency;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
  * Describes which filters an export of one form offers, and turns the admin's choice into a filter.
@@ -23,12 +24,12 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
  */
 final readonly class ExportFilterFactory
 {
-    private const string REPEATABLE_GROUP = 'wizard_repeatable_group';
+    private const string REPEATABLE_GROUP = 'repeatable_group';
 
     public function __construct(
         private ConditionFieldTypes $conditionFields,
         private TranslatorInterface $translator,
-        private CommerceFeature $commerce,
+        private FormPaymentProfileInterface $payments,
         private SpreadsheetExportWriterInterface $spreadsheets,
     ) {
     }
@@ -36,12 +37,12 @@ final readonly class ExportFilterFactory
     /**
      * @return array{formats: list<string>, hasPayment: bool, statuses: list<array{value: string, label: string}>, defaultStatuses: list<string>, fields: list<FilterField>}
      */
-    public function options(WizardFormInterface $form, string $locale): array
+    public function options(FormInterface $form, string $locale): array
     {
-        $hasPayment = $this->commerce->collectsPayment($form);
+        $hasPayment = $this->payments->collectsPayment($form);
         $statuses = array_filter(
             SubmissionStatus::cases(),
-            fn (SubmissionStatus $status): bool => $this->commerce->isEnabled() || $status !== SubmissionStatus::AwaitingPayment,
+            fn (SubmissionStatus $status): bool => $this->payments->offersPayments() || $status !== SubmissionStatus::AwaitingPayment,
         );
 
         return [
@@ -49,10 +50,15 @@ final readonly class ExportFilterFactory
             'hasPayment' => $hasPayment,
             'statuses' => array_map(fn (SubmissionStatus $status): array => [
                 'value' => $status->value,
-                'label' => $this->translator->trans('yiggle_form_wizard.submission.status.' . $status->value, [], 'yiggle_form_wizard', $locale),
+                'label' => $this->translator->trans('yiggle_hive.submission.status.' . $status->value, [], 'yiggle_hive', $locale),
             ], array_values($statuses)),
-            'defaultStatuses' => $hasPayment ? [SubmissionStatus::Completed->value] : [],
-            'fields' => array_values($this->fields($form)),
+            'defaultStatuses' => $hasPayment
+                ? [SubmissionStatus::Completed->value]
+                : array_values(array_map(
+                    static fn (SubmissionStatus $status): string => $status->value,
+                    array_filter($statuses, static fn (SubmissionStatus $status): bool => $status !== SubmissionStatus::Cancelled),
+                )),
+            'fields' => array_values($this->questions($form, $locale)),
         ];
     }
 
@@ -61,10 +67,13 @@ final readonly class ExportFilterFactory
      *
      * @throws \InvalidArgumentException when a value is not valid for this form
      */
-    public function fromQuery(WizardFormInterface $form, array $query): SubmissionExportFilter
+    public function fromQuery(FormInterface $form, array $query): SubmissionExportFilter
     {
         $from = $this->date($query['from'] ?? null);
         $to = $this->date($query['to'] ?? null);
+        if ($from !== null && $to !== null && $to < $from) {
+            throw new \InvalidArgumentException('The period ends before it starts.');
+        }
 
         $statuses = [];
         foreach ((array) ($query['statuses'] ?? []) as $status) {
@@ -78,16 +87,51 @@ final readonly class ExportFilterFactory
             from: $from,
             until: $to?->modify('+1 day'),
             statuses: $statuses,
-            minTotalCents: $this->cents($query['minTotal'] ?? null),
-            maxTotalCents: $this->cents($query['maxTotal'] ?? null),
+            minTotalMinor: $this->minor($query['minTotal'] ?? null, $currency = Currency::of($this->payments->currency($form))),
+            maxTotalMinor: $this->minor($query['maxTotal'] ?? null, $currency),
             fields: $this->fieldFilters($form, $query['filters'] ?? null),
         );
     }
 
     /**
+     * The questions an answer filter may use, by key; options of a type that brings its own are labelled only when a
+     * locale is given.
+     *
+     * @return array<string, FilterField>
+     */
+    public function questions(FormInterface $form, ?string $locale = null): array
+    {
+        $types = $this->conditionFields->all();
+        $fields = [];
+
+        foreach ($form->getSteps() as $step) {
+            foreach ($step->getStepFields() as $stepField) {
+                $field = $stepField->getField();
+                $label = $field->getLabel() ?: $field->getName();
+                $config = $field->getConfig();
+
+                if ($field->getType() !== self::REPEATABLE_GROUP) {
+                    $this->addField($fields, $types, $locale, $step->getUuid(), $step->getTitle(), null, null, $field->getName(), $label, $field->getType(), $config);
+                    continue;
+                }
+
+                foreach (\is_array($config['rowFields'] ?? null) ? $config['rowFields'] : [] as $rowField) {
+                    if (! \is_array($rowField) || ! \is_string($rowField['name'] ?? null) || ! \is_string($rowField['type'] ?? null)) {
+                        continue;
+                    }
+                    $rowLabel = \is_string($rowField['label'] ?? null) && $rowField['label'] !== '' ? $rowField['label'] : $rowField['name'];
+                    $this->addField($fields, $types, $locale, $step->getUuid(), $step->getTitle(), $field->getName(), $label, $rowField['name'], $label . ' › ' . $rowLabel, $rowField['type'], $rowField);
+                }
+            }
+        }
+
+        return $fields;
+    }
+
+    /**
      * @return list<ExportFieldFilter>
      */
-    private function fieldFilters(WizardFormInterface $form, mixed $raw): array
+    private function fieldFilters(FormInterface $form, mixed $raw): array
     {
         if ($raw === null || $raw === '' || $raw === '[]') {
             return [];
@@ -98,7 +142,7 @@ final readonly class ExportFilterFactory
             throw new \InvalidArgumentException('Invalid answer filters.');
         }
 
-        $fields = $this->fields($form);
+        $fields = $this->questions($form);
         $result = [];
         foreach ($filters as $filter) {
             $field = \is_array($filter) && \is_string($filter['key'] ?? null) ? ($fields[$filter['key']] ?? null) : null;
@@ -118,44 +162,11 @@ final readonly class ExportFilterFactory
     }
 
     /**
-     * @return array<string, FilterField>
-     */
-    private function fields(WizardFormInterface $form): array
-    {
-        $types = $this->conditionFields->all();
-        $fields = [];
-
-        foreach ($form->getSteps() as $step) {
-            foreach ($step->getStepFields() as $stepField) {
-                $field = $stepField->getField();
-                $label = $field->getLabel() ?: $field->getName();
-                $config = $field->getConfig();
-
-                if ($field->getType() !== self::REPEATABLE_GROUP) {
-                    $this->addField($fields, $types, $step->getUuid(), $step->getTitle(), null, null, $field->getName(), $label, $field->getType(), $config);
-                    continue;
-                }
-
-                foreach (\is_array($config['rowFields'] ?? null) ? $config['rowFields'] : [] as $rowField) {
-                    if (! \is_array($rowField) || ! \is_string($rowField['name'] ?? null) || ! \is_string($rowField['type'] ?? null)) {
-                        continue;
-                    }
-                    $rowLabel = \is_string($rowField['label'] ?? null) && $rowField['label'] !== '' ? $rowField['label'] : $rowField['name'];
-                    /** @var array<string, mixed> $rowField */
-                    $this->addField($fields, $types, $step->getUuid(), $step->getTitle(), $field->getName(), $label, $rowField['name'], $label . ' › ' . $rowLabel, $rowField['type'], $rowField);
-                }
-            }
-        }
-
-        return $fields;
-    }
-
-    /**
      * @param array<string, FilterField> $fields
-     * @param array<string, array{operators: list<string>, values: string}> $types
+     * @param array<string, array{operators: list<string>, values: string, choices?: list<string>}> $types
      * @param array<string, mixed> $config
      */
-    private function addField(array &$fields, array $types, string $step, string $stepTitle, ?string $group, ?string $groupLabel, string $name, string $label, string $type, array $config): void
+    private function addField(array &$fields, array $types, ?string $locale, string $step, string $stepTitle, ?string $group, ?string $groupLabel, string $name, string $label, string $type, array $config): void
     {
         $operators = $types[$type]['operators'] ?? [];
         if ($operators === []) {
@@ -174,7 +185,7 @@ final readonly class ExportFilterFactory
             'type' => $type,
             'operators' => $operators,
             'values' => $types[$type]['values'],
-            'options' => $this->choices($types[$type]['values'], $config),
+            'options' => $locale !== null && isset($types[$type]['choices']) ? $this->conditionFields->fixedOptions($type, $locale) : $this->choices($types[$type]['values'], $config),
         ];
     }
 
@@ -220,14 +231,15 @@ final readonly class ExportFilterFactory
             return null;
         }
         $date = \is_string($value) ? \DateTimeImmutable::createFromFormat('!Y-m-d', $value) : false;
-        if ($date === false) {
+        // createFromFormat() rolls 2027-02-30 over to March; only a date that reads back the same is one.
+        if ($date === false || $date->format('Y-m-d') !== $value) {
             throw new \InvalidArgumentException('Invalid date.');
         }
 
         return $date;
     }
 
-    private function cents(mixed $value): ?int
+    private function minor(mixed $value, Currency $currency): ?int
     {
         if ($value === null || $value === '') {
             return null;
@@ -237,6 +249,6 @@ final readonly class ExportFilterFactory
             throw new \InvalidArgumentException('Invalid amount.');
         }
 
-        return (int) round((float) $normalized * 100);
+        return $currency->toMinor(\is_string($normalized) ? $normalized : (string) $normalized);
     }
 }

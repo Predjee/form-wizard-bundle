@@ -1,0 +1,71 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Tests\Unit\Form\Application\Kind;
+
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\DependencyInjection\ServiceLocator;
+use Yiggle\Hive\Form\Application\Kind\DefaultFormKind;
+use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
+use Yiggle\Hive\Form\Application\Kind\RequiredStep;
+use Yiggle\Hive\Form\Application\Kind\UnknownFormKind;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Tests\Fixtures\Extension\WorkshopFormKind;
+
+final class FormKindRegistryTest extends TestCase
+{
+    public function testTheBundlesKindIsAlwaysThereAndOffersEveryFieldType(): void
+    {
+        $registry = new FormKindRegistry();
+
+        self::assertTrue($registry->has(DefaultFormKind::KEY));
+        self::assertSame([DefaultFormKind::KEY], array_keys($registry->all()));
+        self::assertTrue($registry->allowsFieldType(new Form(), 'anything'));
+    }
+
+    public function testAKindLimitsTheFieldTypesOfItsForms(): void
+    {
+        $registry = $this->registry();
+        $form = new Form(kind: WorkshopFormKind::KEY);
+
+        self::assertSame([DefaultFormKind::KEY, WorkshopFormKind::KEY], array_keys($registry->all()));
+        self::assertTrue($registry->allowsFieldType($form, 'email'));
+        self::assertFalse($registry->allowsFieldType($form, 'file_upload'));
+    }
+
+    public function testAFormOfAKindThatIsNoLongerInstalledKeepsItsFields(): void
+    {
+        $form = new Form(kind: 'uninstalled');
+
+        self::assertNull($this->registry()->of($form));
+        self::assertTrue($this->registry()->allowsFieldType($form, 'choice_with_price'));
+    }
+
+    public function testAnUnknownKindCannotBeUsed(): void
+    {
+        $this->expectException(UnknownFormKind::class);
+
+        $this->registry()->get('uninstalled');
+    }
+
+    public function testARequiredStepNeedsAStableKeyAndATitle(): void
+    {
+        foreach ([['Participant', 'Participant'], ['participant', ' ']] as [$key, $title]) {
+            try {
+                new RequiredStep($key, $title);
+                self::fail(\sprintf('The required step "%s" was accepted.', $key));
+            } catch (\InvalidArgumentException) {
+            }
+        }
+
+        self::assertSame('participant', (new RequiredStep('participant', 'Participant'))->key);
+    }
+
+    private function registry(): FormKindRegistry
+    {
+        return new FormKindRegistry(new ServiceLocator([
+            WorkshopFormKind::KEY => static fn (): WorkshopFormKind => new WorkshopFormKind(),
+        ]));
+    }
+}

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Upload\Infrastructure\Sulu;
+namespace Yiggle\Hive\Upload\Infrastructure\Sulu;
 
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Yiggle\FormWizardBundle\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
+use Yiggle\Hive\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
 
 /**
  * @internal
@@ -25,9 +25,9 @@ final readonly class SuluFileDownloadUrlGenerator implements FileDownloadUrlGene
         ];
 
         if ($origin !== null) {
-            return $origin . $this->urlGenerator->generate('fw_admin_submission_file', $parameters);
+            return $origin . $this->urlGenerator->generate('hive_admin_submission_file', $parameters);
         }
 
-        return $this->urlGenerator->generate('fw_admin_submission_file', $parameters, UrlGeneratorInterface::ABSOLUTE_URL);
+        return $this->urlGenerator->generate('hive_admin_submission_file', $parameters, UrlGeneratorInterface::ABSOLUTE_URL);
     }
 }

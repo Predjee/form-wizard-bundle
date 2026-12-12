@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Admin;
+namespace Yiggle\Hive\Form\Application\Admin;
 
 /**
- * The content that embeds a form (ADR 004).
+ * The content that embeds a form.
  *
  * @internal
  */

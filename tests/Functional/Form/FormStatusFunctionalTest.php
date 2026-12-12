@@ -1,0 +1,158 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Tests\Functional\Form;
+
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
+
+/**
+ * One status (Draft / Online) on `published`; the old `published` and `enabled` keys keep working.
+ * A new form starts as a draft and cannot go online without questions.
+ */
+final class FormStatusFunctionalTest extends FunctionalTestCase
+{
+    private const string ID = '0b9e3c1a-6f2d-4c7e-9a51-3d8f2b6e4a10';
+
+    public function testTheStatusTakesTheFormOfflineAndBringsItBack(): void
+    {
+        $this->createWizard();
+        $form = $this->detail();
+        self::assertSame('online', $form['status']);
+        self::assertArrayNotHasKey('published', $form);
+        self::assertArrayNotHasKey('enabled', $form);
+
+        $this->send('PUT', '/admin/api/hive/forms/' . self::ID, [
+            ...$form,
+            'status' => 'draft',
+        ]);
+        self::assertResponseIsSuccessful();
+        self::assertSame('draft', $this->json()['status']);
+
+        $this->client->catchExceptions(false);
+        try {
+            $this->client->request('GET', '/_hive/form/' . self::ID);
+            self::fail('A draft form is shown on the website.');
+        } catch (NotFoundHttpException) {
+        } finally {
+            $this->client->catchExceptions(true);
+        }
+
+        $this->send('PUT', '/admin/api/hive/forms/' . self::ID, [
+            ...$this->detail(),
+            'status' => 'online',
+        ]);
+        self::assertResponseIsSuccessful();
+        self::assertSame('online', $this->json()['status']);
+
+        $this->client->request('GET', '/_hive/form/' . self::ID);
+        self::assertResponseIsSuccessful();
+    }
+
+    public function testAnUnknownStatusIsAFieldError(): void
+    {
+        $this->createWizard();
+
+        $this->send('PUT', '/admin/api/hive/forms/' . self::ID, [
+            ...$this->detail(),
+            'status' => 'archived',
+        ]);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSame('status', $this->json()['property']);
+    }
+
+    public function testANewFormIsADraftAndCannotGoOnlineWithoutQuestions(): void
+    {
+        $this->client->disableReboot();
+        $this->send('POST', '/admin/api/hive/forms', [
+            'title' => 'New form',
+        ]);
+        self::assertResponseIsSuccessful();
+        $form = $this->json();
+        self::assertSame('draft', $form['status']);
+        self::assertIsString($form['id']);
+
+        $stored = $this->em->getRepository(Form::class)->findOneBy([
+            'uuid' => $form['id'],
+        ]);
+        self::assertInstanceOf(Form::class, $stored);
+        self::assertFalse($stored->isPublished());
+
+        $this->send('PUT', '/admin/api/hive/forms/' . $form['id'], [
+            ...$form,
+            'status' => 'online',
+        ]);
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSame('status', $this->json()['property']);
+    }
+
+    public function testANewFormCannotBeAddedOnlineWithoutQuestions(): void
+    {
+        $this->send('POST', '/admin/api/hive/forms', [
+            'title' => 'New form',
+            'status' => 'online',
+        ]);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSame('status', $this->json()['property']);
+    }
+
+    private function createWizard(): Form
+    {
+        $this->client->disableReboot();
+        $hiveForm = new Form(self::ID);
+        $hiveForm->rename('Status form');
+        $step = new Step('5c2a7e41-0d3b-4f6a-8e19-7b4c2d9f1a03');
+        $step->retitle('Contact');
+        $hiveForm->addStep($step);
+        $field = new Field('9e4f1b27-3a6c-4d8e-b250-6f1a3c7d2e84');
+        $field->rename('name');
+        $field->relabel('Name');
+        $field->changeType('text');
+        $step->addStepField(new StepField($step, $field, 'c71d3e5a-8b2f-4a69-9d04-2e6b8f1c5a37'));
+        $this->em->persist($field);
+        $this->em->persist($hiveForm);
+        $this->em->flush();
+
+        return $hiveForm;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function detail(): array
+    {
+        $this->client->request('GET', '/admin/api/hive/forms/' . self::ID);
+        self::assertResponseIsSuccessful();
+
+        return $this->json();
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     */
+    private function send(string $method, string $uri, array $payload): void
+    {
+        $this->client->request($method, $uri, server: [
+            'CONTENT_TYPE' => 'application/json',
+        ], content: json_encode($payload, \JSON_THROW_ON_ERROR));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function json(): array
+    {
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($data);
+
+        return $data;
+    }
+}

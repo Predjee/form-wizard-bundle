@@ -2,26 +2,59 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\FieldValue;
+namespace Yiggle\Hive\Submission\Application\FieldValue;
 
 use Symfony\Component\Translation\TranslatableMessage;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
+use Yiggle\Hive\Form\Domain\FieldType\AnswerDisplayInterface;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Submission\Domain\Answer\Answer;
+use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
 /**
  * @internal
  */
 final readonly class FieldValueMapper
 {
-    private const string DOMAIN = 'yiggle_form_wizard';
+    private const string DOMAIN = 'yiggle_hive';
 
-    public function map(WizardField $field, mixed $value): mixed
+    public function __construct(
+        private FieldTypeRegistryInterface $fieldTypes,
+    ) {
+    }
+
+    public function map(Field $field, mixed $value): mixed
     {
         $config = $field->getConfig();
+        $display = $this->displayType($field->getType());
+        if ($display !== null) {
+            return $display->displayValue($config, $value);
+        }
+
         $options = is_array($config['options'] ?? null) ? $config['options'] : [];
         $rowFields = $config['rowFields'] ?? [];
 
         return $this->resolve($value, $config, $options, $rowFields);
+    }
+
+    /**
+     * The readable value of an answer, against the question as the person saw it.
+     */
+    public function mapAnswer(Answer $answer): mixed
+    {
+        $config = $answer->field->config;
+        $options = \is_array($config['options'] ?? null) ? array_values($config['options']) : [];
+        $rowFields = [];
+        foreach (\is_array($config['rowFields'] ?? null) ? $config['rowFields'] : [] as $rowField) {
+            if (\is_array($rowField)) {
+                $rowFields[] = $rowField;
+            }
+        }
+
+        return $this->mapFromConfig($answer->value, [
+            ...$config,
+            'type' => $answer->field->type,
+        ], $options, $rowFields);
     }
 
     /**
@@ -31,6 +64,11 @@ final readonly class FieldValueMapper
      */
     public function mapFromConfig(mixed $value, array $config, array $options = [], array $rowFields = []): mixed
     {
+        $display = $this->displayType($config['type'] ?? null);
+        if ($display !== null) {
+            return $display->displayValue($config, $value);
+        }
+
         return $this->resolve($value, $config, $options, $rowFields);
     }
 
@@ -56,7 +94,6 @@ final readonly class FieldValueMapper
                     $value
                 );
             }
-            /** @var array<string, mixed> $value */
             return $this->mapEntry($rowFields, $value);
         }
 
@@ -69,6 +106,16 @@ final readonly class FieldValueMapper
         }
 
         return $value;
+    }
+
+    private function displayType(mixed $type): ?AnswerDisplayInterface
+    {
+        if (! \is_string($type) || ! $this->fieldTypes->has($type)) {
+            return null;
+        }
+        $handler = $this->fieldTypes->get($type);
+
+        return $handler instanceof AnswerDisplayInterface ? $handler : null;
     }
 
     /**
@@ -100,7 +147,7 @@ final readonly class FieldValueMapper
                 return (string) $noLabel;
             }
 
-            return new TranslatableMessage($isTruthy ? 'yiggle_form_wizard.form.value.yes' : 'yiggle_form_wizard.form.value.no', [], self::DOMAIN);
+            return new TranslatableMessage($isTruthy ? 'yiggle_hive.form.value.yes' : 'yiggle_hive.form.value.no', [], self::DOMAIN);
         }
 
         return $value;
@@ -151,9 +198,12 @@ final readonly class FieldValueMapper
             $rawValue = $entry[$name];
             $options = is_array($fieldConfig['options'] ?? null) ? $fieldConfig['options'] : [];
 
-            $displayValue = is_array($rawValue)
-                ? $this->renderValueSafe($rawValue)
-                : $this->mapScalar($rawValue, $fieldConfig, $options);
+            $display = $this->displayType($fieldConfig['type'] ?? null);
+            $displayValue = match (true) {
+                $display !== null => $display->displayValue($fieldConfig, $rawValue),
+                is_array($rawValue) => $this->renderValueSafe($rawValue),
+                default => $this->mapScalar($rawValue, $fieldConfig, $options),
+            };
 
             $mapped[] = [
                 'label' => (string) ($fieldConfig['label'] ?? $name),

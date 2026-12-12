@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Payment\Application\Export;
+
+use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Payment\Application\FormCharges;
+use Yiggle\Hive\Submission\Application\Export\SubmissionExportColumnsInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+
+/**
+ * Status of the latest payment, for forms that collect a payment.
+ *
+ * @internal
+ */
+final readonly class PaymentStatusExportColumns implements SubmissionExportColumnsInterface
+{
+    private const string DOMAIN = 'yiggle_hive';
+
+    public function __construct(
+        private LatestPaymentStatusesInterface $payments,
+        private FormCharges $charges,
+        private TranslatorInterface $translator,
+    ) {
+    }
+
+    #[\Override]
+    public function headers(FormInterface $form): array
+    {
+        return $this->charges->collectsOnline($form) ? [$this->header()] : [];
+    }
+
+    #[\Override]
+    public function cells(FormInterface $form, array $submissions): array
+    {
+        if (! $this->charges->collectsOnline($form) || $submissions === []) {
+            return [];
+        }
+        $uuids = array_map(static fn (SubmissionInterface $submission): string => $submission->getUuid(), $submissions);
+        $statuses = $this->payments->latestStatusesOf($uuids);
+        $header = $this->header();
+
+        $cells = [];
+        foreach ($uuids as $uuid) {
+            $status = $statuses[$uuid] ?? null;
+            $cells[$uuid] = [
+                $header => $status === null ? '' : $this->trans('commerce.payment_status.' . $status->value),
+            ];
+        }
+
+        return $cells;
+    }
+
+    private function header(): string
+    {
+        return $this->trans('commerce.csv.payment_status');
+    }
+
+    private function trans(string $id): string
+    {
+        return $this->translator->trans(self::DOMAIN . '.' . $id, [], self::DOMAIN);
+    }
+}

@@ -1,25 +1,28 @@
-test_export_controller:
-    resource: ../Support/Kernel/Controller/TestExportController.php
-    type: attribute
-
 test_wizard_controller:
-    resource: ../Support/Kernel/Controller/TestWizardController.php
+    resource: ../Support/Kernel/Controller/TestFlowController.php
+    type: attribute
+test_wizard_controller_cached_page:
+    resource: ../Support/Kernel/Controller/TestCachedPageController.php
     type: attribute
 
 admin_form_controller:
-    resource: ../../src/Form/UserInterface/Controller/Admin/WizardFormAdminController.php
+    resource: ../../src/Form/UserInterface/Controller/Admin/FormAdminController.php
+    type: attribute
+
+admin_settings_schema_controller:
+    resource: ../../src/Form/UserInterface/Controller/Admin/SettingsSchemaAdminController.php
     type: attribute
 
 admin_submission_export_controller:
-    resource: ../../src/Submission/UserInterface/Controller/Admin/WizardSubmissionExportController.php
+    resource: ../../src/Submission/UserInterface/Controller/Admin/SubmissionExportController.php
     type: attribute
 
 form_wizard_website:
     resource: website
-    type: yiggle_form_wizard
+    type: yiggle_hive
 
 admin_test_mail_controller:
-    resource: ../../src/Mail/UserInterface/Controller/Admin/WizardTestMailController.php
+    resource: ../../src/Notification/UserInterface/Mail/Controller/Admin/TestMailController.php
     type: attribute
 
 admin_submission_file_controller:
@@ -31,9 +34,37 @@ admin_processing_controller:
     type: attribute
 
 admin_submission_controller:
-    resource: ../../src/Submission/UserInterface/Controller/Admin/WizardSubmissionAdminController.php
+    resource: ../../src/Submission/UserInterface/Controller/Admin/SubmissionAdminController.php
+    type: attribute
+
+admin_inbox_filter_controller:
+    resource: ../../src/Submission/UserInterface/Controller/Admin/InboxFilterController.php
+    type: attribute
+
+admin_cancel_submission_controller:
+    resource: ../../src/Submission/UserInterface/Controller/Admin/CancelSubmissionAdminController.php
     type: attribute
 
 admin_confirmation_resend_controller:
-    resource: ../../src/Mail/UserInterface/Controller/Admin/ConfirmationResendAdminController.php
+    resource: ../../src/Notification/UserInterface/Mail/Controller/Admin/ConfirmationResendAdminController.php
+    type: attribute
+
+admin_field_usage_controller:
+    resource: ../../src/Submission/UserInterface/Controller/Admin/FieldUsageAdminController.php
+    type: attribute
+
+admin_option_places_controller:
+    resource: ../../src/Submission/UserInterface/Controller/Admin/OptionPlacesAdminController.php
+    type: attribute
+
+admin_form_preview_link_controller:
+    resource: ../../src/Submission/UserInterface/Controller/Admin/FormPreviewLinkController.php
+    type: attribute
+
+admin_webhook_integrations_controller:
+    resource: ../../src/Notification/UserInterface/Webhook/Controller/Admin/WebhookIntegrationsAdminController.php
+    type: attribute
+
+admin_form_overview_controller:
+    resource: ../../src/Form/UserInterface/Controller/Admin/FormOverviewAdminController.php
     type: attribute

@@ -4,17 +4,18 @@
 > **What you will know:** which events the bundle dispatches, what they carry and how to listen safely.
 
 To send every submission to another system without code, editors can configure a webhook per form instead, see
-[Webhooks](../../user/building-forms.md#webhooks).
+[Webhooks](../../user/integrations.md).
 
 The bundle dispatches these events with Symfony's event dispatcher. All are `@api`, live in `<Context>/Domain/Event`
 and are dispatched synchronously, after the state they describe is saved ([ADR 002](../../adr/002-domain-events.md)).
 
 | Event | Dispatched | Payload |
 |-------|------------|---------|
-| `Submission\Domain\Event\WizardSubmissionCreatedEvent` | Once per submission, right after it is stored; before mails, webhooks and payment start | `form`, `submission` (status `completed` or `awaiting_payment`), `payload` (submitted data as entered) |
-| `Submission\Domain\Event\WizardSubmissionCompletedEvent` | Once per submission, when it reaches `completed`: right after it is stored when nothing holds it, or when its payment completes | `wizard`, `submission` |
-| `Commerce\Domain\Event\WizardPaymentInitiatedEvent` | Per payment attempt (also retries), just before the user is redirected to the provider | `form`, `submission`, `paymentUrl`, `payment` |
-| `Commerce\Domain\Event\WizardPaymentFailedEvent` | When *starting* a payment attempt fails; the error is rethrown after the listeners ran | `wizard`, `submission`, `error`, `payment` (null when no attempt was created, e.g. no places left) |
+| `Submission\Domain\Event\SubmissionCreatedEvent` | Once per submission, right after it is stored; before mails, webhooks and payment start | `form`, `submission` (status `completed` or `awaiting_payment`), `payload` (submitted data as entered) |
+| `Submission\Domain\Event\SubmissionCompletedEvent` | Once per submission, when it reaches `completed`: right after it is stored when nothing holds it, or when its payment completes | `form`, `submission` |
+| `Submission\Domain\Event\SubmissionCancelledEvent` | Once per submission, when an editor cancels it in the inbox; never refunds | `form`, `submission`, `placesReleased` |
+| `Payment\Domain\Event\PaymentInitiatedEvent` | Per payment attempt (also retries), just before the user is redirected to the provider | `form`, `submission`, `paymentUrl`, `payment` |
+| `Payment\Domain\Event\PaymentFailedEvent` | When *starting* a payment attempt fails; the error is rethrown after the listeners ran | `form`, `submission`, `error`, `payment` (null when no attempt was created, e.g. no places left) |
 
 A payment the provider later reports as failed or expired does not dispatch an event; the submission stays
 `awaiting_payment` and the payment-failed status mail covers it.
@@ -26,7 +27,7 @@ namespace App\EventListener;
 use App\Message\SyncSubmissionToCrm;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Messenger\MessageBusInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Event\WizardSubmissionCompletedEvent;
+use Yiggle\Hive\Submission\Domain\Event\SubmissionCompletedEvent;
 
 #[AsEventListener]
 final readonly class PushToCrm
@@ -35,7 +36,7 @@ final readonly class PushToCrm
     {
     }
 
-    public function __invoke(WizardSubmissionCompletedEvent $event): void
+    public function __invoke(SubmissionCompletedEvent $event): void
     {
         $this->bus->dispatch(new SyncSubmissionToCrm($event->submission->getUuid()));
     }

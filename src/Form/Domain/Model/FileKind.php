@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Domain\Model;
+namespace Yiggle\Hive\Form\Domain\Model;
 
 /**
  * File kinds an editor can allow; the content of each upload must match one of the MIME types.
@@ -59,7 +59,7 @@ enum FileKind: string
     {
         $mimeType = strtolower($mimeType);
         $extension = strtolower($extension);
-        return array_any($kinds, fn (\Yiggle\FormWizardBundle\Form\Domain\Model\FileKind $kind): bool => \in_array($mimeType, $kind->mimeTypes(), true) || \in_array($extension, $kind->containerTypes()[$mimeType] ?? [], true));
+        return array_any($kinds, fn (\Yiggle\Hive\Form\Domain\Model\FileKind $kind): bool => \in_array($mimeType, $kind->mimeTypes(), true) || \in_array($extension, $kind->containerTypes()[$mimeType] ?? [], true));
     }
 
     /**

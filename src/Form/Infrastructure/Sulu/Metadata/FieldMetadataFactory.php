@@ -2,19 +2,25 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata;
+namespace Yiggle\Hive\Form\Infrastructure\Sulu\Metadata;
 
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\OptionMetadata;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\DisplayOnlyFieldTypeInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeHandlerInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Application\OptionSource\OptionSourceRegistry;
+use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
+use Yiggle\Hive\Form\Application\Pricing\NoTaxRatePercentages;
+use Yiggle\Hive\Form\Application\Pricing\NullPriceCalculator;
+use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
+use Yiggle\Hive\Form\Application\Pricing\TaxRatePercentagesInterface;
+use Yiggle\Hive\Form\Domain\FieldType\AdminFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\FieldType\FixedValueFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\FieldType\OptionSourceFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 
 /**
  * @phpstan-type SuluParam array{name: string, type?: string, value?: mixed}
@@ -34,41 +40,57 @@ use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterfa
  */
 final readonly class FieldMetadataFactory
 {
-    /**
-     * Price inputs of the *_with_price field types; hidden when commerce is disabled.
-     */
-    private const array PRICE_PROPERTIES = ['price', 'receiptLabel'];
+    private FieldSettingsMetadata $settings;
 
     public function __construct(
-        private WizardFieldTypeRegistryInterface $registry,
+        private FieldTypeRegistryInterface $registry,
         private TranslatorInterface $translator,
         private ConditionFieldMetadataFactory $conditionFields,
-        private CommerceFeature $commerce,
+        private FormPaymentProfileInterface $payments,
+        TaxRatePercentagesInterface $taxRates = new NoTaxRatePercentages(),
+        private PriceCalculatorInterface $prices = new NullPriceCalculator(),
+        private OptionSourceRegistry $optionSources = new OptionSourceRegistry(),
     ) {
+        $this->settings = new FieldSettingsMetadata($translator, $taxRates);
     }
 
-    public function createFromHandler(string $key, WizardFieldTypeHandlerInterface $handler, string $locale, bool $prefillable = true): FormMetadata
+    public function createFromHandler(string $key, FieldTypeHandlerInterface $handler, string $locale, bool $prefillable = true): FormMetadata
     {
         $fieldType = new FormMetadata();
         $fieldType->setKey($key);
 
         $fieldType->setTitle(
-            $this->translator->trans('yiggle_form_wizard.form.field.type.' . $key, [], 'admin', $locale),
+            $this->translator->trans('yiggle_hive.form.field.type.' . $key, [], 'admin', $locale),
             $locale
         );
 
-        $this->addCommonFields($fieldType, $locale, ! $handler instanceof DisplayOnlyFieldTypeInterface);
+        $this->settings->addCommon($fieldType, $locale, $handler->takesAnswers());
 
-        foreach ($handler->getSuluProperties() as $propertyConfig) {
+        // Row fields are stored inside their group, not as fields of their own, so only a form's fields take sources.
+        $sources = $prefillable && $handler instanceof OptionSourceFieldTypeInterface ? $this->optionSources->labels() : [];
+        $priced = $this->prices->pricesFieldType($key);
+        foreach ($this->withoutAbsentParts($handler->getSuluProperties(), $key) as $propertyConfig) {
+            if ($sources !== [] && ($propertyConfig['name'] ?? null) === 'options') {
+                $this->settings->addOptionSource($fieldType, $sources, $locale);
+                $propertyConfig['disabledCondition'] = 'optionSource != null && optionSource != ""';
+            }
             $this->mapPropertyToMetadata($fieldType, $propertyConfig, $locale);
         }
 
-        if ($handler instanceof PriceAwareFieldTypeHandlerInterface && $this->commerce->isEnabled()) {
-            $this->addVatFields($fieldType, $locale);
+        if ($priced) {
+            $this->settings->addVat($fieldType, $locale);
+        }
+
+        $roles = array_values(array_filter(
+            $handler->getFieldRoles(),
+            fn (FieldRole $role): bool => ! $role->isForPayments() || $this->payments->offersPayments(),
+        ));
+        if ($prefillable && $roles !== []) {
+            $this->settings->addRole($fieldType, $roles, $locale);
         }
 
         if ($prefillable && $handler instanceof PrefillableFieldTypeInterface) {
-            $this->addPrefillFields($fieldType, $locale, $key !== CoreFieldType::HIDDEN);
+            $this->settings->addPrefill($fieldType, $locale, ! $handler instanceof FixedValueFieldTypeInterface);
         }
 
         return $fieldType;
@@ -80,7 +102,7 @@ final readonly class FieldMetadataFactory
     public function mapPropertyToMetadata(FormMetadata $parent, array $config, string $locale): void
     {
         $name = $config['name'] ?? null;
-        if (! $name || (! $this->commerce->isEnabled() && \in_array($name, self::PRICE_PROPERTIES, true))) {
+        if (! $name) {
             return;
         }
 
@@ -88,10 +110,10 @@ final readonly class FieldMetadataFactory
         $field->setType($config['type'] ?? 'text_line');
         $field->setColSpan((int) ($config['colspan'] ?? 12));
 
-        $labelKey = $config['meta']['title'] ?? ('yiggle_form_wizard.form.field.' . $name);
+        $labelKey = $config['meta']['title'] ?? ('yiggle_hive.form.field.' . $name);
         $label = $this->translator->trans($labelKey, [], 'admin', $locale);
         if ($field->getType() === 'checkbox') {
-            $field->addOption($this->inlineLabel($label, $locale));
+            $field->addOption(FieldSettingsMetadata::inlineLabel($label, $locale));
         } else {
             $field->setLabel($label, $locale);
         }
@@ -130,99 +152,30 @@ final readonly class FieldMetadataFactory
         $parent->addItem($field);
     }
 
-    private function addCommonFields(FormMetadata $typeForm, string $locale, bool $takesInput = true): void
+    /**
+     * The property configurations without the settings of parts the field type does not have, also inside blocks.
+     *
+     * @param array<int, array<string, mixed>> $properties
+     * @return array<int, array<string, mixed>>
+     */
+    private function withoutAbsentParts(array $properties, string $key): array
     {
-        $width = new FieldMetadata('width');
-        $width->setType('single_select');
-        $width->setLabel($this->translator->trans('yiggle_form_wizard.form.field.width', [], 'admin', $locale), $locale);
-        $width->setColSpan(12);
-        $width->addOption($this->createWidthOptions($locale));
-        $typeForm->addItem($width);
-
-        $nameField = new FieldMetadata('name');
-        $nameField->setType('text_line');
-        $nameField->setLabel($this->translator->trans('yiggle_form_wizard.form.field.name', [], 'admin', $locale), $locale);
-        $nameField->setRequired(true);
-        $nameField->setColSpan(6);
-        $typeForm->addItem($nameField);
-
-        $labelField = new FieldMetadata('label');
-        $labelField->setType('text_line');
-        $labelField->setLabel($this->translator->trans('yiggle_form_wizard.form.field.label', [], 'admin', $locale), $locale);
-        $labelField->setRequired(true);
-        $labelField->setColSpan(6);
-        $typeForm->addItem($labelField);
-
-        if (! $takesInput) {
-            return;
+        $kept = [];
+        foreach ($properties as $property) {
+            $part = $property[AdminFieldTypeInterface::PART] ?? null;
+            if (\is_string($part) && ! $this->registry->hasPart($part, $key)) {
+                continue;
+            }
+            foreach (\is_array($property['types'] ?? null) ? $property['types'] : [] as $typeName => $type) {
+                if (\is_array($type) && \is_array($type['properties'] ?? null)) {
+                    $typeProperties = $type['properties'];
+                    $property['types'][$typeName]['properties'] = $this->withoutAbsentParts($typeProperties, $key);
+                }
+            }
+            $kept[] = $property;
         }
 
-        $checkboxes = [
-            'required' => 'yiggle_form_wizard.form.field.required',
-            'includeInAdminMail' => 'yiggle_form_wizard.form.field.include_in_admin_mail',
-            'includeInCustomerMail' => 'yiggle_form_wizard.form.field.include_in_customer_mail',
-        ];
-
-        foreach ($checkboxes as $name => $translationKey) {
-            $cb = new FieldMetadata($name);
-            $cb->setType('checkbox');
-            $cb->addOption($this->inlineLabel($this->translator->trans($translationKey, [], 'admin', $locale), $locale));
-            $cb->setColSpan(4);
-            $typeForm->addItem($cb);
-        }
-    }
-
-    private function addVatFields(FormMetadata $typeForm, string $locale): void
-    {
-        $rate = new FieldMetadata('vatRate');
-        $rate->setType('single_select');
-        $rate->setLabel($this->translator->trans('yiggle_form_wizard.form.field.vat.rate', [], 'admin', $locale), $locale);
-        $rate->setColSpan(6);
-        $values = new OptionMetadata();
-        $values->setName('values');
-        $values->setType('collection');
-        foreach ([
-            '' => 'none',
-            '21' => 'standard',
-            '9' => 'reduced',
-            '0' => 'zero',
-            'exempt' => 'exempt',
-        ] as $value => $key) {
-            $option = new OptionMetadata();
-            $option->setName((string) $value);
-            $option->setTitle($this->translator->trans('yiggle_form_wizard.form.field.vat.' . $key, [], 'admin', $locale), $locale);
-            $values->addValueOption($option);
-        }
-        $rate->addOption($values);
-        $typeForm->addItem($rate);
-
-        $exclusive = new FieldMetadata('pricesExcludeVat');
-        $exclusive->setType('checkbox');
-        $exclusive->addOption($this->inlineLabel($this->translator->trans('yiggle_form_wizard.form.field.vat.excludes', [], 'admin', $locale), $locale));
-        $exclusive->setDisabledCondition('!vatRate || vatRate == "exempt" || vatRate == "0"');
-        $exclusive->setColSpan(6);
-        $typeForm->addItem($exclusive);
-    }
-
-    private function addPrefillFields(FormMetadata $typeForm, string $locale, bool $lockable): void
-    {
-        $param = new FieldMetadata('prefillParam');
-        $param->setType('text_line');
-        $param->setLabel($this->translator->trans('yiggle_form_wizard.form.field.prefill.param', [], 'admin', $locale), $locale);
-        $param->setDescription($this->translator->trans('yiggle_form_wizard.form.field.prefill.param_info', [], 'admin', $locale), $locale);
-        $param->setColSpan(6);
-        $typeForm->addItem($param);
-
-        if (! $lockable) {
-            return;
-        }
-
-        $locked = new FieldMetadata('prefillLocked');
-        $locked->setType('checkbox');
-        $locked->addOption($this->inlineLabel($this->translator->trans('yiggle_form_wizard.form.field.prefill.locked', [], 'admin', $locale), $locale));
-        $locked->setDisabledCondition('!prefillParam');
-        $locked->setColSpan(6);
-        $typeForm->addItem($locked);
+        return $kept;
     }
 
     /**
@@ -275,39 +228,5 @@ final readonly class FieldMetadataFactory
             }
             $field->addOption($option);
         }
-    }
-
-    /**
-     * A checkbox label next to the box wraps inside its column; a field label above narrow columns overlaps the next one.
-     */
-    private function inlineLabel(string $label, string $locale): OptionMetadata
-    {
-        $option = new OptionMetadata();
-        $option->setName('label');
-        $option->setTitle($label, $locale);
-
-        return $option;
-    }
-
-    private function createWidthOptions(string $locale): OptionMetadata
-    {
-        $values = [
-            '12' => '100%',
-            '9' => '75%',
-            '8' => '66%',
-            '6' => '50%',
-            '4' => '33%',
-            '3' => '25%',
-        ];
-        $main = new OptionMetadata();
-        $main->setName('values');
-        $main->setType('collection');
-        foreach ($values as $value => $title) {
-            $opt = new OptionMetadata();
-            $opt->setName($value);
-            $opt->setTitle($title, $locale);
-            $main->addValueOption($opt);
-        }
-        return $main;
     }
 }

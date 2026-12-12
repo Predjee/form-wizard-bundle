@@ -2,17 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Submission;
+namespace Yiggle\Hive\Tests\Functional\Submission;
 
 use League\Flysystem\FilesystemOperator;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
- * FW-703i2b: the form owns no submission association; Submission removes them with the form.
+ * The form owns no submission association; Submission removes them with the form.
  */
 final class FormRemovalFunctionalTest extends FunctionalTestCase
 {
@@ -26,36 +25,35 @@ final class FormRemovalFunctionalTest extends FunctionalTestCase
         $this->writeUpload('gone-1');
         $this->writeUpload('stays');
 
-        $forms = self::getContainer()->get(WizardFormRepositoryInterface::class);
-        self::assertInstanceOf(WizardFormRepositoryInterface::class, $forms);
+        $forms = self::getContainer()->get(FormRepositoryInterface::class);
+        self::assertInstanceOf(FormRepositoryInterface::class, $forms);
         $forms->remove($removed);
         $this->em->flush();
         $this->em->clear();
 
-        self::assertNull($this->em->find(WizardForm::class, 'removed'));
+        self::assertNull($this->em->find(Form::class, 'removed'));
         self::assertSame(['stays'], array_map(
-            static fn (WizardSubmission $submission): string => $submission->getUuid(),
-            $this->em->getRepository(WizardSubmission::class)->findAll(),
+            static fn (Submission $submission): string => $submission->getUuid(),
+            $this->em->getRepository(Submission::class)->findAll(),
         ));
         self::assertFalse($this->filesystem()->fileExists('submissions/gone-1/file'));
         self::assertTrue($this->filesystem()->fileExists('submissions/stays/file'));
     }
 
-    private function persistForm(string $uuid): WizardForm
+    private function persistForm(string $uuid): Form
     {
-        $form = new WizardForm($uuid);
-        $form->setTitle('Form ' . $uuid);
+        $form = new Form($uuid);
+        $form->rename('Form ' . $uuid);
         $this->em->persist($form);
         $this->em->flush();
 
         return $form;
     }
 
-    private function persistSubmission(WizardForm $form, string $uuid): void
+    private function persistSubmission(Form $form, string $uuid): void
     {
-        $submission = new WizardSubmission($uuid);
-        $submission->setForm($form);
-        $submission->setStatus(SubmissionStatus::Completed);
+        $submission = new Submission($form, $uuid);
+        $submission->complete();
         $this->em->persist($submission);
         $this->em->flush();
     }
@@ -67,7 +65,7 @@ final class FormRemovalFunctionalTest extends FunctionalTestCase
 
     private function filesystem(): FilesystemOperator
     {
-        $filesystem = self::getContainer()->get('yiggle_form_wizard.uploads.filesystem');
+        $filesystem = self::getContainer()->get('yiggle_hive.uploads.filesystem');
         self::assertInstanceOf(FilesystemOperator::class, $filesystem);
 
         return $filesystem;

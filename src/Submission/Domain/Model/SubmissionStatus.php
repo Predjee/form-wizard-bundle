@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Domain\Model;
+namespace Yiggle\Hive\Submission\Domain\Model;
 
 /**
- * Lifecycle of a submission, independent of any payment attempt (see ADR 009).
+ * Lifecycle of a submission, independent of any payment attempt.
  *
  * @api
  */
@@ -16,9 +16,17 @@ enum SubmissionStatus: string
     case Completed = 'completed';
     case Cancelled = 'cancelled';
 
+    /**
+     * A completed registration can still be withdrawn; nothing else leaves a final status.
+     */
     public function canTransitionTo(self $status): bool
     {
-        return ! $this->isFinal() || $status === $this;
+        return ! $this->isFinal() || $status === $this || ($this === self::Completed && $status === self::Cancelled);
+    }
+
+    public function canBeCancelled(): bool
+    {
+        return $this !== self::Cancelled;
     }
 
     public function isFinal(): bool

@@ -2,13 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\Form\Flow;
+namespace Yiggle\Hive\Submission\UserInterface\Form\Flow;
 
 use Symfony\Component\Form\Flow\DataStorage\DataStorageInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Yiggle\Hive\Submission\UserInterface\HttpCache\VisitorSession;
 
 /**
- * @internal Session storage implementation used internally by the wizard runtime.
+ * @internal Session storage implementation used internally by the submission flow.
  */
 final readonly class MergingSessionDataStorage implements DataStorageInterface
 {
@@ -25,13 +26,11 @@ final readonly class MergingSessionDataStorage implements DataStorageInterface
     public function save(object|array $data): void
     {
         $existing = $this->load();
-        $postedSteps = $this->requestStack->getCurrentRequest()?->request->all('wizard_flow') ?? [];
+        $postedSteps = $this->requestStack->getCurrentRequest()?->request->all('hive_flow') ?? [];
 
         if (is_array($existing) && is_array($data)) {
-            /** @var array<string|int, mixed> $merged */
             $merged = $existing;
 
-            /** @var array<string|int, mixed> $data */
             foreach ($data as $key => $value) {
                 if ($key === 'currentStep') {
                     $merged[$key] = $value;
@@ -55,16 +54,19 @@ final readonly class MergingSessionDataStorage implements DataStorageInterface
     #[\Override]
     public function load(object|array|null $default = null): object|array|null
     {
-        /** @var object|array<mixed>|null $data */
-        $data = $this->requestStack->getSession()->get($this->key, $default);
+        if (! VisitorSession::exists($this->requestStack->getMainRequest())) {
+            return $default;
+        }
 
-        return $data;
+        return $this->requestStack->getSession()->get($this->key, $default);
     }
 
     #[\Override]
     public function clear(): void
     {
-        $this->requestStack->getSession()->remove($this->key);
+        if (VisitorSession::exists($this->requestStack->getMainRequest())) {
+            $this->requestStack->getSession()->remove($this->key);
+        }
     }
 
     private function isEmptyStepData(mixed $value): bool

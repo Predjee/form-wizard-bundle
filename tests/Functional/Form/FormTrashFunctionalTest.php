@@ -2,26 +2,25 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Form;
+namespace Yiggle\Hive\Tests\Functional\Form;
 
 use League\Flysystem\FilesystemOperator;
 use Sulu\Bundle\ActivityBundle\Domain\Event\DomainEvent;
 use Sulu\Bundle\TrashBundle\Application\TrashManager\TrashManagerInterface;
 use Sulu\Bundle\TrashBundle\Domain\Model\TrashItemInterface;
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Activity\WizardFormRemovedActivityEvent;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Activity\WizardFormRestoredActivityEvent;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Trash\RestoredWizardForm;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
-use Yiggle\FormWizardBundle\Tests\Support\Shared\InMemoryTrashItemRepository;
-use Yiggle\FormWizardBundle\Tests\Support\Shared\RecordingDomainEventCollector;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\FormRemovedActivityEvent;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\FormRestoredActivityEvent;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Trash\RestoredForm;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Tests\Support\Shared\InMemoryTrashItemRepository;
+use Yiggle\Hive\Tests\Support\Shared\RecordingDomainEventCollector;
 
 /**
- * ADR 004 §3: removing a form in the admin trashes it with its data in place; restoring brings it back, removing the
+ * Removing a form in the admin trashes it with its data in place; restoring brings it back, removing the
  * trash item deletes it with its submissions and files.
  *
  * The admin list filters trashed forms in Sulu's list builder, which the test kernel does not load.
@@ -34,14 +33,14 @@ final class FormTrashFunctionalTest extends FunctionalTestCase
 
         $this->removeInAdmin('trashed');
 
-        $form = $this->em->find(WizardForm::class, 'trashed');
+        $form = $this->em->find(Form::class, 'trashed');
         self::assertNotNull($form);
         self::assertTrue($form->isTrashed());
         self::assertSame(['gone-1', 'gone-2', 'stays'], $this->submissionUuids());
         self::assertTrue($this->filesystem()->fileExists('submissions/gone-1/file'));
         self::assertSame('trashed', $this->trashItem()->getResourceId());
         self::assertSame('Form trashed', $this->trashItem()->getTranslation(null, true)->getTitle());
-        self::assertInstanceOf(WizardFormRemovedActivityEvent::class, $this->lastActivity());
+        self::assertInstanceOf(FormRemovedActivityEvent::class, $this->lastActivity());
 
         $forms = $this->forms();
         self::assertNull($forms->findByUuid('trashed'));
@@ -52,13 +51,13 @@ final class FormTrashFunctionalTest extends FunctionalTestCase
         self::assertSame($form, $forms->findTrashedByUuid('trashed'));
         self::assertNull($forms->findTrashedByUuid('kept'));
 
-        $this->client->request('GET', '/admin/api/fw/forms/trashed');
+        $this->client->request('GET', '/admin/api/hive/forms/trashed');
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
 
         $this->client->request('GET', '/test-wizard/trashed');
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
 
-        $this->client->request('DELETE', '/admin/api/fw/forms/trashed');
+        $this->client->request('DELETE', '/admin/api/hive/forms/trashed');
         self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
         self::assertCount(1, $this->trashItems()->items, 'Removing a trashed form again stores no second trash item.');
     }
@@ -72,14 +71,14 @@ final class FormTrashFunctionalTest extends FunctionalTestCase
         $this->em->flush();
         $this->em->clear();
 
-        self::assertEquals(new RestoredWizardForm('trashed'), $restored);
+        self::assertEquals(new RestoredForm('trashed'), $restored);
         self::assertSame([], $this->trashItems()->items);
-        self::assertInstanceOf(WizardFormRestoredActivityEvent::class, $this->lastActivity());
+        self::assertInstanceOf(FormRestoredActivityEvent::class, $this->lastActivity());
         self::assertFalse($this->forms()->findByUuid('trashed')?->isTrashed() ?? true);
         self::assertSame(['gone-1', 'gone-2', 'stays'], $this->submissionUuids());
         self::assertTrue($this->filesystem()->fileExists('submissions/gone-1/file'));
 
-        $this->client->request('GET', '/admin/api/fw/forms/trashed');
+        $this->client->request('GET', '/admin/api/hive/forms/trashed');
         self::assertResponseIsSuccessful();
     }
 
@@ -93,7 +92,7 @@ final class FormTrashFunctionalTest extends FunctionalTestCase
         $this->em->clear();
 
         self::assertSame([], $this->trashItems()->items);
-        self::assertNull($this->em->find(WizardForm::class, 'trashed'));
+        self::assertNull($this->em->find(Form::class, 'trashed'));
         self::assertSame(['stays'], $this->submissionUuids());
         self::assertFalse($this->filesystem()->fileExists('submissions/gone-1/file'));
         self::assertTrue($this->filesystem()->fileExists('submissions/stays/file'));
@@ -113,26 +112,25 @@ final class FormTrashFunctionalTest extends FunctionalTestCase
 
     private function removeInAdmin(string $uuid): void
     {
-        $this->client->request('DELETE', '/admin/api/fw/forms/' . $uuid);
+        $this->client->request('DELETE', '/admin/api/hive/forms/' . $uuid);
         self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
         $this->em->clear();
     }
 
-    private function persistForm(string $uuid): WizardForm
+    private function persistForm(string $uuid): Form
     {
-        $form = new WizardForm($uuid);
-        $form->setTitle('Form ' . $uuid);
+        $form = new Form($uuid);
+        $form->rename('Form ' . $uuid);
         $this->em->persist($form);
         $this->em->flush();
 
         return $form;
     }
 
-    private function persistSubmission(WizardForm $form, string $uuid): void
+    private function persistSubmission(Form $form, string $uuid): void
     {
-        $submission = new WizardSubmission($uuid);
-        $submission->setForm($form);
-        $submission->setStatus(SubmissionStatus::Completed);
+        $submission = new Submission($form, $uuid);
+        $submission->complete();
         $this->em->persist($submission);
         $this->em->flush();
     }
@@ -143,8 +141,8 @@ final class FormTrashFunctionalTest extends FunctionalTestCase
     private function submissionUuids(): array
     {
         $uuids = array_map(
-            static fn (WizardSubmission $submission): string => $submission->getUuid(),
-            $this->em->getRepository(WizardSubmission::class)->findAll(),
+            static fn (Submission $submission): string => $submission->getUuid(),
+            $this->em->getRepository(Submission::class)->findAll(),
         );
         sort($uuids);
 
@@ -152,12 +150,12 @@ final class FormTrashFunctionalTest extends FunctionalTestCase
     }
 
     /**
-     * @param list<\Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface> $forms
+     * @param list<\Yiggle\Hive\Form\Domain\Model\FormInterface> $forms
      * @return list<string>
      */
     private function uuids(array $forms): array
     {
-        $uuids = array_map(static fn (\Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface $form): string => $form->getUuid(), $forms);
+        $uuids = array_map(static fn (\Yiggle\Hive\Form\Domain\Model\FormInterface $form): string => $form->getUuid(), $forms);
         sort($uuids);
 
         return $uuids;
@@ -166,7 +164,7 @@ final class FormTrashFunctionalTest extends FunctionalTestCase
     private function trashItem(): TrashItemInterface
     {
         return $this->trashItems()->getOneBy([
-            'resourceKey' => 'fw_forms',
+            'resourceKey' => 'hive_forms',
             'resourceId' => 'trashed',
         ]);
     }
@@ -177,16 +175,16 @@ final class FormTrashFunctionalTest extends FunctionalTestCase
         self::assertInstanceOf(RecordingDomainEventCollector::class, $collector);
         $events = array_values(array_filter(
             $collector->collected,
-            static fn (DomainEvent $event): bool => $event->getResourceKey() === 'fw_forms',
+            static fn (DomainEvent $event): bool => $event->getResourceKey() === 'hive_forms',
         ));
 
         return $events === [] ? null : $events[\count($events) - 1];
     }
 
-    private function forms(): WizardFormRepositoryInterface
+    private function forms(): FormRepositoryInterface
     {
-        $forms = self::getContainer()->get(WizardFormRepositoryInterface::class);
-        self::assertInstanceOf(WizardFormRepositoryInterface::class, $forms);
+        $forms = self::getContainer()->get(FormRepositoryInterface::class);
+        self::assertInstanceOf(FormRepositoryInterface::class, $forms);
 
         return $forms;
     }
@@ -209,7 +207,7 @@ final class FormTrashFunctionalTest extends FunctionalTestCase
 
     private function filesystem(): FilesystemOperator
     {
-        $filesystem = self::getContainer()->get('yiggle_form_wizard.uploads.filesystem');
+        $filesystem = self::getContainer()->get('yiggle_hive.uploads.filesystem');
         self::assertInstanceOf(FilesystemOperator::class, $filesystem);
 
         return $filesystem;

@@ -1,0 +1,270 @@
+{
+    "description": "Step and field conditions with all/any, row field conditions, dependent options, quantity times price and a hidden field filled from the link.",
+    "form": {
+        "title": "Conditions and prices",
+        "steps": [
+            {
+                "id": "0192e7a0-0000-7000-8000-00000000c001",
+                "type": "step",
+                "title": "Choose",
+                "fields": [
+                    {
+                        "type": "checkbox",
+                        "name": "member",
+                        "label": "I am a member"
+                    },
+                    {
+                        "type": "choice_with_price",
+                        "name": "pass",
+                        "label": "Pass",
+                        "required": true,
+                        "options": [
+                            {
+                                "type": "option",
+                                "label": "Day",
+                                "value": "day",
+                                "price": 10
+                            },
+                            {
+                                "type": "option",
+                                "label": "Week",
+                                "value": "week",
+                                "price": 50
+                            },
+                            {
+                                "type": "option",
+                                "label": "VIP",
+                                "value": "vip",
+                                "price": 100,
+                                "conditions": {
+                                    "match": "all",
+                                    "rules": [
+                                        {
+                                            "field": {
+                                                "step": "0192e7a0-0000-7000-8000-00000000c001",
+                                                "name": "member"
+                                            },
+                                            "operator": "is_checked",
+                                            "value": null
+                                        }
+                                    ]
+                                }
+                            }
+                        ],
+                        "taxCategory": "standard"
+                    },
+                    {
+                        "type": "quantity_with_price",
+                        "name": "meals",
+                        "label": "Meals",
+                        "price": 8.5,
+                        "maxQuantity": 10,
+                        "conditions": {
+                            "match": "any",
+                            "rules": [
+                                {
+                                    "field": {
+                                        "step": "0192e7a0-0000-7000-8000-00000000c001",
+                                        "name": "pass"
+                                    },
+                                    "operator": "is",
+                                    "value": "day"
+                                },
+                                {
+                                    "field": {
+                                        "step": "0192e7a0-0000-7000-8000-00000000c001",
+                                        "name": "pass"
+                                    },
+                                    "operator": "is_one_of",
+                                    "value": ["week", "vip"]
+                                }
+                            ]
+                        },
+                        "taxCategory": "reduced",
+                        "pricesExcludeTax": true
+                    },
+                    {
+                        "type": "integer",
+                        "name": "age",
+                        "label": "Age"
+                    },
+                    {
+                        "type": "text",
+                        "name": "discountReason",
+                        "label": "Why a discount?",
+                        "conditions": {
+                            "match": "all",
+                            "rules": [
+                                {
+                                    "field": {
+                                        "step": "0192e7a0-0000-7000-8000-00000000c001",
+                                        "name": "age"
+                                    },
+                                    "operator": "greater_than",
+                                    "value": 64
+                                },
+                                {
+                                    "field": {
+                                        "step": "0192e7a0-0000-7000-8000-00000000c001",
+                                        "name": "member"
+                                    },
+                                    "operator": "is_checked",
+                                    "value": null
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "type": "hidden",
+                        "name": "campaign",
+                        "label": "Campaign",
+                        "prefillParam": "campaign"
+                    },
+                    {
+                        "type": "repeatable_group",
+                        "name": "children",
+                        "label": "Children",
+                        "maxRows": 5,
+                        "rowFields": [
+                            {
+                                "type": "choice_with_price",
+                                "name": "school",
+                                "label": "School",
+                                "options": [
+                                    {
+                                        "type": "option",
+                                        "label": "School A",
+                                        "value": "a"
+                                    },
+                                    {
+                                        "type": "option",
+                                        "label": "School B",
+                                        "value": "b"
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "text",
+                                "name": "class",
+                                "label": "Class",
+                                "conditions": {
+                                    "match": "all",
+                                    "rules": [
+                                        {
+                                            "field": {
+                                                "step": "@row",
+                                                "name": "school"
+                                            },
+                                            "operator": "is_filled",
+                                            "value": null
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "type": "quantity_with_price",
+                                "name": "extras",
+                                "label": "Extras",
+                                "price": 2.5,
+                                "maxQuantity": 3,
+                                "conditions": {
+                                    "match": "any",
+                                    "rules": [
+                                        {
+                                            "field": {
+                                                "step": "@row",
+                                                "name": "school"
+                                            },
+                                            "operator": "is",
+                                            "value": "b"
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "0192e7a0-0000-7000-8000-00000000c002",
+                "type": "step",
+                "title": "Extras",
+                "stepInstruction": "<p>Only for longer stays.</p>",
+                "conditions": {
+                    "match": "all",
+                    "rules": [
+                        {
+                            "field": {
+                                "step": "0192e7a0-0000-7000-8000-00000000c001",
+                                "name": "pass"
+                            },
+                            "operator": "is_none_of",
+                            "value": ["day"]
+                        }
+                    ]
+                },
+                "fields": [
+                    {
+                        "type": "radio_with_price",
+                        "name": "parking",
+                        "label": "Parking",
+                        "price": 5,
+                        "conditions": {
+                            "match": "all",
+                            "rules": [
+                                {
+                                    "field": {
+                                        "step": "0192e7a0-0000-7000-8000-00000000c001",
+                                        "name": "meals"
+                                    },
+                                    "operator": "less_than",
+                                    "value": 3
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    "answers": [
+        {
+            "0192e7a0-0000-7000-8000-00000000c001": {
+                "member": true,
+                "pass": "vip",
+                "meals": 2,
+                "age": 70,
+                "discountReason": "Senior",
+                "campaign": "spring",
+                "children": [
+                    {
+                        "school": "a",
+                        "class": "1b",
+                        "extras": 2
+                    },
+                    {
+                        "school": "b",
+                        "class": "",
+                        "extras": 3
+                    }
+                ]
+            },
+            "0192e7a0-0000-7000-8000-00000000c002": {
+                "parking": "yes"
+            }
+        },
+        {
+            "0192e7a0-0000-7000-8000-00000000c001": {
+                "member": false,
+                "pass": "day",
+                "meals": 5,
+                "age": 30,
+                "discountReason": "Not shown"
+            },
+            "0192e7a0-0000-7000-8000-00000000c002": {
+                "parking": "yes"
+            }
+        },
+        {}
+    ]
+}

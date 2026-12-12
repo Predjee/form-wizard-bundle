@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Scheduler;
+namespace Yiggle\Hive\Submission\Infrastructure\Scheduler;
 
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Yiggle\FormWizardBundle\Submission\Application\Message\PurgeExpiredSubmissions;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\SubmissionPurger;
+use Yiggle\Hive\Submission\Application\Message\PurgeExpiredSubmissions;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionPurger;
 
 /**
  * @internal
@@ -19,7 +19,7 @@ final readonly class PurgeExpiredSubmissionsHandler
     public function __construct(
         private SubmissionPurger $purger,
         private LoggerInterface $logger,
-        #[Autowire(param: 'yiggle_form_wizard.retention.anonymize_paid')]
+        #[Autowire(param: 'yiggle_hive.retention.anonymize_paid')]
         private bool $anonymizePaid = false,
     ) {
     }
@@ -27,6 +27,6 @@ final readonly class PurgeExpiredSubmissionsHandler
     public function __invoke(PurgeExpiredSubmissions $message): void
     {
         $result = $this->purger->purgeExpired($this->anonymizePaid);
-        $this->logger->info('Form wizard: retention run finished.', $result);
+        $this->logger->info('Yiggle Hive: retention run finished.', $result);
     }
 }

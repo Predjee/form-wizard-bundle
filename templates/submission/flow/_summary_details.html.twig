@@ -1,0 +1,49 @@
+{% set lines = receipt.lines|default([]) %}
+{% set ungrouped = lines|filter(l => l.groupKey is empty) %}
+{% set groupedLines = lines|filter(l => l.groupKey is not empty) %}
+
+{% set receiptGroups = {} %}
+{% for line in groupedLines %}
+    {% set gk = line.groupKey %}
+    {% set group = receiptGroups[gk]|default({ title: line.groupTitle ?? gk, items: {} }) %}
+    {% set it = line.itemTitle ?? '-' %}
+    {% set itemLines = group.items[it]|default([])|merge([line]) %}
+    {% set items = group.items|merge({ (it): itemLines }) %}
+    {% set receiptGroups = receiptGroups|merge({ (gk): { title: group.title, items: items } }) %}
+{% endfor %}
+
+<div class="{{ hive_class('summary_body') }}">
+    {% if ungrouped|length > 0 %}
+        <section class="{{ hive_class('summary_section') }}">
+            <dl class="{{ hive_class('summary_list') }}">
+                {% for line in ungrouped %}
+                    <div class="{{ hive_class('summary_row') }}">
+                        <dt>{{ line.label ?? '-' }}</dt>
+                        <dd>{{ line.amountMinor|hive_money(receipt.currency|default('EUR')) }}</dd>
+                    </div>
+                {% endfor %}
+            </dl>
+        </section>
+    {% endif %}
+
+    {% for gk, group in receiptGroups %}
+        <section class="{{ hive_class('summary_section') }}">
+            <{{ hive_heading(2) }} class="{{ hive_class('summary_title') }}">{{ group.title }}</{{ hive_heading(2) }}>
+            {% for itemTitle, lines in group.items %}
+                <div class="{{ hive_class('summary_item') }}">
+                    <{{ hive_heading(3) }} class="{{ hive_class('summary_item_title') }}">{{ itemTitle }}</{{ hive_heading(3) }}>
+                    <div class="{{ hive_class('summary_item_details') }}">
+                        {% for line in lines %}
+                            <span class="{{ hive_class('summary_badge') }}">
+                                 {{ line.label ?? line.name }}
+                                {% if line.amountMinor > 0 %}
+                                    <span class="{{ hive_class('summary_price') }}">(+{{ line.amountMinor|hive_money(receipt.currency|default('EUR')) }})</span>
+                                {% endif %}
+                            </span>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        </section>
+    {% endfor %}
+</div>

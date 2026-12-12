@@ -2,35 +2,26 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler;
+namespace Yiggle\Hive\Submission\UserInterface\FieldType\Handler;
 
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Validator\Constraints\IsTrue;
-use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\ReceiptTriggeringFieldTypeHandlerInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
-use Yiggle\FormWizardBundle\Shared\Domain\Money\ConvertsMoney;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
+use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AdminFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
  * @internal Built-in field type handler.
  */
-#[AsWizardFieldType(self::KEY)]
-final class CheckboxWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PriceAwareFieldTypeHandlerInterface, ReceiptTriggeringFieldTypeHandlerInterface, PrefillableFieldTypeInterface
+#[AsFieldType(self::KEY)]
+final class CheckboxWithPriceFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface, PrefillableFieldTypeInterface
 {
-    use ConvertsMoney;
-
     public const string KEY = CoreFieldType::CHECKBOX_WITH_PRICE;
-
-    public function __construct(
-        private readonly TranslatorInterface $translator
-    ) {
-    }
 
     #[\Override]
     public function getSupportedConditionOperators(): array
@@ -50,9 +41,10 @@ final class CheckboxWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHan
         return [
             [
                 'name' => 'price',
-                'type' => 'number',
+                AdminFieldTypeInterface::PART => CoreFieldType::PRICE_PART,
+                'type' => AdminFieldTypeInterface::MONEY_TYPE,
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.checkbox_with_price.price',
+                    'title' => 'yiggle_hive.form.field.checkbox_with_price.price',
                 ],
                 'colspan' => 4,
                 'params' => [
@@ -70,16 +62,17 @@ final class CheckboxWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHan
                 'name' => 'defaultChecked',
                 'type' => 'checkbox',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.checkbox_with_price.default_checked',
+                    'title' => 'yiggle_hive.form.field.checkbox_with_price.default_checked',
                     'type' => 'toggler',
                 ],
                 'colspan' => 4,
             ],
             [
                 'name' => 'receiptLabel',
+                AdminFieldTypeInterface::PART => CoreFieldType::PRICE_PART,
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.receipt.label',
+                    'title' => 'yiggle_hive.form.field.receipt.label',
                 ],
                 'colspan' => 4,
             ],
@@ -102,32 +95,21 @@ final class CheckboxWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHan
     }
 
     #[\Override]
-    public function calculatePriceInCents(array $config, mixed $value): int
-    {
-        $checked = (bool) $value;
-        if (! $checked) {
-            return 0;
-        }
-
-        return $this->eurosToCents(FieldConfig::of($config)->get('price'));
-    }
-
-    #[\Override]
-    public function getReceiptDescription(array $config, mixed $value): ?string
-    {
-        return $value ? FieldConfig::of($config)->nullableString('receiptLabel') ?? $this->translator->trans('yiggle_form_wizard.form.receipt.checkbox_label', [], 'yiggle_form_wizard') : null;
-    }
-
-    #[\Override]
-    public function shouldTriggerReceiptUpdate(array $config): bool
-    {
-        return $this->eurosToCents(FieldConfig::of($config)->get('price')) > 0;
-    }
-
-    #[\Override]
     public function prefillValue(array $config, string $raw): mixed
     {
         return $this->prefillBool($raw);
+    }
+
+    #[\Override]
+    public function getAdminIcon(): string
+    {
+        return 'su-euro';
+    }
+
+    #[\Override]
+    public function getAdminCategory(): string
+    {
+        return self::CATEGORY_PRICE;
     }
 
     #[\Override]

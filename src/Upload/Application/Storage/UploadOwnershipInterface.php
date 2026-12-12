@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Upload\Application\Storage;
+namespace Yiggle\Hive\Upload\Application\Storage;
 
-use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
+use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
 /**
  * Remembers which uploads belong to the current visitor, so a posted file id can only refer to their own upload.

@@ -2,27 +2,27 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\Application\Capacity;
+namespace Yiggle\Hive\Tests\Unit\Submission\Application\Capacity;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityExceeded;
-use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
-use Yiggle\FormWizardBundle\Tests\Support\Submission\InMemoryCapacityCounter;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Submission\Application\Capacity\CapacityExceeded;
+use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
+use Yiggle\Hive\Tests\Support\Submission\InMemoryCapacityCounter;
 
 final class CapacityServiceTest extends TestCase
 {
     private const string NOW = '2026-06-01 12:00:00';
 
-    private WizardForm $form;
+    private Form $form;
 
     protected function setUp(): void
     {
-        $this->form = new WizardForm('form');
+        $this->form = new Form('form');
     }
 
     public function testFormWithoutLimitsRunsTheOperationWithoutLocking(): void
@@ -39,11 +39,11 @@ final class CapacityServiceTest extends TestCase
     {
         $service = $this->service(new InMemoryCapacityCounter());
 
-        $this->form->setAvailabilitySettings($this->form->getAvailabilitySettings()->withOpenUntil(new \DateTimeImmutable('2026-06-01 11:59:59')));
+        $this->form->changeAvailability($this->form->getAvailabilitySettings()->withOpenUntil(new \DateTimeImmutable('2026-06-01 11:59:59')));
         self::assertTrue($service->hasLimits($this->form));
         self::assertSame(CapacityService::CLOSED, $service->unavailability($this->form));
 
-        $this->form->setAvailabilitySettings($this->form->getAvailabilitySettings()->withOpenUntil(new \DateTimeImmutable('2026-06-01 12:00:01')));
+        $this->form->changeAvailability($this->form->getAvailabilitySettings()->withOpenUntil(new \DateTimeImmutable('2026-06-01 12:00:01')));
         self::assertNull($service->unavailability($this->form));
     }
 
@@ -51,16 +51,16 @@ final class CapacityServiceTest extends TestCase
     {
         $service = $this->service(new InMemoryCapacityCounter([[], []]));
 
-        $this->form->setAvailabilitySettings($this->form->getAvailabilitySettings()->withMaxRegistrations(3));
+        $this->form->changeAvailability($this->form->getAvailabilitySettings()->withMaxRegistrations(3));
         self::assertNull($service->unavailability($this->form));
 
-        $this->form->setAvailabilitySettings($this->form->getAvailabilitySettings()->withMaxRegistrations(2));
+        $this->form->changeAvailability($this->form->getAvailabilitySettings()->withMaxRegistrations(2));
         self::assertSame(CapacityService::FULL, $service->unavailability($this->form));
     }
 
     public function testOpenPaymentsAreReservedForTheConfiguredMinutes(): void
     {
-        $this->form->setAvailabilitySettings($this->form->getAvailabilitySettings()->withMaxRegistrations(10));
+        $this->form->changeAvailability($this->form->getAvailabilitySettings()->withMaxRegistrations(10));
 
         $default = new InMemoryCapacityCounter();
         $this->service($default)->unavailability($this->form);
@@ -80,7 +80,7 @@ final class CapacityServiceTest extends TestCase
             'max' => null,
         ], $service->places($this->form));
 
-        $this->form->setAvailabilitySettings($this->form->getAvailabilitySettings()->withMaxRegistrations(20));
+        $this->form->changeAvailability($this->form->getAvailabilitySettings()->withMaxRegistrations(20));
         self::assertSame([
             'taken' => 3,
             'max' => 20,
@@ -125,7 +125,7 @@ final class CapacityServiceTest extends TestCase
     public function testGuardChecksInsideTheLockAndSkipsTheOperationWhenFull(): void
     {
         $counter = new InMemoryCapacityCounter([[]]);
-        $this->form->setAvailabilitySettings($this->form->getAvailabilitySettings()->withMaxRegistrations(1));
+        $this->form->changeAvailability($this->form->getAvailabilitySettings()->withMaxRegistrations(1));
         $ran = false;
 
         try {
@@ -144,7 +144,7 @@ final class CapacityServiceTest extends TestCase
     public function testExcludedSubmissionIsPassedToTheCounter(): void
     {
         $this->addWorkshops();
-        $this->form->setAvailabilitySettings($this->form->getAvailabilitySettings()->withMaxRegistrations(5));
+        $this->form->changeAvailability($this->form->getAvailabilitySettings()->withMaxRegistrations(5));
         $counter = new InMemoryCapacityCounter();
 
         self::assertSame('started', $this->service($counter)->guard(
@@ -154,6 +154,49 @@ final class CapacityServiceTest extends TestCase
             'own-submission',
         ));
         self::assertSame('own-submission', $counter->excluded);
+    }
+
+    public function testEveryParticipantTakesAPlaceWhenThePlacesAreRows(): void
+    {
+        $this->addParticipants();
+        $this->form->changeAvailability($this->form->getAvailabilitySettings()->withMaxRegistrations(6)->withPlacePerRowOf('participants'));
+        $service = $this->service(new InMemoryCapacityCounter([$this->walkers('10km', '10km')]));
+
+        self::assertSame([
+            'taken' => 2,
+            'max' => 6,
+        ], $service->places($this->form));
+        self::assertCount(4, array_filter($service->items($this->form, $this->walkers('5km', '5km', '5km', '5km')), static fn (\Yiggle\Hive\Submission\Domain\Model\ItemReference $item): bool => $item->value === 'form:form'));
+        $service->assertAvailable($this->form, $this->walkers('5km', '5km', '5km', '5km'));
+
+        $this->expectExceptionObject(new CapacityExceeded(CapacityService::FULL));
+        $service->assertAvailable($this->form, $this->walkers('5km', '5km', '5km', '5km', '5km'));
+    }
+
+    public function testAnOptionInsideARowTakesAPlacePerRowThatChoosesIt(): void
+    {
+        $this->addParticipants();
+        $service = $this->service(new InMemoryCapacityCounter());
+
+        $service->assertAvailable($this->form, $this->walkers('10km', '10km', '10km', '5km'));
+        self::assertSame([
+            'step' => [
+                'participants.distance' => ['10km'],
+            ],
+        ], $this->service(new InMemoryCapacityCounter([$this->walkers('10km', '10km', '10km')]))->fullOptions($this->form));
+
+        $this->expectExceptionObject(new CapacityExceeded(CapacityService::OPTION_FULL));
+        $service->assertAvailable($this->form, $this->walkers('10km', '10km', '10km', '10km'));
+    }
+
+    public function testARegistrationStaysOnePlaceWithoutARowSetting(): void
+    {
+        $this->addParticipants();
+        $this->form->changeAvailability($this->form->getAvailabilitySettings()->withMaxRegistrations(2));
+        $service = $this->service(new InMemoryCapacityCounter([$this->walkers('5km', '5km', '5km')]));
+
+        self::assertSame(1, $service->places($this->form)['taken']);
+        $service->assertAvailable($this->form, $this->walkers('5km', '5km', '5km'));
     }
 
     private function service(InMemoryCapacityCounter $counter): CapacityService
@@ -166,7 +209,7 @@ final class CapacityServiceTest extends TestCase
      */
     private function addWorkshops(): void
     {
-        $step = new WizardStep('step');
+        $step = new Step('step');
         $this->form->addStep($step);
         $this->addChoice($step, 'workshop', [
             [
@@ -196,15 +239,15 @@ final class CapacityServiceTest extends TestCase
     /**
      * @param list<array<string, mixed>> $options
      */
-    private function addChoice(WizardStep $step, string $name, array $options): void
+    private function addChoice(Step $step, string $name, array $options): void
     {
-        $field = new WizardField($name);
-        $field->setName($name);
-        $field->setType('choice_with_price');
-        $field->setConfig([
+        $field = new Field($name);
+        $field->rename($name);
+        $field->changeType('choice_with_price');
+        $field->configure([
             'options' => $options,
         ]);
-        $step->addStepField(new WizardStepField($step, $field));
+        $step->addStepField(new StepField($step, $field));
     }
 
     /**
@@ -217,6 +260,50 @@ final class CapacityServiceTest extends TestCase
             'step' => [
                 'workshop' => $workshop,
                 'slots' => $slots,
+            ],
+        ];
+    }
+
+    /**
+     * A participants group per row with a distance: 10 km has 3 places, 5 km has none set.
+     */
+    private function addParticipants(): void
+    {
+        $step = new Step('step');
+        $this->form->addStep($step);
+        $field = new Field('participants');
+        $field->rename('participants');
+        $field->changeType('repeatable_group');
+        $field->configure([
+            'rowFields' => [[
+                'type' => 'choice_with_price',
+                'name' => 'distance',
+                'options' => [
+                    [
+                        'label' => '10 km',
+                        'value' => '10km',
+                        'capacity' => 3,
+                    ],
+                    [
+                        'label' => '5 km',
+                        'value' => '5km',
+                    ],
+                ],
+            ]],
+        ]);
+        $step->addStepField(new StepField($step, $field));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function walkers(string ...$distances): array
+    {
+        return [
+            'step' => [
+                'participants' => array_map(static fn (string $distance): array => [
+                    'distance' => $distance,
+                ], $distances),
             ],
         ];
     }

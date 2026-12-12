@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Application\Condition;
+namespace Yiggle\Hive\Tests\Unit\Form\Application\Condition;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
+use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
+use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
 
 /**
  * Runs the cases in tests/Fixtures/condition-cases.json, which tests/js/condition_rules.test.mjs runs as well.

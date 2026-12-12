@@ -1,6 +1,6 @@
 {
-  "name": "@yiggle/form-wizard-bundle",
-  "description": "Stimulus controllers of the Yiggle Form Wizard bundle (AssetMapper, no build step)",
+  "name": "@yiggle/hive-bundle",
+  "description": "Stimulus controllers of the Yiggle Hive bundle (AssetMapper, no build step)",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -8,23 +8,28 @@
     "controllers": {
       "condition": {
         "main": "controllers/submission/condition_controller.js",
-        "fetch": "eager",
+        "fetch": "lazy",
         "enabled": true
       },
       "field-validation": {
         "main": "controllers/submission/field_validation_controller.js",
-        "fetch": "eager",
+        "fetch": "lazy",
         "enabled": true
       },
       "receipt-trigger": {
-        "main": "controllers/commerce/receipt_trigger_controller.js",
-        "fetch": "eager",
+        "main": "controllers/pricing/receipt_trigger_controller.js",
+        "fetch": "lazy",
         "enabled": true
       },
       "repeatable": {
         "main": "controllers/submission/repeatable_controller.js",
-        "name": "yw-repeatable",
-        "fetch": "eager",
+        "name": "hive-repeatable",
+        "fetch": "lazy",
+        "enabled": true
+      },
+      "step-focus": {
+        "main": "controllers/submission/step_focus_controller.js",
+        "fetch": "lazy",
         "enabled": true
       },
       "captcha": {

@@ -2,15 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler;
+namespace Yiggle\Hive\Submission\UserInterface\FieldType\Handler;
 
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Validator\Constraints\IsTrue;
-use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
+use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
  * Consent (GDPR, terms): a checkbox that is never ticked beforehand, with a link to the privacy statement
@@ -18,8 +19,8 @@ use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFie
  *
  * @internal
  */
-#[AsWizardFieldType(self::KEY)]
-final class ConsentFieldTypeHandler extends AbstractWizardFieldTypeHandler
+#[AsFieldType(self::KEY)]
+final class ConsentFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface
 {
     public const string KEY = CoreFieldType::CONSENT;
 
@@ -43,7 +44,7 @@ final class ConsentFieldTypeHandler extends AbstractWizardFieldTypeHandler
                 'name' => 'linkUrl',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.consent.link_url',
+                    'title' => 'yiggle_hive.form.field.consent.link_url',
                 ],
                 'colspan' => 6,
             ],
@@ -51,7 +52,7 @@ final class ConsentFieldTypeHandler extends AbstractWizardFieldTypeHandler
                 'name' => 'linkText',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.consent.link_text',
+                    'title' => 'yiggle_hive.form.field.consent.link_text',
                 ],
                 'colspan' => 6,
             ],
@@ -85,6 +86,18 @@ final class ConsentFieldTypeHandler extends AbstractWizardFieldTypeHandler
         }
 
         return $options;
+    }
+
+    #[\Override]
+    public function getAdminIcon(): string
+    {
+        return 'su-lock-check';
+    }
+
+    #[\Override]
+    public function getAdminCategory(): string
+    {
+        return self::CATEGORY_CHOICE;
     }
 
     #[\Override]

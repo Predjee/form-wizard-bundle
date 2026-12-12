@@ -2,29 +2,37 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Admin;
+namespace Yiggle\Hive\Submission\Application\Admin;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Adds overview fields and timeline events to the submission detail in the admin.
+ * Adds sections and timeline events to the submission detail in the admin inbox.
  *
  * @internal
  */
 #[AutoconfigureTag(self::TAG)]
 interface SubmissionDetailContributorInterface
 {
-    public const string TAG = 'yiggle_form_wizard.submission_detail_contributor';
+    public const string TAG = 'yiggle_hive.submission_detail_contributor';
 
     /**
-     * @return array<string, mixed> overview fields, added after `status`
+     * @return list<SubmissionDetailSection> placed in the pane by their type, after the core sections of that type
      */
-    public function overview(WizardSubmissionInterface $submission, string $locale): array;
+    public function sections(SubmissionInterface $submission, string $locale): array;
+
+    /**
+     * Names of the admin routes the actions in this contributor's sections may post to; any other route is refused
+     * when the detail is built.
+     *
+     * @return list<string>
+     */
+    public function actionRoutes(): array;
 
     /**
      * @return list<array{string, \DateTimeImmutable}> events as [label key, moment]; the admin translates
-     *         `yiggle_form_wizard.submission.timeline.<key>`
+     *         `yiggle_hive.submission.timeline.<key>`
      */
-    public function timeline(WizardSubmissionInterface $submission): array;
+    public function timeline(SubmissionInterface $submission): array;
 }

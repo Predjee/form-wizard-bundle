@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Admin;
+namespace Yiggle\Hive\Form\Application\Admin;
 
-use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
+use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
+use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
 
 /**
  * Turns the visibility rules the admin editor sends into condition sets, naming the owner on errors.
@@ -26,7 +26,7 @@ final readonly class AdminConditionParser
         try {
             return ConditionSet::fromArray($data);
         } catch (\InvalidArgumentException $exception) {
-            throw new InvalidWizardDefinition(sprintf('The visibility rule of "%s" is incomplete or invalid.', $owner), previous: $exception);
+            throw new InvalidFormDefinition(sprintf('The visibility rule of "%s" is incomplete or invalid.', $owner), previous: $exception);
         }
     }
 
@@ -48,7 +48,6 @@ final readonly class AdminConditionParser
                     continue;
                 }
 
-                /** @var array<string, mixed> $item */
                 $itemOwner = sprintf('%s / %s', $owner, (string) ($item['label'] ?? $item['name'] ?? $item['value'] ?? $index));
                 $item = $this->configWithConditions($item, $itemOwner);
                 $conditions = $this->parse(\is_array($item['conditions'] ?? null) ? $item['conditions'] : null, $itemOwner);

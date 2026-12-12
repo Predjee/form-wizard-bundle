@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Security;
+namespace Yiggle\Hive\Submission\Infrastructure\Security;
 
 use Symfony\Component\HttpFoundation\UriSigner;
-use Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlServiceInterface;
+use Yiggle\Hive\Shared\Application\Url\SubmissionFlowQuery;
+use Yiggle\Hive\Submission\Application\Security\ReturnUrlServiceInterface;
 
 /**
  * @internal Utility service for generating signed return URLs for payment providers.
@@ -61,13 +62,13 @@ final readonly class ReturnUrlService implements ReturnUrlServiceInterface
         return null;
     }
 
-    public function buildSignedFinalUrl(string $returnUrl, string $submissionUuid, string $wizardId): string
+    public function buildSignedFinalUrl(string $returnUrl, string $submissionUuid, string $formId): string
     {
         $url = $returnUrl
             . (str_contains($returnUrl, '?') ? '&' : '?')
             . http_build_query([
-                'fw_submission' => $submissionUuid,
-                'fw_wizard_id' => $wizardId,
+                SubmissionFlowQuery::SUBMISSION => $submissionUuid,
+                SubmissionFlowQuery::FORM_ID => $formId,
             ]);
 
         return $this->uriSigner->sign($url, new \DateInterval('PT24H'));
@@ -77,7 +78,7 @@ final readonly class ReturnUrlService implements ReturnUrlServiceInterface
     {
         parse_str((string) parse_url($uri, \PHP_URL_QUERY), $query);
 
-        return isset($query['_expiration'])
+        return isset($query[SubmissionFlowQuery::EXPIRATION])
             && $this->isSameHostAbsoluteUrl($uri, $host)
             && $this->uriSigner->check($uri);
     }

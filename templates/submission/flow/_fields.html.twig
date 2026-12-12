@@ -1,0 +1,14 @@
+{% set stepGroup = null %}
+{% for child in form %}
+    {% if stepGroup is null and child.vars.name not in ['navigator', '_token'] and child.vars.compound %}
+        {% set stepGroup = child %}
+    {% endif %}
+{% endfor %}
+
+<div class="{{ hive_class('fields') }}" role="group">
+    {% for field in stepGroup ?? form %}
+        {% if field.vars.name not in ['navigator', '_token'] %}
+            {{ form_row(field) }}
+        {% endif %}
+    {% endfor %}
+</div>

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Processing\Application\Monitoring;
+namespace Yiggle\Hive\Processing\Application\Monitoring;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
@@ -14,7 +14,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 #[AutoconfigureTag(self::TAG)]
 interface ProcessingSignalProviderInterface
 {
-    public const string TAG = 'yiggle_form_wizard.processing_signal_provider';
+    public const string TAG = 'yiggle_hive.processing_signal_provider';
 
     /**
      * @return list<Signal>

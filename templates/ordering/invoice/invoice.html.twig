@@ -1,0 +1,105 @@
+{#- A standalone invoice or credit note, for the browser and for dompdf. Every value is escaped; never mark one as raw. -#}
+{% trans_default_domain 'yiggle_hive' %}
+<!DOCTYPE html>
+<html lang="{{ locale }}">
+<head>
+    <meta charset="utf-8">
+    <title>{{ invoice.title }} {{ invoice.number }}</title>
+    {% block invoice_style %}
+    <style>
+        body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; color: #222; margin: 32px; }
+        h1 { font-size: 20px; margin: 0 0 4px; }
+        .muted { color: #666; }
+        .parties { width: 100%; margin: 24px 0; border-collapse: collapse; }
+        .parties td { vertical-align: top; width: 50%; padding: 0; }
+        .lines { width: 100%; border-collapse: collapse; margin-top: 16px; }
+        .lines th { text-align: left; border-bottom: 1px solid #222; padding: 6px 4px; font-weight: bold; }
+        .lines td { border-bottom: 1px solid #ddd; padding: 6px 4px; }
+        .num { text-align: right; white-space: nowrap; }
+        .totals { width: 50%; margin: 16px 0 0 auto; border-collapse: collapse; }
+        .totals td { padding: 4px; }
+        .totals .grand td { border-top: 1px solid #222; font-weight: bold; font-size: 13px; }
+        .note { margin-top: 24px; }
+    </style>
+    {% endblock %}
+</head>
+<body>
+{% block invoice_header %}
+    <h1>{{ invoice.title }} {{ invoice.number }}</h1>
+    <div class="muted">{{ 'yiggle_hive.commerce.invoice.date'|trans }}: {{ invoice.date }}</div>
+    {% if invoice.creditedNumber %}
+        <div class="muted">{{ 'yiggle_hive.commerce.invoice.credits'|trans({'%number%': invoice.creditedNumber}) }}</div>
+    {% endif %}
+{% endblock %}
+
+{% block invoice_parties %}
+    <table class="parties">
+        <tr>
+            <td>
+                <strong>{{ invoice.seller.companyName }}</strong><br>
+                {{ invoice.seller.address }}<br>
+                {{ invoice.seller.postalCode }} {{ invoice.seller.city }}<br>
+                {{ invoice.seller.countryName }}<br>
+                {% if invoice.seller.taxNumber %}{{ invoice.taxNumberLabel }}: {{ invoice.seller.taxNumber }}<br>{% endif %}
+                {% if invoice.seller.chamberOfCommerceNumber %}{{ 'yiggle_hive.commerce.invoice.chamber_of_commerce'|trans }}: {{ invoice.seller.chamberOfCommerceNumber }}<br>{% endif %}
+                {% if invoice.seller.iban %}{{ 'yiggle_hive.commerce.invoice.iban'|trans }}: {{ invoice.seller.iban }}<br>{% endif %}
+                {% if invoice.seller.email %}{{ invoice.seller.email }}{% endif %}
+            </td>
+            <td>
+                <strong>{{ 'yiggle_hive.commerce.invoice.customer'|trans }}</strong><br>
+                {% if invoice.customer.companyName %}{{ invoice.customer.companyName }}<br>{% endif %}
+                {% if invoice.customer.countryName %}{{ invoice.customer.countryName }}<br>{% endif %}
+                {% if invoice.customer.taxId %}{{ invoice.taxNumberLabel }}: {{ invoice.customer.taxId }}{% endif %}
+            </td>
+        </tr>
+    </table>
+{% endblock %}
+
+{% block invoice_lines %}
+    <table class="lines">
+        <thead>
+            <tr>
+                <th>{{ 'yiggle_hive.commerce.invoice.description'|trans }}</th>
+                <th class="num">{{ 'yiggle_hive.commerce.invoice.quantity'|trans }}</th>
+                <th class="num">{{ 'yiggle_hive.commerce.invoice.unit_price'|trans }}</th>
+                {% if invoice.chargesTax %}<th class="num">{{ invoice.taxName }}</th>{% endif %}
+                <th class="num">{{ 'yiggle_hive.commerce.invoice.amount'|trans }}</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for line in invoice.lines %}
+            <tr>
+                <td>{{ line.label }}</td>
+                <td class="num">{{ line.quantity }}</td>
+                <td class="num">{{ line.unitPrice }}</td>
+                {% if invoice.chargesTax %}<td class="num">{{ line.vat }}</td>{% endif %}
+                <td class="num">{{ line.amount }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}
+
+{% block invoice_totals %}
+    <table class="totals">
+        {% if invoice.vat is not empty %}
+            <tr><td>{{ 'yiggle_hive.form.receipt.subtotal'|trans({'%name%': invoice.taxNameInSentence}) }}</td><td class="num">{{ invoice.subtotal }}</td></tr>
+            {% for row in invoice.vat %}
+                <tr><td>{{ row.label }} <span class="muted">({{ 'yiggle_hive.commerce.invoice.over'|trans({'%amount%': row.base}) }})</span></td><td class="num">{{ row.amount }}</td></tr>
+            {% endfor %}
+        {% endif %}
+        <tr class="grand"><td>{{ 'yiggle_hive.mail.total'|trans }}</td><td class="num">{{ invoice.total }}</td></tr>
+    </table>
+{% endblock %}
+
+{% block invoice_notes %}
+    {% if invoice.reverseCharged %}
+        <p class="note">{{ 'yiggle_hive.form.order_summary.reverse_charge_note'|trans }}</p>
+    {% endif %}
+    {% if not invoice.chargesTax %}
+        <p class="note">{{ 'yiggle_hive.commerce.invoice.no_vat'|trans }}</p>
+    {% endif %}
+    <p class="note muted">{{ 'yiggle_hive.commerce.invoice.paid'|trans }}</p>
+{% endblock %}
+</body>
+</html>

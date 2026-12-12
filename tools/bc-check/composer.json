@@ -1,0 +1,13 @@
+{
+  "name": "yiggle/form-wizard-bundle-bc-check",
+  "description": "Isolated install of the backward-compatibility checker, kept out of the bundle's require-dev.",
+  "type": "project",
+  "license": "MIT",
+  "require": {
+    "php": "^8.4",
+    "roave/backward-compatibility-check": "^8.27"
+  },
+  "config": {
+    "sort-packages": true
+  }
+}

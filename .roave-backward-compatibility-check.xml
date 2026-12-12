@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Approved breaks of the @api surface since the latest 0.5.x tag. @internal types are skipped by the tool itself.
+    Every entry needs an UPGRADE.md section and maintainer approval (docs/developer/testing.md).
+-->
+<roave-bc-check
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="tools/bc-check/vendor/roave/backward-compatibility-check/Resources/schema.xsd">
+    <baseline>
+        <!-- UPGRADE.md "0.5 to 1.0: form settings": replaced by FormSettingsSectionInterface. -->
+        <ignored-regex>#\[BC\] REMOVED: Class Yiggle\\FormWizardBundle\\Form\\Application\\Admin\\WizardFormAdminSectionInterface has been deleted#</ignored-regex>
+        <!-- ADR 005: @use-only interfaces may gain methods in a minor release; the test keeps this list in sync. -->
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Payment\\Domain\\Repository\\FormPaymentSettingsRepositoryInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Ordering\\Domain\\Repository\\OrderRepositoryInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Payment\\Domain\\Repository\\SubmissionPaymentRepositoryInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Form\\Domain\\Condition\\ConditionEvaluatorInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Form\\Domain\\Model\\FormInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Form\\Domain\\Repository\\FormRepositoryInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Notification\\Application\\Mail\\Port\\SubmissionMailerInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Ordering\\Domain\\Model\\InvoiceInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Ordering\\Domain\\Model\\OrderInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Ordering\\Domain\\Model\\OrderLineInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Ordering\\Domain\\Model\\RefundInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Payment\\Domain\\Model\\SubmissionPaymentInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Submission\\Application\\Provider\\FormProviderInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Submission\\Domain\\Model\\SubmissionInterface$#</ignored-regex>
+        <ignored-regex>#^\[BC\] ADDED: Method \w+\(\) was added to interface Yiggle\\Hive\\Submission\\Domain\\Repository\\SubmissionRepositoryInterface$#</ignored-regex>
+        <!-- UPGRADE.md "0.5 to 1.0: PHP API": steps, fields and form settings are admin-only and became @internal. -->
+        <ignored-regex>#^\[BC\] CHANGED: Yiggle\\FormWizardBundle\\Form\\Domain\\(Model\\(WizardStep|WizardStepField|WizardField|MailSettings|AvailabilitySettings|CompletionMessages)|Mail\\(StatusMail|MailBranding)) was marked "@internal"$#</ignored-regex>
+        <ignored-regex>#^\[BC\] (REMOVED: Method |CHANGED: )Yiggle\\FormWizardBundle\\Form\\Domain\\Model\\(WizardFormInterface|BaseWizardForm)\#(get|set)(MailSettings|AvailabilitySettings|CompletionMessages)\(\) was (removed|marked "@internal")$#</ignored-regex>
+        <ignored-regex>#^\[BC\] (REMOVED: Method |CHANGED: )Yiggle\\FormWizardBundle\\Form\\Domain\\Model\\(WizardFormInterface|BaseWizardForm)\#(getSteps|addStep|removeStep|getOrderedSteps|clearSteps)\(\) was (removed|marked "@internal")$#</ignored-regex>
+        <!-- UPGRADE.md "0.5 to 1.0: PHP API": moved next to their interface; the old name is a class_alias until 2.0. -->
+        <ignored-regex>#^\[BC\] REMOVED: Class Yiggle\\FormWizardBundle\\Commerce\\Infrastructure\\Symfony\\AsPaymentProvider has been deleted$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED: Class Yiggle\\FormWizardBundle\\Form\\Application\\FieldType\\AsWizardFieldType has been deleted$#</ignored-regex>
+        <ignored-regex>#^\[BC\] REMOVED: Class Yiggle\\FormWizardBundle\\Submission\\UserInterface\\FieldType\\AbstractWizardFieldTypeHandler has been deleted$#</ignored-regex>
+        <!-- UPGRADE.md "0.5 to 1.0: Yiggle Hive": every type moved to Yiggle\Hive\; the old names are aliases until 2.0. -->
+        <ignored-regex>#^\[BC\] REMOVED: Class Yiggle\\FormWizardBundle\\.+ has been deleted$#</ignored-regex>
+    </baseline>
+</roave-bc-check>

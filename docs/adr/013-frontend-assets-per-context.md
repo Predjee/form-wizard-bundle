@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-11-27)
+Accepted (2026-11-27). How the code in these places must behave is [ADR 020](020-frontend-contract.md).
 
 ## Context
 

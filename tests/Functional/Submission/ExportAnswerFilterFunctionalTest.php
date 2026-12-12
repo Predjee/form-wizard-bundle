@@ -2,15 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Submission;
+namespace Yiggle\Hive\Tests\Functional\Submission;
 
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
+use Yiggle\Hive\Submission\Domain\Model\SearchText;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
  * Answer filters reach the admin export: non-matching submissions and repeatable group rows are left out.
@@ -42,7 +44,7 @@ final class ExportAnswerFilterFunctionalTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
         self::assertStringContainsString('spreadsheetml', (string) $this->client->getResponse()->headers->get('Content-Type'));
 
-        $path = (string) tempnam(sys_get_temp_dir(), 'fw-export-test');
+        $path = (string) tempnam(sys_get_temp_dir(), 'hive-export-test');
         file_put_contents($path, $this->client->getInternalResponse()->getContent());
         $zip = new \ZipArchive();
         self::assertTrue($zip->open($path));
@@ -57,7 +59,7 @@ final class ExportAnswerFilterFunctionalTest extends FunctionalTestCase
     {
         $this->formWithSubmissions();
 
-        $this->client->request('GET', '/admin/api/fw/forms/' . self::FORM . '/submissions.csv?' . http_build_query([
+        $this->client->request('GET', '/admin/api/hive/forms/' . self::FORM . '/submissions.csv?' . http_build_query([
             'filters' => json_encode([[
                 'key' => self::STEP . '::unknown',
                 'operator' => 'is',
@@ -79,7 +81,7 @@ final class ExportAnswerFilterFunctionalTest extends FunctionalTestCase
 
     private function url(string $format): string
     {
-        return '/admin/api/fw/forms/' . self::FORM . '/submissions.' . $format . '?' . http_build_query([
+        return '/admin/api/hive/forms/' . self::FORM . '/submissions.' . $format . '?' . http_build_query([
             'filters' => json_encode([
                 [
                     'key' => self::STEP . '::email',
@@ -99,23 +101,23 @@ final class ExportAnswerFilterFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
 
-        $form = new WizardForm(self::FORM);
-        $form->setTitle('Export filter');
-        $step = new WizardStep(self::STEP);
-        $step->setTitle('Step');
+        $form = new Form(self::FORM);
+        $form->rename('Export filter');
+        $step = new Step(self::STEP);
+        $step->retitle('Step');
         $form->addStep($step);
 
-        $email = new WizardField('export-filter-email');
-        $email->setName('email');
-        $email->setLabel('Email');
-        $email->setType('email');
-        $step->addStepField(new WizardStepField($step, $email, 'export-filter-email-sf'));
+        $email = new Field('export-filter-email');
+        $email->rename('email');
+        $email->relabel('Email');
+        $email->changeType('email');
+        $step->addStepField(new StepField($step, $email, 'export-filter-email-sf'));
 
-        $participants = new WizardField('export-filter-participants');
-        $participants->setName('participants');
-        $participants->setLabel('Participants');
-        $participants->setType('wizard_repeatable_group');
-        $participants->setConfig([
+        $participants = new Field('export-filter-participants');
+        $participants->rename('participants');
+        $participants->relabel('Participants');
+        $participants->changeType('repeatable_group');
+        $participants->configure([
             'rowFields' => [
                 [
                     'type' => 'text',
@@ -136,7 +138,7 @@ final class ExportAnswerFilterFunctionalTest extends FunctionalTestCase
                 ],
             ],
         ]);
-        $step->addStepField(new WizardStepField($step, $participants, 'export-filter-participants-sf'));
+        $step->addStepField(new StepField($step, $participants, 'export-filter-participants-sf'));
 
         $this->em->persist($email);
         $this->em->persist($participants);
@@ -149,11 +151,10 @@ final class ExportAnswerFilterFunctionalTest extends FunctionalTestCase
     /**
      * @param list<array{string, string}> $rows
      */
-    private function submission(WizardForm $form, string $uuid, string $email, array $rows): WizardSubmission
+    private function submission(Form $form, string $uuid, string $email, array $rows): Submission
     {
-        $submission = new WizardSubmission($uuid);
-        $submission->setForm($form);
-        $submission->setData([
+        $submission = new Submission($form, $uuid);
+        $submission->recordAnswers([
             self::STEP => [
                 'email' => $email,
                 'participants' => array_map(static fn (array $row): array => [
@@ -161,7 +162,7 @@ final class ExportAnswerFilterFunctionalTest extends FunctionalTestCase
                     'school' => $row[1],
                 ], $rows),
             ],
-        ]);
+        ], SearchText::none(), AnswerKeys::none());
 
         return $submission;
     }

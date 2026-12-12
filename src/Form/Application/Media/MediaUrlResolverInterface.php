@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Media;
+namespace Yiggle\Hive\Form\Application\Media;
 
 /**
  * Turns a media id an editor picked into a URL.

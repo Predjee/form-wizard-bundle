@@ -2,17 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Processing\Application\Monitoring;
+namespace Yiggle\Hive\Processing\Application\Monitoring;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
-use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
-use Yiggle\FormWizardBundle\Mail\Application\MessageHandler\SendConfirmationMailsHandler;
-use Yiggle\FormWizardBundle\Mail\Application\Type\LifecycleMailTypeRegistry;
-use Yiggle\FormWizardBundle\Processing\Application\Query\ProcessingQueryInterface;
-use Yiggle\FormWizardBundle\Processing\Application\Queue\MessageQueueInterface;
-use Yiggle\FormWizardBundle\Processing\Application\Queue\WorkerHeartbeatInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
+use Yiggle\Hive\Notification\Application\Mail\Confirmation\ConfirmationDelivery;
+use Yiggle\Hive\Notification\Application\Mail\MessageHandler\SendConfirmationMailsHandler;
+use Yiggle\Hive\Notification\Application\Mail\Type\LifecycleMailTypeRegistry;
+use Yiggle\Hive\Processing\Application\Query\ProcessingQueryInterface;
+use Yiggle\Hive\Processing\Application\Queue\MessageQueueInterface;
+use Yiggle\Hive\Processing\Application\Queue\WorkerHeartbeatInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
  * Collects the figures of the processing dashboard. Labels are translated by the admin, so this returns keys and numbers only.
@@ -32,10 +33,10 @@ final readonly class ProcessingOverviewBuilder
         private ProcessingQueryInterface $submissions,
         private ProcessingHealth $health,
         private LifecycleMailTypeRegistry $mailTypes,
-        private CommerceFeature $commerce,
-        #[Autowire(param: 'yiggle_form_wizard.processing.queue_transport')]
+        private FormPaymentProfileInterface $payments,
+        #[Autowire(param: 'yiggle_hive.processing.queue_transport')]
         private string $queueTransport,
-        #[Autowire(param: 'yiggle_form_wizard.processing.failure_transport')]
+        #[Autowire(param: 'yiggle_hive.processing.failure_transport')]
         private string $failureTransport,
         #[AutowireIterator(ProcessingSignalProviderInterface::TAG)]
         private iterable $signalProviders = [],
@@ -85,7 +86,7 @@ final readonly class ProcessingOverviewBuilder
             $this->queue->queuedCount(),
             $this->queue->failedCount(),
             $this->heartbeat->lastSeen(),
-            $this->submissions->countUnconfirmed(SendConfirmationMailsHandler::TYPE, self::unconfirmedBefore($now)),
+            $this->submissions->countUnconfirmed(ConfirmationDelivery::TYPES, self::unconfirmedBefore($now)),
         );
     }
 
@@ -112,15 +113,15 @@ final readonly class ProcessingOverviewBuilder
         $throughput = [
             'period' => $period,
             'registrations' => array_sum($statuses),
+            'cancelled' => $statuses[SubmissionStatus::Cancelled->value] ?? 0,
             'mails' => $mails,
         ];
-        if (! $this->commerce->isEnabled()) {
+        if (! $this->payments->offersPayments()) {
             return $throughput;
         }
 
         return $throughput + [
             'paid' => $statuses[SubmissionStatus::Completed->value] ?? 0,
-            'unpaid' => $statuses[SubmissionStatus::Cancelled->value] ?? 0,
             'open' => $statuses[SubmissionStatus::AwaitingPayment->value] ?? 0,
         ];
     }

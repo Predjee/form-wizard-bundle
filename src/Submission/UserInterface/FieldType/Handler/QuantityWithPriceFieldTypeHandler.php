@@ -2,42 +2,43 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler;
+namespace Yiggle\Hive\Submission\UserInterface\FieldType\Handler;
 
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\ReceiptTriggeringFieldTypeHandlerInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
-use Yiggle\FormWizardBundle\Shared\Domain\Money\ConvertsMoney;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
+use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AdminFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FieldValueKind;
+use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\FieldType\QuantityRange;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
+use Yiggle\Hive\Submission\UserInterface\FieldType\NumberRangeConstraint;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
  * "Quantity × price", e.g. three tickets at € 15. The price always comes from the configuration and is
- * calculated in cents: quantity × unit price. The quantity is validated against minimum, maximum and step.
+ * calculated in minor units: quantity × unit price. The quantity is validated against minimum, maximum and step.
  *
  * @internal
  */
-#[AsWizardFieldType(self::KEY)]
-final class QuantityWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PriceAwareFieldTypeHandlerInterface, ReceiptTriggeringFieldTypeHandlerInterface, PrefillableFieldTypeInterface
+#[AsFieldType(self::KEY)]
+final class QuantityWithPriceFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface, PrefillableFieldTypeInterface
 {
-    use ConvertsMoney;
-
     public const string KEY = CoreFieldType::QUANTITY_WITH_PRICE;
-
-    /**
-     * Upper bound when the editor sets no maximum, so a typo can never order thousands of items.
-     */
-    private const int DEFAULT_MAX = 100;
 
     public function __construct(
         private readonly TranslatorInterface $translator,
     ) {
+    }
+
+    #[\Override]
+    public function getValueKind(): FieldValueKind
+    {
+        return FieldValueKind::Number;
     }
 
     #[\Override]
@@ -59,7 +60,7 @@ final class QuantityWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHan
             'name' => $name,
             'type' => 'number',
             'meta' => [
-                'title' => 'yiggle_form_wizard.form.field.quantity_with_price.' . $title,
+                'title' => 'yiggle_hive.form.field.quantity_with_price.' . $title,
             ],
             'colspan' => $colspan,
             'params' => [
@@ -75,12 +76,16 @@ final class QuantityWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHan
         ];
 
         return [
-            $number('price', 'price', '0', '0.01', 4),
+            [
+                ...$number('price', 'price', '0', '0.01', 4),
+                'type' => AdminFieldTypeInterface::MONEY_TYPE,
+            ],
             [
                 'name' => 'receiptLabel',
+                AdminFieldTypeInterface::PART => CoreFieldType::PRICE_PART,
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.receipt.label',
+                    'title' => 'yiggle_hive.form.field.receipt.label',
                 ],
                 'colspan' => 8,
             ],
@@ -95,17 +100,12 @@ final class QuantityWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHan
     public function getConstraints(array $config): array
     {
         $constraints = parent::getConstraints($config);
-        [$min, $max, $step] = $this->bounds($config);
+        $range = QuantityRange::of($config);
 
-        $constraints[] = new Assert\Range(
-            minMessage: $this->translator->trans('yiggle_form_wizard.form.validation.range.min', [], 'yiggle_form_wizard') . ' {{ limit }}',
-            maxMessage: $this->translator->trans('yiggle_form_wizard.form.validation.range.max', [], 'yiggle_form_wizard') . ' {{ limit }}',
-            min: $min,
-            max: $max,
-        );
-        if ($step > 1) {
-            $constraints[] = new Assert\Callback(static function (mixed $value, $context) use ($min, $step): void {
-                if (\is_int($value) && ($value - $min) % $step !== 0) {
+        $constraints[] = NumberRangeConstraint::create($this->translator, $range->min, $range->max);
+        if ($range->step > 1) {
+            $constraints[] = new Assert\Callback(static function (mixed $value, $context) use ($range): void {
+                if (\is_int($value) && ($value - $range->min) % $range->step !== 0) {
                     $context->buildViolation('This value is not valid.')->addViolation();
                 }
             });
@@ -117,50 +117,20 @@ final class QuantityWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHan
     #[\Override]
     public function buildSymfonyOptions(array $config): array
     {
-        [$min, $max, $step] = $this->bounds($config);
+        $range = QuantityRange::of($config);
         $default = FieldConfig::of($config)->nullableInt('defaultQuantity');
 
         return [
             'required' => FieldConfig::of($config)->bool('required'),
-            'data' => $default !== null ? max($min, min($max, $default)) : null,
+            'data' => $default !== null ? max($range->min, min($range->max, $default)) : null,
             'attr' => [
                 'inputmode' => 'numeric',
-                'min' => $min,
-                'max' => $max,
-                'step' => $step,
+                'min' => $range->min,
+                'max' => $range->max,
+                'step' => $range->step,
             ],
             'help' => FieldConfig::of($config)->nullableString('help'),
         ];
-    }
-
-    #[\Override]
-    public function calculatePriceInCents(array $config, mixed $value): int
-    {
-        $quantity = $this->quantity($value);
-        [, $max] = $this->bounds($config);
-        if ($quantity <= 0 || $quantity > $max) {
-            return 0;
-        }
-
-        return $quantity * max(0, $this->eurosToCents(FieldConfig::of($config)->get('price')));
-    }
-
-    #[\Override]
-    public function getReceiptDescription(array $config, mixed $value): ?string
-    {
-        $quantity = $this->quantity($value);
-        if ($quantity <= 0) {
-            return null;
-        }
-
-        // The receipt shows the label and the amount in the form's currency; the description adds "3 × 15,00".
-        return \sprintf('%d × %s', $quantity, number_format(max(0, $this->eurosToCents(FieldConfig::of($config)->get('price'))) / 100, 2, ',', '.'));
-    }
-
-    #[\Override]
-    public function shouldTriggerReceiptUpdate(array $config): bool
-    {
-        return $this->eurosToCents(FieldConfig::of($config)->get('price')) > 0;
     }
 
     #[\Override]
@@ -170,31 +140,20 @@ final class QuantityWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHan
         if (preg_match('/^\d{1,6}$/D', $raw) !== 1) {
             return null;
         }
-        [$min, $max, $step] = $this->bounds($config);
         $value = (int) $raw;
-        if ($value < $min || $value > $max || ($step > 1 && ($value - $min) % $step !== 0)) {
-            return null;
-        }
 
-        return $value;
+        return QuantityRange::of($config)->accepts($value) ? $value : null;
     }
 
-    /**
-     * @param array<string, mixed> $config
-     * @return array{int, int, int}
-     */
-    private function bounds(array $config): array
+    #[\Override]
+    public function getAdminIcon(): string
     {
-        $settings = FieldConfig::of($config);
-        $min = max(0, $settings->int('minQuantity'));
-        $max = max(1, $settings->int('maxQuantity', self::DEFAULT_MAX));
-        $step = max(1, $settings->int('step', 1));
-
-        return [$min, max($min, $max), $step];
+        return 'su-plus-circle';
     }
 
-    private function quantity(mixed $value): int
+    #[\Override]
+    public function getAdminCategory(): string
     {
-        return \is_int($value) || (\is_string($value) && ctype_digit($value)) ? (int) $value : 0;
+        return self::CATEGORY_PRICE;
     }
 }

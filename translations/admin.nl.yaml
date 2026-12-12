@@ -1,15 +1,103 @@
-yiggle_form_wizard:
+yiggle_hive:
   form:
-    forms: 'Formulier Wizards'
+    kind:
+      form: 'Formulier'
+    revision_conflict: 'Iemand anders heeft dit formulier gewijzigd. Laad de pagina opnieuw om de wijzigingen te zien.'
+    switches:
+      limit_registrations: 'Het aantal inschrijvingen beperken'
+      close_on_date: 'Het formulier op een datum sluiten'
+      redirect_after_sending: 'Mensen na het versturen naar een andere pagina sturen'
+      send_admin_mails: 'Een mail naar je organisatie sturen'
+      send_customer_mails: 'Een bevestiging sturen naar wie het formulier invulde'
+    switch_errors:
+      maxRegistrations: 'Vul het maximale aantal inschrijvingen in, of zet "Het aantal inschrijvingen beperken" uit.'
+      openUntil: 'Kies de datum waarop het formulier sluit, of zet "Het formulier op een datum sluiten" uit.'
+      successLink: 'Kies de pagina waar mensen naartoe gaan, of zet "Mensen na het versturen naar een andere pagina sturen" uit.'
+    preview:
+      button: 'Voorbeeld'
+      save_first: 'Sla je wijzigingen eerst op; het voorbeeld toont het opgeslagen formulier.'
+      error: 'Het voorbeeld kon niet worden geopend.'
+    forms: 'Formulieren'
+    list_empty: 'Nog geen formulieren'
+    list_empty_next: 'Bouw een formulier en zet het daarna op een pagina, zodat bezoekers het kunnen invullen.'
+    list_add_first: 'Voeg het eerste formulier toe'
     navigation:
-      forms: 'Yiggle Form Wizard'
+      forms: 'Yiggle Hive'
       manage: Formulieren
     tabs:
-      steps: 'Wizard Stappen'
-      email: 'E-mail Instellingen'
+      overview: 'Overzicht'
+      steps: 'Stappen & velden'
+      settings: 'Instellingen'
+      email: E-mails
+    overview:
+      status_title: 'Status'
+      closes_on: 'Open tot {date}'
+      never_closes: 'Sluit nooit'
+      warnings_title: 'Vraagt je aandacht'
+      no_warnings: 'Niets vraagt je aandacht.'
+      fix: 'Oplossen'
+      registrations_title: 'Inschrijvingen'
+      registrations_count: '{taken, plural, one {# inschrijving} other {# inschrijvingen}}'
+      registrations_of_max: '{taken} van {max} plaatsen bezet'
+      latest_title: 'Laatste inzendingen'
+      latest_empty: 'Nog geen inzendingen.'
+      all_submissions: 'Alle inzendingen ({count})'
+      settings_title: 'In één oogopslag'
+      other_tab: 'Overig'
+      change: 'Wijzigen'
+      empty_title: 'Dit formulier heeft nog geen vragen'
+      empty_text: 'Voeg een stap toe met de vragen die bezoekers beantwoorden. Pas dan kan het formulier online.'
+      add_first: 'Voeg de eerste vraag toe'
+      load_error: 'Het overzicht kon niet worden geladen. Laad de pagina opnieuw om het nog eens te proberen.'
+      warnings:
+        draft: 'Het formulier is een concept: bezoekers zien het niet.'
+        no_steps: 'Het formulier heeft nog geen vragen.'
+        step_problems: '{count, plural, one {Eén ding in de stappen en velden vraagt aandacht} other {# dingen in de stappen en velden vragen aandacht}}.'
+        no_receivers: 'Niemand ontvangt de mail voor je organisatie.'
+        no_customer_address: 'De bevestiging gaat nergens heen: kies de vraag naar het e-mailadres.'
+        closed: 'De sluitingsdatum is voorbij: niemand kan zich nog inschrijven.'
+        full: 'Alle {max} plaatsen zijn bezet: niemand kan zich nog inschrijven.'
+        over_limit: '{over, plural, one {Er is één plaats te veel bezet} other {Er zijn # plaatsen te veel bezet}}: er zijn er {max}, maar een betaling kwam binnen nadat ze allemaal bezet waren. Zie de inschrijvingen met Boven het maximum.'
+        options_over_limit: '{count, plural, one {Eén keuze heeft} other {# keuzes hebben}} meer inschrijvingen dan plaatsen, omdat een betaling binnenkwam nadat de plaatsen vol waren.'
+        no_provider: 'Bezoekers betalen online, maar er is nog geen betaalmanier klaar.'
+        missing_role:
+          tax_id: 'Je verkoopt aan bedrijven, maar het formulier heeft geen veld voor het belastingnummer.'
+          billing_country: 'Je verkoopt in het buitenland, maar het formulier heeft geen veld voor het land.'
+        shop:
+          missing_details: '{count, plural, one {In de winkelinstellingen ontbreekt nog een bedrijfsgegeven voor facturen.} other {In de winkelinstellingen ontbreken nog # bedrijfsgegevens voor facturen.}}'
+          rate_missing: 'Er is nog geen {category, select, standard {hoog tarief} reduced {laag tarief} other {tweede laag tarief}} voor jouw land, dus prijzen met dat tarief bevatten geen belasting. Voeg het toe in de winkelinstellingen.'
+          rate_overridden: 'Je rekent voor {category, select, standard {het hoge tarief} reduced {het lage tarief} other {het tweede lage tarief}} {rate}%, terwijl het officiële tarief {other}% is.'
+          rate_change_overridden: 'Het officiële {category, select, standard {hoge tarief} reduced {lage tarief} other {tweede lage tarief}} wordt {other}% op {date}, maar jij hebt vanaf dan {rate}% ingesteld.'
+          rate_change_coming: 'Op {date} gaat {category, select, standard {het hoge tarief} reduced {het lage tarief} other {het tweede lage tarief}} van {other}% naar {rate}%. Dat gebeurt vanzelf.'
+          vat_numbers_unchecked: 'Je verkoopt aan bedrijven in andere EU-landen, maar hun btw-nummers worden alleen op vorm gecontroleerd. Zet in de winkelinstellingen de controle in het EU-btw-register aan.'
+          official_rates_differ: '{count, plural, one {Eén btw-tarief wijkt} other {# btw-tarieven wijken}} af van de officiële tarieven van de Europese Commissie. Bekijk ze in de winkelinstellingen.'
+          eu_threshold_unanswered: 'Dit formulier verkoopt producten die je opstuurt of iets digitaals. Geef in de winkelinstellingen aan of je per jaar meer dan €10.000 verkoopt aan consumenten in andere EU-landen; dat bepaalt welke btw geldt.'
+    settings:
+      add:
+        title: 'Nieuw formulier'
+        info: 'Geef het formulier een naam. Na het opslaan voeg je stappen en velden toe.'
+      general:
+        title: 'Algemeen'
+        info: 'De naam, de taal en of bezoekers het formulier zien.'
+      registering:
+        title: 'Inschrijven'
+        info: 'Beperk hoeveel mensen zich kunnen inschrijven en tot wanneer.'
+        closing_passed: 'Deze datum is voorbij: niemand kan zich nog inschrijven.'
+      after_sending:
+        title: 'Na het versturen'
+        info: 'Wat bezoekers zien nadat ze het formulier hebben verstuurd.'
+        summary: '{ending, select, redirect {Bezoekers gaan door naar een andere pagina} other {Toont een bedankbericht}}{overview, select, yes { · overzicht van de antwoorden voor het versturen} other {}}'
+      privacy:
+        title: 'Privacy & beveiliging'
+        info: 'Hoe lang inzendingen bewaard blijven en hoe het formulier tegen spam is beschermd.'
+        never_delete: 'Antwoorden worden nooit vanzelf verwijderd. Verwijder persoonsgegevens zelf zodra je ze niet meer nodig hebt.'
+        summary: '{retention, select, forever {Antwoorden blijven altijd bewaard} other {Antwoorden blijven {months, plural, one {# maand} other {# maanden}} bewaard}} · {captcha, select, on {captcha aan} other {geen captcha}}'
+      advanced:
+        title: 'Geavanceerd'
+        info: 'Alleen nodig als de website het formulier op een andere manier toont.'
+        summary: '{variant, select, inline {Getoond in de pagina} other {Getoond als kaart}} · {button, select, own {knop zegt “{label}”} other {standaard knoptekst}}'
     choices:
       none: Geen
-      afterward: Achteraf
       required: Verplicht
       to: Aan
       cc: CC
@@ -26,6 +114,7 @@ yiggle_form_wizard:
       group_count: aantal
       group_all: 'alle rijen'
       group_in_block: 'binnen herhaalblok'
+      group_general: Algemeen
     condition:
       receiver_title: 'Wanneer naar deze ontvanger sturen?'
       text_block_title: 'Wanneer deze tekst tonen?'
@@ -33,10 +122,7 @@ yiggle_form_wizard:
       send_only_if: 'Alleen sturen als…'
       send_match_prefix: 'Stuur als'
       send_never_visible: 'Deze voorwaarden kunnen nooit kloppen, dus deze ontvanger krijgt de mail nooit.'
-      row_title: 'Wanneer tonen in deze rij?'
-      option_title: 'Wanneer deze optie tonen?'
       this_row: 'In deze rij'
-      field_title: 'Wanneer tonen?'
       step_title: 'Wanneer deze stap tonen?'
       always: 'Altijd tonen'
       only_if: 'Alleen tonen als…'
@@ -45,9 +131,15 @@ yiggle_form_wizard:
       match_any: 'een van de voorwaarden klopt'
       joiner_all: en
       joiner_any: of
-      choose_field: 'Kies een veld'
       choose_value: 'Kies een waarde'
       choose_values: 'Kies een of meer waarden'
+      choose_field: 'Kies een veld'
+      choose_operator: 'Kies een voorwaarde'
+      part_field: Veld
+      part_operator: Voorwaarde
+      part_value: Waarde
+      mode_legend: 'Wanneer tonen'
+      send_mode_legend: 'Wanneer versturen'
       add_rule: 'Nog een voorwaarde'
       remove_rule: Verwijderen
       step: Stap
@@ -71,16 +163,131 @@ yiggle_form_wizard:
         is_not_checked: 'is niet aangevinkt'
         greater_than: 'is meer dan'
         less_than: 'is minder dan'
+    builder:
+      live_form: 'Dit formulier is live. Wijzigingen gelden direct voor nieuwe inzendingen.'
+      price_change_notice: '{count, plural, one {Dit geldt voor nieuwe bestellingen. Eén eerdere bestelling houdt de prijs die is betaald.} other {Dit geldt voor nieuwe bestellingen. # eerdere bestellingen houden de prijs die is betaald.}}'
+      steps: Stappen
+      fields: 'Velden in deze stap'
+      settings: Instellingen
+      untitled_step: 'Stap zonder titel'
+      untitled_field: 'Veld zonder naam'
+      no_steps_title: 'Dit formulier heeft nog geen stappen'
+      no_steps: 'Voeg hierboven een stap toe om vragen te stellen.'
+      no_fields_title: 'Deze stap heeft nog geen velden'
+      no_fields: 'Kies de eerste vraag met Veld toevoegen hieronder.'
+      step_field_count: '{count, plural, =0 {Nog geen velden} one {# veld} other {# velden}}'
+      condition_only_if: 'Alleen als {rules}'
+      badge:
+        required: Verplicht
+        price: 'Prijs {amount}'
+        price_range: 'Prijs {min} – {max}'
+        rows: '{count, plural, =0 {Nog geen velden per rij} one {# veld per rij} other {# velden per rij}}'
+      settings_empty: 'Kies een stap of veld om de instellingen te zien.'
+      step_settings: 'Stapinstellingen'
+      step_of: 'Stap {number} van {count}'
+      settings_of:
+        step: 'Instellingen van stap {number}'
+        field: 'Instellingen van dit veld'
+        row_field: 'Instellingen van een veld in "{group}"'
+      condition_broken: 'Controleer de zichtbaarheidsregel: die gebruikt een veld of optie die niet meer eerder in het formulier staat.'
+      field_type_fixed: 'Het type van een veld kun je niet wijzigen. Wil je een ander type, voeg dan een nieuw veld toe.'
+      unknown_field_type: 'Dit veldtype is niet beschikbaar. De instellingen blijven bewaard zoals ze zijn.'
+      settings_group:
+        general: Algemeen
+        options: Opties
+        visibility: Zichtbaarheid
+        mail: E-mail
+        advanced: Geavanceerd
+      add_step: 'Stap toevoegen'
+      move_up: '"{title}" omhoog'
+      move_down: '"{title}" omlaag'
+      move_left: '"{title}" naar links'
+      move_right: '"{title}" naar rechts'
+      delete_step: '"{title}" verwijderen'
+      last_step: 'Een formulier heeft minstens één stap nodig'
+      step_title: Titel
+      step_title_required: 'Geef deze stap een titel.'
+      step_instruction: Instructie
+      step_has_errors: 'Deze stap heeft je aandacht nodig'
+      problems:
+        label: 'Aandachtspunten in dit formulier'
+        title: '{count, plural, one {# aandachtspunt} other {# aandachtspunten}}'
+        hint: 'Bij opslaan wordt opnieuw gecontroleerd; sommige punten houden het opslaan tegen.'
+        empty_step: 'Stap "{step}" heeft nog geen velden.'
+        missing_label: 'Een veld in stap "{step}" heeft geen label.'
+        missing_label_in_group: 'Een veld in de groep "{field}" heeft geen label.'
+        duplicate_name: 'Twee velden in stap "{step}" hebben de naam "{name}". Elk veld heeft een eigen naam nodig.'
+        duplicate_role: 'Veld "{field}" wordt voor dezelfde gegevens gebruikt als een eerder veld. Kies "Gebruikt voor" bij maar één veld.'
+        duplicate_name_in_group: 'Twee velden in de groep "{field}" hebben de naam "{name}". Elk veld heeft een eigen naam nodig.'
+        broken_condition: 'De zichtbaarheidsregel van "{owner}" gebruikt een veld of keuze die niet meer eerder in het formulier staat.'
+        broken_option_condition: 'De regel van de keuze "{option}" in "{field}" gebruikt een veld of keuze die niet meer eerder in het formulier staat.'
+        never_visible: '"{owner}" is verplicht, maar de zichtbaarheidsregels kunnen nooit tegelijk kloppen, dus het wordt nooit getoond.'
+        empty_group: 'De groep "{field}" heeft nog geen velden om te herhalen.'
+      delete_dialog_title: 'Stap "{title}" verwijderen?'
+      delete_dialog_fields: '{count, plural, =0 {Deze stap heeft geen velden.} one {Het veld in deze stap wordt ook verwijderd.} other {De # velden in deze stap worden ook verwijderd.}}'
+      delete_dialog_conditions: 'Deze onderdelen van het formulier worden alleen getoond afhankelijk van antwoorden in deze stap. Controleer na het verwijderen hun zichtbaarheidsregels:'
+      add_field: 'Veld toevoegen'
+      search_field_types: 'Veldtypes zoeken'
+      no_field_types_found: 'Geen veldtype gevonden voor je zoekopdracht.'
+      field_actions: 'Acties voor "{label}"'
+      move_to_step: 'Verplaatsen naar stap'
+      step_has_field_name: '{title} (heeft al een veld met deze naam)'
+      duplicate_field: Dupliceren
+      delete_field: Verwijderen
+      dismiss_warning: 'Deze melding verbergen'
+      announce:
+        step_added: 'Stap toegevoegd'
+        step_moved: 'Stap "{title}" verplaatst naar positie {position} van {count}'
+        step_deleted: 'Stap "{title}" verwijderd'
+        field_added: 'Veld "{label}" toegevoegd'
+        field_moved: 'Veld "{label}" verplaatst naar positie {position} van {count}'
+        field_moved_to_step: 'Veld "{label}" verplaatst naar stap "{step}"'
+        field_duplicated: 'Veld "{label}" gedupliceerd'
+        field_deleted: 'Veld "{label}" verwijderd'
+      move_warning_dependents: 'Deze onderdelen worden alleen getoond afhankelijk van "{label}", maar staan er nu vóór. Zichtbaarheidsregels werken alleen met eerdere velden, dus zet ze erna of pas hun regels aan:'
+      move_warning_sources: '"{label}" wordt alleen getoond afhankelijk van velden die er nu na komen. Zet het terug of pas de zichtbaarheidsregel aan:'
+      move_warning_mail: 'Ontvangers of tekstblokken in de mail worden alleen gebruikt afhankelijk van "{label}". Controleer die regels op het tabblad E-mail Instellingen.'
+      delete_field_dialog_title: 'Veld "{label}" verwijderen?'
+      delete_field_dialog_text: 'Het veld en de instellingen ervan worden uit deze stap verwijderd.'
+      delete_field_dialog_conditions: 'Deze onderdelen van het formulier worden alleen getoond afhankelijk van dit veld. Controleer na het verwijderen hun zichtbaarheidsregels:'
+      delete_field_dialog_mails: 'Deze mails gebruiken dit veld. Controleer ze na het verwijderen op het tabblad E-mail Instellingen:'
+      delete_field_dialog_prefill: 'Links die dit veld invullen met de naam "{name}" vullen niets meer in.'
+      field_name: 'Naam in export en links'
+      field_name_description: 'Wordt gebruikt als kolom in exports en als sleutel van de antwoorden. Gebruik alleen letters, cijfers, - en _.'
+      field_name_locked: 'Dit formulier heeft al inzendingen. Hun antwoorden zijn onder deze naam opgeslagen.'
+      field_name_invalid: 'Gebruik alleen letters, cijfers, - en _, en een naam die geen ander veld in dit formulier gebruikt.'
+      field_name_change: 'Toch wijzigen'
+      field_name_dialog_title: 'Naam van "{label}" wijzigen?'
+      field_name_dialog_text: 'Antwoorden die al verstuurd zijn, blijven onder de huidige naam opgeslagen. Wijzig de naam alleen als je weet waar hij gebruikt wordt.'
+      field_name_dialog_submissions: '{count, plural, =0 {Nog geen enkele inzending heeft een antwoord voor dit veld.} one {Eén inzending heeft een antwoord voor dit veld. Exports en mails tonen het na de wijziging niet meer bij dit veld.} other {# inzendingen hebben een antwoord voor dit veld. Exports en mails tonen die antwoorden na de wijziging niet meer bij dit veld.}}'
+      field_name_dialog_conditions: 'Deze onderdelen van het formulier worden getoond afhankelijk van dit veld. Controleer hun zichtbaarheidsregels na de wijziging:'
+      field_name_dialog_mails: 'Deze mails gebruiken gegevens van dit veld. Controleer ze na de wijziging op het tabblad E-mails:'
+      field_name_dialog_prefill: 'Links die dit veld invullen, gebruiken "{name}" en blijven werken.'
+      field_name_dialog_webhooks: '{count, plural, one {De koppeling van dit formulier ontvangt de antwoorden op naam. Geef de nieuwe naam door aan het ontvangende systeem.} other {De # koppelingen van dit formulier ontvangen de antwoorden op naam. Geef de nieuwe naam door aan de ontvangende systemen.}}'
+      field_name_dialog_confirm: 'Naam wijzigen'
+      row_fields: 'Velden per rij van "{label}"'
+      no_row_fields: 'Deze groep heeft nog geen velden. Voeg de velden toe die elke rij vraagt.'
+      add_row_field: 'Veld aan groep toevoegen'
+      back_to_group: 'Terug naar groep'
+      delete_row_field_dialog_text: 'Het veld en de instellingen ervan worden uit elke rij van deze groep verwijderd.'
+      mail_kind:
+        admin: 'Mail naar ons'
+        customer: 'Mail naar de klant'
+        payment_failed: 'Mail bij een mislukte betaling'
+        payment_reminder: 'Betaalherinnering'
+        payment_refunded: 'Mail bij een terugbetaling'
+      field_category:
+        basic: Basis
+        choice: Keuzes
+        price: Prijzen
+        content: 'Tekst & media'
+        advanced: Geavanceerd
     title: Titel
-    enabled: Ingeschakeld
-    display_settings: 'Weergave instellingen'
-    show_summary: 'Toon samenvatting'
     show_summary_final_step: 'Toon een samenvatting op de laatste stap'
     submit_label: 'Tekst verzendknop'
     success_title: 'Succes titel'
     success_text: Succesbericht
     success_link: 'Succes link'
-    website_configuration: 'Website configuratie'
     render_variant: 'Weergave variant'
     steps: Stappen
     step: Stap
@@ -92,30 +299,41 @@ yiggle_form_wizard:
       include_copy_admin: 'Ingevulde gegevens tonen'
       subject_customer: 'Onderwerp (leeg = zelfde als de mail naar ons)'
       subject_admin: Onderwerp
-      section_customer: 'Mail naar de klant'
-      section_admin: 'Mail naar ons'
+      section_customer: 'Bevestiging aan degene die het formulier invulde'
+      section_customer_info: 'Gaat naar het ingevulde e-mailadres, zodat diegene weet dat het formulier is aangekomen.'
+      section_admin: 'Mail naar je organisatie'
+      section_admin_info: 'Laat je weten dat er een formulier is verstuurd, met de antwoorden als je dat wilt.'
+      section_admin_summary: '{state, select, off {Geen mail naar je organisatie} missing {Mail naar je organisatie, maar niemand ontvangt hem} other {Mail naar {to}{more, plural, =0 {} one { en # ander} other { en # anderen}}}}'
+      section_customer_summary: '{state, select, off {Geen bevestiging} missing {Bevestiging, maar geen adresveld gekozen} other {Bevestiging naar het adres in “{field}”}}'
       section_sender: Afzender
+      section_sender_info: 'Van wie de mails komen. Laat leeg om de standaardinstellingen van de website te gebruiken.'
+      section_sender_summary: '{sender, select, own {Verstuurd vanaf {address}} other {Verstuurd vanaf het standaardadres van de website}}'
+      section_branding: Huisstijl
+      section_branding_info: 'Hoe de mails eruitzien. Laat leeg voor de standaardopmaak.'
+      section_branding_summary: '{changed, plural, =0 {Standaardopmaak} other {{logo, select, yes {Met logo} other {Zonder logo}} · {color, select, yes {eigen kleur} other {standaardkleur}}{footer, select, yes { · eigen tekst onderaan} other {}}{design, select, yes { · eigen template} other {}}}}'
       subject: 'E-mail onderwerp'
       from_email: 'Afzender e-mailadres'
       from_name: 'Afzender naam'
       customer_email_field: 'Veld met het e-mailadres van de klant'
-      disable_admin: 'Geen mail naar ons sturen'
-      disable_customer: 'Geen mail naar de klant sturen'
       include_copy: 'Ingevulde gegevens tonen'
-      include_receipt_admin: 'Overzicht van kosten tonen in mail naar ons'
-      include_receipt_customer: 'Overzicht van kosten tonen in mail naar de klant'
-      section_branding: 'Uiterlijk van de mails'
-      section_branding_info: 'Laat leeg voor het standaarduiterlijk van deze website.'
       brand_color: Huisstijlkleur
       logo: Logo
       footer_text: 'Tekst onderaan'
       template: Mailtemplate
       template_default: Standaard
-      section_payment: 'Betaalmails aan de klant'
-      section_payment_info: 'De mail aan de klant hierboven is de bevestiging na een gelukte betaling. Deze mails bevatten een knop om alsnog te betalen en gaan maximaal één keer per aanmelding weg.'
+      section_payment: 'Betaalmails'
+      section_payment_info: 'De mail aan de klant hierboven is de bevestiging na een gelukte betaling. De betaalmails bevatten een knop om alsnog te betalen en gaan maximaal één keer per aanmelding weg. De mail bij een terugbetaling gaat bij elke terugbetaling weg.'
+      section_payment_summary: '{failed, select, yes {Mail als een betaling mislukt} other {Geen mail als een betaling mislukt}} · {reminder, select, yes {herinnering na {hours} uur} other {geen herinnering}}{refunded, select, yes { · mail bij een terugbetaling} other {}}'
       payment_failed_mail: 'Mail sturen als de betaling mislukt of wordt afgebroken'
       payment_reminder_mail: 'Herinnering sturen als de betaling nog openstaat'
       payment_reminder_after: 'Herinneren na (uren)'
+      payment_refunded_mail: 'Mail sturen als er geld wordt terugbetaald'
+      refund_text_info: 'Laat leeg voor een standaardtekst. Als het formulier facturen stuurt, komt onder de tekst een link naar de creditfactuur.'
+      section_cancellation: 'Mail bij een geannuleerde aanmelding'
+      section_cancellation_info: 'Gaat naar degene die het formulier invulde als je de aanmelding in de inbox annuleert.'
+      section_cancellation_summary: '{enabled, select, yes {Mail als een aanmelding wordt geannuleerd} other {Geen mail als een aanmelding wordt geannuleerd}}'
+      cancelled_mail: 'Mail sturen als een aanmelding wordt geannuleerd'
+      cancelled_text_info: 'Laat leeg voor een standaardtekst. Annuleren betaalt geen geld terug; een terugbetaling stuurt een eigen mail.'
       status_subject: Onderwerp
       status_subject_info: 'Laat leeg voor een standaard onderwerp.'
       status_text: Tekst
@@ -124,10 +342,16 @@ yiggle_form_wizard:
       text_blocks_info: 'Komen onder de hoofdtekst, alleen als hun voorwaarde klopt. Handig voor bijvoorbeeld route-informatie die afhangt van de gekozen afstand.'
       text_block: Tekst
       text_block_text: Tekst
-      receivers: Ontvangers
-      receiver_type: 'Type ontvanger'
+      receivers: 'Stuur een mail naar'
+      receivers_info: 'Voeg een of meer adressen toe. Een ontvanger kan de mail ook alleen krijgen als een regel klopt.'
       receiver_email: 'E-mailadres ontvanger'
+      receiver_email_invalid: 'Elke ontvanger heeft een geldig e-mailadres nodig.'
       receiver_name: 'Naam ontvanger'
+      recipient_title: 'Ontvanger {number}'
+      recipient_add: 'Ontvanger toevoegen'
+      recipient_remove: 'Deze ontvanger verwijderen'
+      recipients_empty: 'Nog niemand ontvangt deze mail. Voeg het adres toe dat hem moet krijgen.'
+      recipient_receives: 'Ontvangt hem als'
       admin_email_text: Tekst
       customer_email_text: Tekst
       choices:
@@ -140,6 +364,7 @@ yiggle_form_wizard:
       width: Breedte
       name: 'Naam (key)'
       label: Label
+      question: 'Vraag zoals bezoekers hem zien'
       value: Waarde
       required: Verplicht
       include_in_admin_mail: 'In mail aan beheerder'
@@ -154,6 +379,7 @@ yiggle_form_wizard:
         textarea: 'Tekstveld (meerdere regels)'
         email: E-mailadres
         tel: Telefoonnummer
+        country: Land
         date: Datum
         integer: 'Getal (heel)'
         number: 'Getal (decimal)'
@@ -163,7 +389,7 @@ yiggle_form_wizard:
         choice_with_price: 'Keuzeveld (met prijs)'
         quantity_with_price: 'Aantal (met prijs)'
         radio_with_price: 'Radio (met prijs)'
-        wizard_repeatable_group: 'Herhaalbare groep'
+        repeatable_group: 'Herhaalbare groep'
         file_upload: 'Bestand uploaden'
         content_block: 'Tekst / afbeelding'
         hidden: 'Verborgen waarde'
@@ -200,6 +426,19 @@ yiggle_form_wizard:
         admin_mail: 'In de mail aan ons'
         admin_mail_link: 'Als downloadlink (alleen voor beheerders)'
         admin_mail_attachment: 'Als bijlage'
+      country:
+        help: Helptekst
+      role:
+        label: 'Gebruikt voor'
+        info: 'Waarvoor dit antwoord gebruikt wordt, zoals de naam in de lijst met inzendingen of de belastinggegevens van een betaling. Kies elke optie bij één veld.'
+        none: 'Niets anders'
+        first_name: 'Voornaam'
+        last_name: 'Achternaam'
+        billing_country: Factuurland
+        billing_region: 'Staat of provincie (factuur)'
+        billing_postal_code: 'Postcode (factuur)'
+        company_name: Bedrijfsnaam
+        tax_id: Belastingnummer
       tel:
         placeholder: Placeholder
         help: Helptekst
@@ -236,6 +475,7 @@ yiggle_form_wizard:
         option: Optie
         price: Prijs
         capacity: 'Plekken (leeg = onbeperkt)'
+        places: '{taken} van {capacity} bezet{waiting, plural, =0 {} one {, # wacht op betaling} other {, # wachten op betaling}}'
       radio_with_price:
         yes_label: "Label 'Ja'"
         no_label: "Label 'Nee'"
@@ -246,37 +486,63 @@ yiggle_form_wizard:
         add_label: "Label knop 'Toevoegen'"
         remove_label: "Label knop 'Verwijderen'"
         row_fields: 'Velden per rij'
-      vat:
-        rate: Btw-tarief
-        none: 'Geen btw op de bon'
-        standard: 21%
-        reduced: 9%
-        zero: 0%
-        exempt: Vrijgesteld
-        excludes: 'Prijzen zijn exclusief btw ingevoerd'
-    published: Gepubliceerd
-    published_info: 'Bezoekers mogen dit formulier bekijken en invullen.'
-    registration: 'Inschrijvingen en beveiliging'
+      option_source:
+        label: 'Opties uit'
+        info: 'Neem de opties, prijzen en btw over uit een lijst die ergens anders wordt bijgehouden, zoals je winkel. De opties hieronder tonen dan die lijst en zijn hier niet aan te passen.'
+        none: 'Ik vul de opties zelf in'
+      tax:
+        rate: Belastingtarief
+        none: 'Geen belasting op de bon'
+        standard: 'Hoog tarief'
+        reduced: 'Laag tarief'
+        reduced_2: 'Tweede laag tarief'
+        zero: Nultarief
+        exempt: 'Geen belasting (vrijgesteld)'
+        with_rate: '%label% (%rate%%)'
+        excludes: 'Prijzen zijn exclusief belasting ingevoerd'
+    status: Status
+    status_info: 'Online: bezoekers kunnen dit formulier bekijken en invullen. Concept: alleen te zien als voorbeeld. Het formulier kan pas online als het een vraag heeft.'
+    status_needs_questions: 'Het formulier kan pas online als het een vraag heeft.'
+    status_needs_payment: 'Bezoekers betalen online, dus het formulier kan pas online als er een betaalmanier klaar is. Kies er een onder Betaling.'
+    status_draft: Concept
+    status_online: Online
     captcha: 'Vraag om een captcha'
     captcha_info: 'Bezoekers bevestigen bij de laatste stap dat ze geen robot zijn. Werkt alleen als de ontwikkelaar een captcha heeft ingesteld.'
     locale: Taal
     locale_info: 'Mails, bonnen en andere teksten voor dit formulier gebruiken deze taal. Maak per taal een eigen formulier.'
     locale_default: 'Standaard van de site: %locale%'
-    max_registrations: 'Maximaal aantal inschrijvingen'
-    max_registrations_info: 'Betaalde en afgeronde inschrijvingen tellen; een openstaande betaling houdt een plek even vast. Leeg laten voor onbeperkt.'
+    max_registrations: 'Maximaal aantal plaatsen'
+    max_registrations_info: 'Betaalde en afgeronde inschrijvingen tellen; een openstaande betaling houdt een plek even vast.'
+    place_unit: 'Wat telt als een plaats?'
+    place_unit_info: 'Tel iedere persoon in een groep zoals deelnemers, zodat een gezin dat vier wandelaars inschrijft vier plaatsen neemt.'
+    place_unit_registration: 'Eén inschrijving'
+    place_unit_row: 'Iedere regel in "%group%"'
     open_until: 'Open tot'
-    open_until_info: 'Na dit moment toont het formulier de melding in plaats van de vragen.'
     closed_message: 'Melding bij vol of gesloten'
-    closed_message_info: 'Wordt getoond in plaats van het formulier. Leeg laten voor een standaardtekst.'
+    closed_message_info: 'Leeg laten voor de standaardtekst.'
     places: 'Plekken bezet'
     places_taken: '{taken} van {max}'
+  settings:
+    index_label: 'Onderdelen van deze instellingen'
+    technical: 'Voor beheerders'
+    mark_changed: Gewijzigd
+    mark_error: Fout
+    mark_attention: Aandacht
+    all_saved: 'Alles is opgeslagen'
+    changed: '{count, plural, one {# onderdeel gewijzigd} other {# onderdelen gewijzigd}}'
+    undo: 'Wijzigingen ongedaan maken'
+    undone: 'Wijzigingen ongedaan gemaakt'
+    saved: Opgeslagen
+    save_bar: 'Je wijzigingen opslaan'
+    save_failed: '{count, plural, one {Niet opgeslagen: één veld klopt nog niet.} other {Niet opgeslagen: # velden kloppen nog niet.}}'
+    save_failed_one: 'Niet opgeslagen: dit veld klopt nog niet.'
+    load_error: 'Deze instellingen konden niet worden geladen. Laad de pagina opnieuw om het nog eens te proberen.'
   submission:
     export:
-      button_label: Exporteren
+      period_invalid: 'De einddatum ligt voor de begindatum.'
       preparing: 'Export wordt voorbereid, de download start zodra hij klaar is.'
       success: 'Export is klaar en wordt gedownload.'
       error: 'Er is iets misgegaan bij de export. Probeer het opnieuw.'
-      error_no_id: 'Geen record geselecteerd om te exporteren.'
       dialog_title: 'Inzendingen exporteren'
       download: Downloaden
       format: Bestandstype
@@ -292,6 +558,11 @@ yiggle_form_wizard:
       answers_hint: 'Alleen inzendingen waarbij alle filters kloppen. Een filter op een veld in een herhaalgroep (bijv. deelnemers) houdt alleen de rijen over die kloppen.'
       add_filter: 'Filter op veld toevoegen'
       options_error: 'De exportopties konden niet worden geladen.'
+    follow_up:
+      title: 'Opvolging'
+      info: 'Of iemand in je organisatie iets doet met elke inzending.'
+      label: 'Elke inzending opvolgen'
+      hint: 'Nieuwe inzendingen staan als “Nog niet afgehandeld” in de inbox tot je ze als afgehandeld markeert.'
     retention:
       title: 'Inzendingen bewaren'
       info: 'Oudere inzendingen en hun bestanden worden automatisch verwijderd (betaalde kunnen zonder antwoorden blijven voor de boekhouding).'
@@ -312,28 +583,139 @@ yiggle_form_wizard:
       sent: 'Verstuurd %date%'
       unsent: 'Nog niet verstuurd'
       not_applicable: 'Niet betaald'
-    resend:
-      button: 'Bevestiging opnieuw versturen'
-      sent_all: 'De bevestiging is verstuurd.'
-      sent_to_customer: 'De bevestiging is opnieuw naar de deelnemer verstuurd.'
-      no_customer_address: 'Deze inzending heeft geen e-mailadres om de bevestiging naar te sturen.'
-      not_finished: 'Alleen betaalde of gratis inzendingen krijgen een bevestiging.'
-      error: 'De bevestiging kon niet worden verstuurd. Probeer het later opnieuw.'
-      done: 'Bevestigingen verstuurd: {count}.'
+      none: 'Geen bevestiging'
+    inbox:
+      list: Mensen
+      pane: 'Geselecteerde persoon'
+      search: 'Zoek op naam, e-mail, referentie of antwoord'
+      search_placeholder: 'Zoeken'
+      filters: 'Toon'
+      filter:
+        button: Filter
+        button_count: 'Filter ({count})'
+        title: 'Mensen filteren'
+        active: 'Actieve filters'
+        when: Ingestuurd
+        when_any: Altijd
+        when_today: Vandaag
+        when_week: 'Deze week'
+        when_period: 'Een periode'
+        from: Van
+        to: 'Tot en met'
+        token_today: 'Vandaag ingestuurd'
+        token_week: 'Deze week ingestuurd'
+        period_between: 'Ingestuurd {from} – {to}'
+        period_from: 'Ingestuurd vanaf {from}'
+        period_until: 'Ingestuurd tot en met {to}'
+        handled: Afgehandeld
+        handled_choice_either: 'Maakt niet uit'
+        handled_choice_yes: Afgehandeld
+        handled_choice_no: 'Nog niet afgehandeld'
+        handled_yes: Afgehandeld
+        handled_no: 'Nog niet afgehandeld'
+        clear: 'Filters wissen'
+        done: Klaar
+      chip:
+        all: Alles
+        to_do: 'Nog te doen'
+        awaiting_payment: 'Wacht op betaling'
+        refunded: Terugbetaald
+        cancelled: Geannuleerd
+      not_handled: 'Nog niet afgehandeld'
+      over_limit: 'Boven het maximum'
+      row_reference: 'Inzending %reference%'
+      load_more: 'Meer laden'
+      load_error: 'De lijst kon niet worden geladen. Laad de pagina opnieuw om het nog eens te proberen.'
+      pick_someone: 'Kies links iemand om de antwoorden te zien.'
+      back_to_list: 'Terug naar lijst'
+      download_list: 'Lijst downloaden'
+      empty:
+        nobody: 'Nog niemand heeft dit formulier ingevuld.'
+        draft: 'Het formulier is een concept. Zet het online zodat bezoekers het kunnen invullen.'
+        no_page: 'Nog geen pagina toont dit formulier. Voeg het toe aan een pagina zodat bezoekers het kunnen invullen.'
+        on_pages: 'Bezoekers vinden het op: {pages}.'
+        put_online: 'Online zetten'
+        search: 'Niemand gevonden voor “{search}”.'
+        filters: 'Niemand voldoet aan deze filters.'
+        show_all: 'Alles tonen'
+        chip:
+          all: 'Niemand gevonden.'
+          to_do: 'Er is niets meer te doen.'
+          awaiting_payment: 'Niemand wacht op betaling.'
+          refunded: 'Niemand is terugbetaald.'
+          cancelled: 'Niemand is geannuleerd.'
+          other: 'Niemand past bij dit filter.'
+      delete:
+        title: 'Deze inzending verwijderen?'
+        consequence: 'De antwoorden en geüploade bestanden van {name} worden verwijderd.'
+        irreversible: 'Dit kan niet ongedaan worden gemaakt.'
+        confirm: 'Inzending verwijderen'
+        error: 'De inzending kon niet worden verwijderd. Probeer het opnieuw.'
+      cancel:
+        title: 'Deze aanmelding annuleren?'
+        record_stays: 'De aanmelding van {name} blijft als geannuleerd in de lijst staan, met de antwoorden.'
+        release_places: '{count, plural, one {De plek} other {De # plekken}} aan iemand anders geven'
+        places_released: '{count, plural, one {De plek komt} other {De # plekken komen}} vrij voor iemand anders.'
+        places_kept: '{count, plural, one {De plek blijft} other {De # plekken blijven}} bezet.'
+        no_places: 'De plekken die vastgehouden werden voor de betaling komen vrij.'
+        no_refund: 'Er wordt geen geld terugbetaald. Gebruik daarna “Geld terugbetalen…” als diegene geld terugkrijgt.'
+        mail: 'Diegene krijgt een mail dat de aanmelding is geannuleerd.'
+        irreversible: 'Een geannuleerde aanmelding kan niet worden hersteld.'
+        confirm: 'Aanmelding annuleren'
+        loading: 'Laden…'
+        load_error: 'De aanmelding kon niet worden geladen. Probeer het opnieuw.'
+        error: 'De aanmelding kon niet worden geannuleerd. Probeer het opnieuw.'
+        done: 'De aanmelding is geannuleerd.'
+        already_cancelled: 'Deze aanmelding is al geannuleerd.'
+      resend:
+        button: 'Bevestiging opnieuw versturen'
+        sent_all: 'De bevestiging is verstuurd.'
+        done: '{count, plural, one {# bevestiging verstuurd.} other {# bevestigingen verstuurd.}}'
+        sent_to_customer: 'De bevestiging is opnieuw naar de deelnemer verstuurd.'
+        no_customer_address: 'Deze inzending heeft geen e-mailadres om de bevestiging naar te sturen.'
+        not_finished: 'Alleen betaalde of gratis inzendingen krijgen een bevestiging.'
+        error: 'De bevestiging kon niet worden verstuurd. Probeer het later opnieuw.'
+      detail:
+        current_questions: 'Deze inzending is geplaatst voordat de vragen erbij bewaard werden. Daarom staan hier de huidige vragen; vragen die sindsdien zijn veranderd, kunnen anders luiden dan wat de persoon zag.'
+        over_limit: 'Betaald nadat de plaatsen vol waren: deze inschrijving neemt één plaats meer dan er zijn.|Betaald nadat de plaatsen vol waren: deze inschrijving neemt %count% plaatsen meer dan er zijn.'
+        reference: Referentie
+        status: Status
+        vat_number_pending: 'Het btw-nummer moet nog worden gecontroleerd in het Europese btw-register.'
+        payment: Betaling
+        quantity: '{quantity} × {price}'
+        total: Totaal
+        paid_via: 'Betaling via %provider%'
+        documents: Documenten
+        documents_empty: 'Nog geen documenten.'
+        document:
+          invoice: 'Factuur %number% · %date% · %amount%'
+          credit_note: 'Creditfactuur %number% · %date% · %amount%'
+        download: Downloaden
+        refund_action: 'Geld terugbetalen…'
+        refund_elsewhere: 'Deze betaling kan hier niet worden terugbetaald. Doe dat in het dashboard van de betaalprovider.'
+        refunded: Terugbetaald
+        line_refunded: Terugbetaald
+        line_refunded_count: '%refunded% van %quantity% terugbetaald'
+        notice:
+          awaiting_payment: 'Begonnen met betalen, niet afgerond. Na %hours% uur gaat er een herinnering uit.'
+          payment_failed: 'De betaling is mislukt.'
+          payment_stopped: 'Begonnen met betalen, maar de betaling is afgebroken of verlopen.'
+          refund_pending: '%amount% is onderweg naar de klant.'
+        timeline: Geschiedenis
+        handling: Afhandeling
+        handled: 'Markeren als afgehandeld'
+        mark_not_handled: 'Markeren als niet afgehandeld'
+        answers: Antwoorden
+        note: Notitie
+        note_placeholder: 'Alleen zichtbaar voor beheerders'
+        more: 'Meer acties'
+        internal_note: 'Interne notitie (alleen zichtbaar voor beheerders)'
+        error: 'De inzending kon niet worden geladen of opgeslagen.'
+        action_error: 'Dat is niet gelukt. Probeer het opnieuw.'
+        cancel: 'Aanmelding annuleren…'
+        delete: Verwijderen
+    payment_status: Betaalstatus
     handled: Afgehandeld
-    detail:
-      open: Openen
-      title: Inzending
-      reference: Referentie
-      status: Status
-      payment_status: Betaalstatus
-      receipt: Kosten
-      total: Totaal
-      timeline: Geschiedenis
-      handling: Afhandeling
-      handled: 'Markeren als afgehandeld'
-      internal_note: 'Interne notitie (alleen zichtbaar voor beheerders)'
-      error: 'De inzending kon niet worden geladen of opgeslagen.'
     timeline:
       created: Ingezonden
       payment_started: 'Betaling gestart'
@@ -341,9 +723,12 @@ yiggle_form_wizard:
       refunded: Terugbetaald
       completed: Afgerond
       mail:
+        admin_notification: 'Mail naar je organisatie verstuurd'
         confirmation: 'Bevestiging verstuurd'
         payment_failed: 'Mail betaling mislukt verstuurd'
         payment_reminder: 'Betaalherinnering verstuurd'
+        payment_refunded: 'Mail terugbetaling verstuurd'
+        registration_cancelled: 'Annuleringsmail verstuurd'
         other: 'Mail verstuurd'
       handled: 'Gemarkeerd als afgehandeld'
     filter:
@@ -372,12 +757,219 @@ yiggle_form_wizard:
       no_texts: 'Er zijn geen extra teksten.'
       reset: 'Antwoorden wissen'
   commerce:
-    show_receipt: 'Toon kassabon'
-    payment_mode: Betaalmodus
+    navigation:
+      discount_codes: 'Kortingscodes'
+      shop_settings: 'Winkelinstellingen'
+    shop_settings:
+      title: 'Winkelinstellingen'
+      business:
+        title: 'Bedrijfsgegevens'
+        info: 'Wie verkoopt: deze gegevens staan op facturen en bonnen.'
+        summary: '{missing, plural, =0 {{filled, select, no {Nog niet ingevuld} other {{seller}}}} one {nog # gegeven ontbreekt} other {nog # gegevens ontbreken}}'
+        company_name: 'Naam bedrijf of organisatie'
+        address: 'Straat en huisnummer'
+        postal_code: 'Postcode'
+        city: 'Plaats'
+        country: 'Land'
+        country_info: 'De belastingregels van dit land gelden voor wat je verkoopt.'
+        subdivision: 'Staat of provincie'
+        subdivision_info: 'Alleen waar belastingen per staat of provincie verschillen: de code ervan, bijvoorbeeld CA voor Californië of ON voor Ontario.'
+        vat_number: 'Belastingnummer'
+        vat_number_info: 'Zoals het op je facturen staat. In de EU je btw-nummer met de landcode, bijvoorbeeld NL123456789B01.'
+        chamber_of_commerce_number: 'KvK-nummer'
+        iban: 'Bankrekening (IBAN)'
+        iban_info: 'Klanten die per overboeking betalen, betalen op deze rekening.'
+        invoice_email: 'E-mailadres voor facturen'
+        invoice_email_info: 'Staat op facturen. Een wijziging van bankrekening, btw-nummer of btw-status wordt ook aan dit adres gemeld.'
+        payment_term: 'Betaaltermijn in dagen'
+        change_alert: '{count, plural, =0 {Niemand krijgt bericht van deze wijziging: vul het e-mailadres voor facturen in.} other {Bij opslaan krijgt {recipients} bericht van deze wijziging, zodat een wijziging die niemand deed opvalt.}}'
+      tax:
+        title: 'Belasting'
+        info: 'Of je belasting rekent over wat je verkoopt, en tegen welke tarieven.'
+        summary: '{charges, select, yes {Je rekent belasting, tegen de tarieven van {country}} other {Je rekent geen belasting}}'
+        charges: 'Je rekent belasting'
+        charges_info: 'Zet uit bij een kleineondernemersregeling of als vrijgestelde organisatie.'
+        charged: 'Ik reken belasting'
+        not_charged: 'Ik reken geen belasting (kleineondernemersregeling of vrijgestelde organisatie)'
+      vat:
+        check_vat_numbers: 'Controleer btw-nummers van zakelijke klanten in het EU-btw-register (VIES)'
+        check_vat_numbers_info: 'Zonder deze controle hoeft een btw-nummer uit een ander EU-land alleen de juiste vorm te hebben om zonder btw te verkopen (btw verlegd). Met de controle geldt dat alleen voor nummers die de EU kent. Is het register niet bereikbaar, dan gaat de bestelling toch door, met btw, en staat erbij "Btw-nummer nog te controleren".'
+        eu_threshold: 'Verkocht je dit of vorig kalenderjaar voor meer dan €10.000 aan producten die je opstuurt of digitale diensten aan consumenten in andere EU-landen, of ben je aangemeld voor OSS?'
+        eu_threshold_info: 'Gerekend zonder btw, over alle EU-landen samen; Yiggle Hive telt je verkopen niet. De drempel geldt alleen als je bedrijf in één EU-land gevestigd is. Eronder reken je je eigen btw; vanaf de verkoop die erover gaat de btw van het land van de klant. Voor online evenementen geldt de drempel nooit.'
+        eu_threshold_below: 'Nee, ik reken mijn eigen btw'
+        eu_threshold_above: 'Ja, ik reken de btw van het land van de klant'
+        eu_threshold_below_info: 'Elke klant betaalt het btw-tarief van je eigen land.'
+        eu_threshold_above_info: 'Elke consument in een ander EU-land betaalt het btw-tarief van zijn eigen land.'
+        registrations_outside_eu: 'Landen buiten de EU waar je voor btw geregistreerd bent'
+        registrations_outside_eu_info: 'Consumenten in deze landen betalen op iets digitaals de btw van hun eigen land, in het Verenigd Koninkrijk al vanaf je eerste verkoop. Noorwegen vraagt registratie vanaf NOK 50.000 per jaar, Zwitserland vanaf CHF 100.000 per jaar wereldwijd. Laat leeg als je niet geregistreerd bent: ze betalen dan geen btw.'
+      invoices:
+        title: 'Facturen'
+        info: 'Hoe je factuurnummers eruitzien.'
+        summary: 'Je volgende factuur: {number}'
+        prefix: 'Tekst ervoor'
+        prefix_info: 'Optioneel, tot 12 letters, cijfers, - _ / of .'
+        with_year: 'Begin met het jaar'
+        digits: 'Aantal cijfers'
+        preview: 'Je volgende factuur:'
+        preview_invalid: 'Kies 3 tot 8 cijfers en een tekst ervoor van hoogstens 12 letters, cijfers, - _ / of . om je volgende factuurnummer te zien.'
+      tax_rates:
+        title: 'Belastingtarieven in {country}'
+        info: 'Deze tarieven gelden voor je prijzen. Officiële wijzigingen komen mee met updates van Yiggle Hive.'
+        type: 'Tarieftype'
+        empty: 'Nog geen belastingtarieven. Voeg de tarieven toe die je bedrijf rekent.'
+        rate: 'Tarief'
+        set_by_you: 'Door jou ingesteld'
+        becomes: 'Wordt {rate}% op {date}'
+        none_yet: 'Geldt nog niet'
+        add_title: 'Nieuw tarief'
+        add_note: 'Een tarief dat geldt kun je niet wijzigen, alleen vervangen vanaf een datum. Prijsvelden bieden een nieuw tarieftype vanaf die datum aan.'
+        start: 'Vanaf'
+        add: 'Tarief toevoegen'
+        added: '{category} wordt {rate}% vanaf {date}.'
+        removed: 'Het tarief van {rate}% voor {category} is verwijderd.'
+        remove: 'Verwijderen'
+        remove_label: '{category} {rate}% vanaf {date} verwijderen'
+        remove_title: 'Dit tarief verwijderen?'
+        remove_consequence: '{category} wordt op {date} niet {rate}%; het tarief ervoor blijft gelden.'
+        remove_alert: 'Het e-mailadres voor facturen krijgt een bericht over deze wijziging.'
+        remove_error: 'Het tarief kon niet worden verwijderd. Misschien geldt het al; laad de pagina opnieuw.'
+        cancel: 'Annuleren'
+        invalid_rate: 'Vul een tarief in van 0 tot 100%, met hoogstens vier decimalen.'
+        invalid_date: 'Kies een startdatum vanaf vandaag.'
+        load_error: 'De btw-tarieven konden niet worden geladen. Laad de pagina opnieuw.'
+        country_changed: 'Sla de winkelinstellingen op om de btw-tarieven van {country} te zien.'
+        findings_title: 'Verschillen met de officiële tarieven'
+        findings_info: 'De wekelijkse controle heeft je tarieven vergeleken met de officiële tarieven van de Europese Commissie. Controleer een verschil aan de wet voordat je iets wijzigt.'
+        finding_add: 'Dit tarief toevoegen'
+        finding_add_label: '{category} van {rate}% in {country} toevoegen'
+        finding_none: 'geen tarief'
+        finding:
+          standard_differs: '{category} in {country}: officieel {official} vanaf {date}, jij rekent {yours}.'
+          standard_ambiguous: '{category} in {country}: de officiële gegevens noemen vanaf {date} meerdere tarieven ({official}). Controleer welk tarief geldt.'
+          reduced_not_official: '{category} in {country}: jij rekent vanaf {date} {yours}, en dat is geen van de officiële verlaagde tarieven ({official}).'
+      errors:
+        text: 'Deze tekst is te lang of bevat tekens die niet zijn toegestaan.'
+        country: 'Kies een land.'
+        subdivision: 'Gebruik de code van de staat of provincie, bijvoorbeeld CA of ON.'
+        tax_number: 'Gebruik in het belastingnummer alleen letters, cijfers, spaties, punten, - of /.'
+        vat_number: 'Dit btw-nummer past niet bij het formaat van het gekozen land. Begin met de landcode, bijvoorbeeld NL123456789B01.'
+        chamber_of_commerce_number: 'Gebruik in het KvK-nummer alleen letters, cijfers, spaties, punten, - of /.'
+        iban: 'Dit is geen geldig IBAN. Controleer het rekeningnummer.'
+        invoice_email: 'Dit is geen geldig e-mailadres.'
+        payment_term: 'Kies een betaaltermijn van 0 tot 365 dagen.'
+        tax_status: 'Kies of je belasting rekent.'
+        eu_threshold: 'Kies of je per jaar meer dan €10.000 over de EU-grens verkoopt.'
+        vat_registrations: 'Kies landen uit de lijst.'
+        invoice_number_digits: 'Kies 3 tot 8 cijfers.'
+        invoice_prefix: 'De tekst ervoor heeft hoogstens 12 letters, cijfers, - _ / of .'
+        tax_rate: 'Vul een tarief in van 0 tot 100%, met hoogstens vier decimalen.'
+        tax_category: 'Kies een soort btw die jouw land kent.'
+        tax_rate_date: 'Kies een startdatum vanaf vandaag.'
+        tax_rate_in_force: 'Dit tarief geldt al en kan niet worden verwijderd. Voeg in plaats daarvan een nieuw tarief toe vanaf een datum.'
+      alert:
+        subject: 'Je winkelinstellingen zijn gewijzigd'
+        body: "Deze winkelinstellingen zijn zojuist gewijzigd in het websitebeheer:\n\n{settings}\n\nHeb jij of een collega dit gewijzigd? Dan kun je dit bericht negeren. Zo niet, controleer de winkelinstellingen dan meteen: betalingen en facturen hangen ervan af."
+        settings:
+          iban: 'Bankrekening (IBAN)'
+          taxNumber: 'Belastingnummer'
+          chargesTax: 'Of je belasting rekent'
+          checkVatNumbers: 'Of btw-nummers in het EU-btw-register worden gecontroleerd'
+          aboveEuThreshold: 'Of je per jaar meer dan €10.000 verkoopt aan consumenten in andere EU-landen'
+          vatRegistrationsOutsideEu: 'De landen buiten de EU waar je voor btw geregistreerd bent'
+          invoiceEmail: 'E-mailadres voor facturen'
+          taxRate: 'Een belastingtarief'
+    show_receipt: 'Toon bezoekers regel voor regel waarvoor ze betalen'
+    tabs:
+      payment: 'Betaling'
+    payment:
+      title: 'Betaling'
+      info: 'Een formulier kost geld zodra een vraag een prijs heeft of je een vast bedrag invult.'
+      costs_nothing: 'Dit formulier kost niets. Geef een vraag een prijs of vul een vast bedrag in om bezoekers te laten betalen.'
+      how: 'Hoe betalen bezoekers?'
+      offline: 'Zelf, contant of met een overboeking'
+      online: 'Online, bij het versturen'
+      offline_info: 'Het formulier heeft geen betaalstap: je int het geld zelf.'
+      online_info: 'Bezoekers betalen direct na het versturen, via de betaalmanier die je hieronder kiest.'
+      online_needs_provider: 'Het formulier staat online: kies eerst een betaalmanier die klaar is voordat bezoekers online betalen.'
+      amount: 'Vast bedrag'
+      amount_info: 'Komt bovenop de prijzen van de velden. Leeg laten als alleen de velden een prijs hebben.'
+      provider: 'Betalen via'
+      no_provider: 'Kies een betaalmanier die klaar is, anders kunnen bezoekers niet betalen.'
+    customers:
+      title: 'Klanten'
+      info: 'Waar bezoekers voor betalen, wie er koopt en waar die woont, bepalen welke btw elke klant betaalt.'
+      supply_kind: 'Waar betalen bezoekers voor?'
+      supply_kind_admission: 'Een kaartje of plek bij een evenement of activiteit'
+      supply_kind_service: 'Een lidmaatschap, bijdrage of andere dienst'
+      supply_kind_goods_sent: 'Producten die we opsturen'
+      supply_kind_goods_collected: 'Producten die ze ophalen'
+      supply_kind_digital: 'Iets digitaals: een download of online toegang'
+      supply_kind_virtual_event: 'Een evenement of activiteit die online wordt gevolgd, via een livestream'
+      supply_kind_admission_info: 'Zoals een loop, een workshop, een concert of een cursus op locatie.'
+      supply_kind_service_info: 'Zoals een clublidmaatschap, advies of een abonnement.'
+      supply_kind_goods_sent_info: 'Zoals T-shirts of boeken die per post gaan.'
+      supply_kind_goods_collected_info: 'Zoals merchandise die bij het evenement wordt opgehaald.'
+      supply_kind_digital_info: 'Zoals een e-book, een opname of een cursus zonder docent erbij.'
+      supply_kind_virtual_event_info: 'Zoals een webinar of een les via een livestream.'
+      supply_kind_invalid: 'Kies waar bezoekers voor betalen.'
+      tax_id_invoice_only: 'Voor waar bezoekers hier voor betalen, verandert een belastingnummer de belasting niet. Vraag er alleen om als bedrijven het op hun factuur willen.'
+      abroad_eu_vat_export: 'Klanten buiten de EU betalen geen btw over producten die je hun opstuurt: dat is export. Bewaar het bewijs dat de producten de EU hebben verlaten. Hun eigen land kan invoerbelasting heffen.'
+      abroad_eu_vat_registration: 'Klanten buiten de EU betalen hierover jouw btw, tenzij je in hun land geregistreerd bent voor btw: kies zulke landen in de winkelinstellingen, dan rekent Yiggle Hive de btw van dat land.'
+      abroad_eu_vat_seller_vat: 'Klanten buiten de EU betalen hierover jouw btw. Hun eigen land kan het ook belasten.'
+      abroad_own_rates: 'Elke klant betaalt jouw eigen tarief, waar die ook woont. Het land van de klant kan de verkoop ook belasten.'
+      buyers: 'Wie koopt er?'
+      buyers_consumers: 'Alleen consumenten'
+      buyers_consumers_and_businesses: 'Consumenten en bedrijven'
+      buyers_businesses: 'Alleen bedrijven'
+      region: 'Waar wonen je klanten?'
+      region_info: 'Met klanten in het buitenland voeg je een veld Land toe dat gebruikt wordt voor het factuurland. Welke belasting dan geldt, volgt uit waar bezoekers voor betalen en de belastingregels van jouw land.'
+      region_home_country: 'Alleen in mijn eigen land'
+      region_abroad: 'Ook in het buitenland'
+      summary: '{kind, select, service {Een dienst} goods_sent {Producten die we opsturen} goods_collected {Producten die ze ophalen} digital {Iets digitaals} virtual_event {Een online evenement} other {Een kaartje of plek}} voor {buyers, select, businesses {bedrijven} consumers_and_businesses {consumenten en bedrijven} other {consumenten}} {region, select, abroad {in binnen- en buitenland} other {in je eigen land}}'
+    invoices:
+      title: 'Facturen'
+      info: 'Een genummerde factuur gaat naar de klant zodra de betaling binnen is. Terugbetalingen krijgen een creditfactuur.'
+      send: 'Factuur sturen?'
+      send_off: 'Uit'
+      send_on_payment: 'Als de betaling binnen is'
+      blocked: 'Voor een factuur zijn je bedrijfsgegevens nodig. Vul die eerst in.'
+      blocked_ask: 'Voor een factuur zijn je bedrijfsgegevens nodig. Vraag iemand die de winkelinstellingen mag wijzigen om ze in te vullen.'
+      complete_details: 'Bedrijfsgegevens invullen'
+      summary: '{mode, select, on_payment {Factuur als de betaling binnen is} other {Geen factuur}}'
+    refund:
+      errors:
+        not_paid: 'Alleen een betaalde bestelling kan worden terugbetaald.'
+        nothing_selected: 'Kies wat je wilt terugbetalen.'
+        unknown_line: 'Deze regel hoort niet bij de bestelling.'
+        more_than_left: 'Dat is meer dan er nog terug te betalen is.'
+        provider_cannot_refund: 'Deze betaling kan niet vanuit hier worden terugbetaald. Betaal hem terug in het dashboard van de betaalprovider.'
+        provider_failed: 'De betaalprovider is niet bereikbaar. Probeer het zo nog eens; het geld wordt nooit twee keer terugbetaald.'
+      dialog:
+        title: 'Geld terugbetalen'
+        what: 'Wat gaat er terug naar de klant?'
+        everything: 'Alles wat nog over is'
+        part: 'Een deel ervan'
+        left: '{left, plural, =0 {niets meer over} one {# van {quantity} over} other {# van {quantity} over}}'
+        amount_sentence: '%amount% gaat terug naar de bankrekening van de klant.'
+        credit_note: 'Er wordt een creditfactuur gemaakt.'
+        mail: 'De klant krijgt een mail dat het geld onderweg is.'
+        release_places: '{count, plural, one {Geef de plek vrij voor iemand anders} other {Geef # plekken vrij voor iemand anders}}'
+        places_released: '{count, plural, one {De plek komt vrij voor iemand anders zodra het geld is teruggestort.} other {# plekken komen vrij voor iemand anders zodra het geld is teruggestort.}}'
+        irreversible: 'Dit kan niet ongedaan worden gemaakt.'
+        confirm: Terugbetalen
+        cancel: Annuleren
+        calculating: 'Het bedrag wordt berekend…'
+        load_error: 'De terugbetaling kon niet worden voorbereid. Sluit dit venster en probeer het opnieuw.'
+        error: 'De terugbetaling is niet gelukt. Probeer het opnieuw.'
+        done: '%amount% is terugbetaald.'
+        on_its_way: '%amount% is onderweg naar de klant.'
+    payment_texts:
+      title: 'Teksten tijdens het betalen'
+      info: 'Wat bezoekers zien terwijl hun betaling wordt verwerkt en als die mislukt. Leeg laten voor de standaardtekst.'
+      summary: '{count, plural, =0 {Standaardteksten} one {# tekst aangepast} other {# teksten aangepast}}'
     payment_provider:
       mollie: Mollie
       fake: 'Testbetaling (alleen ontwikkeling)'
-    fixed_amount: 'Vast bedrag'
     payment_pending_title: 'Titel bij betaling in verwerking'
     payment_pending_text: 'Bericht bij betaling in verwerking'
     payment_failed_title: 'Titel bij mislukte betaling'
@@ -385,19 +977,35 @@ yiggle_form_wizard:
     currency: Valuta
     discount_codes:
       title: Kortingscodes
+      empty: 'Nog geen kortingscodes'
+      empty_next: 'Geef bezoekers korting met één code voor iedereen, of met een eigen code per persoon voor een mailing.'
+      add_first: 'Kortingscode toevoegen'
+      name: 'Code of naam'
+      kind: Soort
+      kind_question: 'Wat voor korting wil je toevoegen?'
+      kind_code: 'Eén code voor iedereen'
+      kind_code_info: 'Je kiest zelf de code, bijvoorbeeld LENTE10. Iedereen mag hem gebruiken, zo vaak als jij toestaat.'
+      kind_series: 'Een eigen code per persoon'
+      kind_series_info: 'We maken zoveel codes als je nodig hebt, elk voor één keer. Handig voor een mailing aan leden.'
+      next: Verder
+      open_failed: 'Deze korting kon niet worden geopend. Misschien is ze verwijderd; ga terug naar de lijst en probeer het opnieuw.'
+      active_switch: 'Bezoekers kunnen deze code gebruiken'
+      section_info: 'Laat bezoekers de prijs verlagen met een code.'
+      summary: '{enabled, select, yes {Bezoekers kunnen een kortingscode gebruiken} other {Geen kortingscodes}}'
+      manage: 'Kortingscodes beheren'
       code: Code
       code_info: 'Alleen letters, cijfers, - en _. Bezoekers mogen hoofd- of kleine letters typen.'
       active: Actief
       type: 'Soort korting'
       type_percentage: 'Percentage van het totaal'
       type_fixed: 'Vast bedrag'
-      value: Korting
-      value_info: "Een percentage (1–100) of een bedrag in euro's. Het totaal komt nooit onder nul."
+      amount_percentage: Percentage
+      amount_fixed: Bedrag
       discount: Korting
       valid_from: 'Geldig vanaf'
       valid_until: 'Geldig tot'
-      max_uses: 'Maximaal aantal keer te gebruiken'
-      max_uses_info: 'Leeg laten voor onbeperkt. Gebruik telt pas als de inschrijving betaald of afgerond is.'
+      max_uses: 'Maximaal aantal keer te gebruiken (leeg: onbeperkt)'
+      max_uses_info: 'Gebruik telt pas als de inschrijving betaald of afgerond is.'
       uses: Gebruikt
       uses_of: '{used} van {max}'
       forms: 'Alleen voor deze formulieren'
@@ -408,30 +1016,93 @@ yiggle_form_wizard:
       duplicate_code: 'Deze code bestaat al.'
       invalid_value: 'Vul een korting boven nul in; een percentage is maximaal 100.'
       invalid_date: 'Een van de datums is niet geldig.'
-    discount_codes_enabled: 'Kortingscodeveld tonen'
-    discount_codes_enabled_info: 'Bezoekers kunnen bij de laatste stap een kortingscode invullen. Beheer de codes onder Kortingscodes.'
+      until_before_from: 'De einddatum ligt voor de begindatum.'
+    discount_codes_enabled: 'Kortingscodeveld tonen op de laatste stap'
+    discount_series:
+      codes_empty: 'Nog geen codes in deze reeks'
+      codes_empty_next: 'Voeg codes toe onder Details en download ze daarna voor je mailing.'
+      active_switch: 'Bezoekers kunnen de codes van deze reeks gebruiken'
+      name: Naam
+      name_info: 'Alleen jij ziet deze naam, bijvoorbeeld "Leden 2027".'
+      count: 'Aantal codes'
+      count_info: 'Elke code kan één keer gebruikt worden. Geef iedere persoon een eigen code.'
+      prefix: 'Codes beginnen met'
+      prefix_info: 'Niet verplicht, bijvoorbeeld LENTE-. Letters, cijfers en streepjes.'
+      code_length: 'Tekens na het begin'
+      code_length_info: '9 tot 20. Langere codes zijn moeilijker te raden.'
+      usage: Codes
+      usage_summary: '{total} codes: {used} gebruikt, {left} over'
+      add_codes: 'Codes toevoegen'
+      add_codes_info: 'Aantal nieuwe codes dat wordt gemaakt als je opslaat. Ze lijken op de codes die je al hebt.'
+      codes: Codes
+      code_used: Gebruikt
+      used_on: 'Gebruikt bij'
+      series: Reeks
+      code_active_info: 'Zet uit om alleen deze code te stoppen; de andere codes van de reeks blijven werken.'
+      open_submissions: 'Inschrijvingen van dit formulier tonen'
+      download: 'Codes downloaden'
+      download_failed: 'De codes konden niet worden gedownload. Probeer het opnieuw.'
+      export_code: Code
+      export_used: Gebruikt
+      export_used_on: 'Gebruikt bij'
+      export_yes: Ja
+      export_no: Nee
+      invalid_name: 'Vul een naam in van hoogstens 120 tekens.'
+      invalid_count: 'Vul een aantal codes in van 1 tot {max}.'
+      invalid_prefix: 'Het begin van de codes kan hoogstens 20 letters, cijfers of streepjes hebben.'
+      invalid_length: 'Kies 9 tot 20 tekens na het begin.'
   webhook:
     settings:
-      title: Webhooks
+      title: Koppelingen
       info: 'Stuur elke inschrijving door naar een ander systeem, zoals een CRM. De ontwikkelaar van dat systeem heeft het adres, het moment en het geheim nodig.'
-      webhook: Webhook
-      url: 'Adres (https)'
-      events: Wanneer
-      event_created: 'Bij een nieuwe inzending'
-      event_completed: 'Als de betaling gelukt is (of er niet betaald hoefde te worden)'
+      summary: '{count, plural, =0 {Geen koppelingen} one {# koppeling actief} other {# koppelingen actief}}{last, select, failed { · laatste levering mislukt} succeeded { · laatste levering gelukt} other {}}'
+    card:
+      title: 'Koppeling {number}'
+      remove: 'Deze koppeling verwijderen'
+      add: 'Koppeling toevoegen'
+      empty: 'Nog geen koppelingen. Voeg er een toe om de antwoorden naar een ander systeem te sturen.'
+      send_to: 'Stuur de antwoorden naar'
+      when: als
+      when_completed: 'een formulier is afgerond (na betaling, als dat nodig is)'
+      when_created: 'een formulier is verstuurd'
+      when_both: 'een formulier is verstuurd en als het is afgerond'
+      when_cancelled: 'Ook als een aanmelding wordt geannuleerd'
+      when_refunded: 'Ook als er geld wordt terugbetaald'
+      test: 'Testbericht versturen'
+      save_first: 'Sla je wijzigingen eerst op.'
+      history_show: 'Eerdere verzendingen tonen ({count})'
+      history_hide: 'Eerdere verzendingen verbergen'
+      history_title: 'Eerdere verzendingen'
+      advanced_show: Geavanceerd
+      advanced_hide: 'Geavanceerd verbergen'
       secret: Geheim
-      secret_info: 'Wordt aangemaakt bij opslaan. Het ontvangende systeem controleert daarmee dat een bericht echt van deze site komt.'
-    attempts:
-      tab: Webhook-log
-      time: Tijdstip
-      event: Moment
-      url: Adres
-      result: Resultaat
-      reference: Referentie
-      duration: Duur
-      ok: 'Afgeleverd ({status})'
-      failed: 'Mislukt: {error}'
+      secret_info: 'Het ontvangende systeem controleert daarmee dat een bericht echt van deze site komt.'
+      secret_masked: 'Geheim, verborgen op de laatste vier tekens na'
+      secret_after_save: 'Het geheim wordt aangemaakt bij opslaan.'
+      copy: Kopiëren
+      copied: 'Het geheim is gekopieerd.'
+      copy_failed: 'Het geheim kon niet worden gekopieerd.'
+      rotate: 'Nieuw geheim'
+      rotate_title: 'Nieuw geheim aanmaken?'
+      rotate_text: 'Het oude geheim werkt meteen niet meer. Geef het nieuwe geheim aan de ontwikkelaar van het ontvangende systeem, anders weigert dat de berichten van deze site.'
+      rotate_confirm: 'Nieuw geheim aanmaken'
+      rotated: 'Er is een nieuw geheim opgeslagen. Geef het door aan het ontvangende systeem.'
+      request_failed: 'Dat lukte niet. Probeer het opnieuw.'
+      outcome:
+        never: 'Nog niets verstuurd'
+        delivered: Afgeleverd
+        delivered_at: 'Afgeleverd op {time}'
+        refused: 'Niet verstuurd: gebruik een https-adres op internet'
+        refused_at: 'Niet verstuurd op {time}: gebruik een https-adres op internet'
+        answered_error: 'Het ontvangende systeem gaf een foutmelding ({status})'
+        answered_error_at: 'Mislukt op {time}: het ontvangende systeem gaf een foutmelding ({status})'
+        unreachable: 'Het ontvangende systeem was niet bereikbaar'
+        unreachable_at: 'Mislukt op {time}: het ontvangende systeem was niet bereikbaar'
   processing:
+    failed_empty: 'Niets mislukt'
+    failed_empty_next: 'Elk bericht is verwerkt. Een bericht dat mislukt, staat hier, zodat je het opnieuw kunt proberen.'
+    unconfirmed_empty: 'Elke bevestiging is verstuurd'
+    unconfirmed_empty_next: 'Een inzending waarvan de bevestigingsmail niet is verstuurd, staat hier, zodat je hem opnieuw kunt versturen.'
     navigation: Verwerking
     title: Verwerking
     tabs:
@@ -469,6 +1140,9 @@ yiggle_form_wizard:
       open_payments:
         label: 'Openstaande betalingen'
         hint: 'Betalingen van de afgelopen {days} dagen die na {minutes} minuten nog open staan. Meestal is de webhook van de betaalprovider niet aangekomen.'
+      tax_rate_check:
+        label: 'Controle officiële btw-tarieven'
+        hint: 'Wekelijkse vergelijking met de tarieven van de Europese Commissie. Het aantal is het aantal verschillen dat deze winkel raakt; je ziet ze in de winkelinstellingen. Een fout betekent dat de laatste controle de officiële tarieven niet kon lezen; het log zegt waarom.'
     throughput:
       title: Doorvoer
       day: 'Afgelopen 24 uur'
@@ -476,11 +1150,13 @@ yiggle_form_wizard:
       registrations: 'Inschrijvingen gestart'
       paid: 'Afgerond (betaald of gratis)'
       open: 'Wacht op betaling'
-      unpaid: Geannuleerd
+      cancelled: Geannuleerd
       mail:
         confirmation: 'Bevestigingen verstuurd'
         payment_failed: 'Mails bij mislukte betaling'
         payment_reminder: Betaalherinneringen
+        payment_refunded: 'Mails bij terugbetaling'
+        registration_cancelled: 'Mails bij annulering'
     columns:
       id: Id
       failed_at: 'Mislukt op'
@@ -494,6 +1170,8 @@ yiggle_form_wizard:
       confirmation: 'Bevestiging na inschrijving'
       payment_failed: 'Mail bij mislukte betaling'
       payment_reminder: Betaalherinnering
+      payment_refunded: 'Mail bij terugbetaling'
+      registration_cancelled: 'Mail bij annulering'
       status_mail: Statusmail
     submission_gone: 'Inschrijving bestaat niet meer'
     retry:
@@ -501,14 +1179,63 @@ yiggle_form_wizard:
       queued: 'Het bericht staat weer in de wachtrij.'
       done: 'Opnieuw in de wachtrij: {count}.'
       error: 'Het bericht kon niet opnieuw in de wachtrij worden gezet.'
+  ui:
+    clear_search: 'Zoekopdracht wissen'
+    copy: '{value} kopiëren'
+    copied: Gekopieerd
+    remove_filter: 'Filter weghalen: {filter}'
+  status:
+    unknown: Onbekend
+    payment:
+      open: 'Nog niet betaald'
+      pending: 'In behandeling'
+      completed: Betaald
+      cancelled: Geannuleerd
+      failed: Mislukt
+      expired: Verlopen
+      refunded: Terugbetaald
+    order:
+      placed: Geplaatst
+      paid: Betaald
+      cancelled: Geannuleerd
+      partially_refunded: 'Deels terugbetaald'
+      refunded: Terugbetaald
+    invoice:
+      search_resource: 'Facturen en creditnota''s'
+      issued: Verstuurd
+      credited: Gecrediteerd
+    refund:
+      pending: 'Wordt terugbetaald'
+      completed: Terugbetaald
+      failed: 'Terugbetaling mislukt'
+  select_form: 'Kies formulieren'
+  no_form_selected: 'Geen formulier gekozen'
 
 # Sulu activity log (ADR 004); Sulu expects these exact keys.
 sulu_activity:
   resource:
-    fw_forms: Formulier
+    hive_forms: Formulier
+    hive_submissions: Inzending
+    hive_discount_codes: 'Kortingscode'
+    hive_discount_code_series: 'Kortingscodereeks'
+    hive_failed_messages: 'Mislukt achtergrondbericht'
+    hive_shop_settings: 'Winkelinstellingen'
   description:
-    fw_forms:
+    hive_forms:
       created: '{userFullName} heeft het formulier "{resourceTitle}" aangemaakt'
       modified: '{userFullName} heeft het formulier "{resourceTitle}" gewijzigd'
       removed: '{userFullName} heeft het formulier "{resourceTitle}" verwijderd'
       restored: '{userFullName} heeft het formulier "{resourceTitle}" uit de prullenbak teruggezet'
+    hive_submissions:
+      modified: '{userFullName} heeft een inzending van het formulier "{resourceTitle}" gewijzigd'
+      cancelled: '{userFullName} heeft een aanmelding voor het formulier "{resourceTitle}" geannuleerd'
+      removed: '{userFullName} heeft een inzending van het formulier "{resourceTitle}" verwijderd'
+      refunded: '{userFullName} heeft geld terugbetaald voor een inzending van het formulier "{resourceTitle}"'
+    hive_discount_codes:
+      removed: '{userFullName} heeft de kortingscode "{resourceTitle}" verwijderd'
+    hive_discount_code_series:
+      removed: '{userFullName} heeft de kortingscodereeks "{resourceTitle}" en de codes ervan verwijderd'
+    hive_failed_messages:
+      removed: '{userFullName} heeft het mislukte achtergrondbericht "{resourceTitle}" verwijderd'
+    hive_shop_settings:
+      modified: '{userFullName} heeft de winkelinstellingen gewijzigd'

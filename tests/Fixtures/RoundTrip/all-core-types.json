@@ -1,0 +1,256 @@
+{
+    "description": "Every core field type with its own settings, widths, required and mail flags.",
+    "form": {
+        "title": "All core field types",
+        "steps": [
+            {
+                "id": "0192e7a0-0000-7000-8000-00000000a001",
+                "type": "step",
+                "title": "Contact",
+                "stepInstruction": "<p>Tell us who you are.</p>",
+                "fields": [
+                    {
+                        "type": "text",
+                        "name": "fullName",
+                        "label": "Full name",
+                        "width": 50,
+                        "required": true,
+                        "includeInAdminMail": true,
+                        "includeInCustomerMail": true,
+                        "placeholder": "Ada Lovelace",
+                        "help": "As on your passport"
+                    },
+                    {
+                        "type": "email",
+                        "name": "email",
+                        "label": "Email",
+                        "width": 50,
+                        "required": true,
+                        "includeInAdminMail": true,
+                        "includeInCustomerMail": false
+                    },
+                    {
+                        "type": "tel",
+                        "name": "phone",
+                        "label": "Phone",
+                        "width": 33,
+                        "placeholder": "+31 6 12345678"
+                    },
+                    {
+                        "type": "country",
+                        "name": "country",
+                        "label": "Country",
+                        "width": 33,
+                        "required": true,
+                        "role": "billing_country",
+                        "help": "Where we send the invoice"
+                    },
+                    {
+                        "type": "text",
+                        "name": "vatNumber",
+                        "label": "VAT number",
+                        "width": 33,
+                        "role": "tax_id"
+                    },
+                    {
+                        "type": "textarea",
+                        "name": "message",
+                        "label": "Message",
+                        "rows": 4
+                    },
+                    {
+                        "type": "date",
+                        "name": "birthDate",
+                        "label": "Date of birth",
+                        "min": "1900-01-01",
+                        "max": "2020-12-31"
+                    },
+                    {
+                        "type": "number",
+                        "name": "height",
+                        "label": "Height in metres",
+                        "min": 0.5,
+                        "max": 2.5,
+                        "step": 0.01
+                    },
+                    {
+                        "type": "integer",
+                        "name": "age",
+                        "label": "Age",
+                        "min": 0,
+                        "max": 120
+                    },
+                    {
+                        "type": "hidden",
+                        "name": "source",
+                        "label": "Source",
+                        "value": "web",
+                        "prefillParam": "src"
+                    },
+                    {
+                        "type": "consent",
+                        "name": "terms",
+                        "label": "I accept the terms",
+                        "required": true,
+                        "linkText": "terms and conditions",
+                        "linkUrl": "https://example.test/terms"
+                    },
+                    {
+                        "type": "content_block",
+                        "name": "intro",
+                        "label": "Introduction",
+                        "showLabel": false,
+                        "content": "<p>Welcome to the <strong>event</strong>.</p>",
+                        "image": {
+                            "id": 3
+                        },
+                        "imageAlt": "Event logo"
+                    }
+                ]
+            },
+            {
+                "id": "0192e7a0-0000-7000-8000-00000000a002",
+                "type": "step",
+                "title": "Order",
+                "stepInstruction": "",
+                "fields": [
+                    {
+                        "type": "checkbox",
+                        "name": "newsletter",
+                        "label": "Newsletter",
+                        "defaultChecked": true
+                    },
+                    {
+                        "type": "checkbox_with_price",
+                        "name": "insurance",
+                        "label": "Cancellation insurance",
+                        "price": 4.5,
+                        "receiptLabel": "Insurance"
+                    },
+                    {
+                        "type": "radio_with_price",
+                        "name": "lunch",
+                        "label": "Lunch",
+                        "yesLabel": "Yes please",
+                        "noLabel": "No thanks",
+                        "price": 7.25,
+                        "receiptLabelYes": "Lunch",
+                        "receiptLabelNo": "No lunch"
+                    },
+                    {
+                        "type": "choice_with_price",
+                        "name": "ticket",
+                        "label": "Ticket",
+                        "required": true,
+                        "presentation": "radio",
+                        "multiple": false,
+                        "receiptLabel": "Ticket",
+                        "options": [
+                            {
+                                "type": "option",
+                                "label": "Adult",
+                                "value": "adult",
+                                "price": 25,
+                                "capacity": 100
+                            },
+                            {
+                                "type": "option",
+                                "label": "Child",
+                                "value": "child",
+                                "price": 12.5
+                            }
+                        ]
+                    },
+                    {
+                        "type": "quantity_with_price",
+                        "name": "tshirts",
+                        "label": "T-shirts",
+                        "price": 12.5,
+                        "receiptLabel": "T-shirt",
+                        "minQuantity": 0,
+                        "maxQuantity": 5,
+                        "step": 1,
+                        "defaultQuantity": 0
+                    },
+                    {
+                        "type": "file_upload",
+                        "name": "photo",
+                        "label": "Photo",
+                        "kinds": ["images", "pdf"],
+                        "maxFiles": 2,
+                        "maxSizeMb": 5,
+                        "help": "A recent photo"
+                    },
+                    {
+                        "type": "repeatable_group",
+                        "name": "participants",
+                        "label": "Participants",
+                        "width": 100,
+                        "minRows": 1,
+                        "maxRows": 4,
+                        "addLabel": "Add participant",
+                        "removeLabel": "Remove",
+                        "rowFields": [
+                            {
+                                "type": "text",
+                                "name": "firstName",
+                                "label": "First name",
+                                "required": true
+                            },
+                            {
+                                "type": "choice_with_price",
+                                "name": "size",
+                                "label": "Size",
+                                "options": [
+                                    {
+                                        "type": "option",
+                                        "label": "Medium",
+                                        "value": "m",
+                                        "price": 3
+                                    },
+                                    {
+                                        "type": "option",
+                                        "label": "Large",
+                                        "value": "l",
+                                        "price": 4
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    "answers": [
+        {
+            "0192e7a0-0000-7000-8000-00000000a001": {
+                "fullName": "Ada Lovelace",
+                "email": "ada@example.test",
+                "age": 36,
+                "source": "web",
+                "terms": true,
+                "country": "BE",
+                "vatNumber": "BE0123456789"
+            },
+            "0192e7a0-0000-7000-8000-00000000a002": {
+                "newsletter": true,
+                "insurance": true,
+                "lunch": "yes",
+                "ticket": "adult",
+                "tshirts": 2,
+                "participants": [
+                    {
+                        "firstName": "Ada",
+                        "size": "m"
+                    },
+                    {
+                        "firstName": "Byron",
+                        "size": "l"
+                    }
+                ]
+            }
+        },
+        {}
+    ]
+}

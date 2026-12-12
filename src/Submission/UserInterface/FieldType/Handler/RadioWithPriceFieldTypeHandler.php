@@ -2,28 +2,26 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler;
+namespace Yiggle\Hive\Submission\UserInterface\FieldType\Handler;
 
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\ReceiptTriggeringFieldTypeHandlerInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
-use Yiggle\FormWizardBundle\Shared\Domain\Money\ConvertsMoney;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
+use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AdminFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FieldValueKind;
+use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
+use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
  * @internal Built-in field type handler.
  */
-#[AsWizardFieldType(self::KEY)]
-final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PriceAwareFieldTypeHandlerInterface, ReceiptTriggeringFieldTypeHandlerInterface, PrefillableFieldTypeInterface
+#[AsFieldType(self::KEY)]
+final class RadioWithPriceFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface, PrefillableFieldTypeInterface
 {
-    use ConvertsMoney;
-
     public const string KEY = CoreFieldType::RADIO_WITH_PRICE;
 
     public function __construct(
@@ -35,6 +33,12 @@ final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandle
     public function getSupportedConditionOperators(): array
     {
         return [...parent::getSupportedConditionOperators(), ConditionOperator::IsOneOf, ConditionOperator::IsNoneOf];
+    }
+
+    #[\Override]
+    public function getValueKind(): FieldValueKind
+    {
+        return FieldValueKind::YesNo;
     }
 
     #[\Override]
@@ -51,7 +55,7 @@ final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandle
                 'name' => 'yesLabel',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.radio_with_price.yes_label',
+                    'title' => 'yiggle_hive.form.field.radio_with_price.yes_label',
                 ],
                 'colspan' => 6,
             ],
@@ -59,7 +63,7 @@ final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandle
                 'name' => 'noLabel',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.radio_with_price.no_label',
+                    'title' => 'yiggle_hive.form.field.radio_with_price.no_label',
                 ],
                 'colspan' => 6,
             ],
@@ -67,7 +71,7 @@ final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandle
                 'name' => 'receiptLabelYes',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.receipt.radio.yes_label',
+                    'title' => 'yiggle_hive.form.field.receipt.radio.yes_label',
                 ],
                 'colspan' => 6,
             ],
@@ -75,15 +79,16 @@ final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandle
                 'name' => 'receiptLabelNo',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.receipt.radio.no_label',
+                    'title' => 'yiggle_hive.form.field.receipt.radio.no_label',
                 ],
                 'colspan' => 6,
             ],
             [
                 'name' => 'price',
-                'type' => 'number',
+                AdminFieldTypeInterface::PART => CoreFieldType::PRICE_PART,
+                'type' => AdminFieldTypeInterface::MONEY_TYPE,
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.radio_with_price.price_cents',
+                    'title' => 'yiggle_hive.form.field.radio_with_price.price_cents',
                 ],
                 'colspan' => 6,
                 'params' => [
@@ -103,8 +108,8 @@ final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandle
     #[\Override]
     public function buildSymfonyOptions(array $config): array
     {
-        $yesLabel = (FieldConfig::of($config)->nullableString('yesLabel') ?? $this->translator->trans('yiggle_form_wizard.form.value.yes', [], 'yiggle_form_wizard'));
-        $noLabel = (FieldConfig::of($config)->nullableString('noLabel') ?? $this->translator->trans('yiggle_form_wizard.form.value.no', [], 'yiggle_form_wizard'));
+        $yesLabel = (FieldConfig::of($config)->nullableString('yesLabel') ?? $this->translator->trans('yiggle_hive.form.value.yes', [], 'yiggle_hive'));
+        $noLabel = (FieldConfig::of($config)->nullableString('noLabel') ?? $this->translator->trans('yiggle_hive.form.value.no', [], 'yiggle_hive'));
 
         return [
             'required' => FieldConfig::of($config)->bool('required'),
@@ -118,33 +123,9 @@ final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandle
     }
 
     #[\Override]
-    public function calculatePriceInCents(array $config, mixed $value): int
-    {
-        return (string) $value === '1' ? $this->eurosToCents(FieldConfig::of($config)->get('price')) : 0;
-    }
-
-    #[\Override]
     public function isAllowedInsideRepeatableGroup(): bool
     {
         return true;
-    }
-
-    #[\Override]
-    public function getReceiptDescription(array $config, mixed $value): ?string
-    {
-        if ((string) $value === '1') {
-            return FieldConfig::of($config)->nullableString('receiptLabelYes') ?? $this->translator->trans('yiggle_form_wizard.form.receipt.radio_yes', [], 'yiggle_form_wizard');
-        }
-        if ((string) $value === '0') {
-            return FieldConfig::of($config)->nullableString('receiptLabelNo') ?? $this->translator->trans('yiggle_form_wizard.form.receipt.radio_no', [], 'yiggle_form_wizard');
-        }
-        return null;
-    }
-
-    #[\Override]
-    public function shouldTriggerReceiptUpdate(array $config): bool
-    {
-        return $this->eurosToCents(FieldConfig::of($config)->get('price')) > 0;
     }
 
     #[\Override]
@@ -153,5 +134,17 @@ final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandle
         $value = $this->prefillBool($raw);
 
         return $value === null ? null : ($value ? '1' : '0');
+    }
+
+    #[\Override]
+    public function getAdminIcon(): string
+    {
+        return 'su-toggler-enabled';
+    }
+
+    #[\Override]
+    public function getAdminCategory(): string
+    {
+        return self::CATEGORY_CHOICE;
     }
 }

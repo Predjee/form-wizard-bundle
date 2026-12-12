@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Domain\Condition;
+namespace Yiggle\Hive\Form\Domain\Condition;
 
 /**
  * @api
@@ -20,4 +20,18 @@ enum ConditionOperator: string
     case GreaterThan = 'greater_than';
     case LessThan = 'less_than';
     case Contains = 'contains';
+
+    /**
+     * Whether no answer can meet this operator and the other one at once, whatever the value.
+     */
+    public function isOppositeOf(self $other): bool
+    {
+        return match ($this) {
+            self::IsFilled => $other === self::IsEmpty,
+            self::IsEmpty => $other === self::IsFilled,
+            self::IsChecked => $other === self::IsNotChecked,
+            self::IsNotChecked => $other === self::IsChecked,
+            default => false,
+        };
+    }
 }

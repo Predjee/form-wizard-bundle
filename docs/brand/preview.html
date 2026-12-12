@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Yiggle Hive – brand preview</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  :root { --ink: #0F172A; --muted: #64748B; --paper: #FAF9F6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 48px; font: 14px/1.5 Inter, system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+  h1 { font-size: 20px; margin: 0 0 32px; }
+  h2 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+  .card { border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 24px; min-height: 240px; }
+  .light { background: #fff; box-shadow: 0 1px 0 rgba(15,23,42,.06), 0 0 0 1px rgba(15,23,42,.06); }
+  .dark { background: var(--ink); }
+  .dark h2 { color: #94A3B8; }
+  .row { display: flex; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+  .mono { color: #B45309; }
+</style>
+</head>
+<body>
+<h1>Yiggle Hive – brand preview</h1>
+<div class="grid">
+  <section class="card light">
+    <h2>Mark</h2>
+    <div class="row">
+      <img src="hive-mark.svg" width="128" alt="">
+      <img src="hive-mark.svg" width="64" alt="">
+      <img src="hive-mark.svg" width="32" alt="">
+      <img src="hive-mark.svg" width="16" alt="">
+    </div>
+  </section>
+  <section class="card dark">
+    <h2>Mark reversed</h2>
+    <div class="row">
+      <img src="hive-mark-reversed.svg" width="128" alt="">
+      <img src="hive-mark-reversed.svg" width="64" alt="">
+      <img src="hive-mark-reversed.svg" width="32" alt="">
+      <img src="hive-mark-reversed.svg" width="16" alt="">
+    </div>
+  </section>
+  <section class="card light">
+    <h2>Mono (currentColor, inline)</h2>
+    <div class="row mono"><svg viewBox="0 0 64 64" width="128" height="128" aria-hidden="true"><mask id="m128"><rect width="64" height="64" fill="#fff"/><path d="M32 35 L-4 -1 M32 35 L68 -1 M32 35 V68" stroke="#000" stroke-width="4.5" fill="none"/></mask><circle cx="32" cy="32" r="28" fill="currentColor" mask="url(#m128)"/></svg><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><mask id="m64"><rect width="64" height="64" fill="#fff"/><path d="M32 35 L-4 -1 M32 35 L68 -1 M32 35 V68" stroke="#000" stroke-width="4.5" fill="none"/></mask><circle cx="32" cy="32" r="28" fill="currentColor" mask="url(#m64)"/></svg><svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true"><mask id="m32"><rect width="64" height="64" fill="#fff"/><path d="M32 35 L-4 -1 M32 35 L68 -1 M32 35 V68" stroke="#000" stroke-width="4.5" fill="none"/></mask><circle cx="32" cy="32" r="28" fill="currentColor" mask="url(#m32)"/></svg></div>
+  </section>
+  <section class="card light">
+    <h2>App icon</h2>
+    <div class="row">
+      <img src="hive-app-icon.svg" width="128" alt="">
+      <img src="hive-app-icon.svg" width="64" alt="">
+      <img src="hive-app-icon.svg" width="32" alt="">
+    </div>
+  </section>
+  <section class="card light">
+    <h2>Favicon (wider gaps)</h2>
+    <div class="row">
+      <img src="favicon.svg" width="32" alt="">
+      <img src="favicon.svg" width="16" alt="">
+      <img src="hive-mark.svg" width="16" alt="">
+    </div>
+  </section>
+  <section class="card light">
+    <h2>Lockup</h2>
+    <div class="row"><img src="hive-lockup.svg" width="238" alt=""></div>
+    <div class="row"><img src="hive-lockup.svg" width="119" alt=""></div>
+  </section>
+  <section class="card dark">
+    <h2>Lockup reversed</h2>
+    <div class="row"><img src="hive-lockup-reversed.svg" width="238" alt=""></div>
+    <div class="row"><img src="hive-lockup-reversed.svg" width="119" alt=""></div>
+  </section>
+</div>
+</body>
+</html>

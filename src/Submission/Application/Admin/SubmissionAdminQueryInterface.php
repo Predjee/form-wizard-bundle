@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Admin;
+namespace Yiggle\Hive\Submission\Application\Admin;
 
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Read queries behind the submissions views in the admin.
@@ -14,9 +14,21 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 interface SubmissionAdminQueryInterface
 {
     /**
-     * Newest first. The search matches the reference or any answer, e.g. an email address or a name.
+     * Newest first. The search matches the reference or any answer as the editor reads it, e.g. an email address or a
+     * name.
      *
-     * @return array{items: list<WizardSubmissionInterface>, total: int}
+     * @return array{items: list<SubmissionInterface>, total: int}
      */
     public function findPageForForm(string $formUuid, int $page, int $limit, ?string $search, SubmissionListFilter $filter = new SubmissionListFilter()): array;
+
+    /**
+     * How many submissions match the search under each filter, counted in one pass.
+     *
+     * @template K of array-key
+     *
+     * @param array<K, SubmissionListFilter> $filters
+     *
+     * @return array<K, int>
+     */
+    public function countsForForm(string $formUuid, ?string $search, array $filters): array;
 }

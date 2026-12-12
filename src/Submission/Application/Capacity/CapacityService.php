@@ -2,16 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Capacity;
+namespace Yiggle\Hive\Submission\Application\Capacity;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Submission\Domain\Model\FormCapacities;
+use Yiggle\Hive\Submission\Domain\Model\ItemReference;
 
 /**
- * Registration limits: a closing moment, a maximum number of places and places per choice option.
- * Completed submissions hold a place; an open payment holds one for the reservation period.
+ * Registration limits: a closing moment, a maximum number of places and places per choice option. A place is a
+ * registration or a row of a repeatable group, as {@see FormCapacities} decides. Completed submissions hold their
+ * places; an open payment holds them for the reservation period.
  *
  * @internal
  */
@@ -25,42 +28,43 @@ final readonly class CapacityService
 
     public function __construct(
         private CapacityCounterInterface $counter,
-        #[Autowire(param: 'yiggle_form_wizard.capacity.reservation_minutes')]
+        #[Autowire(param: 'yiggle_hive.capacity.reservation_minutes')]
         private int $reservationMinutes = 30,
         private ClockInterface $clock = new NativeClock(),
     ) {
     }
 
-    public function hasLimits(WizardFormInterface $form): bool
+    public function hasLimits(FormInterface $form): bool
     {
-        return $form->getAvailabilitySettings()->getOpenUntil() !== null || $form->getAvailabilitySettings()->getMaxRegistrations() !== null || $this->optionCapacities($form) !== [];
+        return $form->getAvailabilitySettings()->getOpenUntil() !== null || $this->limitsPlaces($form);
+    }
+
+    public function limitsPlaces(FormInterface $form): bool
+    {
+        $capacities = FormCapacities::of($form);
+
+        return $form->getAvailabilitySettings()->getMaxRegistrations() !== null || $capacities->hasOptionPlaces() || $capacities->hasSourcedItems();
     }
 
     /**
      * Why the form cannot be filled in right now, or null when it can.
      */
-    public function unavailability(WizardFormInterface $form, ?string $excludeSubmission = null): ?string
+    public function unavailability(FormInterface $form, ?string $excludeSubmission = null): ?string
     {
-        $openUntil = $form->getAvailabilitySettings()->getOpenUntil();
-        if ($openUntil !== null && $openUntil < $this->now()) {
+        if ($this->isClosed($form)) {
             return self::CLOSED;
         }
 
-        $max = $form->getAvailabilitySettings()->getMaxRegistrations();
-        if ($max !== null && $this->counter->countTaken($form->getUuid(), $this->reservedSince(), $excludeSubmission) >= $max) {
-            return self::FULL;
-        }
-
-        return null;
+        return $this->formPlacesLeft($form, FormCapacities::of($form), $excludeSubmission) === 0 ? self::FULL : null;
     }
 
     /**
      * @return array{taken: int, max: int|null}
      */
-    public function places(WizardFormInterface $form): array
+    public function places(FormInterface $form): array
     {
         return [
-            'taken' => $this->counter->countTaken($form->getUuid(), $this->reservedSince()),
+            'taken' => $this->placesTaken($form, FormCapacities::of($form)),
             'max' => $form->getAvailabilitySettings()->getMaxRegistrations(),
         ];
     }
@@ -70,22 +74,18 @@ final readonly class CapacityService
      *
      * @return array<string, array<string, list<string>>>
      */
-    public function fullOptions(WizardFormInterface $form, ?string $excludeSubmission = null): array
+    public function fullOptions(FormInterface $form, ?string $excludeSubmission = null): array
     {
-        $capacities = $this->optionCapacities($form);
-        if ($capacities === []) {
+        $capacities = FormCapacities::of($form);
+        if (! $capacities->hasOptionPlaces()) {
             return [];
         }
 
-        $taken = $this->countOptions($capacities, $this->counter->takenAnswers($form->getUuid(), $this->reservedSince(), $excludeSubmission));
+        $taken = $this->taken($form, $capacities, $excludeSubmission);
         $full = [];
-        foreach ($capacities as $stepUuid => $fields) {
-            foreach ($fields as $name => $options) {
-                foreach ($options as $value => $capacity) {
-                    if (($taken[$stepUuid][$name][$value] ?? 0) >= $capacity) {
-                        $full[$stepUuid][$name][] = (string) $value;
-                    }
-                }
+        foreach ($capacities->optionItems() as [$stepUuid, $name, $value]) {
+            if (($taken[$stepUuid][$name][$value] ?? 0) >= $capacities->placesOf($stepUuid, $name, $value)) {
+                $full[$stepUuid][$name][] = $value;
             }
         }
 
@@ -98,29 +98,109 @@ final readonly class CapacityService
      * @param array<string, mixed> $answers
      * @throws CapacityExceeded
      */
-    public function assertAvailable(WizardFormInterface $form, array $answers, ?string $excludeSubmission = null): void
+    public function assertAvailable(FormInterface $form, array $answers, ?string $excludeSubmission = null): void
     {
-        $reason = $this->unavailability($form, $excludeSubmission);
-        if ($reason !== null) {
-            throw new CapacityExceeded($reason);
+        if ($this->isClosed($form)) {
+            throw new CapacityExceeded(self::CLOSED);
         }
 
-        $capacities = $this->optionCapacities($form);
-        if ($capacities === []) {
+        $capacities = FormCapacities::of($form);
+        $left = $this->formPlacesLeft($form, $capacities, $excludeSubmission);
+        if ($left !== null && ($left === 0 || $capacities->places($answers) > $left)) {
+            throw new CapacityExceeded(self::FULL);
+        }
+
+        if (! $capacities->hasOptionPlaces()) {
             return;
         }
 
-        $taken = $this->countOptions($capacities, $this->counter->takenAnswers($form->getUuid(), $this->reservedSince(), $excludeSubmission));
-        $mine = $this->countOptions($capacities, [$answers]);
-        foreach ($mine as $stepUuid => $fields) {
+        $taken = $this->taken($form, $capacities, $excludeSubmission);
+        foreach ($capacities->count([$answers]) as $stepUuid => $fields) {
             foreach ($fields as $name => $values) {
                 foreach ($values as $value => $count) {
-                    if (($taken[$stepUuid][$name][$value] ?? 0) + $count > $capacities[$stepUuid][$name][$value]) {
-                        throw new CapacityExceeded(self::OPTION_FULL);
+                    if (($taken[$stepUuid][$name][$value] ?? 0) + $count > $capacities->placesOf($stepUuid, $name, (string) $value)) {
+                        throw new CapacityExceeded(self::OPTION_FULL, $stepUuid);
                     }
                 }
             }
         }
+    }
+
+    /**
+     * The items the answers take places of, once per place: the form when it has a maximum, every chosen option
+     * with places and every chosen option from an option source that names an item.
+     *
+     * @param array<string, mixed> $answers
+     * @return list<ItemReference>
+     */
+    public function items(FormInterface $form, array $answers): array
+    {
+        $capacities = FormCapacities::of($form);
+        $items = [];
+        if ($form->getAvailabilitySettings()->getMaxRegistrations() !== null) {
+            $items = array_fill(0, $capacities->places($answers), ItemReference::form($form->getUuid()));
+        }
+
+        foreach ($capacities->count([$answers]) as $stepUuid => $fields) {
+            foreach ($fields as $name => $values) {
+                foreach ($values as $value => $count) {
+                    $items = [...$items, ...array_fill(0, $count, ItemReference::option($form->getUuid(), $stepUuid, $name, (string) $value))];
+                }
+            }
+        }
+
+        return [...$items, ...$capacities->sourcedItems($answers)];
+    }
+
+    /**
+     * Places left of one of the form's own items, or null when it has no limit.
+     */
+    public function left(FormInterface $form, ItemReference $item, ?string $excludeSubmission = null): ?int
+    {
+        $capacities = FormCapacities::of($form);
+        if ($item->equals(ItemReference::form($form->getUuid()))) {
+            return $this->formPlacesLeft($form, $capacities, $excludeSubmission);
+        }
+
+        foreach ($capacities->optionItems() as [$stepUuid, $name, $value, $reference]) {
+            if ($reference->equals($item)) {
+                $taken = $this->taken($form, $capacities, $excludeSubmission);
+
+                return max(0, $capacities->placesOf($stepUuid, $name, $value) - ($taken[$stepUuid][$name][$value] ?? 0));
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Places taken per option with places, keyed by item reference: paid and free ones and those held for a payment.
+     *
+     * @return array<string, array{item: ItemReference, capacity: int, taken: int}>
+     */
+    public function optionPlaces(FormInterface $form): array
+    {
+        $capacities = FormCapacities::of($form);
+        if (! $capacities->hasOptionPlaces()) {
+            return [];
+        }
+
+        $taken = $this->taken($form, $capacities);
+        $places = [];
+        foreach ($capacities->optionItems() as [$stepUuid, $name, $value, $reference]) {
+            $places[$reference->value] = [
+                'item' => $reference,
+                'capacity' => $capacities->placesOf($stepUuid, $name, $value),
+                'taken' => $taken[$stepUuid][$name][$value] ?? 0,
+            ];
+        }
+
+        return $places;
+    }
+
+    public function reservationMinutes(): int
+    {
+        return $this->reservationMinutes;
     }
 
     /**
@@ -133,7 +213,7 @@ final readonly class CapacityService
      * @return T
      * @throws CapacityExceeded
      */
-    public function guard(WizardFormInterface $form, array $answers, callable $operation, ?string $excludeSubmission = null): mixed
+    public function guard(FormInterface $form, array $answers, callable $operation, ?string $excludeSubmission = null): mixed
     {
         if (! $this->hasLimits($form)) {
             return $operation();
@@ -147,62 +227,45 @@ final readonly class CapacityService
     }
 
     /**
-     * Places per option value, for choice fields with a capacity on at least one option.
+     * The option places other submissions take: completed ones and those held for a payment.
      *
      * @return array<string, array<string, array<string, int>>>
      */
-    private function optionCapacities(WizardFormInterface $form): array
+    private function taken(FormInterface $form, FormCapacities $capacities, ?string $excludeSubmission = null): array
     {
-        $capacities = [];
-        foreach ($form->getSteps() as $step) {
-            foreach ($step->getStepFields() as $stepField) {
-                $config = $stepField->getField()->getConfig();
-                foreach (\is_array($config['options'] ?? null) ? $config['options'] : [] as $option) {
-                    if (\is_array($option) && \is_scalar($option['value'] ?? null) && is_numeric($option['capacity'] ?? null) && (int) $option['capacity'] >= 0) {
-                        $capacities[$step->getUuid()][$stepField->getField()->getName()][(string) $option['value']] = (int) $option['capacity'];
-                    }
-                }
-            }
-        }
+        return $capacities->count($this->counter->takenAnswers($form->getUuid(), $this->reservedSince(), $excludeSubmission));
+    }
 
-        return $capacities;
+    private function isClosed(FormInterface $form): bool
+    {
+        $openUntil = $form->getAvailabilitySettings()->getOpenUntil();
+
+        return $openUntil !== null && $openUntil < $this->clock->now();
     }
 
     /**
-     * @param array<string, array<string, array<string, int>>> $capacities
-     * @param iterable<array<string, mixed>> $submissions
-     * @return array<string, array<string, array<string, int>>>
+     * Places left under the form's maximum, or null when it has none.
      */
-    private function countOptions(array $capacities, iterable $submissions): array
+    private function formPlacesLeft(FormInterface $form, FormCapacities $capacities, ?string $excludeSubmission = null): ?int
     {
-        $counts = [];
-        foreach ($submissions as $answers) {
-            foreach ($capacities as $stepUuid => $fields) {
-                $stepAnswers = $answers[$stepUuid] ?? null;
-                if (! \is_array($stepAnswers)) {
-                    continue;
-                }
-                foreach (array_keys($fields) as $name) {
-                    $chosen = $stepAnswers[$name] ?? null;
-                    foreach (\is_array($chosen) ? $chosen : [$chosen] as $value) {
-                        if (\is_scalar($value) && isset($fields[$name][(string) $value])) {
-                            $counts[$stepUuid][$name][(string) $value] = ($counts[$stepUuid][$name][(string) $value] ?? 0) + 1;
-                        }
-                    }
-                }
-            }
-        }
+        $max = $form->getAvailabilitySettings()->getMaxRegistrations();
 
-        return $counts;
+        return $max === null ? null : max(0, $max - $this->placesTaken($form, $capacities, $excludeSubmission));
+    }
+
+    /**
+     * The places other submissions hold: one per registration, or the rows they take; counting registrations needs
+     * no answers.
+     */
+    private function placesTaken(FormInterface $form, FormCapacities $capacities, ?string $excludeSubmission = null): int
+    {
+        return $capacities->countsRows()
+            ? $capacities->placesTaken($this->counter->takenAnswers($form->getUuid(), $this->reservedSince(), $excludeSubmission))
+            : $this->counter->countRegistrations($form->getUuid(), $this->reservedSince(), $excludeSubmission);
     }
 
     private function reservedSince(): \DateTimeImmutable
     {
-        return $this->now()->modify(\sprintf('-%d minutes', $this->reservationMinutes));
-    }
-
-    private function now(): \DateTimeImmutable
-    {
-        return $this->clock->now();
+        return $this->clock->now()->modify(\sprintf('-%d minutes', $this->reservationMinutes));
     }
 }

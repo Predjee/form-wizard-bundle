@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Integration\Migration;
+namespace Yiggle\Hive\Tests\Integration\Migration;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
@@ -16,14 +16,16 @@ use Psr\Log\NullLogger;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Yiggle\FormWizardBundle\Migrations\Version20260401000000;
 use Yiggle\FormWizardBundle\Migrations\Version20261125120000;
-use Yiggle\FormWizardBundle\Tests\Kernel\IsolatedKernel;
-use Yiggle\FormWizardBundle\Tests\Kernel\MinimalTestKernel;
+use Yiggle\Hive\Migrations\Version20261215120000;
+use Yiggle\Hive\Tests\Kernel\IsolatedKernel;
+use Yiggle\Hive\Tests\Kernel\MinimalTestKernel;
 
 require_once __DIR__ . '/../../../migrations/Version20260401000000.php';
 require_once __DIR__ . '/../../../migrations/Version20261125120000.php';
+require_once __DIR__ . '/../../../migrations/Version20261215120000.php';
 
 /**
- * The upgrade migration from v0.4.2 to 0.5.0 (FW-800b), on SQLite: data moves, camelCase hosts, re-runs.
+ * The upgrade migration from v0.4.2 to 0.5.0, on SQLite: data moves, camelCase hosts, re-runs.
  */
 final class Version20261125120000Test extends TestCase
 {
@@ -120,7 +122,7 @@ final class Version20261125120000Test extends TestCase
     {
         $this->upgrade();
 
-        self::assertSame($this->mappedColumns(), $this->databaseColumns());
+        self::assertSame($this->mappedColumns(), $this->databaseColumnsAfterLaterMigrations());
     }
 
     public function testCamelCaseColumnsOfTheDefaultNamingStrategyAreRenamed(): void
@@ -160,10 +162,10 @@ final class Version20261125120000Test extends TestCase
 
         $this->upgrade();
 
-        self::assertSame($this->mappedColumns(), $this->databaseColumns());
-        self::assertSame('tr_open', $this->connection->fetchOne('SELECT provider_reference FROM fw_submission_payment'));
-        self::assertSame('https://example.test/form', $this->connection->fetchOne('SELECT return_url FROM fw_submission'));
-        self::assertSame('fixed', $this->connection->fetchOne('SELECT payment_mode FROM fw_form_payment_settings'));
+        self::assertSame($this->mappedColumns(), $this->databaseColumnsAfterLaterMigrations());
+        self::assertSame('tr_open', $this->connection->fetchOne('SELECT provider_reference FROM hive_submission_payment'));
+        self::assertSame('https://example.test/form', $this->connection->fetchOne('SELECT return_url FROM hive_submission'));
+        self::assertSame('online', $this->connection->fetchOne('SELECT payment_mode FROM hive_form_payment_settings'), 'The 0.6 migration moves the 0.4 mode (ADR 025).');
     }
 
     public function testRunningOnTheUpgradedSchemaIsSkipped(): void
@@ -172,6 +174,18 @@ final class Version20261125120000Test extends TestCase
 
         $this->expectException(SkipMigration::class);
         $this->upgrade();
+    }
+
+    /**
+     * The 0.6 migration adds what the mapping holds today.
+     *
+     * @return array<string, list<string>>
+     */
+    private function databaseColumnsAfterLaterMigrations(): array
+    {
+        $this->execute(new Version20261215120000($this->connection, new NullLogger()));
+
+        return $this->databaseColumns();
     }
 
     private function upgrade(): void
@@ -276,7 +290,7 @@ final class Version20261125120000Test extends TestCase
     {
         $tables = [];
         foreach ($this->connection->createSchemaManager()->introspectSchema()->getTables() as $table) {
-            if (str_starts_with($table->getObjectName()->toString(), 'fw_')) {
+            if (str_starts_with($table->getObjectName()->toString(), 'hive_')) {
                 $tables[$table->getObjectName()->toString()] = self::describe($table->getColumns());
             }
         }
@@ -295,7 +309,7 @@ final class Version20261125120000Test extends TestCase
             self::assertInstanceOf(EntityManagerInterface::class, $em);
             $tables = [];
             foreach (new SchemaTool($em)->getSchemaFromMetadata($em->getMetadataFactory()->getAllMetadata())->getTables() as $table) {
-                if (str_starts_with($table->getObjectName()->toString(), 'fw_')) {
+                if (str_starts_with($table->getObjectName()->toString(), 'hive_')) {
                     $tables[$table->getObjectName()->toString()] = self::describe($table->getColumns());
                 }
             }

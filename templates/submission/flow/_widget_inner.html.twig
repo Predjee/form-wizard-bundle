@@ -1,0 +1,37 @@
+{% trans_default_domain 'yiggle_hive' %}
+
+<div class="{{ hive_class('shell') }}">
+    {% if completionStatus|default(null) in ['open', 'pending', 'cancelled', 'failed', 'expired', 'refunded'] %}
+        {% include '@YiggleHive/payment/flow/_payment_result.html.twig' with { hiveForm: hiveForm, completionStatus: completionStatus, retryToken: retryToken } only %}
+    {% elseif unavailable|default(null) %}
+        {% include '@YiggleHive/submission/flow/_unavailable.html.twig' with { hiveForm: hiveForm, reason: unavailable } only %}
+    {% elseif isCompleted %}
+        {% include '@YiggleHive/submission/flow/_success.html.twig' with { hiveForm: hiveForm, formId: formId, receipt: receipt } only %}
+    {% else %}
+        {% form_theme form '@YiggleHive/submission/form/form_theme.html.twig' %}
+
+        {% set cursor = form.vars.cursor|default(null) %}
+        {% set stepsView = form.vars.visible_steps|default({}) %}
+        {% set currentStepName = cursor ? cursor.currentStep : null %}
+        {% set stepIndex = currentStepName and stepsView[currentStepName] is defined ? stepsView[currentStepName].position - 1 : 0 %}
+        {% set stepCount = stepsView|length ?: 1 %}
+        {% set stepConditions = form.vars.step_conditions|default({}) %}
+        {% set stepperSteps = form.vars.steps|default(stepsView)|filter(s => not s.is_skipped or stepConditions[s.name] is defined) %}
+        {% set currentStepEntity = hiveForm.steps|filter(step => step.uuid == currentStepName)|first|default(null) %}
+
+        {% include variantTemplate|default('@YiggleHive/submission/flow/variants/card.html.twig') with {
+            hiveForm: hiveForm,
+            formId: formId,
+            form: form,
+            receipt: receipt,
+            stepIndex: stepIndex,
+            stepCount: stepCount,
+            stepsView: stepsView,
+            stepperSteps: stepperSteps,
+            stepConditions: stepConditions,
+            currentStepEntity: currentStepEntity,
+            showReceipt: showReceipt|default(false),
+            formAction: formAction|default(null)
+        } only %}
+    {% endif %}
+</div>

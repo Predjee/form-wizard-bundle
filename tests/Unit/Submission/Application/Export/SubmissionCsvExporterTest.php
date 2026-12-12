@@ -2,30 +2,32 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\Application\Export;
+namespace Yiggle\Hive\Tests\Unit\Submission\Application\Export;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Export\PaymentStatusExportColumns;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\FormPaymentProfile;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
-use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
-use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptLine;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceipt;
-use Yiggle\FormWizardBundle\Submission\Application\Export\CsvCellSanitizer;
-use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionCsvExporter;
-use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryFormPaymentSettings;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemorySubmissionPayments;
+use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
+use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Form\Domain\Receipt\Receipt;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Payment\Application\Export\PaymentStatusExportColumns;
+use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
+use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Submission\Application\Export\CsvCellSanitizer;
+use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
+use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Payment\InMemorySubmissionPayments;
+use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
+use Yiggle\Hive\Tests\Support\Submission\FieldValueMappers;
 
 final class SubmissionCsvExporterTest extends TestCase
 {
@@ -77,31 +79,27 @@ final class SubmissionCsvExporterTest extends TestCase
             ->expects(self::never())
             ->method('getReceipt');
 
-        $fieldValueMapper = new FieldValueMapper();
+        $fieldValueMapper = FieldValueMappers::core();
 
-        $exporter = new SubmissionCsvExporter($priceCalculator, $fieldValueMapper, $translator, new \Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator());
+        $exporter = new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($priceCalculator), $fieldValueMapper, $translator, new \Yiggle\Hive\Form\Application\Condition\ConditionEvaluator(), new \Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])));
 
-        $field = $this->createConfiguredStub(WizardField::class, [
-            'getName' => 'first_name',
-            'getLabel' => 'First name',
-            'getType' => 'text',
-            'getConfig' => [],
-        ]);
+        $field = new Field();
+        $field->rename('first_name');
+        $field->relabel('First name');
+        $field->changeType('text');
+        $field->configure([]);
 
-        $stepField = $this->createConfiguredStub(WizardStepField::class, [
-            'getField' => $field,
-        ]);
+        $step = new Step('step-1');
+        $step->addStepField(new StepField($step, $field));
 
-        $step = $this->createConfiguredStub(WizardStep::class, [
-            'getUuid' => 'step-1',
-            'getStepFields' => [$stepField],
-        ]);
-
-        $wizard = $this->createConfiguredStub(WizardFormInterface::class, [
+        $form = $this->createConfiguredStub(FormInterface::class, [
             'getSteps' => [$step],
+            'getOrderedSteps' => [$step],
         ]);
 
-        $submission = $this->createConfiguredStub(WizardSubmissionInterface::class, [
+        $submission = $this->createConfiguredStub(SubmissionInterface::class, [
+            'getDefinition' => FormDefinition::of($form),
+            'answeredForm' => $form,
             'getData' => [
                 'step-1' => [
                     'first_name' => 'Michel',
@@ -109,20 +107,21 @@ final class SubmissionCsvExporterTest extends TestCase
             ],
             'getCreatedAt' => new \DateTimeImmutable('2026-04-01 10:00:00'),
             'getUuid' => 'sub-123',
+            'getReference' => 'K7M4-Q2XP',
         ]);
 
-        $headers = $exporter->buildHeaders($wizard);
-        $rows = $exporter->rowsForSubmission($wizard, $submission);
+        $headers = $exporter->buildHeaders($form);
+        $rows = $exporter->rowsForSubmission($form, $submission);
 
         self::assertSame(
-            ['Submission Date', 'Reference ID', 'First name'],
+            ['Submission Date', 'Reference', 'First name'],
             $headers
         );
 
         self::assertCount(1, $rows);
         self::assertSame([
             'Submission Date' => '01-04-2026 10:00',
-            'Reference ID' => 'sub-123',
+            'Reference' => 'K7M4-Q2XP',
             'First name' => 'Michel',
         ], $rows[0]);
         self::assertArrayNotHasKey('Total Paid', $rows[0]);
@@ -132,17 +131,17 @@ final class SubmissionCsvExporterTest extends TestCase
     {
         $translator = $this->createTranslatorStub();
 
-        $receipt = new WizardReceipt(
+        $receipt = new Receipt(
             lines: [
                 new ReceiptLine(
                     label: 'Registration',
-                    amountCents: 1250,
+                    amountMinor: 1250,
                     groupKey: 'participants',
                     groupTitle: 'Participants',
                     itemTitle: '# 1',
                 ),
             ],
-            totalInCents: 1250,
+            totalInMinor: 1250,
         );
 
         $priceCalculator = $this->createMock(PriceCalculatorInterface::class);
@@ -151,38 +150,34 @@ final class SubmissionCsvExporterTest extends TestCase
             ->method('getReceipt')
             ->willReturn($receipt);
 
-        $fieldValueMapper = new FieldValueMapper();
+        $fieldValueMapper = FieldValueMappers::core();
 
-        $field = $this->createConfiguredStub(WizardField::class, [
-            'getName' => 'participants',
-            'getLabel' => 'Participants',
-            'getType' => 'wizard_repeatable_group',
-            'getConfig' => [
-                'rowFields' => [
-                    [
-                        'name' => 'name',
-                        'label' => 'Name',
-                    ],
+        $field = new Field();
+        $field->rename('participants');
+        $field->relabel('Participants');
+        $field->changeType('repeatable_group');
+        $field->configure([
+            'rowFields' => [
+                [
+                    'name' => 'name',
+                    'label' => 'Name',
                 ],
             ],
         ]);
 
-        $stepField = $this->createConfiguredStub(WizardStepField::class, [
-            'getField' => $field,
-        ]);
+        $step = new Step('step-1');
+        $step->addStepField(new StepField($step, $field));
 
-        $step = $this->createConfiguredStub(WizardStep::class, [
-            'getUuid' => 'step-1',
-            'getStepFields' => [$stepField],
-        ]);
-
-        $wizard = $this->createConfiguredStub(WizardFormInterface::class, [
+        $form = $this->createConfiguredStub(FormInterface::class, [
             'getSteps' => [$step],
+            'getOrderedSteps' => [$step],
         ]);
 
-        $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, new CommerceFeature(true, new FormPaymentProfile(InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Required)))));
+        $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, InMemoryFormPaymentSettings::with($form, new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00')));
 
-        $submission = $this->createConfiguredStub(WizardSubmissionInterface::class, [
+        $submission = $this->createConfiguredStub(SubmissionInterface::class, [
+            'getDefinition' => FormDefinition::of($form),
+            'answeredForm' => $form,
             'getStatus' => SubmissionStatus::Completed,
             'getData' => [
                 'step-1' => [
@@ -195,15 +190,16 @@ final class SubmissionCsvExporterTest extends TestCase
             ],
             'getCreatedAt' => new \DateTimeImmutable('2026-04-01 10:00:00'),
             'getUuid' => 'sub-456',
+            'getReference' => 'R2D4-X7YZ',
         ]);
 
-        $headers = $exporter->buildHeaders($wizard);
-        $rows = $exporter->rowsForSubmission($wizard, $submission);
+        $headers = $exporter->buildHeaders($form);
+        $rows = $exporter->rowsForSubmission($form, $submission);
 
         self::assertSame(
             [
                 'Submission Date',
-                'Reference ID',
+                'Reference',
                 'Total Paid',
                 'Total excl. VAT',
                 'VAT',
@@ -217,7 +213,7 @@ final class SubmissionCsvExporterTest extends TestCase
 
         self::assertCount(1, $rows);
         self::assertSame('01-04-2026 10:00', $rows[0]['Submission Date']);
-        self::assertSame('sub-456', $rows[0]['Reference ID']);
+        self::assertSame('R2D4-X7YZ', $rows[0]['Reference']);
         self::assertSame('12,50', $rows[0]['Total Paid']);
         self::assertSame('Completed', $rows[0]['Status']);
         self::assertSame('Anna', $rows[0]['Participants - Name']);
@@ -233,19 +229,21 @@ final class SubmissionCsvExporterTest extends TestCase
             ->expects(self::never())
             ->method('getReceipt');
 
-        $fieldValueMapper = new FieldValueMapper();
+        $fieldValueMapper = FieldValueMappers::core();
 
-        $wizard = $this->createConfiguredStub(WizardFormInterface::class, [
+        $form = $this->createConfiguredStub(FormInterface::class, [
             'getSteps' => [],
         ]);
 
-        $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, new CommerceFeature(true, new FormPaymentProfile(InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Required)))));
+        $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, InMemoryFormPaymentSettings::with($form, new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00')));
 
-        $submission = $this->createConfiguredStub(WizardSubmissionInterface::class, [
+        $submission = $this->createConfiguredStub(SubmissionInterface::class, [
+            'getDefinition' => FormDefinition::of($form),
+            'answeredForm' => $form,
             'getStatus' => SubmissionStatus::AwaitingPayment,
         ]);
 
-        self::assertSame([], $exporter->rowsForSubmission($wizard, $submission));
+        self::assertSame([], $exporter->rowsForSubmission($form, $submission));
     }
 
     public function testItAlsoExportsAfterwardPaymentsWhenCompleted(): void
@@ -256,28 +254,30 @@ final class SubmissionCsvExporterTest extends TestCase
         $priceCalculator
             ->expects(self::once())
             ->method('getReceipt')
-            ->willReturn(new WizardReceipt([], 500));
+            ->willReturn(new Receipt([], 500));
 
-        $fieldValueMapper = new FieldValueMapper();
+        $fieldValueMapper = FieldValueMappers::core();
 
-        $wizard = $this->createConfiguredStub(WizardFormInterface::class, [
+        $form = $this->createConfiguredStub(FormInterface::class, [
             'getSteps' => [],
         ]);
 
-        $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, new CommerceFeature(true, new FormPaymentProfile(InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Afterward)))));
+        $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, InMemoryFormPaymentSettings::with($form, new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00')));
 
-        $submission = $this->createConfiguredStub(WizardSubmissionInterface::class, [
+        $submission = $this->createConfiguredStub(SubmissionInterface::class, [
+            'getDefinition' => FormDefinition::of($form),
+            'answeredForm' => $form,
             'getStatus' => SubmissionStatus::Completed,
             'getData' => [],
             'getCreatedAt' => new \DateTimeImmutable('2026-04-01 10:00:00'),
             'getUuid' => 'sub-789',
         ]);
 
-        $headers = $exporter->buildHeaders($wizard);
-        $rows = $exporter->rowsForSubmission($wizard, $submission);
+        $headers = $exporter->buildHeaders($form);
+        $rows = $exporter->rowsForSubmission($form, $submission);
 
         self::assertSame(
-            ['Submission Date', 'Reference ID', 'Total Paid', 'Total excl. VAT', 'VAT', 'Status', 'Payment status'],
+            ['Submission Date', 'Reference', 'Total Paid', 'Total excl. VAT', 'VAT', 'Status', 'Payment status'],
             $headers
         );
 
@@ -285,10 +285,10 @@ final class SubmissionCsvExporterTest extends TestCase
         self::assertSame('5,00', $rows[0]['Total Paid']);
     }
 
-    private static function commerceExporter(PriceCalculatorInterface $prices, FieldValueMapper $values, TranslatorInterface $translator, CommerceFeature $commerce): SubmissionCsvExporter
+    private static function commerceExporter(PriceCalculatorInterface $prices, FieldValueMapper $values, TranslatorInterface $translator, FormPaymentSettingsRepositoryInterface $settings): SubmissionCsvExporter
     {
-        return new SubmissionCsvExporter($prices, $values, $translator, new \Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator(), commerce: $commerce, columns: [
-            new PaymentStatusExportColumns(new InMemorySubmissionPayments(), $commerce, $translator),
+        return new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($prices), $values, $translator, new \Yiggle\Hive\Form\Application\Condition\ConditionEvaluator(), new \Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])), payments: PaymentProfiles::of($settings), columns: [
+            new PaymentStatusExportColumns(new InMemorySubmissionPayments(), PaymentProfiles::charges($settings), $translator),
         ]);
     }
 
@@ -300,15 +300,15 @@ final class SubmissionCsvExporterTest extends TestCase
             ->method('trans')
             ->willReturnCallback(
                 static fn (string $id, array $parameters = [], ?string $domain = null): string => match ($id) {
-                    'yiggle_form_wizard.submission.csv.date' => 'Submission Date',
-                    'yiggle_form_wizard.submission.csv.reference_id' => 'Reference ID',
-                    'yiggle_form_wizard.submission.csv.total_paid' => 'Total Paid',
-                    'yiggle_form_wizard.submission.csv.total_excl_vat' => 'Total excl. VAT',
-                    'yiggle_form_wizard.submission.csv.vat' => 'VAT',
-                    'yiggle_form_wizard.submission.csv.row_price' => 'Row Price',
-                    'yiggle_form_wizard.submission.csv.status' => 'Status',
-                    'yiggle_form_wizard.commerce.csv.payment_status' => 'Payment status',
-                    'yiggle_form_wizard.submission.status.completed' => 'Completed',
+                    'yiggle_hive.submission.csv.date' => 'Submission Date',
+                    'yiggle_hive.submission.csv.reference' => 'Reference',
+                    'yiggle_hive.submission.csv.total_paid' => 'Total Paid',
+                    'yiggle_hive.submission.csv.total_excl_vat' => 'Total excl. VAT',
+                    'yiggle_hive.submission.csv.vat' => 'VAT',
+                    'yiggle_hive.submission.csv.row_price' => 'Row Price',
+                    'yiggle_hive.submission.csv.status' => 'Status',
+                    'yiggle_hive.commerce.csv.payment_status' => 'Payment status',
+                    'yiggle_hive.submission.status.completed' => 'Completed',
                     default => $id,
                 }
             );

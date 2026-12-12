@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Processing\Infrastructure\Messenger;
+namespace Yiggle\Hive\Processing\Infrastructure\Messenger;
 
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -16,10 +16,10 @@ use Symfony\Component\Messenger\Stamp\TransportMessageIdStamp;
 use Symfony\Component\Messenger\Transport\Receiver\ListableReceiverInterface;
 use Symfony\Component\Messenger\Transport\Receiver\MessageCountAwareInterface;
 use Symfony\Component\Messenger\Transport\Receiver\ReceiverInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Message\SendStatusMail;
-use Yiggle\FormWizardBundle\Processing\Application\Queue\FailedMessage;
-use Yiggle\FormWizardBundle\Processing\Application\Queue\MessageQueueInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission;
+use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
+use Yiggle\Hive\Processing\Application\Queue\FailedMessage;
+use Yiggle\Hive\Processing\Application\Queue\MessageQueueInterface;
+use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
 
 /**
  * Reads the queue and failure transports through the Messenger interfaces, so it works with any transport that supports them.
@@ -32,9 +32,9 @@ final readonly class MessageQueueInspector implements MessageQueueInterface
         #[Autowire(service: 'messenger.receiver_locator')]
         private ContainerInterface $receivers,
         private MessageBusInterface $bus,
-        #[Autowire(param: 'yiggle_form_wizard.processing.queue_transport')]
+        #[Autowire(param: 'yiggle_hive.processing.queue_transport')]
         private string $queueTransport,
-        #[Autowire(param: 'yiggle_form_wizard.processing.failure_transport')]
+        #[Autowire(param: 'yiggle_hive.processing.failure_transport')]
         private string $failureTransport,
         private LoggerInterface $logger = new NullLogger(),
     ) {
@@ -74,7 +74,7 @@ final readonly class MessageQueueInspector implements MessageQueueInterface
 
             return $messages;
         } catch (\Throwable $exception) {
-            $this->logger->warning('Form wizard: could not list failed messages.', [
+            $this->logger->warning('Yiggle Hive: could not list failed messages.', [
                 'exception' => $exception,
             ]);
 
@@ -164,7 +164,7 @@ final readonly class MessageQueueInspector implements MessageQueueInterface
         try {
             return $receiver->getMessageCount();
         } catch (\Throwable $exception) {
-            $this->logger->warning('Form wizard: could not count messages on transport "{transport}".', [
+            $this->logger->warning('Yiggle Hive: could not count messages on transport "{transport}".', [
                 'transport' => $transport,
                 'exception' => $exception,
             ]);

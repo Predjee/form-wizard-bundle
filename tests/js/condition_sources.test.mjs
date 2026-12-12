@@ -48,7 +48,7 @@ test('locates row field and option paths', () => {
 });
 
 test('offers earlier fields of the same row inside a repeatable group', () => {
-  const form = [{ id: 'one', fields: [{ name: 'email', type: 'email' }, { name: 'participants', type: 'wizard_repeatable_group', rowFields: [{ name: 'school', label: 'School', type: 'choice_with_price' }, { name: 'class', type: 'choice_with_price' }] }] }];
+  const form = [{ id: 'one', fields: [{ name: 'email', type: 'email' }, { name: 'participants', type: 'repeatable_group', rowFields: [{ name: 'school', label: 'School', type: 'choice_with_price' }, { name: 'class', type: 'choice_with_price' }] }] }];
   const groups = earlierSources(form, locate('/steps/0/fields/1/rowFields/1/options/0/conditions'));
   assert.deepEqual(groups.map((group) => [Boolean(group.row), group.sources.map((source) => source.key)]), [[false, ['one::email']], [true, ['@row::school']]]);
 });
@@ -85,4 +85,15 @@ test('detects conditions that can never match', () => {
   assert.equal(canNeverMatch({ match: 'all' }, [null, 'missing_field']), true);
   assert.equal(canNeverMatch({ match: 'any' }, [null, 'missing_field']), false);
   assert.equal(canNeverMatch({ match: 'any' }, ['missing_field']), true);
+});
+
+test('a field type with options of its own offers them named in the admin language', () => {
+  const countries = [{ id: 'c', title: 'Where', fields: [{ name: 'country', label: 'Country', type: 'country' }, { name: 'next', type: 'text' }] }];
+  const types = { country: { operators: ['is', 'is_one_of'], values: 'options', choices: ['NL', 'BE'] } };
+  const source = byKey(earlierSources(countries, { step: 0, field: 1 })).get('c::country');
+
+  assert.deepEqual(optionsOf(source, 'options', labels, types.country.choices), [{ value: 'NL', label: 'Netherlands' }, { value: 'BE', label: 'Belgium' }]);
+  const sources = new Map([['c::country', source]]);
+  assert.equal(ruleIssue({ field: { step: 'c', name: 'country' }, operator: 'is_one_of', value: ['BE'] }, sources, types, labels), null);
+  assert.equal(ruleIssue({ field: { step: 'c', name: 'country' }, operator: 'is', value: 'XX' }, sources, types, labels), 'missing_option');
 });

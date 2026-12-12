@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Domain\Mail;
+namespace Yiggle\Hive\Form\Domain\Mail;
 
 /**
  * A customer mail that follows the submission lifecycle, configured per form under its key (see MailSettings).

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Shared\Infrastructure\Sulu;
+namespace Yiggle\Hive\Shared\Infrastructure\Sulu;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\FormWizardBundle\Shared\Application\Check\CheckResult;
-use Yiggle\FormWizardBundle\Shared\Application\Check\SetupCheckInterface;
+use Yiggle\Hive\Shared\Application\Check\CheckResult;
+use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
 
 /**
  * The Sulu admin build contains the admin JavaScript of the bundle.
@@ -20,7 +20,12 @@ final readonly class AdminBuildCheck implements SetupCheckInterface
     /**
      * A view the bundle registers in `assets/admin`; it survives minification as a string.
      */
-    private const string MARKER = 'yiggle_form_wizard.processing_overview';
+    private const string MARKER = 'yiggle_hive.processing_overview';
+
+    /**
+     * The field type of the visual form builder, registered in `assets/admin/form/builder`.
+     */
+    private const string BUILDER_MARKER = 'hive_steps_builder';
 
     private const string FIX = 'Import the bundle in assets/admin/app.js and run bin/adminconsole sulu:admin:update-build.';
 
@@ -30,7 +35,7 @@ final readonly class AdminBuildCheck implements SetupCheckInterface
     public function __construct(
         #[Autowire(param: 'kernel.project_dir')]
         private string $projectDir,
-        #[Autowire(param: 'yiggle_form_wizard.config')]
+        #[Autowire(param: 'yiggle_hive.config')]
         private array $config,
     ) {
     }
@@ -57,6 +62,10 @@ final readonly class AdminBuildCheck implements SetupCheckInterface
 
         if (! str_contains($script, self::MARKER)) {
             return [CheckResult::error(self::LABEL, 'The admin build does not contain the bundle admin. ' . self::FIX)];
+        }
+
+        if (! str_contains($script, self::BUILDER_MARKER)) {
+            return [CheckResult::error(self::LABEL, 'The admin build has no form builder yet. ' . self::FIX)];
         }
 
         return [CheckResult::ok(self::LABEL, 'The admin build contains the bundle admin; rebuild it after a bundle update that changes assets/admin.')];

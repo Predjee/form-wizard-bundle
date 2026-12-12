@@ -1,0 +1,748 @@
+{
+    "lists": {
+        "hive_forms_list": {
+            "fields": [
+                {
+                    "name": "id",
+                    "label": "yiggle_hive.admin.id",
+                    "type": "string",
+                    "visibility": "no",
+                    "sortable": true,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                },
+                {
+                    "name": "title",
+                    "label": "yiggle_hive.form.title",
+                    "type": "string",
+                    "visibility": "yes",
+                    "sortable": true,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                },
+                {
+                    "name": "places",
+                    "label": "yiggle_hive.form.places",
+                    "type": "string",
+                    "visibility": "yes",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                },
+                {
+                    "name": "status",
+                    "label": "yiggle_hive.form.status",
+                    "type": "string",
+                    "visibility": "yes",
+                    "sortable": true,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "shrink"
+                },
+                {
+                    "name": "trashedAt",
+                    "label": "TrashedAt",
+                    "type": "string",
+                    "visibility": "never",
+                    "sortable": true,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                },
+                {
+                    "name": "kind",
+                    "label": "Kind",
+                    "type": "string",
+                    "visibility": "never",
+                    "sortable": true,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                }
+            ],
+            "descriptors": {
+                "id": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\Doctrine\\FieldDescriptor\\DoctrineFieldDescriptor",
+                    "translation": "yiggle_hive.admin.id",
+                    "searchability": "never",
+                    "fieldName": "uuid",
+                    "entityName": "Yiggle\\Hive\\Form\\Domain\\Model\\Form",
+                    "joins": []
+                },
+                "title": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\Doctrine\\FieldDescriptor\\DoctrineFieldDescriptor",
+                    "translation": "yiggle_hive.form.title",
+                    "searchability": "yes",
+                    "fieldName": "title",
+                    "entityName": "Yiggle\\Hive\\Form\\Domain\\Model\\Form",
+                    "joins": []
+                },
+                "places": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\Doctrine\\FieldDescriptor\\DoctrineFieldDescriptor",
+                    "translation": "yiggle_hive.form.places",
+                    "searchability": "never",
+                    "fieldName": "availabilitySettings.maxRegistrations",
+                    "entityName": "Yiggle\\Hive\\Form\\Domain\\Model\\Form",
+                    "joins": []
+                },
+                "status": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\Doctrine\\FieldDescriptor\\DoctrineFieldDescriptor",
+                    "translation": "yiggle_hive.form.status",
+                    "searchability": "never",
+                    "fieldName": "published",
+                    "entityName": "Yiggle\\Hive\\Form\\Domain\\Model\\Form",
+                    "joins": []
+                },
+                "trashedAt": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\Doctrine\\FieldDescriptor\\DoctrineFieldDescriptor",
+                    "translation": "TrashedAt",
+                    "searchability": "never",
+                    "fieldName": "trashedAt",
+                    "entityName": "Yiggle\\Hive\\Form\\Domain\\Model\\Form",
+                    "joins": []
+                },
+                "kind": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\Doctrine\\FieldDescriptor\\DoctrineFieldDescriptor",
+                    "translation": "Kind",
+                    "searchability": "never",
+                    "fieldName": "kind",
+                    "entityName": "Yiggle\\Hive\\Form\\Domain\\Model\\Form",
+                    "joins": []
+                }
+            }
+        },
+        "hive_submissions_list": {
+            "fields": [
+                {
+                    "name": "reference",
+                    "label": "yiggle_hive.submission.reference",
+                    "type": "string",
+                    "visibility": "yes",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                },
+                {
+                    "name": "createdAt",
+                    "label": "yiggle_hive.submission.date",
+                    "type": "datetime",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "date",
+                    "filterTypeParameters": null,
+                    "width": "shrink"
+                },
+                {
+                    "name": "email",
+                    "label": "yiggle_hive.submission.email",
+                    "type": "string",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                },
+                {
+                    "name": "total",
+                    "label": "yiggle_hive.submission.total",
+                    "type": "string",
+                    "visibility": "yes",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "shrink"
+                },
+                {
+                    "name": "status",
+                    "label": "yiggle_hive.submission.status",
+                    "type": "string",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "select",
+                    "filterTypeParameters": {
+                        "options": {
+                            "submitted": "yiggle_hive.submission.filter.status.submitted",
+                            "awaiting_payment": "yiggle_hive.submission.filter.status.awaiting_payment",
+                            "completed": "yiggle_hive.submission.filter.status.completed",
+                            "cancelled": "yiggle_hive.submission.filter.status.cancelled"
+                        }
+                    },
+                    "width": "shrink"
+                },
+                {
+                    "name": "paymentStatus",
+                    "label": "yiggle_hive.submission.payment_status",
+                    "type": "hive_payment_status",
+                    "visibility": "yes",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "shrink"
+                },
+                {
+                    "name": "confirmation",
+                    "label": "yiggle_hive.submission.confirmation.title",
+                    "type": "string",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                },
+                {
+                    "name": "handled",
+                    "label": "yiggle_hive.submission.handled",
+                    "type": "bool",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "boolean",
+                    "filterTypeParameters": null,
+                    "width": "shrink"
+                }
+            ],
+            "descriptors": {
+                "reference": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_hive.submission.reference",
+                    "searchability": "yes",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "createdAt": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_hive.submission.date",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "email": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_hive.submission.email",
+                    "searchability": "yes",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "total": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_hive.submission.total",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "status": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_hive.submission.status",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "paymentStatus": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_hive.submission.payment_status",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "confirmation": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_hive.submission.confirmation.title",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "handled": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_hive.submission.handled",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                }
+            }
+        },
+        "hive_unconfirmed_submissions_list": {
+            "fields": [
+                {
+                    "name": "reference",
+                    "label": "yiggle_hive.processing.columns.reference",
+                    "type": "string",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "shrink"
+                },
+                {
+                    "name": "createdAt",
+                    "label": "yiggle_hive.submission.date",
+                    "type": "datetime",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "shrink"
+                },
+                {
+                    "name": "form",
+                    "label": "yiggle_hive.processing.columns.form",
+                    "type": "string",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                },
+                {
+                    "name": "status",
+                    "label": "yiggle_hive.submission.status",
+                    "type": "string",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "shrink"
+                }
+            ],
+            "descriptors": {
+                "reference": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_hive.processing.columns.reference",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "createdAt": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_hive.submission.date",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "form": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_hive.processing.columns.form",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "status": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_hive.submission.status",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                }
+            }
+        },
+        "hive_failed_messages_list": {
+            "fields": [
+                {
+                    "name": "id",
+                    "label": "yiggle_hive.processing.columns.id",
+                    "type": "string",
+                    "visibility": "yes",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "shrink"
+                },
+                {
+                    "name": "failedAt",
+                    "label": "yiggle_hive.processing.columns.failed_at",
+                    "type": "datetime",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "shrink"
+                },
+                {
+                    "name": "message",
+                    "label": "yiggle_hive.processing.columns.message",
+                    "type": "string",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                },
+                {
+                    "name": "form",
+                    "label": "yiggle_hive.processing.columns.form",
+                    "type": "string",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                },
+                {
+                    "name": "reference",
+                    "label": "yiggle_hive.processing.columns.reference",
+                    "type": "string",
+                    "visibility": "yes",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                },
+                {
+                    "name": "retries",
+                    "label": "yiggle_hive.processing.columns.retries",
+                    "type": "string",
+                    "visibility": "yes",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "shrink"
+                },
+                {
+                    "name": "error",
+                    "label": "yiggle_hive.processing.columns.error",
+                    "type": "string",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                },
+                {
+                    "name": "errorClass",
+                    "label": "yiggle_hive.processing.columns.error_class",
+                    "type": "string",
+                    "visibility": "yes",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                }
+            ],
+            "descriptors": {
+                "id": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_hive.processing.columns.id",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "failedAt": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_hive.processing.columns.failed_at",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "message": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_hive.processing.columns.message",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "form": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_hive.processing.columns.form",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "reference": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_hive.processing.columns.reference",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "retries": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_hive.processing.columns.retries",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "error": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_hive.processing.columns.error",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "errorClass": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_hive.processing.columns.error_class",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                }
+            }
+        }
+    },
+    "forms": {
+        "hive_form_add": {
+            "items": [
+                {
+                    "name": "general",
+                    "kind": "section",
+                    "label": "yiggle_hive.form.settings.add.title",
+                    "description": "yiggle_hive.form.settings.add.info",
+                    "colspan": 12,
+                    "visibleCondition": null,
+                    "disabledCondition": null,
+                    "items": [
+                        {
+                            "name": "title",
+                            "kind": "field",
+                            "label": "yiggle_hive.form.title",
+                            "description": null,
+                            "colspan": 8,
+                            "visibleCondition": null,
+                            "disabledCondition": null,
+                            "type": "text_line",
+                            "required": true,
+                            "defaultType": null,
+                            "options": [],
+                            "types": []
+                        }
+                    ]
+                }
+            ],
+            "schema": []
+        },
+        "hive_form_steps": {
+            "items": [],
+            "schema": []
+        },
+        "hive_discount_code_details": {
+            "items": [
+                {
+                    "name": "code",
+                    "kind": "field",
+                    "label": "yiggle_hive.commerce.discount_codes.code",
+                    "description": "yiggle_hive.commerce.discount_codes.code_info",
+                    "colspan": 6,
+                    "visibleCondition": null,
+                    "disabledCondition": null,
+                    "type": "text_line",
+                    "required": true,
+                    "defaultType": null,
+                    "options": [],
+                    "types": []
+                },
+                {
+                    "name": "type",
+                    "kind": "field",
+                    "label": "yiggle_hive.commerce.discount_codes.type",
+                    "description": null,
+                    "colspan": 12,
+                    "visibleCondition": null,
+                    "disabledCondition": null,
+                    "type": "single_select",
+                    "required": true,
+                    "defaultType": null,
+                    "options": [
+                        {
+                            "name": "display",
+                            "type": "string",
+                            "value": "pills",
+                            "title": null
+                        },
+                        {
+                            "name": "default_value",
+                            "type": "string",
+                            "value": "percentage",
+                            "title": null
+                        },
+                        {
+                            "name": "values",
+                            "type": "collection",
+                            "value": [
+                                {
+                                    "name": "percentage",
+                                    "type": null,
+                                    "value": null,
+                                    "title": "yiggle_hive.commerce.discount_codes.type_percentage"
+                                },
+                                {
+                                    "name": "fixed",
+                                    "type": null,
+                                    "value": null,
+                                    "title": "yiggle_hive.commerce.discount_codes.type_fixed"
+                                }
+                            ],
+                            "title": null
+                        }
+                    ],
+                    "types": []
+                },
+                {
+                    "name": "value",
+                    "kind": "field",
+                    "label": null,
+                    "description": null,
+                    "colspan": 6,
+                    "visibleCondition": null,
+                    "disabledCondition": null,
+                    "type": "hive_discount_amount",
+                    "required": true,
+                    "defaultType": null,
+                    "options": [],
+                    "types": []
+                },
+                {
+                    "name": "validFrom",
+                    "kind": "field",
+                    "label": "yiggle_hive.commerce.discount_codes.valid_from",
+                    "description": null,
+                    "colspan": 6,
+                    "visibleCondition": null,
+                    "disabledCondition": null,
+                    "type": "datetime",
+                    "required": false,
+                    "defaultType": null,
+                    "options": [],
+                    "types": []
+                },
+                {
+                    "name": "validUntil",
+                    "kind": "field",
+                    "label": "yiggle_hive.commerce.discount_codes.valid_until",
+                    "description": null,
+                    "colspan": 6,
+                    "visibleCondition": null,
+                    "disabledCondition": null,
+                    "type": "datetime",
+                    "required": false,
+                    "defaultType": null,
+                    "options": [],
+                    "types": []
+                },
+                {
+                    "name": "maxUses",
+                    "kind": "field",
+                    "label": "yiggle_hive.commerce.discount_codes.max_uses",
+                    "description": "yiggle_hive.commerce.discount_codes.max_uses_info",
+                    "colspan": 6,
+                    "visibleCondition": null,
+                    "disabledCondition": null,
+                    "type": "number",
+                    "required": false,
+                    "defaultType": null,
+                    "options": [
+                        {
+                            "name": "min",
+                            "type": "string",
+                            "value": 1,
+                            "title": null
+                        }
+                    ],
+                    "types": []
+                },
+                {
+                    "name": "forms",
+                    "kind": "field",
+                    "label": "yiggle_hive.commerce.discount_codes.forms",
+                    "description": "yiggle_hive.commerce.discount_codes.forms_info",
+                    "colspan": 12,
+                    "visibleCondition": null,
+                    "disabledCondition": null,
+                    "type": "hive_form_selection",
+                    "required": false,
+                    "defaultType": null,
+                    "options": [
+                        {
+                            "name": "request_parameters",
+                            "type": "collection",
+                            "value": [
+                                {
+                                    "name": "editable",
+                                    "type": null,
+                                    "value": "true",
+                                    "title": null
+                                }
+                            ],
+                            "title": null
+                        }
+                    ],
+                    "types": []
+                },
+                {
+                    "name": "active",
+                    "kind": "field",
+                    "label": "yiggle_hive.commerce.discount_codes.active_switch",
+                    "description": null,
+                    "colspan": 12,
+                    "visibleCondition": null,
+                    "disabledCondition": null,
+                    "type": "checkbox",
+                    "required": false,
+                    "defaultType": null,
+                    "options": [
+                        {
+                            "name": "type",
+                            "type": "string",
+                            "value": "toggler",
+                            "title": null
+                        },
+                        {
+                            "name": "default_value",
+                            "type": "string",
+                            "value": true,
+                            "title": null
+                        }
+                    ],
+                    "types": []
+                }
+            ],
+            "schema": []
+        }
+    }
+}

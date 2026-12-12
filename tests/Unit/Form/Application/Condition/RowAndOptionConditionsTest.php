@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Application\Condition;
+namespace Yiggle\Hive\Tests\Unit\Form\Application\Condition;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 
 final class RowAndOptionConditionsTest extends TestCase
 {
     public function testHiddenRowFieldsAndOptionsAreRemovedPerRow(): void
     {
-        $data = new ConditionEvaluator()->visibleFields($this->wizard(), [
+        $data = new ConditionEvaluator()->visibleFields($this->form(), [
             'step' => [
                 'participants' => [
                     0 => [
@@ -97,18 +97,18 @@ final class RowAndOptionConditionsTest extends TestCase
         ]));
     }
 
-    private function wizard(): WizardForm
+    private function form(): Form
     {
-        $wizard = new WizardForm('form');
-        $step = new WizardStep('step');
-        $wizard->addStep($step);
-        $field = new WizardField('participants-field');
-        $field->setName('participants');
-        $field->setType('wizard_repeatable_group');
-        $field->setConfig($this->participantsConfig());
-        $step->addStepField(new WizardStepField($step, $field));
+        $form = new Form('form');
+        $step = new Step('step');
+        $form->addStep($step);
+        $field = new Field('participants-field');
+        $field->rename('participants');
+        $field->changeType('repeatable_group');
+        $field->configure($this->participantsConfig());
+        $step->addStepField(new StepField($step, $field));
 
-        return $wizard;
+        return $form;
     }
 
     /**

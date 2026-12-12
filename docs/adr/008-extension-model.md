@@ -2,7 +2,9 @@
 
 ## Status
 
-Accepted (2026-11-27)
+Accepted (2026-11-27). Points 1 (the field type contract) and 3 (replaceable models) are amended by
+[ADR 030](030-target-architecture-before-1-0.md): field types are built from parts, and a host keeps own data in
+an entity of its own instead of replacing the form or submission model.
 
 ## Context
 
@@ -31,7 +33,8 @@ and documented in `docs/developer/extending/`.
 
 2. **Autoconfigured interfaces for contributions without a key.** Implementing the interface is enough; its
    `#[AutoconfigureTag]` adds the service to the place that reads them:
-   `WizardFormAdminSectionInterface`, `WizardFormListColumnInterface`, `SubmissionListColumnInterface`,
+   `FormSettingsSectionInterface` ([ADR 016](016-settings-sections-in-php.md)), `WizardFormListColumnInterface`,
+   `SubmissionListColumnInterface`,
    `LifecycleMailTypeProviderInterface` and `PersonalDataSectionInterface`. Interfaces with the same mechanism
    that are `@internal` (for example `SubmittedDataProcessorInterface`, `MailContextProviderInterface`,
    `ProcessingSignalProviderInterface`) are seams between contexts, used by Commerce ([ADR 009](009-forms-core-commerce-optional.md)),
@@ -48,7 +51,9 @@ and documented in `docs/developer/extending/`.
    `.repository` an optional repository service. `YiggleFormWizardBundle::OBJECTS` lists both roots;
    `ResolveTargetEntitiesPass` maps `WizardFormInterface` / `WizardSubmissionInterface` to the configured class,
    and `ReplacedModelMetadataListener` turns the bundle's default entity into a mapped superclass so the host's
-   entity keeps the bundle tables (`fw_forms`, `fw_submission`). Other entities are not replaceable.
+   entity keeps the bundle tables (`hive_forms`, `hive_submission`). Other entities are not replaceable. The bundle
+   maps with attributes; a host maps its own fields in its own style
+   ([ADR 012, amendment "attribute mapping"](012-bundle-owned-migrations.md#amendment-attribute-mapping)).
 
 5. **Template overrides and a class map for markup.** Templates under `templates/<context>/` render semantic
    HTML with stable `yw-*` hook classes. A host styles them through `yiggle_form_wizard.theme.classes`,

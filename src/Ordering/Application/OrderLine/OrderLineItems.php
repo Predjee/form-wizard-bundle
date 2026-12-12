@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Ordering\Application\OrderLine;
+
+use Yiggle\Hive\Ordering\Application\Order\OrderReceipt;
+use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
+use Yiggle\Hive\Submission\Application\Availability\SubmissionItemsInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+
+/**
+ * The items the stored order lines of a submission reserve, so a new payment attempt holds what was ordered even when
+ * the cart has changed since.
+ *
+ * @internal
+ */
+final readonly class OrderLineItems implements SubmissionItemsInterface
+{
+    public function __construct(
+        private OrderRepositoryInterface $orders,
+    ) {
+    }
+
+    #[\Override]
+    public function items(SubmissionInterface $submission): array
+    {
+        $order = $this->orders->findBySubmission($submission);
+        if ($order === null) {
+            return [];
+        }
+
+        $items = [];
+        foreach (OrderReceipt::of($order)->getLines() as $line) {
+            if ($line->itemReference !== null && $line->quantity > 0) {
+                $items[$line->itemReference] = ($items[$line->itemReference] ?? 0) + $line->quantity;
+            }
+        }
+
+        return $items;
+    }
+}

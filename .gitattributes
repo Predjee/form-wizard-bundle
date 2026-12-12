@@ -16,6 +16,7 @@
 /rector.php export-ignore
 /CONTRIBUTING.md export-ignore
 /tools export-ignore
+/.roave-backward-compatibility-check.xml export-ignore
 /deptrac.php export-ignore
 /deptrac.baseline.yaml export-ignore
 /.serena export-ignore

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace <?= $namespace ?>;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\AsPaymentProvider;
+use Yiggle\Hive\Payment\Application\AsPaymentProvider;
+use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
+use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 
 #[AsPaymentProvider(self::ALIAS)]
 final class <?= $class_name ?> implements PaymentProviderInterface
@@ -21,15 +21,15 @@ final class <?= $class_name ?> implements PaymentProviderInterface
 
     /**
      * Create the payment and return the checkout URL. Store the provider's payment id with
-     * $payment->setProviderReference(): the webhook looks the payment up by that reference.
+     * $payment->recordCheckout(): the webhook looks the payment up by that reference.
      * $payment->getSubmission() gives the submission, for a description or metadata.
      */
-    public function startPayment(SubmissionPayment $payment): ?string
+    public function startPayment(SubmissionPaymentInterface $payment): ?string
     {
-        $amountInCents = $payment->getAmountCents();
+        $amountInMinor = $payment->getAmountMinor();
         $currency = $payment->getCurrency();
 
-        throw new \LogicException(sprintf('Create a payment of %d cents in %s and return its checkout URL.', $amountInCents, $currency));
+        throw new \LogicException(sprintf('Create a payment of %d cents in %s and return its checkout URL.', $amountInMinor, $currency));
     }
 
     /**

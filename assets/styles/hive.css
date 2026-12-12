@@ -1,0 +1,1468 @@
+/* ==========================================================================
+   Yiggle Hive – framework-agnostic styles (Bootstrap-safe)
+   Notes:
+   - Everything is scoped to .hive-shell to prevent Bootstrap (or other CSS) from overriding.
+   - Avoids heavy "*" font forcing; only sets font on the shell root.
+   - Adds "reset-proof" button/input styling.
+   ==========================================================================
+
+   Sections, grouped by bounded context. One file on purpose:
+   AssetMapper does not inline CSS @import, so a split would add requests.
+   Cascade layers: unlayered host styles beat every rule here
+   without extra specificity. Tokens live in yiggle.tokens, the scope in
+   yiggle.base, everything else in yiggle.components. Within a layer order
+   matters for equal-specificity rules: append new blocks to their context,
+   do not reorder existing ones.
+   - Shared:     tokens, base scope; standalone pages (last)
+   - Submission: card/layout, progress + stepper, main/aside grid, field grid,
+                 inputs, selection, help + errors, field error states,
+                 row actions, actions + buttons, repeatables, checkbox card,
+                 variants, success/summary
+   - Commerce:   aside/receipt, mobile receipt
+   ========================================================================== */
+
+@layer yiggle.tokens, yiggle.base, yiggle.components;
+
+/* ##########################################################################
+   Shared – tokens and base scope
+   ########################################################################## */
+
+@layer yiggle.tokens {
+    :root {
+        --hive-bg: #f8fafc;
+        --hive-card: #ffffff;
+        --hive-text: #0f172a;
+        --hive-muted: #64748b;
+        --hive-border: #e2e8f0;
+
+        --hive-primary: #a3c644;
+        --hive-primary-dark: #8fb134;
+        --hive-primary-soft: rgba(163, 198, 68, 0.12);
+        --hive-primary-text: #4d7c0f;
+        --hive-on-primary: #0f172a;
+
+        --hive-danger: #be123c;
+        --hive-danger-bg: rgba(190, 18, 60, 0.08);
+        --hive-danger-border: rgba(190, 18, 60, 0.25);
+
+        --hive-radius-xl: 24px;
+        --hive-radius-lg: 16px;
+        --hive-radius-md: 12px;
+
+        --hive-shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.05);
+
+        --hive-gap: 1rem;
+        --hive-radius: 16px;
+        --hive-padding: 1.25rem;
+
+        --hive-target-min: 24px;
+    }
+}
+
+@layer yiggle.base {
+    /* ==========================================================================
+       Base scope
+       ========================================================================== */
+
+    .hive-shell,
+    .hive-shell * {
+        box-sizing: border-box;
+    }
+
+    .hive-shell {
+        font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+        background: var(--hive-bg);
+        padding: 0;
+    }
+
+    .hive-sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+}
+
+@layer yiggle.components {
+    /* ##########################################################################
+       Submission – form shell, steps, fields, actions, summary
+       ########################################################################## */
+
+    /* ==========================================================================
+       Card / layout
+       ========================================================================== */
+
+    .hive-shell .hive-card {
+        max-width: 100%;
+        margin: 0;
+        background: var(--hive-card);
+        display: flex;
+        flex-direction: column;
+    }
+
+    @media (min-width: 1024px) {
+        .hive-shell {
+            padding: 40px 20px;
+        }
+
+        .hive-shell .hive-card {
+            max-width: 1200px;
+            margin: 0 auto;
+            border-radius: var(--hive-radius-xl);
+            box-shadow: var(--hive-shadow-lg);
+            border: 1px solid var(--hive-border);
+            /* clip, not hidden: hidden makes the card a scroll container and stops the sticky receipt. */
+            overflow: clip;
+        }
+
+        .hive-shell .hive-layout.hive-has-receipt .hive-aside {
+            border-bottom-right-radius: var(--hive-radius-xl);
+        }
+
+        .hive-shell .hive-layout.hive-has-receipt .hive-main {
+            border-bottom-left-radius: var(--hive-radius-xl);
+        }
+    }
+
+    .hive-shell .hive-header {
+        padding: 24px 20px;
+        border-bottom: 1px solid var(--hive-border);
+    }
+
+    @media (min-width: 1024px) {
+        .hive-shell .hive-header {
+            padding: 32px 40px;
+        }
+    }
+
+    /* ==========================================================================
+       Progress + stepper
+       ========================================================================== */
+
+    .hive-shell .hive-progress {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-grow: 1;
+        margin-bottom: 20px;
+    }
+
+    .hive-shell .hive-progress-track {
+        flex-grow: 1;
+        display: flex;
+        gap: 4px;
+    }
+
+    .hive-shell .hive-progress-segment {
+        flex: 1;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--hive-border);
+        transition: background 0.3s ease;
+    }
+
+    .hive-shell .hive-progress-segment.is-done {
+        background: var(--hive-primary);
+    }
+
+    .hive-shell .hive-progress-meta {
+        font-weight: 700;
+        font-size: 14px;
+        color: var(--hive-text);
+    }
+
+    .hive-shell .hive-stepper {
+        display: none;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        gap: 32px;
+    }
+
+    @media (min-width: 1024px) {
+        .hive-shell .hive-stepper {
+            display: flex;
+        }
+    }
+
+    .hive-shell .hive-stepper-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--hive-muted);
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .hive-shell .hive-header[hidden],
+    .hive-shell .hive-progress-segment[hidden],
+    .hive-shell .hive-stepper-item[hidden] {
+        display: none;
+    }
+
+    .hive-shell .hive-stepper-item.is-entering {
+        animation: hive-step-enter 0.25s ease-out;
+    }
+
+    @keyframes hive-step-enter {
+        from {
+            opacity: 0;
+            transform: translateY(-4px);
+        }
+    }
+
+    .hive-shell .hive-stepper-dot {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+        border: 2px solid var(--hive-border);
+    }
+
+    .hive-shell .hive-stepper-item.is-current {
+        color: var(--hive-text);
+    }
+
+    .hive-shell .hive-stepper-item.is-current .hive-stepper-dot {
+        border-color: var(--hive-primary);
+        background: var(--hive-primary-soft);
+        color: var(--hive-primary-text);
+    }
+
+    /* ==========================================================================
+       Main/aside grid
+       ========================================================================== */
+
+    .hive-shell .hive-layout {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 1024px) {
+        .hive-shell .hive-layout.hive-has-receipt {
+            grid-template-columns: 1fr 380px;
+        }
+    }
+
+    .hive-shell .hive-main {
+        padding: 24px 20px 100px;
+    }
+
+    @media (min-width: 1024px) {
+        .hive-shell .hive-main {
+            padding: 40px;
+        }
+    }
+
+    .hive-shell .hive-title {
+        margin: 0 0 8px;
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--hive-text);
+    }
+
+    .hive-shell .hive-lead {
+        margin: 0 0 32px;
+        color: var(--hive-muted);
+        line-height: 1.6;
+    }
+
+    /* ==========================================================================
+       Field grid
+       ========================================================================== */
+
+    .hive-shell .hive-field-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        width: 100%;
+    }
+
+    .hive-shell .hive-field[hidden] {
+        display: none;
+    }
+
+    .hive-shell .hive-field {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    @media (min-width: 768px) {
+        .hive-shell .hive-field-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 24px;
+        }
+
+        .hive-shell .hive-field {
+            grid-column: span min(12, var(--hive-col, 12));
+        }
+    }
+
+    .hive-shell .hive-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--hive-text);
+    }
+
+    .hive-shell .hive-required {
+        margin-left: 4px;
+        color: var(--hive-danger);
+        font-weight: 600;
+    }
+
+    .hive-shell .hive-col-1 { --hive-col: 1; }
+    .hive-shell .hive-col-2 { --hive-col: 2; }
+    .hive-shell .hive-col-3 { --hive-col: 3; }
+    .hive-shell .hive-col-4 { --hive-col: 4; }
+    .hive-shell .hive-col-5 { --hive-col: 5; }
+    .hive-shell .hive-col-6 { --hive-col: 6; }
+    .hive-shell .hive-col-7 { --hive-col: 7; }
+    .hive-shell .hive-col-8 { --hive-col: 8; }
+    .hive-shell .hive-col-9 { --hive-col: 9; }
+    .hive-shell .hive-col-10 { --hive-col: 10; }
+    .hive-shell .hive-col-11 { --hive-col: 11; }
+    .hive-shell .hive-col-12 { --hive-col: 12; }
+
+    .hive-shell .hive-fieldset {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        min-width: 0;
+    }
+
+    .hive-shell .hive-legend {
+        float: none;
+        width: 100%;
+        padding: 0;
+    }
+
+    /* ==========================================================================
+       Inputs (Bootstrap-safe)
+       ========================================================================== */
+
+    .hive-shell .hive-input {
+        width: 100%;
+        min-height: 52px;
+        padding: 12px 16px;
+        border-radius: var(--hive-radius-md);
+        border: 1px solid var(--hive-border);
+        background: #fff;
+        font-size: 16px;
+        line-height: 1.25;
+        box-sizing: border-box;
+        appearance: none;
+        -webkit-appearance: none;
+        box-shadow: none;
+        outline: none;
+    }
+
+    .hive-shell .hive-input:focus {
+        border-color: rgba(163, 198, 68, 0.75);
+        box-shadow: 0 0 0 4px rgba(163, 198, 68, 0.14);
+    }
+
+    .hive-shell .hive-input:invalid {
+        box-shadow: none !important;
+    }
+
+    .hive-shell .hive-input--valid {
+        border-color: var(--hive-primary) !important;
+        box-shadow: 0 0 0 4px var(--hive-primary-soft);
+    }
+
+    .hive-shell textarea.hive-input {
+        height: auto;
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .hive-shell select.hive-input {
+        appearance: none;
+        -webkit-appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        background-size: 1.25rem;
+        padding-right: 2.5rem;
+        cursor: pointer;
+        color: var(--hive-text);
+    }
+
+    .hive-shell select.hive-input:invalid,
+    .hive-shell select.hive-input option[value=""] {
+        color: var(--hive-muted);
+    }
+
+    /* ==========================================================================
+       Selection list / cards
+       ========================================================================== */
+
+    .hive-shell .hive-selection-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .hive-shell .hive-selection-cards-container {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+    }
+
+    .hive-shell .hive-selection-card {
+        display: flex;
+        align-items: center;
+        background: var(--hive-card);
+        border: 1px solid var(--hive-border);
+        border-radius: var(--hive-radius-md);
+        padding: 12px 16px;
+        min-height: 52px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        width: 100%;
+        margin: 0;
+    }
+
+    .hive-shell .hive-selection-card:hover {
+        border-color: var(--hive-primary);
+        background: var(--hive-primary-soft);
+    }
+
+    .hive-shell .hive-selection-card:has(.hive-selection-input:checked) {
+        border-color: var(--hive-primary);
+        background: var(--hive-primary-soft);
+        box-shadow: 0 0 0 1px var(--hive-primary);
+    }
+
+    .hive-shell .hive-selection-card .hive-selection-input {
+        width: 20px;
+        height: 20px;
+        margin: 0 14px 0 0;
+        cursor: pointer;
+        accent-color: var(--hive-primary);
+        border: 2px solid var(--hive-border);
+        flex-shrink: 0;
+    }
+
+    .hive-shell .hive-selection-card .hive-selection-label {
+        margin: 0;
+        font-weight: 500;
+        font-size: 16px;
+        color: var(--hive-text);
+        cursor: pointer;
+        line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       Help + errors
+       ========================================================================== */
+
+    .hive-shell .hive-help {
+        margin-top: 6px;
+        font-size: 0.875rem;
+        line-height: 1.3;
+        color: var(--hive-muted);
+    }
+
+    .hive-shell .hive-errors {
+        margin: 6px 0 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .hive-shell .hive-error {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1rem;
+        background: var(--hive-danger-bg);
+        border: 1px solid var(--hive-danger-border);
+        border-radius: var(--hive-radius-md);
+        color: var(--hive-danger);
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    .hive-shell .hive-error-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        background: var(--hive-danger);
+        color: #fff;
+        border-radius: 50%;
+        font-size: 0.75rem;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .hive-shell .hive-errors:empty {
+        display: none;
+    }
+
+    .hive-shell .hive-error-summary {
+        margin: 0 0 1.5rem;
+        padding: 1rem 1.25rem;
+        background: var(--hive-danger-bg);
+        border: 1px solid var(--hive-danger-border);
+        border-radius: var(--hive-radius-md);
+        color: var(--hive-danger);
+    }
+
+    .hive-shell .hive-error-summary-title {
+        margin: 0 0 0.5rem;
+        font-weight: 600;
+    }
+
+    .hive-shell .hive-error-summary-list {
+        margin: 0;
+        padding-left: 1.25rem;
+        font-size: 0.875rem;
+    }
+
+    .hive-shell .hive-error-summary-list a {
+        display: inline-block;
+        min-height: var(--hive-target-min);
+        color: inherit;
+        text-decoration: underline;
+    }
+
+    /* Focus moves here after a step change; only keyboard users need the outline. */
+    .hive-shell [data-hive-step-heading]:focus:not(:focus-visible),
+    .hive-shell .hive-error-summary:focus:not(:focus-visible) {
+        outline: none;
+    }
+
+    /* ==========================================================================
+       Field error states
+       ========================================================================== */
+
+    .hive-shell .hive-field:has(> .hive-errors:not(:empty)) .hive-label,
+    .hive-shell .hive-field:has(> .hive-control + .hive-errors:not(:empty)) .hive-label,
+    .hive-shell .hive-field:has(> .hive-control ~ .hive-errors:not(:empty)) .hive-label {
+        color: var(--hive-danger);
+    }
+
+    .hive-shell .hive-field:has(> .hive-control + .hive-errors:not(:empty)) .hive-input,
+    .hive-shell .hive-field:has(> .hive-control ~ .hive-errors:not(:empty)) .hive-input {
+        border-color: var(--hive-danger) !important;
+    }
+
+    .hive-shell .hive-field:has(> .hive-errors:not(:empty)) .hive-selection-card {
+        border-color: var(--hive-danger) !important;
+        background: var(--hive-danger-bg);
+    }
+
+    .hive-shell .hive-field.hive-field--invalid .hive-label {
+        color: var(--hive-danger);
+    }
+
+    .hive-shell .hive-field.hive-field--invalid .hive-input {
+        border-color: var(--hive-danger) !important;
+        box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.08);
+    }
+
+    .hive-shell .hive-field.hive-field--invalid .hive-selection-card {
+        border-color: var(--hive-danger) !important;
+        background: var(--hive-danger-bg);
+    }
+
+    .hive-shell .hive-field.hive-field--valid .hive-input {
+        border-color: var(--hive-primary) !important;
+        box-shadow: 0 0 0 4px var(--hive-primary-soft);
+    }
+
+    .hive-shell .hive-field.hive-field--valid .hive-selection-card:has(.hive-selection-input:checked) {
+        border-color: var(--hive-primary) !important;
+        background: var(--hive-primary-soft);
+        box-shadow: 0 0 0 1px var(--hive-primary);
+    }
+
+    /* ==========================================================================
+       Row actions: suppress errors on add/remove
+       ========================================================================== */
+
+    .hive-shell turbo-frame[data-row-action="true"] .hive-errors {
+        display: none;
+    }
+
+    .hive-shell turbo-frame[data-row-action="true"] .hive-input,
+    .hive-shell turbo-frame[data-row-action="true"] .hive-field:has(.hive-control + .hive-errors:not(:empty)) .hive-input,
+    .hive-shell turbo-frame[data-row-action="true"] .hive-field:has(.hive-control ~ .hive-errors:not(:empty)) .hive-input {
+        border-color: var(--hive-border) !important;
+    }
+
+    .hive-shell turbo-frame[data-row-action="true"] .hive-label,
+    .hive-shell turbo-frame[data-row-action="true"] .hive-field:has(> .hive-errors:not(:empty)) .hive-label,
+    .hive-shell turbo-frame[data-row-action="true"] .hive-field:has(> .hive-control + .hive-errors:not(:empty)) .hive-label,
+    .hive-shell turbo-frame[data-row-action="true"] .hive-field:has(> .hive-control ~ .hive-errors:not(:empty)) .hive-label {
+        color: var(--hive-text) !important;
+    }
+
+    .hive-shell turbo-frame[data-row-action="true"] .hive-selection-card,
+    .hive-shell turbo-frame[data-row-action="true"] .hive-field .hive-selection-card:has(.hive-errors:not(:empty)) {
+        border-color: var(--hive-border) !important;
+        background: var(--hive-card) !important;
+        box-shadow: none !important;
+    }
+
+    /* ==========================================================================
+       Actions + buttons (Bootstrap-safe)
+       ========================================================================== */
+
+    .hive-shell .hive-actions {
+        margin-top: 32px;
+        padding-top: 24px;
+        border-top: 1px solid var(--hive-border);
+        display: flex;
+        flex-direction: column-reverse;
+        gap: 12px;
+    }
+
+    .hive-shell .hive-actions-left,
+    .hive-shell .hive-actions-right {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .hive-shell .hive-btn {
+        width: 100%;
+        padding: 14px 24px;
+        border-radius: var(--hive-radius-md);
+        font-weight: 700;
+        cursor: pointer;
+        text-align: center;
+        border: 1px solid transparent;
+        transition: background-color 0.2s, border-color 0.2s, transform 0.1s;
+        appearance: none;
+        -webkit-appearance: none;
+        box-shadow: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1.1;
+    }
+
+    .hive-shell .hive-btn:active {
+        transform: translateY(1px);
+    }
+
+    .hive-shell .hive-btn-primary {
+        background: var(--hive-primary);
+        color: var(--hive-on-primary);
+    }
+
+    .hive-shell .hive-btn-primary:hover {
+        background: var(--hive-primary-dark);
+    }
+
+    .hive-shell .hive-btn-secondary {
+        background: #f1f5f9;
+        color: var(--hive-text);
+        border-color: transparent;
+    }
+
+    @media (min-width: 768px) {
+        .hive-shell .hive-actions {
+            flex-direction: row;
+            justify-content: space-between;
+        }
+
+        .hive-shell .hive-actions-left,
+        .hive-shell .hive-actions-right {
+            flex-direction: row;
+            width: auto;
+        }
+
+        .hive-shell .hive-btn {
+            width: auto;
+            min-width: 140px;
+        }
+    }
+
+    .hive-shell .hive-reset-wrapper {
+        text-align: center;
+        margin-top: 24px;
+    }
+
+    .hive-shell .hive-btn-link-muted {
+        min-height: var(--hive-target-min);
+        background: none;
+        border: none;
+        padding: 0;
+        color: var(--hive-muted);
+        font-size: 13px;
+        text-decoration: underline;
+        cursor: pointer;
+        appearance: none;
+        -webkit-appearance: none;
+    }
+
+    .hive-shell .hive-btn-link-muted:hover {
+        color: var(--hive-danger);
+    }
+
+    /* ==========================================================================
+       Repeatable groups
+       ========================================================================== */
+
+    .hive-shell .hive-repeatable-group {
+        display: block;
+        width: 100%;
+    }
+
+    .hive-shell .hive-repeatable-container {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .hive-shell .hive-repeatable-row {
+        background: #fff;
+        border: 1px solid var(--hive-border);
+        border-radius: var(--hive-radius-lg);
+        padding: 16px;
+        box-shadow: 0 1px 0 rgba(0, 0, 0, 0.02);
+    }
+
+    .hive-shell .hive-repeatable-row-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+    }
+
+    .hive-shell .hive-repeatable-row-title {
+        font-weight: 800;
+        color: var(--hive-text);
+        font-size: 14px;
+    }
+
+    .hive-shell .hive-repeatable-row-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .hive-shell .hive-btn-remove,
+    .hive-shell .hive-repeatable-row-actions button {
+        appearance: none;
+        -webkit-appearance: none;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--hive-danger);
+        font-weight: 700;
+        font-size: 14px;
+        padding: 8px 10px;
+        border-radius: var(--hive-radius-md);
+        cursor: pointer;
+        line-height: 1;
+        box-shadow: none;
+    }
+
+    .hive-shell .hive-btn-remove:hover,
+    .hive-shell .hive-repeatable-row-actions button:hover {
+        background: var(--hive-danger-bg);
+        border-color: var(--hive-danger-border);
+    }
+
+    .hive-shell .hive-repeatable-row .hive-field-grid {
+        gap: 16px;
+    }
+
+    @media (min-width: 768px) {
+        .hive-shell .hive-repeatable-row .hive-field-grid {
+            gap: 20px;
+        }
+    }
+
+    .hive-shell .hive-repeatable-actions {
+        margin-top: 14px;
+    }
+
+    .hive-shell .hive-btn-add,
+    .hive-shell .hive-repeatable-actions button,
+    .hive-shell .hive-repeatable-actions input[type="submit"],
+    .hive-shell .hive-repeatable-actions input[type="button"] {
+        appearance: none;
+        -webkit-appearance: none;
+        border: 1px solid var(--hive-border);
+        background: #fff;
+        color: var(--hive-text);
+        font-weight: 800;
+        border-radius: var(--hive-radius-md);
+        padding: 12px 14px;
+        cursor: pointer;
+        transition: background-color 0.2s, border-color 0.2s, transform 0.1s;
+        width: 100%;
+        text-align: center;
+        box-shadow: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1.1;
+    }
+
+    .hive-shell .hive-btn-add:active,
+    .hive-shell .hive-repeatable-actions button:active,
+    .hive-shell .hive-repeatable-actions input[type="submit"]:active,
+    .hive-shell .hive-repeatable-actions input[type="button"]:active {
+        transform: translateY(1px);
+    }
+
+    .hive-shell .hive-btn-add:hover,
+    .hive-shell .hive-repeatable-actions button:hover,
+    .hive-shell .hive-repeatable-actions input[type="submit"]:hover,
+    .hive-shell .hive-repeatable-actions input[type="button"]:hover {
+        background: #f8fafc;
+        border-color: rgba(226, 232, 240, 0.9);
+    }
+
+    @media (min-width: 768px) {
+        .hive-shell .hive-btn-add,
+        .hive-shell .hive-repeatable-actions button,
+        .hive-shell .hive-repeatable-actions input[type="submit"],
+        .hive-shell .hive-repeatable-actions input[type="button"] {
+            width: auto;
+            min-width: 200px;
+        }
+    }
+
+    /* Error coloring inside repeatables (framework overrides) */
+    .hive-shell .hive-repeatable-row .form-error-message,
+    .hive-shell .hive-repeatable-row .invalid-feedback,
+    .hive-shell .hive-repeatable-row ul li {
+        color: var(--hive-danger);
+    }
+
+    /* ==========================================================================
+       Checkbox card
+       ========================================================================== */
+
+    .hive-shell .hive-checkbox-card {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 14px;
+        border: 1px solid var(--hive-border);
+        border-radius: var(--hive-radius-md);
+        background: #fff;
+    }
+
+    .hive-shell .hive-checkbox-label {
+        font-weight: 700;
+        color: var(--hive-text);
+        cursor: pointer;
+    }
+
+    /* ==========================================================================
+       Variants: inline + minimal
+       ========================================================================== */
+
+    .hive-shell .hive-variant-inline {
+        background: transparent;
+    }
+
+    .hive-shell .hive-inline {
+        max-width: 100%;
+        margin: 0;
+        background: transparent;
+    }
+
+    @media (min-width: 1024px) {
+        .hive-shell .hive-inline {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+    }
+
+    .hive-shell .hive-inline__body {
+        padding: 24px 20px 60px;
+    }
+
+    @media (min-width: 1024px) {
+        .hive-shell .hive-inline__body {
+            padding: 32px 40px 80px;
+        }
+    }
+
+    .hive-shell .hive-inline__receipt {
+        margin-top: 24px;
+        padding-top: 24px;
+        border-top: 1px solid var(--hive-border);
+    }
+
+    .hive-shell .hive-inline__actions {
+        margin-top: 1rem;
+    }
+
+    .hive-shell .hive-minimal {
+        max-width: 100%;
+        margin: 0;
+        background: transparent;
+    }
+
+    @media (min-width: 1024px) {
+        .hive-shell .hive-minimal {
+            max-width: 680px;
+            margin: 0 auto;
+        }
+    }
+
+    .hive-shell .hive-minimal__actions {
+        margin-top: 24px;
+    }
+
+    /* ==========================================================================
+       Success / summary
+       ========================================================================== */
+
+    .hive-shell .hive-success-card {
+        background: #fff;
+        border-radius: 20px;
+        padding: 3rem;
+        margin: 2rem auto;
+        max-width: 900px;
+        border: 1px solid #eee;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+
+    .hive-shell .hive-success-actions {
+        display: flex;
+        justify-content: center;
+        margin-top: 2rem;
+    }
+
+    .hive-shell .hive-success-actions .hive-btn,
+    .hive-shell .hive-success-actions sulu-link {
+        width: auto !important;
+        display: inline-flex !important;
+        min-width: 200px;
+    }
+
+    .hive-shell .hive-summary-body {
+        margin-top: 24px;
+        display: grid;
+        gap: 18px;
+    }
+
+    .hive-shell .hive-summary-section {
+        border: 1px solid var(--hive-border);
+        border-radius: var(--hive-radius-lg);
+        background: #fff;
+        padding: 16px;
+    }
+
+    .hive-shell .hive-summary-list {
+        margin: 0;
+    }
+
+    .hive-shell .hive-summary-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 16px;
+        align-items: baseline;
+        padding: 10px 0;
+        border-top: 1px solid rgba(226, 232, 240, 0.8);
+    }
+
+    .hive-shell .hive-summary-row:first-child {
+        border-top: 0;
+        padding-top: 0;
+    }
+
+    .hive-shell .hive-summary-row dt {
+        margin: 0;
+        font-weight: 700;
+        color: var(--hive-text);
+    }
+
+    .hive-shell .hive-summary-row dd {
+        margin: 0;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        color: var(--hive-text);
+    }
+
+    .hive-shell .hive-summary-group-title {
+        margin: 0 0 12px;
+        font-size: 16px;
+        font-weight: 900;
+        color: var(--hive-text);
+    }
+
+    .hive-shell .hive-summary-item {
+        padding-top: 12px;
+        margin-top: 12px;
+        border-top: 1px solid rgba(226, 232, 240, 0.8);
+    }
+
+    .hive-shell .hive-summary-item:first-of-type {
+        border-top: 0;
+        margin-top: 0;
+        padding-top: 0;
+    }
+
+    .hive-shell .hive-summary-item-label {
+        margin: 0 0 10px;
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--hive-text);
+    }
+
+    .hive-shell .hive-summary-item-details {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .hive-shell .hive-summary-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--hive-text);
+    }
+
+    .hive-shell .hive-summary-badge strong {
+        font-weight: 900;
+    }
+
+    .hive-shell .hive-summary-badge .hive-summary-price {
+        color: var(--hive-muted);
+        font-weight: 800;
+    }
+
+    /* ==========================================================================
+       File upload
+       ========================================================================== */
+
+    .hive-shell .hive-file-remove {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: var(--hive-target-min);
+        cursor: pointer;
+    }
+
+    /* ==========================================================================
+       Reduced motion
+       ========================================================================== */
+
+    @media (prefers-reduced-motion: reduce) {
+        .hive-shell .hive-progress-segment,
+        .hive-shell .hive-selection-card,
+        .hive-shell .hive-btn,
+        .hive-shell .hive-btn-add,
+        .hive-shell .hive-repeatable-actions button,
+        .hive-shell .hive-repeatable-actions input[type="submit"],
+        .hive-shell .hive-repeatable-actions input[type="button"] {
+            transition: none;
+        }
+
+        .hive-shell .hive-btn:active,
+        .hive-shell .hive-btn-add:active,
+        .hive-shell .hive-repeatable-actions button:active,
+        .hive-shell .hive-repeatable-actions input[type="submit"]:active,
+        .hive-shell .hive-repeatable-actions input[type="button"]:active {
+            transform: none;
+        }
+
+        .hive-shell .hive-stepper-item.is-entering {
+            animation: none;
+        }
+    }
+
+    /* ##########################################################################
+       Commerce – receipt (only rendered when commerce is enabled)
+       ########################################################################## */
+
+    /* ==========================================================================
+       Aside / receipt
+       ========================================================================== */
+
+    .hive-shell .hive-aside {
+        display: none;
+        background: #fcfcfd;
+        border-left: 1px solid var(--hive-border);
+        padding: 40px 32px;
+    }
+
+    @media (min-width: 1024px) {
+        .hive-shell .hive-aside {
+            display: block;
+        }
+    }
+
+    .hive-shell .hive-aside-card {
+        position: sticky;
+        top: 40px;
+    }
+
+    .hive-shell .hive-receipt-lines {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .hive-shell .hive-receipt-title {
+        font-size: 12px;
+        text-transform: uppercase;
+        font-weight: 700;
+        color: var(--hive-muted);
+        margin-bottom: 24px;
+    }
+
+    .hive-shell .hive-receipt-line {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 12px;
+        font-size: 15px;
+    }
+
+    .hive-shell .hive-aside .hive-receipt-line {
+        margin-bottom: 10px;
+        font-size: 14px;
+    }
+
+    .hive-shell .hive-receipt-line > div:last-child,
+    .hive-shell .hive-receipt-total-value,
+    .hive-shell .hive-mobile-total-value {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .hive-shell .hive-receipt-vat {
+        margin: 0 0 0.75rem;
+        color: var(--hive-muted);
+    }
+
+    .hive-shell .hive-receipt-vat .hive-receipt-line {
+        margin-bottom: 4px;
+        font-size: 13px;
+    }
+
+    .hive-shell .hive-receipt-vat dt,
+    .hive-shell .hive-receipt-vat dd {
+        margin: 0;
+    }
+
+    .hive-shell .hive-receipt-vat dd {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .hive-shell .hive-receipt-line small {
+        display: block;
+        margin-top: 2px;
+        color: var(--hive-muted);
+        font-size: 12px;
+        line-height: 1.3;
+    }
+
+    .hive-shell .hive-receipt > .hive-receipt-lines {
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--hive-border);
+    }
+
+    .hive-shell .hive-receipt-total {
+        margin-top: 24px;
+        padding-top: 24px;
+        border-top: 2px solid var(--hive-border);
+        display: flex;
+        justify-content: space-between;
+        font-weight: 800;
+        font-size: 18px;
+    }
+
+    /* Equal-width digits keep the receipt from shifting when a stream updates an amount. */
+    .hive-shell .hive-receipt,
+    .hive-shell .hive-receipt-total-value {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .hive-shell .hive-receipt-group {
+        margin-top: 1rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--hive-border);
+    }
+
+    .hive-shell .hive-receipt-group-title {
+        font-weight: 700;
+        font-size: 14px;
+        margin: 0 0 0.5rem;
+    }
+
+    .hive-shell .hive-receipt-group-item {
+        margin: 0.25rem 0 0.5rem;
+    }
+
+    .hive-shell .hive-receipt-group-item-title {
+        opacity: 0.85;
+        font-weight: 600;
+        font-size: 13px;
+        margin: 0.5rem 0 0.25rem;
+    }
+
+    .hive-shell .hive-receipt-group .hive-receipt-lines {
+        margin-top: 0.25rem;
+        padding-left: 0;
+    }
+
+    .hive-shell .hive-receipt-line-description {
+        display: block;
+        color: var(--hive-muted);
+    }
+
+    /* ==========================================================================
+       Order summary: also outside the shell, on the payment retry page
+       ========================================================================== */
+
+    .hive-order-summary {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .hive-order-summary .hive-receipt-lines {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .hive-order-summary .hive-receipt-line,
+    .hive-order-summary .hive-receipt-total {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+    }
+
+    .hive-order-summary .hive-receipt-vat dt,
+    .hive-order-summary .hive-receipt-vat dd {
+        margin: 0;
+    }
+
+    .hive-order-summary-discount {
+        color: var(--hive-primary-text);
+    }
+
+    .hive-order-summary-note {
+        margin: 0 0 0.75rem;
+        color: var(--hive-muted);
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
+    .hive-order-summary-notices {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+
+    .hive-order-summary-notice {
+        margin: 0;
+        padding: 10px 12px;
+        border: 1px solid var(--hive-border);
+        border-radius: var(--hive-radius-md);
+        background: var(--hive-bg);
+        color: var(--hive-text);
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    .hive-order-summary-notice-blocking {
+        border-color: var(--hive-danger-border);
+        background: var(--hive-danger-bg);
+        color: var(--hive-danger);
+    }
+
+    .hive-order-summary-notice:focus-visible {
+        outline: 2px solid var(--hive-primary);
+        outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       Mobile receipt
+       ========================================================================== */
+
+    .hive-shell .hive-receipt-mobile {
+        display: block;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1000;
+        background: #ffffff;
+        border-top: 1px solid var(--hive-border);
+        box-shadow: 0 -10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    @media (min-width: 1024px) {
+        .hive-shell .hive-receipt-mobile {
+            display: none;
+        }
+    }
+
+    .hive-shell .hive-mobile-header {
+        padding: 16px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        user-select: none;
+        list-style: none;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--hive-muted);
+    }
+
+    .hive-shell .hive-mobile-header::-webkit-details-marker {
+        display: none;
+    }
+
+    .hive-shell .hive-mobile-header .hive-receipt-total-value {
+        font-size: 16px;
+        color: var(--hive-primary-text);
+    }
+
+    .hive-shell .hive-mobile-body {
+        max-height: 65vh;
+        overflow-y: auto;
+        padding: 0 20px 24px;
+    }
+
+    .hive-shell .hive-mobile-body .hive-receipt {
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+    }
+
+    .hive-shell .hive-mobile-line {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        padding: 12px 0;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 14px;
+    }
+
+    .hive-shell .hive-mobile-line span:first-child {
+        color: var(--hive-text);
+    }
+
+    .hive-shell .hive-mobile-line small {
+        display: block;
+        color: var(--hive-muted);
+        font-size: 12px;
+        margin-top: 2px;
+    }
+
+    .hive-shell .hive-mobile-group-title {
+        margin-top: 20px;
+        padding-bottom: 8px;
+        font-weight: 700;
+        font-size: 15px;
+        border-bottom: 2px solid #f1f5f9;
+    }
+
+    .hive-shell .hive-mobile-item-title {
+        margin-top: 12px;
+        font-weight: 600;
+        font-size: 13px;
+        color: var(--hive-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+    }
+
+    .hive-shell .hive-mobile-body::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .hive-shell .hive-mobile-body::-webkit-scrollbar-thumb {
+        background: #e2e8f0;
+        border-radius: 10px;
+    }
+
+    /* ##########################################################################
+       Shared – standalone pages
+       ########################################################################## */
+
+    /* ==========================================================================
+       Standalone pages (payment result / retry)
+       ========================================================================== */
+
+    .hive-page {
+        padding: 32px 16px;
+        background: var(--hive-bg);
+        color: var(--hive-text);
+        font-family: system-ui, sans-serif;
+    }
+
+    .hive-page-card {
+        max-width: 480px;
+        margin: 0 auto;
+        padding: 32px;
+        background: var(--hive-card);
+        border: 1px solid var(--hive-border);
+        border-radius: var(--hive-radius-lg);
+    }
+
+    .hive-page-title {
+        margin: 0 0 16px;
+        font-size: 22px;
+    }
+
+    .hive-page-amount {
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .hive-alert-error {
+        color: var(--hive-danger);
+    }
+
+    .hive-preview-banner {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        max-width: 960px;
+        margin: 0 auto 24px;
+        padding: 12px 16px;
+        background: #fef3c7;
+        color: #78350f;
+        border: 1px solid #fcd34d;
+        border-radius: var(--hive-radius-md);
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .hive-preview-banner strong {
+        margin-right: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+}

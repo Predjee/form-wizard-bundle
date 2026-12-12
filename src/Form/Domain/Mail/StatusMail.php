@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Domain\Mail;
+namespace Yiggle\Hive\Form\Domain\Mail;
 
 /**
- * @api
+ * @internal
  */
 final readonly class StatusMail
 {
