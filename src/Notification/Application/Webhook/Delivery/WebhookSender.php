@@ -12,6 +12,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Yiggle\Hive\Form\Domain\Webhook\Webhook;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookUrlPolicy;
+use Yiggle\Hive\Notification\Application\Webhook\Payload\WebhookPayloadBuilder;
 
 /**
  * Posts a signed payload to a webhook. Real deliveries and test messages both go through here, so they share the
@@ -56,7 +57,7 @@ final readonly class WebhookSender
                 'max_redirects' => 0,
                 'headers' => [
                     'Content-Type' => 'application/json',
-                    'User-Agent' => 'yiggle-hive-webhook/1',
+                    'User-Agent' => 'yiggle-hive-webhook/' . WebhookPayloadBuilder::VERSION,
                     'X-Hive-Event' => $event->value,
                     'X-Hive-Delivery' => $deliveryId,
                     self::SIGNATURE_HEADER => self::sign($webhook->secret, $timestamp, $body),

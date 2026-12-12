@@ -66,7 +66,7 @@ A `POST` with `Content-Type: application/json` and these headers:
 
 ```json
 {
-    "version": 1,
+    "version": 2,
     "id": "4f1c…",
     "event": "submission.completed",
     "occurredAt": "2026-11-23T20:15:00+01:00",

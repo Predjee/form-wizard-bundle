@@ -352,7 +352,7 @@ dashboard. A pay-later link in a mail sent before the upgrade leads to a 404.
 | Test payment | `/_wizard/fake-payment/{reference}`, `fw_fake_payment` | `/_hive/fake-payment/{reference}`, `hive_fake_payment` |
 | URL parameters | `fw_submission`, `fw_wizard_id`, `fw_sig` | `hive_submission`, `hive_form_id`, `hive_sig` |
 | Webhook headers | `X-Form-Wizard-Signature`, `-Event`, `-Delivery`, `-Test` | `X-Hive-Signature`, `-Event`, `-Delivery`, `-Test` |
-| Webhook user agent | `yiggle-form-wizard-webhook/1` | `yiggle-hive-webhook/1` |
+| Webhook user agent | `yiggle-form-wizard-webhook/1` | `yiggle-hive-webhook/2` |
 | Form theme blocks | `wizard_flow`, `dynamic_wizard_step`, `wizard_navigator`, `wizard_content_block`, `wizard_file_upload`, `wizard_repeatable_group`, `wizard_repeatable_row` | `hive_flow`, `hive_step`, `hive_navigator`, `hive_content_block`, `hive_file_upload`, `hive_repeatable_group`, `hive_repeatable_row` |
 | Theme helper blocks | `yw_width`, `yw_describedby`, `yw_condition_row_attributes` | `hive_width`, `hive_describedby`, `hive_condition_row_attributes` |
 | Posted field names | `wizard_flow[…]`, `_wizard_id` | `hive_flow[…]`, `_hive_form_id` |

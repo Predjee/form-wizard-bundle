@@ -23,7 +23,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  */
 final readonly class WebhookPayloadBuilder
 {
-    public const int VERSION = 1;
+    public const int VERSION = 2;
 
     /**
      * @param iterable<WebhookPayloadContributorInterface> $contributors
