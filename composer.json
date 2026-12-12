@@ -12,11 +12,11 @@
     "form-builder",
     "mollie"
   ],
-  "homepage": "https://github.com/Predjee/form-wizard-bundle",
+  "homepage": "https://github.com/Predjee/hive-bundle",
   "support": {
-    "issues": "https://github.com/Predjee/form-wizard-bundle/issues",
-    "source": "https://github.com/Predjee/form-wizard-bundle",
-    "docs": "https://github.com/Predjee/form-wizard-bundle/blob/main/docs/README.md"
+    "issues": "https://github.com/Predjee/hive-bundle/issues",
+    "source": "https://github.com/Predjee/hive-bundle",
+    "docs": "https://github.com/Predjee/hive-bundle/blob/main/docs/README.md"
   },
   "autoload": {
     "psr-4": {

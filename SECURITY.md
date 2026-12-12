@@ -11,7 +11,7 @@
 ## Reporting a vulnerability
 
 Please do not open a public issue. Report it privately through
-[GitHub's private vulnerability reporting](https://github.com/Predjee/form-wizard-bundle/security/advisories/new)
+[GitHub's private vulnerability reporting](https://github.com/Predjee/hive-bundle/security/advisories/new)
 with the affected version, the steps to reproduce and the impact you expect.
 
 - You get an answer within 3 working days.
