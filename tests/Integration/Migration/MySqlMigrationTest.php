@@ -12,6 +12,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpKernel\KernelInterface;
+use Yiggle\Hive\Migrations\Version20261215120000;
 use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Tests\Kernel\IsolatedKernel;
 use Yiggle\Hive\Tests\Kernel\MinimalTestKernel;
@@ -26,6 +27,8 @@ use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
  */
 final class MySqlMigrationTest extends TestCase
 {
+    private const string PAID_FORM = '01a237a9-5b36-72e6-a28d-a953996d033c';
+
     private const string ANSWERED_STEP = '0192e7a0-0000-7000-8000-00000000a002';
 
     private Connection $connection;
@@ -96,7 +99,7 @@ final class MySqlMigrationTest extends TestCase
     {
         MigrationDatabase::load($this->connection, MigrationDatabase::V050);
         $tables = MigrationDatabase::bundleTables($this->connection, 'fw_');
-        $before = self::withRenamedFieldTypes(self::withoutEnabledFlag(self::withPaymentModesOf025(MigrationDatabase::rows($this->connection, $tables))));
+        $before = $this->withTaxCategoriesAndChips(self::withRenamedFieldTypes(self::withoutEnabledFlag(self::withPaymentModesOf025(MigrationDatabase::rows($this->connection, $tables)))));
         $grants = $this->keyValue("SELECT CONCAT(idRoles, ' ', context), permissions FROM se_permissions WHERE context LIKE 'yiggle.%'");
         $references = $this->keyValue('SELECT id, resourceKey FROM re_references');
 
@@ -162,6 +165,54 @@ final class MySqlMigrationTest extends TestCase
         ksort($grantsAfter);
         self::assertSame($this->expectedGrants($grants), $grantsAfter);
         self::assertSame(array_map(static fn (string $key): string => str_replace('fw_forms', 'hive_forms', $key), $references), $this->keyValue('SELECT id, resourceKey FROM re_references'));
+
+        self::assertSame(
+            ['1 hive_forms yiggle.hive.forms', '2 pages '],
+            $this->connection->fetchFirstColumn("SELECT CONCAT(id, ' ', resourceKey, ' ', COALESCE(resourceSecurityContext, '')) FROM ac_activities ORDER BY id"),
+        );
+        self::assertSame(['hive_forms yiggle.hive.forms'], $this->connection->fetchFirstColumn("SELECT CONCAT(resourceKey, ' ', resourceSecurityContext) FROM tr_trash_items"));
+        self::assertSame(
+            ['reduced', 'true', 'standard'],
+            $this->connection->fetchFirstColumn("SELECT JSON_UNQUOTE(JSON_EXTRACT(config, path)) FROM hive_fields, (SELECT '$.taxCategory' AS path UNION ALL SELECT '$.pricesExcludeTax') AS paths WHERE name IN ('insurance', 'lunch') AND JSON_EXTRACT(config, path) IS NOT NULL ORDER BY name, path DESC"),
+        );
+        self::assertStringContainsString('data-hive-variable="name"', (string) $this->connection->fetchOne('SELECT mail_text_admin FROM hive_forms WHERE uuid = ?', [self::PAID_FORM]));
+        self::assertSame(['Yiggle\\Hive\\Form\\Domain\\Model\\Form'], $this->connection->fetchFirstColumn('SELECT entityClass FROM se_access_controls'));
+    }
+
+    /**
+     * What 0.6 rewrites in the rows an editor of 0.5.0 saved: VAT rates become tax categories and variable chips
+     * take the new attribute. JSON goes through MySQL, so both sides share its key order.
+     *
+     * @param array<string, list<array<string, mixed>>> $rows
+     * @return array<string, list<array<string, mixed>>>
+     */
+    private function withTaxCategoriesAndChips(array $rows): array
+    {
+        $fields = array_map(function (array $row): array {
+            $config = json_decode((string) $row['config'], true, flags: \JSON_THROW_ON_ERROR);
+            if (! \is_array($config) || ! str_contains((string) $row['config'], 'vatRate')) {
+                return $row;
+            }
+            $rewritten = json_encode(Version20261215120000::taxSettings($config), \JSON_PRESERVE_ZERO_FRACTION | \JSON_THROW_ON_ERROR);
+
+            return [
+                ...$row,
+                'config' => $this->connection->fetchOne('SELECT CAST(? AS JSON)', [$rewritten]),
+            ];
+        }, $rows['fw_fields'] ?? []);
+        $forms = array_map(static fn (array $row): array => array_map(
+            static fn (mixed $value): mixed => \is_string($value) ? str_replace('data-fw-variable', 'data-hive-variable', $value) : $value,
+            $row,
+        ), $rows['fw_forms'] ?? []);
+        foreach ([
+            'fw_fields' => $fields,
+            'fw_forms' => $forms,
+        ] as $table => $tableRows) {
+            usort($tableRows, static fn (array $a, array $b): int => serialize($a) <=> serialize($b));
+            $rows[$table] = $tableRows;
+        }
+
+        return $rows;
     }
 
     /**

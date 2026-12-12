@@ -4,7 +4,9 @@
 -- provider, discount codes, capacity, closing date, retention, webhook) with one registration per payment
 -- status, and a trashed form with a submission. Two states were set by hand: one submission still queued
 -- ("submitted") and one handled by an editor. The generator carries a range fix, without which
--- 0.5.0 cannot submit a quantity field. se_permissions and re_references stand in for the Sulu host tables.
+-- 0.5.0 cannot submit a quantity field. se_permissions, re_references, se_access_controls, ac_activities and
+-- tr_trash_items stand in for the Sulu host tables. The last block sets by hand what an editor of 0.5.0 saves through
+-- its admin: VAT rates on price fields and variable chips in mail texts.
 -- Collation: the server default utf8mb4_0900_ai_ci is replaced by utf8mb4_unicode_ci, so MariaDB loads it.
 
 CREATE TABLE `fw_discount_codes` (
@@ -1550,3 +1552,34 @@ INSERT INTO `se_permissions` VALUES (3,'yiggle.dynamic_form_wizard',64,2);
 INSERT INTO `se_permissions` VALUES (4,'yiggle.dynamic_form_wizard',16,3);
 INSERT INTO `se_permissions` VALUES (5,'yiggle.dynamic_form_wizard',0,4);
 INSERT INTO `se_permissions` VALUES (6,'yiggle.dynamic_form_wizard_submissions',0,4);
+
+CREATE TABLE `se_access_controls` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `permissions` smallint NOT NULL,
+  `entityId` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `entityClass` varchar(191) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `idRoles` int NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `se_access_controls` VALUES (1,120,'01a237a9-5b36-72e6-a28d-a953996d033c','Yiggle\\FormWizardBundle\\Form\\Domain\\Model\\WizardForm',2);
+CREATE TABLE `ac_activities` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `resourceKey` varchar(191) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `resourceId` varchar(191) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `resourceSecurityContext` varchar(191) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `ac_activities` VALUES (1,'fw_forms','01a237a9-5b36-72e6-a28d-a953996d033c','yiggle.dynamic_form_wizard');
+INSERT INTO `ac_activities` VALUES (2,'pages','home',NULL);
+CREATE TABLE `tr_trash_items` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `resourceKey` varchar(191) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `resourceId` varchar(191) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `resourceSecurityContext` varchar(191) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+INSERT INTO `tr_trash_items` VALUES (1,'fw_forms','01a237a9-5bd4-7ef1-914f-3176a97b60aa','yiggle.dynamic_form_wizard');
+
+UPDATE `fw_fields` SET `config` = '{\"price\": 4.5, \"vatRate\": \"9\", \"receiptLabel\": \"Insurance\", \"pricesExcludeVat\": true}' WHERE `uuid` = '01a237a9-4a55-799d-9641-e0186cdc4652';
+UPDATE `fw_fields` SET `config` = '{\"price\": 7.25, \"noLabel\": \"No thanks\", \"vatRate\": \"21\", \"yesLabel\": \"Yes please\", \"receiptLabelNo\": \"No lunch\", \"receiptLabelYes\": \"Lunch\"}' WHERE `uuid` = '01a237a9-4a55-79a9-9641-e0186ddb494e';
+UPDATE `fw_forms` SET `mail_text_admin` = '<p>New registration from <span data-fw-variable=\"name\">{{name}}</span></p>' WHERE `uuid` = '01a237a9-5b36-72e6-a28d-a953996d033c';
