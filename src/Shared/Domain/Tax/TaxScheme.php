@@ -11,19 +11,29 @@ namespace Yiggle\Hive\Shared\Domain\Tax;
  */
 enum TaxScheme: string
 {
-    /** The seller's own jurisdiction and rate. */
+    /**
+     * The seller's own jurisdiction and rate.
+     */
     case Origin = 'origin';
 
-    /** The customer's jurisdiction and rate, where the seller is liable for it. */
+    /**
+     * The customer's jurisdiction and rate, where the seller is liable for it.
+     */
     case Destination = 'destination';
 
-    /** The customer accounts for the tax themselves. */
+    /**
+     * The customer accounts for the tax themselves.
+     */
     case ReverseCharge = 'reverse_charge';
 
-    /** Taxable at 0%, such as an export. */
+    /**
+     * Taxable at 0%, such as an export.
+     */
     case ZeroRated = 'zero_rated';
 
-    /** No tax: an exempt price, or a seller who does not charge tax. */
+    /**
+     * No tax: an exempt price, or a seller who does not charge tax.
+     */
     case Exempt = 'exempt';
 
     /**

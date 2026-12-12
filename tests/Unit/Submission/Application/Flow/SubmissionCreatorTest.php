@@ -49,8 +49,7 @@ final class SubmissionCreatorTest extends TestCase
         $bus->expects(self::once())
             ->method('dispatch')
             ->with(self::callback(
-                static fn (object $e): bool =>
-                    $e instanceof SubmissionCreatedEvent
+                static fn (object $e): bool => $e instanceof SubmissionCreatedEvent
             ));
 
         $creator = new SubmissionCreator(

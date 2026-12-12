@@ -76,8 +76,7 @@ final class CompleteSubmissionHandlerTest extends TestCase
             ->expects(self::once())
             ->method('dispatch')
             ->with(self::callback(
-                static fn ($event): bool =>
-                    $event instanceof SubmissionCompletedEvent
+                static fn ($event): bool => $event instanceof SubmissionCompletedEvent
                     && $event->form === $form
                     && $event->submission === $submission
             ));
@@ -86,8 +85,7 @@ final class CompleteSubmissionHandlerTest extends TestCase
             ->expects(self::once())
             ->method('dispatch')
             ->with(self::callback(
-                static fn ($message): bool =>
-                    $message instanceof ProcessSubmission
+                static fn ($message): bool => $message instanceof ProcessSubmission
                     && $message->submissionUuid === 'sub-123'
             ))
             ->willReturn(new Envelope(new ProcessSubmission('sub-123')));

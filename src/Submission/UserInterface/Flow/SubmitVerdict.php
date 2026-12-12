@@ -13,7 +13,9 @@ enum SubmitVerdict
 {
     case Accepted;
     case CaptchaFailed;
-    /** Looks like spam: the visitor sees the normal success, but nothing is stored or sent. */
+    /**
+     * Looks like spam: the visitor sees the normal success, but nothing is stored or sent.
+     */
     case Spam;
     case RateLimited;
 }
