@@ -63,7 +63,7 @@
     "ext-filter": "*",
     "ext-intl": "*",
     "ext-mbstring": "*",
-    "doctrine/collections": "^2.2",
+    "doctrine/collections": "^2.2 || ^3.0",
     "doctrine/migrations": "^3.8",
     "doctrine/persistence": "^3.4 || ^4.0",
     "psr/cache": "^2.0 || ^3.0",
@@ -133,7 +133,11 @@
     "doctrine/doctrine-migrations-bundle": "^3.7 || ^4.0",
     "cmsig/seal-memory-adapter": "^0.12",
     "cmsig/seal-symfony-bundle": "^0.12",
-    "dompdf/dompdf": "^3.1"
+    "dompdf/dompdf": "^3.1",
+    "dragonmantank/cron-expression": "^3.1"
+  },
+  "conflict": {
+    "dragonmantank/cron-expression": "<3.1"
   },
   "extra": {
     "symfony": {

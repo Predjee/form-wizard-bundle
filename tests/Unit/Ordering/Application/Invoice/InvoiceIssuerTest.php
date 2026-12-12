@@ -116,9 +116,7 @@ final class InvoiceIssuerTest extends TestCase
 
     private function submission(string $uuid): Submission
     {
-        $submission = new Submission($this->form ??= new Form('form'), $uuid);
-
-        return $submission;
+        return new Submission($this->form ??= new Form('form'), $uuid);
     }
 
     private function issuer(Order $order, ?ShopSettings $shop = null, InvoiceMode $mode = InvoiceMode::OnPayment): InvoiceIssuer

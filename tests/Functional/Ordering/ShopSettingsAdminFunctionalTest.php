@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tests\Functional\Ordering;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Mailer\EventListener\MessageLoggerListener;
 use Symfony\Component\Mime\Email;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
@@ -254,6 +255,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
     public function testEveryChangeIsLoggedWithItsOldAndNewValue(): void
     {
         $this->send('PUT', self::URI, $this->complete());
+        $this->forgetSentMails();
         $this->send('PUT', self::URI, [
             'iban' => 'DE89 3704 0044 0532 0130 00',
             'city' => 'Utrecht',
@@ -327,6 +329,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
     public function testChangingTheBankAccountAlertsTheInvoiceAddressWithoutTheNewValue(): void
     {
         $this->send('PUT', self::URI, $this->complete());
+        $this->forgetSentMails();
         $this->send('PUT', self::URI, [
             'iban' => 'DE89370400440532013000',
         ]);
@@ -342,6 +345,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
     public function testMovingTheInvoiceAddressAlertsTheOldAndTheNewAddress(): void
     {
         $this->send('PUT', self::URI, $this->complete());
+        $this->forgetSentMails();
         $this->send('PUT', self::URI, [
             'invoiceEmail' => 'elsewhere@example.org',
         ]);
@@ -357,6 +361,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
     public function testAChangeElsewhereSendsNoAlert(): void
     {
         $this->send('PUT', self::URI, $this->complete());
+        $this->forgetSentMails();
         $this->send('PUT', self::URI, [
             'city' => 'Utrecht',
             'paymentTermDays' => 30,
@@ -447,5 +452,15 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
         self::assertIsArray($data);
 
         return $data;
+    }
+
+    /**
+     * With the reboot disabled, Symfony 8 keeps the mails of earlier requests in its logger; count only what follows.
+     */
+    private function forgetSentMails(): void
+    {
+        $logger = self::getContainer()->get('mailer.message_logger_listener');
+        self::assertInstanceOf(MessageLoggerListener::class, $logger);
+        $logger->reset();
     }
 }

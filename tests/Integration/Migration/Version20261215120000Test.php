@@ -8,6 +8,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Index;
 use Doctrine\DBAL\Schema\Name\OptionallyQualifiedName;
+use Doctrine\Migrations\Exception\AbortMigration;
 use Doctrine\Migrations\Exception\IrreversibleMigration;
 use Doctrine\Migrations\Exception\SkipMigration;
 use PHPUnit\Framework\TestCase;
@@ -272,12 +273,52 @@ final class Version20261215120000Test extends TestCase
         $this->migrate();
     }
 
+    public function testEmptyTablesOfAnEarlierBaselineNextTo06AreDropped(): void
+    {
+        $this->migrate();
+        $this->baselineNextTo06();
+
+        $this->migrate();
+
+        self::assertSame([], $this->tables('fw_'));
+        self::assertSame([self::FORM], $this->connection->fetchFirstColumn('SELECT uuid FROM hive_forms'));
+    }
+
+    public function testTablesOfAnEarlierBaselineWithRowsStopTheMigration(): void
+    {
+        $this->migrate();
+        $this->baselineNextTo06();
+        $this->connection->insert('fw_discount_codes', [
+            'uuid' => 'stray',
+            'code' => 'STRAY',
+            'type' => 'percentage',
+            'value' => 10,
+            'forms' => '[]',
+            'created_at' => '2026-12-01 10:00:00',
+        ]);
+
+        $this->expectException(AbortMigration::class);
+        $this->expectExceptionMessage('fw_discount_codes holds rows');
+        $this->migrate();
+    }
+
     public function testCannotBeRolledBack(): void
     {
         $this->migrate();
 
         $this->expectException(IrreversibleMigration::class);
         new Version20261215120000($this->connection, new NullLogger())->down($this->connection->createSchemaManager()->introspectSchema());
+    }
+
+    /**
+     * What a host gets that let `doctrine:schema:update` create the 0.6 tables and then runs the migrations from the
+     * start: the empty tables of 0.5 next to them.
+     */
+    private function baselineNextTo06(): void
+    {
+        MigrationDatabase::baseline($this->connection);
+        MigrationDatabase::upgrade($this->connection, until: Version20261215120000::class);
+        self::assertNotSame([], $this->tables('fw_'));
     }
 
     private function migrate(): void

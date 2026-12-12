@@ -843,6 +843,22 @@ final class Version20261215120000 extends AbstractMigration
      * Per-form permissions name the form class, whose name changed. A host's own form class keeps its name, so
      * only the bundle's default class moves.
      */
+    /**
+     * The tables of 0.5 with a query that finds a row, in an order that drops every table before the tables it refers to.
+     */
+    private const array BASELINE_TABLES_CHILDREN_FIRST = [
+        'fw_webhook_attempts' => 'SELECT 1 FROM fw_webhook_attempts',
+        'fw_sent_notifications' => 'SELECT 1 FROM fw_sent_notifications',
+        'fw_submission_payment' => 'SELECT 1 FROM fw_submission_payment',
+        'fw_submission' => 'SELECT 1 FROM fw_submission',
+        'fw_step_fields' => 'SELECT 1 FROM fw_step_fields',
+        'fw_fields' => 'SELECT 1 FROM fw_fields',
+        'fw_steps' => 'SELECT 1 FROM fw_steps',
+        'fw_form_payment_settings' => 'SELECT 1 FROM fw_form_payment_settings',
+        'fw_discount_codes' => 'SELECT 1 FROM fw_discount_codes',
+        'fw_forms' => 'SELECT 1 FROM fw_forms',
+    ];
+
     private const string OLD_FORM_CLASS = 'Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm';
 
     private const string OLD_CHIP_ATTRIBUTE = 'data-fw-variable';
@@ -886,7 +902,11 @@ final class Version20261215120000 extends AbstractMigration
     #[\Override]
     public function up(Schema $schema): void
     {
-        $this->skipIf($schema->hasTable('hive_forms'), 'The database is already on 0.6.');
+        if ($schema->hasTable('hive_forms')) {
+            $this->skipIf(! $this->dropTablesOfAnEarlierBaseline($schema), 'The database is already on 0.6.');
+
+            return;
+        }
         $this->abortIf(! $schema->hasTable('fw_forms'), 'fw_forms does not exist: earlier migrations have not run.');
 
         $to = $this->migrateTo($schema, $this->withNewTablesAndColumns($schema));
@@ -1437,6 +1457,26 @@ final class Version20261215120000 extends AbstractMigration
     private function followUpWhereHandled(): void
     {
         $this->addSql('UPDATE fw_forms SET follow_up = 1 WHERE EXISTS (SELECT 1 FROM fw_submission WHERE fw_submission.form_uuid = fw_forms.uuid AND fw_submission.handled_at IS NOT NULL)');
+    }
+
+    /**
+     * A host that let `doctrine:schema:update` create the 0.6 tables before migrating also gets the empty 0.5 tables
+     * of the baseline. They are dropped, children first; tables that hold rows stop the migration instead.
+     */
+    private function dropTablesOfAnEarlierBaseline(Schema $schema): bool
+    {
+        $tables = array_filter(self::BASELINE_TABLES_CHILDREN_FIRST, $schema->hasTable(...), \ARRAY_FILTER_USE_KEY);
+        foreach ($tables as $table => $anyRow) {
+            $this->abortIf(
+                $this->connection->fetchOne($anyRow) !== false,
+                \sprintf('%s holds rows while hive_forms exists; move them to the hive_* tables or drop it before migrating.', $table),
+            );
+        }
+        foreach (array_keys($tables) as $table) {
+            $this->addSql(\sprintf('DROP TABLE %s', $this->platform->quoteSingleIdentifier($table)));
+        }
+
+        return $tables !== [];
     }
 
     private function hasTable(string $table): bool
