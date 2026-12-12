@@ -59,7 +59,7 @@ final class FormKindRegistryTest extends TestCase
             }
         }
 
-        self::assertSame('participant', (new RequiredStep('participant', 'Participant'))->key);
+        self::assertSame('participant', new RequiredStep('participant', 'Participant')->key);
     }
 
     private function registry(): FormKindRegistry

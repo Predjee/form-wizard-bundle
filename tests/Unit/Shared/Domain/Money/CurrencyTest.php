@@ -7,12 +7,22 @@ namespace Yiggle\Hive\Tests\Unit\Shared\Domain\Money;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Intl\Currencies;
+use Symfony\Component\Intl\Intl;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
 
 final class CurrencyTest extends TestCase
 {
+    /**
+     * The table follows this ICU data; older releases of symfony/intl ship older data that differs for a few currencies.
+     */
+    private const string TABLE_ICU_VERSION = '79.1';
+
     public function testEveryCurrencyHasTheMinorUnitIntlKnows(): void
     {
+        if (version_compare(Intl::getIcuDataVersion(), self::TABLE_ICU_VERSION, '<')) {
+            self::markTestSkipped(\sprintf('symfony/intl ships ICU %s; the table follows %s.', Intl::getIcuDataVersion(), self::TABLE_ICU_VERSION));
+        }
+
         foreach (Currencies::getCurrencyCodes() as $code) {
             self::assertSame(Currencies::getFractionDigits($code), Currency::of($code)->fractionDigits, $code);
         }

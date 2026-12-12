@@ -125,7 +125,7 @@ final class OrderLineSourceRegistryTest extends TestCase
 
     public function testADescriptionMayHaveLineBreaks(): void
     {
-        self::assertSame("Two\nlines", (new SourceLine('Text', description: "Two\nlines"))->description);
+        self::assertSame("Two\nlines", new SourceLine('Text', description: "Two\nlines")->description);
     }
 
     /**

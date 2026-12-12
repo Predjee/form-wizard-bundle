@@ -43,9 +43,7 @@ final class InvoiceRecordHoldTest extends TestCase
 
     private function submission(string $uuid): Submission
     {
-        $submission = new Submission($this->form, $uuid);
-
-        return $submission;
+        return new Submission($this->form, $uuid);
     }
 
     private function issue(Submission $submission, string $number, string $issuedAt = '2027-03-01'): Invoice

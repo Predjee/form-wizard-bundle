@@ -11,7 +11,9 @@ use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Yiggle\Hive\YiggleHiveBundle;
@@ -78,6 +80,12 @@ class MinimalTestKernel extends Kernel
             // Symfony 8.2 lowered 4xx logging to warning; pin it so the tests see the same log on every version.
             'exceptions' => [
                 NotFoundHttpException::class => [
+                    'log_level' => 'error',
+                ],
+                BadRequestHttpException::class => [
+                    'log_level' => 'error',
+                ],
+                UnprocessableEntityHttpException::class => [
                     'log_level' => 'error',
                 ],
             ],

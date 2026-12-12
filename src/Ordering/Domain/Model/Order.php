@@ -74,7 +74,7 @@ final class Order implements OrderInterface
         private CustomerTaxProfile $customer = new CustomerTaxProfile(),
     ) {
         $this->id = $id ?? Uuid::v7()->toRfc4122();
-        $this->currency = (new Money(0, $currency))->currency;
+        $this->currency = new Money(0, $currency)->currency;
         $this->lines = new ArrayCollection();
         $this->totalMinor = 0;
         foreach ($lines as $line) {

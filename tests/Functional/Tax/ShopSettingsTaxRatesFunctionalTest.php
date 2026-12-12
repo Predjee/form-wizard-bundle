@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Mailer\EventListener\MessageLoggerListener;
 use Symfony\Component\Mime\Email;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
@@ -122,6 +123,7 @@ final class ShopSettingsTaxRatesFunctionalTest extends FunctionalTestCase
         $this->send('PUT', self::SETTINGS, [
             'invoiceEmail' => 'invoices@example.org',
         ]);
+        $this->forgetSentMails();
         $from = $this->day('+90 days');
 
         $this->send('POST', self::URI, [
@@ -424,5 +426,15 @@ final class ShopSettingsTaxRatesFunctionalTest extends FunctionalTestCase
         self::assertIsArray($data);
 
         return $data;
+    }
+
+    /**
+     * With the reboot disabled, Symfony 8 keeps the mails of earlier requests in its logger; count only what follows.
+     */
+    private function forgetSentMails(): void
+    {
+        $logger = self::getContainer()->get('mailer.message_logger_listener');
+        self::assertInstanceOf(MessageLoggerListener::class, $logger);
+        $logger->reset();
     }
 }
