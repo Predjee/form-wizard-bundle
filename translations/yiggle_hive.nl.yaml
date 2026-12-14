@@ -42,6 +42,8 @@ yiggle_hive:
       subtotal: 'Subtotaal excl. %name%'
       tax_rate: '%name% %rate%%'
       tax_exempt: '%name%: vrijgesteld'
+      tax_included: 'Inclusief %amount% %name% (%rate%%)'
+      tax_included_country: 'Inclusief %amount% %name% (%rate%%, %country%)'
     order_summary:
       tax_rate_country: '%name% %rate%% (%country%)'
       vat_reverse_charge: 'Btw verlegd'

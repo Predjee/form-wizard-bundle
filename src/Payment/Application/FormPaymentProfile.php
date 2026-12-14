@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Payment\Application;
 use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Tax\Application\FormSales;
 
 /**
  * @internal
@@ -16,6 +17,7 @@ final readonly class FormPaymentProfile implements FormPaymentProfileInterface
     public function __construct(
         private FormPaymentSettingsRepositoryInterface $settings,
         private FormCharges $charges,
+        private ?FormSales $sales = null,
     ) {
     }
 
@@ -53,5 +55,11 @@ final readonly class FormPaymentProfile implements FormPaymentProfileInterface
     public function showsReceipt(FormInterface $form): bool
     {
         return $this->settings->settingsFor($form)->getShowReceipt();
+    }
+
+    #[\Override]
+    public function sellsToBusinesses(FormInterface $form): bool
+    {
+        return $this->sales?->buyersOf($form)->includesBusinesses() ?? false;
     }
 }

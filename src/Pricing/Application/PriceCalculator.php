@@ -12,6 +12,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptView;
 use Yiggle\Hive\Form\Domain\Vat\DiscountVat;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
@@ -87,10 +88,13 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         }
 
         $this->addSourceLines($form, $settings->getCurrency(), $pending);
-        $receipt = $pending->price($this->taxes, fn (): CustomerTaxProfile => $this->customers->read($form, $this->sales?->of($form) ?? new Sales(), $submittedData));
+        $customer = null;
+        $receipt = $pending->price($this->taxes, function () use ($form, $submittedData, &$customer): CustomerTaxProfile {
+            return $customer = $this->customers->read($form, $this->sales?->of($form) ?? new Sales(), $submittedData);
+        });
         $this->addDiscount($form, $submittedData, $receipt);
 
-        return new Receipt($receipt->lines(), $receipt->totalMinor(), $settings->getCurrency());
+        return new Receipt($receipt->lines(), $receipt->totalMinor(), $settings->getCurrency(), ReceiptView::forBuyer($customer->business ?? false));
     }
 
     /**

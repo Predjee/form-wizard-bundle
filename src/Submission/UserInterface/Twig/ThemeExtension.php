@@ -111,6 +111,7 @@ final class ThemeExtension extends AbstractExtension
         'receipt_line_description' => 'hive-receipt-line-description',
         'receipt_total' => 'hive-receipt-total',
         'receipt_total_value' => 'hive-receipt-total-value',
+        'receipt_tax_included' => 'hive-receipt-tax-included',
         'order_summary' => 'hive-order-summary',
         'order_summary_notices' => 'hive-order-summary-notices',
         'order_summary_notice' => 'hive-order-summary-notice',

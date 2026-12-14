@@ -9,6 +9,7 @@ use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Twig\Environment;
 use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptView;
 use Yiggle\Hive\Form\Domain\Vat\VatPart;
 use Yiggle\Hive\Pricing\Application\OrderSummary\OrderSummaryNotice;
 use Yiggle\Hive\Pricing\Application\OrderSummary\OrderSummaryNoticeKind;
@@ -23,19 +24,30 @@ use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
  */
 final class OrderSummaryFunctionalTest extends FunctionalTestCase
 {
-    public function testDomesticOrderShowsSubtotalVatAndTotalInTheFormLocale(): void
+    public function testAConsumerSeesTheTotalAndTheVatItIncludesInTheFormLocale(): void
     {
         $summary = $this->render(self::receipt(self::line('Ticket', 12100, new TaxDecision(TaxCategory::Standard, 210000, TaxJurisdiction::country('NL'), TaxScheme::Origin, taxName: 'vat'))), 'nl');
+
+        self::assertSame(['Ticket', 'Totaal'], self::labels($summary));
+        self::assertCount(0, $summary->filter('.hive-receipt-vat'));
+        self::assertSame('€ 121,00', self::normalized($summary->filter('.hive-receipt-total-value')->text()));
+        self::assertSame(['Inclusief € 21,00 btw (21%)'], $summary->filter('.hive-receipt-tax-included li')->each(static fn (Crawler $line): string => self::normalized($line->text())));
+    }
+
+    public function testABusinessSeesSubtotalVatAndTotalInTheFormLocale(): void
+    {
+        $summary = $this->render(self::forBusiness(self::receipt(self::line('Ticket', 12100, new TaxDecision(TaxCategory::Standard, 210000, TaxJurisdiction::country('NL'), TaxScheme::Origin, taxName: 'vat')))), 'nl');
 
         self::assertSame(['Ticket', 'Subtotaal excl. btw', 'Btw 21%', 'Totaal'], self::labels($summary));
         self::assertStringContainsString('€ 100,00', self::normalized($summary->text()));
         self::assertStringContainsString('€ 21,00', self::normalized($summary->text()));
         self::assertSame('€ 121,00', self::normalized($summary->filter('.hive-receipt-total-value')->text()));
+        self::assertCount(0, $summary->filter('.hive-receipt-tax-included'));
     }
 
     public function testASellerOutsideTheEuShowsTheTaxByItsOwnName(): void
     {
-        $summary = $this->render(self::receipt(self::line('Ticket', 10888, new TaxDecision(TaxCategory::Standard, 88750, TaxJurisdiction::subdivision('US', 'NY'), TaxScheme::Origin))), 'en');
+        $summary = $this->render(self::forBusiness(self::receipt(self::line('Ticket', 10888, new TaxDecision(TaxCategory::Standard, 88750, TaxJurisdiction::subdivision('US', 'NY'), TaxScheme::Origin)))), 'en');
 
         self::assertSame(['Ticket', 'Subtotal excl. tax', 'Tax 8.875%', 'Total'], self::labels($summary));
     }
@@ -53,14 +65,14 @@ final class OrderSummaryFunctionalTest extends FunctionalTestCase
     {
         $summary = $this->render(self::receipt(self::line('Ticket', 11900, new TaxDecision(TaxCategory::Standard, 190000, TaxJurisdiction::country('DE'), TaxScheme::Destination, taxName: 'vat'))), 'en');
 
-        self::assertContains('VAT 19% (Germany)', self::labels($summary));
+        self::assertSame('Including €19.00 VAT (19%, Germany)', $summary->filter('.hive-receipt-tax-included li')->text());
         self::assertSame('€119.00', $summary->filter('.hive-receipt-total-value')->text());
         self::assertCount(0, $summary->filter('.hive-order-summary-note'));
     }
 
     public function testReverseChargeNamesItInsteadOfAZeroRate(): void
     {
-        $summary = $this->render(self::receipt(self::line('Ticket', 10000, new TaxDecision(TaxCategory::Standard, 0, TaxJurisdiction::country('BE'), TaxScheme::ReverseCharge, taxName: 'vat'))), 'en');
+        $summary = $this->render(self::forBusiness(self::receipt(self::line('Ticket', 10000, new TaxDecision(TaxCategory::Standard, 0, TaxJurisdiction::country('BE'), TaxScheme::ReverseCharge, taxName: 'vat')))), 'en');
 
         self::assertContains('VAT reverse-charged', self::labels($summary));
         self::assertNotContains('VAT 0%', self::labels($summary));
@@ -71,10 +83,10 @@ final class OrderSummaryFunctionalTest extends FunctionalTestCase
     public function testDiscountSitsBetweenTheLinesAndTheSubtotal(): void
     {
         $tax = new TaxDecision(TaxCategory::Standard, 210000, TaxJurisdiction::country('NL'), TaxScheme::Origin, taxName: 'vat');
-        $summary = $this->render(self::receipt(
+        $summary = $this->render(self::forBusiness(self::receipt(
             self::line('Ticket', 12100, $tax),
             new ReceiptLine('Discount (SPRING)', -2420, vatParts: [new VatPart($tax, -2420, -420)], discountCode: 'SPRING'),
-        ), 'en');
+        )), 'en');
 
         self::assertSame(['Ticket', 'Discount (SPRING)', 'Subtotal excl. VAT', 'VAT 21%', 'Total'], self::labels($summary));
         self::assertSame('-€24.20', $summary->filter('.hive-order-summary-discount .hive-receipt-line span')->last()->text());
@@ -139,6 +151,11 @@ final class OrderSummaryFunctionalTest extends FunctionalTestCase
     private static function receipt(ReceiptLine ...$lines): Receipt
     {
         return new Receipt(array_values($lines), array_sum(array_map(static fn (ReceiptLine $line): int => $line->amountMinor, $lines)));
+    }
+
+    private static function forBusiness(Receipt $receipt): Receipt
+    {
+        return new Receipt($receipt->lines, $receipt->totalInMinor, $receipt->currency, ReceiptView::Business);
     }
 
     /**

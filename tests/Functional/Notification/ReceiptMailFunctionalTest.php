@@ -8,6 +8,7 @@ use Twig\Environment;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptView;
 use Yiggle\Hive\Form\Domain\Vat\VatPart;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
@@ -79,7 +80,7 @@ final class ReceiptMailFunctionalTest extends FunctionalTestCase
         $receipt = new Receipt([
             new ReceiptLine('Course', 1000, vatParts: [$reverse]),
             new ReceiptLine('Book', 1210, vatParts: [$belgian]),
-        ], 2210);
+        ], 2210, view: ReceiptView::Business);
 
         foreach (['html', 'txt'] as $format) {
             $mail = html_entity_decode($twig->render('@YiggleHive/notification/mail/form_mail.' . $format . '.twig', [
@@ -96,6 +97,30 @@ final class ReceiptMailFunctionalTest extends FunctionalTestCase
             self::assertStringContainsString('VAT reverse-charged', $mail, $format);
             self::assertStringContainsString('you account for the VAT in your own country', $mail, $format);
             self::assertStringContainsString('VAT 21% (Belgium)', $mail, $format);
+        }
+    }
+
+    public function testAConsumerSeesTheVatTheTotalIncludesAsOnTheOrderSummary(): void
+    {
+        $twig = self::getContainer()->get('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+        $dutch = VatPart::forLine(new TaxDecision(TaxCategory::Standard, 210000, TaxJurisdiction::country('NL'), TaxScheme::Origin, taxName: 'vat'), 1210, true);
+        $receipt = new Receipt([new ReceiptLine('Book', 1210, vatParts: [$dutch])], 1210);
+
+        foreach (['html', 'txt'] as $format) {
+            $mail = html_entity_decode($twig->render('@YiggleHive/notification/mail/form_mail.' . $format . '.twig', [
+                'hiveForm' => new Form('vat-mail'),
+                'fields' => [],
+                'introText' => null,
+                'showData' => false,
+                'receipt' => $receipt,
+                'currency' => 'EUR',
+                'reference' => 'ref-123',
+                'paymentStatus' => null,
+            ]), \ENT_QUOTES);
+
+            self::assertStringContainsString('Including €2.10 VAT (21%)', $mail, $format);
+            self::assertStringNotContainsString('Subtotal excl.', $mail, $format);
         }
     }
 }

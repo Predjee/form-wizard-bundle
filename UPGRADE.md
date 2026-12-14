@@ -9,6 +9,11 @@ writes what a form sold onto its price fields (the `supplyKind` key of their con
 With `symfony/scheduler`, the bundle's schedule purges unfinished uploads every hour: remove the
 `yiggle:hive:purge-uploads` cron line. Do not route the schedule's messages to another transport.
 
+An override of `pricing/order_summary/_order_summary.html.twig` or of the receipt part of the confirmation mail:
+`order_summary_subtotal` and `order_summary_tax_lines` only render for a business now (`receipt.view.business`); a
+consumer sees the total and the new `order_summary_tax_included` block under it. Check `receipt.view` in an override
+that shows the subtotal or the VAT lines.
+
 PHP code against the money contexts (experimental in 0.6):
 
 - `PaymentSettings`: `getSupplyKind()` and `withSupplyKind()` are gone; set `SupplyKind::CONFIG_KEY` on a price

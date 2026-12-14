@@ -32,14 +32,16 @@ final readonly class FormSales
 
     public function of(FormInterface $form): Sales
     {
-        $own = $this->paymentSettings->settingsFor($form);
-        $shop = $this->shopSettings->find();
-
         return new Sales(
-            $own->getBuyers() ?? $shop?->getBuyers() ?? Buyers::Consumers,
-            $own->getSalesRegion() ?? $shop?->getSalesRegion() ?? SalesRegion::HomeCountry,
+            $this->buyersOf($form),
+            $this->paymentSettings->settingsFor($form)->getSalesRegion() ?? $this->shopSettings->find()?->getSalesRegion() ?? SalesRegion::HomeCountry,
             $this->kinds($form),
         );
+    }
+
+    public function buyersOf(FormInterface $form): Buyers
+    {
+        return $this->paymentSettings->settingsFor($form)->getBuyers() ?? $this->shopSettings->find()?->getBuyers() ?? Buyers::Consumers;
     }
 
     /**

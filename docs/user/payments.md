@@ -49,8 +49,23 @@ The bundle ships the EU rates and keeps them current in its releases; your count
 in the [Shop settings](shop-settings.md). You stay responsible for charging the right VAT: check the rates the
 dropdown shows.
 
-With rates set, receipts and mails show the subtotal excluding tax, the tax per rate and the total. VAT is calculated
-per receipt line and rounded half up to whole minor units. The **currency** is set per form (EUR by default).
+With rates set, the order summary and the confirmation mail show each customer the prices the way they expect them:
+
+- **A consumer** sees the prices and the total they pay, with one small line under the total per rate: "Including
+  € 2.10 VAT (21%)". There is no subtotal excluding VAT.
+- **A business** sees the subtotal excluding VAT, the VAT per rate, the reverse-charge note where it applies, and the
+  total.
+
+A form for *Consumers only* always shows the consumer view, a form for *Businesses only* the business view. A form
+for *Consumers and businesses* follows the customer: once they fill in a company name or a valid VAT number the
+summary switches to the business view while they fill in the form. Only the way the amounts are shown changes, never
+the amounts. Invoices always show the full breakdown.
+
+Prices are entered including tax by default. A form for consumers only keeps *Prices are entered excluding tax* under
+*Advanced* in the field's settings.
+
+VAT is calculated per receipt line and rounded half up to whole minor units. The **currency** is set per form (EUR by
+default).
 
 ## What is sold, who buys and where
 

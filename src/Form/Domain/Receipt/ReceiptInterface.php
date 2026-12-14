@@ -55,4 +55,9 @@ interface ReceiptInterface
      * The regime's name of the tax on this receipt (`vat`, `tax`); one regime decides every line of a sale.
      */
     public function getTaxName(): string;
+
+    /**
+     * Whether the buyer sees the consumer or the business view of the tax.
+     */
+    public function getView(): ReceiptView;
 }

@@ -42,6 +42,8 @@ yiggle_hive:
       subtotal: 'Subtotal excl. %name%'
       tax_rate: '%name% %rate%%'
       tax_exempt: '%name% exempt'
+      tax_included: 'Including %amount% %name% (%rate%%)'
+      tax_included_country: 'Including %amount% %name% (%rate%%, %country%)'
     order_summary:
       tax_rate_country: '%name% %rate%% (%country%)'
       vat_reverse_charge: 'VAT reverse-charged'

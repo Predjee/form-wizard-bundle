@@ -21,7 +21,14 @@ final readonly class Receipt implements ReceiptInterface
         #[Assert\GreaterThanOrEqual(0)]
         public int $totalInMinor,
         public string $currency = 'EUR',
+        public ReceiptView $view = ReceiptView::Consumer,
     ) {
+    }
+
+    #[\Override]
+    public function getView(): ReceiptView
+    {
+        return $this->view;
     }
 
     #[\Override]

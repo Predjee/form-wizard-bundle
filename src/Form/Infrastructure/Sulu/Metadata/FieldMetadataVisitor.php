@@ -30,7 +30,7 @@ final readonly class FieldMetadataVisitor implements FormMetadataVisitorInterfac
 {
     /**
      * The builder component receives the step and field types through `schema.types`, and the currency prices of the
-     * form are entered in through its `currency` option.
+     * form are entered in through its `currency` option; `sellsToBusinesses` tells whether net prices are a common choice.
      */
     public const string BUILDER_FIELD_TYPE = 'hive_steps_builder';
 
@@ -74,6 +74,10 @@ final readonly class FieldMetadataVisitor implements FormMetadataVisitorInterfac
             $currency->setName('currency');
             $currency->setValue($this->payments->currency($form));
             $stepsBlock->addOption($currency);
+            $businesses = new OptionMetadata();
+            $businesses->setName('sellsToBusinesses');
+            $businesses->setValue($this->payments->sellsToBusinesses($form));
+            $stepsBlock->addOption($businesses);
         }
 
         $stepType = new FormMetadata();

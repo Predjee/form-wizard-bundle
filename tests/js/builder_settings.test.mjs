@@ -28,13 +28,20 @@ const types = { step: { form: { fields: { types: { choice_with_price: { form: pr
 const groupKeys = (groups) => groups.map((group) => [group.key, Object.keys(group.schema)]);
 
 test('settings are grouped as general, options, mail and advanced', () => {
-  assert.deepEqual(groupKeys(settingsGroups(priceSchema)), [
+  assert.deepEqual(groupKeys(settingsGroups(priceSchema, { sellsToBusinesses: true })), [
     ['general', ['label', 'required', 'width']],
     ['options', ['presentation', 'options', 'taxCategory', 'pricesExcludeTax']],
     ['visibility', ['conditions']],
     ['mail', ['includeInAdminMail', 'includeInCustomerMail']],
     ['advanced', ['prefillParam', 'prefillLocked']],
   ]);
+});
+
+test('a form for consumers only keeps prices excluding tax under advanced', () => {
+  const groups = Object.fromEntries(groupKeys(settingsGroups(priceSchema)));
+
+  assert.deepEqual(groups.options, ['presentation', 'options', 'taxCategory']);
+  assert.deepEqual(groups.advanced, ['prefillParam', 'prefillLocked', 'pricesExcludeTax']);
 });
 
 test('custom properties of an extension field type land in options', () => {

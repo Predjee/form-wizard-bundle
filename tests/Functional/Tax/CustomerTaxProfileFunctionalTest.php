@@ -235,6 +235,52 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
      * Products sent by a seller above the EU threshold unless a test says otherwise: the sale where the customer's
      * country and VAT number decide the VAT.
      */
+    public function testTheReceiptPreviewShowsAConsumerTheTaxIncludedInTheTotal(): void
+    {
+        $this->hiveForm(Buyers::ConsumersAndBusinesses);
+
+        $receipt = $this->preview([
+            'country' => 'BE',
+        ]);
+
+        self::assertStringContainsString('Including €3.78 VAT (21%, Belgium)', $receipt);
+        self::assertStringNotContainsString('Subtotal excl.', $receipt);
+    }
+
+    public function testTheReceiptPreviewShowsABusinessTheSubtotalExcludingTax(): void
+    {
+        $this->hiveForm(Buyers::ConsumersAndBusinesses);
+
+        $receipt = $this->preview([
+            'country' => 'BE',
+            'company' => 'Acme BV',
+        ]);
+
+        self::assertStringContainsString('Subtotal excl. VAT', $receipt);
+        self::assertStringNotContainsString('Including', $receipt);
+    }
+
+    /**
+     * @param array<string, string> $answers
+     */
+    private function preview(array $answers): string
+    {
+        $this->client->request('GET', '/_hive/form/tickets');
+        self::assertResponseIsSuccessful();
+        $this->client->request('POST', '/_hive/receipt-preview/tickets', [
+            'hive_flow' => [
+                'only' => [
+                    'ticket' => 'day',
+                    'drink' => 'coffee',
+                    ...$answers,
+                ],
+            ],
+        ]);
+        self::assertResponseIsSuccessful();
+
+        return html_entity_decode(strip_tags((string) $this->client->getResponse()->getContent()));
+    }
+
     private function hiveForm(Buyers $buyers, bool $checkVatNumbers = false, SupplyKind $supplyKind = SupplyKind::GoodsSent): void
     {
         $this->client->disableReboot();

@@ -1,4 +1,4 @@
-{#- The name of a tax breakdown row, as on the order summary: reverse charge, exempt, another country's rate or the rate, in the regime's name for the tax. -#}
+{#- The name of a tax breakdown row, as on the order summary: reverse charge, exempt, another country's rate or the rate, in the regime's name for the tax. `included` is the consumer's line under the total. -#}
 {%- macro label(vat) -%}
     {%- set scheme = vat.rate.scheme.value -%}
     {%- set name = ('yiggle_hive.tax.name.' ~ vat.rate.taxName)|trans({}, 'yiggle_hive') -%}
@@ -12,4 +12,14 @@
         {{ 'yiggle_hive.form.receipt.tax_rate'|trans({'%name%': name, '%rate%': vat.rate.percentage}, 'yiggle_hive') }}
     {%- endif -%}
 {%- endmacro -%}
-
+{%- macro included(vat, currency) -%}
+    {%- set name = ('yiggle_hive.tax.in_sentence.' ~ vat.rate.taxName)|trans({}, 'yiggle_hive') -%}
+    {%- set amount = vat.vat|hive_money(currency) -%}
+    {%- if vat.rate.scheme.value == 'reverse_charge' or vat.rate.exempt -%}
+        {{ _self.label(vat) }}
+    {%- elseif vat.rate.scheme.namesJurisdiction -%}
+        {{ 'yiggle_hive.form.receipt.tax_included_country'|trans({'%amount%': amount, '%name%': name, '%rate%': vat.rate.percentage, '%country%': vat.rate.jurisdiction.country|country_name}, 'yiggle_hive') }}
+    {%- else -%}
+        {{ 'yiggle_hive.form.receipt.tax_included'|trans({'%amount%': amount, '%name%': name, '%rate%': vat.rate.percentage}, 'yiggle_hive') }}
+    {%- endif -%}
+{%- endmacro -%}

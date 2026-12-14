@@ -72,6 +72,10 @@ page and the success page. It takes `receipt`, `locale` (the form's, from `hive_
 list of `OrderSummaryNotice`) `compact` (no title and no total, for the mobile bar) and `showTitle` (false when the page has its own heading). Everything is rendered on the
 server, so it works without JavaScript; Turbo Streams replace it when an answer changes the price.
 
+`receipt.view` says how the buyer sees tax: `receipt.view.business` is true for a business (subtotal excluding tax,
+tax per rate, total) and false for a consumer (total and the tax it includes). The bundle decides it from who the form
+sells to and what the customer filled in; a template only reads it. The confirmation mail follows the same view.
+
 To change one part, override the template and extend the original:
 
 ```twig
@@ -89,10 +93,11 @@ To change one part, override the template and extend the original:
 | `order_summary_notices` | Messages: VAT number being checked, VAT number not valid, item sold out, price changed |
 | `order_summary_lines` | The lines, grouped per repeated item, or the empty message |
 | `order_summary_discount` | Discount lines, between the lines and the subtotal |
-| `order_summary_subtotal` | Subtotal excluding tax |
-| `order_summary_tax_lines` | VAT per rate; "VAT reverse-charged" instead of 0 % for reverse charge |
+| `order_summary_subtotal` | Subtotal excluding tax (business view only) |
+| `order_summary_tax_lines` | VAT per rate; "VAT reverse-charged" instead of 0 % on reverse charge (business view only) |
 | `order_summary_reverse_charge` | The note under the VAT lines when VAT is reverse-charged |
 | `order_summary_total` | The total (not in compact mode) |
+| `order_summary_tax_included` | The VAT the total includes, one line per rate (consumer view only, not in compact mode) |
 
 The block names and the variables are covered by the backward compatibility promise like the templates above. A
 sold-out message carries `data-hive-error-summary` and `tabindex="-1"`, so focus moves to it after a step render; keep
@@ -198,6 +203,7 @@ stay auto-escaped.
 | `receipt_vat` | `hive-receipt-vat` |
 | `receipt_total` | `hive-receipt-total` |
 | `receipt_total_value` | `hive-receipt-total-value` |
+| `receipt_tax_included` | `hive-receipt-tax-included` |
 | `order_summary` | `hive-order-summary` |
 | `order_summary_notices` | `hive-order-summary-notices` |
 | `order_summary_notice` | `hive-order-summary-notice` |
