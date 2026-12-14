@@ -440,6 +440,9 @@ yiggle_hive:
         billing_country: Factuurland
         billing_region: 'Staat of provincie (factuur)'
         billing_postal_code: 'Postcode (factuur)'
+        billing_street: 'Straat en huisnummer (factuur)'
+        billing_city: 'Plaats (factuur)'
+        buyer_reference: 'Referentie op de factuur'
         company_name: Bedrijfsnaam
         tax_id: Belastingnummer
       tel:

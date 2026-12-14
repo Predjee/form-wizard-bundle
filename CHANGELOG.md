@@ -74,6 +74,10 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   EN 16931 VAT category (`code`, such as `S`, `AE` or `K`) and exemption reason (`exemptionReason`, such as
   `VATEX-EU-AE`), and per line the unit (`unitCode`, `C62`), in the arrays `InvoiceInterface` returns. Invoices
   issued before 0.7 lack these keys. The PDF does not change.
+- **The invoice knows who it is made out to.** A text field can be *Used for* *Billing street and number*, *Billing
+  city* or *Reference for the invoice* (the reference only counts for a business), and *Billing postal code* is offered
+  also when you charge no tax. The order keeps these answers and the person's name, and the invoice's customer holds
+  `name`, `street`, `postalCode`, `city`, `reference` and `countryCode` (also for a customer in your own country).
 
 - **Money the order does not keep is shown and can go back.** A second payment of a paid order, or a payment that
   completes after the registration was cancelled, no longer passes unnoticed: the inbox marks the person *Paid twice*

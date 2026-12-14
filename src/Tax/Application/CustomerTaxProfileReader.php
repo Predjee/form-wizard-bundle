@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tax\Application;
 
 use Symfony\Component\Intl\Countries;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
+use Yiggle\Hive\Form\Domain\FieldType\RoleAnswers;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
@@ -35,9 +36,9 @@ final readonly class CustomerTaxProfileReader
      */
     public function read(FormInterface $form, Sales $sales, array $visibleData): CustomerTaxProfile
     {
-        $answers = $this->answersByRole($form, $visibleData);
-        $companyName = self::text($answers[FieldRole::CompanyName->value] ?? null, self::MAX_COMPANY_NAME);
-        $taxIdAnswer = self::text($answers[FieldRole::TaxId->value] ?? null, CustomerTaxProfile::MAX_TAX_ID_LENGTH * 2);
+        $answers = RoleAnswers::of($form, $visibleData);
+        $companyName = $answers->text(FieldRole::CompanyName, self::MAX_COMPANY_NAME);
+        $taxIdAnswer = $answers->text(FieldRole::TaxId, CustomerTaxProfile::MAX_TAX_ID_LENGTH * 2);
 
         $address = $this->address($sales, $answers);
         $taxId = $this->taxes->chargesTax() && $sales->buyers->includesBusinesses() && $taxIdAnswer !== null
@@ -60,52 +61,16 @@ final readonly class CustomerTaxProfileReader
         );
     }
 
-    /**
-     * @param array<string, mixed> $visibleData
-     * @return array<string, mixed> answer per role value
-     */
-    private function answersByRole(FormInterface $form, array $visibleData): array
+    private function address(Sales $sales, RoleAnswers $answers): ?TaxAddress
     {
-        $answers = [];
-        foreach ($form->getSteps() as $step) {
-            $stepData = $visibleData[$step->getUuid()] ?? null;
-            if (! \is_array($stepData)) {
-                continue;
-            }
-            foreach ($step->getStepFields() as $stepField) {
-                $field = $stepField->getField();
-                $role = FieldRole::fromConfig($field->getConfig()['role'] ?? null);
-                if ($role !== null && \array_key_exists($field->getName(), $stepData)) {
-                    $answers[$role->value] ??= $stepData[$field->getName()];
-                }
-            }
-        }
-
-        return $answers;
-    }
-
-    /**
-     * @param array<string, mixed> $answers
-     */
-    private function address(Sales $sales, array $answers): ?TaxAddress
-    {
-        $country = $answers[FieldRole::BillingCountry->value] ?? null;
+        $country = $answers->answer(FieldRole::BillingCountry);
         if (! $sales->isAbroad() || ! \is_string($country) || preg_match('/^[A-Z]{2}$/D', $country) !== 1 || ! Countries::exists($country)) {
             return null;
         }
 
-        $subdivision = strtoupper(self::text($answers[FieldRole::BillingRegion->value] ?? null, 3) ?? '');
-        $postalCode = self::text($answers[FieldRole::BillingPostalCode->value] ?? null, TaxAddress::MAX_POSTAL_CODE_LENGTH);
+        $subdivision = strtoupper($answers->text(FieldRole::BillingRegion, 3) ?? '');
+        $postalCode = $answers->text(FieldRole::BillingPostalCode, TaxAddress::MAX_POSTAL_CODE_LENGTH);
 
         return new TaxAddress($country, preg_match('/^[A-Z0-9]{1,3}$/D', $subdivision) === 1 ? $subdivision : null, $postalCode);
-    }
-
-    private static function text(mixed $answer, int $limit): ?string
-    {
-        if (! \is_string($answer) || trim($answer) === '') {
-            return null;
-        }
-
-        return mb_substr(trim($answer), 0, $limit);
     }
 }

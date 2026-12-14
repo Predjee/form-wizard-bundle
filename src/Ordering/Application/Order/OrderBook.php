@@ -17,7 +17,8 @@ use Yiggle\Hive\Tax\Application\CustomerTaxProfileReader;
 use Yiggle\Hive\Tax\Application\FormSales;
 
 /**
- * Keeps a placed submission's receipt as its order, with the customer tax profile its VAT was decided on.
+ * Keeps a placed submission's receipt as its order, with the customer tax profile its VAT was decided on and the
+ * billing details its invoice is made out to.
  * Forms without prices place no order.
  *
  * @internal
@@ -30,6 +31,7 @@ final readonly class OrderBook implements StoredReceiptsInterface
         private ConditionEvaluatorInterface $conditions,
         private OrdersOfSubmissionsInterface $ordersOfSubmissions,
         private CustomerTaxProfileReader $customers = new CustomerTaxProfileReader(),
+        private BillingDetailsReader $billing = new BillingDetailsReader(),
         private ClockInterface $clock = new NativeClock(),
     ) {
     }
@@ -48,7 +50,8 @@ final readonly class OrderBook implements StoredReceiptsInterface
         $form = $submission->getForm();
         $data = $this->conditions->visibleFields($form, $submission->getData())->filter($submission->getData());
         $customer = $this->customers->read($form, $this->sales->of($form), $data);
-        $order = new Order(Submission::of($submission), $receipt->getCurrency(), $lines, $this->clock->now(), customer: $customer);
+        $billing = $this->billing->read($form, $data, $customer->business);
+        $order = new Order(Submission::of($submission), $receipt->getCurrency(), $lines, $this->clock->now(), customer: $customer, billing: $billing);
         if ($order->getTotal()->minor !== $receipt->getTotalMinor()) {
             throw new \LogicException(\sprintf('The order lines add up to %d, the receipt to %d.', $order->getTotal()->minor, $receipt->getTotalMinor()));
         }

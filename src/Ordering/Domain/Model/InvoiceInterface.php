@@ -9,7 +9,9 @@ namespace Yiggle\Hive\Ordering\Domain\Model;
  * bundle implements this interface, so a minor release may add methods.
  *
  * A line's tax and a breakdown row carry the EN 16931 VAT category `code` (UNCL 5305) and the VATEX
- * `exemptionReason`, and a line its `unitCode` (UN/ECE Recommendation 20); invoices issued before 0.7 lack them.
+ * `exemptionReason`, and a line its `unitCode` (UN/ECE Recommendation 20). The customer carries the billing `name`,
+ * `street`, `postalCode`, `city` and business `reference` the form asked, and `countryCode`, also for a customer in the
+ * seller's own country, where `country` stays null. Invoices issued before 0.7 lack these keys.
  *
  * @phpstan-type Seller array{
  *     companyName: ?string,
@@ -23,7 +25,18 @@ namespace Yiggle\Hive\Ordering\Domain\Model;
  *     email: ?string,
  *     chargesTax: bool,
  * }
- * @phpstan-type Customer array{country: ?string, business: bool, companyName: ?string, taxId: ?string}
+ * @phpstan-type Customer array{
+ *     country: ?string,
+ *     business: bool,
+ *     companyName: ?string,
+ *     taxId: ?string,
+ *     name?: ?string,
+ *     street?: ?string,
+ *     postalCode?: ?string,
+ *     city?: ?string,
+ *     countryCode?: string,
+ *     reference?: ?string,
+ * }
  * @phpstan-type Tax array{
  *     category: string,
  *     ratePpm: int,

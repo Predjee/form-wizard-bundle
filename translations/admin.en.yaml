@@ -440,6 +440,9 @@ yiggle_hive:
         billing_country: 'Billing country'
         billing_region: 'Billing state or province'
         billing_postal_code: 'Billing postal code'
+        billing_street: 'Billing street and number'
+        billing_city: 'Billing city'
+        buyer_reference: 'Reference for the invoice'
         company_name: 'Company name'
         tax_id: 'Tax number'
       tel:

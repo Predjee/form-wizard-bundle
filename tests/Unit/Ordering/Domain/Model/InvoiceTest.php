@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tests\Unit\Ordering\Domain\Model;
 use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Ordering\Application\Refund\RefundCalculator;
+use Yiggle\Hive\Ordering\Domain\Model\BillingDetails;
 use Yiggle\Hive\Ordering\Domain\Model\Invoice;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceType;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
@@ -67,6 +68,12 @@ final class InvoiceTest extends TestCase
             'business' => true,
             'companyName' => 'Klant BV',
             'taxId' => 'BE0123456789',
+            'name' => null,
+            'street' => null,
+            'postalCode' => null,
+            'city' => null,
+            'countryCode' => 'BE',
+            'reference' => null,
         ], $invoice->getCustomer());
         self::assertSame('Ticket', $invoice->getLines()[0]['label']);
         self::assertSame(Invoice::INVOICE_KEY, $invoice->getIssueKey());
@@ -79,6 +86,38 @@ final class InvoiceTest extends TestCase
 
         self::assertTrue($invoice->isReverseCharged());
         self::assertSame(0, $invoice->getTaxMinor());
+    }
+
+    public function testABusinessInvoiceAndItsCreditNoteHoldTheBuyersAddressAndReference(): void
+    {
+        $shop = InvoiceFixtures::completeShop();
+        $customer = new CustomerTaxProfile(business: true, companyName: 'Klant BV', taxId: 'NL987654321B01', taxIdCheck: TaxIdCheck::Verified);
+        $billing = new BillingDetails('Ada Jansen', 'Kerkstraat 12', '3511 AB', 'Utrecht', 'PO-4711');
+        $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission(), $customer, billing: $billing), $shop, '2027-00001', new \DateTimeImmutable('2027-03-01'));
+        $credit = Invoice::creditNoteFor($invoice, $shop, '2027-00002', 'refund:payment', new \DateTimeImmutable('2027-03-05'));
+
+        foreach ([$invoice, $credit] as $document) {
+            $buyer = $document->getCustomer();
+            self::assertSame('Klant BV', $buyer['companyName']);
+            self::assertSame('NL987654321B01', $buyer['taxId']);
+            self::assertSame('Kerkstraat 12', $buyer['street'] ?? null);
+            self::assertSame('3511 AB', $buyer['postalCode'] ?? null);
+            self::assertSame('Utrecht', $buyer['city'] ?? null);
+            self::assertSame('NL', $buyer['countryCode'] ?? null);
+            self::assertNull($buyer['country']);
+            self::assertSame('PO-4711', $buyer['reference'] ?? null);
+        }
+    }
+
+    public function testAConsumerInvoiceHoldsTheConsumersNameAndCountry(): void
+    {
+        $billing = new BillingDetails('Ada Jansen');
+        $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission(), new CustomerTaxProfile(), billing: $billing), InvoiceFixtures::completeShop(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
+
+        self::assertFalse($invoice->getCustomer()['business']);
+        self::assertSame('Ada Jansen', $invoice->getCustomer()['name'] ?? null);
+        self::assertSame('NL', $invoice->getCustomer()['countryCode'] ?? null);
+        self::assertNull($invoice->getCustomer()['reference'] ?? null);
     }
 
     public function testEveryLineCarriesItsEInvoiceVatCategoryAndUnit(): void

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Support\Ordering;
 
+use Yiggle\Hive\Ordering\Domain\Model\BillingDetails;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
@@ -36,7 +37,7 @@ final class InvoiceFixtures
     /**
      * Two tickets at 21%, a book at 9% and a discount on the tickets: € 20,00 + € 10,00 − € 2,00.
      */
-    public static function order(SubmissionInterface $submission, ?CustomerTaxProfile $customer = null, TaxScheme $scheme = TaxScheme::Origin): Order
+    public static function order(SubmissionInterface $submission, ?CustomerTaxProfile $customer = null, TaxScheme $scheme = TaxScheme::Origin, BillingDetails $billing = new BillingDetails()): Order
     {
         $standard = new TaxDecision(TaxCategory::Standard, $scheme === TaxScheme::ReverseCharge ? 0 : 210000, TaxJurisdiction::country('NL'), $scheme);
         $reduced = new TaxDecision(TaxCategory::Reduced, $scheme === TaxScheme::ReverseCharge ? 0 : 90000, TaxJurisdiction::country('NL'), $scheme);
@@ -51,6 +52,6 @@ final class InvoiceFixtures
                 new OrderLine(2, OrderLineKind::Discount, 'Discount', 1, -200, true, -165, -35, -200, $standard),
             ];
 
-        return new Order(Submission::of($submission), 'EUR', $lines, new \DateTimeImmutable('2027-03-01 10:00'), customer: $customer ?? new CustomerTaxProfile('NL'));
+        return new Order(Submission::of($submission), 'EUR', $lines, new \DateTimeImmutable('2027-03-01 10:00'), customer: $customer ?? new CustomerTaxProfile('NL'), billing: $billing);
     }
 }

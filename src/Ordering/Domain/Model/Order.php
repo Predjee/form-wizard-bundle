@@ -85,6 +85,8 @@ final class Order implements OrderInterface
         ?string $id = null,
         #[ORM\Embedded(class: CustomerTaxProfile::class, columnPrefix: 'customer_')]
         private CustomerTaxProfile $customer = new CustomerTaxProfile(),
+        #[ORM\Embedded(class: BillingDetails::class, columnPrefix: 'billing_')]
+        private BillingDetails $billing = new BillingDetails(),
     ) {
         $this->id = $id ?? Uuid::v7()->toRfc4122();
         $this->currency = new Money(0, $currency)->currency;
@@ -124,6 +126,14 @@ final class Order implements OrderInterface
     public function getCustomer(): CustomerTaxProfile
     {
         return $this->customer;
+    }
+
+    /**
+     * The name, address and reference the invoice is made out to.
+     */
+    public function getBilling(): BillingDetails
+    {
+        return $this->billing;
     }
 
     public function getCurrency(): string

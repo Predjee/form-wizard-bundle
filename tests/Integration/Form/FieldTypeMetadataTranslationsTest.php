@@ -98,8 +98,9 @@ final class FieldTypeMetadataTranslationsTest extends IntegrationTestCase
         self::assertNotContains(TaxCategory::CONFIG_KEY, $outside['keys']);
         self::assertNotContains(TaxCategory::PRICES_EXCLUDE_TAX_KEY, $outside['keys']);
         self::assertContains(FieldRole::TaxId->value, $charging['roles']);
-        self::assertSame([], array_values(array_intersect($outside['roles'], [FieldRole::TaxId->value, FieldRole::BillingRegion->value, FieldRole::BillingPostalCode->value])));
+        self::assertSame([], array_values(array_intersect($outside['roles'], [FieldRole::TaxId->value, FieldRole::BillingRegion->value])));
         self::assertContains(FieldRole::CompanyName->value, $outside['roles']);
+        self::assertContains(FieldRole::BillingPostalCode->value, $outside['roles']);
     }
 
     #[\Override]

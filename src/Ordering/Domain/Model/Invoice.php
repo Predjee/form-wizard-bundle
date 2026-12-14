@@ -8,7 +8,6 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
-use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
 
 /**
  * An issued invoice or credit note. It stores a snapshot of the seller, the customer, the lines and the VAT per rate
@@ -112,7 +111,7 @@ final class Invoice implements InvoiceInterface
             array_sum(array_column($lines, 'taxMinor')),
             $order->getTotal()->minor,
             self::seller($shop),
-            self::customer($order->getCustomer()),
+            self::customer($order, $shop),
             $lines,
             self::breakdown($lines),
         );
@@ -407,13 +406,22 @@ final class Invoice implements InvoiceInterface
     /**
      * @return Customer
      */
-    private static function customer(CustomerTaxProfile $customer): array
+    private static function customer(Order $order, ShopSettings $shop): array
     {
+        $customer = $order->getCustomer();
+        $billing = $order->getBilling();
+
         return [
             'country' => $customer->country,
             'business' => $customer->business,
             'companyName' => $customer->companyName,
             'taxId' => $customer->taxId,
+            'name' => $billing->name,
+            'street' => $billing->street,
+            'postalCode' => $billing->postalCode ?? $customer->postalCode,
+            'city' => $billing->city,
+            'countryCode' => $customer->country ?? $shop->getCountry(),
+            'reference' => $billing->reference,
         ];
     }
 }

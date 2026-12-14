@@ -21,6 +21,8 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
  * - Payments and orders record a chargeback.
  * - An order records the payment it keeps: the one its refunds went to, otherwise the first that was paid.
  * - An order records that it is owed an invoice. Of the 0.6 orders only those that have one are known to be owed it.
+ * - An order records the name, street, postal code, city and reference its invoice is made out to; a 0.6 order has
+ *   none, so its invoice holds only what 0.6 stored and cannot become an e-invoice to a Dutch business.
  *
  * @phpstan-import-type ColumnSpec from MigrationSchema
  */
@@ -91,10 +93,41 @@ final class Version20270101120000 extends AbstractMigration
             ]],
     ];
 
+    /**
+     * @var array<non-empty-string, ColumnSpec>
+     */
+    private const array ORDER_BILLING_COLUMNS = [
+        'billing_name' => [
+            Types::STRING, [
+                'length' => 160,
+                'notnull' => false,
+            ]],
+        'billing_street' => [
+            Types::STRING, [
+                'length' => 160,
+                'notnull' => false,
+            ]],
+        'billing_postal_code' => [
+            Types::STRING, [
+                'length' => 20,
+                'notnull' => false,
+            ]],
+        'billing_city' => [
+            Types::STRING, [
+                'length' => 80,
+                'notnull' => false,
+            ]],
+        'billing_reference' => [
+            Types::STRING, [
+                'length' => 100,
+                'notnull' => false,
+            ]],
+    ];
+
     #[\Override]
     public function getDescription(): string
     {
-        return 'Yiggle Hive 0.7: who buys and where in the shop settings, what is sold on the price fields, chargebacks, the payment an order keeps, the invoice an order is owed';
+        return 'Yiggle Hive 0.7: who buys and where in the shop settings, what is sold on the price fields, chargebacks, the payment an order keeps, the invoice an order is owed, the billing details of an order';
     }
 
     #[\Override]
@@ -111,8 +144,9 @@ final class Version20270101120000 extends AbstractMigration
         if ($to->hasTable('hive_orders')) {
             $to = $this->migrateTo($to, MigrationSchema::withColumns($to, 'hive_orders', self::ORDER_KEPT_PAYMENT_COLUMNS));
             $this->keptPaymentsToOrders();
-            $this->migrateTo($to, MigrationSchema::withColumns($to, 'hive_orders', self::ORDER_INVOICE_OWED_COLUMNS));
+            $to = $this->migrateTo($to, MigrationSchema::withColumns($to, 'hive_orders', self::ORDER_INVOICE_OWED_COLUMNS));
             $this->invoicedOrdersOwedTheirInvoice();
+            $this->migrateTo($to, MigrationSchema::withColumns($to, 'hive_orders', self::ORDER_BILLING_COLUMNS));
         }
     }
 
