@@ -40,6 +40,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Shop settings ask only what the seller's tax needs.** *Tax number* appears while you charge tax, *Check VAT
   numbers* only while the shop or a form sells to businesses, and *State or province* only for a country whose tax
   regime differs per region, which no bundled regime does. A stored answer is kept.
+- **Without money, the builder does not offer price fields.** On an installation without money the palette leaves out
+  *Choice with price*, *Yes/no with price*, *Checkbox with price* and *Quantity with price*; a field of one of these
+  types already on a form stays. With money on, every form offers them, also a free one.
 - **One name for every tax row.** The order summary, the mails, the inbox and the invoice name tax rows the same way,
   and a seller who charges no tax shows one exempt row instead of one per category. Templates get
   `hive_tax_label()` and `hive_tax_included()`; a `receipt.vat` row in webhooks no longer carries `category`.

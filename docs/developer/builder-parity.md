@@ -64,6 +64,7 @@ per change of the `steps` value, not on every render; keep new derived data in t
 | Prefill parameter (`prefillParam`) and *locked for the visitor* (`prefillLocked`) on prefillable types | Done |
 | VAT category (`taxCategory`: `standard`, `reduced`, `reduced_2`, `zero`, `exempt`, labelled with the seller's current rate) and *prices exclude VAT* (`pricesExcludeTax`) on price types, only with commerce on | Done |
 | Price inputs (settings marked with the price part) hidden when commerce is off | Done |
+| Field types with price settings left out of the palette when commerce is off; offered on every form when it is on | Done |
 
 ## Fields: core field types
 

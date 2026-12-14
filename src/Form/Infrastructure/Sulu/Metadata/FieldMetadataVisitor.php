@@ -17,6 +17,7 @@ use Yiggle\Hive\Form\Application\Pricing\NoPaymentProfile;
 use Yiggle\Hive\Form\Application\Pricing\NullPriceCalculator;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Domain\FieldType\AdminFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
@@ -35,7 +36,9 @@ final readonly class FieldMetadataVisitor implements FormMetadataVisitorInterfac
     public const string BUILDER_FIELD_TYPE = 'hive_steps_builder';
 
     /**
-     * Tag on every field type with the `icon` and `category` the builder palette shows, and whether it adds a price.
+     * Tag on every field type with the `icon` and `category` the builder palette shows, whether it adds a price, and
+     * whether the palette offers it: a type with price settings only while the installation offers prices, never
+     * depending on the form, because a price field is what makes a free form cost money.
      */
     public const string PRESENTATION_TAG = 'hive_builder';
 
@@ -152,8 +155,36 @@ final readonly class FieldMetadataVisitor implements FormMetadataVisitorInterfac
             'icon' => $icon,
             'category' => $category,
             'priced' => $this->prices->pricesFieldType($key) ? 'true' : 'false',
+            'offered' => $this->payments->offersPrices() || ! self::hasPriceSettings($handler) ? 'true' : 'false',
         ]);
 
         return $tag;
+    }
+
+    private static function hasPriceSettings(AdminFieldTypeInterface $handler): bool
+    {
+        return self::declaresPricePart($handler->getSuluProperties());
+    }
+
+    /**
+     * @param array<mixed> $properties Sulu property configurations, also those of the types inside a block
+     */
+    private static function declaresPricePart(array $properties): bool
+    {
+        foreach ($properties as $property) {
+            if (! \is_array($property)) {
+                continue;
+            }
+            if (($property[AdminFieldTypeInterface::PART] ?? null) === CoreFieldType::PRICE_PART) {
+                return true;
+            }
+            foreach (\is_array($property['types'] ?? null) ? $property['types'] : [] as $type) {
+                if (\is_array($type) && \is_array($type['properties'] ?? null) && self::declaresPricePart($type['properties'])) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 }
