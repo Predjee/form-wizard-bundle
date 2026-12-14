@@ -92,6 +92,17 @@ buses for unit tests. `tests/js/` tests the browser's condition rules and the ad
 `tests/Unit/Shared/PublicApiTest.php` keeps the `@api` boundary: it fails when an `@api` type exposes an
 `@internal` one, and when a page under `docs/developer/extending/`, `reference.md` or `testing.md` names an
 `@internal` type ([ADR 005](docs/adr/005-public-api-boundary.md)).
+Translations are checked at three levels. `tests/Unit/Shared/TranslationKeysTest.php` fails on a key written out in
+the code that English or Dutch lacks, and on a translation nothing uses. In the test kernels the translator is wrapped
+by `tests/Support/Translation/StrictTranslator`: a functional or integration test fails when anything it renders asks
+for a `yiggle_hive.` key that the requested locale does not define itself, so a fallback to English counts too. The
+failure lists `locale domain: key`; add the key to both `translations/*.en.yaml` and `*.nl.yaml`.
+`tests/Integration/Shared/RuntimeTranslationKeysTest.php` covers keys put together from a prefix and a value: a new
+place that builds a key fails until its values (an enum, a list of constants) are listed there.
+`AdminMetadataParityTest`, `SettingsFormMetadataParityTest` and `FieldTypeMetadataTranslationsTest` build the admin
+lists, forms, settings tabs and every field type's settings in both locales; `TranslatedEverywhereFunctionalTest`
+renders a form with every core field type and all its mails in both.
+
 `tests/Unit/Shared/DocNamesTest.php` fails when README or a page under `docs/user/` or `docs/developer/` names a
 bundle type or method that does not exist, so the docs follow the code ([ADR 038](docs/adr/038-release-based-contracts.md)).
 

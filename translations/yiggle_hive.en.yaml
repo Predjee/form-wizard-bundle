@@ -147,6 +147,7 @@ yiggle_hive:
       failed: Failed
       expired: Expired
       refunded: Refunded
+      charged_back: 'Charged back'
     payment_fake:
       title: 'Test payment'
       intro: 'This is a test payment for %form%. No money is charged. Choose the outcome:'

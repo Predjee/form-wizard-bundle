@@ -1261,6 +1261,8 @@ yiggle_hive:
       pending: 'Being refunded'
       completed: Refunded
       failed: 'Refund failed'
+  admin:
+    id: ID
   select_form: 'Choose forms'
   no_form_selected: 'No form chosen'
 

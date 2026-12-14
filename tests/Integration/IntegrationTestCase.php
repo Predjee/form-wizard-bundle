@@ -8,6 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Yiggle\Hive\Tests\Kernel\MinimalTestKernel;
+use Yiggle\Hive\Tests\Support\Translation\StrictTranslator;
 
 abstract class IntegrationTestCase extends KernelTestCase
 {
@@ -16,6 +17,7 @@ abstract class IntegrationTestCase extends KernelTestCase
     protected function setUp(): void
     {
         self::bootKernel();
+        StrictTranslator::forget();
 
         $em = self::getContainer()->get('doctrine.orm.entity_manager');
         assert($em instanceof EntityManagerInterface);
@@ -25,6 +27,12 @@ abstract class IntegrationTestCase extends KernelTestCase
         $meta = $this->em->getMetadataFactory()->getAllMetadata();
         $tool->dropSchema($meta);
         $tool->createSchema($meta);
+    }
+
+    #[\Override]
+    protected function assertPostConditions(): void
+    {
+        self::assertSame([], StrictTranslator::missing(), 'Translations missing; add them to translations/*.en.yaml and *.nl.yaml.');
     }
 
     protected function tearDown(): void

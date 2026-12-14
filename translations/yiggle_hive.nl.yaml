@@ -147,6 +147,7 @@ yiggle_hive:
       failed: Mislukt
       expired: Verlopen
       refunded: Terugbetaald
+      charged_back: Teruggeboekt
     payment_fake:
       title: Testbetaling
       intro: 'Dit is een testbetaling voor %form%. Er wordt geen geld afgeschreven. Kies de uitkomst:'

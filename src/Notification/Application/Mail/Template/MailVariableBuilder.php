@@ -130,7 +130,10 @@ final readonly class MailVariableBuilder
      */
     public function displayValue(Field $field, mixed $value): mixed
     {
-        return $this->translateValue($this->fieldValueMapper->map($field, $value));
+        $display = $this->translateValue($this->fieldValueMapper->map($field, $value));
+
+        // A mail template prints the value as is; a date answer comes back as a date.
+        return $display instanceof \DateTimeInterface ? $this->stringify($display) : $display;
     }
 
     /**

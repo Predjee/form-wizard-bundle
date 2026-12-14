@@ -1261,6 +1261,8 @@ yiggle_hive:
       pending: 'Wordt terugbetaald'
       completed: Terugbetaald
       failed: 'Terugbetaling mislukt'
+  admin:
+    id: ID
   select_form: 'Kies formulieren'
   no_form_selected: 'Geen formulier gekozen'
 

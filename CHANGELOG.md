@@ -63,6 +63,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 - **A partial refund made in the payment provider's dashboard** is recorded: the order becomes *Partly refunded* and
   a credit note is created for that amount. Before, only a full refund made there was picked up.
+- **A charged-back payment** shows *Charged back* in mails instead of a translation key.
 - **The payment description** sent to the payment provider, which the customer sees on their bank statement, is the
   form title and reference again instead of a translation key.
 
@@ -83,7 +84,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 #### Fixed
 
 - **Condition settings of a field, a field in a repeatable group and an option** have a title in the admin instead of
-  a translation key.
+  a translation key, and the forms list's *ID* column has a name.
+- **A date answer** no longer stops the plain-text part of a mail from being built.
 
 ## [0.6.0] - 2026-12-12
 
