@@ -28,6 +28,7 @@ of the page; *Undo changes* goes back to what was saved. With *View* only, the p
 | Bank account (IBAN) | Checked for typing errors before it is saved; shown in groups of four |
 | E-mail address for invoices | Shown on invoices, and where changes to the settings below are reported |
 | Payment term in days | 0 to 365, 14 by default |
+| Peppol ID for e-invoices | Only asked when you sell to businesses. Leave it empty: a Dutch seller is found by the chamber of commerce number, a Belgian seller by the enterprise number. Fill it in only if your accountant gave you another one, written as four digits, a colon and the number, for example `0106:12345678` |
 
 The summary tells you how many details an invoice still lacks. A tax number only counts while you charge tax.
 

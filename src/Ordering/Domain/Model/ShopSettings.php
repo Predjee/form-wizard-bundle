@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
+use Yiggle\Hive\Ordering\Domain\Shop\ElectronicAddress;
 use Yiggle\Hive\Ordering\Domain\Shop\Iban;
 use Yiggle\Hive\Ordering\Domain\Shop\InvoiceNumberFormat;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
@@ -58,6 +59,9 @@ final class ShopSettings
 
     #[ORM\Column(name: 'invoice_email', type: 'string', length: 180, nullable: true)]
     private ?string $invoiceEmail = null;
+
+    #[ORM\Column(name: 'electronic_address', type: 'string', length: ElectronicAddress::MAX_LENGTH, nullable: true)]
+    private ?string $electronicAddress = null;
 
     #[ORM\Column(name: 'payment_term_days', type: 'integer')]
     private int $paymentTermDays = 14;
@@ -207,6 +211,28 @@ final class ShopSettings
         $this->invoiceEmail = $email;
     }
 
+    /**
+     * The Peppol address the seller gave; null when it is derived from the registration numbers.
+     */
+    public function getGivenElectronicAddress(): ?ElectronicAddress
+    {
+        return $this->electronicAddress === null ? null : ElectronicAddress::tryFrom($this->electronicAddress);
+    }
+
+    /**
+     * Where the seller receives e-invoices: the address they gave, else the one their registration number implies.
+     */
+    public function getElectronicAddress(): ?ElectronicAddress
+    {
+        return $this->getGivenElectronicAddress()
+            ?? ElectronicAddress::derivedFor($this->country, $this->chamberOfCommerceNumber, $this->chargesTax ? $this->taxNumber : null);
+    }
+
+    public function changeElectronicAddress(?ElectronicAddress $address): void
+    {
+        $this->electronicAddress = $address?->toString();
+    }
+
     public function getPaymentTermDays(): int
     {
         return $this->paymentTermDays;
@@ -349,6 +375,7 @@ final class ShopSettings
             'chamberOfCommerceNumber' => $this->chamberOfCommerceNumber,
             'iban' => $this->iban,
             'invoiceEmail' => $this->invoiceEmail,
+            'electronicAddress' => $this->electronicAddress,
             'paymentTermDays' => $this->paymentTermDays,
             'chargesTax' => $this->chargesTax,
             'checkVatNumbers' => $this->checkVatNumbers,

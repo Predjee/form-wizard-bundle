@@ -76,6 +76,9 @@ final readonly class ShopSettingsForm implements AdminFormInterface
             $business->number('paymentTermDays', self::LABEL . 'business.payment_term')->colspan(6)
                 ->param('min', 0)
                 ->param('max', 365);
+            $business->text('electronicAddress', self::LABEL . 'business.electronic_address')->colspan(6)
+                ->help(self::LABEL . 'business.electronic_address_info')
+                ->visibleIf(\sprintf('buyers != "%s" || %s == true', Buyers::Consumers->value, ShopSettingsDataMapper::FORMS_SELL_TO_BUSINESSES));
         }
 
         $vat = $form->section(ShopSettingsSummaries::TAX)

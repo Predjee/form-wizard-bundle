@@ -400,6 +400,7 @@ final class Invoice implements InvoiceInterface
             'iban' => $shop->getIban()?->formatted(),
             'email' => $shop->getInvoiceEmail(),
             'chargesTax' => $shop->chargesTax(),
+            'electronicAddress' => $shop->getElectronicAddress()?->toString(),
         ];
     }
 

@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Ordering\Application\Admin\Shop;
 use Symfony\Component\Intl\Countries;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
+use Yiggle\Hive\Ordering\Domain\Shop\ElectronicAddress;
 use Yiggle\Hive\Ordering\Domain\Shop\Iban;
 use Yiggle\Hive\Ordering\Domain\Shop\InvoiceNumberFormat;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
@@ -81,6 +82,7 @@ final readonly class ShopSettingsDataMapper
             'chamberOfCommerceNumber' => $settings->getChamberOfCommerceNumber(),
             'iban' => $settings->getIban()?->formatted(),
             'invoiceEmail' => $settings->getInvoiceEmail(),
+            'electronicAddress' => $settings->getGivenElectronicAddress()?->toString(),
             'paymentTermDays' => $settings->getPaymentTermDays(),
             'taxStatus' => $settings->chargesTax() ? self::TAX_CHARGED : self::TAX_NOT_CHARGED,
             'checkVatNumbers' => $settings->checksVatNumbers(),
@@ -240,7 +242,7 @@ final readonly class ShopSettingsDataMapper
     }
 
     /**
-     * Where invoices go and when they are due.
+     * Where invoices go, where e-invoices are received and when they are due.
      *
      * @param array<string, mixed> $data
      */
@@ -252,6 +254,15 @@ final readonly class ShopSettingsDataMapper
                 throw InvalidShopSettings::for('invoiceEmail', self::ERROR . 'invoice_email');
             }
             $settings->changeInvoiceEmail($email);
+        }
+
+        if (\array_key_exists('electronicAddress', $data)) {
+            $given = self::text($data, 'electronicAddress', ElectronicAddress::MAX_LENGTH * 2);
+            $address = $given === null ? null : ElectronicAddress::tryFrom($given);
+            if ($given !== null && $address === null) {
+                throw InvalidShopSettings::for('electronicAddress', self::ERROR . 'electronic_address');
+            }
+            $settings->changeElectronicAddress($address);
         }
 
         if (\array_key_exists('paymentTermDays', $data)) {

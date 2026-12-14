@@ -799,6 +799,8 @@ yiggle_hive:
         invoice_email: 'E-mailadres voor facturen'
         invoice_email_info: 'Staat op facturen. Een wijziging van bankrekening, btw-nummer of btw-status wordt ook aan dit adres gemeld.'
         payment_term: 'Betaaltermijn in dagen'
+        electronic_address: 'Peppol-ID voor e-facturen'
+        electronic_address_info: 'Alleen als je boekhouder je er een gaf, bijvoorbeeld 0106:12345678. Laat het leeg om je KvK-nummer te gebruiken.'
         change_alert: '{count, plural, =0 {Niemand krijgt bericht van deze wijziging: vul het e-mailadres voor facturen in.} other {Bij opslaan krijgt {recipients} bericht van deze wijziging, zodat een wijziging die niemand deed opvalt.}}'
       tax:
         title: 'Belasting'
@@ -871,6 +873,7 @@ yiggle_hive:
         tax_number: 'Gebruik in het belastingnummer alleen letters, cijfers, spaties, punten, - of /.'
         vat_number: 'Dit btw-nummer past niet bij het formaat van het gekozen land. Begin met de landcode, bijvoorbeeld NL123456789B01.'
         chamber_of_commerce_number: 'Gebruik in het KvK-nummer alleen letters, cijfers, spaties, punten, - of /.'
+        electronic_address: 'Schrijf het Peppol-ID als vier cijfers, een dubbele punt en het nummer, bijvoorbeeld 0106:12345678.'
         iban: 'Dit is geen geldig IBAN. Controleer het rekeningnummer.'
         invoice_email: 'Dit is geen geldig e-mailadres.'
         payment_term: 'Kies een betaaltermijn van 0 tot 365 dagen.'

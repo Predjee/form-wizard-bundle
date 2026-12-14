@@ -799,6 +799,8 @@ yiggle_hive:
         invoice_email: 'E-mail address for invoices'
         invoice_email_info: 'Shown on invoices. A change to the bank account, VAT number or VAT status is also reported to this address.'
         payment_term: 'Payment term in days'
+        electronic_address: 'Peppol ID for e-invoices'
+        electronic_address_info: 'Only if your accountant gave you one, for example 0106:12345678. Leave it empty to use your chamber of commerce number.'
         change_alert: '{count, plural, =0 {Nobody is told about this change: fill in the e-mail address for invoices.} other {Saving tells {recipients} about this change, so a change nobody made is noticed.}}'
       tax:
         title: 'Tax'
@@ -871,6 +873,7 @@ yiggle_hive:
         tax_number: 'Use only letters, digits, spaces, dots, - or / in the tax number.'
         vat_number: 'This VAT number does not match the format of the chosen country. Start with the country code, for example NL123456789B01.'
         chamber_of_commerce_number: 'Use only letters, digits, spaces, dots, - or / in the chamber of commerce number.'
+        electronic_address: 'Write the Peppol ID as four digits, a colon and the number, for example 0106:12345678.'
         iban: 'This is not a valid IBAN. Check the bank account number.'
         invoice_email: 'This is not a valid e-mail address.'
         payment_term: 'Choose a payment term from 0 to 365 days.'

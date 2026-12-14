@@ -15,6 +15,7 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
  * 0.6 to 0.7 in one migration, as every release ships at most one. In order:
  *
  * - The shop settings get who buys and where the customers are; a form's answers become an exception to them.
+ * - The shop settings get the seller's Peppol ID, empty: it is derived from the registration numbers.
  * - Data: the shop takes the answers most forms give, and a form that gives those follows the shop. What a form sold
  *   moves onto its price fields, so every price keeps its VAT.
  * - The form's supply kind goes.
@@ -124,10 +125,21 @@ final class Version20270101120000 extends AbstractMigration
             ]],
     ];
 
+    /**
+     * @var array<non-empty-string, ColumnSpec>
+     */
+    private const array SHOP_ELECTRONIC_ADDRESS_COLUMNS = [
+        'electronic_address' => [
+            Types::STRING, [
+                'length' => 64,
+                'notnull' => false,
+            ]],
+    ];
+
     #[\Override]
     public function getDescription(): string
     {
-        return 'Yiggle Hive 0.7: who buys and where in the shop settings, what is sold on the price fields, chargebacks, the payment an order keeps, the invoice an order is owed, the billing details of an order';
+        return 'Yiggle Hive 0.7: who buys and where in the shop settings, what is sold on the price fields, chargebacks, the payment an order keeps, the invoice an order is owed, the billing details of an order, the Peppol ID of the seller';
     }
 
     #[\Override]
@@ -138,6 +150,7 @@ final class Version20270101120000 extends AbstractMigration
 
         $to = $this->migrateTo($schema, self::withFormCustomersOptional(MigrationSchema::withColumns($schema, 'hive_shop_settings', self::SHOP_CUSTOMERS_COLUMNS)));
         $this->customersToTheShop();
+        $to = $this->migrateTo($to, MigrationSchema::withColumns($to, 'hive_shop_settings', self::SHOP_ELECTRONIC_ADDRESS_COLUMNS));
         $this->supplyKindsToPriceFields();
         $to = $this->migrateTo($to, self::withoutFormSupplyKind($to));
         $to = $this->migrateTo($to, self::withChargebacks($to));

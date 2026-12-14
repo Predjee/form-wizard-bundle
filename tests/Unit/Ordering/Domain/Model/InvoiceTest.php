@@ -109,6 +109,38 @@ final class InvoiceTest extends TestCase
         }
     }
 
+    public function testABusinessInvoiceHoldsEveryMandatoryEn16931Term(): void
+    {
+        $shop = InvoiceFixtures::completeShop();
+        $shop->changeChamberOfCommerceNumber('40123456');
+        $customer = new CustomerTaxProfile('BE', true, 'Klant BV', 'BE0123456789', TaxIdCheck::Verified);
+        $billing = new BillingDetails(null, 'Grote Markt 1', '1000', 'Brussel', 'PO-4711');
+        $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission(), $customer, TaxScheme::ReverseCharge, $billing), $shop, '2027-00001', new \DateTimeImmutable('2027-03-01'));
+        $credit = Invoice::creditNoteFor($invoice, $shop, '2027-00002', 'refund:payment', new \DateTimeImmutable('2027-03-05'));
+
+        foreach ([$invoice, $credit] as $document) {
+            $seller = $document->getSeller();
+            $buyer = $document->getCustomer();
+            self::assertNotSame('', $document->getNumber());
+            self::assertSame('EUR', $document->getCurrency());
+            self::assertSame(['Yiggle B.V.', 'Damrak 1', '1012 LG', 'Amsterdam', 'NL'], [$seller['companyName'], $seller['address'], $seller['postalCode'], $seller['city'], $seller['country']]);
+            self::assertSame('NL123456789B01', $seller['taxNumber']);
+            self::assertSame('0106:40123456', $seller['electronicAddress'] ?? null);
+            self::assertSame(['Klant BV', 'BE0123456789', 'BE'], [$buyer['companyName'], $buyer['taxId'], $buyer['countryCode'] ?? null]);
+            self::assertSame(['Grote Markt 1', '1000', 'Brussel', 'PO-4711'], [$buyer['street'] ?? null, $buyer['postalCode'] ?? null, $buyer['city'] ?? null, $buyer['reference'] ?? null]);
+            foreach ($document->getLines() as $line) {
+                self::assertNotSame('', $line['label']);
+                self::assertSame(Invoice::UNIT_CODE, $line['unitCode'] ?? null);
+                self::assertSame('AE', $line['tax']['code'] ?? null);
+                self::assertSame('VATEX-EU-AE', $line['tax']['exemptionReason'] ?? null);
+            }
+            foreach ($document->getTaxBreakdown() as $row) {
+                self::assertSame(['AE', 'VATEX-EU-AE'], [$row['code'] ?? null, $row['exemptionReason'] ?? null]);
+            }
+        }
+        self::assertSame('2027-00001', $credit->getCreditedInvoiceNumber());
+    }
+
     public function testAConsumerInvoiceHoldsTheConsumersNameAndCountry(): void
     {
         $billing = new BillingDetails('Ada Jansen');

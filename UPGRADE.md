@@ -69,6 +69,16 @@
 
 9. **Caches and workers.** Run `bin/console cache:clear` and restart the Messenger workers.
 
+10. **Shop settings and forms for e-invoices (with invoices).** Invoices issued from 0.7 on keep what 0.8 needs to send
+    them as e-invoices over Peppol. Complete what applies to you:
+    - Shop settings: street and number, postal code and city; for a Dutch seller the chamber of commerce number, for a
+      Belgian seller the enterprise number. Fill in *Peppol ID for e-invoices* only if your accountant gave you one
+      that differs from these.
+    - Forms that sell to businesses: set *Used for* on the text fields that ask street and number, postal code, city
+      and, if you ask one, the customer's own reference for the invoice.
+
+    Invoices issued before 0.7 keep what they stored; they lack the buyer's address and cannot become e-invoices.
+
 ### Behaviour that changes without a step
 
 - **Priced forms pay online by default when the site has one payment provider.** This applies only to a form whose
