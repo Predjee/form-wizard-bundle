@@ -12,6 +12,11 @@ namespace Yiggle\Hive\Shared\Domain\Tax;
 enum SupplyKind: string
 {
     /**
+     * The key of a price field's setting that holds what it sells; a price without one sells admission.
+     */
+    public const string CONFIG_KEY = 'supplyKind';
+
+    /**
      * Admission to an event or activity on location: the VAT of where it takes place, never reverse charged.
      */
     case Admission = 'admission';
@@ -41,6 +46,14 @@ enum SupplyKind: string
      * reverse charged for businesses in another EU country.
      */
     case VirtualEvent = 'virtual_event';
+
+    /**
+     * Reads a price field's supply kind setting.
+     */
+    public static function fromConfig(mixed $value): ?self
+    {
+        return \is_string($value) ? self::tryFrom($value) : null;
+    }
 
     /**
      * What is sold where a consumer abroad pays their own country's VAT once the seller is above the EU threshold.

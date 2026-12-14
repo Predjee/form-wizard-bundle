@@ -35,8 +35,11 @@ export function taxSummary(data, server) {
   };
 }
 
-/** Under EU VAT, a form sells goods sent or something digital while the EU threshold question is still open. */
-export const needsThresholdAnswer = (data) => data.taxStatus === CHARGED && data.taxRegime === 'eu_vat' && data.sellsAcrossBorders === true
+/** The shop or a form sells abroad, as ShopSettingsForm shows the cross-border questions. */
+export const sellsAbroad = (data) => data.salesRegion === 'abroad' || data.formsSellAbroad === true;
+
+/** Under EU VAT, the shop or a form sells abroad while the EU threshold question is still open. */
+export const needsThresholdAnswer = (data) => data.taxStatus === CHARGED && data.taxRegime === 'eu_vat' && sellsAbroad(data)
   && (data.euThreshold === null || data.euThreshold === undefined);
 
 export function invoicesSummary(data, server, year = new Date().getFullYear()) {

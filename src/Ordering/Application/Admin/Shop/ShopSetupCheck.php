@@ -6,7 +6,6 @@ namespace Yiggle\Hive\Ordering\Application\Admin\Shop;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
@@ -17,9 +16,9 @@ use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Tax\Application\Admin\SellerTaxRateSchedule;
 use Yiggle\Hive\Tax\Application\Official\ShopTaxRateFindings;
+use Yiggle\Hive\Tax\Application\Sales;
 use Yiggle\Hive\Tax\Application\ScheduledTaxRate;
 use Yiggle\Hive\Tax\Application\TaxRates;
-use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 use Yiggle\Hive\Tax\Domain\Model\TaxRatePercentage;
 
 /**
@@ -46,10 +45,11 @@ final readonly class ShopSetupCheck
 
     /**
      * @param PaymentSettings|null $form the Payment tab answers of the form the issues are shown for
+     * @param Sales|null $sales who that form sells what to, and where
      * @param list<TaxCategory>|null $categories the kinds of VAT that form's prices use; null for every kind
      * @return list<ShopSetupIssue>
      */
-    public function issues(?PaymentSettings $form = null, ?array $categories = null): array
+    public function issues(?PaymentSettings $form = null, ?Sales $sales = null, ?array $categories = null): array
     {
         $settings = $this->settings->find() ?? new ShopSettings();
         $issues = [];
@@ -61,10 +61,10 @@ final readonly class ShopSetupCheck
             return $issues;
         }
         $inEu = EuMemberStates::contains($settings->getCountry());
-        if ($inEu && $form !== null && self::sellsToEuBusinesses($form) && ! $settings->checksVatNumbers()) {
+        if ($inEu && $sales !== null && self::sellsToEuBusinesses($sales) && ! $settings->checksVatNumbers()) {
             $issues[] = ShopSetupIssue::vatNumbersUnchecked();
         }
-        if ($inEu && $form !== null && \in_array($form->getSupplyKind(), SupplyKind::followingTheThreshold(), true) && ! $settings->hasAnsweredEuThreshold()) {
+        if ($inEu && $sales !== null && $sales->isAbroad() && $sales->sellsAnyOf(SupplyKind::followingTheThreshold()) && ! $settings->hasAnsweredEuThreshold()) {
             $issues[] = ShopSetupIssue::euThresholdUnanswered();
         }
 
@@ -136,11 +136,11 @@ final readonly class ShopSetupCheck
         return $issues;
     }
 
-    private static function sellsToEuBusinesses(PaymentSettings $form): bool
+    private static function sellsToEuBusinesses(Sales $sales): bool
     {
-        return $form->getBuyers() !== Buyers::Consumers
-            && $form->getSalesRegion() === SalesRegion::Abroad
-            && $form->getSupplyKind()->dependsOnVatNumber();
+        return $sales->buyers->includesBusinesses()
+            && $sales->isAbroad()
+            && array_filter($sales->kinds, static fn (SupplyKind $kind): bool => $kind->dependsOnVatNumber()) !== [];
     }
 
     private static function percentage(ScheduledTaxRate $rate): string

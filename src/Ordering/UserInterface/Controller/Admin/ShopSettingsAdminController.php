@@ -187,8 +187,7 @@ final class ShopSettingsAdminController extends AbstractController
             'invoicesEnabled' => $this->invoices,
             'invoicesInUse' => $this->invoices && $this->paymentSettings->anySendsInvoices(),
             'taxRegime' => $this->taxes->regimeAlias(),
-            'sellsAcrossBorders' => $this->paymentSettings->anySellsAcrossBorders(),
-            'sellsWhereRegisteredOutsideEu' => $this->paymentSettings->anySellsWhereRegisteredOutsideEu(),
+            ShopSettingsDataMapper::FORMS_SELL_ABROAD => $this->paymentSettings->anyHasOwnCustomersAbroad(),
             FormSettingsSections::SUMMARIES_KEY => array_map(
                 static fn (SettingsSummary $summary): array => [
                     'key' => $summary->key,

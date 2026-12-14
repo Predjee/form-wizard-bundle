@@ -9,9 +9,11 @@ use Yiggle\Hive\Ordering\Domain\Shop\Iban;
 use Yiggle\Hive\Ordering\Domain\Shop\InvoiceNumberFormat;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Tax\Domain\Model\NonEuVatCountry;
+use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 
 /**
- * Who sells: business details, VAT status and the invoice number format, one record per installation.
+ * Who sells: business details, VAT status, who buys from where, and the invoice number format, one record per
+ * installation.
  *
  * @internal
  */
@@ -67,6 +69,16 @@ final class ShopSettings
         'default' => false,
     ])]
     private bool $checkVatNumbers = false;
+
+    #[ORM\Column(name: 'buyers', length: 30, enumType: Buyers::class, options: [
+        'default' => 'consumers',
+    ])]
+    private Buyers $buyers = Buyers::Consumers;
+
+    #[ORM\Column(name: 'sales_region', length: 20, enumType: SalesRegion::class, options: [
+        'default' => 'home_country',
+    ])]
+    private SalesRegion $salesRegion = SalesRegion::HomeCountry;
 
     #[ORM\Column(name: 'above_eu_threshold', type: 'boolean', nullable: true)]
     private ?bool $aboveEuThreshold = null;
@@ -233,6 +245,28 @@ final class ShopSettings
     }
 
     /**
+     * Who buys, unless a form says otherwise.
+     */
+    public function getBuyers(): Buyers
+    {
+        return $this->buyers;
+    }
+
+    /**
+     * Where the customers live, unless a form says otherwise.
+     */
+    public function getSalesRegion(): SalesRegion
+    {
+        return $this->salesRegion;
+    }
+
+    public function changeCustomers(Buyers $buyers, SalesRegion $salesRegion): void
+    {
+        $this->buyers = $buyers;
+        $this->salesRegion = $salesRegion;
+    }
+
+    /**
      * The seller's answer to the EU threshold: above EUR 10,000 a year in goods sent and digital services
      * to consumers in other EU countries, or registered for OSS.
      */
@@ -318,6 +352,8 @@ final class ShopSettings
             'paymentTermDays' => $this->paymentTermDays,
             'chargesTax' => $this->chargesTax,
             'checkVatNumbers' => $this->checkVatNumbers,
+            'buyers' => $this->buyers->value,
+            'salesRegion' => $this->salesRegion->value,
             'aboveEuThreshold' => $this->aboveEuThreshold,
             'vatRegistrationsOutsideEu' => $this->vatRegistrationsOutsideEu === null ? null : implode(', ', $this->vatRegistrationsOutsideEu),
             'invoicePrefix' => $this->invoicePrefix,

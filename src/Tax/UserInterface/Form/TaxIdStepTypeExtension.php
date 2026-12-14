@@ -12,8 +12,8 @@ use Symfony\Component\Form\FormEvents;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\Model\Step;
-use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Submission\UserInterface\Form\Type\DynamicStepType;
+use Yiggle\Hive\Tax\Application\FormSales;
 use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
 use Yiggle\Hive\Tax\Domain\Model\TaxIdCheck;
 
@@ -30,7 +30,7 @@ final class TaxIdStepTypeExtension extends AbstractTypeExtension
     public function __construct(
         private readonly TaxQuoter $taxes,
         private readonly TranslatorInterface $translator,
-        private readonly FormPaymentSettingsRepositoryInterface $paymentSettings,
+        private readonly FormSales $sales,
     ) {
     }
 
@@ -52,7 +52,7 @@ final class TaxIdStepTypeExtension extends AbstractTypeExtension
             return;
         }
 
-        $sold = $this->paymentSettings->settingsFor($step->getForm())->getSupplyKind();
+        $sold = $this->sales->of($step->getForm())->kinds;
         $builder->addEventListener(FormEvents::POST_SUBMIT, function (FormEvent $event) use ($name, $sold): void {
             $form = $event->getForm();
             if (! $form->has($name)) {

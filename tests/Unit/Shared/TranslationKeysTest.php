@@ -29,7 +29,6 @@ final class TranslationKeysTest extends TestCase
         '/^yiggle_hive\.submission\.export\.format_/',
         '/^yiggle_hive\.submission\.inbox\.filter\.(when|token|handled|handled_choice)_[a-z]+$/',
         '/^yiggle_hive\.submission\.capacity\.[a-z_]+_(title|text)$/',
-        '/^yiggle_hive\.commerce\.customers\.supply_kind_/',
         '/^yiggle_hive\.commerce\.discount_codes\.kind_[a-z_]+_info$/',
         '/^yiggle_hive\.webhook\.card\.when_/',
         '/^yiggle_hive\.webhook\.card\.outcome\.[a-z_]+_at$/',

@@ -27,15 +27,9 @@ interface FormPaymentSettingsRepositoryInterface
     public function anySendsInvoices(): bool;
 
     /**
-     * Whether a form sells something whose VAT abroad depends on the EU threshold: goods sent or digital services.
+     * Whether a form has its own customers abroad, apart from the shop settings.
      */
-    public function anySellsAcrossBorders(): bool;
-
-    /**
-     * Whether a form sells to customers abroad what a country outside the EU taxes once the seller is registered
-     * there: digital services.
-     */
-    public function anySellsWhereRegisteredOutsideEu(): bool;
+    public function anyHasOwnCustomersAbroad(): bool;
 
     /**
      * The one currency every form with discount codes switched on charges in, or null when no form or forms in

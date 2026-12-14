@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Application\Admin\Shop;
 
 use Symfony\Component\Intl\Countries;
+use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Shop\Iban;
 use Yiggle\Hive\Ordering\Domain\Shop\InvoiceNumberFormat;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Tax\Domain\Model\NonEuVatCountry;
+use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 use Yiggle\Hive\Tax\Domain\Model\VatNumber;
 
 /**
@@ -28,6 +30,12 @@ final readonly class ShopSettingsDataMapper
 
     public const string BELOW_THRESHOLD = 'below';
 
+    /**
+     * Read-only payload key: a form has its own customers abroad, so the cross-border questions matter even while the
+     * shop sells at home.
+     */
+    public const string FORMS_SELL_ABROAD = 'formsSellAbroad';
+
     private const string ERROR = 'yiggle_hive.commerce.shop_settings.errors.';
 
     /**
@@ -40,6 +48,7 @@ final readonly class ShopSettingsDataMapper
         self::applyBusiness($settings, $data);
         self::applyInvoicing($settings, $data);
         self::applyVat($settings, $data);
+        self::applyCustomers($settings, $data);
         $settings->changeInvoiceNumberFormat(self::invoiceNumberFormat($settings->getInvoiceNumberFormat(), $data));
     }
 
@@ -64,6 +73,8 @@ final readonly class ShopSettingsDataMapper
             'paymentTermDays' => $settings->getPaymentTermDays(),
             'taxStatus' => $settings->chargesTax() ? self::TAX_CHARGED : self::TAX_NOT_CHARGED,
             'checkVatNumbers' => $settings->checksVatNumbers(),
+            'buyers' => $settings->getBuyers()->value,
+            'salesRegion' => $settings->getSalesRegion()->value,
             'euThreshold' => match (true) {
                 ! $settings->hasAnsweredEuThreshold() => null,
                 $settings->isAboveEuThreshold() => self::ABOVE_THRESHOLD,
@@ -171,7 +182,7 @@ final readonly class ShopSettingsDataMapper
             $settings->changeVatNumberCheck($data['checkVatNumbers'] === true);
         }
 
-        // No answer keeps it unanswered; the shop settings only ask it while a form sells across borders.
+        // No answer keeps it unanswered; the shop settings only ask it while the shop or a form sells abroad.
         if (($data['euThreshold'] ?? null) !== null) {
             $settings->changeEuThreshold(match ($data['euThreshold']) {
                 self::ABOVE_THRESHOLD => true,
@@ -183,6 +194,22 @@ final readonly class ShopSettingsDataMapper
         if (\array_key_exists('vatRegistrations', $data)) {
             $settings->changeVatRegistrationsOutsideEu(self::vatRegistrations($data['vatRegistrations']));
         }
+    }
+
+    /**
+     * Who buys and where; a missing answer keeps what is stored.
+     *
+     * @param array<string, mixed> $data
+     */
+    private static function applyCustomers(ShopSettings $settings, array $data): void
+    {
+        $buyers = \array_key_exists('buyers', $data)
+            ? (\is_string($data['buyers']) ? Buyers::tryFrom($data['buyers']) : null) ?? throw InvalidShopSettings::for('buyers', self::ERROR . 'buyers')
+            : $settings->getBuyers();
+        $region = \array_key_exists('salesRegion', $data)
+            ? (\is_string($data['salesRegion']) ? SalesRegion::tryFrom($data['salesRegion']) : null) ?? throw InvalidShopSettings::for('salesRegion', self::ERROR . 'sales_region')
+            : $settings->getSalesRegion();
+        $settings->changeCustomers($buyers, $region);
     }
 
     /**

@@ -30,14 +30,31 @@ final readonly class TaxQuoter
     ) {
     }
 
-    public function checkTaxId(string $taxId, SupplyKind $sold, ?TaxAddress $customer = null): ?CheckedTaxId
+    /**
+     * Checks the number as the kind it can change the tax of, when the sale has one.
+     *
+     * @param non-empty-list<SupplyKind> $sold
+     */
+    public function checkTaxId(string $taxId, array $sold, ?TaxAddress $customer = null): ?CheckedTaxId
     {
-        return $this->regime()->checkTaxId($taxId, $sold, $customer);
+        $regime = $this->regime();
+        foreach ($sold as $kind) {
+            if ($regime->taxIdChangesTax($kind)) {
+                return $regime->checkTaxId($taxId, $kind, $customer);
+            }
+        }
+
+        return $regime->checkTaxId($taxId, $sold[0], $customer);
     }
 
-    public function taxIdChangesTax(SupplyKind $sold): bool
+    /**
+     * @param list<SupplyKind> $sold
+     */
+    public function taxIdChangesTax(array $sold): bool
     {
-        return $this->regime()->taxIdChangesTax($sold);
+        $regime = $this->regime();
+
+        return array_any($sold, $regime->taxIdChangesTax(...));
     }
 
     /**

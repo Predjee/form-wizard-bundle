@@ -9,7 +9,6 @@ use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
-use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 
 final class InMemoryFormPaymentSettings implements FormPaymentSettingsRepositoryInterface
@@ -54,23 +53,10 @@ final class InMemoryFormPaymentSettings implements FormPaymentSettingsRepository
     }
 
     #[\Override]
-    public function anySellsAcrossBorders(): bool
+    public function anyHasOwnCustomersAbroad(): bool
     {
         foreach ($this->settings as $settings) {
-            if (\in_array($settings->getSupplyKind(), SupplyKind::followingTheThreshold(), true)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    #[\Override]
-    public function anySellsWhereRegisteredOutsideEu(): bool
-    {
-        foreach ($this->settings as $settings) {
-            if ($settings->getSalesRegion() === SalesRegion::Abroad
-                && \in_array($settings->getSupplyKind(), SupplyKind::taxedWhereRegisteredOutsideEu(), true)) {
+            if ($settings->getSalesRegion() === SalesRegion::Abroad) {
                 return true;
             }
         }

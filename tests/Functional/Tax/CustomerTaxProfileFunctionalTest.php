@@ -245,9 +245,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
         $hiveForm = new Form('tickets');
         $hiveForm->rename('Tickets');
         $settings = new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)
-            ->withBuyers($buyers)
-            ->withSalesRegion(SalesRegion::Abroad)
-            ->withSupplyKind($supplyKind);
+            ->withOwnCustomers($buyers, SalesRegion::Abroad);
         $this->em->persist(new FormPaymentSettings($hiveForm, $settings));
         $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true)->withFromEmail('shop@example.test'));
         $step = new Step('only');
@@ -256,8 +254,8 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
 
         $position = 0;
         foreach ([
-            'ticket' => [CoreFieldType::CHOICE_WITH_PRICE, self::priced('day', '18.00', 'standard')],
-            'drink' => [CoreFieldType::CHOICE_WITH_PRICE, self::priced('coffee', '3.00', 'reduced')],
+            'ticket' => [CoreFieldType::CHOICE_WITH_PRICE, self::priced('day', '18.00', 'standard', $supplyKind)],
+            'drink' => [CoreFieldType::CHOICE_WITH_PRICE, self::priced('coffee', '3.00', 'reduced', $supplyKind)],
             'country' => [CoreFieldType::COUNTRY, [
                 'role' => FieldRole::BillingCountry->value,
             ]],
@@ -286,10 +284,11 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
     /**
      * @return array<string, mixed>
      */
-    private static function priced(string $value, string $price, string $taxCategory): array
+    private static function priced(string $value, string $price, string $taxCategory, SupplyKind $supplyKind): array
     {
         return [
             'taxCategory' => $taxCategory,
+            SupplyKind::CONFIG_KEY => $supplyKind->value,
             'pricesExcludeTax' => true,
             'options' => [[
                 'value' => $value,

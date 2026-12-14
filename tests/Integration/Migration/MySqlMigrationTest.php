@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Integration\Migration;
 
 use Doctrine\Common\EventManager;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Schema\Schema;
@@ -14,6 +15,7 @@ use Doctrine\ORM\Tools\SchemaTool;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Yiggle\Hive\Migrations\Version20261215120000;
+use Yiggle\Hive\Migrations\Version20270101120000;
 use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Tests\Kernel\IsolatedKernel;
 use Yiggle\Hive\Tests\Kernel\MinimalTestKernel;
@@ -21,7 +23,7 @@ use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
 
 /**
  * Bundle migrations on a real MySQL or MariaDB server: an empty database and the databases of the
- * released versions 0.4.2 and 0.5.0 all end on exactly the schema of the ORM mapping, the check
+ * released versions 0.4.2, 0.5.0 and 0.6.0 all end on exactly the schema of the ORM mapping, the check
  * `doctrine:schema:validate` does, without losing a row.
  *
  * Runs only when HIVE_TEST_MYSQL_URL points to a database whose name ends in "_test"; every table in it is dropped.
@@ -155,10 +157,9 @@ final class MySqlMigrationTest extends TestCase
                 'kind_step' => null,
             ],
             'hive_form_payment_settings' => [
-                'buyers' => 'consumers',
-                'sales_region' => 'home_country',
+                'buyers' => null,
+                'sales_region' => null,
                 'invoice_mode' => 'off',
-                'supply_kind' => 'admission',
             ],
         ]));
 
@@ -178,6 +179,58 @@ final class MySqlMigrationTest extends TestCase
         );
         self::assertStringContainsString('data-hive-variable="name"', (string) $this->connection->fetchOne('SELECT mail_text_admin FROM hive_forms WHERE uuid = ?', [self::PAID_FORM]));
         self::assertSame([\Yiggle\Hive\Form\Domain\Model\Form::class], $this->connection->fetchFirstColumn('SELECT entityClass FROM se_access_controls'));
+    }
+
+    /**
+     * A 0.6 database: the answers most forms give move to the shop, the others stay the form's own, and what a form
+     * sold lands on its price fields only.
+     */
+    public function testV060CustomersMoveToTheShopAndSupplyKindsToPriceFields(): void
+    {
+        MigrationDatabase::load($this->connection, MigrationDatabase::V050);
+        MigrationDatabase::baseline($this->connection);
+        MigrationDatabase::upgrade($this->connection, Version20270101120000::class);
+        $this->connection->executeStatement(
+            "INSERT INTO hive_shop_settings (id, country, payment_term_days, charges_tax, invoice_prefix, invoice_number_with_year, invoice_number_digits, updated_at) VALUES (1, 'NL', 14, 1, '', 1, 5, '2026-12-01 10:00:00')",
+        );
+        $forms = $this->connection->fetchFirstColumn('SELECT form_uuid FROM hive_form_payment_settings WHERE form_uuid <> ? ORDER BY form_uuid', [self::PAID_FORM]);
+        self::assertCount(5, $forms);
+        $abroad = \array_slice($forms, 0, 4);
+        $this->connection->executeStatement(
+            "UPDATE hive_form_payment_settings SET buyers = 'consumers_and_businesses', sales_region = 'abroad' WHERE form_uuid IN (?, ?, ?, ?)",
+            $abroad,
+        );
+        $this->connection->executeStatement("UPDATE hive_form_payment_settings SET supply_kind = 'digital' WHERE form_uuid = ?", [self::PAID_FORM]);
+        $priced = $this->connection->fetchFirstColumn(
+            'SELECT fields.uuid FROM hive_fields fields JOIN hive_step_fields step_fields ON step_fields.field_uuid = fields.uuid JOIN hive_steps steps ON steps.uuid = step_fields.step_uuid'
+            . " WHERE steps.form_uuid = ? AND JSON_CONTAINS_PATH(fields.config, 'one', '$.taxCategory', '$.optionSource') ORDER BY fields.uuid",
+            [self::PAID_FORM],
+        );
+        self::assertNotSame([], $priced, 'The 0.5 database has a form with prices.');
+        $fieldsBefore = $this->keyValue('SELECT uuid, config FROM hive_fields');
+
+        MigrationDatabase::rerunLatest($this->connection);
+        MigrationDatabase::rerunLatest($this->connection);
+
+        self::assertSame([], $this->schemaDiff());
+        self::assertSame(['consumers_and_businesses', 'abroad'], array_values((array) $this->connection->fetchAssociative('SELECT buyers, sales_region FROM hive_shop_settings')));
+        foreach ($this->connection->fetchAllAssociative('SELECT form_uuid, buyers, sales_region FROM hive_form_payment_settings') as $row) {
+            $expected = \in_array($row['form_uuid'], $abroad, true) ? [null, null] : ['consumers', 'home_country'];
+            self::assertSame($expected, [$row['buyers'], $row['sales_region']], (string) $row['form_uuid']);
+        }
+
+        foreach ($this->keyValue('SELECT uuid, config FROM hive_fields') as $uuid => $config) {
+            $before = json_decode($fieldsBefore[$uuid], true, flags: \JSON_THROW_ON_ERROR);
+            self::assertIsArray($before);
+            $expected = \in_array($uuid, $priced, true) ? Version20270101120000::withSupplyKind($before, 'digital') : $before;
+            self::assertSame($expected, json_decode($config, true, flags: \JSON_THROW_ON_ERROR), $uuid);
+        }
+        self::assertSame(
+            array_fill(0, \count($priced), 'digital'),
+            $this->connection->fetchFirstColumn('SELECT JSON_UNQUOTE(JSON_EXTRACT(config, ?)) FROM hive_fields WHERE uuid IN (?) ORDER BY uuid', ['$.supplyKind', $priced], [
+                1 => ArrayParameterType::STRING,
+            ]),
+        );
     }
 
     /**

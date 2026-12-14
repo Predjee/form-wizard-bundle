@@ -37,7 +37,7 @@ reopen settled questions without new arguments.
 | [024](024-own-settings-screens.md) | Render the Yiggle Hive settings screens ourselves, as one document with an index | Accepted, palette superseded by 040 | `Form`, `Mail`, `Commerce`, `Webhook`, `Shared` |
 | [025](025-what-a-form-costs-follows-from-its-prices.md) | Derive whether a form costs money from its prices, and ask only how visitors pay | Accepted | `Form`, `Commerce`, `Submission` |
 | [026](026-tax-category-is-shared-rates-are-the-shops.md) | Keep the tax category with what is sold and let administrators choose which categories their shop uses | Accepted | `Shared`, `Form`, `Commerce` |
-| [027](027-vat-follows-the-place-of-supply.md) | Decide whose VAT applies from what is sold, not only from where the customer lives | Accepted | `Shared`, `Commerce`, `Form` |
+| [027](027-vat-follows-the-place-of-supply.md) | Decide whose VAT applies from what is sold, not only from where the customer lives | Accepted, points 1 and 5 superseded by [041](041-tax-facts-belong-to-seller-and-product.md) | `Shared`, `Commerce`, `Form` |
 | [028](028-vat-where-the-seller-is-registered-outside-the-eu.md) | Charge VAT outside the EU only where the seller says they are registered, for digital services | Accepted | `Shared`, `Commerce` |
 | [029](029-tax-regimes-around-a-neutral-core.md) | Model tax as regimes around a neutral core, with EU VAT as one regime | Proposed | `Shared`, `Commerce`, `Form`, `Mail`, `Webhook` |
 | [030](030-target-architecture-before-1-0.md) | Settle the target architecture before 1.0, and land every host-visible break in 0.6 | Accepted | all |
@@ -51,6 +51,7 @@ reopen settled questions without new arguments.
 | [038](038-release-based-contracts.md) | Measure every contract from release to release, and stabilise one context group per release | Accepted | all |
 | [039](039-no-old-names-in-0-6.md) | Leave no name of the form wizard in 0.6, also not outside PHP | Accepted | all |
 | [040](040-own-admin-look.md) | Give the Yiggle Hive screens their own look inside Sulu's chrome | Accepted | `Shared`, admin screens |
+| [041](041-tax-facts-belong-to-seller-and-product.md) | Keep tax facts with the seller and the product, never with the form | Accepted | `Shared`, `Payment`, `Ordering`, `Tax`, `Pricing` |
 
 ## Status legend
 

@@ -30,8 +30,9 @@ With prices the tab asks **How do visitors pay?**:
   the currency and *Show an overview of the costs*, the running receipt visitors see while filling in the form.
 - **Texts while paying:** the title and message shown while a payment is processed and after it failed. Empty texts
   use standard texts.
-- **Customers:** *What do visitors pay for?*, *Who buys?* and *Where are your customers?*, only on a form that sells
-  more than a ticket to consumers in your own country, see [What is sold, who buys and where](#what-is-sold-who-buys-and-where).
+- **Customers:** whether the form sells to the customers of the [shop settings](shop-settings.md#tax) or to its own
+  (*Who buys?* and *Where are your customers?*). Only shown while you charge tax; see
+  [What is sold, who buys and where](#what-is-sold-who-buys-and-where).
 - **Payment mails:** the mail when a payment failed and the reminder, see [Payment mails](#payment-mails).
 - **Discount codes:** *Show a discount code field* and a *Manage discount codes* button to the list of codes.
 
@@ -52,16 +53,14 @@ per receipt line and rounded half up to whole minor units. The **currency** is s
 
 ## What is sold, who buys and where
 
-Three questions decide which VAT each customer pays. A form starts as a ticket or place for consumers in your own
-country, which is what a simple registration is, and does not show them. A form that sells something else, to
-businesses or abroad, set before 0.6, shows them on the **Payment** tab; you answer them and the bundle picks the VAT. They will move
-to the shop settings with a per-form exception in 0.7.
+Three facts decide which VAT each customer pays. None of them is a question on a form you build:
 
-- **What do visitors pay for?** *A ticket or place at an event or activity* (the default), *An event or activity
-  attended online, live-streamed*, *A membership, fee or other service*, *Products we send*, *Products they collect* or
-  *Something digital: a download or online access*. It decides whose VAT a customer from another country pays:
+- **What is sold** belongs to each price. A price on a form is a ticket or place at an event or activity. Products,
+  downloads, memberships and online events come with their own kind from a product list a developer connects
+  ([option sources](../developer/extending/option-sources.md), and the catalogue from 0.8). It decides whose VAT a
+  customer from another country pays:
 
-  | Visitors pay for | A consumer from another country pays | A business from another EU country with a VAT number pays |
+  | What is sold | A consumer from another country pays | A business from another EU country with a VAT number pays |
   |---|---|---|
   | A ticket or place, products they collect | your VAT | your VAT |
   | An event attended online | their country's VAT, always | no VAT, the business accounts for it |
@@ -71,18 +70,20 @@ to the shop settings with a per-form exception in 0.7.
   This table is for a seller in the EU. For a customer outside the EU, products you send are an export at 0%; something
   digital and an online event carry your VAT, unless you are registered for VAT in the customer's country, which then
   charges its own VAT on something digital. A seller outside the EU charges their own rate to every customer. A live event
-  people follow online is an online event; a recording they watch later is something digital. The EU threshold is a question
-  in the [Shop settings](shop-settings.md#tax), asked once a form sells products you send or something digital.
-- **Who buys?** *Consumers only* (the default), *Consumers and businesses* or *Businesses only*. With businesses, add a
-  text field *Used for* the *Tax number* where it can change the tax (in the EU: a service, products you send, something
-  digital), and one for the *Company name* if you need it. Where a tax number changes nothing, a note says so; ask it
-  only when businesses want it on their invoice. With *Consumers and businesses*, a customer who fills in a company
-  name or a tax number your country's rules recognise buys as a business.
-- **Where are your customers?** *Only in my own country* (the default) or *Also abroad*. With the second, add a
-  *Country* field *Used for* the *Billing country*, and where taxes differ per state or province fields for the *Billing
-  state or province* and *Billing postal code*; the table above shows what the country changes. A note beside the
-  question says what customers outside your rules' reach pay; for something digital the shop settings can charge it
-  where you are registered (see [Shop settings](shop-settings.md#selling-something-digital-outside-the-eu)).
+  people follow online is an online event; a recording they watch later is something digital.
+- **Who buys?** and **Where are your customers?** are answered once in the [Shop settings](shop-settings.md#tax), and
+  every form follows them. A form that sells to other customers chooses *Different for this form* under **Customers**
+  on its **Payment** tab and answers both there. Neither shows while you charge no tax.
+  - **Who buys?** *Consumers only* (the default), *Consumers and businesses* or *Businesses only*. With businesses, add a
+    text field *Used for* the *Tax number* where it can change the tax (in the EU: a service, products you send,
+    something digital, an online event), and one for the *Company name* if you need it. Where a tax number changes
+    nothing for what the form sells, a note says so; ask it only when businesses want it on their invoice. With
+    *Consumers and businesses*, a customer who fills in a company name or a tax number your country's rules recognise
+    buys as a business.
+  - **Where are your customers?** *Only in my own country* (the default) or *Also abroad*. With the second, add a
+    *Country* field *Used for* the *Billing country*, and where taxes differ per state or province fields for the
+    *Billing state or province* and *Billing postal code*; the table above shows what the country changes. A note
+    beside the question says what customers outside your rules' reach pay.
 
 **What stays yours to do.** 0% for products sent to a business in another EU country or outside the EU needs proof
 that they left the country, and sales to EU businesses go in your recapitulative statement (ICP); the bundle keeps no
@@ -90,7 +91,7 @@ such proof. Many membership fees are exempt: set their price field to *No tax (e
 
 **No tax advice.** These rules follow the text of the EU VAT Directive, as the maintainers read it; no tax adviser
 reviewed them, and you stay responsible for the VAT you charge. Each rule and its source is listed in
-[ADR 027](../adr/027-vat-follows-the-place-of-supply.md). Found a mistake? Please report it.
+[ADR 027](../adr/027-vat-follows-the-place-of-supply.md); where each fact is set is [ADR 041](../adr/041-tax-facts-belong-to-seller-and-product.md). Found a mistake? Please report it.
 
 These rules cover what most forms sell. Admission to an event abroad, catering, passenger transport, services
 related to land and margin schemes follow other rules; ask your accountant, and a developer can replace the rules

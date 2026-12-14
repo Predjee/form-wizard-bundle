@@ -10,11 +10,11 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
-use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Tax\Application\CustomerTaxProfileReader;
+use Yiggle\Hive\Tax\Application\FormSales;
 
 /**
  * Keeps a placed submission's receipt as its order, with the customer tax profile its VAT was decided on.
@@ -26,7 +26,7 @@ final readonly class OrderBook implements StoredReceiptsInterface
 {
     public function __construct(
         private OrderRepositoryInterface $orders,
-        private FormPaymentSettingsRepositoryInterface $paymentSettings,
+        private FormSales $sales,
         private ConditionEvaluatorInterface $conditions,
         private OrdersOfSubmissionsInterface $ordersOfSubmissions,
         private CustomerTaxProfileReader $customers = new CustomerTaxProfileReader(),
@@ -47,7 +47,7 @@ final readonly class OrderBook implements StoredReceiptsInterface
         }
         $form = $submission->getForm();
         $data = $this->conditions->visibleFields($form, $submission->getData())->filter($submission->getData());
-        $customer = $this->customers->read($form, $this->paymentSettings->settingsFor($form), $data);
+        $customer = $this->customers->read($form, $this->sales->of($form), $data);
         $order = new Order(Submission::of($submission), $receipt->getCurrency(), $lines, $this->clock->now(), customer: $customer);
         if ($order->getTotal()->minor !== $receipt->getTotalMinor()) {
             throw new \LogicException(\sprintf('The order lines add up to %d, the receipt to %d.', $order->getTotal()->minor, $receipt->getTotalMinor()));

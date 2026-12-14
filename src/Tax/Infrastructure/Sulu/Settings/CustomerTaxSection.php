@@ -7,22 +7,24 @@ namespace Yiggle\Hive\Tax\Infrastructure\Sulu\Settings;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SecuredFormSettingsSectionInterface;
-use Yiggle\Hive\Form\Application\Admin\Settings\SettingsChoiceCard;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
+use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
+use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentConditions;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
+use Yiggle\Hive\Tax\Application\FormSales;
 use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 
 /**
- * "What do visitors pay for?", "Who buys?" and "Where are your customers?": the questions the tax of a paying form
- * follows, read by the regime of the seller's country.
+ * "Who buys?" and "Where are your customers?" for one form: the shop settings' answers, or the form's own. Only a
+ * seller that charges tax sees it; the tax of a paying form follows the answers, read by the seller's regime.
  *
  * @internal
  */
@@ -30,19 +32,23 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
 {
     private const string PREFIX = 'yiggle_hive.commerce.customers.';
 
-    /**
-     * Read-only payload key: the form sells beyond a ticket to consumers at home, so the questions show.
-     */
-    private const string OWN_CUSTOMERS = 'ownCustomers';
+    private const string CUSTOMERS = 'customers';
+
+    private const string SHOP = 'shop';
+
+    private const string OWN = 'own';
 
     /**
-     * A simple registration keeps the defaults and never sees these tax questions; a form that already sells to
-     * businesses, abroad or something else keeps them.
+     * Read-only payload key: the seller charges tax, so who buys and where matter.
      */
-    private const string SHOWN = PaymentConditions::COSTS_MONEY . ' && ' . self::OWN_CUSTOMERS . ' == true';
+    private const string CHARGES_TAX = 'sellerChargesTax';
+
+    private const string SHOWN = PaymentConditions::COSTS_MONEY . ' && ' . self::CHARGES_TAX . ' == true';
 
     public function __construct(
         private FormPaymentSettingsRepositoryInterface $settings,
+        private ShopSettingsRepositoryInterface $shopSettings,
+        private FormSales $sales,
         private TaxQuoter $taxes,
     ) {
     }
@@ -62,7 +68,7 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
     #[\Override]
     public static function payloadKeys(): array
     {
-        return ['supplyKind', 'buyers', 'salesRegion'];
+        return [self::CUSTOMERS, 'buyers', 'salesRegion'];
     }
 
     #[\Override]
@@ -86,26 +92,25 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
     #[\Override]
     public function build(SettingsSectionBuilder $section): void
     {
+        $own = \sprintf('%s && %s == "%s"', self::SHOWN, self::CUSTOMERS, self::OWN);
         $section->title(self::PREFIX . 'title')
             ->help(self::PREFIX . 'info');
-        $section->singleSelect('supplyKind', self::PREFIX . 'supply_kind')->required()
+        $section->singleSelect(self::CUSTOMERS, self::PREFIX . 'customers')->required()
             ->visibleIf(self::SHOWN)
-            ->defaultValue(SupplyKind::Admission->value)
-            ->cards(array_combine(
-                array_map(static fn (SupplyKind $kind): string => $kind->value, SupplyKind::cases()),
-                array_map(self::supplyKindCard(...), SupplyKind::cases()),
-            ));
+            ->defaultValue(self::SHOP)
+            ->choices([
+                self::SHOP => self::PREFIX . 'customers_shop',
+                self::OWN => self::PREFIX . 'customers_own',
+            ]);
         $section->singleSelect('buyers', self::PREFIX . 'buyers')->required()->colspan(6)
-            ->visibleIf(self::SHOWN)
-            ->defaultValue(Buyers::Consumers->value)
+            ->visibleIf($own)
             ->choices([
                 Buyers::Consumers->value => self::PREFIX . 'buyers_consumers',
                 Buyers::ConsumersAndBusinesses->value => self::PREFIX . 'buyers_consumers_and_businesses',
                 Buyers::Businesses->value => self::PREFIX . 'buyers_businesses',
             ]);
         $section->singleSelect('salesRegion', self::PREFIX . 'region')->required()->colspan(6)
-            ->visibleIf(self::SHOWN)
-            ->defaultValue(SalesRegion::HomeCountry->value)
+            ->visibleIf($own)
             ->help(self::PREFIX . 'region_info')
             ->choices([
                 SalesRegion::HomeCountry->value => self::PREFIX . 'region_home_country',
@@ -113,81 +118,89 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
             ]);
     }
 
+    /**
+     * Who buys and where as they apply, so switching to the form's own answers starts from the shop's.
+     */
     #[\Override]
     public function read(FormInterface $form): array
     {
-        $settings = $this->settings->settingsFor($form);
+        $sales = $this->sales->of($form);
 
         return [
-            'supplyKind' => $settings->getSupplyKind()->value,
-            'buyers' => $settings->getBuyers()->value,
-            'salesRegion' => $settings->getSalesRegion()->value,
-            self::OWN_CUSTOMERS => $settings->hasOwnCustomers(),
-            // Read-only facts of the seller's tax regime the notes beside these questions follow.
+            self::CUSTOMERS => $this->settings->settingsFor($form)->hasOwnCustomers() ? self::OWN : self::SHOP,
+            'buyers' => $sales->buyers->value,
+            'salesRegion' => $sales->region->value,
+            self::CHARGES_TAX => $this->shop()->chargesTax(),
+            // Read-only facts the notes beside these questions follow.
             'taxRegime' => $this->taxes->regimeAlias(),
-            'taxIdChangesTax' => array_values(array_map(
-                static fn (SupplyKind $kind): string => $kind->value,
-                array_filter(SupplyKind::cases(), $this->taxes->taxIdChangesTax(...)),
-            )),
+            'taxIdChangesTax' => $this->taxes->taxIdChangesTax($sales->kinds),
+            'supplyKinds' => array_map(static fn (SupplyKind $kind): string => $kind->value, $sales->kinds),
         ];
     }
 
     #[\Override]
     public function summary(FormInterface $form): ?SettingsSummary
     {
-        $settings = $this->settings->settingsFor($form);
-        if (! $settings->hasOwnCustomers()) {
+        if (! $this->shop()->chargesTax()) {
             return null;
         }
+        $sales = $this->sales->of($form);
 
         return new SettingsSummary(self::PREFIX . 'summary', [
-            'kind' => $settings->getSupplyKind()->value,
-            'buyers' => $settings->getBuyers()->value,
-            'region' => $settings->getSalesRegion()->value,
+            'own' => $this->settings->settingsFor($form)->hasOwnCustomers() ? 'yes' : 'no',
+            'buyers' => $sales->buyers->value,
+            'region' => $sales->region->value,
         ]);
     }
 
     /**
-     * A missing answer keeps what is stored; what is sold decides the VAT, so an unknown kind is refused.
+     * A missing answer keeps what is stored; an unknown one is refused, as the tax follows it.
      */
     #[\Override]
     public function write(FormInterface $form, array $payload): void
     {
-        $current = $this->settings->settingsFor($form);
-        $kind = self::supplyKind($payload['supplyKind'] ?? null);
-        $buyers = \is_string($payload['buyers'] ?? null) ? Buyers::tryFrom($payload['buyers']) : null;
-        $region = \is_string($payload['salesRegion'] ?? null) ? SalesRegion::tryFrom($payload['salesRegion']) : null;
-        if ($kind === null && $buyers === null && $region === null) {
+        $choice = $payload[self::CUSTOMERS] ?? null;
+        if ($choice === null) {
             return;
         }
 
-        $this->settings->save($form, $current
-            ->withSupplyKind($kind ?? $current->getSupplyKind())
-            ->withBuyers($buyers ?? $current->getBuyers())
-            ->withSalesRegion($region ?? $current->getSalesRegion()));
+        $current = $this->settings->settingsFor($form);
+        if ($choice === self::SHOP) {
+            $this->settings->save($form, $current->withShopCustomers());
+
+            return;
+        }
+        if ($choice !== self::OWN) {
+            throw InvalidFormDefinition::forSetting(self::CUSTOMERS, self::PREFIX . 'customers_invalid');
+        }
+
+        $sales = $this->sales->of($form);
+        $this->settings->save($form, $current->withOwnCustomers(
+            self::answer($payload, 'buyers', Buyers::tryFrom(...)) ?? $sales->buyers,
+            self::answer($payload, 'salesRegion', SalesRegion::tryFrom(...)) ?? $sales->region,
+        ));
     }
 
-    private static function supplyKind(mixed $value): ?SupplyKind
+    /**
+     * @template T of \BackedEnum
+     *
+     * @param array<string, mixed> $payload
+     * @param \Closure(string): ?T $from
+     * @return T|null
+     */
+    private static function answer(array $payload, string $key, \Closure $from): ?\BackedEnum
     {
+        $value = $payload[$key] ?? null;
         if ($value === null) {
             return null;
         }
 
-        return (\is_string($value) ? SupplyKind::tryFrom($value) : null)
-            ?? throw InvalidFormDefinition::forSetting('supplyKind', self::PREFIX . 'supply_kind_invalid');
+        return (\is_string($value) ? $from($value) : null)
+            ?? throw InvalidFormDefinition::forSetting($key, self::PREFIX . 'customers_invalid');
     }
 
-    private static function supplyKindCard(SupplyKind $kind): SettingsChoiceCard
+    private function shop(): ShopSettings
     {
-        $key = self::PREFIX . 'supply_kind_' . $kind->value;
-
-        return new SettingsChoiceCard($key, $key . '_info', match ($kind) {
-            SupplyKind::Admission => 'ticket',
-            SupplyKind::Service => 'users',
-            SupplyKind::GoodsSent => 'truck',
-            SupplyKind::GoodsCollected => 'bag',
-            SupplyKind::Digital => 'download',
-            SupplyKind::VirtualEvent => 'video',
-        });
+        return $this->shopSettings->find() ?? new ShopSettings();
     }
 }

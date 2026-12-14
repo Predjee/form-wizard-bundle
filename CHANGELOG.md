@@ -7,6 +7,20 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ## [0.7.0] - Unreleased
 
+### Money
+
+#### Changed
+
+- **Who buys and where are answered once, in the shop settings.** *Who buys?* and *Where are your customers?* moved
+  to the *Tax* section of the shop settings; every form follows them. A form that sells to other customers chooses
+  *Different for this form* under *Customers* on its *Payment* tab. A seller who charges no tax sees neither.
+- **What is sold belongs to each price, not to the form.** *What do visitors pay for?* is gone. A price on a form
+  sells a ticket or place; an option source or order line source says what else it sells, per option or line, so one
+  form can sell a ticket and a download with the right VAT on each.
+- **The EU threshold and the registrations outside the EU** are asked once the shop or a form sells abroad.
+- **Upgrade:** the answers most forms gave become the shop's, a form that differs keeps its own, and what a form sold
+  moves onto its price fields, so every price keeps its VAT.
+
 ## [0.6.0] - 2026-12-12
 
 What changed since 0.5.0. The package is now `yiggle/hive-bundle` and every name follows; [UPGRADE.md](UPGRADE.md)

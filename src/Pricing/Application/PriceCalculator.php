@@ -19,7 +19,10 @@ use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface
 use Yiggle\Hive\Pricing\Application\FieldType\FieldPriceRegistry;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Tax\Application\CustomerTaxProfileReader;
+use Yiggle\Hive\Tax\Application\FormSales;
 use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
+use Yiggle\Hive\Tax\Application\Sales;
+use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
 
 /**
  * The receipt of a form for the given answers, always worked out on the server: the fixed amount, the price of every
@@ -44,6 +47,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         private TaxQuoter $taxes = new TaxQuoter(),
         ?CustomerTaxProfileReader $customers = null,
         private OrderLineSourceRegistry $lineSources = new OrderLineSourceRegistry(),
+        private ?FormSales $sales = null,
     ) {
         $this->fieldLines = new FieldPriceLines($prices);
         $this->customers = $customers ?? new CustomerTaxProfileReader($this->taxes);
@@ -61,7 +65,6 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         $visibility = $this->conditionEvaluator->visibleFields($form, $submittedData);
         $submittedData = $visibility->filter($submittedData);
         $settings = $this->paymentSettings?->settingsFor($form) ?? new PaymentSettings();
-        $buyer = new TaxBuyer($this->customers->read($form, $settings, $submittedData), $settings->getSupplyKind());
         $pending = new PendingReceipt();
 
         $currency = Currency::of($settings->getCurrency());
@@ -84,7 +87,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         }
 
         $this->addSourceLines($form, $settings->getCurrency(), $pending);
-        $receipt = $pending->price($this->taxes, $buyer);
+        $receipt = $pending->price($this->taxes, fn (): CustomerTaxProfile => $this->customers->read($form, $this->sales?->of($form) ?? new Sales(), $submittedData));
         $this->addDiscount($form, $submittedData, $receipt);
 
         return new Receipt($receipt->lines(), $receipt->totalMinor(), $settings->getCurrency());

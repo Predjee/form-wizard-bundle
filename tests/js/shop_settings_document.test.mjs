@@ -76,12 +76,13 @@ test('notes stay in the section that holds the setting', () => {
   assert.deepEqual(Object.keys(notes), ['iban']);
 });
 
-test('the EU threshold needs an answer only while VAT is charged and a form sells across borders', () => {
+test('the EU threshold needs an answer only while VAT is charged and the shop or a form sells abroad', () => {
   const { attention } = SHOP_SETTINGS_EXTENSIONS.tax;
 
-  assert.equal(attention({ taxStatus: 'charged', taxRegime: 'eu_vat', sellsAcrossBorders: true, euThreshold: null }), true);
-  assert.equal(attention({ taxStatus: 'charged', taxRegime: 'eu_vat', sellsAcrossBorders: true, euThreshold: 'below' }), false);
-  assert.equal(attention({ taxStatus: 'charged', taxRegime: 'eu_vat', sellsAcrossBorders: false, euThreshold: null }), false);
-  assert.equal(attention({ taxStatus: 'charged', taxRegime: 'own_rates', sellsAcrossBorders: true, euThreshold: null }), false);
-  assert.equal(attention({ taxStatus: 'not_charged', taxRegime: 'eu_vat', sellsAcrossBorders: true, euThreshold: null }), false);
+  assert.equal(attention({ taxStatus: 'charged', taxRegime: 'eu_vat', salesRegion: 'abroad', euThreshold: null }), true);
+  assert.equal(attention({ taxStatus: 'charged', taxRegime: 'eu_vat', salesRegion: 'abroad', euThreshold: 'below' }), false);
+  assert.equal(attention({ taxStatus: 'charged', taxRegime: 'eu_vat', salesRegion: 'home_country', euThreshold: null }), false);
+  assert.equal(attention({ taxStatus: 'charged', taxRegime: 'eu_vat', salesRegion: 'home_country', formsSellAbroad: true, euThreshold: null }), true);
+  assert.equal(attention({ taxStatus: 'charged', taxRegime: 'own_rates', salesRegion: 'abroad', euThreshold: null }), false);
+  assert.equal(attention({ taxStatus: 'not_charged', taxRegime: 'eu_vat', salesRegion: 'abroad', euThreshold: null }), false);
 });

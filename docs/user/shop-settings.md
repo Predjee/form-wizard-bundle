@@ -70,20 +70,28 @@ The bundle ships the official rates of the EU member states, the United Kingdom,
 another country starts with an empty list and adds a rate for every rate type their prices use. Until a rate type has
 a rate, its prices carry no tax and the form's overview says so.
 
+### Who buys and where
+
+While you charge tax, the *Tax* section asks **Who buys?** (*Consumers only*, *Consumers and businesses* or *Businesses
+only*) and **Where are your customers?** (*Only in my own country* or *Also abroad*). Every form follows these answers;
+a form that sells to other customers says so under *Customers* on its *Payment* tab (see
+[What is sold, who buys and where](payments.md#what-is-sold-who-buys-and-where)). Selling to businesses or abroad needs
+a tax number or country field on the form; its overview says which one is missing.
+
 ### Selling across EU borders
 
-Once a form sells products you send or something digital, the *Tax* section asks a seller in the EU: *Did you sell more than €10,000 in
+Once you or a form sell abroad, the *Tax* section asks a seller in the EU: *Did you sell more than €10,000 in
 products you send or digital services to consumers in other EU countries, this calendar year or last, or are you
 registered for OSS?* Count without VAT and over all EU countries together; the threshold only applies when your
 business is established in one EU country. Below it you charge your own VAT to every EU consumer; from the sale that
 crosses it, or once registered for the One Stop Shop (which binds you for two years), a consumer in another EU country
 pays the VAT of their own country. The bundle does not count your sales, which may also happen outside it. Online events
 never use the threshold: a consumer abroad always pays their own country's VAT. Until you answer, you count as below the threshold, and the overview of
-such a form reminds you. A change is listed on the *Activity* tab and reported to the invoice address.
+a form that sells products you send or something digital abroad reminds you. A change is listed on the *Activity* tab and reported to the invoice address.
 
 ### Selling something digital outside the EU
 
-Once a form sells something digital to customers in other countries, the *Tax* section also asks a seller in the EU *Countries outside the
+Once you or a form sell abroad, the *Tax* section also asks a seller in the EU *Countries outside the
 EU where you are registered for VAT*: the United Kingdom, Norway or Switzerland. These countries tax digital services
 to their consumers themselves: the United Kingdom from your first sale, Norway from NOK 50,000 a year, Switzerland from
 CHF 100,000 a year of turnover worldwide. Choose a country only once you are registered there. A customer who gives

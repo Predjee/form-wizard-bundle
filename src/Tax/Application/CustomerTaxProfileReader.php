@@ -8,16 +8,14 @@ use Symfony\Component\Intl\Countries;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
-use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
-use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 use Yiggle\Hive\Tax\Domain\Model\TaxAddress;
 use Yiggle\Hive\Tax\Domain\Model\TaxIdCheck;
 
 /**
- * Reads the customer's tax profile from the answers of the fields with a role, within what the form's Payment tab
- * allows: a form for consumers never sees a business, a form for the own country never another country. Any existing
+ * Reads the customer's tax profile from the answers of the fields with a role, within who buys and where the form
+ * sells: a form for consumers never sees a business, a form for the own country never another country. Any existing
  * country counts once the form sells abroad; whose tax applies is the regime's decision. The tax id is read and
  * checked by the regime of the seller's country; one it does not know is left out.
  *
@@ -35,17 +33,17 @@ final readonly class CustomerTaxProfileReader
     /**
      * @param array<string, mixed> $visibleData answers keyed by step uuid, hidden fields already removed
      */
-    public function read(FormInterface $form, PaymentSettings $settings, array $visibleData): CustomerTaxProfile
+    public function read(FormInterface $form, Sales $sales, array $visibleData): CustomerTaxProfile
     {
         $answers = $this->answersByRole($form, $visibleData);
         $companyName = self::text($answers[FieldRole::CompanyName->value] ?? null, self::MAX_COMPANY_NAME);
         $taxIdAnswer = self::text($answers[FieldRole::TaxId->value] ?? null, CustomerTaxProfile::MAX_TAX_ID_LENGTH * 2);
 
-        $address = $this->address($settings, $answers);
-        $taxId = $settings->getBuyers() !== Buyers::Consumers && $taxIdAnswer !== null
-            ? $this->taxes->checkTaxId($taxIdAnswer, $settings->getSupplyKind(), $address)
+        $address = $this->address($sales, $answers);
+        $taxId = $sales->buyers->includesBusinesses() && $taxIdAnswer !== null
+            ? $this->taxes->checkTaxId($taxIdAnswer, $sales->kinds, $address)
             : null;
-        $business = match ($settings->getBuyers()) {
+        $business = match ($sales->buyers) {
             Buyers::Consumers => false,
             Buyers::Businesses => true,
             Buyers::ConsumersAndBusinesses => $companyName !== null || $taxId !== null,
@@ -89,10 +87,10 @@ final readonly class CustomerTaxProfileReader
     /**
      * @param array<string, mixed> $answers
      */
-    private function address(PaymentSettings $settings, array $answers): ?TaxAddress
+    private function address(Sales $sales, array $answers): ?TaxAddress
     {
         $country = $answers[FieldRole::BillingCountry->value] ?? null;
-        if ($settings->getSalesRegion() !== SalesRegion::Abroad || ! \is_string($country) || preg_match('/^[A-Z]{2}$/D', $country) !== 1 || ! Countries::exists($country)) {
+        if (! $sales->isAbroad() || ! \is_string($country) || preg_match('/^[A-Z]{2}$/D', $country) !== 1 || ! Countries::exists($country)) {
             return null;
         }
 

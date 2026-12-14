@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Functional\Form;
 
 use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
+use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
@@ -121,7 +122,7 @@ final class FormSettingsDocumentFunctionalTest extends FunctionalTestCase
             'paymentProvider' => 'test',
             'currency' => 'EUR',
             'showReceipt' => true,
-            'supplyKind' => 'digital',
+            'customers' => 'own',
             'buyers' => 'consumers_and_businesses',
             'salesRegion' => 'abroad',
             'discountCodesEnabled' => true,
@@ -167,7 +168,7 @@ final class FormSettingsDocumentFunctionalTest extends FunctionalTestCase
         self::assertSame('webhooks', $this->json()['property']);
     }
 
-    public function testANewFormSellsATicketWithoutTaxQuestionsAndAnUnknownKindIsRefused(): void
+    public function testANewFormFollowsTheShopAndAnUnknownChoiceIsRefused(): void
     {
         $this->send('POST', '/admin/api/hive/forms', [
             'title' => 'Walk',
@@ -175,17 +176,33 @@ final class FormSettingsDocumentFunctionalTest extends FunctionalTestCase
         ]);
         $form = $this->json();
         self::assertIsString($form['id']);
-        self::assertSame('admission', $form['supplyKind']);
-        self::assertFalse($form['ownCustomers']);
-        self::assertArrayNotHasKey('commerce.customers', $form['_summaries']);
+        self::assertSame(['shop', 'consumers', 'home_country'], [$form['customers'], $form['buyers'], $form['salesRegion']]);
 
         $this->send('PUT', '/admin/api/hive/forms/' . $form['id'], [
             ...$form,
-            'supplyKind' => 'luxury',
+            'customers' => 'everyone',
         ]);
 
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
-        self::assertSame('supplyKind', $this->json()['property']);
+        self::assertSame('customers', $this->json()['property']);
+    }
+
+    public function testASellerWithoutTaxSeesNoCustomerQuestions(): void
+    {
+        $shop = new ShopSettings();
+        $shop->changeTaxStatus(false);
+        $this->em->persist($shop);
+        $this->em->flush();
+
+        $this->send('POST', '/admin/api/hive/forms', [
+            'title' => 'Walk',
+            'fixedAmount' => '5',
+        ]);
+        $form = $this->json();
+
+        self::assertFalse($form['sellerChargesTax']);
+        self::assertIsArray($form['_summaries']);
+        self::assertArrayNotHasKey('commerce.customers', $form['_summaries']);
     }
 
     /**

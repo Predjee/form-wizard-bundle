@@ -15,7 +15,7 @@ summary, mails, invoices, refunds, the export and webhooks see them as normal or
 | `Ordering\Application\OrderLine\SourceLine` | One line: label, quantity, unit price in minor units, tax category, item reference, description, currency, supply kind. |
 | `Form\Domain\Model\FormInterface` | The form the order is for. |
 | `Shared\Domain\Tax\TaxCategory` | The line's VAT category; `null` means the line carries no VAT. |
-| `Shared\Domain\Tax\SupplyKind` | What the line sells, which decides whose VAT applies abroad ([tax](tax.md)): a shipped product is `GoodsSent`, a download `Digital`; `null` uses the form's. |
+| `Shared\Domain\Tax\SupplyKind` | What the line sells, which decides whose VAT applies abroad ([tax](tax.md)): a shipped product is `GoodsSent`, a download `Digital`; `null` is admission. |
 
 `bin/console make:hive-order-line-source` writes a skeleton.
 

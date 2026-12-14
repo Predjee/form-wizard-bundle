@@ -1,0 +1,179 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Migrations;
+
+use Doctrine\DBAL\Schema\ColumnEditor;
+use Doctrine\DBAL\Schema\Schema;
+use Doctrine\DBAL\Schema\TableEditor;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\Migrations\AbstractMigration;
+use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
+
+/**
+ * 0.6 to 0.7 in one migration, as every release ships at most one. In order:
+ *
+ * - The shop settings get who buys and where the customers are; a form's answers become an exception to them.
+ * - Data: the shop takes the answers most forms give, and a form that gives those follows the shop. What a form sold
+ *   moves onto its price fields, so every price keeps its VAT.
+ * - The form's supply kind goes.
+ *
+ * @phpstan-import-type ColumnSpec from MigrationSchema
+ */
+final class Version20270101120000 extends AbstractMigration
+{
+    private const string ADMISSION = 'admission';
+
+    private const string SUPPLY_KIND_KEY = 'supplyKind';
+
+    /**
+     * @var array<non-empty-string, ColumnSpec>
+     */
+    private const array SHOP_CUSTOMERS_COLUMNS = [
+        'buyers' => [
+            Types::STRING, [
+                'length' => 30,
+                'default' => 'consumers',
+            ]],
+        'sales_region' => [
+            Types::STRING, [
+                'length' => 20,
+                'default' => 'home_country',
+            ]],
+    ];
+
+    #[\Override]
+    public function getDescription(): string
+    {
+        return 'Yiggle Hive 0.7: who buys and where in the shop settings, what is sold on the price fields';
+    }
+
+    #[\Override]
+    public function up(Schema $schema): void
+    {
+        $this->abortIf(! $schema->hasTable('hive_form_payment_settings'), 'hive_form_payment_settings does not exist: earlier migrations have not run.');
+        $this->skipIf(! $schema->getTable('hive_form_payment_settings')->hasColumn('supply_kind'), 'The database is already on 0.7.');
+
+        $to = $this->migrateTo($schema, self::withFormCustomersOptional(MigrationSchema::withColumns($schema, 'hive_shop_settings', self::SHOP_CUSTOMERS_COLUMNS)));
+        $this->customersToTheShop();
+        $this->supplyKindsToPriceFields();
+        $this->migrateTo($to, self::withoutFormSupplyKind($to));
+    }
+
+    #[\Override]
+    public function down(Schema $schema): void
+    {
+        $this->throwIrreversibleMigrationException('0.7 cannot be folded back into 0.6; restore a database backup instead.');
+    }
+
+    /**
+     * Writes what a form sold on a price field, also inside a repeatable group: on every field with a tax category or
+     * an option source, and every row with a tax category, unless it already says what it sells.
+     *
+     * @param array<mixed> $config
+     * @return array<mixed>
+     */
+    public static function withSupplyKind(array $config, string $kind): array
+    {
+        $priced = \array_key_exists('taxCategory', $config) || \array_key_exists('optionSource', $config);
+        if ($priced && ! \array_key_exists(self::SUPPLY_KIND_KEY, $config)) {
+            $config[self::SUPPLY_KIND_KEY] = $kind;
+        }
+        if (\is_array($config['rowFields'] ?? null)) {
+            $config['rowFields'] = array_map(
+                static fn (mixed $row): mixed => \is_array($row) && \array_key_exists('taxCategory', $row) ? self::withSupplyKind($row, $kind) : $row,
+                $config['rowFields'],
+            );
+        }
+
+        return $config;
+    }
+
+    private static function withFormCustomersOptional(Schema $schema): Schema
+    {
+        return $schema->edit()->modifyTableByUnquotedName('hive_form_payment_settings', static function (TableEditor $editor): void {
+            foreach (['buyers', 'sales_region'] as $column) {
+                $editor->modifyColumnByUnquotedName($column, static function (ColumnEditor $columnEditor): void {
+                    $columnEditor->setNotNull(false)->setDefaultValue(null);
+                });
+            }
+        })->create();
+    }
+
+    private static function withoutFormSupplyKind(Schema $schema): Schema
+    {
+        return $schema->edit()->modifyTableByUnquotedName('hive_form_payment_settings', static function (TableEditor $editor): void {
+            $editor->dropColumnByUnquotedName('supply_kind');
+        })->create();
+    }
+
+    /**
+     * The answers most forms give become the shop's; ties go to consumers at home. A form that gives them follows the
+     * shop, one that differs keeps its own.
+     */
+    private function customersToTheShop(): void
+    {
+        $common = $this->connection->fetchAssociative(
+            'SELECT buyers, sales_region FROM hive_form_payment_settings GROUP BY buyers, sales_region'
+            . " ORDER BY COUNT(*) DESC, buyers = 'consumers' DESC, sales_region = 'home_country' DESC LIMIT 1",
+        );
+        if ($common === false) {
+            return;
+        }
+
+        if ($this->connection->fetchOne('SELECT COUNT(*) FROM hive_shop_settings') > 0) {
+            $this->addSql('UPDATE hive_shop_settings SET buyers = ?, sales_region = ?', [$common['buyers'], $common['sales_region']]);
+        } else {
+            $common = [
+                'buyers' => 'consumers',
+                'sales_region' => 'home_country',
+            ];
+        }
+
+        $this->addSql(
+            'UPDATE hive_form_payment_settings SET buyers = NULL, sales_region = NULL WHERE buyers = ? AND sales_region = ?',
+            [$common['buyers'], $common['sales_region']],
+        );
+    }
+
+    private function supplyKindsToPriceFields(): void
+    {
+        $rows = $this->connection->fetchAllAssociative(
+            'SELECT fields.uuid, fields.config, settings.supply_kind FROM hive_form_payment_settings settings'
+            . ' JOIN hive_steps steps ON steps.form_uuid = settings.form_uuid'
+            . ' JOIN hive_step_fields step_fields ON step_fields.step_uuid = steps.uuid'
+            . ' JOIN hive_fields fields ON fields.uuid = step_fields.field_uuid'
+            . ' WHERE settings.supply_kind <> ?',
+            [self::ADMISSION],
+        );
+        $done = [];
+        foreach ($rows as $row) {
+            $uuid = (string) $row['uuid'];
+            if (isset($done[$uuid])) {
+                continue;
+            }
+            $done[$uuid] = true;
+            $config = json_decode((string) $row['config'], true, flags: \JSON_THROW_ON_ERROR);
+            if (! \is_array($config)) {
+                continue;
+            }
+            $rewritten = self::withSupplyKind($config, (string) $row['supply_kind']);
+            if ($rewritten !== $config) {
+                $this->addSql('UPDATE hive_fields SET config = ? WHERE uuid = ?', [
+                    json_encode($rewritten, \JSON_PRESERVE_ZERO_FRACTION | \JSON_THROW_ON_ERROR),
+                    $uuid,
+                ]);
+            }
+        }
+    }
+
+    private function migrateTo(Schema $from, Schema $to): Schema
+    {
+        foreach (MigrationSchema::diffSql($this->connection->createSchemaManager(), $this->platform, $from, $to) as $sql) {
+            $this->addSql($sql);
+        }
+
+        return $to;
+    }
+}

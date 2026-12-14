@@ -1,5 +1,23 @@
 # Upgrading
 
+## 0.6 to 0.7
+
+Back up the database and run `bin/console doctrine:migrations:migrate`. The migration moves the answers to *Who buys?*
+and *Where are your customers?* that most forms gave into the shop settings, keeps them on a form that differs, and
+writes what a form sold onto its price fields (the `supplyKind` key of their config).
+
+PHP code against the money contexts (experimental in 0.6):
+
+- `PaymentSettings`: `getSupplyKind()` and `withSupplyKind()` are gone; set `SupplyKind::CONFIG_KEY` on a price
+  field's config, or give a `SourceOption` or `SourceLine` its `supplyKind`. `getBuyers()` and `getSalesRegion()`
+  return null while the form follows the shop settings; `withBuyers()` and `withSalesRegion()` become
+  `withOwnCustomers(Buyers, SalesRegion)` and `withShopCustomers()`. `hasOwnCustomers()` now says whether the form
+  differs from the shop.
+- `FormPaymentSettingsRepositoryInterface`: `anySellsAcrossBorders()` and `anySellsWhereRegisteredOutsideEu()` become
+  `anyHasOwnCustomersAbroad()`.
+- An order line source or option source whose lines have no `supplyKind` sold what the form sold; they now sell
+  admission. Give such lines their kind.
+
 ## 0.5 to 0.6
 
 0.6 renames the package to Yiggle Hive, turns payments off unless you switch them on, and gives editors a new admin
