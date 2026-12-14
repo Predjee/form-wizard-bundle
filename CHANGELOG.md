@@ -35,6 +35,12 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Invoices for payments in cash or by transfer.** *Send an invoice?* is offered on every form that costs money; a
   marked payment gets its invoice and, if the editor wants, the confirmation with the link to it again.
 
+- **Money the order does not keep is shown and can go back.** A second payment of a paid order, or a payment that
+  completes after the registration was cancelled, no longer passes unnoticed: the inbox marks the person *Paid twice*
+  or *Paid after cancelling* and keeps them under *To do*, the mail to your organisation is sent again with a warning,
+  and *Send back…* refunds that payment in full without touching the order or the payment it keeps.
+  `ExtraPaymentReceivedEvent` is dispatched. A payment that completes after cancelling no longer pays the order.
+
 #### Fixed
 
 - **A partial refund made in the payment provider's dashboard** is recorded: the order becomes *Partly refunded* and

@@ -27,7 +27,7 @@ use Yiggle\Hive\Shared\Domain\Money\Money;
 final class RefundCalculator
 {
     /**
-     * @param list<RefundInterface>          $earlier   the order's earlier refunds; failed ones are ignored
+     * @param list<RefundInterface>          $earlier   the order's earlier refunds; failed ones and those of extra payments are ignored
      * @param array<int, int>|null  $selection quantity per order line id; null refunds everything that is left
      *
      * @throws RefundNotPossible
@@ -79,7 +79,7 @@ final class RefundCalculator
      * is spread over the items in proportion to what is left of each, VAT lowered the same way; no unit goes back,
      * so the lines carry quantity 0. An amount that covers what is left refunds everything.
      *
-     * @param list<RefundInterface> $earlier the order's earlier refunds; failed ones are ignored
+     * @param list<RefundInterface> $earlier the order's earlier refunds; failed ones and those of extra payments are ignored
      *
      * @throws RefundNotPossible
      */
@@ -313,7 +313,10 @@ final class RefundCalculator
      */
     private static function counted(array $refunds): array
     {
-        return array_values(array_filter($refunds, static fn (RefundInterface $refund): bool => $refund->getStatus() !== RefundStatus::Failed));
+        return array_values(array_filter(
+            $refunds,
+            static fn (RefundInterface $refund): bool => $refund->getStatus() !== RefundStatus::Failed && ! $refund->isOfExtraPayment(),
+        ));
     }
 
     private static function share(int $cents, int $units, int $of): int

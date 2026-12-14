@@ -4,6 +4,9 @@
 {% if forOrganisation|default(false) and overLimitPlaces|default(0) > 0 %}{{ 'yiggle_hive.mail.over_limit'|trans({'%count%': overLimitPlaces}) }}
 
 {% endif %}
+{% if forOrganisation|default(false) and extraPayment|default(null) %}{{ ('yiggle_hive.mail.extra_payment.' ~ extraPayment)|trans }}
+
+{% endif %}
 {% if introPlain|default('') %}{{ introPlain }}
 
 {% endif %}

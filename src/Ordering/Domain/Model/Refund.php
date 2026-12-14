@@ -78,11 +78,25 @@ final class Refund implements RefundInterface
         if ($sequence < 1) {
             throw new \InvalidArgumentException('A refund sequence starts at one.');
         }
-        if (array_sum(array_column($lines, 'grossMinor')) !== $amountMinor) {
+        if ($lines !== [] && array_sum(array_column($lines, 'grossMinor')) !== $amountMinor) {
             throw new \InvalidArgumentException('The refund lines must add up to the refund amount.');
+        }
+        if ($lines === [] && ($order->keeps($payment) || $amountMinor !== $payment->getAmountMinor())) {
+            throw new \InvalidArgumentException('A refund without lines sends back an extra payment in full.');
         }
         $this->id = Uuid::v7()->toRfc4122();
         $this->currency = $order->getCurrency();
+    }
+
+    /**
+     * Sends back in full a payment the order does not keep, such as a second payment or one made after the
+     * registration was cancelled. It refunds no order lines, so the order and the payment it keeps stay as they are.
+     *
+     * @internal refunds are made by the bundle's refund service
+     */
+    public static function ofExtraPayment(Order $order, SubmissionPayment $payment, int $sequence, string $idempotencyKey, \DateTimeImmutable $requestedAt): self
+    {
+        return new self($order, $payment, $sequence, $idempotencyKey, $payment->getAmountMinor(), [], $requestedAt);
     }
 
     /**
@@ -137,6 +151,14 @@ final class Refund implements RefundInterface
     public function getAmountMinor(): int
     {
         return $this->amountMinor;
+    }
+
+    /**
+     * Whether the refund sends back a payment the order does not keep, instead of some of the order's lines.
+     */
+    public function isOfExtraPayment(): bool
+    {
+        return $this->lines === [];
     }
 
     /**

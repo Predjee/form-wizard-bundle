@@ -18,6 +18,7 @@ use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Support\Kernel\Payment\TestPaymentProvider;
 use Yiggle\Hive\Tests\Support\Ordering\InMemoryRefunds;
 use Yiggle\Hive\Tests\Support\Ordering\RefundFixtures;
@@ -191,7 +192,54 @@ final class OrderRefundsTest extends TestCase
         self::assertCount(1, $this->provider->refunds);
     }
 
-    private function service(?PaymentProviderInterface $provider = null): OrderRefunds
+    public function testAnExtraPaymentGoesBackInFullWithoutTouchingTheOrder(): void
+    {
+        $extra = $this->extraPayment();
+        $refunds = $this->service(payments: [$this->payment, $extra]);
+
+        $refund = $refunds->refundExtraPayment($this->order, $extra, 'extra-dialog');
+
+        self::assertTrue($refund->isOfExtraPayment());
+        self::assertSame(2800, $refund->getAmountMinor());
+        self::assertSame(PaymentStatus::Refunded, $extra->getStatus());
+        self::assertSame(PaymentStatus::Completed, $this->payment->getStatus());
+        self::assertSame(OrderState::Paid, $this->order->getState());
+        self::assertSame([], $this->events);
+        self::assertSame(2800, $refunds->preview($this->order, null)->amount->minor);
+        self::assertSame($this->payment, $refunds->refund($this->order, null, 'order-dialog')->getPayment());
+        self::assertSame([[2800, 'extra-dialog'], [2800, 'order-dialog']], $this->provider->refunds);
+    }
+
+    public function testAnExtraPaymentGoesBackOnce(): void
+    {
+        $extra = $this->extraPayment();
+        $refunds = $this->service(payments: [$this->payment, $extra]);
+        $this->provider->answer = RefundStatus::Pending;
+        $refunds->refundExtraPayment($this->order, $extra, 'extra-dialog');
+
+        $this->expectExceptionObject(RefundNotPossible::because(RefundNotPossible::NOT_EXTRA));
+        $refunds->refundExtraPayment($this->order, $extra, 'another-dialog');
+    }
+
+    public function testThePaymentTheOrderKeepsIsNotExtra(): void
+    {
+        $this->expectExceptionObject(RefundNotPossible::because(RefundNotPossible::NOT_EXTRA));
+        $this->service()->refundExtraPayment($this->order, $this->payment, 'extra-dialog');
+    }
+
+    private function extraPayment(): SubmissionPayment
+    {
+        $extra = new SubmissionPayment(Submission::of($this->payment->getSubmission()), 2800, 'EUR', 'test');
+        $extra->transitionTo(PaymentStatus::Completed);
+        self::assertFalse($this->order->followPayment($extra, true, new \DateTimeImmutable()));
+
+        return $extra;
+    }
+
+    /**
+     * @param list<SubmissionPayment>|null $payments
+     */
+    private function service(?PaymentProviderInterface $provider = null, ?array $payments = null): OrderRefunds
     {
         $registry = $this->createStub(PaymentProviderRegistryInterface::class);
         $registry->method('get')->willReturn($provider ?? $this->provider);
@@ -200,6 +248,6 @@ final class OrderRefundsTest extends TestCase
             $this->events[] = $event;
         });
 
-        return new OrderRefunds($this->refunds, InMemorySubmissionPayments::with($this->payment), $registry, $events, new MockClock('2027-03-02 09:00'));
+        return new OrderRefunds($this->refunds, InMemorySubmissionPayments::with(...($payments ?? [$this->payment])), $registry, $events, new MockClock('2027-03-02 09:00'));
     }
 }

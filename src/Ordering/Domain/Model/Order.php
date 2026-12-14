@@ -9,9 +9,11 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
 
 /**
@@ -48,6 +50,9 @@ final class Order implements OrderInterface
 
     #[ORM\Column(name: 'charged_back_at', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $chargedBackAt = null;
+
+    #[ORM\Column(name: 'paid_by_payment_id', type: 'string', length: 36, nullable: true)]
+    private ?string $paidByPaymentId = null;
 
     /**
      * @var Collection<int, OrderLine>
@@ -171,27 +176,39 @@ final class Order implements OrderInterface
     }
 
     /**
-     * A completed payment pays the order, also after an earlier attempt cancelled it: the customer may retry.
-     * A failed, expired or cancelled latest attempt cancels an order that is not paid. A chargeback ends a paid order,
-     * also a partially or fully refunded one.
+     * Whether this attempt's money is the money the order keeps: the attempt that paid it.
+     */
+    public function keeps(SubmissionPaymentInterface $payment): bool
+    {
+        return $this->paidByPaymentId !== null && $this->paidByPaymentId === $payment->getId();
+    }
+
+    /**
+     * A completed attempt pays the order, also after an earlier attempt cancelled it: the customer may retry. It does
+     * not pay an order that is paid already or whose registration was cancelled; that money is extra and the order
+     * does not keep it. A failed, expired or cancelled latest attempt cancels an order that is not paid. A chargeback
+     * of the kept payment ends the order, also a partially or fully refunded one.
      *
      * @return bool whether the state changed
      *
      * @internal driven by the bundle's payment processing
      */
-    public function followPayment(PaymentStatus $status, bool $latestAttempt, \DateTimeImmutable $at): bool
+    public function followPayment(SubmissionPaymentInterface $payment, bool $latestAttempt, \DateTimeImmutable $at): bool
     {
-        $wasPaid = \in_array($this->state, [OrderState::Paid, OrderState::PartiallyRefunded, OrderState::Refunded], true);
-        if ($status === PaymentStatus::ChargedBack && $wasPaid) {
+        $status = $payment->getStatus();
+        if ($status === PaymentStatus::ChargedBack && $this->keeps($payment) && $this->state->hasBeenPaid()) {
             $this->state = OrderState::ChargedBack;
             $this->chargedBackAt = $at;
 
             return true;
         }
 
-        if ($status === PaymentStatus::Completed && \in_array($this->state, [OrderState::Placed, OrderState::Cancelled], true)) {
+        $payable = \in_array($this->state, [OrderState::Placed, OrderState::Cancelled], true)
+            && $this->submission->getStatus() !== SubmissionStatus::Cancelled;
+        if ($status === PaymentStatus::Completed && $payable) {
             $this->state = OrderState::Paid;
             $this->paidAt = $at;
+            $this->paidByPaymentId = $payment->getId();
 
             return true;
         }
@@ -264,6 +281,7 @@ final class Order implements OrderInterface
 
         $this->state = OrderState::Placed;
         $this->paidAt = null;
+        $this->paidByPaymentId = null;
 
         return true;
     }

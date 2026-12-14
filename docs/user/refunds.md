@@ -35,6 +35,23 @@ same request every time. Close the dialog and open it again for another refund.
 - A connection that listens to refunds gets the event `submission.refunded`; see [Integrations](integrations.md).
 - The refund is in Sulu's activity log, with who made it.
 
+## Money the order does not keep
+
+Two things can bring in money an order does not keep:
+
+- **Paid twice.** Someone starts a second payment while the first is still open, and pays both.
+- **Paid after cancelling.** You cancel a registration while its payment is still open, and the person pays after
+  all. The registration stays cancelled and the order stays unpaid: no invoice is made.
+
+The inbox marks the person *Paid twice* or *Paid after cancelling* and keeps them under *To do* until the money is
+back. When the form mails your organisation, that mail is sent again with the same warning.
+
+To send it back, open the person: the warning names the amount and has *Send back € 28,00…*. The dialog sends that
+payment back in full. The order, the payment it keeps and its invoice stay as they are, and nothing is mailed to the
+person. Like any refund it cannot be undone, and clicking twice sends the money back once. When the button is missing,
+the payment provider cannot refund from the site (send it back in the provider's dashboard) or your role may not
+refund.
+
 ## Refunds and chargebacks at the payment provider
 
 - **A refund made in the provider's dashboard** reaches the site when the provider reports it: the order becomes

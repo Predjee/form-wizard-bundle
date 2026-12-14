@@ -148,8 +148,11 @@ export function rowSummary(row) {
   return typeof row?.summary === 'string' && row.summary.trim() !== '' ? row.summary.trim() : null;
 }
 
+const EXTRA_PAYMENT_KINDS = ['paid_twice', 'paid_after_cancelling'];
+
 /**
- * The one badge that sets a row apart, the most urgent first: a cancellation; *Over the limit* when it was paid after
+ * The one badge that sets a row apart, the most urgent first: money the order does not keep (paid twice, or paid
+ * after cancelling); a cancellation; *Over the limit* when it was paid after
  * its places were taken; a payment that has not completed; *Not handled yet* on a form that follows up submissions;
  * then the completed payment, or the submission state unless it is the usual *completed*. `null` when nothing stands
  * out.
@@ -158,6 +161,9 @@ export function rowBadge(row, followUp = false) {
   const status = typeof row?.status === 'string' && row.status !== '' ? row.status : null;
   const payment = typeof row?.paymentStatus === 'string' && row.paymentStatus !== '' ? row.paymentStatus : null;
 
+  if (EXTRA_PAYMENT_KINDS.includes(row?.extraPayment)) {
+    return { kind: 'extra_payment', reason: row.extraPayment };
+  }
   if (row?.submissionStatus === 'cancelled' && status !== null) {
     return { kind: 'status', label: status };
   }

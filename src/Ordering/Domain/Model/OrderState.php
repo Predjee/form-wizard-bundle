@@ -30,4 +30,12 @@ enum OrderState: string
     {
         return \in_array($this, [self::Paid, self::PartiallyRefunded], true);
     }
+
+    /**
+     * Whether the order was paid and its payment was not taken back by the bank.
+     */
+    public function hasBeenPaid(): bool
+    {
+        return \in_array($this, [self::Paid, self::PartiallyRefunded, self::Refunded], true);
+    }
 }

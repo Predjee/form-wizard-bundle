@@ -126,6 +126,15 @@ test('a row shows only its most urgent badge', () => {
     { kind: 'over_limit' },
   );
   assert.deepEqual(
+    rowBadge({ submissionStatus: 'cancelled', status: 'Cancelled', paymentStatus: 'completed', extraPayment: 'paid_after_cancelling' }),
+    { kind: 'extra_payment', reason: 'paid_after_cancelling' },
+  );
+  assert.deepEqual(
+    rowBadge({ submissionStatus: 'completed', status: 'Completed', paymentStatus: 'completed', overLimit: 1, extraPayment: 'paid_twice' }, true),
+    { kind: 'extra_payment', reason: 'paid_twice' },
+  );
+  assert.equal(rowBadge({ submissionStatus: 'completed', status: 'Completed', extraPayment: 'other', handled: true }), null);
+  assert.deepEqual(
     rowBadge({ submissionStatus: 'completed', status: 'Completed', paymentStatus: 'refunded', handled: false }, true),
     { kind: 'payment', status: 'refunded' },
   );

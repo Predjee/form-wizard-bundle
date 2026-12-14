@@ -234,6 +234,48 @@ final class MySqlMigrationTest extends TestCase
     }
 
     /**
+     * A 0.6 order keeps the payment its refunds went to, otherwise the first one paid; an order nobody paid keeps none.
+     */
+    public function testV060OrdersKeepThePaymentThatPaidThem(): void
+    {
+        MigrationDatabase::load($this->connection, MigrationDatabase::V050);
+        MigrationDatabase::baseline($this->connection);
+        MigrationDatabase::upgrade($this->connection, Version20270101120000::class);
+        [$paidTwice, $refunded, $cancelled] = $this->connection->fetchFirstColumn('SELECT uuid FROM hive_submission ORDER BY uuid LIMIT 3');
+        $this->connection->executeStatement('DELETE FROM hive_submission_payment WHERE submission_uuid IN (?, ?, ?)', [$paidTwice, $refunded, $cancelled]);
+        $payments = [
+            'p-first' => [$paidTwice, 'completed', '2026-12-01 10:00:00'],
+            'p-second' => [$paidTwice, 'completed', '2026-12-01 11:00:00'],
+            'p-kept' => [$refunded, 'completed', '2026-12-01 12:00:00'],
+            'p-refunded' => [$refunded, 'completed', '2026-12-01 13:00:00'],
+            'p-late' => [$cancelled, 'completed', '2026-12-01 14:00:00'],
+        ];
+        foreach ($payments as $id => [$submission, $status, $paidAt]) {
+            $this->connection->executeStatement(
+                "INSERT INTO hive_submission_payment (id, submission_uuid, amount_cents, currency, provider, status, created_at, paid_at) VALUES (?, ?, 1000, 'EUR', 'fake', ?, ?, ?)",
+                [$id, $submission, $status, $paidAt, $paidAt],
+            );
+        }
+        foreach (['o-twice' => [$paidTwice, 'paid'], 'o-refunded' => [$refunded, 'partially_refunded'], 'o-cancelled' => [$cancelled, 'placed']] as $id => [$submission, $state]) {
+            $this->connection->executeStatement(
+                "INSERT INTO hive_orders (id, submission_uuid, currency, total_cents, state, placed_at) VALUES (?, ?, 'EUR', 1000, ?, '2026-12-01 09:00:00')",
+                [$id, $submission, $state],
+            );
+        }
+        $this->connection->executeStatement(
+            "INSERT INTO hive_refunds (id, order_id, payment_id, sequence, idempotency_key, amount_cents, currency, status, line_items, requested_at) VALUES ('r-1', 'o-refunded', 'p-refunded', 1, 'dialog', 500, 'EUR', 'refunded', '[]', '2026-12-02 09:00:00')",
+        );
+
+        MigrationDatabase::rerunLatest($this->connection);
+
+        self::assertSame([
+            'o-cancelled' => '',
+            'o-refunded' => 'p-refunded',
+            'o-twice' => 'p-first',
+        ], $this->keyValue('SELECT id, paid_by_payment_id FROM hive_orders ORDER BY id'));
+    }
+
+    /**
      * What 0.6 rewrites in the rows an editor of 0.5.0 saved: VAT rates become tax categories and variable chips
      * take the new attribute.
      *

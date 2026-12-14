@@ -19,6 +19,7 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
  *   moves onto its price fields, so every price keeps its VAT.
  * - The form's supply kind goes.
  * - Payments and orders record a chargeback.
+ * - An order records the payment it keeps: the one its refunds went to, otherwise the first that was paid.
  *
  * @phpstan-import-type ColumnSpec from MigrationSchema
  */
@@ -68,10 +69,21 @@ final class Version20270101120000 extends AbstractMigration
             ]],
     ];
 
+    /**
+     * @var array<non-empty-string, ColumnSpec>
+     */
+    private const array ORDER_KEPT_PAYMENT_COLUMNS = [
+        'paid_by_payment_id' => [
+            Types::STRING, [
+                'length' => 36,
+                'notnull' => false,
+            ]],
+    ];
+
     #[\Override]
     public function getDescription(): string
     {
-        return 'Yiggle Hive 0.7: who buys and where in the shop settings, what is sold on the price fields, chargebacks';
+        return 'Yiggle Hive 0.7: who buys and where in the shop settings, what is sold on the price fields, chargebacks, the payment an order keeps';
     }
 
     #[\Override]
@@ -84,7 +96,11 @@ final class Version20270101120000 extends AbstractMigration
         $this->customersToTheShop();
         $this->supplyKindsToPriceFields();
         $to = $this->migrateTo($to, self::withoutFormSupplyKind($to));
-        $this->migrateTo($to, self::withChargebacks($to));
+        $to = $this->migrateTo($to, self::withChargebacks($to));
+        if ($to->hasTable('hive_orders')) {
+            $this->migrateTo($to, MigrationSchema::withColumns($to, 'hive_orders', self::ORDER_KEPT_PAYMENT_COLUMNS));
+            $this->keptPaymentsToOrders();
+        }
     }
 
     #[\Override]
@@ -205,6 +221,18 @@ final class Version20270101120000 extends AbstractMigration
                 ]);
             }
         }
+    }
+
+    private function keptPaymentsToOrders(): void
+    {
+        $this->addSql(
+            'UPDATE hive_orders SET paid_by_payment_id = COALESCE('
+            . '(SELECT refunds.payment_id FROM hive_refunds refunds WHERE refunds.order_id = hive_orders.id ORDER BY refunds.sequence LIMIT 1), '
+            . '(SELECT payments.id FROM hive_submission_payment payments WHERE payments.submission_uuid = hive_orders.submission_uuid'
+            . ' AND payments.status IN (?, ?, ?) ORDER BY payments.paid_at, payments.created_at LIMIT 1))'
+            . ' WHERE state IN (?, ?, ?, ?)',
+            ['completed', 'refunded', 'charged_back', 'paid', 'partially_refunded', 'refunded', 'charged_back'],
+        );
     }
 
     private function migrateTo(Schema $from, Schema $to): Schema

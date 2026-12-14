@@ -11,6 +11,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Yiggle\Hive\Discount\Application\DiscountCodeHolds;
 use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
 use Yiggle\Hive\Ordering\Application\Refund\OrderRefunds;
+use Yiggle\Hive\Ordering\Domain\Event\ExtraPaymentReceivedEvent;
 use Yiggle\Hive\Ordering\Domain\Event\OrderPaidEvent;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
@@ -130,11 +131,14 @@ final readonly class PaymentStatusProcessor
         $isLatest = $this->payments->latestOf($submission) === $payment;
         // The order changes before the save, so the submission and its order are stored together.
         $order = $this->orders?->findBySubmission($submission);
-        $orderPaid = $order !== null && $order->followPayment($newStatus, $isLatest, $this->clock->now()) && $order->getState() === OrderState::Paid;
+        $orderPaid = $order !== null && $order->followPayment($payment, $isLatest, $this->clock->now()) && $order->getState() === OrderState::Paid;
         $this->submissions->save($submission);
 
         if ($orderPaid) {
             $this->events->dispatch(new OrderPaidEvent($order));
+        }
+        if ($order !== null && $newStatus === PaymentStatus::Completed && ! $order->keeps($payment)) {
+            $this->events->dispatch(new ExtraPaymentReceivedEvent($order, $payment));
         }
         if ($order !== null && $newStatus === PaymentStatus::Refunded) {
             $this->refunds?->recordProviderRefund($order, $payment);

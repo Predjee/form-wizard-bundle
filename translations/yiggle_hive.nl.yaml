@@ -198,6 +198,9 @@ yiggle_hive:
         text: 'Je aanmelding voor %form% is geannuleerd. Neem contact met ons op als je dit niet verwachtte.'
     summary_title: 'Ingevulde gegevens'
     over_limit: 'Boven het maximum: deze inschrijving is betaald nadat de plaatsen vol waren en neemt één plaats meer dan er zijn.|Boven het maximum: deze inschrijving is betaald nadat de plaatsen vol waren en neemt %count% plaatsen meer dan er zijn.'
+    extra_payment:
+      paid_twice: 'Twee keer betaald: deze inschrijving is een tweede keer betaald. De bestelling houdt de eerste betaling; stuur het extra geld terug vanuit de inbox.'
+      paid_after_cancelling: 'Betaald na annuleren: deze inschrijving is betaald nadat ze geannuleerd was. Stuur het geld terug vanuit de inbox.'
     'yes': Ja
     'no': Nee
     receipt_title: 'Overzicht van kosten'

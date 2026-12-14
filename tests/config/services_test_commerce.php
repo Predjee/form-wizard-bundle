@@ -16,9 +16,12 @@ use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingActivityLogInterface;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Activity\SuluOrderingActivityLog;
+use Yiggle\Hive\Ordering\Infrastructure\Sulu\Inbox\ExtraPaymentAccess;
+use Yiggle\Hive\Ordering\Infrastructure\Sulu\Inbox\ExtraPaymentDetailContributor;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Metadata\ShopSettingsForm;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Overview\ShopSetupWarnings;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Settings\InvoiceSection;
+use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\ExtraPaymentAdminController;
 use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\InvoiceAdminController;
 use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\OfflinePaymentAdminController;
 use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\RefundAdminController;
@@ -74,6 +77,9 @@ return static function (ContainerConfigurator $container): void {
         ->tag(FormSettingsSectionInterface::TAG);
     $services->set(PaymentSubmissionDetailContributor::class)
         ->tag(SubmissionDetailContributorInterface::TAG);
+    $services->set(ExtraPaymentAccess::class);
+    $services->set(ExtraPaymentDetailContributor::class)
+        ->tag(SubmissionDetailContributorInterface::TAG);
 
     foreach (['Discount', 'Tax', 'Ordering'] as $context) {
         $services->load(
@@ -101,6 +107,8 @@ return static function (ContainerConfigurator $container): void {
     $services->set(RefundAdminController::class)
         ->tag('controller.service_arguments');
     $services->set(OfflinePaymentAdminController::class)
+        ->tag('controller.service_arguments');
+    $services->set(ExtraPaymentAdminController::class)
         ->tag('controller.service_arguments');
 
     $services->set(ShopSettingsForm::class)

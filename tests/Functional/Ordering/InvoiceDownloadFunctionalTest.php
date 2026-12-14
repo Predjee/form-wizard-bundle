@@ -10,6 +10,7 @@ use Yiggle\Hive\Ordering\Application\Invoice\InvoiceLinkGeneratorInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Invoice;
 use Yiggle\Hive\Ordering\Infrastructure\Twig\HtmlInvoiceRenderer;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
 use Yiggle\Hive\Tax\Domain\Model\TaxIdCheck;
@@ -120,7 +121,9 @@ final class InvoiceDownloadFunctionalTest extends FunctionalTestCase
         $submission->returnTo('http://localhost/form');
         $submission->complete();
         $order = InvoiceFixtures::order($submission, $customer);
-        $order->followPayment(PaymentStatus::Completed, true, new \DateTimeImmutable());
+        $payment = new SubmissionPayment($submission, 2800, 'EUR', 'test');
+        $payment->transitionTo(PaymentStatus::Completed);
+        $order->followPayment($payment, true, new \DateTimeImmutable());
         $invoice = Invoice::forOrder($order, InvoiceFixtures::completeShop(), '2027-0000' . ($name === 'first' ? '1' : '2'), new \DateTimeImmutable());
         $this->em->persist($form);
         $this->em->persist($submission);

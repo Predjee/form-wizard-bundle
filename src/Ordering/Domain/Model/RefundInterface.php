@@ -37,6 +37,11 @@ interface RefundInterface
      */
     public function isMadeAtProvider(): bool;
 
+    /**
+     * Whether the refund sends back a payment the order does not keep, instead of some of the order's lines.
+     */
+    public function isOfExtraPayment(): bool;
+
     public function getAmount(): Money;
 
     public function getAmountMinor(): int;

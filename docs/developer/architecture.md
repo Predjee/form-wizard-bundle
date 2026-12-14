@@ -197,7 +197,8 @@ their `hive_builder` tag, and their settings panel notes that earlier orders kee
 
 | Payment event | Order |
 |---------------|-------|
-| an attempt is `completed` | `paid` (`OrderPaidEvent`), also after an earlier attempt cancelled it |
+| an attempt is `completed` | `paid` (`OrderPaidEvent`), also after an earlier attempt cancelled it; the order keeps that payment |
+| another attempt is `completed` on a paid order, or one on a cancelled registration | unchanged; the money is extra (`ExtraPaymentReceivedEvent`) until an editor sends it back |
 | the latest attempt `failed`, `expired` or `cancelled` | `cancelled`, unless already paid |
 | no payment collected | stays `placed` |
 | a refund is confirmed by the provider | `partially_refunded`, or `refunded` once all money went back |

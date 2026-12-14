@@ -15,6 +15,8 @@ export default function RowBadge({ row, followUp }) {
   switch (badge.kind) {
     case 'payment':
       return h(StatusBadge, { kind: 'payment', status: badge.status });
+    case 'extra_payment':
+      return h(Badge, { tone: 'danger' }, translate(`yiggle_hive.submission.inbox.${badge.reason}`));
     case 'over_limit':
       return h(Badge, { tone: 'danger' }, translate('yiggle_hive.submission.inbox.over_limit'));
     case 'not_handled':

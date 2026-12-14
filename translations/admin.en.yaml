@@ -625,6 +625,8 @@ yiggle_hive:
         cancelled: Cancelled
       not_handled: 'Not handled yet'
       over_limit: 'Over the limit'
+      paid_twice: 'Paid twice'
+      paid_after_cancelling: 'Paid after cancelling'
       row_reference: 'Submission %reference%'
       load_more: 'Load more'
       load_error: 'The list could not be loaded. Reload the page to try again.'
@@ -737,6 +739,7 @@ yiggle_hive:
         payment_reminder: 'Payment reminder sent'
         payment_refunded: 'Refund mail sent'
         registration_cancelled: 'Cancellation mail sent'
+        extra_payment: 'Mail about extra money sent'
         other: 'Mail sent'
       handled: 'Marked as handled'
     filter:
@@ -967,6 +970,7 @@ yiggle_hive:
         more_than_left: 'That is more than is left to refund.'
         provider_cannot_refund: 'This payment cannot be refunded from here. Refund it in the dashboard of the payment provider.'
         provider_failed: 'The payment provider could not be reached. Try again in a moment; the money is never refunded twice.'
+        not_extra: 'This payment is not extra money, or it was sent back already.'
       dialog:
         title: 'Refund money'
         what: 'What goes back to the customer?'
@@ -985,6 +989,24 @@ yiggle_hive:
         load_error: 'The refund could not be prepared. Close this window and try again.'
         error: 'The refund did not go through. Please try again.'
         done: '%amount% has been refunded.'
+        on_its_way: '%amount% is on its way to the customer.'
+    extra_payment:
+      notice:
+        paid_twice: 'Paid twice: %amount% came in on top of the payment the order keeps. Send it back to the customer.'
+        paid_after_cancelling: 'Paid after cancelling: %amount% came in after this registration was cancelled. Send it back to the customer.'
+      action: 'Send back %amount%…'
+      dialog:
+        title: 'Send back extra money'
+        amount_sentence: '{amount} goes back to the customer''s bank account.'
+        order_stays: 'The order and the payment it keeps stay as they are.'
+        cancelled_stays: 'The registration stays cancelled.'
+        irreversible: 'This cannot be undone.'
+        confirm: 'Send back'
+        cancel: Cancel
+        loading: 'Loading…'
+        load_error: 'This payment could not be loaded. Close this window and try again.'
+        error: 'The money was not sent back. Please try again.'
+        done: '%amount% has been sent back.'
         on_its_way: '%amount% is on its way to the customer.'
     payment_texts:
       title: 'Texts while paying'

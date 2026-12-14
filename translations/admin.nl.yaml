@@ -625,6 +625,8 @@ yiggle_hive:
         cancelled: Geannuleerd
       not_handled: 'Nog niet afgehandeld'
       over_limit: 'Boven het maximum'
+      paid_twice: 'Twee keer betaald'
+      paid_after_cancelling: 'Betaald na annuleren'
       row_reference: 'Inzending %reference%'
       load_more: 'Meer laden'
       load_error: 'De lijst kon niet worden geladen. Laad de pagina opnieuw om het nog eens te proberen.'
@@ -737,6 +739,7 @@ yiggle_hive:
         payment_reminder: 'Betaalherinnering verstuurd'
         payment_refunded: 'Mail terugbetaling verstuurd'
         registration_cancelled: 'Annuleringsmail verstuurd'
+        extra_payment: 'Mail over extra geld verstuurd'
         other: 'Mail verstuurd'
       handled: 'Gemarkeerd als afgehandeld'
     filter:
@@ -967,6 +970,7 @@ yiggle_hive:
         more_than_left: 'Dat is meer dan er nog terug te betalen is.'
         provider_cannot_refund: 'Deze betaling kan niet vanuit hier worden terugbetaald. Betaal hem terug in het dashboard van de betaalprovider.'
         provider_failed: 'De betaalprovider is niet bereikbaar. Probeer het zo nog eens; het geld wordt nooit twee keer terugbetaald.'
+        not_extra: 'Deze betaling is geen extra geld, of is al teruggestuurd.'
       dialog:
         title: 'Geld terugbetalen'
         what: 'Wat gaat er terug naar de klant?'
@@ -985,6 +989,24 @@ yiggle_hive:
         load_error: 'De terugbetaling kon niet worden voorbereid. Sluit dit venster en probeer het opnieuw.'
         error: 'De terugbetaling is niet gelukt. Probeer het opnieuw.'
         done: '%amount% is terugbetaald.'
+        on_its_way: '%amount% is onderweg naar de klant.'
+    extra_payment:
+      notice:
+        paid_twice: 'Twee keer betaald: %amount% kwam binnen bovenop de betaling die de bestelling houdt. Stuur het terug naar de klant.'
+        paid_after_cancelling: 'Betaald na annuleren: %amount% kwam binnen nadat deze inschrijving geannuleerd was. Stuur het terug naar de klant.'
+      action: '%amount% terugsturen…'
+      dialog:
+        title: 'Extra geld terugsturen'
+        amount_sentence: '{amount} gaat terug naar de bankrekening van de klant.'
+        order_stays: 'De bestelling en de betaling die ze houdt blijven zoals ze zijn.'
+        cancelled_stays: 'De inschrijving blijft geannuleerd.'
+        irreversible: 'Dit kan niet ongedaan worden gemaakt.'
+        confirm: 'Terugsturen'
+        cancel: Annuleren
+        loading: 'Laden…'
+        load_error: 'Deze betaling kon niet worden geladen. Sluit dit venster en probeer het opnieuw.'
+        error: 'Het geld is niet teruggestuurd. Probeer het opnieuw.'
+        done: '%amount% is teruggestuurd.'
         on_its_way: '%amount% is onderweg naar de klant.'
     payment_texts:
       title: 'Teksten tijdens het betalen'

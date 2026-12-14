@@ -79,8 +79,9 @@ final class RefundCalculatorTest extends TestCase
         $order = new Order($submission, 'EUR', [new OrderLine(0, OrderLineKind::Item, 'Seat', 3, 1000, true, 826, 174, 1000)], new \DateTimeImmutable());
         $line = $order->getLines()[0];
         new \ReflectionProperty($line, 'id')->setValue($line, 7);
-        $order->followPayment(PaymentStatus::Completed, true, new \DateTimeImmutable());
         $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test');
+        $payment->transitionTo(PaymentStatus::Completed);
+        $order->followPayment($payment, true, new \DateTimeImmutable());
 
         $refunds = [];
         foreach ([1, 2, 3] as $sequence) {

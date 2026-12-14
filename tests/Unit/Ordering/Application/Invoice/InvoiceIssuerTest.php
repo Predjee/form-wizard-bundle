@@ -17,6 +17,7 @@ use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Shop\InvoiceNumberFormat;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Support\Ordering\InMemoryInvoices;
 use Yiggle\Hive\Tests\Support\Ordering\InMemoryShopSettings;
@@ -108,8 +109,11 @@ final class InvoiceIssuerTest extends TestCase
 
     private function paidOrder(string $uuid = 'submission'): Order
     {
-        $order = InvoiceFixtures::order($this->submission($uuid));
-        $order->followPayment(PaymentStatus::Completed, true, new \DateTimeImmutable('2027-03-01 10:05'));
+        $submission = $this->submission($uuid);
+        $order = InvoiceFixtures::order($submission);
+        $payment = new SubmissionPayment($submission, 2800, 'EUR', 'test');
+        $payment->transitionTo(PaymentStatus::Completed);
+        $order->followPayment($payment, true, new \DateTimeImmutable('2027-03-01 10:05'));
 
         return $order;
     }
