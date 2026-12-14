@@ -77,7 +77,7 @@ Three facts decide which VAT each customer pays. None of them is a question on a
 
 - **What is sold** belongs to each price. A price on a form is a ticket or place at an event or activity. Products,
   downloads, memberships and online events come with their own kind from a product list a developer connects
-  ([option sources](../developer/extending/option-sources.md), and the catalogue from 0.8). It decides whose VAT a
+  ([option sources](../developer/extending/option-sources.md), and the catalogue from 0.9). It decides whose VAT a
   customer from another country pays:
 
   | What is sold | A consumer from another country pays | A business from another EU country with a VAT number pays |
