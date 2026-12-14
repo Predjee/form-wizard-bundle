@@ -8,7 +8,7 @@ use Sulu\Bundle\ActivityBundle\Domain\Event\DomainEvent;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 
 /**
- * An admin change to the shop settings or a refund, written to Sulu's activity log. Not a bundle domain event:
+ * An admin change to the shop settings, a refund or a payment received by hand, written to Sulu's activity log. Not a bundle domain event:
  * it is collected by the admin message handlers and dispatched by Sulu after the flush.
  *
  * @internal

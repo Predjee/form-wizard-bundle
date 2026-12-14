@@ -28,6 +28,12 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Chargebacks.** A payment the customer's bank takes back becomes *Charged back*, and so does its order. The inbox
   has a *Charged back* view, the person shows under *To do* again, webhooks carry `paymentStatus` `charged_back`, and
   `PaymentChargedBackEvent` is dispatched. The customer gets no mail.
+- **Payments in cash or by transfer can be marked as received.** *Mark as paid…* in the inbox pays the order on the
+  day the money came in and dispatches `OrderPaidEvent`; *Undo "paid"* takes it back until an invoice is made. Until
+  then the person shows under the new *Not yet paid* view and under *To do*, and the export of such a form has a
+  *Paid on* column.
+- **Invoices for payments in cash or by transfer.** *Send an invoice?* is offered on every form that costs money; a
+  marked payment gets its invoice and, if the editor wants, the confirmation with the link to it again.
 
 #### Fixed
 

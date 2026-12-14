@@ -48,22 +48,22 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
         self::assertFalse($data['invoicesInUse']);
     }
 
-    public function testTheDocumentSaysWhetherAPayingFormSendsInvoices(): void
+    public function testTheDocumentSaysWhetherAnyFormSendsInvoices(): void
     {
         $form = new Form('invoicing');
         $form->rename('Invoicing');
         $this->em->persist($form);
-        $settings = new FormPaymentSettings($form, new PaymentSettings(paymentMode: PaymentMode::Offline, invoiceMode: InvoiceMode::OnPayment));
+        $settings = new FormPaymentSettings($form, new PaymentSettings(paymentMode: PaymentMode::Offline));
         $this->em->persist($settings);
         $this->em->flush();
 
         $this->send('GET', self::URI);
-        self::assertFalse($this->json()['invoicesInUse'], 'A form that takes no payment sends no invoices.');
+        self::assertFalse($this->json()['invoicesInUse']);
 
-        $settings->change($settings->getSettings()->withPaymentMode(PaymentMode::Online));
+        $settings->change($settings->getSettings()->withInvoiceMode(InvoiceMode::OnPayment));
         $this->em->flush();
         $this->send('GET', self::URI);
-        self::assertTrue($this->json()['invoicesInUse']);
+        self::assertTrue($this->json()['invoicesInUse'], 'A form paid in cash or by transfer sends invoices too.');
     }
 
     public function testWhoBuysAndWhereAreStoredForEveryForm(): void

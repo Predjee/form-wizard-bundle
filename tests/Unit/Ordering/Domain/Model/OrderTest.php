@@ -79,4 +79,67 @@ final class OrderTest extends TestCase
         self::assertSame($at, $order->getChargedBackAt());
         self::assertFalse($order->getState()->hasRefundableMoney());
     }
+
+    public function testMoneyReceivedTodayPaysThePlacedOrderOnceAtTheCurrentTime(): void
+    {
+        $order = $this->placedOn('2026-12-10 15:00');
+        $now = new \DateTimeImmutable('2026-12-14 11:30');
+
+        self::assertTrue($order->receivePayment(new \DateTimeImmutable('2026-12-14'), $now));
+        self::assertFalse($order->receivePayment(new \DateTimeImmutable('2026-12-14'), $now));
+        self::assertSame(OrderState::Paid, $order->getState());
+        self::assertEquals($now, $order->getPaidAt());
+    }
+
+    public function testMoneyReceivedEarlierIsNeverPaidBeforeTheOrder(): void
+    {
+        $order = $this->placedOn('2026-12-10 15:00');
+
+        $order->receivePayment(new \DateTimeImmutable('2026-12-10'), new \DateTimeImmutable('2026-12-14 11:30'));
+
+        self::assertEquals(new \DateTimeImmutable('2026-12-10 15:00'), $order->getPaidAt());
+    }
+
+    public function testMoneyIsReceivedFromTheDayOfTheOrderUpToToday(): void
+    {
+        $order = $this->placedOn('2026-12-10 15:00');
+        $now = new \DateTimeImmutable('2026-12-14 11:30');
+
+        self::assertTrue($order->canReceivePaymentOn(new \DateTimeImmutable('2026-12-10'), $now));
+        self::assertTrue($order->canReceivePaymentOn(new \DateTimeImmutable('2026-12-14 23:00'), $now));
+        self::assertFalse($order->canReceivePaymentOn(new \DateTimeImmutable('2026-12-09'), $now));
+        self::assertFalse($order->canReceivePaymentOn(new \DateTimeImmutable('2026-12-15'), $now));
+
+        $this->expectException(\DomainException::class);
+        $order->receivePayment(new \DateTimeImmutable('2026-12-15'), $now);
+    }
+
+    public function testAReceivedPaymentCanBeTakenBackOnce(): void
+    {
+        $order = $this->placedOn('2026-12-10 15:00');
+        $order->receivePayment(new \DateTimeImmutable('2026-12-14'), new \DateTimeImmutable('2026-12-14 11:30'));
+
+        self::assertTrue($order->undoReceivedPayment());
+        self::assertFalse($order->undoReceivedPayment());
+        self::assertSame(OrderState::Placed, $order->getState());
+        self::assertNull($order->getPaidAt());
+    }
+
+    public function testOnlyAPaidOrderGivesItsPaymentBack(): void
+    {
+        $order = $this->placedOn('2026-12-10 15:00');
+        $at = new \DateTimeImmutable('2026-12-14 09:00');
+        $order->followPayment(PaymentStatus::Completed, true, $at);
+        $order->followRefunds(250, $at);
+
+        $this->expectException(\DomainException::class);
+        $order->undoReceivedPayment();
+    }
+
+    private function placedOn(string $at): Order
+    {
+        return new Order(new Submission(new \Yiggle\Hive\Form\Domain\Model\Form()), 'eur', [
+            new OrderLine(0, OrderLineKind::Item, 'Ticket', 2, 500, true, 1000, 0, 1000),
+        ], new \DateTimeImmutable($at));
+    }
 }

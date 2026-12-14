@@ -162,6 +162,7 @@ yiggle_hive:
       payment_status: 'Payment status'
       invoice_number: 'Invoice number'
       credit_note_number: 'Credit note number'
+      paid_on: 'Paid on'
     payment:
       description: '%form% %reference%'
       success_title: 'Thank you'

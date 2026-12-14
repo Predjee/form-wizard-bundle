@@ -208,6 +208,67 @@ final class Order implements OrderInterface
     }
 
     /**
+     * Whether money paid outside the site can be received on this day: not before the day the order was placed and
+     * not after today.
+     */
+    public function canReceivePaymentOn(\DateTimeImmutable $day, \DateTimeImmutable $now): bool
+    {
+        $date = $day->format('Y-m-d');
+
+        return $date >= $this->placedAt->format('Y-m-d') && $date <= $now->format('Y-m-d');
+    }
+
+    /**
+     * Money paid in cash or by transfer, as an editor received it, pays a placed order. Today keeps the current time;
+     * an earlier day never puts the payment before the order.
+     *
+     * @return bool whether the state changed; false when the order is paid already
+     *
+     * @internal driven by the bundle's offline payments
+     */
+    public function receivePayment(\DateTimeImmutable $day, \DateTimeImmutable $now): bool
+    {
+        if ($this->state === OrderState::Paid) {
+            return false;
+        }
+        if ($this->state !== OrderState::Placed) {
+            throw new \DomainException(\sprintf('Order %s is %s and cannot be paid.', $this->id, $this->state->value));
+        }
+        if (! $this->canReceivePaymentOn($day, $now)) {
+            throw new \DomainException(\sprintf('Order %s cannot be paid on %s.', $this->id, $day->format('Y-m-d')));
+        }
+
+        $this->state = OrderState::Paid;
+        $this->paidAt = $day->format('Y-m-d') === $now->format('Y-m-d')
+            ? $now
+            : max($this->placedAt, $day->setTime(0, 0));
+
+        return true;
+    }
+
+    /**
+     * Takes back a payment received by hand, for an order that was marked as paid by mistake.
+     *
+     * @return bool whether the state changed; false when the order is not paid
+     *
+     * @internal driven by the bundle's offline payments
+     */
+    public function undoReceivedPayment(): bool
+    {
+        if ($this->state === OrderState::Placed) {
+            return false;
+        }
+        if ($this->state !== OrderState::Paid) {
+            throw new \DomainException(\sprintf('Order %s is %s; its payment cannot be taken back.', $this->id, $this->state->value));
+        }
+
+        $this->state = OrderState::Placed;
+        $this->paidAt = null;
+
+        return true;
+    }
+
+    /**
      * A paid order is partially refunded once some of its money went back, and refunded once all of it did.
      *
      * @return bool whether the state changed

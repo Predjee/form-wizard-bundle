@@ -35,7 +35,7 @@ reopen settled questions without new arguments.
 | [022](022-admin-workspaces-over-records.md) | Build the admin around editor workspaces, not around records | Accepted | `Submission`, `Commerce`, `Mail`, `Form`, `Shared` |
 | [023](023-one-package-with-catalog-and-shop.md) | Ship forms, commerce, an own PIM and a shop as switchable slices of one package, Yiggle Hive | Accepted | `Catalog`, `Shop`, `Commerce`, `Form`, `Submission`, `Shared` |
 | [024](024-own-settings-screens.md) | Render the Yiggle Hive settings screens ourselves, as one document with an index | Accepted, palette superseded by 040 | `Form`, `Mail`, `Commerce`, `Webhook`, `Shared` |
-| [025](025-what-a-form-costs-follows-from-its-prices.md) | Derive whether a form costs money from its prices, and ask only how visitors pay | Accepted | `Form`, `Commerce`, `Submission` |
+| [025](025-what-a-form-costs-follows-from-its-prices.md) | Derive whether a form costs money from its prices, and ask only how visitors pay | Accepted, no invoices offline superseded by [042](042-money-received-by-hand-pays-the-order.md) | `Form`, `Commerce`, `Submission` |
 | [026](026-tax-category-is-shared-rates-are-the-shops.md) | Keep the tax category with what is sold and let administrators choose which categories their shop uses | Accepted | `Shared`, `Form`, `Commerce` |
 | [027](027-vat-follows-the-place-of-supply.md) | Decide whose VAT applies from what is sold, not only from where the customer lives | Accepted, points 1 and 5 superseded by [041](041-tax-facts-belong-to-seller-and-product.md) | `Shared`, `Commerce`, `Form` |
 | [028](028-vat-where-the-seller-is-registered-outside-the-eu.md) | Charge VAT outside the EU only where the seller says they are registered, for digital services | Accepted | `Shared`, `Commerce` |
@@ -52,6 +52,7 @@ reopen settled questions without new arguments.
 | [039](039-no-old-names-in-0-6.md) | Leave no name of the form wizard in 0.6, also not outside PHP | Accepted | all |
 | [040](040-own-admin-look.md) | Give the Yiggle Hive screens their own look inside Sulu's chrome | Accepted | `Shared`, admin screens |
 | [041](041-tax-facts-belong-to-seller-and-product.md) | Keep tax facts with the seller and the product, never with the form | Accepted | `Shared`, `Payment`, `Ordering`, `Tax`, `Pricing` |
+| [042](042-money-received-by-hand-pays-the-order.md) | Let an editor mark money paid in cash or by transfer as received, and invoice it like an online payment | Accepted | `Ordering`, `Payment`, `Submission` |
 
 ## Status legend
 

@@ -10,7 +10,6 @@ use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
-use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
@@ -39,9 +38,7 @@ final class FormPaymentSettingsRepository extends ServiceEntityRepository implem
         return $this->createQueryBuilder('entry')
             ->select('1')
             ->where('entry.settings.invoiceMode = :invoices')
-            ->andWhere('entry.settings.paymentMode = :online')
             ->setParameter('invoices', InvoiceMode::OnPayment)
-            ->setParameter('online', PaymentMode::Online)
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult() !== null;

@@ -15,9 +15,10 @@ is only there when payments are installed and you may edit forms. It is one page
 With prices the tab asks **How do visitors pay?**:
 
 - **Themselves, in cash or by bank transfer** (the default). Visitors see the prices and the total, the submission
-  completes at once and the inbox, export and mails show the amount. Nothing else needs setting up: no way of paying,
-  no shop settings, no invoices. Put `{{total}}` and your bank account in the confirmation mail to tell visitors what
-  to transfer.
+  completes at once and the inbox, export and mails show the amount. Nothing else needs setting up: no way of paying
+  and no shop settings. Put `{{total}}` and your bank account in the confirmation mail to tell visitors what to
+  transfer. Once the money is in, mark it as paid in the inbox (see [below](#payments-in-cash-or-by-transfer));
+  *Invoices* appears here too when the site sends invoices.
 - **Online, when they send the form.** Visitors pay through a payment provider before the submission completes.
   *Pay through*, *Texts while paying* and *Payment mails* appear, and *Invoices* when the site sends invoices
   (`commerce.invoices.enabled`). The form can only go online once the
@@ -147,6 +148,20 @@ the discount.
 
 If a code stops working between entering it and finishing the form (it expired, was switched off or another visitor
 used it), the visitor sees the message on the last step instead of paying the full price unnoticed.
+
+## Payments in cash or by transfer
+
+On a form paid in cash or by transfer the bundle cannot see the money come in, so an editor says so. Until then the
+order counts as *not yet paid*: the inbox lists it under the view **Not yet paid** and, on a form that follows up its
+submissions, under **To do**, also when the person is marked as handled.
+
+- **Mark as paid…** in the payment block of the person (needs `EDIT` on the submissions) asks for the day the money
+  came in: today unless you pick another, from the day of the order up to today. The dialog says what follows. Marking
+  twice changes nothing.
+- When the form sends invoices (*Send an invoice?* on the *Payment* tab), marking makes the invoice, and *Mail the
+  invoice to the customer* (on by default) sends the confirmation again with the link to it.
+- **Undo "paid"** takes it back, for a payment marked by mistake. Once an invoice is made, it cannot be undone.
+- The export of such a form has a **Paid on** column; the activity log records who marked or undid a payment.
 
 ## What happens to a payment
 

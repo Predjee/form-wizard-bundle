@@ -298,7 +298,15 @@ final class SubmissionRepository extends ServiceEntityRepository implements Subm
             $qb->setParameter($prefix . 'until', $filter->until);
         }
         if ($filter->handled !== null) {
-            $condition->add(new Comparison('s.handledAt', $filter->handled ? 'IS NOT' : 'IS', 'NULL'));
+            $marked = new Comparison('s.handledAt', $filter->handled ? 'IS NOT' : 'IS', 'NULL');
+            if ($filter->stillToDo === []) {
+                $condition->add($marked);
+            } else {
+                $qb->setParameter($prefix . 'stillToDo', $filter->stillToDo);
+                $condition->add($filter->handled
+                    ? $qb->expr()->andX($marked, $qb->expr()->notIn('s.uuid', ':' . $prefix . 'stillToDo'))
+                    : $qb->expr()->orX($marked, $qb->expr()->in('s.uuid', ':' . $prefix . 'stillToDo')));
+            }
         }
         $index = 0;
         foreach ($filter->answers as $question => $values) {

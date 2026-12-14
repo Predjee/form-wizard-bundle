@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Admin\Inbox;
 
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionListFilter;
 
@@ -14,6 +15,15 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionListFilter;
 #[AsTaggedItem(priority: 90)]
 final readonly class ToDoInboxFilter implements InboxFilterInterface
 {
+    /**
+     * @param iterable<StillToDoInterface> $stillToDo
+     */
+    public function __construct(
+        #[AutowireIterator(StillToDoInterface::TAG)]
+        private iterable $stillToDo = [],
+    ) {
+    }
+
     #[\Override]
     public function key(): string
     {
@@ -35,6 +45,11 @@ final readonly class ToDoInboxFilter implements InboxFilterInterface
     #[\Override]
     public function filter(string $formUuid): SubmissionListFilter
     {
-        return new SubmissionListFilter(handled: false);
+        $stillToDo = [];
+        foreach ($this->stillToDo as $source) {
+            array_push($stillToDo, ...$source->stillToDoOf($formUuid));
+        }
+
+        return new SubmissionListFilter(handled: false, stillToDo: array_values(array_unique($stillToDo)));
     }
 }

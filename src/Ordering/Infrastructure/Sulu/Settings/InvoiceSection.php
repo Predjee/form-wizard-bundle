@@ -77,7 +77,7 @@ final readonly class InvoiceSection implements SecuredFormSettingsSectionInterfa
     #[\Override]
     public function build(SettingsSectionBuilder $section): void
     {
-        $paying = PaymentConditions::ONLINE;
+        $paying = PaymentConditions::COSTS_MONEY;
         $section->title(self::PREFIX . 'title')
             ->help(self::PREFIX . 'info');
         $section->singleSelect('invoiceMode', self::PREFIX . 'send')->required()->colspan(6)

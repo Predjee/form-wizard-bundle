@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Payment\Infrastructure\Sulu;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
+use Yiggle\Hive\Ordering\Application\OfflinePayment\OfflinePayments;
 use Yiggle\Hive\Ordering\Application\Refund\OrderRefunds;
 use Yiggle\Hive\Ordering\Application\Refund\RefundableLines;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceInterface;
@@ -36,6 +37,12 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
 
     public const string REFUND_DIALOG = 'refund';
 
+    public const string OFFLINE_PAYMENT_ROUTE = 'hive_offline_payment';
+
+    public const string OFFLINE_PAYMENT_UNDO_ROUTE = 'hive_offline_payment_undo';
+
+    public const string OFFLINE_PAYMENT_DIALOG = 'offline_payment';
+
     private const string DOMAIN = 'admin';
 
     private PaymentMoneySection $moneySection;
@@ -50,8 +57,9 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
         ?OrderRefunds $orderRefunds = null,
         private ?RefundableLines $refundableLines = null,
         ?FormAccessInterface $formAccess = null,
+        ?OfflinePayments $offlinePayments = null,
     ) {
-        $this->moneySection = new PaymentMoneySection($money, $translator, $orderRefunds, $refundableLines, $formAccess);
+        $this->moneySection = new PaymentMoneySection($money, $translator, $orderRefunds, $refundableLines, $formAccess, $offlinePayments);
     }
 
     #[\Override]
@@ -97,7 +105,7 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
     #[\Override]
     public function actionRoutes(): array
     {
-        return [self::REFUND_ROUTE];
+        return [self::REFUND_ROUTE, self::OFFLINE_PAYMENT_ROUTE, self::OFFLINE_PAYMENT_UNDO_ROUTE];
     }
 
     #[\Override]

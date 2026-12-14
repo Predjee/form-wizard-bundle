@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Ordering\Application\Invoice;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsSummaries;
 use Yiggle\Hive\Ordering\Domain\Event\CreditNoteIssuedEvent;
 use Yiggle\Hive\Ordering\Domain\Event\InvoiceIssuedEvent;
@@ -38,6 +39,15 @@ final readonly class InvoiceIssuer
         private EventDispatcherInterface $events,
         private ClockInterface $clock = new NativeClock(),
     ) {
+    }
+
+    /**
+     * Whether paying an order of the form issues an invoice: the form sends one and the business details are complete.
+     */
+    public function invoicesOnPayment(FormInterface $form): bool
+    {
+        return $this->paymentSettings->settingsFor($form)->getInvoiceMode() === InvoiceMode::OnPayment
+            && $this->completeShop() !== null;
     }
 
     /**

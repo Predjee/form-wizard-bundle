@@ -36,8 +36,10 @@ next to the reference at the top of the right side.
   Each active filter shows as a token under the search; its **×** removes it, and *Clear filters* in the panel
   removes them all. *Escape* closes the panel.
 - **Views** above the list show how many people each one holds; one of them is always picked, following the search
-  and the filters: *Everything*, *To do* (not handled yet, on a form that follows up its submissions), *Cancelled*
-  and, with payments, *Awaiting payment*, *Refunded* and *Charged back*.
+  and the filters: *Everything*, *To do* (not handled yet, on a form that follows up its submissions, and
+  money paid in cash or by transfer that has not come in), *Cancelled* and, with payments, *Awaiting payment*, *Not
+  yet paid* (paid in cash or by transfer, see [Payments](payments.md#payments-in-cash-or-by-transfer)), *Refunded* and
+  *Charged back*.
 - **Load more** at the bottom adds the next people; there are no page numbers.
 - **Keyboard:** ↑ and ↓ move through the list and the right side follows; *Home* and *End* jump to the first and last
   person. *Enter* or *Tab* moves into the person's details, *Escape* goes back to the list.
@@ -99,7 +101,8 @@ less frequent ones are under *More actions* (**⋯**):
 - **Delete** (needs `DELETE`, under *More actions*) asks first, then deletes the submission including its files. Prefer *Cancel
   registration…* for someone who withdraws, so the record stays.
 
-Some blocks have their own buttons, such as downloading or mailing an invoice again. After any of these actions the
+Some blocks have their own buttons, such as downloading or mailing an invoice again, *Refund money…*, and on a form
+paid in cash or by transfer *Mark as paid…* and *Undo "paid"* (see [Payments](payments.md#payments-in-cash-or-by-transfer)). After any of these actions the
 person stays selected and their row in the list is updated. Files are downloaded from the details, the link in the
 mail or the export.
 

@@ -1,16 +1,17 @@
 # Invoices and credit notes
 
-> **Who is this for:** organisers and editors of forms paid online.
+> **Who is this for:** organisers and editors of forms that cost money.
 > **What you will know:** how to turn invoices on, when an invoice and a credit note are made and how they are
 > numbered.
 
 ## Turning invoices on
 
-On a form paid online, the *Payment* tab asks **Send an invoice?** (forms paid in cash or by transfer have no
-invoices, see [ADR 025](../adr/025-what-a-form-costs-follows-from-its-prices.md)):
+On a form that costs money, the *Payment* tab asks **Send an invoice?**:
 
 - **Off** (default): the customer gets the receipt in the confirmation mail, as before.
-- **When the payment comes in**: the moment the payment is completed, the order gets an invoice.
+- **When the payment comes in**: the moment the payment is completed, the order gets an invoice. On a form paid in
+  cash or by transfer that is when an editor marks the payment as received; see
+  [Payments](payments.md#payments-in-cash-or-by-transfer).
 
 An invoice needs your business details. While the [shop settings](shop-settings.md) still lack one of them, the choice
 cannot be changed and the tab shows **Fill in business details**, which opens the shop settings. A form that already
@@ -30,7 +31,8 @@ form, or when the submission is deleted. It keeps:
 
 ## How the customer gets it
 
-The confirmation mail has a **Download your invoice** button. The link is personal: it opens this one invoice, works
+The confirmation mail has a **Download your invoice** button. For a payment in cash or by transfer the
+confirmation went out before the money came in, so marking the payment as paid sends it again with the button. The link is personal: it opens this one invoice, works
 for 30 days and is never shown to search engines. When `dompdf/dompdf` is installed the invoice is a PDF, otherwise a
 page the customer can print or save.
 

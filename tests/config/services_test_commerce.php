@@ -20,6 +20,7 @@ use Yiggle\Hive\Ordering\Infrastructure\Sulu\Metadata\ShopSettingsForm;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Overview\ShopSetupWarnings;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Settings\InvoiceSection;
 use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\InvoiceAdminController;
+use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\OfflinePaymentAdminController;
 use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\RefundAdminController;
 use Yiggle\Hive\Ordering\UserInterface\Controller\Admin\ShopSettingsAdminController;
 use Yiggle\Hive\Payment\Application\AsPaymentProvider;
@@ -98,6 +99,8 @@ return static function (ContainerConfigurator $container): void {
     $services->set(InvoiceAdminController::class)
         ->tag('controller.service_arguments');
     $services->set(RefundAdminController::class)
+        ->tag('controller.service_arguments');
+    $services->set(OfflinePaymentAdminController::class)
         ->tag('controller.service_arguments');
 
     $services->set(ShopSettingsForm::class)

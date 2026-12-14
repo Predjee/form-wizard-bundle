@@ -6,18 +6,21 @@ namespace Yiggle\Hive\Ordering\Infrastructure\Doctrine;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Yiggle\Hive\Ordering\Application\OfflinePayment\UnpaidOfflineOrdersInterface;
 use Yiggle\Hive\Ordering\Application\Order\OrdersOfSubmissionsInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
+use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
  * @internal
  *
  * @extends ServiceEntityRepository<Order>
  */
-final class OrderRepository extends ServiceEntityRepository implements OrderRepositoryInterface, OrdersOfSubmissionsInterface
+final class OrderRepository extends ServiceEntityRepository implements OrderRepositoryInterface, OrdersOfSubmissionsInterface, UnpaidOfflineOrdersInterface
 {
     public function __construct(ManagerRegistry $registry)
     {
@@ -71,5 +74,23 @@ final class OrderRepository extends ServiceEntityRepository implements OrderRepo
             ->setParameter('formUuid', $formUuid)
             ->getQuery()
             ->getSingleScalarResult();
+    }
+
+    #[\Override]
+    public function unpaidSubmissionsOf(string $formUuid): array
+    {
+        $rows = $this->createQueryBuilder('o')
+            ->select('IDENTITY(o.submission) AS submission')
+            ->join('o.submission', 's')
+            ->andWhere('IDENTITY(s.form) = :formUuid')
+            ->andWhere('o.state = :placed')
+            ->andWhere('s.status = :completed')
+            ->setParameter('formUuid', $formUuid)
+            ->setParameter('placed', OrderState::Placed->value)
+            ->setParameter('completed', SubmissionStatus::Completed->value)
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_column($rows, 'submission');
     }
 }

@@ -621,6 +621,7 @@ yiggle_hive:
         awaiting_payment: 'Awaiting payment'
         refunded: Refunded
         charged_back: 'Charged back'
+        not_paid: 'Not yet paid'
         cancelled: Cancelled
       not_handled: 'Not handled yet'
       over_limit: 'Over the limit'
@@ -645,6 +646,7 @@ yiggle_hive:
           awaiting_payment: 'Nobody is awaiting payment.'
           refunded: 'Nobody has been refunded.'
           charged_back: 'No payment has been charged back.'
+          not_paid: 'Every payment has come in.'
           cancelled: 'Nobody has been cancelled.'
           other: 'Nobody matches this filter.'
       delete:
@@ -687,6 +689,7 @@ yiggle_hive:
         quantity: '{quantity} × {price}'
         total: Total
         paid_via: 'Payment via %provider%'
+        paid_offline: 'Paid in cash or by transfer, received on %date%'
         documents: Documents
         documents_empty: 'No documents yet.'
         document:
@@ -694,6 +697,8 @@ yiggle_hive:
           credit_note: 'Credit note %number% · %date% · %amount%'
         download: Download
         refund_action: 'Refund money…'
+        receive_payment_action: 'Mark as paid…'
+        undo_payment_action: 'Undo “paid”'
         refund_elsewhere: 'This payment cannot be refunded from here. Refund it in the dashboard of the payment provider.'
         refunded: Refunded
         line_refunded: Refunded
@@ -921,9 +926,32 @@ yiggle_hive:
       region_home_country: 'Only in my own country'
       region_abroad: 'Also abroad'
       summary: '{own, select, yes {This form: } other {As the shop: }}{buyers, select, businesses {businesses} consumers_and_businesses {consumers and businesses} other {consumers}} {region, select, abroad {at home and abroad} other {in your own country}}'
+    offline_payment:
+      done: '%amount% is marked as paid.'
+      undone: 'The payment is no longer marked as received.'
+      errors:
+        not_offline: 'Only an order paid in cash or by transfer can be marked as paid here.'
+        not_open: 'This order cannot be marked as paid or unpaid right now.'
+        wrong_day: 'Choose a day from the day of the order up to today.'
+        invoiced: 'An invoice has already been made for this payment, so it can no longer be undone.'
+      dialog:
+        title: 'Mark as paid'
+        received_on: 'Received on'
+        loading: 'Loading…'
+        load_error: 'The order could not be loaded. Please try again.'
+        error: 'The payment could not be marked as received. Please try again.'
+        wrong_day: 'Choose a day from the day of the order up to today.'
+        send_invoice: 'Mail the invoice to the customer'
+        paid: 'The order counts as paid and leaves “Not yet paid”.'
+        invoice: 'An invoice with a number is made.'
+        invoice_mail: 'The customer gets the confirmation again, with a link to the invoice.'
+        undo_possible: 'You can undo this afterwards.'
+        irreversible: 'An invoice cannot be taken back once it is made.'
+        confirm: 'Mark as paid'
+        cancel: Cancel
     invoices:
       title: 'Invoices'
-      info: 'An invoice with a number goes to the customer when the payment comes in. Refunds get a credit note.'
+      info: 'An invoice with a number is made when the payment comes in: online at once, in cash or by transfer once you mark it as paid in the submissions. Refunds get a credit note.'
       send: 'Send an invoice?'
       send_off: 'Off'
       send_on_payment: 'When the payment comes in'
@@ -1228,6 +1256,8 @@ sulu_activity:
       cancelled: '{userFullName} has cancelled a registration for the form "{resourceTitle}"'
       removed: '{userFullName} has deleted a submission of the form "{resourceTitle}"'
       refunded: '{userFullName} has refunded money for a submission of the form "{resourceTitle}"'
+      payment_received: '{userFullName} has marked a payment for a submission of the form "{resourceTitle}" as received'
+      payment_receipt_undone: '{userFullName} has undone a payment marked as received for a submission of the form "{resourceTitle}"'
     hive_discount_codes:
       removed: '{userFullName} has deleted the discount code "{resourceTitle}"'
     hive_discount_code_series:

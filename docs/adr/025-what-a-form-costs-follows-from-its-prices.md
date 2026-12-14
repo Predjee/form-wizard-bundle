@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted (2026-12-09). Amends [ADR 021](021-shop-settings-and-tax-rates.md) §1 on what the form level holds.
+Accepted (2026-12-09). Amends [ADR 021](021-shop-settings-and-tax-rates.md) §1 on what the form level holds. No invoices
+for offline forms (§2) superseded by [ADR 042](042-money-received-by-hand-pays-the-order.md).
 
 ## Context
 

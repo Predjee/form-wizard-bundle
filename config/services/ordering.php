@@ -10,6 +10,7 @@ use Yiggle\Hive\Ordering\Application\Admin\OrderingActivityLogInterface;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsAlertInterface;
 use Yiggle\Hive\Ordering\Application\Invoice\InvoiceLinkGeneratorInterface;
 use Yiggle\Hive\Ordering\Application\Invoice\InvoiceRendererInterface;
+use Yiggle\Hive\Ordering\Application\OfflinePayment\UnpaidOfflineOrdersInterface;
 use Yiggle\Hive\Ordering\Application\Order\OrderBook;
 use Yiggle\Hive\Ordering\Application\Order\OrdersOfSubmissionsInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\AsOrderLineSource;
@@ -95,6 +96,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(InvoiceLinkGeneratorInterface::class, InvoiceLinkGenerator::class);
     $services->alias(InvoiceRendererInterface::class, PdfInvoiceRenderer::isAvailable() ? PdfInvoiceRenderer::class : HtmlInvoiceRenderer::class);
     $services->alias(OrdersOfSubmissionsInterface::class, OrderRepository::class);
+    $services->alias(UnpaidOfflineOrdersInterface::class, OrderRepository::class);
     $services->alias(StoredReceiptsInterface::class, OrderBook::class);
     $services->alias(ShopSettingsRepositoryInterface::class, ShopSettingsRepository::class);
     $services->alias(ShopSettingsAlertInterface::class, ShopSettingsAlertMailer::class);

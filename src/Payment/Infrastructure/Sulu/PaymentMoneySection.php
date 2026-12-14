@@ -4,30 +4,27 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Payment\Infrastructure\Sulu;
 
-use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Component\Intl\Countries;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Ordering\Application\OfflinePayment\OfflinePayments;
 use Yiggle\Hive\Ordering\Application\Order\OrderReceipt;
 use Yiggle\Hive\Ordering\Application\Refund\OrderRefunds;
 use Yiggle\Hive\Ordering\Application\Refund\RefundableLines;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
-use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
-use Yiggle\Hive\Submission\Application\Admin\SectionAction;
-use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
 
 /**
  * The money section of a submission in the inbox pane, built from the stored order lines so a later price change
  * never alters it: lines with what is refunded of each, discounts, VAT per rate, the total, how it was paid, and the
- * *Refund money…* action for an editor who may refund an order its provider can refund.
+ * actions on the order.
  *
  * @phpstan-import-type RefundRow from RefundableLines
  *
@@ -39,13 +36,17 @@ final readonly class PaymentMoneySection
 
     private const string WEBSITE_DOMAIN = 'yiggle_hive';
 
+    private MoneySectionActions $actions;
+
     public function __construct(
         private MoneyFormatter $money,
         private TranslatorInterface $translator,
         private ?OrderRefunds $orderRefunds = null,
         private ?RefundableLines $refundableLines = null,
-        private ?FormAccessInterface $formAccess = null,
+        ?FormAccessInterface $formAccess = null,
+        private ?OfflinePayments $offlinePayments = null,
     ) {
+        $this->actions = new MoneySectionActions($translator, $orderRefunds, $formAccess, $offlinePayments);
     }
 
     public function of(OrderInterface $order, ?SubmissionPaymentInterface $payment, int $refundedMinor, string $locale): SubmissionDetailSection
@@ -82,22 +83,29 @@ final readonly class PaymentMoneySection
             'vat' => $vat,
             'total' => $format($receipt->getTotalMinor()),
             'note' => $reverseCharged ? $this->translator->trans('yiggle_hive.form.order_summary.reverse_charge_note', [], self::WEBSITE_DOMAIN, $locale) : null,
-            'method' => $payment === null ? null : $this->trans('paid_via', [
-                '%provider%' => $this->providerName($payment->getProvider(), $locale),
-            ], $locale),
+            'method' => $this->method($order, $payment, $locale),
             'refunded' => $refundedMinor > 0 ? $format($refundedMinor) : null,
             'refundHint' => $this->hasMoneyLeft($order, $rows) && ! $this->canRefund($order) ? $this->trans('refund_elsewhere', [], $locale) : null,
         ]);
 
-        return $this->mayRefund($order) ? $section->withActions(new SectionAction(
-            'refund',
-            $this->trans('refund_action', [], $locale),
-            PaymentSubmissionDetailContributor::REFUND_ROUTE,
-            [
-                'uuid' => $order->getSubmission()->getUuid(),
-            ],
-            dialog: PaymentSubmissionDetailContributor::REFUND_DIALOG,
-        )) : $section;
+        return $section->withActions(...$this->actions->of($order, $locale));
+    }
+
+    private function method(OrderInterface $order, ?SubmissionPaymentInterface $payment, string $locale): ?string
+    {
+        if ($payment !== null) {
+            return $this->trans('paid_via', [
+                '%provider%' => $this->providerName($payment->getProvider(), $locale),
+            ], $locale);
+        }
+        $paidAt = $order->getPaidAt();
+        if ($paidAt === null || $this->offlinePayments?->isOffline($order) !== true) {
+            return null;
+        }
+
+        return $this->trans('paid_offline', [
+            '%date%' => \IntlDateFormatter::formatObject($paidAt, [\IntlDateFormatter::LONG, \IntlDateFormatter::NONE], $locale),
+        ], $locale);
     }
 
     /**
@@ -161,20 +169,6 @@ final readonly class PaymentMoneySection
     private function canRefund(OrderInterface $order): bool
     {
         return $this->orderRefunds?->canRefund($order) ?? false;
-    }
-
-    /**
-     * The same checks as the refund endpoints, so the action is only offered to an editor it would work for.
-     */
-    private function mayRefund(OrderInterface $order): bool
-    {
-        $formUuid = $order->getSubmission()->getForm()->getUuid();
-
-        return $this->formAccess !== null
-            && $this->canRefund($order)
-            && $this->formAccess->isGranted($formUuid, SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)
-            && $this->formAccess->isGranted($formUuid, PaymentAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)
-            && $this->formAccess->isGranted($formUuid, PaymentAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT);
     }
 
     private function lineLabel(ReceiptLine $line): string

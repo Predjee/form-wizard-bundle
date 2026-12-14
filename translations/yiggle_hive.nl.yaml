@@ -162,6 +162,7 @@ yiggle_hive:
       payment_status: Betaalstatus
       invoice_number: Factuurnummer
       credit_note_number: Creditnotanummer
+      paid_on: 'Betaald op'
     payment:
       description: '%form% %reference%'
       success_title: Bedankt

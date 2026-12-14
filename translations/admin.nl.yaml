@@ -621,6 +621,7 @@ yiggle_hive:
         awaiting_payment: 'Wacht op betaling'
         refunded: Terugbetaald
         charged_back: Teruggeboekt
+        not_paid: 'Nog niet betaald'
         cancelled: Geannuleerd
       not_handled: 'Nog niet afgehandeld'
       over_limit: 'Boven het maximum'
@@ -645,6 +646,7 @@ yiggle_hive:
           awaiting_payment: 'Niemand wacht op betaling.'
           refunded: 'Niemand is terugbetaald.'
           charged_back: 'Geen betaling is teruggeboekt.'
+          not_paid: 'Alle betalingen zijn binnen.'
           cancelled: 'Niemand is geannuleerd.'
           other: 'Niemand past bij dit filter.'
       delete:
@@ -687,6 +689,7 @@ yiggle_hive:
         quantity: '{quantity} × {price}'
         total: Totaal
         paid_via: 'Betaling via %provider%'
+        paid_offline: 'Contant of per overboeking betaald, ontvangen op %date%'
         documents: Documenten
         documents_empty: 'Nog geen documenten.'
         document:
@@ -694,6 +697,8 @@ yiggle_hive:
           credit_note: 'Creditfactuur %number% · %date% · %amount%'
         download: Downloaden
         refund_action: 'Geld terugbetalen…'
+        receive_payment_action: 'Markeren als betaald…'
+        undo_payment_action: '“Betaald” ongedaan maken'
         refund_elsewhere: 'Deze betaling kan hier niet worden terugbetaald. Doe dat in het dashboard van de betaalprovider.'
         refunded: Terugbetaald
         line_refunded: Terugbetaald
@@ -921,9 +926,32 @@ yiggle_hive:
       region_home_country: 'Alleen in mijn eigen land'
       region_abroad: 'Ook in het buitenland'
       summary: '{own, select, yes {Dit formulier: } other {Zoals de winkel: }}{buyers, select, businesses {bedrijven} consumers_and_businesses {consumenten en bedrijven} other {consumenten}} {region, select, abroad {in binnen- en buitenland} other {in je eigen land}}'
+    offline_payment:
+      done: '%amount% is als betaald gemarkeerd.'
+      undone: 'De betaling staat niet meer als ontvangen.'
+      errors:
+        not_offline: 'Alleen een bestelling die contant of per overboeking wordt betaald, kun je hier als betaald markeren.'
+        not_open: 'Deze bestelling kan nu niet als betaald of onbetaald worden gemarkeerd.'
+        wrong_day: 'Kies een dag vanaf de dag van de bestelling tot en met vandaag.'
+        invoiced: 'Voor deze betaling is al een factuur gemaakt, dus die kan niet meer ongedaan worden gemaakt.'
+      dialog:
+        title: 'Markeren als betaald'
+        received_on: 'Ontvangen op'
+        loading: 'Laden…'
+        load_error: 'De bestelling kon niet worden geladen. Probeer het opnieuw.'
+        error: 'De betaling kon niet als ontvangen worden gemarkeerd. Probeer het opnieuw.'
+        wrong_day: 'Kies een dag vanaf de dag van de bestelling tot en met vandaag.'
+        send_invoice: 'De factuur naar de klant mailen'
+        paid: 'De bestelling telt als betaald en verdwijnt uit “Nog niet betaald”.'
+        invoice: 'Er wordt een genummerde factuur gemaakt.'
+        invoice_mail: 'De klant krijgt de bevestiging opnieuw, met een link naar de factuur.'
+        undo_possible: 'Je kunt dit daarna ongedaan maken.'
+        irreversible: 'Een factuur kan niet worden ingetrokken als hij eenmaal is gemaakt.'
+        confirm: 'Markeren als betaald'
+        cancel: Annuleren
     invoices:
       title: 'Facturen'
-      info: 'Een genummerde factuur gaat naar de klant zodra de betaling binnen is. Terugbetalingen krijgen een creditfactuur.'
+      info: 'Een genummerde factuur wordt gemaakt zodra de betaling binnen is: online meteen, contant of per overboeking zodra je hem bij de inzendingen als betaald markeert. Terugbetalingen krijgen een creditfactuur.'
       send: 'Factuur sturen?'
       send_off: 'Uit'
       send_on_payment: 'Als de betaling binnen is'
@@ -1228,6 +1256,8 @@ sulu_activity:
       cancelled: '{userFullName} heeft een aanmelding voor het formulier "{resourceTitle}" geannuleerd'
       removed: '{userFullName} heeft een inzending van het formulier "{resourceTitle}" verwijderd'
       refunded: '{userFullName} heeft geld terugbetaald voor een inzending van het formulier "{resourceTitle}"'
+      payment_received: '{userFullName} heeft een betaling voor een inzending van het formulier "{resourceTitle}" als ontvangen gemarkeerd'
+      payment_receipt_undone: '{userFullName} heeft een als ontvangen gemarkeerde betaling voor een inzending van het formulier "{resourceTitle}" ongedaan gemaakt'
     hive_discount_codes:
       removed: '{userFullName} heeft de kortingscode "{resourceTitle}" verwijderd'
     hive_discount_code_series:

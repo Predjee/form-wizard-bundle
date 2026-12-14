@@ -22,7 +22,7 @@ interface FormPaymentSettingsRepositoryInterface
     public function settingsFor(FormInterface $form): PaymentSettings;
 
     /**
-     * Whether a form paid online sends invoices.
+     * Whether any form sends invoices.
      */
     public function anySendsInvoices(): bool;
 
