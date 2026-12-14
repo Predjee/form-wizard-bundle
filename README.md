@@ -16,7 +16,7 @@ with Symfony Forms. Submissions, mails and webhooks are handled in the backgroun
 hosting. Payments are optional and experimental until 0.7 (`commerce.enabled`): a form without prices is a plain
 form.
 
-![Adding a field and a visibility rule in the form builder](https://raw.githubusercontent.com/Predjee/hive-bundle/main/docs/images/form-builder.gif)
+![The form builder: a step with its fields, and the step's settings with when it shows](https://raw.githubusercontent.com/Predjee/hive-bundle/main/docs/images/form-builder.png)
 
 The bundle follows [semantic versioning](https://semver.org): build on the types marked `@api`; everything marked
 `@internal` may change in any release
