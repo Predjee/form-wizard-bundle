@@ -15,8 +15,10 @@ On a form that costs money, the *Payment* tab asks **Send an invoice?**:
 
 An invoice needs your business details. While the [shop settings](shop-settings.md) still lack one of them, the choice
 cannot be changed and the tab shows **Fill in business details**, which opens the shop settings. A form that already
-sends invoices keeps doing so; when a detail is missing at the moment a payment comes in, no invoice is made for that
-payment.
+sends invoices keeps doing so. When a detail is missing at the moment a payment comes in, the payment is remembered as
+owed an invoice: once you fill in the missing detail, the invoice is made, dated that day, followed by a credit note
+for every refund made in the meantime. Until then *Paid orders without invoice* on the
+[Processing overview](operating.md#monitoring) counts it.
 
 ## What an invoice holds
 

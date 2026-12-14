@@ -1185,6 +1185,9 @@ yiggle_hive:
       open_payments:
         label: 'Open payments'
         hint: "Payments of the last {days} days still open after {minutes} minutes. Usually the payment provider's webhook did not arrive."
+      missed_invoices:
+        label: 'Paid orders without invoice'
+        hint: 'Paid orders that are owed an invoice and did not get one, usually because a business detail was missing. Completing the business details issues them; otherwise run yiggle:hive:invoices:issue-missed and read the log.'
       tax_rate_check:
         label: 'Official VAT rate check'
         hint: 'Weekly comparison with the rates of the European Commission. The count is the differences that concern this shop, shown in the shop settings. An error means the last check could not read the official rates; the log says why.'

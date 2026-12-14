@@ -29,6 +29,8 @@ final class Refund implements RefundInterface
      */
     public const string PROVIDER_KEY_PREFIX = 'provider:';
 
+    private const string CREDIT_NOTE_KEY_PREFIX = 'refund:';
+
     #[ORM\Id]
     #[ORM\Column(name: 'id', type: 'string', length: 36)]
     private string $id;
@@ -115,6 +117,14 @@ final class Refund implements RefundInterface
     public function getOrder(): Order
     {
         return $this->order;
+    }
+
+    /**
+     * The issue key of the credit note that documents this refund.
+     */
+    public function creditNoteKey(): string
+    {
+        return self::CREDIT_NOTE_KEY_PREFIX . $this->id;
     }
 
     public function getPayment(): SubmissionPayment

@@ -30,6 +30,7 @@ internal ([ADR 010](../adr/010-asynchronous-submission-processing.md)).
 | `Submission\Application\Message\ProcessSubmission` | Async: route to `processing.queue_transport` | Confirmation and notification mails of a completed submission. |
 | `Notification\Application\Mail\Message\SendStatusMail` | Async | One lifecycle mail, also delayed reminders. |
 | `Notification\Application\Webhook\Message\SendWebhook` | Async | One webhook delivery. |
+| `Ordering\Application\Invoice\Message\IssueMissedInvoices` | Async, with payments | The invoices paid orders missed, once the business details are complete. |
 | `Submission\Application\Message\CompleteSubmission` | Sync: never route it | Stores the finished form; the request needs its result. |
 
 ```yaml
@@ -40,6 +41,7 @@ framework:
             Yiggle\Hive\Submission\Application\Message\ProcessSubmission: async
             Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail: async
             Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook: async
+            Yiggle\Hive\Ordering\Application\Invoice\Message\IssueMissedInvoices: async
 ```
 
 The admin writes through its own messages on `sulu_message_bus`; they are internal, see

@@ -20,6 +20,7 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
  * - The form's supply kind goes.
  * - Payments and orders record a chargeback.
  * - An order records the payment it keeps: the one its refunds went to, otherwise the first that was paid.
+ * - An order records that it is owed an invoice. Of the 0.6 orders only those that have one are known to be owed it.
  *
  * @phpstan-import-type ColumnSpec from MigrationSchema
  */
@@ -80,10 +81,20 @@ final class Version20270101120000 extends AbstractMigration
             ]],
     ];
 
+    /**
+     * @var array<non-empty-string, ColumnSpec>
+     */
+    private const array ORDER_INVOICE_OWED_COLUMNS = [
+        'invoice_owed' => [
+            Types::BOOLEAN, [
+                'default' => false,
+            ]],
+    ];
+
     #[\Override]
     public function getDescription(): string
     {
-        return 'Yiggle Hive 0.7: who buys and where in the shop settings, what is sold on the price fields, chargebacks, the payment an order keeps';
+        return 'Yiggle Hive 0.7: who buys and where in the shop settings, what is sold on the price fields, chargebacks, the payment an order keeps, the invoice an order is owed';
     }
 
     #[\Override]
@@ -98,8 +109,10 @@ final class Version20270101120000 extends AbstractMigration
         $to = $this->migrateTo($to, self::withoutFormSupplyKind($to));
         $to = $this->migrateTo($to, self::withChargebacks($to));
         if ($to->hasTable('hive_orders')) {
-            $this->migrateTo($to, MigrationSchema::withColumns($to, 'hive_orders', self::ORDER_KEPT_PAYMENT_COLUMNS));
+            $to = $this->migrateTo($to, MigrationSchema::withColumns($to, 'hive_orders', self::ORDER_KEPT_PAYMENT_COLUMNS));
             $this->keptPaymentsToOrders();
+            $this->migrateTo($to, MigrationSchema::withColumns($to, 'hive_orders', self::ORDER_INVOICE_OWED_COLUMNS));
+            $this->invoicedOrdersOwedTheirInvoice();
         }
     }
 
@@ -232,6 +245,16 @@ final class Version20270101120000 extends AbstractMigration
             . ' AND payments.status IN (?, ?, ?) ORDER BY payments.paid_at, payments.created_at LIMIT 1))'
             . ' WHERE state IN (?, ?, ?, ?)',
             ['completed', 'refunded', 'charged_back', 'paid', 'partially_refunded', 'refunded', 'charged_back'],
+        );
+    }
+
+    private function invoicedOrdersOwedTheirInvoice(): void
+    {
+        $this->addSql(
+            'UPDATE hive_orders SET invoice_owed = ? WHERE EXISTS'
+            . ' (SELECT 1 FROM hive_invoices invoices WHERE invoices.order_id = hive_orders.id AND invoices.issue_key = ?)',
+            [true, 'invoice'],
+            [Types::BOOLEAN, Types::STRING],
         );
     }
 

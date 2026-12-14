@@ -236,7 +236,7 @@ final class MySqlMigrationTest extends TestCase
     /**
      * A 0.6 order keeps the payment its refunds went to, otherwise the first one paid; an order nobody paid keeps none.
      */
-    public function testV060OrdersKeepThePaymentThatPaidThem(): void
+    public function testV060OrdersKeepThePaymentThatPaidThemAndTheInvoiceTheyGot(): void
     {
         MigrationDatabase::load($this->connection, MigrationDatabase::V050);
         MigrationDatabase::baseline($this->connection);
@@ -256,7 +256,11 @@ final class MySqlMigrationTest extends TestCase
                 [$id, $submission, $status, $paidAt, $paidAt],
             );
         }
-        foreach (['o-twice' => [$paidTwice, 'paid'], 'o-refunded' => [$refunded, 'partially_refunded'], 'o-cancelled' => [$cancelled, 'placed']] as $id => [$submission, $state]) {
+        foreach ([
+            'o-twice' => [$paidTwice, 'paid'],
+            'o-refunded' => [$refunded, 'partially_refunded'],
+            'o-cancelled' => [$cancelled, 'placed'],
+        ] as $id => [$submission, $state]) {
             $this->connection->executeStatement(
                 "INSERT INTO hive_orders (id, submission_uuid, currency, total_cents, state, placed_at) VALUES (?, ?, 'EUR', 1000, ?, '2026-12-01 09:00:00')",
                 [$id, $submission, $state],
@@ -266,6 +270,10 @@ final class MySqlMigrationTest extends TestCase
             "INSERT INTO hive_refunds (id, order_id, payment_id, sequence, idempotency_key, amount_cents, currency, status, line_items, requested_at) VALUES ('r-1', 'o-refunded', 'p-refunded', 1, 'dialog', 500, 'EUR', 'refunded', '[]', '2026-12-02 09:00:00')",
         );
 
+        $this->connection->executeStatement(
+            "INSERT INTO hive_invoices (id, type, number, order_id, issue_key, issued_at, currency, net_cents, tax_cents, total_cents, seller, customer, line_items, vat_breakdown) VALUES ('i-1', 'invoice', '2026-00001', 'o-twice', 'invoice', '2026-12-01 10:00:00', 'EUR', 1000, 0, 1000, '{}', '{}', '[]', '[]')",
+        );
+
         MigrationDatabase::rerunLatest($this->connection);
 
         self::assertSame([
@@ -273,6 +281,11 @@ final class MySqlMigrationTest extends TestCase
             'o-refunded' => 'p-refunded',
             'o-twice' => 'p-first',
         ], $this->keyValue('SELECT id, paid_by_payment_id FROM hive_orders ORDER BY id'));
+        self::assertSame([
+            'o-cancelled' => '0',
+            'o-refunded' => '0',
+            'o-twice' => '1',
+        ], $this->keyValue('SELECT id, invoice_owed FROM hive_orders ORDER BY id'), 'Only an order with an invoice is known to be owed one.');
     }
 
     /**

@@ -1185,6 +1185,9 @@ yiggle_hive:
       open_payments:
         label: 'Openstaande betalingen'
         hint: 'Betalingen van de afgelopen {days} dagen die na {minutes} minuten nog open staan. Meestal is de webhook van de betaalprovider niet aangekomen.'
+      missed_invoices:
+        label: 'Betaalde bestellingen zonder factuur'
+        hint: 'Betaalde bestellingen die een factuur moeten krijgen en die nog niet hebben, meestal omdat er een bedrijfsgegeven ontbrak. Het aanvullen van de bedrijfsgegevens maakt ze alsnog; anders draai je yiggle:hive:invoices:issue-missed en lees je het log.'
       tax_rate_check:
         label: 'Controle officiële btw-tarieven'
         hint: 'Wekelijkse vergelijking met de tarieven van de Europese Commissie. Het aantal is het aantal verschillen dat deze winkel raakt; je ziet ze in de winkelinstellingen. Een fout betekent dat de laatste controle de officiële tarieven niet kon lezen; het log zegt waarom.'

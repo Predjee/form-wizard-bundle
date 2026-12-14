@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Infrastructure\Doctrine;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
+use Yiggle\Hive\Ordering\Application\Invoice\OrdersOwedAnInvoiceInterface;
 use Yiggle\Hive\Ordering\Application\OfflinePayment\UnpaidOfflineOrdersInterface;
 use Yiggle\Hive\Ordering\Application\Order\OrdersOfSubmissionsInterface;
+use Yiggle\Hive\Ordering\Domain\Model\Invoice;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
@@ -20,7 +23,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
  *
  * @extends ServiceEntityRepository<Order>
  */
-final class OrderRepository extends ServiceEntityRepository implements OrderRepositoryInterface, OrdersOfSubmissionsInterface, UnpaidOfflineOrdersInterface
+final class OrderRepository extends ServiceEntityRepository implements OrderRepositoryInterface, OrdersOfSubmissionsInterface, UnpaidOfflineOrdersInterface, OrdersOwedAnInvoiceInterface
 {
     public function __construct(ManagerRegistry $registry)
     {
@@ -92,5 +95,41 @@ final class OrderRepository extends ServiceEntityRepository implements OrderRepo
             ->getArrayResult();
 
         return array_column($rows, 'submission');
+    }
+
+    #[\Override]
+    public function save(Order $order): void
+    {
+        $this->getEntityManager()->persist($order);
+        $this->getEntityManager()->flush();
+    }
+
+    #[\Override]
+    public function withoutInvoice(): array
+    {
+        return $this->owedWithoutInvoice()
+            ->orderBy('o.paidAt', 'ASC')
+            ->addOrderBy('o.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    #[\Override]
+    public function countWithoutInvoice(): int
+    {
+        return (int) $this->owedWithoutInvoice()
+            ->select('COUNT(o.id)')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    private function owedWithoutInvoice(): QueryBuilder
+    {
+        return $this->createQueryBuilder('o')
+            ->andWhere('o.invoiceOwed = true')
+            ->andWhere('o.state IN (:paid)')
+            ->andWhere('NOT EXISTS (SELECT invoice.id FROM ' . Invoice::class . ' invoice WHERE invoice.order = o AND invoice.issueKey = :invoiceKey)')
+            ->setParameter('paid', [OrderState::Paid->value, OrderState::PartiallyRefunded->value, OrderState::Refunded->value])
+            ->setParameter('invoiceKey', Invoice::INVOICE_KEY);
     }
 }

@@ -20,6 +20,7 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Support\Ordering\InMemoryInvoices;
+use Yiggle\Hive\Tests\Support\Ordering\InMemoryOrdersOwedAnInvoice;
 use Yiggle\Hive\Tests\Support\Ordering\InMemoryShopSettings;
 use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
@@ -27,6 +28,8 @@ use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 final class InvoiceIssuerTest extends TestCase
 {
     private InMemoryInvoices $invoices;
+
+    private InMemoryOrdersOwedAnInvoice $owed;
 
     private ?Form $form = null;
 
@@ -69,13 +72,37 @@ final class InvoiceIssuerTest extends TestCase
 
         self::assertNull($this->issuer($order, mode: InvoiceMode::Off)->invoice($order));
         self::assertSame([], $this->invoices->issued);
+        self::assertFalse($order->owesInvoice());
     }
 
-    public function testNoInvoiceWhileBusinessDetailsAreIncomplete(): void
+    public function testWhileBusinessDetailsAreIncompleteThePaidOrderIsStoredAsOwedAnInvoice(): void
     {
         $order = $this->paidOrder();
 
         self::assertNull($this->issuer($order, new ShopSettings())->invoice($order));
+        self::assertTrue($order->owesInvoice());
+        self::assertSame([$order], array_values($this->owed->saved));
+    }
+
+    public function testAMissedInvoiceIsIssuedOnceDatedWhenIssuedEvenWhenTheFormNoLongerSendsOne(): void
+    {
+        $order = $this->paidOrder();
+        $order->oweInvoice();
+        $issuer = $this->issuer($order, mode: InvoiceMode::Off, now: '2027-04-02 09:00');
+
+        $invoice = $issuer->missedInvoice($order);
+
+        self::assertNotNull($invoice);
+        self::assertSame($invoice, $issuer->missedInvoice($order));
+        self::assertSame('2027-04-02', $invoice->getIssuedAt()->format('Y-m-d'));
+        self::assertCount(1, $this->invoices->issued);
+    }
+
+    public function testAnOrderOwedNoInvoiceMissesNone(): void
+    {
+        $order = $this->paidOrder();
+
+        self::assertNull($this->issuer($order)->missedInvoice($order));
     }
 
     public function testNoInvoiceForAnUnpaidOrder(): void
@@ -123,9 +150,10 @@ final class InvoiceIssuerTest extends TestCase
         return new Submission($this->form ??= new Form('form'), $uuid);
     }
 
-    private function issuer(Order $order, ?ShopSettings $shop = null, InvoiceMode $mode = InvoiceMode::OnPayment): InvoiceIssuer
+    private function issuer(Order $order, ?ShopSettings $shop = null, InvoiceMode $mode = InvoiceMode::OnPayment, string $now = '2027-03-01 10:05'): InvoiceIssuer
     {
         $this->invoices = new InMemoryInvoices();
+        $this->owed = new InMemoryOrdersOwedAnInvoice($this->invoices);
         $events = new EventDispatcher();
         foreach ([InvoiceIssuedEvent::class, CreditNoteIssuedEvent::class] as $event) {
             $events->addListener($event, function (object $event): void {
@@ -137,8 +165,9 @@ final class InvoiceIssuerTest extends TestCase
             $this->invoices,
             InMemoryFormPaymentSettings::with($order->getSubmission()->getForm(), new PaymentSettings(invoiceMode: $mode)),
             new InMemoryShopSettings($shop ?? InvoiceFixtures::completeShop()),
+            $this->owed,
             $events,
-            new MockClock('2027-03-01 10:05'),
+            new MockClock($now),
         );
     }
 }

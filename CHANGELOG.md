@@ -32,6 +32,11 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   day the money came in and dispatches `OrderPaidEvent`; *Undo "paid"* takes it back until an invoice is made. Until
   then the person shows under the new *Not yet paid* view and under *To do*, and the export of such a form has a
   *Paid on* column.
+- **A paid order whose invoice was missed still gets one.** When a payment comes in while a business detail is
+  missing, or issuing fails, the order is remembered as owed an invoice. Completing the business details issues it,
+  dated that day, followed by the credit notes of refunds made since; the queue does this through
+  `IssueMissedInvoices`, which you route to `async` like the other bundle messages. The Processing overview shows
+  *Paid orders without invoice*, and `bin/console yiggle:hive:invoices:issue-missed` issues them on demand.
 - **Invoices for payments in cash or by transfer.** *Send an invoice?* is offered on every form that costs money; a
   marked payment gets its invoice and, if the editor wants, the confirmation with the link to it again.
 

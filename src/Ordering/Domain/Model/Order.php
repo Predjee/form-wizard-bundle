@@ -54,6 +54,11 @@ final class Order implements OrderInterface
     #[ORM\Column(name: 'paid_by_payment_id', type: 'string', length: 36, nullable: true)]
     private ?string $paidByPaymentId = null;
 
+    #[ORM\Column(name: 'invoice_owed', type: 'boolean', options: [
+        'default' => false,
+    ])]
+    private bool $invoiceOwed = false;
+
     /**
      * @var Collection<int, OrderLine>
      */
@@ -173,6 +178,34 @@ final class Order implements OrderInterface
     public function getLines(): array
     {
         return array_values($this->lines->toArray());
+    }
+
+    /**
+     * Whether the order was paid on a form that sends invoices, so it is owed one even while it cannot be issued yet.
+     */
+    public function owesInvoice(): bool
+    {
+        return $this->invoiceOwed;
+    }
+
+    /**
+     * Records that the payment of this order is owed an invoice, before it is issued.
+     *
+     * @return bool whether this changed the order
+     *
+     * @internal driven by the bundle's invoicing
+     */
+    public function oweInvoice(): bool
+    {
+        if (! $this->state->hasBeenPaid()) {
+            throw new \DomainException(\sprintf('Order %s is %s and is owed no invoice.', $this->id, $this->state->value));
+        }
+        if ($this->invoiceOwed) {
+            return false;
+        }
+        $this->invoiceOwed = true;
+
+        return true;
     }
 
     /**

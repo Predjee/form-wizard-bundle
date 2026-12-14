@@ -249,7 +249,7 @@ final readonly class OrderRefunds
         $this->refunds->save($refund);
 
         if ($changed && $status === RefundStatus::Refunded) {
-            $this->events->dispatch(new OrderRefundedEvent($order, 'refund:' . $refund->getId(), $refund));
+            $this->events->dispatch(new OrderRefundedEvent($order, Refund::of($refund)->creditNoteKey(), $refund));
         }
         if ($changed && $status === RefundStatus::Failed) {
             $this->logger->warning('Yiggle Hive: the payment provider did not make refund {refund}.', [
