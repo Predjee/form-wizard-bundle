@@ -20,25 +20,4 @@ interface FormPaymentSettingsRepositoryInterface
      * The stored settings, or the defaults (no payment) when the form has none yet.
      */
     public function settingsFor(FormInterface $form): PaymentSettings;
-
-    /**
-     * Whether any form sends invoices.
-     */
-    public function anySendsInvoices(): bool;
-
-    /**
-     * Whether a form has its own customers abroad, apart from the shop settings.
-     */
-    public function anyHasOwnCustomersAbroad(): bool;
-
-    /**
-     * The one currency every form with discount codes switched on charges in, or null when no form or forms in
-     * different currencies take codes.
-     */
-    public function discountCodeCurrency(): ?string;
-
-    /**
-     * Persists the settings; the caller flushes.
-     */
-    public function save(FormInterface $form, PaymentSettings $settings): void;
 }

@@ -6,11 +6,12 @@ namespace Yiggle\Hive\Tests\Support\Payment;
 
 use Yiggle\Hive\Payment\Application\Export\LatestPaymentStatusesInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
-use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
+use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentStoreInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
-final class InMemorySubmissionPayments implements SubmissionPaymentRepositoryInterface, LatestPaymentStatusesInterface
+final class InMemorySubmissionPayments implements SubmissionPaymentStoreInterface, LatestPaymentStatusesInterface
 {
     /**
      * Payments listed here lose the claim, as if a concurrent request changed their status first.
@@ -27,7 +28,7 @@ final class InMemorySubmissionPayments implements SubmissionPaymentRepositoryInt
     /**
      * Shorthand for tests: stores the attempts in the given order and returns the repository.
      */
-    public static function with(SubmissionPaymentInterface ...$payments): self
+    public static function with(SubmissionPayment ...$payments): self
     {
         $repository = new self();
         foreach ($payments as $payment) {
@@ -38,7 +39,7 @@ final class InMemorySubmissionPayments implements SubmissionPaymentRepositoryInt
     }
 
     #[\Override]
-    public function add(SubmissionPaymentInterface $payment): void
+    public function add(SubmissionPayment $payment): void
     {
         if (! \in_array($payment, $this->payments, true)) {
             $this->payments[] = $payment;
@@ -80,7 +81,7 @@ final class InMemorySubmissionPayments implements SubmissionPaymentRepositoryInt
     }
 
     #[\Override]
-    public function claimTransition(SubmissionPaymentInterface $payment, PaymentStatus $from, PaymentStatus $to): bool
+    public function claimTransition(SubmissionPayment $payment, PaymentStatus $from, PaymentStatus $to): bool
     {
         return $payment->getStatus() === $from && ! \in_array($payment, $this->claimedElsewhere, true);
     }

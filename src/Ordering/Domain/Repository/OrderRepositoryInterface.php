@@ -16,13 +16,6 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  */
 interface OrderRepositoryInterface
 {
-    /**
-     * Persists a new order with its lines; the caller flushes (saving the submission flushes it too).
-     *
-     * @internal
-     */
-    public function add(OrderInterface $order): void;
-
     public function findBySubmission(SubmissionInterface $submission): ?OrderInterface;
 
     public function countByForm(string $formUuid): int;

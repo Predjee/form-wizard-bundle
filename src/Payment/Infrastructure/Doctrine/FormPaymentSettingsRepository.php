@@ -11,7 +11,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
-use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 
 /**
@@ -19,7 +19,7 @@ use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
  *
  * @extends ServiceEntityRepository<FormPaymentSettings>
  */
-final class FormPaymentSettingsRepository extends ServiceEntityRepository implements FormPaymentSettingsRepositoryInterface
+final class FormPaymentSettingsRepository extends ServiceEntityRepository implements FormPaymentSettingsStoreInterface
 {
     public function __construct(ManagerRegistry $registry)
     {

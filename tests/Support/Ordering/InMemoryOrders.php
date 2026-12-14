@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Support\Ordering;
 
+use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
-use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
+use Yiggle\Hive\Ordering\Domain\Repository\OrderStoreInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
-final class InMemoryOrders implements OrderRepositoryInterface
+final class InMemoryOrders implements OrderStoreInterface
 {
     /**
      * @var array<string, OrderInterface>
@@ -16,7 +17,7 @@ final class InMemoryOrders implements OrderRepositoryInterface
     private array $orders = [];
 
     #[\Override]
-    public function add(OrderInterface $order): void
+    public function add(Order $order): void
     {
         $this->orders[$order->getSubmission()->getUuid()] = $order;
     }

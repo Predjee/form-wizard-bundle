@@ -13,7 +13,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Payment\Application\FormCharges;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
-use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\PaymentProviderValuesProvider;
 
 /**
@@ -28,7 +28,7 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
     private const array CURRENCIES = ['EUR', 'USD', 'GBP', 'CHF', 'SEK', 'NOK', 'DKK', 'PLN'];
 
     public function __construct(
-        private FormPaymentSettingsRepositoryInterface $settings,
+        private FormPaymentSettingsStoreInterface $settings,
         private FormCharges $charges,
     ) {
     }

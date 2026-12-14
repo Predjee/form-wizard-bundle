@@ -10,8 +10,8 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
 
 /**
- * An order as hosts read it. Its changes are the bundle's own and
- * `@internal`; only the bundle implements this interface, so a minor release may add methods.
+ * An order as hosts read it. Its changes are the bundle's own; only the
+ * bundle implements this interface, so a minor release may add methods.
  *
  * @api
  * @experimental
@@ -62,25 +62,4 @@ interface OrderInterface
      * Whether this attempt's money is the money the order keeps: the attempt that paid it.
      */
     public function keeps(SubmissionPaymentInterface $payment): bool;
-
-    /**
-     * A completed attempt pays the order, also after an earlier attempt cancelled it: the customer may retry. It does
-     * not pay an order that is paid already or whose registration was cancelled; that money is extra and the order
-     * does not keep it. A failed, expired or cancelled latest attempt cancels an order that is not paid. A chargeback
-     * of the kept payment ends the order, also a partially or fully refunded one.
-     *
-     * @return bool whether the state changed
-     *
-     * @internal driven by the bundle's payment processing
-     */
-    public function followPayment(SubmissionPaymentInterface $payment, bool $latestAttempt, \DateTimeImmutable $at): bool;
-
-    /**
-     * A paid order is partially refunded once some of its money went back, and refunded once all of it did.
-     *
-     * @return bool whether the state changed
-     *
-     * @internal driven by the bundle's refund service
-     */
-    public function followRefunds(int $refundedMinor, \DateTimeImmutable $at): bool;
 }

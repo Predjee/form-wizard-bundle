@@ -15,7 +15,7 @@ use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
-use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentConditions;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Tax\Application\FormSales;
@@ -46,7 +46,7 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
     private const string SHOWN = PaymentConditions::COSTS_MONEY . ' && ' . self::CHARGES_TAX . ' == true';
 
     public function __construct(
-        private FormPaymentSettingsRepositoryInterface $settings,
+        private FormPaymentSettingsStoreInterface $settings,
         private ShopSettingsRepositoryInterface $shopSettings,
         private FormSales $sales,
         private TaxQuoter $taxes,

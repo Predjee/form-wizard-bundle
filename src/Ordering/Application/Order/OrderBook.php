@@ -9,7 +9,7 @@ use Symfony\Component\Clock\NativeClock;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
-use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
+use Yiggle\Hive\Ordering\Domain\Repository\OrderStoreInterface;
 use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -25,7 +25,7 @@ use Yiggle\Hive\Tax\Application\FormSales;
 final readonly class OrderBook implements StoredReceiptsInterface
 {
     public function __construct(
-        private OrderRepositoryInterface $orders,
+        private OrderStoreInterface $orders,
         private FormSales $sales,
         private ConditionEvaluatorInterface $conditions,
         private OrdersOfSubmissionsInterface $ordersOfSubmissions,

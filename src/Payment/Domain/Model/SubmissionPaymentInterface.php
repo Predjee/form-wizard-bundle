@@ -7,8 +7,8 @@ namespace Yiggle\Hive\Payment\Domain\Model;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * A payment attempt as hosts and payment providers use it. Its changes
- * are the bundle's own and `@internal`; only the bundle implements this interface, so a minor release may add methods.
+ * A payment attempt as hosts read it. A payment provider only records its checkout; every other change is the
+ * bundle's own. Only the bundle implements this interface, so a minor release may add methods.
  *
  * @api
  * @experimental
@@ -37,25 +37,11 @@ interface SubmissionPaymentInterface
 
     public function getStatus(): PaymentStatus;
 
-    /**
-     * Applies the `PaymentStatus` transition rules and stamps paid/refunded moments.
-     *
-     * @return bool whether the status changed
-     *
-     * @internal
-     */
-    public function transitionTo(PaymentStatus $status, ?\DateTimeImmutable $at = null): bool;
-
     public function getReturnUrl(): ?string;
 
     public function getCreatedAt(): \DateTimeImmutable;
 
     public function getStartedAt(): ?\DateTimeImmutable;
-
-    /**
-     * @internal
-     */
-    public function markStarted(?\DateTimeImmutable $at = null): static;
 
     public function getPaidAt(): ?\DateTimeImmutable;
 
@@ -67,9 +53,4 @@ interface SubmissionPaymentInterface
     public function getChargedBackMinor(): int;
 
     public function getChargedBackAt(): ?\DateTimeImmutable;
-
-    /**
-     * @internal
-     */
-    public function recordChargeback(int $chargedBackMinor, \DateTimeImmutable $at): bool;
 }

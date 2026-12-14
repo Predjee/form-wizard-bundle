@@ -29,7 +29,7 @@ use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsDataMapper;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsSummaries;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
-use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 use Yiggle\Hive\Tax\Application\Admin\Message\AddTaxRateMessage;
 use Yiggle\Hive\Tax\Application\Admin\Message\RemoveTaxRateMessage;
@@ -49,7 +49,7 @@ final class ShopSettingsAdminController extends AbstractController
 
     public function __construct(
         private readonly ShopSettingsRepositoryInterface $settings,
-        private readonly FormPaymentSettingsRepositoryInterface $paymentSettings,
+        private readonly FormPaymentSettingsStoreInterface $paymentSettings,
         private readonly ShopSettingsDataMapper $mapper,
         private readonly ShopSettingsSummaries $summaries,
         private readonly SellerTaxRateSchedule $taxRates,

@@ -229,27 +229,28 @@ final readonly class OrderRefunds
         $this->settle($refund, $answer->status, $answer->reference);
     }
 
-    private function settle(RefundInterface $refund, RefundStatus $status, ?string $reference): void
+    private function settle(RefundInterface $made, RefundStatus $status, ?string $reference): void
     {
+        $refund = Refund::of($made);
         if ($refund->isOfExtraPayment()) {
             $this->settleExtraPayment($refund, $status, $reference);
 
             return;
         }
-        $order = $refund->getOrder();
+        $order = Order::of($refund->getOrder());
         // Read before the refund changes: reading refunds refreshes them from the database.
         $refundedBefore = $this->refundedMinor($order, $refund);
         $changed = $refund->follow($status, $reference, $this->clock->now());
         if ($changed && $status === RefundStatus::Refunded) {
             $order->followRefunds($refundedBefore + $refund->getAmountMinor(), $this->clock->now());
             if ($order->getState() === OrderState::Refunded) {
-                $refund->getPayment()->transitionTo(PaymentStatus::Refunded, $this->clock->now());
+                SubmissionPayment::of($refund->getPayment())->transitionTo(PaymentStatus::Refunded, $this->clock->now());
             }
         }
         $this->refunds->save($refund);
 
         if ($changed && $status === RefundStatus::Refunded) {
-            $this->events->dispatch(new OrderRefundedEvent($order, Refund::of($refund)->creditNoteKey(), $refund));
+            $this->events->dispatch(new OrderRefundedEvent($order, $refund->creditNoteKey(), $refund));
         }
         if ($changed && $status === RefundStatus::Failed) {
             $this->logger->warning('Yiggle Hive: the payment provider did not make refund {refund}.', [
@@ -258,11 +259,11 @@ final readonly class OrderRefunds
         }
     }
 
-    private function settleExtraPayment(RefundInterface $refund, RefundStatus $status, ?string $reference): void
+    private function settleExtraPayment(Refund $refund, RefundStatus $status, ?string $reference): void
     {
         $changed = $refund->follow($status, $reference, $this->clock->now());
         if ($changed && $status === RefundStatus::Refunded) {
-            $refund->getPayment()->transitionTo(PaymentStatus::Refunded, $this->clock->now());
+            SubmissionPayment::of($refund->getPayment())->transitionTo(PaymentStatus::Refunded, $this->clock->now());
         }
         $this->refunds->save($refund);
         if ($changed && $status === RefundStatus::Failed) {

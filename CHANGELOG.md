@@ -22,6 +22,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   moves onto its price fields, so every price keeps its VAT.
 - **Payment providers report money, not only a status.** `PaymentProviderInterface::fetchStatus()` becomes
   `fetchPayment()` and returns a `ProviderPayment` with the status and the amounts refunded and charged back.
+- **The money interfaces only let you read.** Payments, orders, refunds and the payment settings per form are changed
+  by the bundle alone, so a host cannot skip the duplicate-webhook claim, the holds or the mails. A payment provider
+  still records its checkout; see [UPGRADE.md](UPGRADE.md) for each removed method.
 
 #### Added
 

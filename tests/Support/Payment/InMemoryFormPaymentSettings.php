@@ -8,10 +8,10 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
-use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 
-final class InMemoryFormPaymentSettings implements FormPaymentSettingsRepositoryInterface
+final class InMemoryFormPaymentSettings implements FormPaymentSettingsStoreInterface
 {
     /**
      * @var \WeakMap<FormInterface, PaymentSettings>

@@ -20,6 +20,7 @@ use Yiggle\Hive\Ordering\Domain\Event\CreditNoteIssuedEvent;
 use Yiggle\Hive\Ordering\Domain\Event\InvoiceIssuedEvent;
 use Yiggle\Hive\Ordering\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
+use Yiggle\Hive\Ordering\Domain\Repository\OrderStoreInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\RefundRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Ordering\Infrastructure\Doctrine\ExtraPaymentQuery;
@@ -101,6 +102,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ]);
 
     $services->alias(OrderRepositoryInterface::class, OrderRepository::class);
+    $services->alias(OrderStoreInterface::class, OrderRepository::class);
     $services->alias(InvoiceRepositoryInterface::class, InvoiceRepository::class);
     $services->alias(RefundRepositoryInterface::class, RefundRepository::class);
     $services->alias(ExtraPaymentsInterface::class, ExtraPaymentQuery::class);

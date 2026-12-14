@@ -18,9 +18,8 @@ use Yiggle\Hive\Payment\Domain\Event\PaymentInitiatedEvent;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
-use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
-use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
+use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentStoreInterface;
 use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityExceeded;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
@@ -40,7 +39,7 @@ final readonly class PaymentInitiator implements PaymentInitiatorInterface
         private EventDispatcherInterface $eventDispatcher,
         private MessageBusInterface $bus,
         private FormPaymentSettingsRepositoryInterface $paymentSettings,
-        private SubmissionPaymentRepositoryInterface $payments,
+        private SubmissionPaymentStoreInterface $payments,
         private ?CapacityService $capacity = null,
         private ?DiscountCodeHolds $discountHolds = null,
         private ?SubmissionReservations $reservations = null,
@@ -69,7 +68,7 @@ final readonly class PaymentInitiator implements PaymentInitiatorInterface
             $provider = $this->providers->get($alias);
 
             // The place is reserved before the payment starts, outside the lock so the provider call never holds it.
-            $reserve = fn (): SubmissionPaymentInterface => $this->reserve($form, $submission, $alias);
+            $reserve = fn (): SubmissionPayment => $this->reserve($form, $submission, $alias);
             $payment = $this->capacity?->guard($form, $submission->getData(), $reserve, $submission->getUuid()) ?? $reserve();
 
             $paymentUrl = $provider->startPayment($payment);
@@ -77,7 +76,7 @@ final readonly class PaymentInitiator implements PaymentInitiatorInterface
                 throw new \RuntimeException(sprintf('Payment provider "%s" returned an empty paymentUrl.', $alias));
             }
         } catch (\Throwable $exception) {
-            if ($payment instanceof SubmissionPayment) {
+            if ($payment !== null) {
                 $payment->transitionTo(PaymentStatus::Failed);
                 $this->submissions->save($submission);
             }
@@ -88,7 +87,7 @@ final readonly class PaymentInitiator implements PaymentInitiatorInterface
             if (! $exception instanceof CapacityExceeded) {
                 $this->reservations?->release($submission);
             }
-            $this->eventDispatcher->dispatch(new PaymentFailedEvent($form, $submission, $exception, $payment instanceof SubmissionPayment ? $payment : null));
+            $this->eventDispatcher->dispatch(new PaymentFailedEvent($form, $submission, $exception, $payment));
 
             throw $exception;
         }
@@ -102,7 +101,7 @@ final readonly class PaymentInitiator implements PaymentInitiatorInterface
         return $paymentUrl;
     }
 
-    private function reserve(FormInterface $form, SubmissionInterface $submission, string $alias): SubmissionPaymentInterface
+    private function reserve(FormInterface $form, SubmissionInterface $submission, string $alias): SubmissionPayment
     {
         $this->discountHolds?->renew($submission->getData());
         $payment = new SubmissionPayment(Submission::of($submission), $submission->getTotalAmountMinor() ?? 0, $submission->getCurrency(), $alias);

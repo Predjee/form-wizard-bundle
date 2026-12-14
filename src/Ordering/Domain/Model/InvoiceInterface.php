@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Domain\Model;
 
 /**
- * An invoice or credit note as hosts read it. Its changes are the bundle's own and
- * `@internal`; only the bundle implements this interface, so a minor release may add methods.
+ * An invoice or credit note as hosts read it. Its changes are the bundle's own; only the
+ * bundle implements this interface, so a minor release may add methods.
  *
  * @phpstan-type Seller array{
  *     companyName: ?string,

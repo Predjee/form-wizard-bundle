@@ -18,7 +18,7 @@ use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsSummaries;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
-use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentConditions;
 
 /**
@@ -32,7 +32,7 @@ final readonly class InvoiceSection implements SecuredFormSettingsSectionInterfa
     private const string PREFIX = 'yiggle_hive.commerce.invoices.';
 
     public function __construct(
-        private FormPaymentSettingsRepositoryInterface $settings,
+        private FormPaymentSettingsStoreInterface $settings,
         private ShopSettingsRepositoryInterface $shopSettings,
         private ?SecurityCheckerInterface $securityChecker = null,
     ) {

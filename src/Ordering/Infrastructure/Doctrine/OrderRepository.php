@@ -14,7 +14,7 @@ use Yiggle\Hive\Ordering\Domain\Model\Invoice;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
-use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
+use Yiggle\Hive\Ordering\Domain\Repository\OrderStoreInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
@@ -23,7 +23,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
  *
  * @extends ServiceEntityRepository<Order>
  */
-final class OrderRepository extends ServiceEntityRepository implements OrderRepositoryInterface, OrdersOfSubmissionsInterface, UnpaidOfflineOrdersInterface, OrdersOwedAnInvoiceInterface
+final class OrderRepository extends ServiceEntityRepository implements OrderStoreInterface, OrdersOfSubmissionsInterface, UnpaidOfflineOrdersInterface, OrdersOwedAnInvoiceInterface
 {
     public function __construct(ManagerRegistry $registry)
     {
@@ -31,7 +31,7 @@ final class OrderRepository extends ServiceEntityRepository implements OrderRepo
     }
 
     #[\Override]
-    public function add(OrderInterface $order): void
+    public function add(Order $order): void
     {
         $this->getEntityManager()->persist($order);
     }

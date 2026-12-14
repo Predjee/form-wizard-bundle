@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Tests\Functional\Payment;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
-use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 final class DiscountCodeCurrencyFunctionalTest extends FunctionalTestCase
@@ -46,8 +46,8 @@ final class DiscountCodeCurrencyFunctionalTest extends FunctionalTestCase
 
     private function currency(): ?string
     {
-        $repository = self::getContainer()->get(FormPaymentSettingsRepositoryInterface::class);
-        self::assertInstanceOf(FormPaymentSettingsRepositoryInterface::class, $repository);
+        $repository = self::getContainer()->get(FormPaymentSettingsStoreInterface::class);
+        self::assertInstanceOf(FormPaymentSettingsStoreInterface::class, $repository);
 
         return $repository->discountCodeCurrency();
     }

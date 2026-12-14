@@ -8,8 +8,8 @@ use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 
 /**
- * A line of an order as hosts read it. Its changes are the bundle's own and
- * `@internal`; only the bundle implements this interface, so a minor release may add methods.
+ * A line of an order as hosts read it. Its changes are the bundle's own; only the
+ * bundle implements this interface, so a minor release may add methods.
  *
  * @api
  * @experimental
@@ -17,11 +17,6 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
  */
 interface OrderLineInterface
 {
-    /**
-     * @internal set while the order is placed, before the line is stored
-     */
-    public function shareDiscount(int $cents): void;
-
     public function getId(): ?int;
 
     public function getOrder(): OrderInterface;

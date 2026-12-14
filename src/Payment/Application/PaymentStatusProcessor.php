@@ -13,14 +13,15 @@ use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
 use Yiggle\Hive\Ordering\Application\Refund\OrderRefunds;
 use Yiggle\Hive\Ordering\Domain\Event\ExtraPaymentReceivedEvent;
 use Yiggle\Hive\Ordering\Domain\Event\OrderPaidEvent;
+use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Payment\Application\Mail\PaymentMailTypes;
 use Yiggle\Hive\Payment\Domain\Event\PaymentChargedBackEvent;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
-use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
-use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentStoreInterface;
 use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
 use Yiggle\Hive\Submission\Domain\Event\SubmissionCompletedEvent;
@@ -41,7 +42,7 @@ final readonly class PaymentStatusProcessor
         private PaymentProviderRegistryInterface $registry,
         private EventDispatcherInterface $events,
         private MessageBusInterface $bus,
-        private SubmissionPaymentRepositoryInterface $payments,
+        private SubmissionPaymentStoreInterface $payments,
         private PaymentMailTypes $mailTypes,
         private ?DiscountCodeHolds $discountHolds = null,
         private ?OrderRepositoryInterface $orders = null,
@@ -63,10 +64,11 @@ final readonly class PaymentStatusProcessor
             return null;
         }
 
-        $payment = $this->payments->findByProviderReference($transactionId);
-        if (! $payment) {
+        $found = $this->payments->findByProviderReference($transactionId);
+        if ($found === null) {
             return null;
         }
+        $payment = SubmissionPayment::of($found);
 
         if ($payment->getProvider() !== $providerAlias) {
             throw new PaymentProviderMismatch('The webhook provider does not match the payment provider.');
@@ -112,7 +114,7 @@ final readonly class PaymentStatusProcessor
         return $this->processByTransactionId($payment->getProvider(), $transactionId);
     }
 
-    private function apply(SubmissionPaymentInterface $payment, PaymentStatus $oldStatus, PaymentStatus $newStatus, ProviderPayment $reported): void
+    private function apply(SubmissionPayment $payment, PaymentStatus $oldStatus, PaymentStatus $newStatus, ProviderPayment $reported): void
     {
         $submission = $payment->getSubmission();
         $chargedBack = $newStatus === PaymentStatus::ChargedBack;
@@ -131,7 +133,7 @@ final readonly class PaymentStatusProcessor
         $isLatest = $this->payments->latestOf($submission) === $payment;
         // The order changes before the save, so the submission and its order are stored together.
         $order = $this->orders?->findBySubmission($submission);
-        $orderPaid = $order !== null && $order->followPayment($payment, $isLatest, $this->clock->now()) && $order->getState() === OrderState::Paid;
+        $orderPaid = $order !== null && Order::of($order)->followPayment($payment, $isLatest, $this->clock->now()) && $order->getState() === OrderState::Paid;
         $this->submissions->save($submission);
 
         if ($orderPaid) {
@@ -176,7 +178,7 @@ final readonly class PaymentStatusProcessor
      * A paid payment keeps its status while part of it is refunded at the provider, and a charged-back one while the
      * bank takes more of it.
      */
-    private function followMoney(SubmissionPaymentInterface $payment, ProviderPayment $reported): void
+    private function followMoney(SubmissionPayment $payment, ProviderPayment $reported): void
     {
         $status = $payment->getStatus();
         if ($status === PaymentStatus::ChargedBack) {

@@ -13,8 +13,19 @@ PHP code against the money contexts (experimental in 0.6):
   return null while the form follows the shop settings; `withBuyers()` and `withSalesRegion()` become
   `withOwnCustomers(Buyers, SalesRegion)` and `withShopCustomers()`. `hasOwnCustomers()` now says whether the form
   differs from the shop.
-- `FormPaymentSettingsRepositoryInterface`: `anySellsAcrossBorders()` and `anySellsWhereRegisteredOutsideEu()` become
-  `anyHasOwnCustomersAbroad()`.
+- `FormPaymentSettingsRepositoryInterface` only reads a form's settings: `settingsFor()` stays. `save()`,
+  `anySendsInvoices()`, `anySellsAcrossBorders()`, `anySellsWhereRegisteredOutsideEu()` and `discountCodeCurrency()`
+  are gone; change payment settings in the admin, and read them per form with `settingsFor()`.
+- The money interfaces only let you read; the bundle makes every change to a payment, order or refund itself, with
+  the duplicate-webhook claim, the order, the place and code holds and the mails that go with it. React to the
+  events instead (`PaymentInitiatedEvent`, `PaymentFailedEvent`, `PaymentChargedBackEvent`, `OrderPaidEvent`,
+  `OrderRefundedEvent`, `ExtraPaymentReceivedEvent`). Gone:
+  - `SubmissionPaymentInterface::transitionTo()` and `markStarted()`. A payment provider still calls
+    `recordCheckout()`, and reports later changes through `fetchPayment()`.
+  - `SubmissionPaymentRepositoryInterface::add()`, `claimTransition()` and `countOpen()`; the *Processing* overview
+    shows the open payments.
+  - `OrderInterface::followPayment()` and `followRefunds()`, `OrderLineInterface::shareDiscount()`,
+    `RefundInterface::follow()` and `releasesPlaces()`, and `OrderRepositoryInterface::add()`.
 - An order line source or option source whose lines have no `supplyKind` sold what the form sold; they now sell
   admission. Give such lines their kind.
 - `PaymentProviderInterface::fetchStatus(string): PaymentStatus` becomes `fetchPayment(string): ProviderPayment`.

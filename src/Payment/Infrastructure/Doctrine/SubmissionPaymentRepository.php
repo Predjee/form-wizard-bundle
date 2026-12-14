@@ -12,7 +12,7 @@ use Yiggle\Hive\Payment\Application\Export\LatestPaymentStatusesInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
-use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
+use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentStoreInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -20,7 +20,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  *
  * @extends ServiceEntityRepository<SubmissionPayment>
  */
-final class SubmissionPaymentRepository extends ServiceEntityRepository implements SubmissionPaymentRepositoryInterface, LatestPaymentStatusesInterface, RefundedSubmissionsInterface, ChargedBackSubmissionsInterface
+final class SubmissionPaymentRepository extends ServiceEntityRepository implements SubmissionPaymentStoreInterface, LatestPaymentStatusesInterface, RefundedSubmissionsInterface, ChargedBackSubmissionsInterface
 {
     public function __construct(ManagerRegistry $registry)
     {
@@ -28,7 +28,7 @@ final class SubmissionPaymentRepository extends ServiceEntityRepository implemen
     }
 
     #[\Override]
-    public function add(SubmissionPaymentInterface $payment): void
+    public function add(SubmissionPayment $payment): void
     {
         $this->getEntityManager()->persist($payment);
     }
@@ -124,7 +124,7 @@ final class SubmissionPaymentRepository extends ServiceEntityRepository implemen
     }
 
     #[\Override]
-    public function claimTransition(SubmissionPaymentInterface $payment, PaymentStatus $from, PaymentStatus $to): bool
+    public function claimTransition(SubmissionPayment $payment, PaymentStatus $from, PaymentStatus $to): bool
     {
         $changed = $this->createQueryBuilder('p')
             ->update()
