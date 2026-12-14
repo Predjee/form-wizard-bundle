@@ -62,11 +62,11 @@ must pass.
 One commit per ticket, English [Conventional Commits](https://www.conventionalcommits.org) with the ticket as scope:
 
 ```text
-feat(FW-123): short summary in the imperative
+feat(YH-123): short summary in the imperative
 ```
 
 Types: `feat`, `fix`, `refactor`, `test`, `docs`, `ci`, `chore`. A ticket split into parts uses a letter suffix
-(`FW-123a`). Without a ticket, leave the scope out or name the context (`fix(Mail): ...`).
+(`YH-123a`). Without a ticket, leave the scope out or name the context (`fix(Mail): ...`).
 
 ## How the bundle tests itself
 

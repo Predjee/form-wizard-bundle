@@ -11,7 +11,7 @@ and point 5 (a form asks what its supply kind needs), and the per-form *Who buys
 - Yiggle Hive serves two kinds of host with one package (ADR 023): a small organiser whose form takes money and
   charges no VAT, such as a walking event, and a shop that sells products to businesses and abroad.
 - Since 0.6 a form's payment settings hold three tax questions: *What do visitors pay for?* (`supply_kind`), *Who
-  buys?* (`buyers`) and *Where are your customers?* (`sales_region`). FW-1057 hid them for a simple registration.
+  buys?* (`buyers`) and *Where are your customers?* (`sales_region`). Since 0.6 they are hidden for a simple registration.
   Editors found the first one unclear, and a new form can no longer sell to businesses or abroad.
 - Who buys and where they live are facts of the seller's business, the same for nearly every form. What is sold is a
   fact of each priced thing: a form selling a ticket and a download sells two kinds.

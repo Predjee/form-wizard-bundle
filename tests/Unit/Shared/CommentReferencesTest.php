@@ -18,7 +18,7 @@ final class CommentReferencesTest extends TestCase
 
     private const string DECISION_RECORD = '/\bADR[ -]?\d{3}\b/';
 
-    private const string TICKET = '/\bFW-\d{3,4}[a-z]?\b|docs\/tickets/';
+    private const string TICKET = '/\b(?:YH|FW)-\d{3,4}[a-z]?\b|docs\/tickets/';
 
     private const array CODE = ['src', 'assets', 'config', 'templates', 'tests', 'migrations'];
 
