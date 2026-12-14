@@ -263,7 +263,7 @@ return static function (DefinitionConfigurator $definition): void {
         ->min(0)
         ->end()
         ->integerNode('max_discount_attempts')
-        ->info('Wrong discount codes per IP address per interval; 0 disables the limit.')
+        ->info('Discount codes checked per IP address per interval (the same code again counts once); 0 disables the limit.')
         ->defaultValue(10)
         ->min(0)
         ->end()

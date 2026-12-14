@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Unit\Discount\UserInterface\Form;
 
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\Lock\LockFactory;
-use Symfony\Component\Lock\Store\InMemoryStore;
+use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Validation;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -20,9 +18,9 @@ use Yiggle\Hive\Discount\UserInterface\DiscountCodeCheck;
 use Yiggle\Hive\Discount\UserInterface\Form\DiscountCodeField;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
-use Yiggle\Hive\Submission\Application\Security\AttemptLimiter;
 use Yiggle\Hive\Tests\Support\Discount\InMemoryDiscountCodes;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Shared\InMemoryRateLimiter;
 
 final class DiscountCodeFieldTest extends TestCase
 {
@@ -30,11 +28,11 @@ final class DiscountCodeFieldTest extends TestCase
 
     private const string RATE_LIMITED = 'yiggle_hive.commerce.validation.discount_rate_limited';
 
-    private AttemptLimiter $limiter;
+    private InMemoryStorage $attempts;
 
     protected function setUp(): void
     {
-        $this->limiter = new AttemptLimiter(new ArrayAdapter(), new LockFactory(new InMemoryStore()));
+        $this->attempts = new InMemoryStorage();
     }
 
     public function testValidAndEmptyCodesPass(): void
@@ -60,12 +58,10 @@ final class DiscountCodeFieldTest extends TestCase
         self::assertSame([self::RATE_LIMITED], $this->violations('SPRING', maxAttempts: 2));
     }
 
-    public function testValidCodesDoNotCountAsAttempts(): void
+    public function testValidCodesCountAsAttempts(): void
     {
-        for ($i = 0; $i < 3; ++$i) {
-            self::assertSame([], $this->violations('SPRING', maxAttempts: 1));
-        }
-        self::assertSame([self::INVALID], $this->violations('NOPE', maxAttempts: 1));
+        self::assertSame([], $this->violations('SPRING', maxAttempts: 1));
+        self::assertSame([self::RATE_LIMITED], $this->violations('NOPE', maxAttempts: 1));
     }
 
     public function testAttemptsAreCountedPerIp(): void
@@ -96,7 +92,7 @@ final class DiscountCodeFieldTest extends TestCase
         $translator = $this->createStub(TranslatorInterface::class);
         $translator->method('trans')->willReturnArgument(0);
 
-        $field = new DiscountCodeField($resolver, new DiscountCodeCheck($resolver, $this->limiter, $requests, $maxAttempts, 3600), $translator);
+        $field = new DiscountCodeField($resolver, new DiscountCodeCheck($resolver, InMemoryRateLimiter::allowing($maxAttempts, storage: $this->attempts), $requests), $translator);
         $definition = $field->definition($form);
         self::assertNotNull($definition);
         $options = $definition[1];

@@ -54,6 +54,17 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **A partial refund made in the payment provider's dashboard** is recorded: the order becomes *Partly refunded* and
   a credit note is created for that amount. Before, only a full refund made there was picked up.
 
+### Forms
+
+#### Changed
+
+- **Limits slide instead of resetting on the hour.** Finished forms, previews, discount codes, VAT number checks and
+  customer mails are counted with Symfony RateLimiter over a sliding `spam_protection.interval`, so a client cannot
+  use a limit twice around the end of a window. The options keep their names and defaults.
+- **Every discount code checked counts once against `max_discount_attempts`**, a valid one too; checking the same
+  code again does not count.
+- **Requirements:** `symfony/rate-limiter`.
+
 ## [0.6.0] - 2026-12-12
 
 What changed since 0.5.0. The package is now `yiggle/hive-bundle` and every name follows; [UPGRADE.md](UPGRADE.md)

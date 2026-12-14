@@ -196,7 +196,7 @@ Every form is protected without extra setup. Tune it under `yiggle_hive.spam_pro
 | `min_seconds` | `3` | A form finished faster than this is rejected. |
 | `max_completions` | `20` | Finished forms per IP address per interval. |
 | `max_previews` | `600` | Price previews and live checks per IP address per interval. |
-| `max_discount_attempts` | `10` | Wrong discount codes per IP address per interval. |
+| `max_discount_attempts` | `10` | Discount codes checked per IP address per interval; the same code again counts once. |
 | `max_vat_checks` | `10` | VAT numbers checked in the EU VAT register (VIES) per IP address per interval; answers already known do not count. |
 | `max_customer_mails` | `5` | Confirmation mails to one e-mail address per interval. |
 | `interval` | `3600` | Length of the counting window, in seconds. |

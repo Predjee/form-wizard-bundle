@@ -7,9 +7,10 @@ namespace Yiggle\Hive\Notification\Application\Mail\Recipient;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Notification\Application\Mail\Composition\MailConditions;
-use Yiggle\Hive\Submission\Application\Security\AttemptLimiter;
+use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -20,13 +21,12 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  */
 final readonly class CustomerRecipientResolver
 {
+    public const string LIMITER = 'yiggle_hive.rate_limit.customer_mails';
+
     public function __construct(
         private MailConditions $conditions,
-        private ?AttemptLimiter $limiter = null,
-        #[Autowire(param: 'yiggle_hive.spam_protection.max_customer_mails')]
-        private int $maxCustomerMails = 0,
-        #[Autowire(param: 'yiggle_hive.spam_protection.interval')]
-        private int $interval = 3600,
+        #[Autowire(service: self::LIMITER)]
+        private ?RateLimiterFactoryInterface $limiter = null,
         private LoggerInterface $logger = new NullLogger(),
     ) {
     }
@@ -46,7 +46,7 @@ final readonly class CustomerRecipientResolver
     public function mayMail(FormInterface $form, SubmissionInterface $submission): bool
     {
         $address = $this->address($form, $submission);
-        if ($address === null || $this->limiter === null || $this->limiter->attempt('customer_mail', mb_strtolower($address), $this->maxCustomerMails, $this->interval)) {
+        if ($address === null || $this->limiter === null || $this->limiter->create(RateLimitPolicy::key(mb_strtolower($address)))->consume()->isAccepted()) {
             return true;
         }
 

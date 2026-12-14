@@ -16,6 +16,7 @@ reopen settled questions without new arguments.
 | [003](003-admin-writes-via-sulu-message-bus.md) | Send admin writes as messages over `sulu_message_bus` | Accepted | `Form`, `Commerce` |
 | [004](004-sulu-activity-trash-references.md) | Integrate forms with Sulu Activity, Trash and References | Accepted | `Form`, `Submission` |
 | [005](005-public-api-boundary.md) | Mark every type `@api` or `@internal` and let a test keep `@api` signatures closed | Accepted | all |
+| [044](044-rate-limits-use-symfony-rate-limiter.md) | Count rate limits with Symfony RateLimiter | Accepted | `Shared`, `Submission`, `Discount`, `Notification`, `Tax` |
 | [006](006-security-model.md) | Treat every website request as untrusted visitor input and secure each surface on the server | Accepted | `Submission`, `Upload`, `Commerce`, `Mail`, `Webhook`, `Form` |
 | [007](007-bounded-contexts-as-vertical-slices.md) | Split the bundle into bounded contexts as vertical slices with one-way dependencies | Accepted | all |
 | [008](008-extension-model.md) | Extend the bundle through attributes, autoconfigured interfaces, replaceable models and template overrides only | Accepted, amended by 030 | `Form`, `Submission`, `Mail`, `Commerce`, `Shared` |

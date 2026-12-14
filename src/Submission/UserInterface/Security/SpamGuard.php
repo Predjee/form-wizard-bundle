@@ -8,12 +8,12 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
-use Yiggle\Hive\Submission\Application\Security\AttemptLimiter;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
+use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 
 /**
  * Keeps bots out of public forms without a captcha or an extra package: a hidden honeypot field,
- * a minimum time between opening and finishing a form, and a per-IP limit on finished forms
- * (fixed window in the application cache).
+ * a minimum time between opening and finishing a form, and a per-IP limit on finished forms.
  *
  * @internal
  */
@@ -23,20 +23,21 @@ final readonly class SpamGuard
 
     public const string OPENED = '_hive_opened';
 
+    public const string COMPLETION_LIMITER = 'yiggle_hive.rate_limit.completions';
+
+    public const string PREVIEW_LIMITER = 'yiggle_hive.rate_limit.previews';
+
     public function __construct(
-        private AttemptLimiter $limiter,
+        #[Autowire(service: self::COMPLETION_LIMITER)]
+        private RateLimiterFactoryInterface $completions,
+        #[Autowire(service: self::PREVIEW_LIMITER)]
+        private RateLimiterFactoryInterface $previews,
         #[Autowire(param: 'kernel.secret')]
         private string $secret,
         #[Autowire(param: 'yiggle_hive.spam_protection.honeypot')]
         private bool $honeypot = true,
         #[Autowire(param: 'yiggle_hive.spam_protection.min_seconds')]
         private int $minSeconds = 3,
-        #[Autowire(param: 'yiggle_hive.spam_protection.max_completions')]
-        private int $maxCompletions = 20,
-        #[Autowire(param: 'yiggle_hive.spam_protection.interval')]
-        private int $interval = 3600,
-        #[Autowire(param: 'yiggle_hive.spam_protection.max_previews')]
-        private int $maxPreviews = 600,
         private ClockInterface $clock = new NativeClock(),
     ) {
     }
@@ -102,7 +103,7 @@ final readonly class SpamGuard
      */
     public function isLimited(Request $request): bool
     {
-        return $this->limiter->isExhausted('limit', (string) $request->getClientIp(), $this->maxCompletions);
+        return $this->completions->create(self::client($request))->consume(0)->getRemainingTokens() <= 0;
     }
 
     /**
@@ -110,7 +111,7 @@ final readonly class SpamGuard
      */
     public function claimCompletion(Request $request): bool
     {
-        return $this->limiter->attempt('limit', (string) $request->getClientIp(), $this->maxCompletions, $this->interval);
+        return $this->completions->create(self::client($request))->consume()->isAccepted();
     }
 
     /**
@@ -118,7 +119,7 @@ final readonly class SpamGuard
      */
     public function allowPreview(Request $request): bool
     {
-        return $this->limiter->attempt('preview', (string) $request->getClientIp(), $this->maxPreviews, $this->interval);
+        return $this->previews->create(self::client($request))->consume()->isAccepted();
     }
 
     public function usesTimeCheck(): bool
@@ -161,5 +162,10 @@ final readonly class SpamGuard
     private function key(string $name, string $formId): string
     {
         return 'yiggle_hive_' . $name . '_' . $formId;
+    }
+
+    private static function client(Request $request): string
+    {
+        return RateLimitPolicy::key((string) $request->getClientIp());
     }
 }

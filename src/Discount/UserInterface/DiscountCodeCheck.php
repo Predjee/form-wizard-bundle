@@ -6,38 +6,36 @@ namespace Yiggle\Hive\Discount\UserInterface;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Yiggle\Hive\Discount\Application\DiscountResolver;
 use Yiggle\Hive\Discount\Domain\Model\AppliedDiscount;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
-use Yiggle\Hive\Submission\Application\Security\AttemptLimiter;
+use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 
 /**
  * Checks codes a visitor types. Every path that reveals whether a code works (step validation and the live
- * receipt) goes through here, so unknown codes count against the visitor's IP address everywhere. Checking the
- * same unknown code again (the receipt refreshes on every change) counts once.
+ * receipt) goes through here, so every code checked counts against the visitor's IP address everywhere. Checking
+ * the same code again (the receipt refreshes on every change) counts once.
  *
  * @internal
  */
 final readonly class DiscountCodeCheck
 {
-    private const string BUCKET = 'discount';
+    public const string LIMITER = 'yiggle_hive.rate_limit.discount_codes';
 
-    private const string LAST_MISS = 'yiggle_hive_discount_miss_';
+    private const string LAST_CHECKED = 'yiggle_hive_discount_checked_';
 
     public function __construct(
         private DiscountResolver $discounts,
-        private AttemptLimiter $limiter,
+        #[Autowire(service: self::LIMITER)]
+        private RateLimiterFactoryInterface $limiter,
         private RequestStack $requestStack,
-        #[Autowire(param: 'yiggle_hive.spam_protection.max_discount_attempts')]
-        private int $maxAttempts = 10,
-        #[Autowire(param: 'yiggle_hive.spam_protection.interval')]
-        private int $interval = 3600,
     ) {
     }
 
     public function isLimited(): bool
     {
-        return $this->limiter->isExhausted(self::BUCKET, $this->client(), $this->maxAttempts);
+        return $this->limiter->create($this->client())->consume(0)->getRemainingTokens() <= 0;
     }
 
     /**
@@ -46,25 +44,19 @@ final readonly class DiscountCodeCheck
     public function usable(FormInterface $form, string $code): ?AppliedDiscount
     {
         $session = $this->requestStack->getCurrentRequest()?->hasSession() === true ? $this->requestStack->getSession() : null;
-        $key = self::LAST_MISS . $form->getUuid();
+        $key = self::LAST_CHECKED . $form->getUuid();
         $normalized = mb_strtolower(trim($code));
         if ($session !== null && $session->get($key) === $normalized) {
             return $this->discounts->usable($form, $code);
         }
 
         // The attempt is taken before the lookup, so parallel guesses cannot all pass on the same count.
-        if (! $this->limiter->attempt(self::BUCKET, $this->client(), $this->maxAttempts, $this->interval)) {
+        if (! $this->limiter->create($this->client())->consume()->isAccepted()) {
             return null;
         }
+        $session?->set($key, $normalized);
 
-        $discount = $this->discounts->usable($form, $code);
-        if ($discount === null) {
-            $session?->set($key, $normalized);
-        } elseif ($this->maxAttempts > 0) {
-            $this->limiter->refund(self::BUCKET, $this->client());
-        }
-
-        return $discount;
+        return $this->discounts->usable($form, $code);
     }
 
     /**
@@ -92,6 +84,6 @@ final readonly class DiscountCodeCheck
 
     private function client(): string
     {
-        return (string) $this->requestStack->getCurrentRequest()?->getClientIp();
+        return RateLimitPolicy::key((string) $this->requestStack->getCurrentRequest()?->getClientIp());
     }
 }

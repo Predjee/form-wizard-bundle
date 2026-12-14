@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Yiggle\Hive\Discount\Application\Admin\DiscountActivityLogInterface;
 use Yiggle\Hive\Discount\Application\Admin\DiscountListQueryInterface;
 use Yiggle\Hive\Discount\Application\DiscountHolderInterface;
@@ -15,7 +16,9 @@ use Yiggle\Hive\Discount\Infrastructure\Doctrine\DiscountCodeSeriesRepository;
 use Yiggle\Hive\Discount\Infrastructure\Doctrine\DiscountListQuery;
 use Yiggle\Hive\Discount\Infrastructure\Sulu\Activity\SuluDiscountActivityLog;
 use Yiggle\Hive\Discount\UserInterface\Controller\Admin\DiscountFormAccess;
+use Yiggle\Hive\Discount\UserInterface\DiscountCodeCheck;
 use Yiggle\Hive\Discount\UserInterface\SessionDiscountHolder;
+use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 
 /*
@@ -26,6 +29,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
      * @var array{
      *     enable_sulu: bool,
      *     commerce: array{enabled: bool, discount_codes: array{max_codes_per_run: int}},
+     *     spam_protection: array{interval: int, max_discount_attempts: int},
      * } $config
      */
     $config = $builder->getParameter('yiggle_hive.config');
@@ -55,6 +59,13 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(DiscountCodeSeriesRepositoryInterface::class, DiscountCodeSeriesRepository::class);
     $services->alias(DiscountListQueryInterface::class, DiscountListQuery::class);
     $services->alias(DiscountHolderInterface::class, SessionDiscountHolder::class);
+
+    $services->set(DiscountCodeCheck::LIMITER, RateLimiterFactory::class)
+        ->args([
+            RateLimitPolicy::of(DiscountCodeCheck::LIMITER, $config['spam_protection']['max_discount_attempts'], $config['spam_protection']['interval']),
+            service(RateLimitPolicy::STORAGE),
+            service('lock.factory'),
+        ]);
 
     if (! $config['enable_sulu']) {
         return;

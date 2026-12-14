@@ -6,8 +6,8 @@ Accepted (2026-12-14).
 
 ## Context
 
-The bundle already builds on Symfony for infrastructure: Messenger moves work between requests, Lock guards
-`AttemptLimiter`, Clock gives every rule its *now*, Scheduler runs recurring work through
+The bundle already builds on Symfony for infrastructure: Messenger moves work between requests, Lock serialises
+the rate limiters, Clock gives every rule its *now*, Scheduler runs recurring work through
 `YiggleHiveScheduleProvider`, and Validator, Form and Serializer handle input and output. Its state rules are its own
 code: `PaymentStatus::canTransitionTo()`, `SubmissionStatus::canTransitionTo()`, `OrderState`, `RefundStatus`, and the
 methods on `Order` that change its state (`Order::followPayment()`, `Order::receivePayment()`,

@@ -5,15 +5,18 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Yiggle\Hive\Form\Application\Media\MediaUrlResolverInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\AdminMailRecipientInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailLogoUrlResolverInterface;
+use Yiggle\Hive\Notification\Application\Mail\Recipient\CustomerRecipientResolver;
 use Yiggle\Hive\Notification\Domain\Repository\WebhookAttemptRepositoryInterface;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Check\MailerCheck;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Admin\EmailFieldProvider;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\SuluAdminMailRecipient;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\SuluMailLogoUrlResolver;
 use Yiggle\Hive\Notification\Infrastructure\Webhook\Doctrine\WebhookAttemptRepository;
+use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 
 /*
  * Notification context: lifecycle mails with their sender, branding and templates, and outgoing webhooks.
@@ -24,6 +27,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
      *     enable_sulu: bool,
      *     notifiers: array{email: array{default_from_email: string, default_from_name: string}},
      *     mail: array{brand_color: string, logo_url: ?string, footer_text: ?string, theme: array<string, mixed>, templates: array<array-key, array{label: ?string, html: string, text: ?string}>},
+     *     spam_protection: array{interval: int, max_customer_mails: int},
      * } $config
      */
     $config = $builder->getParameter('yiggle_hive.config');
@@ -64,6 +68,13 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ]);
 
     $services->alias(WebhookAttemptRepositoryInterface::class, WebhookAttemptRepository::class);
+
+    $services->set(CustomerRecipientResolver::LIMITER, RateLimiterFactory::class)
+        ->args([
+            RateLimitPolicy::of(CustomerRecipientResolver::LIMITER, $config['spam_protection']['max_customer_mails'], $config['spam_protection']['interval']),
+            service(RateLimitPolicy::STORAGE),
+            service('lock.factory'),
+        ]);
 
     if (! $config['enable_sulu']) {
         return;

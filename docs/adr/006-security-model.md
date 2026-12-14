@@ -5,6 +5,8 @@
 Accepted (2026-11-27). Amended (2026-12-02): permissions per task, see [Amendment](#amendment-permissions-per-task).
 Amended (2026-12-04): permissions per form, see [Amendment](#amendment-permissions-per-form).
 Amended (2026-12-07): money, documents and customer data, see [Amendment](#amendment-money-documents-and-customer-data).
+The own fixed-window counters (`AttemptLimiter`) are superseded by [ADR 044](044-rate-limits-use-symfony-rate-limiter.md)
+(2026-12-14).
 
 ## Context
 

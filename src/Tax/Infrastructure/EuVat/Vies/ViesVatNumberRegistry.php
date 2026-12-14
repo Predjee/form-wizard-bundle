@@ -9,9 +9,10 @@ use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
-use Yiggle\Hive\Submission\Application\Security\AttemptLimiter;
+use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Tax\Application\Regime\EuVat\VatNumberRegistration;
 use Yiggle\Hive\Tax\Application\Regime\EuVat\VatNumberRegistryInterface;
 use Yiggle\Hive\Tax\Domain\Model\VatNumber;
@@ -29,7 +30,7 @@ final readonly class ViesVatNumberRegistry implements VatNumberRegistryInterface
 
     private const float TIMEOUT = 5.0;
 
-    private const string BUCKET = 'vies';
+    public const string LIMITER = 'yiggle_hive.rate_limit.vat_checks';
 
     private const array CACHE_SECONDS = [
         'registered' => 86400,
@@ -42,12 +43,9 @@ final readonly class ViesVatNumberRegistry implements VatNumberRegistryInterface
         private HttpClientInterface $httpClient,
         #[Autowire(service: 'cache.app')]
         private CacheItemPoolInterface $cache,
-        private AttemptLimiter $limiter,
+        #[Autowire(service: self::LIMITER)]
+        private RateLimiterFactoryInterface $limiter,
         private RequestStack $requestStack,
-        #[Autowire(param: 'yiggle_hive.spam_protection.max_vat_checks')]
-        private int $maxChecks = 10,
-        #[Autowire(param: 'yiggle_hive.spam_protection.interval')]
-        private int $interval = 3600,
         private LoggerInterface $logger = new NullLogger(),
     ) {
     }
@@ -62,7 +60,7 @@ final readonly class ViesVatNumberRegistry implements VatNumberRegistryInterface
         }
 
         $client = $this->requestStack->getCurrentRequest()?->getClientIp();
-        if ($client !== null && ! $this->limiter->attempt(self::BUCKET, $client, $this->maxChecks, $this->interval)) {
+        if ($client !== null && ! $this->limiter->create(RateLimitPolicy::key($client))->consume()->isAccepted()) {
             return VatNumberRegistration::Unknown;
         }
 
