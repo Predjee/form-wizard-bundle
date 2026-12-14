@@ -44,9 +44,9 @@ final class FieldTypeMetadataTranslationsTest extends IntegrationTestCase
     public function testASellerOutsideTaxIsNotAskedAboutTax(): void
     {
         $payments = self::service(FormPaymentProfileInterface::class);
-        $outsideTax = new class($payments) implements FormPaymentProfileInterface {
+        $outsideTax = new readonly class($payments) implements FormPaymentProfileInterface {
             public function __construct(
-                private readonly FormPaymentProfileInterface $inner,
+                private FormPaymentProfileInterface $inner,
             ) {
             }
 

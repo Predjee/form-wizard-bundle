@@ -9,8 +9,12 @@ use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
+use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
+use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
@@ -130,7 +134,7 @@ final class InboxListFunctionalTest extends FunctionalTestCase
         $this->client->request('GET', '/admin/api/hive/forms/poll/submissions?chip=to_do');
         self::assertResponseIsSuccessful();
         self::assertFalse($this->json()['form']['followUp']);
-        self::assertSame(['all', 'awaiting_payment', 'refunded', 'charged_back', 'cancelled'], array_keys($this->counts()));
+        self::assertSame(['all', 'cancelled'], array_keys($this->counts()));
         self::assertSame(['vote'], $this->ids());
 
         $this->client->request('GET', '/admin/api/hive/forms/poll/submissions?filter[handled]=false');
@@ -189,6 +193,7 @@ final class InboxListFunctionalTest extends FunctionalTestCase
         $form->rename('Inbox')->followUpSubmissions(true);
         $form->unpublish();
         $this->em->persist($form);
+        $this->em->persist(new FormPaymentSettings($form, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS, fixedAmount: '35.00')));
 
         $handled = $this->submission($form, 'handled', SubmissionStatus::Completed, '-4 hours');
         $handled->markHandled(new \DateTimeImmutable('-1 hour'));
