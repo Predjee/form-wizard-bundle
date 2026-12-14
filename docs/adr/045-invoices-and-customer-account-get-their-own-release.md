@@ -68,5 +68,5 @@ customers; invoices issued from 0.7 on can later be sent as e-invoices.
 
 ## Enforcement
 
-The release order is followed through the roadmap in `docs/tickets/README.md` and `AGENTS.md`; `PublicApiTest`
+The release order is followed through the roadmap in `AGENTS.md`; `PublicApiTest`
 keeps the stability rules of ADR 038, which are unchanged. Point 2 is checked by the invoice tests of 0.7.
