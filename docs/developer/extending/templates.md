@@ -72,7 +72,7 @@ page and the success page. It takes `receipt`, `locale` (the form's, from `hive_
 list of `OrderSummaryNotice`) `compact` (no title and no total, for the mobile bar) and `showTitle` (false when the page has its own heading). Everything is rendered on the
 server, so it works without JavaScript; Turbo Streams replace it when an answer changes the price.
 
-`receipt.view` says how the buyer sees tax: `receipt.view.business` is true for a business (subtotal excluding tax,
+`receipt.buyer` says who the receipt is for, which decides how it shows tax: `receipt.buyer.business` is true for a business (subtotal excluding tax,
 tax per rate, total) and false for a consumer (total and the tax it includes). The bundle decides it from who the form
 sells to and what the customer filled in; a template only reads it. The confirmation mail follows the same view.
 

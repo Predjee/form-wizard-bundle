@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Domain\Receipt;
 
 /**
- * How a receipt shows tax to its buyer: a consumer sees the prices they pay and how much tax they contain, a business
- * sees the subtotal excluding tax and the tax per rate.
+ * Who a receipt is for, as the form's buyers and the customer's answers decide it: a consumer sees the prices they pay
+ * and the tax they contain, a business the subtotal excluding tax and the tax per rate.
  *
  * @internal
  */
-enum ReceiptView: string
+enum BuyerKind: string
 {
     case Consumer = 'consumer';
     case Business = 'business';
 
-    public static function forBuyer(bool $business): self
+    public static function fromBusiness(bool $business): self
     {
         return $business ? self::Business : self::Consumer;
     }

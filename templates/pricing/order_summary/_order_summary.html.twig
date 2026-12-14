@@ -3,7 +3,7 @@
     Variables: receipt (ReceiptInterface), locale (the form's, null for the request's), notices
     (list of OrderSummaryNotice), compact (no title and no total, for the mobile bar that shows the total itself),
     showTitle (false when the page has its own heading). A consumer sees the total and the tax it includes, a
-    business the subtotal excluding tax and the tax per rate (receipt.view).
+    business the subtotal excluding tax and the tax per rate (receipt.buyer).
     Override one block by extending '@!YiggleHive/pricing/order_summary/_order_summary.html.twig'.
 -#}
 {% trans_default_domain 'yiggle_hive' %}
@@ -40,7 +40,7 @@
 {% macro taxIncluded(vat, currency, locale) %}
     {%- set name = ('yiggle_hive.tax.in_sentence.' ~ vat.rate.taxName)|trans -%}
     {%- set amount = vat.vat|hive_money(currency, locale) -%}
-    {%- if vat.rate.scheme.value == 'reverse_charge' or vat.rate.exempt -%}
+    {%- if vat.rate.exempt -%}
         {{ _self.taxLabel(vat, locale) }}
     {%- elseif vat.rate.scheme.namesJurisdiction -%}
         {{ 'yiggle_hive.form.receipt.tax_included_country'|trans({'%amount%': amount, '%name%': name, '%rate%': vat.rate.percentage, '%country%': vat.rate.jurisdiction.country|country_name(locale)}) }}
@@ -105,7 +105,7 @@
     {% endblock %}
 
     {% set showsTax = receipt.hasVat and not receipt.isEmpty() %}
-    {% if showsTax and receipt.view.business %}
+    {% if showsTax and receipt.buyer.business %}
         <dl class="{{ hive_class('receipt_vat') }}">
             {% block order_summary_subtotal %}
                 <div class="{{ hive_class('receipt_line') }}">
@@ -139,9 +139,11 @@
         {% endif %}
     {% endblock %}
     {% block order_summary_tax_included %}
-        {% if showsTax and not compact and not receipt.view.business %}
+        {# A consumer is told the tax they pay and an exemption; a 0% rate adds nothing to the price. #}
+        {% set included = receipt.vatBreakdown|filter(vat => vat.vat != 0 or vat.rate.exempt) %}
+        {% if showsTax and not compact and not receipt.buyer.business and included is not empty %}
             <ul class="{{ hive_class('receipt_tax_included') }}">
-                {% for vat in receipt.vatBreakdown %}
+                {% for vat in included %}
                     <li>{{ _self.taxIncluded(vat, currency, locale) }}</li>
                 {% endfor %}
             </ul>

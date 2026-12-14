@@ -9,10 +9,10 @@ use Yiggle\Hive\Discount\Application\DiscountResolver;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Receipt\BuyerKind;
 use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
-use Yiggle\Hive\Form\Domain\Receipt\ReceiptView;
 use Yiggle\Hive\Form\Domain\Vat\DiscountVat;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
@@ -94,7 +94,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         });
         $this->addDiscount($form, $submittedData, $receipt);
 
-        return new Receipt($receipt->lines(), $receipt->totalMinor(), $settings->getCurrency(), ReceiptView::forBuyer($customer->business ?? false));
+        return new Receipt($receipt->lines(), $receipt->totalMinor(), $settings->getCurrency(), BuyerKind::fromBusiness($customer->business ?? false));
     }
 
     /**

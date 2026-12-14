@@ -57,7 +57,7 @@ interface ReceiptInterface
     public function getTaxName(): string;
 
     /**
-     * Whether the buyer sees the consumer or the business view of the tax.
+     * Whether the receipt is for a consumer or a business, which decides how it shows tax.
      */
-    public function getView(): ReceiptView;
+    public function getBuyer(): BuyerKind;
 }

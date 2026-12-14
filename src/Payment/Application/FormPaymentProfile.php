@@ -17,7 +17,7 @@ final readonly class FormPaymentProfile implements FormPaymentProfileInterface
     public function __construct(
         private FormPaymentSettingsRepositoryInterface $settings,
         private FormCharges $charges,
-        private ?FormSales $sales = null,
+        private FormSales $sales,
     ) {
     }
 
@@ -60,6 +60,6 @@ final readonly class FormPaymentProfile implements FormPaymentProfileInterface
     #[\Override]
     public function sellsToBusinesses(FormInterface $form): bool
     {
-        return $this->sales?->buyersOf($form)->includesBusinesses() ?? false;
+        return $this->sales->buyersOf($form)->includesBusinesses();
     }
 }

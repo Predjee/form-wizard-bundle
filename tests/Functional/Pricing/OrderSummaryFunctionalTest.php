@@ -7,9 +7,9 @@ namespace Yiggle\Hive\Tests\Functional\Pricing;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Twig\Environment;
+use Yiggle\Hive\Form\Domain\Receipt\BuyerKind;
 use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
-use Yiggle\Hive\Form\Domain\Receipt\ReceiptView;
 use Yiggle\Hive\Form\Domain\Vat\VatPart;
 use Yiggle\Hive\Pricing\Application\OrderSummary\OrderSummaryNotice;
 use Yiggle\Hive\Pricing\Application\OrderSummary\OrderSummaryNoticeKind;
@@ -32,6 +32,24 @@ final class OrderSummaryFunctionalTest extends FunctionalTestCase
         self::assertCount(0, $summary->filter('.hive-receipt-vat'));
         self::assertSame('€ 121,00', self::normalized($summary->filter('.hive-receipt-total-value')->text()));
         self::assertSame(['Inclusief € 21,00 btw (21%)'], $summary->filter('.hive-receipt-tax-included li')->each(static fn (Crawler $line): string => self::normalized($line->text())));
+    }
+
+    public function testAConsumerIsNotToldAboutAZeroRate(): void
+    {
+        $summary = $this->render(self::receipt(
+            self::line('Ticket', 12100, new TaxDecision(TaxCategory::Standard, 210000, TaxJurisdiction::country('NL'), TaxScheme::Origin, taxName: 'vat')),
+            self::line('Book', 2000, new TaxDecision(TaxCategory::Zero, 0, TaxJurisdiction::country('NL'), TaxScheme::Origin, taxName: 'vat')),
+        ), 'en');
+
+        self::assertSame(['Including €21.00 VAT (21%)'], $summary->filter('.hive-receipt-tax-included li')->each(static fn (Crawler $line): string => $line->text()));
+    }
+
+    public function testAConsumerOfASellerWhoChargesNoVatIsToldTheExemption(): void
+    {
+        $summary = $this->render(self::receipt(self::line('Ticket', 10000, new TaxDecision(TaxCategory::Standard, 0, TaxJurisdiction::country('NL'), TaxScheme::Exempt, taxName: 'vat'))), 'en');
+
+        self::assertSame(['VAT exempt'], $summary->filter('.hive-receipt-tax-included li')->each(static fn (Crawler $line): string => $line->text()));
+        self::assertCount(0, $summary->filter('.hive-receipt-vat'));
     }
 
     public function testABusinessSeesSubtotalVatAndTotalInTheFormLocale(): void
@@ -155,7 +173,7 @@ final class OrderSummaryFunctionalTest extends FunctionalTestCase
 
     private static function forBusiness(Receipt $receipt): Receipt
     {
-        return new Receipt($receipt->lines, $receipt->totalInMinor, $receipt->currency, ReceiptView::Business);
+        return new Receipt($receipt->lines, $receipt->totalInMinor, $receipt->currency, BuyerKind::Business);
     }
 
     /**

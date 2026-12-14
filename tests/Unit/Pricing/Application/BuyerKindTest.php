@@ -12,8 +12,8 @@ use Yiggle\Hive\Form\Application\OptionSource\OptionSourceRegistry;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Form\Domain\Receipt\BuyerKind;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
-use Yiggle\Hive\Form\Domain\Receipt\ReceiptView;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
@@ -26,30 +26,30 @@ use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Tax\EuVatTaxes;
 use Yiggle\Hive\Tests\Support\Tax\VatFormFixture;
 
-final class ReceiptViewTest extends TestCase
+final class BuyerKindTest extends TestCase
 {
     use VatFormFixture;
 
     /**
-     * @return iterable<string, array{Buyers, ?string, ReceiptView}>
+     * @return iterable<string, array{Buyers, ?string, BuyerKind}>
      */
     public static function buyers(): iterable
     {
-        yield 'consumers only' => [Buyers::Consumers, 'Acme BV', ReceiptView::Consumer];
-        yield 'businesses only' => [Buyers::Businesses, null, ReceiptView::Business];
-        yield 'both, a private customer' => [Buyers::ConsumersAndBusinesses, null, ReceiptView::Consumer];
-        yield 'both, a company' => [Buyers::ConsumersAndBusinesses, 'Acme BV', ReceiptView::Business];
+        yield 'consumers only' => [Buyers::Consumers, 'Acme BV', BuyerKind::Consumer];
+        yield 'businesses only' => [Buyers::Businesses, null, BuyerKind::Business];
+        yield 'both, a private customer' => [Buyers::ConsumersAndBusinesses, null, BuyerKind::Consumer];
+        yield 'both, a company' => [Buyers::ConsumersAndBusinesses, 'Acme BV', BuyerKind::Business];
     }
 
     #[DataProvider('buyers')]
-    public function testTheBuyerDecidesTheView(Buyers $buyers, ?string $companyName, ReceiptView $view): void
+    public function testTheBuyerDecidesTheView(Buyers $buyers, ?string $companyName, BuyerKind $kind): void
     {
         $receipt = $this->receiptFor($buyers, $companyName);
 
-        self::assertSame($view, $receipt->getView());
+        self::assertSame($kind, $receipt->getBuyer());
     }
 
-    public function testTheViewLeavesTheAmountsAlone(): void
+    public function testTheBuyerLeavesTheAmountsAlone(): void
     {
         $consumer = $this->receiptFor(Buyers::ConsumersAndBusinesses, null);
         $business = $this->receiptFor(Buyers::ConsumersAndBusinesses, 'Acme BV');

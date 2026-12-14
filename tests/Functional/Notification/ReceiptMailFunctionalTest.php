@@ -6,9 +6,9 @@ namespace Yiggle\Hive\Tests\Functional\Notification;
 
 use Twig\Environment;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Receipt\BuyerKind;
 use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
-use Yiggle\Hive\Form\Domain\Receipt\ReceiptView;
 use Yiggle\Hive\Form\Domain\Vat\VatPart;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
@@ -80,7 +80,7 @@ final class ReceiptMailFunctionalTest extends FunctionalTestCase
         $receipt = new Receipt([
             new ReceiptLine('Course', 1000, vatParts: [$reverse]),
             new ReceiptLine('Book', 1210, vatParts: [$belgian]),
-        ], 2210, view: ReceiptView::Business);
+        ], 2210, buyer: BuyerKind::Business);
 
         foreach (['html', 'txt'] as $format) {
             $mail = html_entity_decode($twig->render('@YiggleHive/notification/mail/form_mail.' . $format . '.twig', [

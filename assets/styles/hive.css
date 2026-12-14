@@ -1402,7 +1402,7 @@
         line-height: 1.4;
     }
 
-    .hive-receipt-tax-included {
+    .hive-order-summary .hive-receipt-tax-included {
         margin: 4px 0 0;
         padding: 0;
         list-style: none;
