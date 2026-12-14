@@ -44,6 +44,8 @@ PHP code against the money contexts (experimental in 0.6):
 - `PaymentProviderInterface::fetchStatus(string): PaymentStatus` becomes `fetchPayment(string): ProviderPayment`.
   Return `new ProviderPayment($status, $refundedMinor, $chargedBackMinor)`: the amounts are totals in minor units,
   0 when your provider does not report them. Keep a partially refunded payment `Completed`.
+- `TaxRegimeInterface::taxesPerRegion(): bool` is new: return `true` only when the seller's state or province changes
+  their tax, so the shop settings ask for it.
 - `PaymentStatus` and `OrderState` have a new case `ChargedBack` (`charged_back`); a `match` over them needs an arm
   for it.
 - `RefundInterface::getLines()` can hold lines with `quantity` 0: a refund of an amount made at the provider sends

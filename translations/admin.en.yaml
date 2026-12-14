@@ -787,7 +787,7 @@ yiggle_hive:
         country: 'Country'
         country_info: 'The tax rules of this country apply to what you sell.'
         subdivision: 'State or province'
-        subdivision_info: 'Only where taxes differ per state or province: its code, for example CA for California or ON for Ontario.'
+        subdivision_info: 'Its code, for example CA for California or ON for Ontario.'
         vat_number: 'Tax number'
         vat_number_info: 'As it goes on your invoices. In the EU your VAT number with the country code, for example NL123456789B01.'
         chamber_of_commerce_number: 'Chamber of commerce number'

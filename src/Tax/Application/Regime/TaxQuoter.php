@@ -74,6 +74,14 @@ final readonly class TaxQuoter
     }
 
     /**
+     * @return list<string>
+     */
+    public function countriesTaxedPerRegion(): array
+    {
+        return $this->regimes->countriesTaxedPerRegion();
+    }
+
+    /**
      * @param list<TaxLine> $lines
      */
     public function quote(CustomerTaxProfile $customer, array $lines): TaxQuote

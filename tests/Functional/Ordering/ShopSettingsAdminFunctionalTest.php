@@ -115,6 +115,44 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
         self::assertSame(['GB', 'NO'], array_map(static fn (TaxJurisdiction $registration): string => $registration->code(), $this->seller()->registrations()));
     }
 
+    public function testVatNumbersCanBeCheckedOnceAFormHasItsOwnBusinessBuyers(): void
+    {
+        $form = new Form('trade');
+        $form->rename('Trade');
+        $this->em->persist($form);
+        $settings = new FormPaymentSettings($form, new PaymentSettings(fixedAmount: '10.00'));
+        $this->em->persist($settings);
+        $this->em->flush();
+
+        $this->send('GET', self::URI);
+        self::assertFalse($this->json()['formsSellToBusinesses']);
+
+        $settings->change($settings->getSettings()->withOwnCustomers(Buyers::Businesses, SalesRegion::HomeCountry));
+        $this->em->flush();
+        $this->send('GET', self::URI);
+        self::assertTrue($this->json()['formsSellToBusinesses']);
+    }
+
+    public function testNoBundledRegimeAsksForTheRegionAndHiddenAnswersStayStored(): void
+    {
+        $this->send('GET', self::URI);
+        self::assertSame([], $this->json()['regionCountries']);
+
+        $this->send('PUT', self::URI, [
+            'subdivision' => 'NH',
+            'taxNumber' => 'NL123456789B01',
+            'checkVatNumbers' => true,
+        ] + $this->complete());
+        self::assertResponseIsSuccessful();
+
+        $this->send('PUT', self::URI, [
+            'taxStatus' => 'not_charged',
+            'buyers' => 'consumers',
+        ]);
+        self::assertResponseIsSuccessful();
+        self::assertSame(['NH', 'NL123456789B01', true], [$this->json()['subdivision'], $this->json()['taxNumber'], $this->json()['checkVatNumbers']]);
+    }
+
     public function testSavingStoresTheSettingsAndTheSellerFollows(): void
     {
         $this->send('PUT', self::URI, [

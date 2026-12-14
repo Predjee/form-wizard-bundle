@@ -8,6 +8,7 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
@@ -51,6 +52,18 @@ final class FormPaymentSettingsRepository extends ServiceEntityRepository implem
             ->select('1')
             ->where('entry.settings.salesRegion = :region')
             ->setParameter('region', SalesRegion::Abroad)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult() !== null;
+    }
+
+    #[\Override]
+    public function anyHasOwnBusinessBuyers(): bool
+    {
+        return $this->createQueryBuilder('entry')
+            ->select('1')
+            ->where('entry.settings.buyers IN (:buyers)')
+            ->setParameter('buyers', array_values(array_filter(Buyers::cases(), static fn (Buyers $buyers): bool => $buyers->includesBusinesses())))
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult() !== null;

@@ -65,6 +65,18 @@ final class InMemoryFormPaymentSettings implements FormPaymentSettingsStoreInter
     }
 
     #[\Override]
+    public function anyHasOwnBusinessBuyers(): bool
+    {
+        foreach ($this->settings as $settings) {
+            if ($settings->getBuyers()?->includesBusinesses() === true) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    #[\Override]
     public function discountCodeCurrency(): ?string
     {
         $currencies = [];

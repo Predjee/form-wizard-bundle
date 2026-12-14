@@ -71,6 +71,12 @@ final readonly class OwnRatesRegime implements TaxRegimeInterface
     }
 
     #[\Override]
+    public function taxesPerRegion(): bool
+    {
+        return false;
+    }
+
+    #[\Override]
     public function taxIdChangesTax(SupplyKind $sold): bool
     {
         return false;

@@ -22,8 +22,8 @@ of the page; *Undo changes* goes back to what was saved. With *View* only, the p
 |---------|---------------|
 | Company or organisation name, street and number, postal code, city | As they should appear on an invoice |
 | Country | The country you sell from, anywhere in the world. Its tax rules apply to what you sell |
-| State or province | Only where taxes differ per state or province: its code, for example `CA` for California or `ON` for Ontario |
-| Tax number | As it goes on your invoices. In the EU your VAT number with the country code, for example `NL123456789B01`, which must match the format of the chosen country; elsewhere your tax number as your tax office writes it |
+| State or province | Its code, for example `CA` for California or `ON` for Ontario. Only asked for a country whose taxes differ per state or province |
+| Tax number | As it goes on your invoices. In the EU your VAT number with the country code, for example `NL123456789B01`, which must match the format of the chosen country; elsewhere your tax number as your tax office writes it. Only asked while you charge tax |
 | Chamber of commerce number | Optional |
 | Bank account (IBAN) | Checked for typing errors before it is saved; shown in groups of four |
 | E-mail address for invoices | Shown on invoices, and where changes to the settings below are reported |
@@ -135,7 +135,7 @@ issues. The register is only asked where the number can change the VAT, never fo
 format stops the step with "Enter a valid VAT number, starting with the country code".
 
 Turn on **Check VAT numbers of business customers in the EU VAT register (VIES)** to also ask the European Commission's
-register whether the number exists. It is off by default. With the check on:
+register whether the number exists. It is off by default, and only offered while the shop or a form sells to businesses. With the check on:
 
 - a number the register does not know stops the step, so the customer can correct it;
 - a number the register confirms is reverse-charged;

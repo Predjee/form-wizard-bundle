@@ -25,6 +25,11 @@ interface FormPaymentSettingsStoreInterface extends FormPaymentSettingsRepositor
     public function anyHasOwnCustomersAbroad(): bool;
 
     /**
+     * Whether a form has its own buyers that include businesses, apart from the shop settings.
+     */
+    public function anyHasOwnBusinessBuyers(): bool;
+
+    /**
      * The one currency every form with discount codes switched on charges in, or null when no form or forms in
      * different currencies take codes.
      */

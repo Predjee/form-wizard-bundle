@@ -36,6 +36,17 @@ final readonly class ShopSettingsDataMapper
      */
     public const string FORMS_SELL_ABROAD = 'formsSellAbroad';
 
+    /**
+     * Read-only payload key: a form has its own business buyers, so VAT numbers can be checked even while the shop
+     * sells to consumers only.
+     */
+    public const string FORMS_SELL_TO_BUSINESSES = 'formsSellToBusinesses';
+
+    /**
+     * Read-only payload key: the seller countries whose tax regime asks for the state or province.
+     */
+    public const string REGION_COUNTRIES = 'regionCountries';
+
     private const string ERROR = 'yiggle_hive.commerce.shop_settings.errors.';
 
     /**

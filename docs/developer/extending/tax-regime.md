@@ -12,7 +12,7 @@ How a price reaches the regime is described in [Tax rates and decisions](tax.md)
 
 | `@api` type | You use it to |
 |-------------|---------------|
-| `Tax\Application\Regime\TaxRegimeInterface` | Implement the rules: `supports()`, `quote()`, `checkTaxId()`, `taxIdChangesTax()` |
+| `Tax\Application\Regime\TaxRegimeInterface` | Implement the rules: `supports()`, `quote()`, `checkTaxId()`, `taxIdChangesTax()`, `taxesPerRegion()` |
 | `Tax\Application\Regime\AsTaxRegime` | Register the class under an alias, with a priority above `own_rates` (any value above -1000) |
 | `Tax\Application\Regime\TaxTransaction` | Read one sale: the seller's jurisdiction and registrations, the customer, the date, the lines |
 | `Tax\Application\Regime\TaxLine` | Read one price: key, tax category, what is sold, amount in minor units, with or without tax |
@@ -75,6 +75,11 @@ final readonly class AustralianGst implements TaxRegimeInterface
     {
         return false;
     }
+
+    public function taxesPerRegion(): bool
+    {
+        return false;
+    }
 }
 ```
 
@@ -84,6 +89,8 @@ final readonly class AustralianGst implements TaxRegimeInterface
   `Verified` count for a decision.
 - `taxIdChangesTax()` says whether a form selling to businesses needs a tax number question; the *Payment* tab and
   the form's *Overview* follow it.
+- `taxesPerRegion()` says whether the seller's tax depends on their state or province; the shop settings ask for it
+  only for a country whose regime returns true. `TaxJurisdiction::$subdivision` then holds the answer.
 
 Add the tax's name in every language you serve, in the `yiggle_hive` domain:
 

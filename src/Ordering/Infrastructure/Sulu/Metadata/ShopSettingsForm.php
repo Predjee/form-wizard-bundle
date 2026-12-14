@@ -34,6 +34,8 @@ final readonly class ShopSettingsForm implements AdminFormInterface
 
     private const string CUSTOMERS = 'yiggle_hive.commerce.customers.';
 
+    private const string CHARGED = 'taxStatus == "' . ShopSettingsDataMapper::TAX_CHARGED . '"';
+
     public function __construct(
         #[Autowire(param: 'yiggle_hive.commerce.invoices.enabled')]
         private bool $invoices,
@@ -60,9 +62,11 @@ final readonly class ShopSettingsForm implements AdminFormInterface
             ->help(self::LABEL . 'business.country_info')
             ->choicesFrom(SellerCountryValuesProvider::class);
         $business->text('subdivision', self::LABEL . 'business.subdivision')->colspan(6)
-            ->help(self::LABEL . 'business.subdivision_info');
+            ->help(self::LABEL . 'business.subdivision_info')
+            ->visibleIf(\sprintf('country in %s', ShopSettingsDataMapper::REGION_COUNTRIES));
         $business->text('taxNumber', self::LABEL . 'business.vat_number')->colspan(6)
-            ->help(self::LABEL . 'business.vat_number_info');
+            ->help(self::LABEL . 'business.vat_number_info')
+            ->visibleIf(self::CHARGED);
         $business->text('chamberOfCommerceNumber', self::LABEL . 'business.chamber_of_commerce_number')->colspan(6);
         $business->text('iban', self::LABEL . 'business.iban')->colspan(6)
             ->help(self::LABEL . 'business.iban_info');
@@ -88,7 +92,7 @@ final readonly class ShopSettingsForm implements AdminFormInterface
                 ShopSettingsDataMapper::TAX_CHARGED => self::LABEL . 'tax.charged',
                 ShopSettingsDataMapper::TAX_NOT_CHARGED => self::LABEL . 'tax.not_charged',
             ]);
-        $charged = \sprintf('taxStatus == "%s"', ShopSettingsDataMapper::TAX_CHARGED);
+        $charged = self::CHARGED;
         $vat->field('taxRates', 'hive_tax_rates')
             ->visibleIf($charged);
         $vat->singleSelect('buyers', self::CUSTOMERS . 'buyers')->required()->colspan(6)
@@ -121,7 +125,13 @@ final readonly class ShopSettingsForm implements AdminFormInterface
             ->choicesFrom(NonEuVatCountryValuesProvider::class);
         $vat->switch('checkVatNumbers', self::LABEL . 'vat.check_vat_numbers')
             ->help(self::LABEL . 'vat.check_vat_numbers_info')
-            ->visibleIf(\sprintf('%s && %s', $charged, self::EU_VAT));
+            ->visibleIf(\sprintf(
+                '%s && %s && (buyers != "%s" || %s == true)',
+                $charged,
+                self::EU_VAT,
+                Buyers::Consumers->value,
+                ShopSettingsDataMapper::FORMS_SELL_TO_BUSINESSES,
+            ));
 
         if (! $this->invoices) {
             return;

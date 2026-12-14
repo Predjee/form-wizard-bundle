@@ -188,6 +188,8 @@ final class ShopSettingsAdminController extends AbstractController
             'invoicesInUse' => $this->invoices && $this->paymentSettings->anySendsInvoices(),
             'taxRegime' => $this->taxes->regimeAlias(),
             ShopSettingsDataMapper::FORMS_SELL_ABROAD => $this->paymentSettings->anyHasOwnCustomersAbroad(),
+            ShopSettingsDataMapper::FORMS_SELL_TO_BUSINESSES => $this->paymentSettings->anyHasOwnBusinessBuyers(),
+            ShopSettingsDataMapper::REGION_COUNTRIES => $this->taxes->countriesTaxedPerRegion(),
             FormSettingsSections::SUMMARIES_KEY => array_map(
                 static fn (SettingsSummary $summary): array => [
                     'key' => $summary->key,

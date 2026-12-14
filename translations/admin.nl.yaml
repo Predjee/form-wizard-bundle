@@ -787,7 +787,7 @@ yiggle_hive:
         country: 'Land'
         country_info: 'De belastingregels van dit land gelden voor wat je verkoopt.'
         subdivision: 'Staat of provincie'
-        subdivision_info: 'Alleen waar belastingen per staat of provincie verschillen: de code ervan, bijvoorbeeld CA voor Californië of ON voor Ontario.'
+        subdivision_info: 'De code ervan, bijvoorbeeld CA voor Californië of ON voor Ontario.'
         vat_number: 'Belastingnummer'
         vat_number_info: 'Zoals het op je facturen staat. In de EU je btw-nummer met de landcode, bijvoorbeeld NL123456789B01.'
         chamber_of_commerce_number: 'KvK-nummer'

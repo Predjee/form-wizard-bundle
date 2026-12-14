@@ -37,6 +37,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   money, and *Insert data* offers *Payment status* only for a form paid online. A stored choice is kept.
 - **The inbox shows money views only for a form that takes money.** *Refunded* appears for a form that costs money,
   *Awaiting payment* and *Charged back* only for a form paid online.
+- **Shop settings ask only what the seller's tax needs.** *Tax number* appears while you charge tax, *Check VAT
+  numbers* only while the shop or a form sells to businesses, and *State or province* only for a country whose tax
+  regime differs per region, which no bundled regime does. A stored answer is kept.
 - **One name for every tax row.** The order summary, the mails, the inbox and the invoice name tax rows the same way,
   and a seller who charges no tax shows one exempt row instead of one per category. Templates get
   `hive_tax_label()` and `hive_tax_included()`; a `receipt.vat` row in webhooks no longer carries `category`.
