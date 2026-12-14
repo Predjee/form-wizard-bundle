@@ -9,6 +9,7 @@ use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Ordering\Application\Admin\Inbox\RefundedSubmissionsInterface;
+use Yiggle\Hive\Payment\Application\Admin\Inbox\ChargedBackSubmissionsInterface;
 use Yiggle\Hive\Payment\Application\AsPaymentProvider;
 use Yiggle\Hive\Payment\Application\Export\LatestPaymentStatusesInterface;
 use Yiggle\Hive\Payment\Application\FormPaymentProfile;
@@ -99,6 +100,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(SubmissionPaymentRepositoryInterface::class, SubmissionPaymentRepository::class);
     $services->alias(LatestPaymentStatusesInterface::class, SubmissionPaymentRepository::class);
     $services->alias(RefundedSubmissionsInterface::class, SubmissionPaymentRepository::class);
+    $services->alias(ChargedBackSubmissionsInterface::class, SubmissionPaymentRepository::class);
     $services->alias(CompletionGateInterface::class, PaymentCompletionGate::class);
 
     if ($config['enable_sulu']) {

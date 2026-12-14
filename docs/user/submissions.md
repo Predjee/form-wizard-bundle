@@ -37,7 +37,7 @@ next to the reference at the top of the right side.
   removes them all. *Escape* closes the panel.
 - **Views** above the list show how many people each one holds; one of them is always picked, following the search
   and the filters: *Everything*, *To do* (not handled yet, on a form that follows up its submissions), *Cancelled*
-  and, with payments, *Awaiting payment* and *Refunded*.
+  and, with payments, *Awaiting payment*, *Refunded* and *Charged back*.
 - **Load more** at the bottom adds the next people; there are no page numbers.
 - **Keyboard:** ↑ and ↓ move through the list and the right side follows; *Home* and *End* jump to the first and last
   person. *Enter* or *Tab* moves into the person's details, *Escape* goes back to the list.

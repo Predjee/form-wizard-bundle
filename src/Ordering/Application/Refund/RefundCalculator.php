@@ -54,6 +54,12 @@ final class RefundCalculator
         $earlierGross = self::earlierSum($earlier, 'grossMinor');
         $left = $order->getTotal()->minor - $earlierGross;
         if ($completes) {
+            // Earlier refunds of an amount took money but no units, so the last refund takes what is open per line.
+            $open = self::openAmounts($items, $earlier);
+            foreach ($lines as $index => $line) {
+                $lines[$index]['grossMinor'] = $open[$line['line']]['grossMinor'];
+                $lines[$index]['taxMinor'] = $open[$line['line']]['taxMinor'];
+            }
             $last = array_key_last($lines);
             $lines[$last]['grossMinor'] += $left - array_sum(array_column($lines, 'grossMinor'));
             $tax = array_sum(array_map(static fn (OrderLineInterface $line): int => $line->getTaxMinor(), $order->getLines()));
@@ -66,6 +72,54 @@ final class RefundCalculator
         }
 
         return new RefundPlan(new Money($amount, $order->getCurrency()), $lines, $completes);
+    }
+
+    /**
+     * A refund of an amount rather than of items, such as a partial refund made at the payment provider. The amount
+     * is spread over the items in proportion to what is left of each, VAT lowered the same way; no unit goes back,
+     * so the lines carry quantity 0. An amount that covers what is left refunds everything.
+     *
+     * @param list<RefundInterface> $earlier the order's earlier refunds; failed ones are ignored
+     *
+     * @throws RefundNotPossible
+     */
+    public static function planAmount(OrderInterface $order, array $earlier, int $amountMinor): RefundPlan
+    {
+        if (! $order->getState()->hasRefundableMoney()) {
+            throw RefundNotPossible::because(RefundNotPossible::NOT_PAID);
+        }
+        $left = self::leftMinor($order, $earlier);
+        if ($amountMinor <= 0 || $left <= 0) {
+            throw RefundNotPossible::because(RefundNotPossible::NOTHING_SELECTED);
+        }
+        if ($amountMinor >= $left) {
+            return self::plan($order, $earlier, null);
+        }
+
+        $open = array_filter(self::openAmounts(self::items($order), $earlier), static fn (array $item): bool => $item['grossMinor'] > 0);
+        if ($open === []) {
+            throw RefundNotPossible::because(RefundNotPossible::MORE_THAN_LEFT);
+        }
+
+        $base = array_sum(array_column($open, 'grossMinor'));
+        $last = array_key_last($open);
+        $lines = [];
+        $assigned = 0;
+        foreach ($open as $id => $item) {
+            $gross = $id === $last ? $amountMinor - $assigned : self::proportion($amountMinor, $item['grossMinor'], $base);
+            $assigned += $gross;
+            if ($gross === 0) {
+                continue;
+            }
+            $lines[] = [
+                'line' => $id,
+                'quantity' => 0,
+                'grossMinor' => $gross,
+                'taxMinor' => self::proportion($item['taxMinor'], $gross, $item['grossMinor']),
+            ];
+        }
+
+        return new RefundPlan(new Money($amountMinor, $order->getCurrency()), $lines, false);
     }
 
     /**
@@ -210,6 +264,32 @@ final class RefundCalculator
         $rounded = intdiv(abs($total) * $part + intdiv($base, 2), $base);
 
         return $total < 0 ? -$rounded : $rounded;
+    }
+
+    /**
+     * What the customer paid per item minus what earlier refunds sent back for it.
+     *
+     * @param array<int, array{id: int, line: OrderLineInterface, grossMinor: int, taxMinor: int}> $items
+     * @param list<RefundInterface> $earlier
+     *
+     * @return array<int, array{grossMinor: int, taxMinor: int}>
+     */
+    private static function openAmounts(array $items, array $earlier): array
+    {
+        $open = array_map(static fn (array $item): array => [
+            'grossMinor' => $item['grossMinor'],
+            'taxMinor' => $item['taxMinor'],
+        ], $items);
+        foreach (self::counted($earlier) as $refund) {
+            foreach ($refund->getLines() as $line) {
+                if (isset($open[$line['line']])) {
+                    $open[$line['line']]['grossMinor'] -= $line['grossMinor'];
+                    $open[$line['line']]['taxMinor'] -= $line['taxMinor'];
+                }
+            }
+        }
+
+        return $open;
     }
 
     /**

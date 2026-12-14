@@ -60,4 +60,16 @@ interface SubmissionPaymentInterface
     public function getPaidAt(): ?\DateTimeImmutable;
 
     public function getRefundedAt(): ?\DateTimeImmutable;
+
+    /**
+     * How much of the payment the customer's bank took back; 0 without a chargeback.
+     */
+    public function getChargedBackMinor(): int;
+
+    public function getChargedBackAt(): ?\DateTimeImmutable;
+
+    /**
+     * @internal
+     */
+    public function recordChargeback(int $chargedBackMinor, \DateTimeImmutable $at): bool;
 }

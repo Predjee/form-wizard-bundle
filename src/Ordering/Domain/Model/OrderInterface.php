@@ -49,13 +49,19 @@ interface OrderInterface
     public function getRefundedAt(): ?\DateTimeImmutable;
 
     /**
+     * When the customer's bank took the payment back.
+     */
+    public function getChargedBackAt(): ?\DateTimeImmutable;
+
+    /**
      * @return list<OrderLineInterface> in receipt order
      */
     public function getLines(): array;
 
     /**
      * A completed payment pays the order, also after an earlier attempt cancelled it: the customer may retry.
-     * A failed, expired or cancelled latest attempt cancels an order that is not paid.
+     * A failed, expired or cancelled latest attempt cancels an order that is not paid. A chargeback ends a paid order,
+     * also a partially or fully refunded one.
      *
      * @return bool whether the state changed
      *

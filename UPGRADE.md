@@ -17,6 +17,16 @@ PHP code against the money contexts (experimental in 0.6):
   `anyHasOwnCustomersAbroad()`.
 - An order line source or option source whose lines have no `supplyKind` sold what the form sold; they now sell
   admission. Give such lines their kind.
+- `PaymentProviderInterface::fetchStatus(string): PaymentStatus` becomes `fetchPayment(string): ProviderPayment`.
+  Return `new ProviderPayment($status, $refundedMinor, $chargedBackMinor)`: the amounts are totals in minor units,
+  0 when your provider does not report them. Keep a partially refunded payment `Completed`.
+- `PaymentStatus` and `OrderState` have a new case `ChargedBack` (`charged_back`); a `match` over them needs an arm
+  for it.
+- `RefundInterface::getLines()` can hold lines with `quantity` 0: a refund of an amount made at the provider sends
+  money back but no units.
+
+The migration adds `charged_back_cents` and `charged_back_at` to `hive_submission_payment` and `charged_back_at` to
+`hive_orders`.
 
 ## 0.5 to 0.6
 

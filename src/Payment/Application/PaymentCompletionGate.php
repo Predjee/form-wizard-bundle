@@ -47,7 +47,7 @@ final readonly class PaymentCompletionGate implements CompletionGateInterface
     {
         return match ($this->statusProcessor->processBySubmissionUuid($submission->getUuid()) ?? PaymentStatus::Pending) {
             PaymentStatus::Open, PaymentStatus::Pending => CompletionStatus::Pending,
-            PaymentStatus::Completed => CompletionStatus::Completed,
+            PaymentStatus::Completed, PaymentStatus::ChargedBack => CompletionStatus::Completed,
             PaymentStatus::Cancelled => CompletionStatus::Cancelled,
             PaymentStatus::Failed => CompletionStatus::Failed,
             PaymentStatus::Expired => CompletionStatus::Expired,

@@ -5,12 +5,17 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Support\Kernel\Payment;
 
 use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
+use Yiggle\Hive\Payment\Application\ProviderPayment;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 
 final class TestPaymentProvider implements PaymentProviderInterface
 {
     public PaymentStatus $status = PaymentStatus::Pending;
+
+    public int $refundedMinor = 0;
+
+    public int $chargedBackMinor = 0;
 
     public bool $failStart = false;
 
@@ -39,12 +44,17 @@ final class TestPaymentProvider implements PaymentProviderInterface
         return 'https://payments.example/checkout';
     }
 
-    public function fetchStatus(string $transactionId): PaymentStatus
+    public function fetchPayment(string $transactionId): ProviderPayment
     {
         if ($this->failFetch) {
             throw new \RuntimeException('Test provider outage.');
         }
 
-        return $this->status;
+        // A provider reports a chargeback as an amount on a paid payment.
+        if ($this->status === PaymentStatus::ChargedBack) {
+            return new ProviderPayment(PaymentStatus::Completed, $this->refundedMinor, max($this->chargedBackMinor, 1));
+        }
+
+        return new ProviderPayment($this->status, $this->refundedMinor, $this->chargedBackMinor);
     }
 }

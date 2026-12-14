@@ -121,17 +121,37 @@ final readonly class OrderRefunds
     }
 
     /**
-     * Records a full refund made at the payment provider itself, for whatever the admin did not refund already.
+     * Records a refund made at the payment provider itself, for the part the bundle does not know of yet.
+     *
+     * @param int|null $refundedAtProviderMinor what the provider refunded of the payment in total; null for all of it
      */
-    public function recordProviderRefund(OrderInterface $order, SubmissionPaymentInterface $payment): ?RefundInterface
+    public function recordProviderRefund(OrderInterface $order, SubmissionPaymentInterface $payment, ?int $refundedAtProviderMinor = null): ?RefundInterface
     {
         $this->sync($order);
-        if (RefundCalculator::leftMinor($order, $this->refunds->forOrder($order)) <= 0 || ! $order->getState()->hasRefundableMoney()) {
+        $known = $this->refunds->forOrder($order);
+        $left = RefundCalculator::leftMinor($order, $known);
+        if ($left <= 0 || ! $order->getState()->hasRefundableMoney()) {
+            return null;
+        }
+        if ($refundedAtProviderMinor !== null && $refundedAtProviderMinor - ($order->getTotal()->minor - $left) <= 0) {
             return null;
         }
 
-        $key = Refund::PROVIDER_KEY_PREFIX . $payment->getId();
-        $refund = $this->refunds->reserve($order, $key, fn (array $earlier): Refund => $this->newRefund($order, $payment, $earlier, null, $key));
+        // The provider's running total names the refund, so the same report recorded twice is one refund.
+        $key = Refund::PROVIDER_KEY_PREFIX . $payment->getId() . ($refundedAtProviderMinor === null ? '' : ':' . $refundedAtProviderMinor);
+        try {
+            $refund = $this->refunds->reserve($order, $key, function (array $earlier) use ($order, $payment, $key, $refundedAtProviderMinor): Refund {
+                $unknown = $refundedAtProviderMinor === null
+                    ? RefundCalculator::leftMinor($order, $earlier)
+                    : $refundedAtProviderMinor - ($order->getTotal()->minor - RefundCalculator::leftMinor($order, $earlier));
+                $plan = RefundCalculator::planAmount($order, $earlier, $unknown);
+
+                return new Refund(Order::of($order), SubmissionPayment::of($payment), \count($earlier) + 1, $key, $plan->amount->minor, $plan->lines, $this->clock->now());
+            });
+        } catch (RefundNotPossible) {
+            // Another request recorded the same money between the check and the lock.
+            return null;
+        }
         $this->settle($refund, RefundStatus::Refunded, null);
 
         return $refund;

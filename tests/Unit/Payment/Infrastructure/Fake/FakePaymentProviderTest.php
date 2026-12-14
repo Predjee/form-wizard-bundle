@@ -46,7 +46,7 @@ final class FakePaymentProviderTest extends TestCase
 
     public function testUnknownTransactionIsOpen(): void
     {
-        self::assertSame(PaymentStatus::Open, $this->provider()->fetchStatus('fake_unknown'));
+        self::assertSame(PaymentStatus::Open, $this->provider()->fetchPayment('fake_unknown')->status);
     }
 
     public function testChosenOutcomeIsReturnedAsStatus(): void
@@ -55,8 +55,8 @@ final class FakePaymentProviderTest extends TestCase
         $provider->choose('fake_a', PaymentStatus::Completed);
         $provider->choose('fake_b', PaymentStatus::Failed);
 
-        self::assertSame(PaymentStatus::Completed, $provider->fetchStatus('fake_a'));
-        self::assertSame(PaymentStatus::Failed, $provider->fetchStatus('fake_b'));
+        self::assertSame(PaymentStatus::Completed, $provider->fetchPayment('fake_a')->status);
+        self::assertSame(PaymentStatus::Failed, $provider->fetchPayment('fake_b')->status);
     }
 
     private function provider(): FakePaymentProvider

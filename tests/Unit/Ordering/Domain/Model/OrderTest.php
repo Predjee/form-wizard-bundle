@@ -63,4 +63,20 @@ final class OrderTest extends TestCase
             new OrderLine(1, OrderLineKind::Discount, 'Discount', 1, -250, true, -250, 0, -250, sourceOption: 'CODE'),
         ], new \DateTimeImmutable());
     }
+
+    public function testAChargebackEndsAPaidOrEvenARefundedOrder(): void
+    {
+        $order = $this->order();
+        $at = new \DateTimeImmutable('2026-12-14 09:00');
+
+        self::assertFalse($order->followPayment(PaymentStatus::ChargedBack, true, $at));
+        self::assertSame(OrderState::Placed, $order->getState());
+
+        $order->followPayment(PaymentStatus::Completed, true, $at);
+        $order->followRefunds(750, $at);
+        self::assertTrue($order->followPayment(PaymentStatus::ChargedBack, true, $at));
+        self::assertSame(OrderState::ChargedBack, $order->getState());
+        self::assertSame($at, $order->getChargedBackAt());
+        self::assertFalse($order->getState()->hasRefundableMoney());
+    }
 }

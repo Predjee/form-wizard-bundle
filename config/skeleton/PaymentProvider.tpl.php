@@ -6,7 +6,7 @@ namespace <?= $namespace ?>;
 
 use Yiggle\Hive\Payment\Application\AsPaymentProvider;
 use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
-use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Payment\Application\ProviderPayment;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 
 #[AsPaymentProvider(self::ALIAS)]
@@ -33,11 +33,12 @@ final class <?= $class_name ?> implements PaymentProviderInterface
     }
 
     /**
-     * Fetch the current status from the provider. Throw on API errors: the webhook then answers
-     * 500 and the provider retries, instead of a paid submission being marked as failed.
+     * Fetch the payment from the provider: its status, and in minor units how much of it was refunded and charged
+     * back in total. Throw on API errors: the webhook then answers 500 and the provider retries, instead of a paid
+     * submission being marked as failed.
      */
-    public function fetchStatus(string $transactionId): PaymentStatus
+    public function fetchPayment(string $transactionId): ProviderPayment
     {
-        throw new \LogicException(sprintf('Fetch the status of payment "%s".', $transactionId));
+        throw new \LogicException(sprintf('Fetch payment "%s" and return a ProviderPayment with its PaymentStatus and the refunded and charged-back minor amounts.', $transactionId));
     }
 }

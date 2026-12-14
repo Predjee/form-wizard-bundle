@@ -172,11 +172,12 @@ final class Invoice implements InvoiceInterface
             $line = self::line($orderLine);
             $quantity = $refunded['quantity'];
             $gross = $refunded['grossMinor'];
-            // A unit price that does not divide evenly would not add up to the line, so the line becomes one unit.
-            $even = $gross % $quantity === 0;
+            // A unit price that does not divide evenly would not add up to the line, so the line becomes one unit; so
+            // does a refund of an amount, which sends no units back.
+            $even = $quantity > 0 && $gross % $quantity === 0;
             $lines[] = [
                 ...$line,
-                'label' => $even ? $line['label'] : $quantity . ' × ' . $line['label'],
+                'label' => $even || $quantity === 0 ? $line['label'] : $quantity . ' × ' . $line['label'],
                 'quantity' => $even ? $quantity : 1,
                 'unitPriceMinor' => -($even ? intdiv($gross, $quantity) : $gross),
                 'unitPriceIncludesTax' => true,

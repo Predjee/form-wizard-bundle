@@ -46,6 +46,9 @@ final class Order implements OrderInterface
     #[ORM\Column(name: 'refunded_at', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $refundedAt = null;
 
+    #[ORM\Column(name: 'charged_back_at', type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $chargedBackAt = null;
+
     /**
      * @var Collection<int, OrderLine>
      */
@@ -154,6 +157,11 @@ final class Order implements OrderInterface
         return $this->refundedAt;
     }
 
+    public function getChargedBackAt(): ?\DateTimeImmutable
+    {
+        return $this->chargedBackAt;
+    }
+
     /**
      * @return list<OrderLine> in receipt order
      */
@@ -164,7 +172,8 @@ final class Order implements OrderInterface
 
     /**
      * A completed payment pays the order, also after an earlier attempt cancelled it: the customer may retry.
-     * A failed, expired or cancelled latest attempt cancels an order that is not paid.
+     * A failed, expired or cancelled latest attempt cancels an order that is not paid. A chargeback ends a paid order,
+     * also a partially or fully refunded one.
      *
      * @return bool whether the state changed
      *
@@ -172,6 +181,14 @@ final class Order implements OrderInterface
      */
     public function followPayment(PaymentStatus $status, bool $latestAttempt, \DateTimeImmutable $at): bool
     {
+        $wasPaid = \in_array($this->state, [OrderState::Paid, OrderState::PartiallyRefunded, OrderState::Refunded], true);
+        if ($status === PaymentStatus::ChargedBack && $wasPaid) {
+            $this->state = OrderState::ChargedBack;
+            $this->chargedBackAt = $at;
+
+            return true;
+        }
+
         if ($status === PaymentStatus::Completed && \in_array($this->state, [OrderState::Placed, OrderState::Cancelled], true)) {
             $this->state = OrderState::Paid;
             $this->paidAt = $at;

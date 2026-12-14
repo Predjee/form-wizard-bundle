@@ -15,6 +15,7 @@ use Yiggle\Hive\Ordering\Domain\Event\OrderPaidEvent;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Payment\Application\Mail\PaymentMailTypes;
+use Yiggle\Hive\Payment\Domain\Event\PaymentChargedBackEvent;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
@@ -27,7 +28,8 @@ use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
  * Brings a payment up to date with its provider and applies what follows from the change: the submission completes,
- * the order follows, holds are released and the failed-payment mail is sent.
+ * the order follows, holds are released and the failed-payment mail is sent. Money that went back at the provider,
+ * by a refund or a chargeback, is recorded as well.
  *
  * @internal
  */
@@ -69,13 +71,13 @@ final readonly class PaymentStatusProcessor
             throw new PaymentProviderMismatch('The webhook provider does not match the payment provider.');
         }
 
-        $provider = $this->registry->get($providerAlias);
-        $newStatus = $provider->fetchStatus($transactionId);
+        $reported = $this->registry->get($providerAlias)->fetchPayment($transactionId);
+        $newStatus = $reported->effectiveStatus();
         $oldStatus = $payment->getStatus();
 
         if ($newStatus === $oldStatus || ! $oldStatus->canTransitionTo($newStatus)) {
-            // The provider also calls the webhook when a refund of a paid payment changes.
-            $this->syncRefunds($payment);
+            // The provider also calls the webhook when money of a paid payment goes back.
+            $this->followMoney($payment, $reported);
 
             return $oldStatus;
         }
@@ -84,8 +86,8 @@ final readonly class PaymentStatusProcessor
         if (! $this->payments->claimTransition($payment, $oldStatus, $newStatus)) {
             return $newStatus;
         }
-        $payment->transitionTo($newStatus);
-        $this->apply($payment, $oldStatus, $newStatus);
+        $payment->transitionTo($newStatus, $this->clock->now());
+        $this->apply($payment, $oldStatus, $newStatus, $reported);
 
         return $newStatus;
     }
@@ -109,9 +111,17 @@ final readonly class PaymentStatusProcessor
         return $this->processByTransactionId($payment->getProvider(), $transactionId);
     }
 
-    private function apply(SubmissionPaymentInterface $payment, PaymentStatus $oldStatus, PaymentStatus $newStatus): void
+    private function apply(SubmissionPaymentInterface $payment, PaymentStatus $oldStatus, PaymentStatus $newStatus, ProviderPayment $reported): void
     {
         $submission = $payment->getSubmission();
+        $chargedBack = $newStatus === PaymentStatus::ChargedBack;
+        if ($chargedBack) {
+            $payment->recordChargeback($reported->chargedBackMinor, $this->clock->now());
+            // Someone has to settle a chargeback, so it shows under "To do" again.
+            if ($submission->getForm()->followsUpSubmissions()) {
+                $submission->markUnhandled();
+            }
+        }
         // A cancelled submission stays cancelled, even when an old attempt is paid after all.
         $completes = $newStatus === PaymentStatus::Completed && ! $submission->getStatus()->isFinal();
         if ($completes) {
@@ -128,6 +138,9 @@ final readonly class PaymentStatusProcessor
         }
         if ($order !== null && $newStatus === PaymentStatus::Refunded) {
             $this->refunds?->recordProviderRefund($order, $payment);
+        }
+        if ($chargedBack) {
+            $this->events->dispatch(new PaymentChargedBackEvent($submission, $payment));
         }
         if ($completes) {
             $this->complete($submission);
@@ -155,14 +168,32 @@ final readonly class PaymentStatusProcessor
         }
     }
 
-    private function syncRefunds(SubmissionPaymentInterface $payment): void
+    /**
+     * A paid payment keeps its status while part of it is refunded at the provider, and a charged-back one while the
+     * bank takes more of it.
+     */
+    private function followMoney(SubmissionPaymentInterface $payment, ProviderPayment $reported): void
     {
-        if ($this->refunds === null || $payment->getStatus() !== PaymentStatus::Completed) {
+        $status = $payment->getStatus();
+        if ($status === PaymentStatus::ChargedBack) {
+            if ($payment->recordChargeback($reported->chargedBackMinor, $this->clock->now())) {
+                $this->submissions->save($payment->getSubmission());
+            }
+
+            return;
+        }
+        if ($this->refunds === null || $status !== PaymentStatus::Completed) {
             return;
         }
         $order = $this->orders?->findBySubmission($payment->getSubmission());
-        if ($order !== null) {
-            $this->refunds->sync($order);
+        if ($order === null) {
+            return;
         }
+        if ($reported->refundedMinor > 0) {
+            $this->refunds->recordProviderRefund($order, $payment, $reported->refundedMinor);
+
+            return;
+        }
+        $this->refunds->sync($order);
     }
 }

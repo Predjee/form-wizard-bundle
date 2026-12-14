@@ -20,6 +20,19 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **The EU threshold and the registrations outside the EU** are asked once the shop or a form sells abroad.
 - **Upgrade:** the answers most forms gave become the shop's, a form that differs keeps its own, and what a form sold
   moves onto its price fields, so every price keeps its VAT.
+- **Payment providers report money, not only a status.** `PaymentProviderInterface::fetchStatus()` becomes
+  `fetchPayment()` and returns a `ProviderPayment` with the status and the amounts refunded and charged back.
+
+#### Added
+
+- **Chargebacks.** A payment the customer's bank takes back becomes *Charged back*, and so does its order. The inbox
+  has a *Charged back* view, the person shows under *To do* again, webhooks carry `paymentStatus` `charged_back`, and
+  `PaymentChargedBackEvent` is dispatched. The customer gets no mail.
+
+#### Fixed
+
+- **A partial refund made in the payment provider's dashboard** is recorded: the order becomes *Partly refunded* and
+  a credit note is created for that amount. Before, only a full refund made there was picked up.
 
 ## [0.6.0] - 2026-12-12
 

@@ -620,6 +620,7 @@ yiggle_hive:
         to_do: 'To do'
         awaiting_payment: 'Awaiting payment'
         refunded: Refunded
+        charged_back: 'Charged back'
         cancelled: Cancelled
       not_handled: 'Not handled yet'
       over_limit: 'Over the limit'
@@ -643,6 +644,7 @@ yiggle_hive:
           to_do: 'Nothing left to do.'
           awaiting_payment: 'Nobody is awaiting payment.'
           refunded: 'Nobody has been refunded.'
+          charged_back: 'No payment has been charged back.'
           cancelled: 'Nobody has been cancelled.'
           other: 'Nobody matches this filter.'
       delete:
@@ -700,6 +702,7 @@ yiggle_hive:
           awaiting_payment: 'Started paying, not finished. A reminder goes out after %hours% hours.'
           payment_failed: 'The payment failed.'
           payment_stopped: 'Started paying, but the payment was cancelled or has expired.'
+          payment_charged_back: 'The customer''s bank took this payment back (a chargeback). Contact the customer or your payment provider.'
           refund_pending: '%amount% is on its way to the customer.'
         timeline: History
         handling: Handling
@@ -1186,12 +1189,14 @@ yiggle_hive:
       failed: Failed
       expired: Expired
       refunded: Refunded
+      charged_back: 'Charged back'
     order:
       placed: Placed
       paid: Paid
       cancelled: Cancelled
       partially_refunded: 'Partly refunded'
       refunded: Refunded
+      charged_back: 'Charged back'
     invoice:
       search_resource: 'Invoices and credit notes'
       issued: Issued

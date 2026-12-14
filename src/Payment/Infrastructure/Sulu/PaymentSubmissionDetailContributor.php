@@ -125,6 +125,7 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
             PaymentStatus::Open, PaymentStatus::Pending => $this->awaitingPaymentNotice($submission, $locale),
             PaymentStatus::Failed => SubmissionDetailSection::notice(NoticeTone::Problem, $this->trans('notice.payment_failed', [], $locale)),
             PaymentStatus::Cancelled, PaymentStatus::Expired => SubmissionDetailSection::notice(NoticeTone::Problem, $this->trans('notice.payment_stopped', [], $locale)),
+            PaymentStatus::ChargedBack => SubmissionDetailSection::notice(NoticeTone::Problem, $this->trans('notice.payment_charged_back', [], $locale)),
             PaymentStatus::Completed, PaymentStatus::Refunded => null,
         };
     }

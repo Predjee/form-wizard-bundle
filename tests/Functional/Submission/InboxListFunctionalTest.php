@@ -31,9 +31,10 @@ final class InboxListFunctionalTest extends FunctionalTestCase
             'to_do' => 3,
             'awaiting_payment' => 1,
             'refunded' => 1,
+            'charged_back' => 0,
             'cancelled' => 0,
         ], $this->counts());
-        self::assertSame(['Everything', 'To do', 'Awaiting payment', 'Refunded', 'Cancelled'], array_column($this->json()['counts'], 'label'));
+        self::assertSame(['Everything', 'To do', 'Awaiting payment', 'Refunded', 'Charged back', 'Cancelled'], array_column($this->json()['counts'], 'label'));
         self::assertFalse($this->json()['form']['published']);
     }
 
@@ -63,6 +64,7 @@ final class InboxListFunctionalTest extends FunctionalTestCase
             'to_do' => 1,
             'awaiting_payment' => 0,
             'refunded' => 1,
+            'charged_back' => 0,
             'cancelled' => 0,
         ], $this->counts());
     }
@@ -128,7 +130,7 @@ final class InboxListFunctionalTest extends FunctionalTestCase
         $this->client->request('GET', '/admin/api/hive/forms/poll/submissions?chip=to_do');
         self::assertResponseIsSuccessful();
         self::assertFalse($this->json()['form']['followUp']);
-        self::assertSame(['all', 'awaiting_payment', 'refunded', 'cancelled'], array_keys($this->counts()));
+        self::assertSame(['all', 'awaiting_payment', 'refunded', 'charged_back', 'cancelled'], array_keys($this->counts()));
         self::assertSame(['vote'], $this->ids());
 
         $this->client->request('GET', '/admin/api/hive/forms/poll/submissions?filter[handled]=false');

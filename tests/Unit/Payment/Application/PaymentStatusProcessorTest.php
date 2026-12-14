@@ -23,6 +23,7 @@ use Yiggle\Hive\Payment\Application\Mail\PaymentMailTypes;
 use Yiggle\Hive\Payment\Application\PaymentProviderMismatch;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Application\PaymentStatusProcessor;
+use Yiggle\Hive\Payment\Domain\Event\PaymentChargedBackEvent;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
@@ -65,8 +66,9 @@ final class PaymentStatusProcessorTest extends TestCase
         $events = $this->createMock(EventDispatcherInterface::class);
         $bus = $this->createMock(MessageBusInterface::class);
         $completed = $allowed && $from !== PaymentStatus::Completed && $to === PaymentStatus::Completed;
-        $events->expects($completed ? self::once() : self::never())->method('dispatch')
-            ->with(self::isInstanceOf(SubmissionCompletedEvent::class));
+        $chargedBack = $allowed && $from !== $to && $to === PaymentStatus::ChargedBack;
+        $events->expects($completed || $chargedBack ? self::once() : self::never())->method('dispatch')
+            ->with(self::isInstanceOf($chargedBack ? PaymentChargedBackEvent::class : SubmissionCompletedEvent::class));
         $bus->expects($completed ? self::once() : self::never())->method('dispatch')
             ->with(self::isInstanceOf(ProcessSubmission::class))
             ->willReturnCallback(static fn (object $message): Envelope => Envelope::wrap($message));
@@ -75,7 +77,7 @@ final class PaymentStatusProcessorTest extends TestCase
         $expected = $allowed ? $to : $from;
         self::assertSame($expected, $processor->processByTransactionId('test', 'tr_123'));
         self::assertSame($expected, $payment->getStatus());
-        self::assertSame($expected === PaymentStatus::Completed || $from === PaymentStatus::Completed || $from === PaymentStatus::Refunded ? SubmissionStatus::Completed : SubmissionStatus::AwaitingPayment, $submission->getStatus());
+        self::assertSame($expected === PaymentStatus::Completed || \in_array($from, [PaymentStatus::Completed, PaymentStatus::Refunded, PaymentStatus::ChargedBack], true) ? SubmissionStatus::Completed : SubmissionStatus::AwaitingPayment, $submission->getStatus());
     }
 
     public function testProviderMismatchDoesNotContactProviderOrChangeSubmission(): void
@@ -271,11 +273,12 @@ final class PaymentStatusProcessorTest extends TestCase
         $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test');
         $payment->recordCheckout('tr_123');
         $this->payments->add($payment);
-        if ($status === PaymentStatus::Refunded) {
+        $paid = \in_array($status, [PaymentStatus::Completed, PaymentStatus::Refunded, PaymentStatus::ChargedBack], true);
+        if ($paid) {
             $payment->transitionTo(PaymentStatus::Completed);
         }
-        $payment->transitionTo($status);
-        \in_array($status, [PaymentStatus::Completed, PaymentStatus::Refunded], true) ? $submission->complete() : $submission->awaitPayment();
+        $status === PaymentStatus::ChargedBack ? $payment->recordChargeback(1000, new \DateTimeImmutable()) : $payment->transitionTo($status);
+        $paid ? $submission->complete() : $submission->awaitPayment();
 
         return $payment;
     }

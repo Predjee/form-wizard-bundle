@@ -620,6 +620,7 @@ yiggle_hive:
         to_do: 'Nog te doen'
         awaiting_payment: 'Wacht op betaling'
         refunded: Terugbetaald
+        charged_back: Teruggeboekt
         cancelled: Geannuleerd
       not_handled: 'Nog niet afgehandeld'
       over_limit: 'Boven het maximum'
@@ -643,6 +644,7 @@ yiggle_hive:
           to_do: 'Er is niets meer te doen.'
           awaiting_payment: 'Niemand wacht op betaling.'
           refunded: 'Niemand is terugbetaald.'
+          charged_back: 'Geen betaling is teruggeboekt.'
           cancelled: 'Niemand is geannuleerd.'
           other: 'Niemand past bij dit filter.'
       delete:
@@ -700,6 +702,7 @@ yiggle_hive:
           awaiting_payment: 'Begonnen met betalen, niet afgerond. Na %hours% uur gaat er een herinnering uit.'
           payment_failed: 'De betaling is mislukt.'
           payment_stopped: 'Begonnen met betalen, maar de betaling is afgebroken of verlopen.'
+          payment_charged_back: 'De bank van de klant heeft deze betaling teruggeboekt (een chargeback). Neem contact op met de klant of je betaalprovider.'
           refund_pending: '%amount% is onderweg naar de klant.'
         timeline: Geschiedenis
         handling: Afhandeling
@@ -1186,12 +1189,14 @@ yiggle_hive:
       failed: Mislukt
       expired: Verlopen
       refunded: Terugbetaald
+      charged_back: Teruggeboekt
     order:
       placed: Geplaatst
       paid: Betaald
       cancelled: Geannuleerd
       partially_refunded: 'Deels terugbetaald'
       refunded: Terugbetaald
+      charged_back: Teruggeboekt
     invoice:
       search_resource: 'Facturen en creditnota''s'
       issued: Verstuurd

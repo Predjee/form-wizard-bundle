@@ -67,4 +67,22 @@ final class SubmissionPaymentTest extends TestCase
         self::assertNotNull($completedAt);
         self::assertSame($completedAt, $submission->getCompletedAt());
     }
+
+    public function testAChargebackOnlyGrowsAndNeedsAPaidPayment(): void
+    {
+        $payment = new SubmissionPayment(new Submission(new \Yiggle\Hive\Form\Domain\Model\Form(), 's'), 1000, 'EUR', 'test');
+        $at = new \DateTimeImmutable('2026-12-14 09:00');
+        $payment->transitionTo(PaymentStatus::Completed);
+
+        self::assertTrue($payment->recordChargeback(400, $at));
+        self::assertFalse($payment->recordChargeback(400, new \DateTimeImmutable()));
+        self::assertTrue($payment->recordChargeback(1000, new \DateTimeImmutable()));
+        self::assertSame(PaymentStatus::ChargedBack, $payment->getStatus());
+        self::assertSame(1000, $payment->getChargedBackMinor());
+        self::assertSame($at, $payment->getChargedBackAt());
+
+        $open = new SubmissionPayment(new Submission(new \Yiggle\Hive\Form\Domain\Model\Form(), 't'), 1000, 'EUR', 'test');
+        $this->expectException(\LogicException::class);
+        $open->recordChargeback(100, $at);
+    }
 }

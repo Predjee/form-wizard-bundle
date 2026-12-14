@@ -19,6 +19,11 @@ enum OrderState: string
     case Refunded = 'refunded';
 
     /**
+     * The customer's bank took the payment back; the seller settles it with the customer or the provider.
+     */
+    case ChargedBack = 'charged_back';
+
+    /**
      * Whether money was received for the order and part of it is still with the seller.
      */
     public function hasRefundableMoney(): bool

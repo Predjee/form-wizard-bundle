@@ -101,7 +101,7 @@ Test the status mapping and the request you send with Symfony's `MockHttpClient`
 $client = new MockHttpClient(new MockResponse('{"status":"paid"}'), 'https://api.acme.test');
 $provider = new AcmePayProvider($client, $urlGenerator, $returnUrls);
 
-self::assertSame(PaymentStatus::Completed, $provider->fetchStatus('tr_123'));
+self::assertSame(PaymentStatus::Completed, $provider->fetchPayment('tr_123')->status);
 ```
 
 For the whole flow (redirect, webhook, return page), enable the fake provider in the test or dev environment, see

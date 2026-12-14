@@ -163,8 +163,11 @@ stateDiagram-v2
     failed --> open: Retry payment
     expired --> open: Retry payment
     completed --> refunded: full refund
+    completed --> charged_back: bank takes it back
+    refunded --> charged_back: bank takes it back
     completed --> [*]
     refunded --> [*]
+    charged_back --> [*]
 ```
 
 | Status | The visitor sees | What happens |
@@ -173,6 +176,7 @@ stateDiagram-v2
 | `completed` | Success screen | Submission completed, confirmation sent, webhooks fired. |
 | `cancelled`, `failed`, `expired` | Failure screen with **Retry payment** | The same submission gets a new payment attempt. |
 | `refunded` | Refund message | Only full refunds; a partial refund keeps `completed`. |
+| `charged_back` | Success screen | The customer's bank took the money back (a chargeback). The order becomes *Charged back*, the person shows under *To do* again; the customer gets no mail. |
 
 The bundle never trusts the browser: it asks the provider for the status. Every attempt stays visible in the
 submission's history.

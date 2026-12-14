@@ -48,6 +48,14 @@ final class SubmissionPayment implements SubmissionPaymentInterface
     #[ORM\Column(name: 'refunded_at', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $refundedAt = null;
 
+    #[ORM\Column(name: 'charged_back_cents', type: 'integer', options: [
+        'default' => 0,
+    ])]
+    private int $chargedBackMinor = 0;
+
+    #[ORM\Column(name: 'charged_back_at', type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $chargedBackAt = null;
+
     public function __construct(
         #[ORM\ManyToOne(targetEntity: Submission::class)]
         #[ORM\JoinColumn(name: 'submission_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
@@ -124,7 +132,7 @@ final class SubmissionPayment implements SubmissionPaymentInterface
     }
 
     /**
-     * Applies the `PaymentStatus` transition rules and stamps paid/refunded moments.
+     * Applies the `PaymentStatus` transition rules and stamps paid/refunded/charged-back moments.
      *
      * @return bool whether the status changed
      */
@@ -141,6 +149,9 @@ final class SubmissionPayment implements SubmissionPaymentInterface
         }
         if ($status === PaymentStatus::Refunded) {
             $this->refundedAt ??= $at;
+        }
+        if ($status === PaymentStatus::ChargedBack) {
+            $this->chargedBackAt ??= $at;
         }
 
         return true;
@@ -176,5 +187,34 @@ final class SubmissionPayment implements SubmissionPaymentInterface
     public function getRefundedAt(): ?\DateTimeImmutable
     {
         return $this->refundedAt;
+    }
+
+    public function getChargedBackMinor(): int
+    {
+        return $this->chargedBackMinor;
+    }
+
+    public function getChargedBackAt(): ?\DateTimeImmutable
+    {
+        return $this->chargedBackAt;
+    }
+
+    /**
+     * The bank took money of this paid payment back; the amount only grows, as the provider reports it in total.
+     *
+     * @return bool whether the payment changed
+     */
+    public function recordChargeback(int $chargedBackMinor, \DateTimeImmutable $at): bool
+    {
+        if ($chargedBackMinor <= $this->chargedBackMinor) {
+            return false;
+        }
+        if (! \in_array($this->status, [PaymentStatus::Completed, PaymentStatus::Refunded, PaymentStatus::ChargedBack], true)) {
+            throw new \LogicException('Only a paid payment can be charged back.');
+        }
+        $this->chargedBackMinor = min($chargedBackMinor, $this->amountMinor);
+        $this->transitionTo(PaymentStatus::ChargedBack, $at);
+
+        return true;
     }
 }

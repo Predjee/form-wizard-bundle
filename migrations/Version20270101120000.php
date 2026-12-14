@@ -18,6 +18,7 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
  * - Data: the shop takes the answers most forms give, and a form that gives those follows the shop. What a form sold
  *   moves onto its price fields, so every price keeps its VAT.
  * - The form's supply kind goes.
+ * - Payments and orders record a chargeback.
  *
  * @phpstan-import-type ColumnSpec from MigrationSchema
  */
@@ -43,10 +44,34 @@ final class Version20270101120000 extends AbstractMigration
             ]],
     ];
 
+    /**
+     * @var array<non-empty-string, ColumnSpec>
+     */
+    private const array PAYMENT_CHARGEBACK_COLUMNS = [
+        'charged_back_cents' => [
+            Types::INTEGER, [
+                'default' => 0,
+            ]],
+        'charged_back_at' => [
+            Types::DATETIME_IMMUTABLE, [
+                'notnull' => false,
+            ]],
+    ];
+
+    /**
+     * @var array<non-empty-string, ColumnSpec>
+     */
+    private const array ORDER_CHARGEBACK_COLUMNS = [
+        'charged_back_at' => [
+            Types::DATETIME_IMMUTABLE, [
+                'notnull' => false,
+            ]],
+    ];
+
     #[\Override]
     public function getDescription(): string
     {
-        return 'Yiggle Hive 0.7: who buys and where in the shop settings, what is sold on the price fields';
+        return 'Yiggle Hive 0.7: who buys and where in the shop settings, what is sold on the price fields, chargebacks';
     }
 
     #[\Override]
@@ -58,7 +83,8 @@ final class Version20270101120000 extends AbstractMigration
         $to = $this->migrateTo($schema, self::withFormCustomersOptional(MigrationSchema::withColumns($schema, 'hive_shop_settings', self::SHOP_CUSTOMERS_COLUMNS)));
         $this->customersToTheShop();
         $this->supplyKindsToPriceFields();
-        $this->migrateTo($to, self::withoutFormSupplyKind($to));
+        $to = $this->migrateTo($to, self::withoutFormSupplyKind($to));
+        $this->migrateTo($to, self::withChargebacks($to));
     }
 
     #[\Override]
@@ -99,6 +125,19 @@ final class Version20270101120000 extends AbstractMigration
                 });
             }
         })->create();
+    }
+
+    private static function withChargebacks(Schema $schema): Schema
+    {
+        if (! $schema->hasTable('hive_submission_payment') || ! $schema->hasTable('hive_orders')) {
+            return $schema;
+        }
+
+        return MigrationSchema::withColumns(
+            MigrationSchema::withColumns($schema, 'hive_submission_payment', self::PAYMENT_CHARGEBACK_COLUMNS),
+            'hive_orders',
+            self::ORDER_CHARGEBACK_COLUMNS,
+        );
     }
 
     private static function withoutFormSupplyKind(Schema $schema): Schema

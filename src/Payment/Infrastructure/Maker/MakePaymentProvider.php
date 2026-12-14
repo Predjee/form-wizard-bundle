@@ -54,7 +54,7 @@ final class MakePaymentProvider extends AbstractMaker
 
         $this->writeSuccessMessage($io);
         $io->text([
-            'Next: create the payment in <info>startPayment()</info> and map the provider status in <info>fetchStatus()</info>.',
+            'Next: create the payment in <info>startPayment()</info> and report the status and the refunded and charged-back amounts in <info>fetchPayment()</info>.',
             \sprintf('Webhooks are received on the route <info>hive_payment_webhook</info> with provider "%s".', $alias),
         ]);
     }
