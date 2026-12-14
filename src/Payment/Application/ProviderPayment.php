@@ -11,7 +11,6 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
  * chargeback the customer's bank made. Amounts are in minor units of the payment's currency.
  *
  * @api
- * @experimental
  */
 final readonly class ProviderPayment
 {

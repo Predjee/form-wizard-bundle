@@ -3,8 +3,8 @@
 > **Who is this for:** editors whose forms cost money.
 > **What you will know:** how prices, payments, VAT and discount codes work on a form.
 
-Prices, payments, discount codes and VAT are a preview until 0.7: they work and run on live sites, but may change in a
-release (see [User guide](README.md#preview-money-for-forms)). They show once `commerce.enabled` is on.
+Prices, payments, discount codes and VAT show once `commerce.enabled` is on (see
+[User guide](README.md#money-for-forms)).
 
 A form costs money as soon as it has a price: a question with a price, or a fixed amount on the **Payment** tab. There
 is no switch to turn this on or off; remove the prices and the form is free again. The total is the fixed amount plus

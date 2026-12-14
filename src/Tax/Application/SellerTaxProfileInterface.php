@@ -11,7 +11,6 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
  * an exempt organisation does not) and where else they are registered for tax.
  *
  * @api
- * @experimental
  */
 interface SellerTaxProfileInterface
 {

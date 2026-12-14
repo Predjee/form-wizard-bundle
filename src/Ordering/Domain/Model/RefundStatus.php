@@ -9,7 +9,6 @@ namespace Yiggle\Hive\Ordering\Domain\Model;
  * the same money is never sent back twice.
  *
  * @api
- * @experimental
  */
 enum RefundStatus: string
 {

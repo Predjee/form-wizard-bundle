@@ -10,7 +10,6 @@ namespace Yiggle\Hive\Ordering\Application\OrderLine;
  * the source.
  *
  * @api
- * @experimental
  */
 #[\Attribute(\Attribute::TARGET_CLASS)]
 final readonly class AsOrderLineSource

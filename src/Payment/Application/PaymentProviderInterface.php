@@ -8,7 +8,6 @@ use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 
 /**
  * @api
- * @experimental
  */
 interface PaymentProviderInterface
 {

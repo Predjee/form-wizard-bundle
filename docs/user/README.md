@@ -16,11 +16,10 @@
 | [Operating](operating.md) | Monitoring, failed messages, spam guard, troubleshooting |
 | [Upgrading](upgrading.md) | Where to find the upgrade steps for your version |
 
-## Preview: money for forms
+## Money for forms
 
 Prices, payments, discount codes, VAT, invoices and refunds are switched on with `commerce.enabled`
-([Configuration](configuration.md#payments)). They work and run on live sites, but are experimental until 0.7: their
-settings and PHP contract may still change in a release, with the steps in [UPGRADE](../../UPGRADE.md).
+([Configuration](configuration.md#payments)). They are off by default; a form without prices is a plain form.
 
 | Page | Covers |
 |------|--------|

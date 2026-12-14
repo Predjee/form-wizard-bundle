@@ -177,5 +177,5 @@ vendor/bin/phpunit tests/HiveForm/FieldType
 | Do something when a submission is completed | [Events](extending/events.md) |
 | Send answers to another system | [Webhook keys and export columns](extending/webhook-and-export-data.md) |
 | Hold a submission until someone approves it | [Completion gates](extending/completion-gates.md) |
-| Take payments through another provider | [Payment providers](extending/payment-providers.md) (preview) |
+| Take payments through another provider | [Payment providers](extending/payment-providers.md) |
 | See every extension point | [Extending](extending/README.md) |

@@ -12,7 +12,6 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  * order are stored; the amount is `$payment->getChargedBackMinor()`. The customer gets no mail.
  *
  * @api
- * @experimental
  */
 final readonly class PaymentChargedBackEvent
 {

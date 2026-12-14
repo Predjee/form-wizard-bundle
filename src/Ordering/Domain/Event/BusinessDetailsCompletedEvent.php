@@ -9,7 +9,6 @@ namespace Yiggle\Hive\Ordering\Domain\Event;
  * synchronously, before the settings are stored.
  *
  * @api
- * @experimental
  */
 final readonly class BusinessDetailsCompletedEvent
 {

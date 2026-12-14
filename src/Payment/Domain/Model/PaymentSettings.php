@@ -14,7 +14,6 @@ use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
  * invoice is sent, and who buys from where when that differs from the shop settings.
  *
  * @api
- * @experimental
  */
 #[ORM\Embeddable]
 final class PaymentSettings

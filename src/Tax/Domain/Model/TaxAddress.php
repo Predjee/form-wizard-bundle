@@ -9,7 +9,6 @@ namespace Yiggle\Hive\Tax\Domain\Model;
  * after the hyphen (`CA` for `US-CA`) and the postal code, each as the customer gave it.
  *
  * @api
- * @experimental
  */
 final readonly class TaxAddress
 {

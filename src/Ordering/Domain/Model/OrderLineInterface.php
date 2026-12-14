@@ -12,7 +12,6 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
  * bundle implements this interface, so a minor release may add methods.
  *
  * @api
- * @experimental
  * @use-only
  */
 interface OrderLineInterface

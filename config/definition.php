@@ -305,7 +305,7 @@ return static function (DefinitionConfigurator $definition): void {
         ->end()
         ->end()
         ->arrayNode('commerce')
-        ->info('Prices, payments, discount codes and VAT: experimental until 0.7, so their contract may still change.')
+        ->info('Prices, payments, discount codes and VAT for forms.')
         ->addDefaultsIfNotSet()
         ->children()
         ->booleanNode('enabled')

@@ -28,11 +28,6 @@ final class PublicApiTest extends TestCase
      *
      * @var array<string, string|null> glob pattern => heading where checking stops
      */
-    /**
-     * Contexts whose contract may still change at any release.
-     */
-    private const array EXPERIMENTAL_CONTEXTS = ['Pricing', 'Discount', 'Tax', 'Payment', 'Ordering'];
-
     private const array HOST_DOCS = [
         'docs/developer/extending/*.md' => null,
         'docs/developer/reference.md' => null,
@@ -143,25 +138,6 @@ final class PublicApiTest extends TestCase
         }
 
         self::assertSame([], array_values(array_unique($leaks)), 'A stable @api type must not expose @experimental types.');
-    }
-
-    public function testApiTypesOfExperimentalContextsAreMarkedExperimental(): void
-    {
-        $unmarked = [];
-        $misplaced = [];
-        foreach (self::apiTypes() as $class => $reflection) {
-            $marked = self::hasTag((string) $reflection->getDocComment(), 'experimental');
-            $inExperimentalContext = \in_array(explode('\\', substr($class, \strlen(self::NAMESPACE)))[0], self::EXPERIMENTAL_CONTEXTS, true);
-            if ($inExperimentalContext && ! $marked) {
-                $unmarked[] = $class;
-            }
-            if (! $inExperimentalContext && $marked) {
-                $misplaced[] = $class;
-            }
-        }
-
-        self::assertSame([], $unmarked, 'Mark the @api types of an experimental context @experimental.');
-        self::assertSame([], $misplaced, 'Only the types of an experimental context are @experimental.');
     }
 
     /**

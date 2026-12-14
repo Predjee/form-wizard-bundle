@@ -14,7 +14,6 @@ use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
  * bundle implements this interface, so a minor release may add methods.
  *
  * @api
- * @experimental
  * @use-only
  */
 interface OrderInterface

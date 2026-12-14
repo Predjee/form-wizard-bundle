@@ -9,7 +9,6 @@ namespace Yiggle\Hive\Payment\Domain\Model;
  * this answer.
  *
  * @api
- * @experimental
  */
 enum PaymentMode: string
 {

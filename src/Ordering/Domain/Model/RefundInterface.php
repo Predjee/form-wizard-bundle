@@ -14,7 +14,6 @@ use Yiggle\Hive\Shared\Domain\Money\Money;
  * @phpstan-type RefundLine array{line: int, quantity: int, grossMinor: int, taxMinor: int}
  *
  * @api
- * @experimental
  * @use-only
  */
 interface RefundInterface

@@ -110,9 +110,7 @@ A `POST` with `Content-Type: application/json` and these headers:
   started), `invoiceNumber` and `creditNoteNumber` (the latest of each, `null` while none was issued).
   `submission.paymentStatus` is one of `open`, `pending`, `completed`, `cancelled`, `failed`, `expired`, `refunded`,
   `charged_back`.
-- New keys may be added within version 1; existing keys keep their meaning. The keys that come with payments
-  (`submission.currency`, `submission.totalMinor`, `submission.paymentStatus`, `submission.invoiceNumber`,
-  `submission.creditNoteNumber` and `receipt`) are experimental until version 0.7 of the bundle and may still change.
+- New keys may be added within version 1; existing keys keep their meaning.
 
 ### Checking the signature
 

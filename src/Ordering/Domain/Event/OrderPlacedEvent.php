@@ -11,7 +11,6 @@ use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
  * submission's created event.
  *
  * @api
- * @experimental
  */
 final readonly class OrderPlacedEvent
 {

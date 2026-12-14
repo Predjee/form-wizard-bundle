@@ -21,9 +21,9 @@ This page names internal classes so you can find your way in `src/`. Extensions 
 `src/` holds eleven bounded contexts, each a vertical slice with up to four layers (`Domain`, `Application`,
 `Infrastructure`, `UserInterface`). A context may use another context's `Domain` and `Application` layers only.
 `deptrac.php` enforces both rules ([ADR 007](../adr/007-bounded-contexts-as-vertical-slices.md),
-[ADR 031](../adr/031-contexts-after-the-commerce-split.md)). The core contexts are stable; the money contexts
-(`Pricing`, `Discount`, `Tax`, `Payment`, `Ordering`) are experimental until 0.7: off by default, their `@api` types
-also `@experimental`, and no stable `@api` type names one ([ADR 038](../adr/038-release-based-contracts.md)).
+[ADR 031](../adr/031-contexts-after-the-commerce-split.md)). Every context is stable; the money contexts
+(`Pricing`, `Discount`, `Tax`, `Payment`, `Ordering`) are off by default. A new context may start `@experimental`,
+and no stable `@api` type names one ([ADR 038](../adr/038-release-based-contracts.md)).
 
 ```mermaid
 flowchart LR

@@ -11,7 +11,6 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  * bundle's own. Only the bundle implements this interface, so a minor release may add methods.
  *
  * @api
- * @experimental
  * @use-only
  */
 interface SubmissionPaymentInterface

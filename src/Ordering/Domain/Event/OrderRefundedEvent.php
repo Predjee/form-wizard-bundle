@@ -12,7 +12,6 @@ use Yiggle\Hive\Ordering\Domain\Model\RefundInterface;
  * when the payment provider confirms it; `refundKey` identifies that refund and `refund` holds its lines and amount.
  *
  * @api
- * @experimental
  */
 final readonly class OrderRefundedEvent
 {

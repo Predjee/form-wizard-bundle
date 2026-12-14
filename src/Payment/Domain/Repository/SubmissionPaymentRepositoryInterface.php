@@ -11,7 +11,6 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  * Payment attempts of submissions. The submission does not know its payments; the money contexts look them up here.
  *
  * @api
- * @experimental
  * @use-only
  */
 interface SubmissionPaymentRepositoryInterface

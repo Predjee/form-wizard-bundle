@@ -9,7 +9,6 @@ namespace Yiggle\Hive\Tax\Domain\Model;
  * known to that register, or not checked because the register could not answer when the order was placed.
  *
  * @api
- * @experimental
  */
 enum TaxIdCheck: string
 {

@@ -6,7 +6,6 @@ namespace Yiggle\Hive\Payment\Domain\Model;
 
 /**
  * @api
- * @experimental
  */
 enum PaymentStatus: string
 {

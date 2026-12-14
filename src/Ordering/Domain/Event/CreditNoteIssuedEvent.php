@@ -10,7 +10,6 @@ use Yiggle\Hive\Ordering\Domain\Model\InvoiceInterface;
  * A credit note was issued for a refunded invoice. Dispatched synchronously once per credit note, after it is stored.
  *
  * @api
- * @experimental
  */
 final readonly class CreditNoteIssuedEvent
 {

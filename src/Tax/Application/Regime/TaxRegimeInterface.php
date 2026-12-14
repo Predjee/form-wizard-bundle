@@ -14,7 +14,6 @@ use Yiggle\Hive\Tax\Domain\Model\TaxAddress;
  * `#[AsTaxRegime('alias')]`; called on the server only, with input that passed validation.
  *
  * @api
- * @experimental
  */
 interface TaxRegimeInterface
 {

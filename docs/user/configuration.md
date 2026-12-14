@@ -161,7 +161,7 @@ before anything is stored.
 
 | Option | Default | Change it when |
 |--------|---------|----------------|
-| `commerce.enabled` | `false` | Your forms have prices or take payments. `true` adds price fields, payments, discount codes and VAT to the bundle and the admin. They are experimental until 0.7: they work, but their PHP contract may still change in a release. `yiggle:hive:check` reports forms that took payments while it is off. |
+| `commerce.enabled` | `false` | Your forms have prices or take payments. `true` adds price fields, payments, discount codes and VAT to the bundle and the admin. `yiggle:hive:check` reports forms that took payments while it is off. |
 | `commerce.discount_codes.max_codes_per_run` | `10000` | Editors need more codes in one series save (up to 100 000), or a smaller limit keeps saves short. |
 | `commerce.tax_rate_check.enabled` | `false` | You want a weekly comparison of your VAT rates with the official rates of the European Commission. It sends the member state codes and dates to the Commission's Taxes in Europe Database and only reports differences in the shop settings; it never changes a rate. |
 | `commerce.invoices.enabled` | `false` | You send invoices. `true` adds *Send an invoice?* to the *Payment* tab, the invoice numbers and payment term to the shop settings, and issues an invoice for every paid order of a form that sends one and a credit note for its refund. Invoices already issued stay readable while it is off. |

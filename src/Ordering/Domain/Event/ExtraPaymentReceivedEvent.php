@@ -13,7 +13,6 @@ use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
  * the payment and its order are stored.
  *
  * @api
- * @experimental
  */
 final readonly class ExtraPaymentReceivedEvent
 {

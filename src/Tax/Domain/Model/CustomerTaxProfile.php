@@ -11,7 +11,6 @@ use Doctrine\ORM\Mapping as ORM;
  * they buy as a business, the company name and tax id they gave, and how far that id was checked.
  *
  * @api
- * @experimental
  */
 #[ORM\Embeddable]
 final readonly class CustomerTaxProfile

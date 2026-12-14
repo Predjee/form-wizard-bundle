@@ -11,6 +11,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 #### Changed
 
+- **Prices, payments, discount codes, VAT and orders are stable.** Their `@api` types are no longer
+  `@experimental` and follow semantic versioning like the forms. They stay off unless `commerce.enabled` is set.
 - **Who buys and where are answered once, in the shop settings.** *Who buys?* and *Where are your customers?* moved
   to the *Tax* section of the shop settings; every form follows them. A form that sells to other customers chooses
   *Different for this form* under *Customers* on its *Payment* tab. A seller who charges no tax sees neither.

@@ -13,7 +13,6 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  * synchronously once per attempt, so also on every retry.
  *
  * @api
- * @experimental
  */
 final readonly class PaymentInitiatedEvent
 {
