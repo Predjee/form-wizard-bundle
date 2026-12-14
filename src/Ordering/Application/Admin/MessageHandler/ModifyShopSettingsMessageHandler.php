@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Application\Admin\MessageHandler;
 
 use Psr\Clock\ClockInterface;
-use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Ordering\Application\Admin\Message\ModifyShopSettingsMessage;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingActivity;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingActivityLogInterface;

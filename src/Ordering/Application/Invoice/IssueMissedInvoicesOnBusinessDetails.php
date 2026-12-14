@@ -22,8 +22,8 @@ final readonly class IssueMissedInvoicesOnBusinessDetails
     ) {
     }
 
-    #[AsEventListener]
-    public function __invoke(BusinessDetailsCompletedEvent $event): void
+    #[AsEventListener(event: BusinessDetailsCompletedEvent::class)]
+    public function __invoke(): void
     {
         $this->bus->dispatch(new IssueMissedInvoices());
     }

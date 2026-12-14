@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Ordering;
 
+use Yiggle\Hive\Ordering\Domain\Model\Invoice;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceType;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
@@ -36,7 +37,7 @@ final class ProviderMoneyChangesFunctionalTest extends FunctionalTestCase
         self::assertTrue($refunds[0]->isMadeAtProvider());
         self::assertSame(500, $refunds[0]->getAmountMinor());
         $documents = $this->documents();
-        self::assertSame([InvoiceType::Invoice, InvoiceType::CreditNote], array_map(static fn ($invoice): InvoiceType => $invoice->getType(), $documents));
+        self::assertSame([InvoiceType::Invoice, InvoiceType::CreditNote], array_map(static fn (Invoice $invoice): InvoiceType => $invoice->getType(), $documents));
         self::assertSame(-500, $documents[1]->getTotalMinor());
     }
 

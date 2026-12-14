@@ -11,6 +11,7 @@ use Symfony\Component\EventDispatcher\EventDispatcher;
 use Yiggle\Hive\Ordering\Application\Invoice\InvoiceIssuer;
 use Yiggle\Hive\Ordering\Application\Invoice\MissedInvoices;
 use Yiggle\Hive\Ordering\Application\Refund\RefundCalculator;
+use Yiggle\Hive\Ordering\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceType;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
@@ -134,6 +135,6 @@ final class MissedInvoicesTest extends TestCase
      */
     private function typesOf(Order $order): array
     {
-        return array_map(static fn ($invoice): InvoiceType => $invoice->getType(), $this->invoices->forOrder($order));
+        return array_map(static fn (InvoiceInterface $invoice): InvoiceType => $invoice->getType(), $this->invoices->forOrder($order));
     }
 }
