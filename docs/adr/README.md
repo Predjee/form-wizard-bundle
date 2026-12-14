@@ -53,6 +53,7 @@ reopen settled questions without new arguments.
 | [040](040-own-admin-look.md) | Give the Yiggle Hive screens their own look inside Sulu's chrome | Accepted | `Shared`, admin screens |
 | [041](041-tax-facts-belong-to-seller-and-product.md) | Keep tax facts with the seller and the product, never with the form | Accepted | `Shared`, `Payment`, `Ordering`, `Tax`, `Pricing` |
 | [042](042-money-received-by-hand-pays-the-order.md) | Let an editor mark money paid in cash or by transfer as received, and invoice it like an online payment | Accepted | `Ordering`, `Payment`, `Submission` |
+| [043](043-use-a-symfony-component-where-it-solves-a-generic-problem.md) | Use a Symfony component where it solves a generic problem without taking rules out of the model | Accepted | all |
 
 ## Status legend
 

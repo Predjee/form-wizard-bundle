@@ -153,7 +153,8 @@ twice. A failing handler throws, and Messenger retries the message before it mov
 ## Payment lifecycle
 
 A submission and its payments have separate lifecycles. Every attempt is its own `SubmissionPayment` row; a
-retry adds a row, so the history of attempts and refunds stays visible.
+retry adds a row, so the history of attempts and refunds stays visible. The state rules are the bundle's own code on
+the enums and entities, not Symfony Workflow ([ADR 043](../adr/043-use-a-symfony-component-where-it-solves-a-generic-problem.md)).
 
 ```mermaid
 stateDiagram-v2
