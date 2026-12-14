@@ -60,7 +60,8 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('main .hive-order-summary', 'Ticket');
-        self::assertSelectorTextContains('main .hive-order-summary .hive-receipt-vat', 'VAT 21%');
+        self::assertSelectorTextContains('main .hive-order-summary .hive-receipt-tax-included', 'Including €1.74 VAT (21%)');
+        self::assertSelectorNotExists('main .hive-order-summary .hive-receipt-vat');
         self::assertSelectorTextContains('main .hive-order-summary .hive-receipt-total-value', '10.00');
         self::assertSelectorNotExists('main .hive-page-amount');
     }
