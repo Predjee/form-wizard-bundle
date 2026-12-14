@@ -10,6 +10,7 @@ use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
+use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
@@ -22,15 +23,17 @@ use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
  */
 final class FormPaymentSettingsRepository extends ServiceEntityRepository implements FormPaymentSettingsStoreInterface
 {
-    public function __construct(ManagerRegistry $registry)
-    {
+    public function __construct(
+        ManagerRegistry $registry,
+        private readonly PaymentProviderRegistryInterface $providers,
+    ) {
         parent::__construct($registry, FormPaymentSettings::class);
     }
 
     #[\Override]
     public function settingsFor(FormInterface $form): PaymentSettings
     {
-        return $this->entry($form)?->getSettings() ?? new PaymentSettings();
+        return $this->entry($form)?->getSettings() ?? PaymentSettings::defaultFor(array_keys($this->providers->enabled()));
     }
 
     #[\Override]

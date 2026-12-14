@@ -14,7 +14,7 @@ is only there when payments are installed and you may edit forms. It is one page
 
 With prices the tab asks **How do visitors pay?**:
 
-- **Themselves, in cash or by bank transfer** (the default). Visitors see the prices and the total, the submission
+- **Themselves, in cash or by bank transfer.** Visitors see the prices and the total, the submission
   completes at once and the inbox, export and mails show the amount. Nothing else needs setting up: no way of paying
   and no shop settings. Put `{{total}}` and your bank account in the confirmation mail to tell visitors what to
   transfer. Once the money is in, mark it as paid in the inbox (see [below](#payments-in-cash-or-by-transfer));
@@ -23,6 +23,10 @@ With prices the tab asks **How do visitors pay?**:
   *Pay through*, *Texts while paying* and *Payment mails* appear, and *Invoices* when the site sends invoices
   (`commerce.invoices.enabled`). The form can only go online once the
   chosen way of paying is ready; *Payment* is marked *Needs attention* until then.
+
+A form whose payment settings were never saved pays **online** through the site's payment provider when exactly one is
+set up, such as Mollie, and **themselves** otherwise. Once the settings are saved the form keeps its choice, also when
+a provider is added later; forms saved before 0.7 keep *themselves* until you change it.
 
 *Customers* is marked *Needs attention* while the form lacks the VAT number or country field your answers need.
 

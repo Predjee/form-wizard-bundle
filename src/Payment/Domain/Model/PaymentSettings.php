@@ -54,6 +54,22 @@ final class PaymentSettings
         $this->fixedAmount = self::amount($fixedAmount);
     }
 
+    /**
+     * The settings of a form that never chose how visitors pay: online through the provider when the installation has
+     * exactly one, offline otherwise. With several, an online default would leave the form unsaveable until the editor
+     * picks one, so they choose the mode too.
+     *
+     * @param list<string> $enabledProviders aliases of the payment providers enabled for the installation
+     */
+    public static function defaultFor(array $enabledProviders): self
+    {
+        if (\count($enabledProviders) !== 1) {
+            return new self(PaymentMode::Offline);
+        }
+
+        return new self(PaymentMode::Online, $enabledProviders[0]);
+    }
+
     public function getPaymentMode(): PaymentMode
     {
         return $this->paymentMode;

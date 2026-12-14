@@ -23,6 +23,30 @@ final class PaymentSettingsTest extends TestCase
         self::assertFalse($settings->getShowReceipt());
     }
 
+    public function testAFormThatNeverChosePaysOfflineWithoutAProvider(): void
+    {
+        $settings = PaymentSettings::defaultFor([]);
+
+        self::assertSame(PaymentMode::Offline, $settings->getPaymentMode());
+        self::assertNull($settings->getPaymentProvider());
+    }
+
+    public function testAFormThatNeverChosePaysOnlineThroughTheOnlyProvider(): void
+    {
+        $settings = PaymentSettings::defaultFor(['mollie']);
+
+        self::assertSame(PaymentMode::Online, $settings->getPaymentMode());
+        self::assertSame('mollie', $settings->getPaymentProvider());
+    }
+
+    public function testAFormThatNeverChosePaysOfflineWhenTheEditorMustPickOneOfSeveralProviders(): void
+    {
+        $settings = PaymentSettings::defaultFor(['mollie', 'stripe']);
+
+        self::assertSame(PaymentMode::Offline, $settings->getPaymentMode());
+        self::assertNull($settings->getPaymentProvider());
+    }
+
     public function testWithersReturnANewInstanceAndLeaveTheOriginalUntouched(): void
     {
         $original = new PaymentSettings();

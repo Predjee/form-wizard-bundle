@@ -35,6 +35,7 @@ use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\CustomerMailSecti
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailBrandingSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailSenderSection;
 use Yiggle\Hive\Notification\Infrastructure\Webhook\Sulu\Settings\WebhooksSection;
+use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentMailsSection;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentSection;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentTextsSection;
@@ -227,7 +228,7 @@ final class SettingsFormMetadataParityTest extends TestCase
             new PaymentMailsSection(),
             new DiscountCodesSection($payment),
             new PaymentTextsSection(),
-            new PaymentSection($payment, PaymentProfiles::charges($payment)),
+            new PaymentSection($payment, PaymentProfiles::charges($payment), $this->createStub(PaymentProviderRegistryInterface::class)),
         ];
     }
 }

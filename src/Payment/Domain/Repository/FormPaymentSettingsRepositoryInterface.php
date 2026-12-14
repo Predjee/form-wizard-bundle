@@ -16,7 +16,8 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 interface FormPaymentSettingsRepositoryInterface
 {
     /**
-     * The stored settings, or the defaults (no payment) when the form has none yet.
+     * The stored settings, or the defaults when the form has none yet: online through the payment provider when exactly
+     * one is enabled, offline otherwise.
      */
     public function settingsFor(FormInterface $form): PaymentSettings;
 }

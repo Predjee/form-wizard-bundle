@@ -22,6 +22,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **The EU threshold and the registrations outside the EU** are asked once the shop or a form sells abroad.
 - **Upgrade:** the answers most forms gave become the shop's, a form that differs keeps its own, and what a form sold
   moves onto its price fields, so every price keeps its VAT.
+- **A priced form pays online when the site has a payment provider.** A form whose payment settings were never saved
+  pays through the only enabled provider, such as Mollie, instead of in cash or by transfer; with no provider or
+  several it stays offline. A form keeps the choice it saved.
 - **Payment providers report money, not only a status.** `PaymentProviderInterface::fetchStatus()` becomes
   `fetchPayment()` and returns a `ProviderPayment` with the status and the amounts refunded and charged back.
 - **Consumers see prices including VAT.** The order summary and the confirmation mail show a consumer the total and,

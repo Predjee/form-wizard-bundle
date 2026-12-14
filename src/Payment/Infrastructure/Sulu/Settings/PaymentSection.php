@@ -12,7 +12,9 @@ use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Payment\Application\FormCharges;
+use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
+use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\PaymentProviderValuesProvider;
 
@@ -30,6 +32,7 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
     public function __construct(
         private FormPaymentSettingsStoreInterface $settings,
         private FormCharges $charges,
+        private PaymentProviderRegistryInterface $providers,
     ) {
     }
 
@@ -80,7 +83,7 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
             ->help('yiggle_hive.commerce.payment.costs_nothing');
         $section->singleSelect('paymentMode', 'yiggle_hive.commerce.payment.how')->required()
             ->visibleIf(PaymentConditions::COSTS_MONEY)
-            ->defaultValue(PaymentMode::Offline->value)
+            ->defaultValue(PaymentSettings::defaultFor(array_keys($this->providers->enabled()))->getPaymentMode()->value)
             ->cards([
                 PaymentMode::Offline->value => new SettingsChoiceCard('yiggle_hive.commerce.payment.offline', 'yiggle_hive.commerce.payment.offline_info', 'banknote'),
                 PaymentMode::Online->value => new SettingsChoiceCard('yiggle_hive.commerce.payment.online', 'yiggle_hive.commerce.payment.online_info', 'card'),
