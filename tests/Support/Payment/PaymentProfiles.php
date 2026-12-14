@@ -12,6 +12,7 @@ use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Payment\Application\FormCharges;
 use Yiggle\Hive\Payment\Application\FormPaymentProfile;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Tax\Application\DefaultSellerTaxProfile;
 use Yiggle\Hive\Tax\Application\FormSales;
 use Yiggle\Hive\Tests\Support\Ordering\InMemoryShopSettings;
 
@@ -25,7 +26,7 @@ final class PaymentProfiles
      */
     public static function of(FormPaymentSettingsRepositoryInterface $settings, PriceCalculatorInterface $prices = new NullPriceCalculator()): FormPaymentProfile
     {
-        return new FormPaymentProfile($settings, self::charges($settings, $prices), new FormSales($settings, new InMemoryShopSettings(), new OptionSourceRegistry(), new OrderLineSourceRegistry()));
+        return new FormPaymentProfile($settings, self::charges($settings, $prices), new FormSales($settings, new InMemoryShopSettings(), new OptionSourceRegistry(), new OrderLineSourceRegistry()), new DefaultSellerTaxProfile());
     }
 
     public static function charges(FormPaymentSettingsRepositoryInterface $settings, PriceCalculatorInterface $prices = new NullPriceCalculator()): FormCharges

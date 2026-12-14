@@ -77,13 +77,13 @@ final readonly class FieldMetadataFactory
             $this->mapPropertyToMetadata($fieldType, $propertyConfig, $locale);
         }
 
-        if ($priced) {
+        if ($priced && $this->payments->chargesTax()) {
             $this->settings->addVat($fieldType, $locale);
         }
 
         $roles = array_values(array_filter(
             $handler->getFieldRoles(),
-            fn (FieldRole $role): bool => ! $role->isForPayments() || $this->payments->offersPayments(),
+            fn (FieldRole $role): bool => (! $role->isForPayments() || $this->payments->offersPayments()) && (! $role->isForTax() || $this->payments->chargesTax()),
         ));
         if ($prefillable && $roles !== []) {
             $this->settings->addRole($fieldType, $roles, $locale);

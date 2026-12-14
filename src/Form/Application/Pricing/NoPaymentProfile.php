@@ -50,6 +50,12 @@ final readonly class NoPaymentProfile implements FormPaymentProfileInterface
     }
 
     #[\Override]
+    public function chargesTax(): bool
+    {
+        return false;
+    }
+
+    #[\Override]
     public function sellsToBusinesses(FormInterface $form): bool
     {
         return false;

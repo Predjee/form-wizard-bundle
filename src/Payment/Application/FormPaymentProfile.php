@@ -8,6 +8,7 @@ use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Tax\Application\FormSales;
+use Yiggle\Hive\Tax\Application\SellerTaxProfileInterface;
 
 /**
  * @internal
@@ -18,6 +19,7 @@ final readonly class FormPaymentProfile implements FormPaymentProfileInterface
         private FormPaymentSettingsRepositoryInterface $settings,
         private FormCharges $charges,
         private FormSales $sales,
+        private SellerTaxProfileInterface $seller,
     ) {
     }
 
@@ -55,6 +57,12 @@ final readonly class FormPaymentProfile implements FormPaymentProfileInterface
     public function showsReceipt(FormInterface $form): bool
     {
         return $this->settings->settingsFor($form)->getShowReceipt();
+    }
+
+    #[\Override]
+    public function chargesTax(): bool
+    {
+        return $this->seller->chargesTax();
     }
 
     #[\Override]

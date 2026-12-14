@@ -31,6 +31,14 @@ final readonly class TaxQuoter
     }
 
     /**
+     * False for a seller outside tax, such as an association that is no VAT entrepreneur: no price carries tax then.
+     */
+    public function chargesTax(): bool
+    {
+        return $this->seller->chargesTax();
+    }
+
+    /**
      * Checks the number as the kind it can change the tax of, when the sale has one.
      *
      * @param non-empty-list<SupplyKind> $sold

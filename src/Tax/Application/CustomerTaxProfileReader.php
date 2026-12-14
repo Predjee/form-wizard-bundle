@@ -40,7 +40,7 @@ final readonly class CustomerTaxProfileReader
         $taxIdAnswer = self::text($answers[FieldRole::TaxId->value] ?? null, CustomerTaxProfile::MAX_TAX_ID_LENGTH * 2);
 
         $address = $this->address($sales, $answers);
-        $taxId = $sales->buyers->includesBusinesses() && $taxIdAnswer !== null
+        $taxId = $this->taxes->chargesTax() && $sales->buyers->includesBusinesses() && $taxIdAnswer !== null
             ? $this->taxes->checkTaxId($taxIdAnswer, $sales->kinds, $address)
             : null;
         $business = match ($sales->buyers) {

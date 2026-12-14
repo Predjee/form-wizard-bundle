@@ -47,7 +47,8 @@ final class TaxIdStepTypeExtension extends AbstractTypeExtension
         if (! $step instanceof Step) {
             return;
         }
-        $name = $this->taxIdField($step);
+        // A seller outside tax has no use for the number, so it is neither checked nor able to stop the step.
+        $name = $this->taxes->chargesTax() ? $this->taxIdField($step) : null;
         if ($name === null) {
             return;
         }

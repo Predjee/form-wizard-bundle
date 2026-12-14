@@ -39,7 +39,7 @@ With prices the tab asks **How do visitors pay?**:
 
 ## Prices, VAT and currency
 
-Every price field has a **Tax rate**: *Standard rate (21%)*, *Reduced rate (9%)*, *Zero rate (0%)* or *No tax (exempt)*,
+While you charge tax (see [Shop settings](shop-settings.md)), every price field has a **Tax rate**: *Standard rate (21%)*, *Reduced rate (9%)*, *Zero rate (0%)* or *No tax (exempt)*,
 and *Prices are entered excluding tax*. *Second reduced rate* is offered once your country or your shop settings give it a
 rate (see [Shop settings](shop-settings.md#tax-rates)). You pick the rate type, not the percentage: the percentages shown are the current rates of the seller's country, and the bundle
 applies the rate in force on the day of the order. When a rate changes by law, existing price fields follow it on that

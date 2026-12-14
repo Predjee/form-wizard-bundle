@@ -44,6 +44,11 @@ interface FormPaymentProfileInterface
     public function showsReceipt(FormInterface $form): bool;
 
     /**
+     * True when the seller charges tax; a seller outside tax is never asked about it.
+     */
+    public function chargesTax(): bool;
+
+    /**
      * True when the form may sell to businesses, so prices may be entered excluding tax.
      */
     public function sellsToBusinesses(FormInterface $form): bool;

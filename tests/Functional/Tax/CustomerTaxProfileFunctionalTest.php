@@ -281,11 +281,36 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
         return html_entity_decode(strip_tags((string) $this->client->getResponse()->getContent()));
     }
 
-    private function hiveForm(Buyers $buyers, bool $checkVatNumbers = false, SupplyKind $supplyKind = SupplyKind::GoodsSent): void
+    public function testASellerOutsideTaxChargesTheEnteredPricesAndNeverChecksAVatNumber(): void
+    {
+        $this->hiveForm(Buyers::ConsumersAndBusinesses, checkVatNumbers: true, chargesTax: false);
+
+        $receipt = $this->preview([
+            'country' => 'BE',
+            'company' => 'Acme BV',
+            'vat' => 'not a VAT number',
+        ]);
+        self::assertStringNotContainsString('VAT', $receipt);
+        self::assertStringContainsString('€21.00', $receipt);
+
+        $this->post([
+            'country' => 'BE',
+            'company' => 'Acme BV',
+            'vat' => 'not a VAT number',
+        ]);
+
+        $order = $this->onlyOrder();
+        self::assertSame([[null, null, null, 1800, 0], [null, null, null, 300, 0]], self::taxes($order));
+        self::assertSame(2100, $order->getTotal()->minor);
+        self::assertSame([null, 'Acme BV'], [$order->getCustomer()->taxId, $order->getCustomer()->companyName]);
+    }
+
+    private function hiveForm(Buyers $buyers, bool $checkVatNumbers = false, SupplyKind $supplyKind = SupplyKind::GoodsSent, bool $chargesTax = true): void
     {
         $this->client->disableReboot();
         $shop = new ShopSettings();
         $shop->changeVatNumberCheck($checkVatNumbers);
+        $shop->changeTaxStatus($chargesTax);
         $shop->changeEuThreshold(true);
         $this->em->persist($shop);
         $hiveForm = new Form('tickets');

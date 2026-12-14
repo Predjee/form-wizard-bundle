@@ -60,7 +60,7 @@ final class PendingReceipt
     {
         $taxLines = [];
         foreach ($this->lines as $index => $line) {
-            if ($line instanceof TaxedLine) {
+            if ($line instanceof TaxedLine && $taxes->chargesTax()) {
                 $taxLines[] = new TaxLine(self::key($index), $line->category, $line->supplyKind, $line->minor, $line->includesTax);
             }
         }
@@ -74,7 +74,12 @@ final class PendingReceipt
 
                 continue;
             }
-            $part = VatPart::forLine($quote?->decisionFor(self::key($index)) ?? throw new \LogicException('A taxed line was not quoted.'), $line->minor, $line->includesTax);
+            if ($quote === null) {
+                $receipt->add(($line->line)(new PricedAmount($line->minor, [], $line->includesTax)));
+
+                continue;
+            }
+            $part = VatPart::forLine($quote->decisionFor(self::key($index)), $line->minor, $line->includesTax);
             $receipt->add(($line->line)(new PricedAmount($part->grossMinor, [$part], $line->includesTax)));
         }
 

@@ -39,8 +39,15 @@ such as US sales tax per state or GST in Australia, need an extension for that c
 ## Tax
 
 The switch **You charge tax** is on by default; turn it off when you use a small-business scheme (such as the
-Dutch *kleineondernemersregeling*) or are an exempt organisation. Without tax, every price is sold without tax,
-whatever its price field says; you do not need to change your forms.
+Dutch *kleineondernemersregeling*) or are an organisation outside VAT, such as many volunteer associations. Without
+tax, tax disappears from the whole shop:
+
+- a price is charged exactly as entered, and receipts, mails, the inbox and webhooks show no tax rows;
+- price fields no longer ask for a tax rate or whether prices exclude tax, and the *Tax number*, *Region* and
+  *Postal code* roles are no longer offered; a tax number field on a form is not checked and never stops a step;
+- the invoice shows no tax column, only that no tax is charged.
+
+What you set while charging tax is kept: turn the switch on again and every price field has its tax rate back.
 
 Until the shop settings are saved for the first time, the bundle sells as a Dutch seller who charges VAT. The
 questions below about the EU threshold, registrations outside the EU and checking VAT numbers only show for a seller

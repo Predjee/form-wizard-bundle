@@ -29,6 +29,10 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   the total. A form for consumers and businesses follows what the customer fills in, and the receipt switches while
   they do. Amounts and invoices are unchanged. A form for consumers only keeps *Prices are entered excluding tax*
   under *Advanced*.
+- **A seller who charges no tax is not asked or told about tax.** With *You charge tax* off, prices are charged as
+  entered without tax rows on receipts, mails, the inbox or webhooks (they used to show *VAT exempt*), price fields
+  no longer ask for a tax rate, the tax number, region and postal code roles are not offered, and a tax number is
+  neither checked nor able to stop a step. Turning tax on again restores the stored rates.
 - **One name for every tax row.** The order summary, the mails, the inbox and the invoice name tax rows the same way,
   and a seller who charges no tax shows one exempt row instead of one per category. Templates get
   `hive_tax_label()` and `hive_tax_included()`; a `receipt.vat` row in webhooks no longer carries `category`.

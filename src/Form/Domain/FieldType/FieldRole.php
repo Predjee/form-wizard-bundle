@@ -27,6 +27,17 @@ enum FieldRole: string
     }
 
     /**
+     * A role only tax reads: offered while the seller charges tax.
+     */
+    public function isForTax(): bool
+    {
+        return match ($this) {
+            self::TaxId, self::BillingRegion, self::BillingPostalCode => true,
+            self::FirstName, self::LastName, self::BillingCountry, self::CompanyName => false,
+        };
+    }
+
+    /**
      * A role only payments read, offered when the shop part is installed.
      */
     public function isForPayments(): bool

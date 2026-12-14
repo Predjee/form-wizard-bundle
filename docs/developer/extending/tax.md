@@ -27,7 +27,9 @@ its own, else the `supplyKind` key of the price field's config (`SupplyKind::CON
 builder offers no supply kind; a host that writes fields itself may set the key.
 While the receipt is calculated, every taxed price becomes a `TaxLine` and the whole sale one `TaxTransaction`:
 
-1. A seller who does not charge tax, or an `exempt` price: `exempt`, 0%, in every country.
+1. A seller who does not charge tax: no `TaxLine` at all. The line carries no tax decision, the receipt no tax row and
+   the order line no tax; a seller outside tax is not the same as an exempt sale.
+   An `exempt` price of a seller who does charge tax: `exempt`, 0%, in every country.
 2. The other lines go to the regime of the seller's country, in one call. The bundle ships two: the EU VAT regime
    (`eu_vat`) for a seller in an EU member state, which decides each line as follows, and `own_rates` for every
    other country, which charges the seller's own rate for the category to every customer (`origin`, in the seller's
