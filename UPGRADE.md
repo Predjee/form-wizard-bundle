@@ -6,6 +6,9 @@ Back up the database and run `bin/console doctrine:migrations:migrate`. The migr
 and *Where are your customers?* that most forms gave into the shop settings, keeps them on a form that differs, and
 writes what a form sold onto its price fields (the `supplyKind` key of their config).
 
+With `symfony/scheduler`, the bundle's schedule purges unfinished uploads every hour: remove the
+`yiggle:hive:purge-uploads` cron line. Do not route the schedule's messages to another transport.
+
 PHP code against the money contexts (experimental in 0.6):
 
 - `PaymentSettings`: `getSupplyKind()` and `withSupplyKind()` are gone; set `SupplyKind::CONFIG_KEY` on a price

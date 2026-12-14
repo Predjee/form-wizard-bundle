@@ -148,7 +148,9 @@ A submission with an invoice is never deleted while the invoice must be kept (`c
 by default): the purge removes its answers, files and internal note and keeps it as a record, also without
 `--anonymize-paid`. The invoice itself always stays. See [Invoices](invoices.md#keeping-invoices).
 
-Files of forms that were never finished are removed separately:
+Files of forms that were never finished are removed separately, every hour by the bundle's schedule when
+`symfony/scheduler` is installed (see [Installation](installation.md#6-run-the-worker-and-the-scheduled-commands)), or
+by hand:
 
 ```bash
 bin/console yiggle:hive:purge-uploads --older-than=24

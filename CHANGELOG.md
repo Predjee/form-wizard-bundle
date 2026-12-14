@@ -63,6 +63,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   use a limit twice around the end of a window. The options keep their names and defaults.
 - **Every discount code checked counts once against `max_discount_attempts`**, a valid one too; checking the same
   code again does not count.
+- **Unfinished uploads are purged on the bundle's schedule.** With `symfony/scheduler`, the hourly
+  `yiggle:hive:purge-uploads` runs from the `scheduler_yiggle_hive` transport, so its cron line can go. The command
+  stays for running by hand and for hosts without the scheduler.
 - **Requirements:** `symfony/rate-limiter`.
 
 ## [0.6.0] - 2026-12-12
