@@ -220,7 +220,8 @@ the provider's dashboard is recorded as a refund of whatever was left. Each conf
 *on payment*, and a credit note on `OrderRefundedEvent`: for the whole invoice on a full refund, for the refunded
 lines only otherwise; it dispatches `InvoiceIssuedEvent` and
 `CreditNoteIssuedEvent`. `Invoice` (`hive_invoices`) is an immutable snapshot of seller, customer, lines and VAT per rate
-and scheme. A unique key on (order, issue key) keeps a repeated webhook from issuing twice. Numbers come from
+and scheme. Each line's tax and each breakdown row also store the EN 16931 VAT category code and VATEX exemption reason
+(`InvoiceTaxCategory`), and each line its unit code, so an invoice can later be sent as an e-invoice. A unique key on (order, issue key) keeps a repeated webhook from issuing twice. Numbers come from
 `hive_invoice_sequences`: `InvoiceNumberSequence` raises the row of the series and year inside the transaction that
 stores the document, so the row lock serialises parallel payments and a rollback gives the number back.
 `InvoiceRendererInterface` (`@api`) renders a document: `HtmlInvoiceRenderer` from the overridable template

@@ -29,6 +29,8 @@ final class InvoiceTest extends TestCase
                 'scheme' => 'origin',
                 'jurisdiction' => 'NL',
                 'name' => 'tax',
+                'code' => 'S',
+                'exemptionReason' => null,
                 'netMinor' => 1488,
                 'taxMinor' => 312,
                 'grossMinor' => 1800,
@@ -38,6 +40,8 @@ final class InvoiceTest extends TestCase
                 'scheme' => 'origin',
                 'jurisdiction' => 'NL',
                 'name' => 'tax',
+                'code' => 'S',
+                'exemptionReason' => null,
                 'netMinor' => 917,
                 'taxMinor' => 83,
                 'grossMinor' => 1000,
@@ -77,6 +81,19 @@ final class InvoiceTest extends TestCase
         self::assertSame(0, $invoice->getTaxMinor());
     }
 
+    public function testEveryLineCarriesItsEInvoiceVatCategoryAndUnit(): void
+    {
+        $customer = new CustomerTaxProfile('BE', true, 'Klant BV', 'BE0123456789', TaxIdCheck::Verified);
+        $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission(), $customer, TaxScheme::ReverseCharge), InvoiceFixtures::completeShop(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
+
+        $line = $invoice->getLines()[0];
+        self::assertSame(Invoice::UNIT_CODE, $line['unitCode'] ?? null);
+        self::assertSame('AE', $line['tax']['code'] ?? null);
+        self::assertSame('VATEX-EU-AE', $line['tax']['exemptionReason'] ?? null);
+        self::assertSame('AE', $invoice->getTaxBreakdown()[0]['code'] ?? null);
+        self::assertSame('VATEX-EU-AE', $invoice->getTaxBreakdown()[0]['exemptionReason'] ?? null);
+    }
+
     public function testACreditNoteNegatesTheInvoiceAndNamesIt(): void
     {
         $shop = InvoiceFixtures::completeShop();
@@ -91,6 +108,8 @@ final class InvoiceTest extends TestCase
         self::assertSame(-312, $credit->getTaxBreakdown()[0]['taxMinor']);
         self::assertSame(2, $credit->getLines()[0]['quantity']);
         self::assertSame(-2000, $credit->getLines()[0]['grossMinor']);
+        self::assertSame('S', $credit->getLines()[0]['tax']['code'] ?? null);
+        self::assertSame('S', $credit->getTaxBreakdown()[0]['code'] ?? null);
     }
 
     public function testAPartialCreditNoteCreditsTheRefundedLinesOnly(): void
