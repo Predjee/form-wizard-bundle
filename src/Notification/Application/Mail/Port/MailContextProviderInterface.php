@@ -25,9 +25,9 @@ interface MailContextProviderInterface
     public function context(FormInterface $form, SubmissionInterface $submission, bool $statusMail): array;
 
     /**
-     * @return list<string> the variables the editor's picker offers; variables() may add aliases of them
+     * @return list<string> the variables the editor's picker offers for the form; variables() may add aliases of them
      */
-    public function variableNames(): array;
+    public function variableNames(FormInterface $form): array;
 
     /**
      * @return array<string, string> variables for subject and intro text, keyed by name

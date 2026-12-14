@@ -33,7 +33,7 @@ final readonly class ExtraPaymentMailContextProvider implements MailContextProvi
     }
 
     #[\Override]
-    public function variableNames(): array
+    public function variableNames(FormInterface $form): array
     {
         return [];
     }

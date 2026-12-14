@@ -1,14 +1,10 @@
 // Variables an editor can insert into mail subjects and texts; rendered by MailTemplateRenderer.
 
 const CORE_GENERAL_VARIABLES = ['reference', 'date', 'form'];
-let general = CORE_GENERAL_VARIABLES;
 
-// Set from the admin config (yiggle_hive_notification.generalMailVariables): the core and its contributors.
-export const setGeneralVariables = (names) => {
-  general = Array.isArray(names) && names.every((name) => typeof name === 'string') ? [...names] : CORE_GENERAL_VARIABLES;
-};
-
-export const generalVariables = () => [...general];
+// The general variables the form offers (its `mailVariables`, which the money contexts extend); the core ones without.
+export const generalVariables = (names) =>
+  Array.isArray(names) && names.every((name) => typeof name === 'string') ? [...names] : [...CORE_GENERAL_VARIABLES];
 
 let fieldTypes = {};
 
@@ -54,7 +50,8 @@ function groupVariables(field, prefix, labels, blocks) {
   return variables;
 }
 
-// blocks: offer repeat blocks and row fields (texts); subjects are one line, so they only get the summaries.
+// labels.general names the general variables to offer, in order. blocks: offer repeat blocks and row fields (texts);
+// subjects are one line, so they only get the summaries.
 export function mailVariables(steps, labels, blocks = false) {
   const fields = (Array.isArray(steps) ? steps : []).flatMap((step, index) =>
     (Array.isArray(step?.fields) ? step.fields : []).filter(named).flatMap((field) => {
@@ -70,7 +67,7 @@ export function mailVariables(steps, labels, blocks = false) {
   // (inside a repeat block the row wins), so those stay separate entries.
   const unique = fields.filter((variable, index) => fields.findIndex((other) => other.token === variable.token && (other.inBlock ?? false) === (variable.inBlock ?? false)) === index);
 
-  return [...generalVariables().map((name) => ({ token: token(name), label: labels.general[name] })), ...unique];
+  return [...Object.entries(labels.general ?? {}).map(([name, label]) => ({ token: token(name), label })), ...unique];
 }
 
 const STEP_SEPARATOR = ' · ';

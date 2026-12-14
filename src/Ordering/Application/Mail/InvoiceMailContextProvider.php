@@ -53,7 +53,7 @@ final readonly class InvoiceMailContextProvider implements MailContextProviderIn
     }
 
     #[\Override]
-    public function variableNames(): array
+    public function variableNames(FormInterface $form): array
     {
         return [];
     }

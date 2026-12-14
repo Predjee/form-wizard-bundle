@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Unit\Payment\Application\Mail;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Translation\IdentityTranslator;
 use Symfony\Component\Translation\Loader\YamlFileLoader;
 use Symfony\Component\Translation\Translator;
 use Yiggle\Hive\Form\Domain\Model\Form;
@@ -39,5 +41,28 @@ final class PaymentMailContextProviderTest extends TestCase
             'payment_status' => 'Betaald',
             'betaalstatus' => 'Betaald',
         ], $provider->variables($form, $submission, new Receipt([], 1000)));
+    }
+
+    /**
+     * @param list<string> $expected
+     */
+    #[DataProvider('paymentSetups')]
+    public function testThePickerOffersThePaymentStatusOnlyToAFormThatCollectsOnlinePayment(PaymentSettings $paymentSettings, array $expected): void
+    {
+        $form = new Form('form');
+        $settings = InMemoryFormPaymentSettings::with($form, $paymentSettings);
+        $provider = new PaymentMailContextProvider(new InMemorySubmissionPayments(), PaymentProfiles::charges($settings), new IdentityTranslator());
+
+        self::assertSame($expected, $provider->variableNames($form));
+    }
+
+    /**
+     * @return iterable<string, array{PaymentSettings, list<string>}>
+     */
+    public static function paymentSetups(): iterable
+    {
+        yield 'free form' => [new PaymentSettings(PaymentMode::Online), []];
+        yield 'paid offline' => [new PaymentSettings(PaymentMode::Offline, fixedAmount: '10.00'), []];
+        yield 'paid online' => [new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00'), ['payment_status']];
     }
 }

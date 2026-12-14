@@ -26,7 +26,7 @@ final readonly class TotalMailContextProvider implements MailContextProviderInte
     }
 
     #[\Override]
-    public function variableNames(): array
+    public function variableNames(FormInterface $form): array
     {
         return [self::TOTAL];
     }

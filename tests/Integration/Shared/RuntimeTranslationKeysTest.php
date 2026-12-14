@@ -6,11 +6,15 @@ namespace Yiggle\Hive\Tests\Integration\Shared;
 
 use Symfony\Component\Finder\Finder;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Notification\Application\Mail\Confirmation\ConfirmationResult;
 use Yiggle\Hive\Notification\Application\Mail\Template\MailVariableBuilder;
 use Yiggle\Hive\Notification\Application\Mail\Type\LifecycleMailTypeRegistry;
 use Yiggle\Hive\Ordering\Application\Admin\ExtraPayment\ExtraPaymentKind;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceType;
+use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
+use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
+use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\Hive\Pricing\Application\OrderSummary\OrderSummaryNoticeKind;
@@ -97,6 +101,16 @@ final class RuntimeTranslationKeysTest extends IntegrationTestCase
         self::assertSame([], $missing, 'Translations missing; add them to translations/*.en.yaml and *.nl.yaml.');
     }
 
+    private function formPaidOnline(): Form
+    {
+        $form = new Form('paid_online');
+        $this->em->persist($form);
+        $this->em->persist(new FormPaymentSettings($form, new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00')));
+        $this->em->flush();
+
+        return $form;
+    }
+
     /**
      * @return array<string, array{string, list<string>}> prefix => [domain, every value appended to it]
      */
@@ -109,8 +123,8 @@ final class RuntimeTranslationKeysTest extends IntegrationTestCase
         $unavailable = [CapacityService::CLOSED, CapacityService::FULL, 'sold_out'];
 
         return [
-            // The admin JavaScript names the general mail variables the server lists.
-            'yiggle_hive.form.mail_variables.' => ['admin', self::service(MailVariableBuilder::class)->generalVariableNames()],
+            // The admin JavaScript names the general mail variables the server lists; a paid online form gets them all.
+            'yiggle_hive.form.mail_variables.' => ['admin', self::service(MailVariableBuilder::class)->generalVariableNames($this->formPaidOnline())],
             'yiggle_hive.form.field.type.' => ['admin', array_values(array_filter(array_map(strval(...), array_keys($fieldTypes->all())), static fn (string $key): bool => ! str_starts_with($key, 'acme_')))],
             'yiggle_hive.form.field.tax.' => ['admin', ['none', ...self::values(TaxCategory::cases())]],
             'yiggle_hive.form.condition.' => ['admin', ['yes', 'no']],

@@ -48,7 +48,9 @@ use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
  * and payment form XML with the mail visitors applied). Since the webhook cards the
  * webhooks are one card field instead of a block list; they are the last section of the settings tab and
  * the payment mails moved from the emails tab to the payment tab.
- */ use Yiggle\Hive\Tests\Support\Translation\StrictTranslator;
+ */ use Yiggle\Hive\Notification\Application\Mail\Template\MailVariableBuilder;
+use Yiggle\Hive\Tests\Support\Submission\FieldValueMappers;
+use Yiggle\Hive\Tests\Support\Translation\StrictTranslator;
 
 final class SettingsFormMetadataParityTest extends TestCase
 {
@@ -212,7 +214,7 @@ final class SettingsFormMetadataParityTest extends TestCase
             new CustomerMailSection($conditionFieldTypes, $feature, new AdminConditionParser()),
             new MailBrandingSection($templates),
             new CancellationMailSection(),
-            new AdminMailSection($conditionFieldTypes, $feature, new AdminConditionParser(), Validation::createValidator()),
+            new AdminMailSection($conditionFieldTypes, $feature, new AdminConditionParser(), Validation::createValidator(), new MailVariableBuilder(FieldValueMappers::core(), new IdentityTranslator())),
         ];
         if (! $commerce) {
             return $sections;

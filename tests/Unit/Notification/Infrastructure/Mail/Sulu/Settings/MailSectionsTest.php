@@ -6,17 +6,30 @@ namespace Yiggle\Hive\Tests\Unit\Notification\Infrastructure\Mail\Sulu\Settings;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Translation\IdentityTranslator;
 use Symfony\Component\Validator\Validation;
 use Yiggle\Hive\Form\Application\Admin\AdminConditionParser;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsField;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
 use Yiggle\Hive\Form\Application\Mail\MailTemplateRegistry;
+use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Form\Application\Pricing\NoPaymentProfile;
 use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Notification\Application\Mail\Template\MailVariableBuilder;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\AdminMailSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\CustomerMailSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailBrandingSection;
+use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailFormFacts;
+use Yiggle\Hive\Payment\Application\Mail\PaymentMailContextProvider;
+use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
+use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Payment\InMemorySubmissionPayments;
+use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
+use Yiggle\Hive\Tests\Support\Submission\FieldValueMappers;
 
 final class MailSectionsTest extends TestCase
 {
@@ -165,19 +178,72 @@ final class MailSectionsTest extends TestCase
         ], $section->read($form));
     }
 
-    private function adminMail(): AdminMailSection
+    public function testTheReceiptSwitchesShowOnlyForAFormThatCostsMoney(): void
+    {
+        $profile = PaymentProfiles::of(new InMemoryFormPaymentSettings());
+
+        self::assertSame(MailFormFacts::RECEIPT_APPLIES, $this->built($this->adminMail($profile), 'includeReceiptInAdminMail')?->visibleCondition());
+        self::assertSame(MailFormFacts::RECEIPT_APPLIES, $this->built($this->customerMail($profile), 'includeReceiptInCustomerMail')?->visibleCondition());
+    }
+
+    public function testWithoutMoneyNoReceiptSwitchIsShown(): void
+    {
+        self::assertNull($this->built($this->adminMail(), 'includeReceiptInAdminMail'));
+        self::assertNull($this->built($this->customerMail(), 'includeReceiptInCustomerMail'));
+    }
+
+    /**
+     * @param list<string> $variables
+     */
+    #[DataProvider('paymentSetups')]
+    public function testTheFormTellsWhetherItCostsMoneyAndWhichVariablesItsMailsOffer(PaymentSettings $paymentSettings, bool $costsMoney, array $variables): void
+    {
+        $form = new Form('wizard');
+        $form->changeMailSettings($form->getMailSettings()->withIncludeReceiptInAdminMail(true));
+        $settings = InMemoryFormPaymentSettings::with($form, $paymentSettings);
+        $mailVariables = new MailVariableBuilder(FieldValueMappers::core(), new IdentityTranslator(), [
+            new PaymentMailContextProvider(new InMemorySubmissionPayments(), PaymentProfiles::charges($settings), new IdentityTranslator()),
+        ]);
+
+        $read = $this->adminMail(PaymentProfiles::of($settings), $mailVariables)->read($form);
+
+        self::assertSame($costsMoney, $read[MailFormFacts::COSTS_MONEY]);
+        self::assertSame($variables, $read[MailFormFacts::VARIABLES]);
+        self::assertTrue($read['includeReceiptInAdminMail'], 'A hidden switch keeps its stored value.');
+    }
+
+    /**
+     * @return iterable<string, array{PaymentSettings, bool, list<string>}>
+     */
+    public static function paymentSetups(): iterable
+    {
+        yield 'free form' => [new PaymentSettings(PaymentMode::Online), false, ['reference', 'date', 'form']];
+        yield 'paid offline' => [new PaymentSettings(PaymentMode::Offline, fixedAmount: '10.00'), true, ['reference', 'date', 'form']];
+        yield 'paid online' => [new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00'), true, ['reference', 'date', 'payment_status', 'form']];
+    }
+
+    private function adminMail(FormPaymentProfileInterface $payments = new NoPaymentProfile(), ?MailVariableBuilder $variables = null): AdminMailSection
     {
         return new AdminMailSection(
             $this->conditionFieldTypes(),
-            new NoPaymentProfile(),
+            $payments,
             new AdminConditionParser(),
             Validation::createValidator(),
+            $variables ?? new MailVariableBuilder(FieldValueMappers::core(), new IdentityTranslator()),
         );
     }
 
-    private function customerMail(): CustomerMailSection
+    private function customerMail(FormPaymentProfileInterface $payments = new NoPaymentProfile()): CustomerMailSection
     {
-        return new CustomerMailSection($this->conditionFieldTypes(), new NoPaymentProfile(), new AdminConditionParser());
+        return new CustomerMailSection($this->conditionFieldTypes(), $payments, new AdminConditionParser());
+    }
+
+    private function built(AdminMailSection|CustomerMailSection $mail, string $name): ?SettingsField
+    {
+        $section = new SettingsSectionBuilder($mail::key());
+        $mail->build($section);
+
+        return array_find($section->fields(), static fn (SettingsField $field): bool => $field->name() === $name);
     }
 
     private function conditionFieldTypes(): ConditionFieldTypes
