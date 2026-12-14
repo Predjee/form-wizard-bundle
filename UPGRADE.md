@@ -59,7 +59,15 @@
    - `RefundInterface::getLines()` can hold lines with `quantity` 0: a refund of an amount made at the provider sends
      money back but no units.
 
-8. **Caches and workers.** Run `bin/console cache:clear` and restart the Messenger workers.
+8. **Sulu admin.** The admin screens changed (*Mark as paid…*, *Send back…*, the inbox views, the builder palette).
+   Refresh the copied admin package and rebuild:
+
+   ```bash
+   cd assets/admin && rm -rf node_modules/@yiggle && npm install && cd ../..
+   bin/adminconsole sulu:admin:update-build
+   ```
+
+9. **Caches and workers.** Run `bin/console cache:clear` and restart the Messenger workers.
 
 ### Behaviour that changes without a step
 
@@ -75,6 +83,13 @@
   Stored answers are kept.
 - **Rate limits slide** over `spam_protection.interval` instead of resetting on the hour, and every discount code
   checked counts once against `max_discount_attempts`, a valid one too. The options keep their names and defaults.
+
+## 0.6 to 0.7: recovery
+
+The migration has no way back: restore the database backup, run `composer require yiggle/hive-bundle:^0.6`, put back
+the `yiggle:hive:purge-uploads` cron line if you removed it, rebuild the admin as in step 8 and restart the workers.
+Payments, refunds and chargebacks that came in after the upgrade are in the provider's dashboard but not in the
+restored database; record them by hand.
 
 ## 0.5 to 0.6
 
