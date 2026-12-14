@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Infrastructure\Doctrine;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Yiggle\Hive\Ordering\Application\Invoice\OrdersOwedAnInvoiceInterface;
@@ -34,6 +35,27 @@ final class OrderRepository extends ServiceEntityRepository implements OrderStor
     public function add(Order $order): void
     {
         $this->getEntityManager()->persist($order);
+    }
+
+    #[\Override]
+    public function exclusively(Order $order, \Closure $change): mixed
+    {
+        $em = $this->getEntityManager();
+        $connection = $em->getConnection();
+        // Not wrapInTransaction(): that closes the entity manager on the refusals the change throws on purpose.
+        $connection->beginTransaction();
+        try {
+            $em->refresh($order, LockMode::PESSIMISTIC_WRITE);
+            $result = $change($order);
+            $em->flush();
+            $connection->commit();
+
+            return $result;
+        } catch (\Throwable $exception) {
+            $connection->rollBack();
+
+            throw $exception;
+        }
     }
 
     #[\Override]

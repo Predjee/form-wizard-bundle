@@ -23,6 +23,12 @@ final class InMemoryOrders implements OrderStoreInterface
     }
 
     #[\Override]
+    public function exclusively(Order $order, \Closure $change): mixed
+    {
+        return $change($order);
+    }
+
+    #[\Override]
     public function findBySubmission(SubmissionInterface $submission): ?OrderInterface
     {
         return $this->orders[$submission->getUuid()] ?? null;

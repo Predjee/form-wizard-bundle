@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Ordering\Application\Invoice;
 use Psr\Log\LoggerInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
+use Yiggle\Hive\Ordering\Domain\Repository\OrderStoreInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\RefundRepositoryInterface;
 
 /**
@@ -22,6 +23,7 @@ final readonly class MissedInvoices
         private InvoiceIssuer $issuer,
         private RefundRepositoryInterface $refunds,
         private LoggerInterface $logger,
+        private OrderStoreInterface $store,
     ) {
     }
 
@@ -38,7 +40,8 @@ final readonly class MissedInvoices
         $issued = 0;
         foreach ($this->orders->withoutInvoice() as $order) {
             try {
-                if ($this->issuer->missedInvoice($order) === null) {
+                // Under the order's lock, so an editor taking back a payment at this moment never leaves it invoiced.
+                if ($this->store->exclusively($order, $this->issuer->missedInvoice(...)) === null) {
                     continue;
                 }
                 ++$issued;

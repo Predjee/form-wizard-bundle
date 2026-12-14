@@ -11,6 +11,7 @@ use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Repository\InvoiceRepositoryInterface;
+use Yiggle\Hive\Ordering\Domain\Repository\OrderStoreInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
@@ -33,6 +34,7 @@ final readonly class OfflinePayments
         private SubmissionRepositoryInterface $submissions,
         private EventDispatcherInterface $events,
         private ClockInterface $clock,
+        private OrderStoreInterface $orders,
     ) {
     }
 
@@ -71,6 +73,24 @@ final readonly class OfflinePayments
      */
     public function receive(OrderInterface $order, \DateTimeImmutable $day): bool
     {
+        return $this->orders->exclusively(Order::of($order), fn (Order $locked): bool => $this->receiveLocked($locked, $day));
+    }
+
+    /**
+     * @return bool whether the payment was taken back; false when the order was not paid
+     *
+     * @throws OfflinePaymentNotPossible
+     */
+    public function undo(OrderInterface $order): bool
+    {
+        return $this->orders->exclusively(Order::of($order), $this->undoLocked(...));
+    }
+
+    /**
+     * @throws OfflinePaymentNotPossible
+     */
+    private function receiveLocked(Order $order, \DateTimeImmutable $day): bool
+    {
         if (! $this->isOffline($order)) {
             throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::NOT_OFFLINE);
         }
@@ -80,13 +100,12 @@ final readonly class OfflinePayments
         if (! $this->canReceive($order)) {
             throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::NOT_OPEN);
         }
-        $entity = Order::of($order);
         $now = $this->clock->now();
-        if (! $entity->canReceivePaymentOn($day, $now)) {
+        if (! $order->canReceivePaymentOn($day, $now)) {
             throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::WRONG_DAY);
         }
 
-        $entity->receivePayment($day, $now);
+        $order->receivePayment($day, $now);
         $this->submissions->save($order->getSubmission());
         $this->events->dispatch(new OrderPaidEvent($order));
 
@@ -94,11 +113,9 @@ final readonly class OfflinePayments
     }
 
     /**
-     * @return bool whether the payment was taken back; false when the order was not paid
-     *
      * @throws OfflinePaymentNotPossible
      */
-    public function undo(OrderInterface $order): bool
+    private function undoLocked(Order $order): bool
     {
         if (! $this->isOffline($order)) {
             throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::NOT_OFFLINE);
@@ -113,7 +130,7 @@ final readonly class OfflinePayments
             throw OfflinePaymentNotPossible::because(OfflinePaymentNotPossible::INVOICED);
         }
 
-        Order::of($order)->undoReceivedPayment();
+        $order->undoReceivedPayment();
         $this->submissions->save($order->getSubmission());
 
         return true;

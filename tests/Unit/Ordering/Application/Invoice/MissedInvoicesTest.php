@@ -21,6 +21,7 @@ use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Tests\Support\Ordering\InMemoryInvoices;
+use Yiggle\Hive\Tests\Support\Ordering\InMemoryOrders;
 use Yiggle\Hive\Tests\Support\Ordering\InMemoryOrdersOwedAnInvoice;
 use Yiggle\Hive\Tests\Support\Ordering\InMemoryRefunds;
 use Yiggle\Hive\Tests\Support\Ordering\InMemoryShopSettings;
@@ -107,7 +108,7 @@ final class MissedInvoicesTest extends TestCase
             new EventDispatcher(),
             new MockClock('2027-04-02 09:00'),
         );
-        $this->missed = new MissedInvoices($this->owed, $this->issuer, $this->refunds, new NullLogger());
+        $this->missed = new MissedInvoices($this->owed, $this->issuer, $this->refunds, new NullLogger(), new InMemoryOrders());
 
         self::assertNull($this->issuer->invoice($order));
 
