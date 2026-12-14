@@ -19,6 +19,14 @@ current request (or payment webhook), while the stored state stays. Use them to 
 | `Submission\Domain\Event\SubmissionCancelledEvent` | Once per submission, when an editor cancels it in the inbox; never refunds | `form`, `submission`, `placesReleased` |
 | `Payment\Domain\Event\PaymentInitiatedEvent` | Per payment attempt, retries included, before the redirect to the provider | `form`, `submission`, `paymentUrl`, `payment` |
 | `Payment\Domain\Event\PaymentFailedEvent` | When starting an attempt fails; the error is rethrown after the listeners | `form`, `submission`, `error`, `payment` (or `null`) |
+| `Payment\Domain\Event\PaymentChargedBackEvent` | Once per payment, when the customer's bank takes a paid payment back | `submission`, `payment` |
+| `Ordering\Domain\Event\OrderPlacedEvent` | Once per order, when a submission with prices is stored | `order` |
+| `Ordering\Domain\Event\OrderPaidEvent` | Once per order, when an online payment completes or an editor marks it paid | `order` |
+| `Ordering\Domain\Event\OrderRefundedEvent` | Once per refund, when money goes back to the customer, all or part of it | `order`, `refundKey`, `refund` (or `null`) |
+| `Ordering\Domain\Event\ExtraPaymentReceivedEvent` | Once per payment that completes on a paid order or a cancelled registration | `order`, `payment` |
+| `Ordering\Domain\Event\InvoiceIssuedEvent` | Once per invoice, after it is stored | `invoice` |
+| `Ordering\Domain\Event\CreditNoteIssuedEvent` | Once per credit note, after it is stored | `invoice` |
+| `Ordering\Domain\Event\BusinessDetailsCompletedEvent` | When a save of the shop settings completes the business details an invoice needs; before they are stored | none |
 
 ## Messages
 

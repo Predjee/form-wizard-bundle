@@ -16,12 +16,13 @@
    messages; otherwise a missed invoice is issued during the request that completes the business details.
 4. **Scheduled commands.** With `symfony/scheduler`, the bundle's schedule purges unfinished uploads every hour:
    remove the `yiggle:hive:purge-uploads` cron line. Do not route the schedule's messages to another transport.
-5. **Template overrides.** An override of `pricing/order_summary/_order_summary.html.twig` or of the receipt part of
-   the confirmation mail: `order_summary_subtotal` and `order_summary_tax_lines` only render for a business now
-   (`receipt.buyer.business`); a consumer sees the total and the new `order_summary_tax_included` block under it.
-   Check `receipt.buyer` in an override that shows the subtotal or the VAT lines. A row of `receipt.vatBreakdown` is
-   an object now: `vat.vat` becomes `row.taxMinor`, `vat.net` `row.netMinor`, `vat.gross` `row.grossMinor`; name it
-   with `hive_tax_label(row, locale)` instead of reading `vat.rate`. Use `receipt.taxIncludedRows` and
+5. **Template overrides.** An override of `pricing/order_summary/_order_summary.html.twig` or of the receipt part of the
+   confirmation mail: `order_summary_subtotal` and `order_summary_tax_lines` only render for a business now
+   (`receipt.buyer.business`); a consumer sees the total and the new `order_summary_tax_included` block under it. Check
+   `receipt.buyer` in an override that shows the subtotal or the VAT lines. A row of `receipt.vatBreakdown` is an object
+   now: `vat.vat` becomes `row.taxMinor`, `vat.net` `row.netMinor`, `vat.gross` `row.grossMinor`; name it with
+   `hive_tax_label(row, locale)` instead of reading `vat.rate`; `hive_tax_included(row, currency, locale)` gives the
+   line under a consumer's total for a row of `receipt.taxIncludedRows`. Use `receipt.taxIncludedRows` and
    `receipt.notesReverseCharge` instead of filtering the rows in Twig. The mail macro
    `notification/mail/_vat_label.html.twig` is gone.
 6. **Webhook receivers.** A `receipt.vat` row no longer carries `category`; rows taxed alike are one row. A seller who
