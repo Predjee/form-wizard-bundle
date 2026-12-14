@@ -22,9 +22,6 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **The EU threshold and the registrations outside the EU** are asked once the shop or a form sells abroad.
 - **Upgrade:** the answers most forms gave become the shop's, a form that differs keeps its own, and what a form sold
   moves onto its price fields, so every price keeps its VAT.
-- **A priced form pays online when the site has a payment provider.** A form whose payment settings were never saved
-  pays through the only enabled provider, such as Mollie, instead of in cash or by transfer; with no provider or
-  several it stays offline. A form keeps the choice it saved.
 - **Payment providers report money, not only a status.** `PaymentProviderInterface::fetchStatus()` becomes
   `fetchPayment()` and returns a `ProviderPayment` with the status and the amounts refunded and charged back.
 - **Consumers see prices including VAT.** The order summary and the confirmation mail show a consumer the total and,
@@ -46,6 +43,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Without money, the builder does not offer price fields.** On an installation without money the palette leaves out
   *Choice with price*, *Yes/no with price*, *Checkbox with price* and *Quantity with price*; a field of one of these
   types already on a form stays. With money on, every form offers them, also a free one.
+- **A priced form pays online when the site has a payment provider.** A form whose payment settings were never saved
+  pays through the only enabled provider, such as Mollie, instead of in cash or by transfer; with no provider or
+  several it stays offline. A form keeps the choice it saved.
 - **One name for every tax row.** The order summary, the mails, the inbox and the invoice name tax rows the same way,
   and a seller who charges no tax shows one exempt row instead of one per category. Templates get
   `hive_tax_label()` and `hive_tax_included()`; a `receipt.vat` row in webhooks no longer carries `category`.
