@@ -101,7 +101,11 @@ failure lists `locale domain: key`; add the key to both `translations/*.en.yaml`
 place that builds a key fails until its values (an enum, a list of constants) are listed there.
 `AdminMetadataParityTest`, `SettingsFormMetadataParityTest` and `FieldTypeMetadataTranslationsTest` build the admin
 lists, forms, settings tabs and every field type's settings in both locales; `TranslatedEverywhereFunctionalTest`
-renders a form with every core field type and all its mails in both.
+renders a form with every core field type and all its mails in both. The admin JavaScript has its own check,
+`tests/js/admin_translations.test.mjs`: every key passed to `translate()` or to a prefixing helper
+(`const t = (key) => translate(\`yiggle_hive.form.builder.${key}\`)`) must exist in `admin.en.yaml` and `admin.nl.yaml`,
+and a key built from a value (`` t(`kind_${kind}`) ``) is listed in its `BUILT` map with every value it can take, read
+from the constant, enum or function that gives the value.
 
 `tests/Unit/Shared/DocNamesTest.php` fails when README or a page under `docs/user/` or `docs/developer/` names a
 bundle type or method that does not exist, so the docs follow the code ([ADR 038](docs/adr/038-release-based-contracts.md)).

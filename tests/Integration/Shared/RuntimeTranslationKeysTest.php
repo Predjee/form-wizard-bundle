@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tests\Integration\Shared;
 use Symfony\Component\Finder\Finder;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Notification\Application\Mail\Confirmation\ConfirmationResult;
+use Yiggle\Hive\Notification\Application\Mail\Template\MailVariableBuilder;
 use Yiggle\Hive\Notification\Application\Mail\Type\LifecycleMailTypeRegistry;
 use Yiggle\Hive\Ordering\Application\Admin\ExtraPayment\ExtraPaymentKind;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceType;
@@ -102,14 +103,14 @@ final class RuntimeTranslationKeysTest extends IntegrationTestCase
     private function valuesByPrefix(): array
     {
         // The test kernel registers example field types of a host; those bring their own translations.
-        $fieldTypes = self::getContainer()->get(FieldTypeRegistryInterface::class);
-        self::assertInstanceOf(FieldTypeRegistryInterface::class, $fieldTypes);
-        $mailTypes = self::getContainer()->get(LifecycleMailTypeRegistry::class);
-        self::assertInstanceOf(LifecycleMailTypeRegistry::class, $mailTypes);
+        $fieldTypes = self::service(FieldTypeRegistryInterface::class);
+        $mailTypes = self::service(LifecycleMailTypeRegistry::class);
         $taxNames = [EuVatRegime::TAX_NAME, TaxDecision::TAX];
         $unavailable = [CapacityService::CLOSED, CapacityService::FULL, 'sold_out'];
 
         return [
+            // The admin JavaScript names the general mail variables the server lists.
+            'yiggle_hive.form.mail_variables.' => ['admin', self::service(MailVariableBuilder::class)->generalVariableNames()],
             'yiggle_hive.form.field.type.' => ['admin', array_values(array_filter(array_map(strval(...), array_keys($fieldTypes->all())), static fn (string $key): bool => ! str_starts_with($key, 'acme_')))],
             'yiggle_hive.form.field.tax.' => ['admin', ['none', ...self::values(TaxCategory::cases())]],
             'yiggle_hive.form.condition.' => ['admin', ['yes', 'no']],
@@ -199,5 +200,20 @@ final class RuntimeTranslationKeysTest extends IntegrationTestCase
         foreach (StrictTranslator::LOCALES as $locale) {
             $translator->trans($key, [], $domain, $locale);
         }
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param class-string<T> $id
+     *
+     * @return T
+     */
+    private static function service(string $id): object
+    {
+        $service = self::getContainer()->get($id);
+        self::assertInstanceOf($id, $service);
+
+        return $service;
     }
 }
