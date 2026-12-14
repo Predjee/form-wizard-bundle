@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Pricing\Application;
 
+use Yiggle\Hive\Form\Domain\Receipt\BuyerKind;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\Hive\Form\Domain\Vat\VatPart;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
@@ -63,9 +64,10 @@ final class PendingReceipt
                 $taxLines[] = new TaxLine(self::key($index), $line->category, $line->supplyKind, $line->minor, $line->includesTax);
             }
         }
-        $quote = $taxLines === [] ? null : $taxes->quote($customer(), $taxLines);
+        $profile = $taxLines === [] ? null : $customer();
+        $quote = $profile === null ? null : $taxes->quote($profile, $taxLines);
 
-        $receipt = new ReceiptLines();
+        $receipt = new ReceiptLines(BuyerKind::fromBusiness($profile->business ?? false));
         foreach ($this->lines as $index => $line) {
             if ($line instanceof ReceiptLine) {
                 $receipt->add($line);

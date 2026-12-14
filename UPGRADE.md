@@ -12,7 +12,12 @@ With `symfony/scheduler`, the bundle's schedule purges unfinished uploads every 
 An override of `pricing/order_summary/_order_summary.html.twig` or of the receipt part of the confirmation mail:
 `order_summary_subtotal` and `order_summary_tax_lines` only render for a business now (`receipt.buyer.business`); a
 consumer sees the total and the new `order_summary_tax_included` block under it. Check `receipt.buyer` in an override
-that shows the subtotal or the VAT lines.
+that shows the subtotal or the VAT lines. A row of `receipt.vatBreakdown` is an object now: `vat.vat` becomes
+`row.taxMinor`, `vat.net` `row.netMinor`, `vat.gross` `row.grossMinor`; name it with `hive_tax_label(row, locale)`
+instead of reading `vat.rate`. Use `receipt.taxIncludedRows` and `receipt.notesReverseCharge` instead of filtering
+the rows in Twig. The mail macro `notification/mail/_vat_label.html.twig` is gone.
+
+Webhook receivers: a `receipt.vat` row no longer carries `category`; rows taxed alike are one row.
 
 PHP code against the money contexts (experimental in 0.6):
 

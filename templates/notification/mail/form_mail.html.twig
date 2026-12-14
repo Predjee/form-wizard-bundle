@@ -139,21 +139,20 @@
                                             {% endfor %}
                                         {% endfor %}
                                     {% endfor %}
-                                    {% import '@YiggleHive/notification/mail/_vat_label.html.twig' as vat_label %}
                                     {% if receipt.hasVat and receipt.buyer.business %}
                                         <tr>
                                             <td style="padding:8px 16px 2px; color:{{ c.muted }};">{{ 'yiggle_hive.form.receipt.subtotal'|trans({'%name%': ('yiggle_hive.tax.in_sentence.' ~ receipt.taxName)|trans({}, 'yiggle_hive')}, 'yiggle_hive') }}</td>
                                             <td align="right" style="padding:8px 16px 2px; color:{{ c.muted }}; white-space:nowrap;">{{ receipt.subtotalMinor|hive_money(receipt.currency) }}</td>
                                         </tr>
-                                        {% for vat in receipt.vatBreakdown %}
+                                        {% for row in receipt.vatBreakdown %}
                                             <tr>
-                                                <td style="padding:2px 16px; color:{{ c.muted }};">{{ vat_label.label(vat) }}</td>
-                                                <td align="right" style="padding:2px 16px; color:{{ c.muted }}; white-space:nowrap;">{{ vat.vat|hive_money(receipt.currency) }}</td>
+                                                <td style="padding:2px 16px; color:{{ c.muted }};">{{ hive_tax_label(row) }}</td>
+                                                <td align="right" style="padding:2px 16px; color:{{ c.muted }}; white-space:nowrap;">{{ row.taxMinor|hive_money(receipt.currency) }}</td>
                                             </tr>
                                         {% endfor %}
                                     {% endif %}
                                     {% if receipt.hasVat %}
-                                        {% if receipt.vatBreakdown|filter(vat => vat.rate.scheme.value == 'reverse_charge') is not empty %}
+                                        {% if receipt.notesReverseCharge %}
                                             <tr>
                                                 <td colspan="2" style="padding:2px 16px; color:{{ c.muted }};">{{ 'yiggle_hive.form.order_summary.reverse_charge_note'|trans({}, 'yiggle_hive') }}</td>
                                             </tr>
@@ -164,9 +163,9 @@
                                         <td align="right" style="padding:12px 16px; font-weight:700; white-space:nowrap;">{{ receipt.totalMinor|hive_money(receipt.currency|default(currency|default('EUR'))) }}</td>
                                     </tr>
                                     {% if receipt.hasVat and not receipt.buyer.business %}
-                                        {% for vat in receipt.vatBreakdown|filter(vat => vat.vat != 0 or vat.rate.exempt) %}
+                                        {% for row in receipt.taxIncludedRows %}
                                             <tr>
-                                                <td colspan="2" align="right" style="padding:0 16px 4px; font-size:13px; color:{{ c.muted }};">{{ vat_label.included(vat, receipt.currency) }}</td>
+                                                <td colspan="2" align="right" style="padding:0 16px 4px; font-size:13px; color:{{ c.muted }};">{{ hive_tax_included(row, receipt.currency) }}</td>
                                             </tr>
                                         {% endfor %}
                                     {% endif %}

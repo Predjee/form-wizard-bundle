@@ -89,7 +89,7 @@ A `POST` with `Content-Type: application/json` and these headers:
             { "label": "Distance", "description": "10 km", "group": null, "item": null, "amountMinor": 1500 }
         ],
         "subtotalMinor": 1376,
-        "vat": [ { "rate": "9", "category": "reduced", "jurisdiction": "NL", "scheme": "origin", "netMinor": 1376, "vatMinor": 124 } ],
+        "vat": [ { "rate": "9", "jurisdiction": "NL", "scheme": "origin", "netMinor": 1376, "vatMinor": 124 } ],
         "totalMinor": 1500
     }
 }
@@ -102,8 +102,8 @@ A `POST` with `Content-Type: application/json` and these headers:
   inbox and on the bank statement (eight letters and digits in two groups, unique per installation).
 - `submission.status` is one of `submitted`, `awaiting_payment`, `completed`, `cancelled`.
 - Amounts are integers in the minor unit of their currency (cents for the euro, yen for the yen). `submission.currency`, `submission.totalMinor` and `receipt` are left out when the site
-  has payments switched off; `vat` is empty without VAT rates. Each `vat` row is one tax decision: `rate` as a
-  percentage (`"21"`, `"5.5"`) or `"exempt"`, `category` (`standard`, `reduced`, `reduced_2`, `zero`, `exempt`), the
+  has payments switched off; `vat` is empty without VAT rates. Each `vat` row adds up the lines taxed alike, as on the
+  invoice: `rate` as a percentage (`"21"`, `"5.5"`) or `"exempt"`, the
   `jurisdiction` whose rate applied (`NL`, or `US-CA` with a subdivision) and the `scheme` (`origin`, `destination`,
   `reverse_charge`, `zero_rated`, `exempt`).
 - With payments switched on, `submission` also carries `paymentStatus` (the latest payment, `null` before one was

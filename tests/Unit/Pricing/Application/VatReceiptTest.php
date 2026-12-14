@@ -34,12 +34,12 @@ final class VatReceiptTest extends TestCase
         self::assertSame(1800, $receipt->getSubtotalMinor());
 
         $breakdown = [];
-        foreach ($receipt->getVatBreakdown() as $rate) {
-            $breakdown[$rate['rate']->key()] = [$rate['net'], $rate['vat'], $rate['gross']];
+        foreach ($receipt->getVatBreakdown() as $row) {
+            $breakdown[$row->getPercentage()] = [$row->netMinor, $row->taxMinor, $row->grossMinor];
         }
         self::assertSame([
-            'standard|210000|NL|origin|vat' => [1000, 210, 1210],
-            'reduced|90000|NL|origin|vat' => [500, 45, 545],
+            '21' => [1000, 210, 1210],
+            '9' => [500, 45, 545],
         ], $breakdown);
     }
 

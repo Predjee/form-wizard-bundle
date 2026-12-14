@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Payment\Infrastructure\Sulu;
 
-use Symfony\Component\Intl\Countries;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
@@ -17,8 +16,7 @@ use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
-use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
-use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
+use Yiggle\Hive\Shared\Application\Tax\TaxRowLabels;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
 
 /**
@@ -36,6 +34,8 @@ final readonly class PaymentMoneySection
 
     private const string WEBSITE_DOMAIN = 'yiggle_hive';
 
+    private TaxRowLabels $labels;
+
     private MoneySectionActions $actions;
 
     public function __construct(
@@ -46,6 +46,7 @@ final readonly class PaymentMoneySection
         ?FormAccessInterface $formAccess = null,
         private ?OfflinePayments $offlinePayments = null,
     ) {
+        $this->labels = new TaxRowLabels($translator, $money);
         $this->actions = new MoneySectionActions($translator, $orderRefunds, $formAccess, $offlinePayments);
     }
 
@@ -66,11 +67,11 @@ final readonly class PaymentMoneySection
         $vat = [];
         foreach ($receipt->getVatBreakdown() as $row) {
             $vat[] = [
-                'label' => $this->vatLabel($row['rate'], $locale),
-                'amount' => $format($row['vat']),
+                'label' => $this->labels->label($row, $locale),
+                'amount' => $format($row->taxMinor),
             ];
         }
-        $reverseCharged = array_any($receipt->getVatBreakdown(), static fn (array $row): bool => $row['rate']->scheme === TaxScheme::ReverseCharge);
+        $reverseCharged = $receipt->notesReverseCharge();
 
         $section = SubmissionDetailSection::money([
             'status' => $payment?->getStatus()->value,
@@ -174,32 +175,6 @@ final readonly class PaymentMoneySection
     private function lineLabel(ReceiptLine $line): string
     {
         return trim(($line->itemTitle !== null ? $line->itemTitle . ' – ' : '') . $line->label . ($line->description !== null ? ': ' . $line->description : ''));
-    }
-
-    private function taxName(TaxDecision $rate, string $locale): string
-    {
-        return $this->translator->trans('yiggle_hive.tax.name.' . $rate->taxName, [], self::WEBSITE_DOMAIN, $locale);
-    }
-
-    private function vatLabel(TaxDecision $rate, string $locale): string
-    {
-        [$key, $parameters] = match (true) {
-            $rate->scheme === TaxScheme::ReverseCharge => ['form.order_summary.vat_reverse_charge', []],
-            $rate->isExempt() => ['form.receipt.tax_exempt', [
-                '%name%' => $this->taxName($rate, $locale),
-            ]],
-            $rate->scheme->namesJurisdiction() => ['form.order_summary.tax_rate_country', [
-                '%name%' => $this->taxName($rate, $locale),
-                '%rate%' => $rate->getPercentage(),
-                '%country%' => Countries::exists($rate->jurisdiction->country) ? Countries::getName($rate->jurisdiction->country, $locale) : $rate->jurisdiction->code(),
-            ]],
-            default => ['form.receipt.tax_rate', [
-                '%name%' => $this->taxName($rate, $locale),
-                '%rate%' => $rate->getPercentage(),
-            ]],
-        };
-
-        return $this->translator->trans('yiggle_hive.' . $key, $parameters, self::WEBSITE_DOMAIN, $locale);
     }
 
     private function providerName(string $alias, string $locale): string

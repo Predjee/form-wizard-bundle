@@ -9,6 +9,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceType;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
+use Yiggle\Hive\Shared\Application\Tax\TaxRowLabels;
+use Yiggle\Hive\Shared\Domain\Tax\TaxBreakdownRow;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
@@ -26,10 +28,13 @@ final readonly class InvoiceDocument
 {
     private const string DOMAIN = 'yiggle_hive';
 
+    private TaxRowLabels $labels;
+
     public function __construct(
         private MoneyFormatter $money,
         private TranslatorInterface $translator,
     ) {
+        $this->labels = new TaxRowLabels($translator, $money);
     }
 
     /**
@@ -88,24 +93,10 @@ final readonly class InvoiceDocument
      */
     private function vatLabel(array $row, string $locale): string
     {
-        $scheme = TaxScheme::tryFrom($row['scheme']);
-        $name = $this->taxName($row['name'], $locale);
+        // A scheme a later release no longer knows is named as a plain rate.
+        $scheme = TaxScheme::tryFrom($row['scheme']) ?? TaxScheme::Origin;
 
-        return match (true) {
-            $scheme === TaxScheme::ReverseCharge => $this->translator->trans('yiggle_hive.form.order_summary.vat_reverse_charge', [], self::DOMAIN, $locale),
-            $scheme === TaxScheme::Exempt => $this->translator->trans('yiggle_hive.form.receipt.tax_exempt', [
-                '%name%' => $name,
-            ], self::DOMAIN, $locale),
-            $scheme?->namesJurisdiction() === true => $this->translator->trans('yiggle_hive.form.order_summary.tax_rate_country', [
-                '%name%' => $name,
-                '%rate%' => TaxDecision::percentageOf($row['ratePpm']),
-                '%country%' => $this->country(TaxJurisdiction::fromCode($row['jurisdiction'])->country, $locale),
-            ], self::DOMAIN, $locale),
-            default => $this->translator->trans('yiggle_hive.form.receipt.tax_rate', [
-                '%name%' => $name,
-                '%rate%' => TaxDecision::percentageOf($row['ratePpm']),
-            ], self::DOMAIN, $locale),
-        };
+        return $this->labels->label(new TaxBreakdownRow($scheme, $row['ratePpm'], TaxJurisdiction::fromCode($row['jurisdiction']), $row['name']), $locale);
     }
 
     private function taxName(string $name, string $locale): string

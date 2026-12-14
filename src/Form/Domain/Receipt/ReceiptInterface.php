@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Form\Domain\Receipt;
 
-use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
+use Yiggle\Hive\Shared\Domain\Tax\TaxBreakdownRow;
 
 /**
  * @internal
@@ -38,11 +38,23 @@ interface ReceiptInterface
     public function hasVat(): bool;
 
     /**
-     * Amounts per tax decision, in minor units.
+     * The amounts per rate, scheme, jurisdiction and tax name.
      *
-     * @return list<array{rate: TaxDecision, net: int, vat: int, gross: int}>
+     * @return list<TaxBreakdownRow>
      */
     public function getVatBreakdown(): array;
+
+    /**
+     * The rows a consumer is told about under the total: tax the prices include, and an exemption.
+     *
+     * @return list<TaxBreakdownRow>
+     */
+    public function getTaxIncludedRows(): array;
+
+    /**
+     * Whether the customer accounts for the tax of a row themselves.
+     */
+    public function notesReverseCharge(): bool;
 
     public function getVatMinor(): int;
 

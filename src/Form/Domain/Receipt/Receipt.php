@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Domain\Receipt;
 
 use Symfony\Component\Validator\Constraints as Assert;
+use Yiggle\Hive\Shared\Domain\Tax\TaxBreakdownRow;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
+use Yiggle\Hive\Shared\Domain\Tax\TaxRowKind;
 
 /**
  * @internal
@@ -46,29 +48,33 @@ final readonly class Receipt implements ReceiptInterface
     #[\Override]
     public function getVatBreakdown(): array
     {
-        $rates = [];
+        $rows = [];
         foreach ($this->lines as $line) {
             foreach ($line->vatParts as $part) {
-                $key = $part->tax->key();
-                $rates[$key] ??= [
-                    'rate' => $part->tax,
-                    'net' => 0,
-                    'vat' => 0,
-                    'gross' => 0,
-                ];
-                $rates[$key]['net'] += $part->netMinor();
-                $rates[$key]['vat'] += $part->vatMinor;
-                $rates[$key]['gross'] += $part->grossMinor;
+                $key = TaxBreakdownRow::keyOf($part->tax);
+                $rows[$key] = ($rows[$key] ?? TaxBreakdownRow::of($part->tax))->plus($part->netMinor(), $part->vatMinor, $part->grossMinor);
             }
         }
 
-        return array_values($rates);
+        return array_values($rows);
+    }
+
+    #[\Override]
+    public function getTaxIncludedRows(): array
+    {
+        return array_values(array_filter($this->getVatBreakdown(), static fn (TaxBreakdownRow $row): bool => $row->showsToConsumer()));
+    }
+
+    #[\Override]
+    public function notesReverseCharge(): bool
+    {
+        return array_any($this->getVatBreakdown(), static fn (TaxBreakdownRow $row): bool => $row->kind === TaxRowKind::ReverseCharge);
     }
 
     #[\Override]
     public function getVatMinor(): int
     {
-        return array_sum(array_column($this->getVatBreakdown(), 'vat'));
+        return array_sum(array_map(static fn (TaxBreakdownRow $row): int => $row->taxMinor, $this->getVatBreakdown()));
     }
 
     #[\Override]
@@ -80,9 +86,7 @@ final readonly class Receipt implements ReceiptInterface
     #[\Override]
     public function getTaxName(): string
     {
-        $first = $this->getVatBreakdown()[0] ?? null;
-
-        return $first === null ? TaxDecision::TAX : $first['rate']->taxName;
+        return ($this->getVatBreakdown()[0] ?? null)->taxName ?? TaxDecision::TAX;
     }
 
     public function getTotalMinor(): int

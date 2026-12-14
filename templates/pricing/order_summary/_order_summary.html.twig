@@ -25,29 +25,6 @@
     </li>
 {% endmacro %}
 
-{% macro taxLabel(vat, locale) %}
-    {%- set name = ('yiggle_hive.tax.name.' ~ vat.rate.taxName)|trans -%}
-    {%- if vat.rate.scheme.value == 'reverse_charge' -%}
-        {{ 'yiggle_hive.form.order_summary.vat_reverse_charge'|trans }}
-    {%- elseif vat.rate.exempt -%}
-        {{ 'yiggle_hive.form.receipt.tax_exempt'|trans({'%name%': name}) }}
-    {%- elseif vat.rate.scheme.namesJurisdiction -%}
-        {{ 'yiggle_hive.form.order_summary.tax_rate_country'|trans({'%name%': name, '%rate%': vat.rate.percentage, '%country%': vat.rate.jurisdiction.country|country_name(locale)}) }}
-    {%- else -%}
-        {{ 'yiggle_hive.form.receipt.tax_rate'|trans({'%name%': name, '%rate%': vat.rate.percentage}) }}
-    {%- endif -%}
-{% endmacro %}
-{% macro taxIncluded(vat, currency, locale) %}
-    {%- set name = ('yiggle_hive.tax.in_sentence.' ~ vat.rate.taxName)|trans -%}
-    {%- set amount = vat.vat|hive_money(currency, locale) -%}
-    {%- if vat.rate.exempt -%}
-        {{ _self.taxLabel(vat, locale) }}
-    {%- elseif vat.rate.scheme.namesJurisdiction -%}
-        {{ 'yiggle_hive.form.receipt.tax_included_country'|trans({'%amount%': amount, '%name%': name, '%rate%': vat.rate.percentage, '%country%': vat.rate.jurisdiction.country|country_name(locale)}) }}
-    {%- else -%}
-        {{ 'yiggle_hive.form.receipt.tax_included'|trans({'%amount%': amount, '%name%': name, '%rate%': vat.rate.percentage}) }}
-    {%- endif -%}
-{% endmacro %}
 <div class="{{ hive_class('receipt') }} {{ hive_class('order_summary') }}">
     {% block order_summary_title %}
         {% if showTitle and not compact %}
@@ -114,10 +91,10 @@
                 </div>
             {% endblock %}
             {% block order_summary_tax_lines %}
-                {% for vat in receipt.vatBreakdown %}
+                {% for row in receipt.vatBreakdown %}
                     <div class="{{ hive_class('receipt_line') }}">
-                        <dt>{{ _self.taxLabel(vat, locale) }}</dt>
-                        <dd>{{ vat.vat|hive_money(currency, locale) }}</dd>
+                        <dt>{{ hive_tax_label(row, locale) }}</dt>
+                        <dd>{{ row.taxMinor|hive_money(currency, locale) }}</dd>
                     </div>
                 {% endfor %}
             {% endblock %}
@@ -125,7 +102,7 @@
     {% endif %}
     {% if showsTax %}
         {% block order_summary_reverse_charge %}
-            {% if receipt.vatBreakdown|filter(vat => vat.rate.scheme.value == 'reverse_charge') is not empty %}
+            {% if receipt.notesReverseCharge %}
                 <p class="{{ hive_class('order_summary_note') }}">{{ 'yiggle_hive.form.order_summary.reverse_charge_note'|trans }}</p>
             {% endif %}
         {% endblock %}
@@ -139,12 +116,11 @@
         {% endif %}
     {% endblock %}
     {% block order_summary_tax_included %}
-        {# A consumer is told the tax they pay and an exemption; a 0% rate adds nothing to the price. #}
-        {% set included = receipt.vatBreakdown|filter(vat => vat.vat != 0 or vat.rate.exempt) %}
+        {% set included = receipt.taxIncludedRows %}
         {% if showsTax and not compact and not receipt.buyer.business and included is not empty %}
             <ul class="{{ hive_class('receipt_tax_included') }}">
-                {% for vat in included %}
-                    <li>{{ _self.taxIncluded(vat, currency, locale) }}</li>
+                {% for row in included %}
+                    <li>{{ hive_tax_included(row, currency, locale) }}</li>
                 {% endfor %}
             </ul>
         {% endif %}

@@ -29,6 +29,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   the total. A form for consumers and businesses follows what the customer fills in, and the receipt switches while
   they do. Amounts and invoices are unchanged. A form for consumers only keeps *Prices are entered excluding tax*
   under *Advanced*.
+- **One name for every tax row.** The order summary, the mails, the inbox and the invoice name tax rows the same way,
+  and a seller who charges no tax shows one exempt row instead of one per category. Templates get
+  `hive_tax_label()` and `hive_tax_included()`; a `receipt.vat` row in webhooks no longer carries `category`.
 - **The money interfaces only let you read.** Payments, orders, refunds and the payment settings per form are changed
   by the bundle alone, so a host cannot skip the duplicate-webhook claim, the holds or the mails. A payment provider
   still records its checkout; see [UPGRADE.md](UPGRADE.md) for each removed method.

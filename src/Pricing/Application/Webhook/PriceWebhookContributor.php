@@ -8,6 +8,7 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\Hive\Notification\Application\Webhook\Payload\WebhookPayloadContributorInterface;
+use Yiggle\Hive\Shared\Domain\Tax\TaxBreakdownRow;
 use Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -49,14 +50,13 @@ final readonly class PriceWebhookContributor implements WebhookPayloadContributo
                     'amountMinor' => $line->amountMinor,
                 ], $receipt->getLines()),
                 'subtotalMinor' => $receipt->getSubtotalMinor(),
-                'vat' => array_map(static fn (array $vat): array => [
-                    'rate' => $vat['rate']->isExempt() ? 'exempt' : $vat['rate']->getPercentage(),
-                    'category' => $vat['rate']->category->value,
-                    'jurisdiction' => $vat['rate']->jurisdiction->code(),
-                    'scheme' => $vat['rate']->scheme->value,
-                    'name' => $vat['rate']->taxName,
-                    'netMinor' => $vat['net'],
-                    'vatMinor' => $vat['vat'],
+                'vat' => array_map(static fn (TaxBreakdownRow $row): array => [
+                    'rate' => $row->isExempt() ? 'exempt' : $row->getPercentage(),
+                    'jurisdiction' => $row->jurisdiction->code(),
+                    'scheme' => $row->scheme->value,
+                    'name' => $row->taxName,
+                    'netMinor' => $row->netMinor,
+                    'vatMinor' => $row->taxMinor,
                 ], $receipt->getVatBreakdown()),
                 'totalMinor' => $receipt->getTotalMinor(),
             ],

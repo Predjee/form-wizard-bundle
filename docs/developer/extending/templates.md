@@ -64,6 +64,9 @@ and `on…` handlers out of your overrides and use a Stimulus controller instead
 - `amountMinor|hive_money(currency, locale = null)` – an amount in minor units with its currency's decimals:
   `€ 12,50`, `¥1,500`, `KWD 1.250`. Use it instead of `(amount / 100)|format_currency(...)`.
 - `hive_order_notices(hiveForm, receipt)` – the messages the order summary shows (commerce only).
+- `hive_tax_label(row, locale = null)` – the name of a tax breakdown row: `VAT 21%`, `VAT 19% (Germany)`,
+  `VAT reverse-charged`, `VAT exempt`, in the regime's name for the tax.
+- `hive_tax_included(row, currency, locale = null)` – a consumer's line under the total: `Including €2.10 VAT (21%)`.
 
 ## Order summary
 
@@ -75,6 +78,17 @@ server, so it works without JavaScript; Turbo Streams replace it when an answer 
 `receipt.buyer` says who the receipt is for, which decides how it shows tax: `receipt.buyer.business` is true for a business (subtotal excluding tax,
 tax per rate, total) and false for a consumer (total and the tax it includes). The bundle decides it from who the form
 sells to and what the customer filled in; a template only reads it. The confirmation mail follows the same view.
+
+The tax rows are already decided, so a template only shows them:
+
+- `receipt.vatBreakdown` – every row, for a business: `row.taxMinor`, `row.netMinor`, `row.grossMinor`,
+  `row.percentage`, `row.kind` (`rate`, `foreign_rate`, `reverse_charge`, `zero_rated`, `exempt`) and `row.jurisdiction`.
+  Lines taxed alike share a row, as on the invoice.
+- `receipt.taxIncludedRows` – the rows a consumer is told about: tax their prices include, and an exemption.
+- `receipt.notesReverseCharge` – whether the reverse-charge note belongs under the rows.
+
+Name a row with `hive_tax_label(row, locale)` or `hive_tax_included(row, currency, locale)`, never from its kind in
+Twig, so the order summary, the mails, the admin and the invoice say the same.
 
 To change one part, override the template and extend the original:
 
