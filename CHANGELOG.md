@@ -63,6 +63,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 - **A partial refund made in the payment provider's dashboard** is recorded: the order becomes *Partly refunded* and
   a credit note is created for that amount. Before, only a full refund made there was picked up.
+- **The payment description** sent to the payment provider, which the customer sees on their bank statement, is the
+  form title and reference again instead of a translation key.
 
 ### Forms
 
@@ -77,6 +79,11 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   `yiggle:hive:purge-uploads` runs from the `scheduler_yiggle_hive` transport, so its cron line can go. The command
   stays for running by hand and for hosts without the scheduler.
 - **Requirements:** `symfony/rate-limiter`.
+
+#### Fixed
+
+- **Condition settings of a field, a field in a repeatable group and an option** have a title in the admin instead of
+  a translation key.
 
 ## [0.6.0] - 2026-12-12
 

@@ -18,10 +18,10 @@ final class PaymentDescriptionTest extends TestCase
         $translator = new Translator('en');
         $translator->addLoader('array', new ArrayLoader());
         $translator->addResource('array', [
-            'yiggle_hive.payment.description' => 'Order %reference%',
+            'yiggle_hive.commerce.payment.description' => 'Order %reference%',
         ], 'en', 'yiggle_hive');
         $translator->addResource('array', [
-            'yiggle_hive.payment.description' => '%form% %reference%',
+            'yiggle_hive.commerce.payment.description' => '%form% %reference%',
         ], 'nl', 'yiggle_hive');
         $submission = new Submission(new Form()->rename('Avondvierdaagse 2027')->changeLocale('nl'));
 

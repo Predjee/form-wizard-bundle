@@ -25,7 +25,7 @@ final readonly class ConditionFieldMetadataFactory
         $field = new FieldMetadata('conditions');
         $field->setType('hive_condition');
         $field->setColSpan(12);
-        $field->setLabel($this->translator->trans('yiggle_hive.form.condition.' . $scope . '_title', [], 'admin', $locale), $locale);
+        $field->setLabel($this->translator->trans(self::titleKey($scope), [], 'admin', $locale), $locale);
 
         $option = new OptionMetadata();
         $option->setName('field_types');
@@ -49,5 +49,19 @@ final readonly class ConditionFieldMetadataFactory
         $field->setColSpan(12);
 
         return $field;
+    }
+
+    /**
+     * Written out per scope, so a scope without a title fails here instead of showing its key.
+     */
+    private static function titleKey(string $scope): string
+    {
+        return match ($scope) {
+            'step' => 'yiggle_hive.form.condition.step_title',
+            'field' => 'yiggle_hive.form.condition.field_title',
+            'row' => 'yiggle_hive.form.condition.row_title',
+            'option' => 'yiggle_hive.form.condition.option_title',
+            default => throw new \InvalidArgumentException(\sprintf('No condition title for scope "%s".', $scope)),
+        };
     }
 }
