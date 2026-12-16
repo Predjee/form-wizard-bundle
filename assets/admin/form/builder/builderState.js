@@ -168,7 +168,8 @@ const PRESENTATION_TAG = 'hive_builder';
 
 /**
  * Every field type from Sulu's `types` metadata of the steps field (`types.step.form.fields.types`), with its title and the palette icon and category from the `hive_builder` tag. A type without the
- * tag, or with an unknown category, is listed under "advanced" with the default icon.
+ * tag, or with an unknown category, is listed under "advanced" with the default icon. A type is `offered` unless its tag
+ * says otherwise: the palette leaves it out, while a field of that type already on the form keeps its title and icon.
  */
 export function fieldTypeCatalog(types) {
   const fieldTypes = types?.step?.form?.fields?.types ?? {};
@@ -185,6 +186,7 @@ export function fieldTypeCatalog(types) {
       title: textOf(type?.title) || key,
       icon: icon || DEFAULT_FIELD_ICON,
       category: FIELD_TYPE_CATEGORIES.includes(category) ? category : FALLBACK_CATEGORY,
+      offered: textOf(tag?.attributes?.offered) !== 'false',
     };
   });
 }
@@ -201,12 +203,12 @@ export function isPricedType(types, key) {
 }
 
 /**
- * The palette: field types grouped by category in a fixed order, sorted by title within a group, filtered by a
- * search on the title that ignores case and accents. Empty groups are left out.
+ * The palette: the offered field types grouped by category in a fixed order, sorted by title within a group, filtered
+ * by a search on the title that ignores case and accents. Empty groups are left out.
  */
 export function paletteGroups(catalog, query = '') {
   const needle = searchable(query);
-  const matches = catalog.filter((type) => needle === '' || searchable(type.title).includes(needle));
+  const matches = catalog.filter((type) => type.offered !== false && (needle === '' || searchable(type.title).includes(needle)));
 
   return FIELD_TYPE_CATEGORIES
     .map((category) => ({

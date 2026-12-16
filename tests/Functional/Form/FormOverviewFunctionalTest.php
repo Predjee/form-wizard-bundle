@@ -11,7 +11,6 @@ use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
-use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
@@ -137,6 +136,7 @@ final class FormOverviewFunctionalTest extends FunctionalTestCase
             'paymentProvider' => 'test',
             'currency' => 'EUR',
             'fixedAmount' => '15',
+            'customers' => 'own',
             'buyers' => 'businesses',
             'salesRegion' => 'abroad',
         ]);
@@ -144,14 +144,21 @@ final class FormOverviewFunctionalTest extends FunctionalTestCase
         $this->client->request('GET', '/admin/api/hive/forms/' . $id);
         self::assertSame(['businesses', 'abroad'], [$this->json()['buyers'] ?? null, $this->json()['salesRegion'] ?? null]);
 
-        // A ticket form, the default: a VAT number never changes its VAT, so only the country is missing.
+        // A ticket, the default: a VAT number never changes its VAT, so only the country is missing.
         self::assertSame([self::WARNING . 'missing_role.billing_country'], array_column($this->missingRoles($id), 'key'));
 
-        $payment = $this->em->getRepository(FormPaymentSettings::class)->findOneBy([
-            'form' => $this->em->find(Form::class, $id),
+        $form = $this->em->find(Form::class, $id);
+        self::assertInstanceOf(Form::class, $form);
+        $step = new Step('service-step');
+        $form->addStep($step);
+        $field = new Field('advice');
+        $field->rename('advice');
+        $field->configure([
+            SupplyKind::CONFIG_KEY => SupplyKind::Service->value,
         ]);
-        self::assertInstanceOf(FormPaymentSettings::class, $payment);
-        $payment->change($payment->getSettings()->withSupplyKind(SupplyKind::Service));
+        $step->addStepField(new StepField($step, $field));
+        $this->em->persist($step);
+        $this->em->persist($field);
         $this->em->flush();
         $this->em->clear();
 

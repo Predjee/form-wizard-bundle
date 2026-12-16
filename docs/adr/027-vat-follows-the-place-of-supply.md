@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-09). Amends [ADR 019](019-order-in-core-shop-in-bridge-product-in-pim.md) and
+Accepted (2026-12-09); points 1 and 5 superseded by [ADR 041](041-tax-facts-belong-to-seller-and-product.md). Amends [ADR 019](019-order-in-core-shop-in-bridge-product-in-pim.md) and
 [ADR 021](021-shop-settings-and-tax-rates.md) on cross-border decisions. Reviewed by the maintainers against the text
 of the VAT Directive, not by a tax adviser; see [Sources and review](#sources-and-review). Amended by [ADR 029](029-tax-regimes-around-a-neutral-core.md): its rules are those of the EU VAT regime, around a neutral core.
 

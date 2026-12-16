@@ -57,13 +57,16 @@ final class FieldMetadataVisitorTest extends TestCase
             'icon' => 'su-envelope',
             'category' => 'basic',
             'priced' => 'false',
+            'offered' => 'true',
         ], $presentation(EmailFieldTypeHandler::KEY));
         self::assertSame([
             'icon' => FieldMetadataVisitor::DEFAULT_ICON,
             'category' => 'advanced',
             'priced' => 'true',
+            'offered' => 'true',
         ], $presentation(RatingFieldTypeHandler::KEY));
         self::assertSame('true', $presentation(QuantityWithPriceFieldTypeHandler::KEY)['priced'] ?? null);
+        self::assertSame('false', $presentation(QuantityWithPriceFieldTypeHandler::KEY)['offered'] ?? null);
     }
 
     public function testTheBuilderGetsTheCurrencyPricesOfTheFormAreEnteredIn(): void

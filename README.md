@@ -13,16 +13,13 @@
 Multi-step forms for **Sulu 3**. Editors build them in a visual form builder in the Sulu admin: add steps and
 fields, drag them into place and say when a field or step shows, without touching code. The website renders them
 with Symfony Forms. Submissions, mails and webhooks are handled in the background, so the bundle runs on shared
-hosting. Payments are optional and experimental until 0.7 (`commerce.enabled`): a form without prices is a plain
-form.
+hosting. Payments are optional (`commerce.enabled`): a form without prices is a plain form.
 
 ![The form builder: a step with its fields, and the step's settings with when it shows](https://raw.githubusercontent.com/Predjee/hive-bundle/main/docs/images/form-builder.png)
 
 The bundle follows [semantic versioning](https://semver.org): build on the types marked `@api`; everything marked
 `@internal` may change in any release
-([ADR 005](https://github.com/Predjee/hive-bundle/blob/main/docs/adr/005-public-api-boundary.md)). Types also
-marked `@experimental` (prices, payments, discount codes, VAT, orders until 0.7) may change in any release too
-([ADR 038](https://github.com/Predjee/hive-bundle/blob/main/docs/adr/038-release-based-contracts.md)). Breaking
+([ADR 005](https://github.com/Predjee/hive-bundle/blob/main/docs/adr/005-public-api-boundary.md)). Breaking
 changes only come in a major release and are listed in
 [UPGRADE](https://github.com/Predjee/hive-bundle/blob/main/UPGRADE.md).
 
@@ -40,8 +37,8 @@ changes only come in a major release and are listed in
 - **Spam protection:** honeypot, timing and rate limits out of the box, Cloudflare Turnstile optional.
 - **No frontend build:** Stimulus controllers via AssetMapper, an optional stylesheet, or your own CSS classes.
 - **Extensible:** own field types, payment providers, completion gates, mail templates and event listeners.
-- **Money for forms (optional, experimental until 0.7):** prices, VAT, discount codes, invoices and refunds,
-  Mollie built in, retry and reminder mails. Off unless `commerce.enabled` is set; its types may change in any release.
+- **Money for forms (optional):** prices, VAT, discount codes, invoices and refunds, Mollie built in, retry and
+  reminder mails. Off unless `commerce.enabled` is set.
 
 A form has one language; for a multilingual site, create one form per language
 ([ADR 001](https://github.com/Predjee/hive-bundle/blob/main/docs/adr/001-one-language-per-form.md)).

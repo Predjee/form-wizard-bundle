@@ -34,6 +34,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Yiggle\Hive\Payment\Application\AsPaymentProvider;
 use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
+use Yiggle\Hive\Payment\Application\ProviderCheckout;
+use Yiggle\Hive\Payment\Application\ProviderPayment;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Submission\Application\Security\ReturnUrlServiceInterface;
@@ -55,7 +57,7 @@ final readonly class AcmePayProvider implements PaymentProviderInterface
         return true;
     }
 
-    public function startPayment(SubmissionPaymentInterface $payment): ?string
+    public function startPayment(SubmissionPaymentInterface $payment): ?ProviderCheckout
     {
         $submission = $payment->getSubmission();
         $returnUrl = $submission->getReturnUrl();
@@ -71,16 +73,14 @@ final readonly class AcmePayProvider implements PaymentProviderInterface
             'webhook_url' => $this->urls->generate('hive_payment_webhook', ['provider' => self::ALIAS], UrlGeneratorInterface::ABSOLUTE_URL),
         ]])->toArray();
 
-        $payment->recordCheckout((string) $response['id'], (string) $response['checkout_url']);
-
-        return (string) $response['checkout_url'];
+        return new ProviderCheckout((string) $response['id'], (string) $response['checkout_url']);
     }
 
-    public function fetchStatus(string $transactionId): PaymentStatus
+    public function fetchPayment(string $transactionId): ProviderPayment
     {
-        $status = $this->acmeClient->request('GET', '/payments/' . rawurlencode($transactionId))->toArray()['status'] ?? null;
+        $payment = $this->acmeClient->request('GET', '/payments/' . rawurlencode($transactionId))->toArray();
 
-        return match ($status) {
+        $status = match ($payment['status'] ?? null) {
             'paid' => PaymentStatus::Completed,
             'pending' => PaymentStatus::Pending,
             'canceled' => PaymentStatus::Cancelled,
@@ -89,6 +89,8 @@ final readonly class AcmePayProvider implements PaymentProviderInterface
             'failed' => PaymentStatus::Failed,
             default => PaymentStatus::Open,
         };
+
+        return new ProviderPayment($status, (int) ($payment['amount_refunded'] ?? 0), (int) ($payment['amount_charged_back'] ?? 0));
     }
 }
 ```
@@ -100,17 +102,23 @@ key; `isEnabled()` may return `false` when the key is missing, which hides the p
 
 - **Alias.** It is part of the webhook URL and stored with every payment. Never change it once payments use it.
   Two providers with the same alias fail the container build.
-- **`startPayment()`** creates the attempt at the provider and returns the checkout URL. Store the provider's id
-  with `recordCheckout()`: the webhook and the return page find the attempt by it. Throw when the provider
-  refuses: the bundle marks the attempt `failed`, dispatches `PaymentFailedEvent` and shows the failure page
+- **`startPayment()`** creates the attempt at the provider and returns a `ProviderCheckout` with the provider's id
+  and the checkout URL. The bundle stores the id, by which the webhook and the return page find the attempt, and
+  sends the customer to the URL. Return null when the payment cannot be paid with your provider, or throw when the
+  provider refuses; either way the bundle marks the attempt `failed`, dispatches `PaymentFailedEvent` and shows the failure page
   with a retry.
-- **`fetchStatus()`** returns the provider's current status. Throw on API errors instead of guessing: the webhook
-  then answers 500 and the provider retries, rather than a paid submission being marked failed.
+- **`fetchPayment()`** returns a `ProviderPayment`: the provider's current status and, in minor units, how much of
+  the payment was refunded and charged back in total. A partially refunded payment stays `Completed`; report
+  `Refunded` only when all of it went back. A chargeback is an amount, never a status: the bundle marks the payment
+  and the order *charged back* itself. Report 0 for what your provider does not tell. Throw on API errors instead of
+  guessing: the webhook then answers 500 and the provider retries, rather than a paid submission being marked
+  failed.
 - **Webhook.** The provider posts to `hive_payment_webhook` (`/_hive/webhook/{provider}`) with the transaction
   id as `id` in the form body, the query or a JSON body. The bundle never trusts the request: it calls
-  `fetchStatus()` and applies the result.
+  `fetchPayment()` and applies the result: a refund made in your dashboard is recorded, with a credit note when
+  the form sends invoices.
 - **Return.** Send the visitor back to the signed URL from `buildSignedFinalUrl()`. The return page also calls
-  `fetchStatus()`; URL parameters never mark a payment paid.
+  `fetchPayment()`; URL parameters never mark a payment paid.
 
 ## Refunds
 

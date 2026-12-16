@@ -30,7 +30,7 @@ Judge a change by whether it moves the code towards the target architecture of A
 
 ## Comments and references
 
-- No comment that points to an ADR, ticket, review report or conversation: no `(ADR 027)`, `FW-1030`, "see ticket".
+- No comment that points to an ADR, ticket, review report or conversation: no `(ADR 027)`, `YH-1030`, "see ticket".
   The code says what it does; the ADR index says why. Host developers find decisions through `docs/developer`, which
   may link ADRs. `tests/Unit/Shared/CommentReferencesTest.php` enforces this for `src`, `assets`, `config`,
   `templates`, `tests` and unreleased migrations, and checks every tracked file for ticket ids.

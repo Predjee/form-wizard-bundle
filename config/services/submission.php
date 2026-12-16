@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
+use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityLogInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminQueryInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAnswerSourceInterface;
@@ -34,6 +36,7 @@ use Yiggle\Hive\Submission\UserInterface\Controller\Website\FormContentControlle
 use Yiggle\Hive\Submission\UserInterface\HttpCache\FormPageCacheLifetime;
 use Yiggle\Hive\Submission\UserInterface\Preview\PreviewPageResolverInterface;
 use Yiggle\Hive\Submission\UserInterface\Preview\SuluPreviewPageResolver;
+use Yiggle\Hive\Submission\UserInterface\Security\SpamGuard;
 use Yiggle\Hive\Submission\UserInterface\Twig\Component\HiveForm;
 
 /*
@@ -68,7 +71,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $builder->setParameter('yiggle_hive.theme.heading_level', $config['theme']['heading_level']);
     $builder->setParameter('yiggle_hive.theme.page_template', $config['theme']['page_template']);
     $builder->setParameter('yiggle_hive.preview.template', $config['preview']['template']);
-    foreach (['honeypot', 'min_seconds', 'max_completions', 'interval', 'max_previews', 'max_customer_mails', 'max_discount_attempts', 'max_vat_checks'] as $option) {
+    foreach (['honeypot', 'min_seconds'] as $option) {
         $builder->setParameter('yiggle_hive.spam_protection.' . $option, $config['spam_protection'][$option]);
     }
 
@@ -155,4 +158,18 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             ->arg('$secretKey', (string) $captcha['secret_key']);
         $container->services()->alias(CaptchaVerifierInterface::class, TurnstileCaptchaVerifier::class);
     }
+
+    $services = $container->services();
+    $services->set(SpamGuard::COMPLETION_LIMITER, RateLimiterFactory::class)
+        ->args([
+            RateLimitPolicy::of(SpamGuard::COMPLETION_LIMITER, $config['spam_protection']['max_completions'], $config['spam_protection']['interval']),
+            service(RateLimitPolicy::STORAGE),
+            service('lock.factory'),
+        ]);
+    $services->set(SpamGuard::PREVIEW_LIMITER, RateLimiterFactory::class)
+        ->args([
+            RateLimitPolicy::of(SpamGuard::PREVIEW_LIMITER, $config['spam_protection']['max_previews'], $config['spam_protection']['interval']),
+            service(RateLimitPolicy::STORAGE),
+            service('lock.factory'),
+        ]);
 };

@@ -1,7 +1,7 @@
 // The *Payment* tab in the browser: summary formulas that say the same sentences as the commerce sections'
 // summary() in PHP, and *Needs attention* where PaymentWarnings warns: online payment without a way of paying that is
 // ready, or customers whose tax needs a field the form does not have. A tax number only counts where the seller's tax
-// regime lets it change the tax on what is sold. Free of React and Sulu so node tests cover it.
+// regime lets it change the tax on something the form sells. Free of React and Sulu so node tests cover it.
 
 /** FormCharges::costsMoney() while typing: prices on the questions, or the fixed amount as it is typed. */
 export const costsMoney = (data) => data.pricedFields === true || Number(data.fixedAmount) > 0;
@@ -10,8 +10,11 @@ export const costsMoney = (data) => data.pricedFields === true || Number(data.fi
 export const paysOnline = (data) => costsMoney(data) && data.paymentMode === 'online';
 const BUSINESSES = ['businesses', 'consumers_and_businesses'];
 
-/** TaxRegimeInterface::taxIdChangesTax() for what is sold, as CustomerTaxSection reads it for the seller's regime. */
-export const taxIdChangesTax = (data) => Array.isArray(data.taxIdChangesTax) && data.taxIdChangesTax.includes(data.supplyKind ?? 'admission');
+/** TaxQuoter::taxIdChangesTax() for what the form sells, as CustomerTaxSection reads it for the seller's regime. */
+export const taxIdChangesTax = (data) => data.taxIdChangesTax === true;
+
+/** Who buys and where only matter, and only show, while the seller charges tax. */
+const asksCustomers = (data) => costsMoney(data) && data.sellerChargesTax === true;
 
 /** The values a single select offers, from the field's choices in the settings schema. */
 export function choiceValues(section, fieldName) {
@@ -47,14 +50,14 @@ export function missingRoles(data) {
   return needed.filter((role) => !roles.includes(role));
 }
 
-export const customersSummary = (data) => ({
+export const customersSummary = (data) => (data.sellerChargesTax === true ? {
   key: 'yiggle_hive.commerce.customers.summary',
   parameters: {
-    kind: String(data.supplyKind ?? 'admission'),
+    own: data.customers === 'own' ? 'yes' : 'no',
     buyers: String(data.buyers ?? 'consumers'),
     region: String(data.salesRegion ?? 'home_country'),
   },
-});
+} : null);
 
 /** What the EU VAT regime decides for a customer outside the EU, by what is sold (EuVatRules::outsideEu()). */
 const EU_VAT_OUTSIDE_EU = {
@@ -69,7 +72,12 @@ function abroadNote(data) {
     return 'yiggle_hive.commerce.customers.abroad_own_rates';
   }
 
-  return (data.taxRegime === 'eu_vat' ? EU_VAT_OUTSIDE_EU[data.supplyKind] : undefined) ?? null;
+  if (data.taxRegime !== 'eu_vat') {
+    return null;
+  }
+  const kind = (Array.isArray(data.supplyKinds) ? data.supplyKinds : []).find((candidate) => Object.hasOwn(EU_VAT_OUTSIDE_EU, candidate));
+
+  return kind === undefined ? null : EU_VAT_OUTSIDE_EU[kind];
 }
 
 /**
@@ -77,7 +85,7 @@ function abroadNote(data) {
  * Selling abroad: say what the seller's tax regime charges customers outside their reach.
  */
 export function customersNotes(data) {
-  if (!costsMoney(data)) {
+  if (!asksCustomers(data)) {
     return {};
   }
 
@@ -133,7 +141,7 @@ export const PAYMENT_SETTINGS_EXTENSIONS = {
   },
   'commerce.customers': {
     summary: customersSummary,
-    attention: (data) => costsMoney(data) && missingRoles(data).length > 0,
+    attention: (data) => asksCustomers(data) && missingRoles(data).length > 0,
     notes: (data) => customersNotes(data),
   },
   'commerce.invoices': { summary: invoicesSummary },

@@ -16,7 +16,7 @@ class VariablePicker extends React.Component {
     const { blocks = false, formInspector, onInsert } = this.props;
     const labels = {
       step: translate('yiggle_hive.form.condition.step'),
-      general: Object.fromEntries(generalVariables().map((name) => [name, t(name)])),
+      general: Object.fromEntries(generalVariables(toJS(formInspector.getValueByPath('/mailVariables'))).map((name) => [name, t(name)])),
       group: Object.fromEntries(['repeat', 'list', 'count', 'all', 'in_block'].map((name) => [name, t(`group_${name}`)])),
     };
     const groups = groupedVariables(mailVariables(toJS(formInspector.getValueByPath('/steps')) ?? [], labels, blocks), t('group_general'));

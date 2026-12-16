@@ -32,11 +32,10 @@ extending a class that is not `Base*` or `Abstract*`, is unsupported and may bre
 
 To read forms and submissions from your own code, inject `FormProviderInterface`; see [Reference](../reference.md#services).
 
-## Preview: money for forms
+## Money for forms
 
-These extension points belong to the money contexts (`Pricing`, `Discount`, `Tax`, `Payment`, `Ordering`). Their
-`@api` types are also `@experimental` until 0.7: they may change in any release, listed in UPGRADE.md
-([ADR 038](../../adr/038-release-based-contracts.md)).
+These extension points belong to the money contexts (`Pricing`, `Discount`, `Tax`, `Payment`, `Ordering`) and work
+once `commerce.enabled` is on.
 
 | You want to | Page | Registered by |
 |-------------|------|---------------|

@@ -11,15 +11,13 @@ use Symfony\Component\Mailer\EventListener\MessageLoggerListener;
 use Symfony\Component\Mime\Email;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
-use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSetupCheck;
-use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSetupIssue;
+use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Activity\ShopSettingsModifiedActivityEvent;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
-use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Tax\Application\SellerTaxProfileInterface;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
@@ -50,25 +48,46 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
         self::assertFalse($data['invoicesInUse']);
     }
 
-    public function testTheDocumentSaysWhetherAPayingFormSendsInvoices(): void
+    public function testTheDocumentSaysWhetherAnyFormSendsInvoices(): void
     {
         $form = new Form('invoicing');
         $form->rename('Invoicing');
         $this->em->persist($form);
-        $settings = new FormPaymentSettings($form, new PaymentSettings(paymentMode: PaymentMode::Offline, invoiceMode: InvoiceMode::OnPayment));
+        $settings = new FormPaymentSettings($form, new PaymentSettings(paymentMode: PaymentMode::Offline));
         $this->em->persist($settings);
         $this->em->flush();
 
         $this->send('GET', self::URI);
-        self::assertFalse($this->json()['invoicesInUse'], 'A form that takes no payment sends no invoices.');
+        self::assertFalse($this->json()['invoicesInUse']);
 
-        $settings->change($settings->getSettings()->withPaymentMode(PaymentMode::Online));
+        $settings->change($settings->getSettings()->withInvoiceMode(InvoiceMode::OnPayment));
         $this->em->flush();
         $this->send('GET', self::URI);
-        self::assertTrue($this->json()['invoicesInUse']);
+        self::assertTrue($this->json()['invoicesInUse'], 'A form paid in cash or by transfer sends invoices too.');
     }
 
-    public function testTheEuThresholdIsAskedOnceAFormSellsAcrossBorders(): void
+    public function testWhoBuysAndWhereAreStoredForEveryForm(): void
+    {
+        $this->send('GET', self::URI);
+        self::assertSame(['consumers', 'home_country'], [$this->json()['buyers'], $this->json()['salesRegion']]);
+
+        $this->send('PUT', self::URI, [
+            'buyers' => 'consumers_and_businesses',
+            'salesRegion' => 'abroad',
+        ]);
+        self::assertResponseIsSuccessful();
+        self::assertSame(['consumers_and_businesses', 'abroad'], [$this->json()['buyers'], $this->json()['salesRegion']]);
+        $stored = $this->stored();
+        self::assertNotNull($stored);
+        self::assertSame([Buyers::ConsumersAndBusinesses, SalesRegion::Abroad], [$stored->getBuyers(), $stored->getSalesRegion()]);
+
+        $this->send('PUT', self::URI, [
+            'buyers' => 'everyone',
+        ]);
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+    }
+
+    public function testTheCrossBorderQuestionsAreAskedOnceAFormHasItsOwnCustomersAbroad(): void
     {
         $form = new Form('downloads');
         $form->rename('Downloads');
@@ -78,46 +97,60 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
         $this->em->flush();
 
         $this->send('GET', self::URI);
-        self::assertSame([false, null], [$this->json()['sellsAcrossBorders'], $this->json()['euThreshold']]);
+        self::assertSame([false, null, []], [$this->json()['formsSellAbroad'], $this->json()['euThreshold'], $this->json()['vatRegistrations']]);
 
-        $settings->change($settings->getSettings()->withSupplyKind(SupplyKind::Digital));
+        $settings->change($settings->getSettings()->withOwnCustomers(Buyers::Consumers, SalesRegion::Abroad));
         $this->em->flush();
         $this->send('GET', self::URI);
-        self::assertTrue($this->json()['sellsAcrossBorders']);
-        self::assertEquals([ShopSetupIssue::euThresholdUnanswered()], $this->thresholdIssues($settings->getSettings()));
+        self::assertTrue($this->json()['formsSellAbroad']);
 
         $this->send('PUT', self::URI, [
             'euThreshold' => 'above',
+            'vatRegistrations' => ['NO', 'GB'],
         ]);
         self::assertResponseIsSuccessful();
         self::assertSame('above', $this->json()['euThreshold']);
         self::assertTrue($this->stored()?->isAboveEuThreshold());
-        self::assertSame([], $this->thresholdIssues($settings->getSettings()));
+        self::assertSame(['GB', 'NO'], $this->json()['vatRegistrations']);
+        self::assertSame(['GB', 'NO'], array_map(static fn (TaxJurisdiction $registration): string => $registration->code(), $this->seller()->registrations()));
     }
 
-    public function testVatRegistrationsOutsideTheEuAreAskedOnceAFormSellsSomethingDigitalAbroad(): void
+    public function testVatNumbersCanBeCheckedOnceAFormHasItsOwnBusinessBuyers(): void
     {
-        $form = new Form('downloads');
-        $form->rename('Downloads');
+        $form = new Form('trade');
+        $form->rename('Trade');
         $this->em->persist($form);
-        $settings = new FormPaymentSettings($form, new PaymentSettings(fixedAmount: '10.00')->withSupplyKind(SupplyKind::Digital));
+        $settings = new FormPaymentSettings($form, new PaymentSettings(fixedAmount: '10.00'));
         $this->em->persist($settings);
         $this->em->flush();
 
         $this->send('GET', self::URI);
-        self::assertSame([false, []], [$this->json()['sellsWhereRegisteredOutsideEu'], $this->json()['vatRegistrations']]);
+        self::assertFalse($this->json()['formsSellToBusinesses']);
 
-        $settings->change($settings->getSettings()->withSalesRegion(SalesRegion::Abroad));
+        $settings->change($settings->getSettings()->withOwnCustomers(Buyers::Businesses, SalesRegion::HomeCountry));
         $this->em->flush();
         $this->send('GET', self::URI);
-        self::assertTrue($this->json()['sellsWhereRegisteredOutsideEu']);
+        self::assertTrue($this->json()['formsSellToBusinesses']);
+    }
+
+    public function testNoBundledRegimeAsksForTheRegionAndHiddenAnswersStayStored(): void
+    {
+        $this->send('GET', self::URI);
+        self::assertSame([], $this->json()['regionCountries']);
 
         $this->send('PUT', self::URI, [
-            'vatRegistrations' => ['NO', 'GB'],
+            'subdivision' => 'NH',
+            'taxNumber' => 'NL123456789B01',
+            'checkVatNumbers' => true,
+        ] + $this->complete());
+        self::assertResponseIsSuccessful();
+
+        $this->send('PUT', self::URI, [
+            'taxStatus' => 'not_charged',
+            'buyers' => 'consumers',
         ]);
         self::assertResponseIsSuccessful();
-        self::assertSame(['GB', 'NO'], $this->json()['vatRegistrations']);
-        self::assertSame(['GB', 'NO'], array_map(static fn (TaxJurisdiction $registration): string => $registration->code(), $this->seller()->registrations()));
+        self::assertSame(['NH', 'NL123456789B01', true], [$this->json()['subdivision'], $this->json()['taxNumber'], $this->json()['checkVatNumbers']]);
     }
 
     public function testSavingStoresTheSettingsAndTheSellerFollows(): void
@@ -388,17 +421,6 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
             'paymentTermDays' => 14,
             'taxStatus' => 'charged',
         ];
-    }
-
-    /**
-     * @return list<ShopSetupIssue>
-     */
-    private function thresholdIssues(PaymentSettings $form): array
-    {
-        $check = self::getContainer()->get(ShopSetupCheck::class);
-        self::assertInstanceOf(ShopSetupCheck::class, $check);
-
-        return array_values(array_filter($check->issues($form), static fn (ShopSetupIssue $issue): bool => $issue->type === ShopSetupIssue::EU_THRESHOLD_UNANSWERED));
     }
 
     private function seller(): SellerTaxProfileInterface

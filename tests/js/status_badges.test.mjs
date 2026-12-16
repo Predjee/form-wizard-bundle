@@ -27,8 +27,8 @@ function keysOf(file) {
 
 test('the states of today and the coming money screens all have a badge', () => {
   assert.deepEqual(statusKinds(), {
-    payment: ['open', 'pending', 'completed', 'cancelled', 'failed', 'expired', 'refunded'],
-    order: ['placed', 'paid', 'cancelled', 'partially_refunded', 'refunded'],
+    payment: ['open', 'pending', 'completed', 'cancelled', 'failed', 'expired', 'refunded', 'charged_back'],
+    order: ['placed', 'paid', 'cancelled', 'partially_refunded', 'refunded', 'charged_back'],
     invoice: ['issued', 'credited'],
     refund: ['pending', 'completed', 'failed'],
   });

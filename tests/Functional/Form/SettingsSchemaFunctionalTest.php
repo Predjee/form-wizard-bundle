@@ -109,6 +109,15 @@ final class SettingsSchemaFunctionalTest extends FunctionalTestCase
         }
     }
 
+    public function testTheShopSettingsAskForTaxDetailsOnlyWhereTheSellersTaxNeedsThem(): void
+    {
+        $schema = $this->schema(OrderingAdminKeys::FORM_SHOP_SETTINGS);
+
+        self::assertSame('taxStatus == "charged"', self::field($schema, 'taxNumber')['visibleCondition']);
+        self::assertSame('country in regionCountries', self::field($schema, 'subdivision')['visibleCondition']);
+        self::assertStringContainsString('buyers != "consumers" || formsSellToBusinesses == true', (string) self::field($schema, 'checkVatNumbers')['visibleCondition']);
+    }
+
     public function testChoicesFromAServiceAreResolved(): void
     {
         $country = self::field($this->schema(OrderingAdminKeys::FORM_SHOP_SETTINGS), 'country');

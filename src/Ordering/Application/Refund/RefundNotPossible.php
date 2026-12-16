@@ -24,6 +24,8 @@ final class RefundNotPossible extends \DomainException
 
     public const string PROVIDER_FAILED = 'provider_failed';
 
+    public const string NOT_EXTRA = 'not_extra';
+
     private function __construct(
         public readonly string $reason,
         ?\Throwable $previous = null,

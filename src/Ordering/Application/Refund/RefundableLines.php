@@ -66,7 +66,8 @@ final readonly class RefundableLines
     }
 
     /**
-     * What the order's refunds sent back and what is still on its way to the customer, in minor units.
+     * What the order's refunds sent back, and what is still on its way to the customer (an extra payment too), in minor
+     * units.
      *
      * @return array{refunded: int, pending: int}
      */
@@ -78,7 +79,7 @@ final readonly class RefundableLines
         ];
         foreach ($this->refunds->forOrder($order) as $refund) {
             match ($refund->getStatus()) {
-                RefundStatus::Refunded => $amounts['refunded'] += $refund->getAmountMinor(),
+                RefundStatus::Refunded => $refund->isOfExtraPayment() ? null : $amounts['refunded'] += $refund->getAmountMinor(),
                 RefundStatus::Pending => $amounts['pending'] += $refund->getAmountMinor(),
                 RefundStatus::Failed => null,
             };

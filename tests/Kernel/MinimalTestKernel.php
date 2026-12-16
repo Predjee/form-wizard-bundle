@@ -35,7 +35,7 @@ class MinimalTestKernel extends Kernel
     #[\Override]
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir() . '/hive_bundle/cache/' . $this->environment . '_minimal_v14' . ($this->commerceEnabled() ? '' : '_nocommerce') . ($this->invoicesEnabled() ? '' : '_noinvoices');
+        return sys_get_temp_dir() . '/hive_bundle/cache/' . $this->environment . '_minimal_v15' . ($this->commerceEnabled() ? '' : '_nocommerce') . ($this->invoicesEnabled() ? '' : '_noinvoices');
     }
 
     #[\Override]
@@ -174,6 +174,8 @@ class MinimalTestKernel extends Kernel
             $routes->import(dirname(__DIR__, 2) . '/src/Ordering/UserInterface/Controller/Admin/ShopSettingsAdminController.php', 'attribute');
             $routes->import(dirname(__DIR__, 2) . '/src/Ordering/UserInterface/Controller/Admin/InvoiceAdminController.php', 'attribute');
             $routes->import(dirname(__DIR__, 2) . '/src/Ordering/UserInterface/Controller/Admin/RefundAdminController.php', 'attribute');
+            $routes->import(dirname(__DIR__, 2) . '/src/Ordering/UserInterface/Controller/Admin/OfflinePaymentAdminController.php', 'attribute');
+            $routes->import(dirname(__DIR__, 2) . '/src/Ordering/UserInterface/Controller/Admin/ExtraPaymentAdminController.php', 'attribute');
         }
     }
 }

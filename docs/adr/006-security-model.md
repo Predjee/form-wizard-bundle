@@ -5,6 +5,10 @@
 Accepted (2026-11-27). Amended (2026-12-02): permissions per task, see [Amendment](#amendment-permissions-per-task).
 Amended (2026-12-04): permissions per form, see [Amendment](#amendment-permissions-per-form).
 Amended (2026-12-07): money, documents and customer data, see [Amendment](#amendment-money-documents-and-customer-data).
+Amended (2026-12-14): offline payments, extra payments and missed invoices, see
+[Amendment](#amendment-offline-payments-extra-payments-and-missed-invoices).
+The own fixed-window counters (`AttemptLimiter`) are superseded by [ADR 044](044-rate-limits-use-symfony-rate-limiter.md)
+(2026-12-14).
 
 ## Context
 
@@ -190,6 +194,27 @@ Accepted risks:
 - **No VIES answer means VAT is charged.** Correcting it later takes a credit note.
 - **The fresh-install scan runs without Commerce.** The OWASP ZAP baseline therefore does not reach the payment and
   invoice routes; their headers and access rules are locked by tests instead (see *Enforcement*).
+
+### Amendment: offline payments, extra payments and missed invoices
+
+0.7 added admin actions that move money or issue documents, reviewed the same way:
+
+- ***Mark as paid…* and *Undo "paid"* need submissions view and edit on the form.** The day received lies between the
+  day the order was placed and today; an undo is refused once the order has an invoice.
+- ***Send back…* needs payment view and edit plus submissions view on the form.** Only a completed payment of the
+  same submission that the order does not keep qualifies, for its stored amount, once, under an idempotency key.
+- **One order changes one at a time.** Marking, undoing and issuing a missed invoice reload the order under its row
+  lock (`OrderStoreInterface::exclusively()`), as reserving a refund does, so a double click or a worker running at
+  the same moment sees what the other did.
+- **Provider amounts come from the provider call.** Refunded and charged-back amounts are read by `fetchPayment()`,
+  never from the webhook body; they cannot be negative, a chargeback only grows and is capped at the payment.
+
+Accepted risks:
+
+- **A submissions editor can record money as received.** Handling a cash or transfer payment is part of handling the
+  person, so it needs no payment permission; it issues the invoice when the form sends one. Every mark and undo is in
+  the activity log.
+- **The new admin writes rely on Sulu's session cookie**, as the earlier ones do (see the amendment above).
 
 ## Consequences
 

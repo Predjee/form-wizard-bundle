@@ -12,13 +12,13 @@ use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
-use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Tax\Application\CustomerTaxProfileReader;
 use Yiggle\Hive\Tax\Application\Regime\EuVat\EuVatRegime;
 use Yiggle\Hive\Tax\Application\Regime\OwnRates\OwnRatesRegime;
 use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
 use Yiggle\Hive\Tax\Application\Regime\TaxRegimeRegistry;
+use Yiggle\Hive\Tax\Application\Sales;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 use Yiggle\Hive\Tax\Domain\Model\TaxIdCheck;
 use Yiggle\Hive\Tests\Support\Tax\FixedSellerTaxProfile;
@@ -93,9 +93,9 @@ final class CustomerTaxProfileReaderTest extends TestCase
             $step->addStepField(new StepField($step, $field));
         }
         $taxes = new TaxQuoter(new TaxRegimeRegistry([new EuVatRegime(), new OwnRatesRegime()]), new FixedSellerTaxProfile($seller));
-        $settings = new PaymentSettings()->withBuyers($buyers)->withSalesRegion($region)->withSupplyKind(SupplyKind::Service);
+        $sales = new Sales($buyers, $region, [SupplyKind::Admission, SupplyKind::Service]);
 
-        return new CustomerTaxProfileReader($taxes)->read($form, $settings, [
+        return new CustomerTaxProfileReader($taxes)->read($form, $sales, [
             'step' => $answers,
         ]);
     }

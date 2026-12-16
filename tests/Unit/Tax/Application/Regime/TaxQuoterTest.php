@@ -64,6 +64,14 @@ final class TaxQuoterTest extends TestCase
         $registry->regimeFor(TaxJurisdiction::country('JP'));
     }
 
+    public function testOnlyCountriesWhoseRegimeTaxesPerRegionAskForTheRegion(): void
+    {
+        $registry = new TaxRegimeRegistry([new FlatRegime('US', 0, perRegion: true), new FlatRegime('NL', 210000), new FlatRegime('CA', 50000, perRegion: true)]);
+
+        self::assertSame(['CA', 'US'], $registry->countriesTaxedPerRegion());
+        self::assertSame([], new TaxRegimeRegistry([new FlatRegime('NL', 210000)])->countriesTaxedPerRegion());
+    }
+
     public function testAQuoteWithoutTheLineFailsLoudly(): void
     {
         $this->expectException(\OutOfBoundsException::class);
@@ -94,6 +102,7 @@ final class FlatRegime implements TaxRegimeInterface
     public function __construct(
         private readonly string $country,
         private readonly int $ratePpm,
+        private readonly bool $perRegion = false,
     ) {
     }
 
@@ -125,5 +134,11 @@ final class FlatRegime implements TaxRegimeInterface
     public function taxIdChangesTax(SupplyKind $sold): bool
     {
         return false;
+    }
+
+    #[\Override]
+    public function taxesPerRegion(): bool
+    {
+        return $this->perRegion;
     }
 }

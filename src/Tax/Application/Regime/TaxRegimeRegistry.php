@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tax\Application\Regime;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Symfony\Component\Intl\Countries;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 
 /**
@@ -42,6 +43,25 @@ final readonly class TaxRegimeRegistry
     public function aliasFor(TaxJurisdiction $seller): string
     {
         return (string) $this->find($seller)[0];
+    }
+
+    /**
+     * The countries a seller can be based in whose regime taxes per state or province.
+     *
+     * @return list<string>
+     */
+    public function countriesTaxedPerRegion(): array
+    {
+        return array_values(array_filter(
+            Countries::getCountryCodes(),
+            function (string $country): bool {
+                try {
+                    return $this->regimeFor(TaxJurisdiction::country($country))->taxesPerRegion();
+                } catch (NoTaxRegimeSupportsTheSeller) {
+                    return false;
+                }
+            },
+        ));
     }
 
     /**

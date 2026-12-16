@@ -5,22 +5,19 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Unit\Discount\UserInterface;
 
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
-use Symfony\Component\Lock\LockFactory;
-use Symfony\Component\Lock\Store\InMemoryStore;
 use Yiggle\Hive\Discount\Application\DiscountResolver;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
 use Yiggle\Hive\Discount\UserInterface\DiscountCodeCheck;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
-use Yiggle\Hive\Submission\Application\Security\AttemptLimiter;
 use Yiggle\Hive\Tests\Support\Discount\InMemoryDiscountCodes;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Shared\InMemoryRateLimiter;
 
 final class DiscountCodeCheckTest extends TestCase
 {
@@ -44,7 +41,7 @@ final class DiscountCodeCheckTest extends TestCase
         $requests = new RequestStack();
         $requests->push($request);
 
-        $this->check = new DiscountCodeCheck($resolver, new AttemptLimiter(new ArrayAdapter(), new LockFactory(new InMemoryStore())), $requests, maxAttempts: 2, interval: 3600);
+        $this->check = new DiscountCodeCheck($resolver, InMemoryRateLimiter::allowing(2), $requests);
     }
 
     public function testCheckingTheSameUnknownCodeAgainCountsOnce(): void
@@ -58,14 +55,15 @@ final class DiscountCodeCheckTest extends TestCase
         self::assertTrue($this->check->isLimited());
     }
 
-    public function testAWorkingCodeDoesNotUseUpAnAttempt(): void
+    public function testCheckingTheSameWorkingCodeAgainCountsOnce(): void
     {
-        $this->check->usable($this->form, 'NOPE');
         for ($i = 0; $i < 3; ++$i) {
             self::assertNotNull($this->check->usable($this->form, 'SPRING'));
         }
-
         self::assertFalse($this->check->isLimited());
+
+        $this->check->usable($this->form, 'NOPE');
+        self::assertTrue($this->check->isLimited());
     }
 
     public function testNoCodeIsLookedUpOnceTheAttemptsAreUsedUp(): void

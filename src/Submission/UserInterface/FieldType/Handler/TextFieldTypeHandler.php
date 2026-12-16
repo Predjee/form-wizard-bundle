@@ -25,7 +25,17 @@ final class TextFieldTypeHandler extends AbstractFieldTypeHandler implements Web
     #[\Override]
     public function getFieldRoles(): array
     {
-        return [FieldRole::FirstName, FieldRole::LastName, FieldRole::CompanyName, FieldRole::TaxId, FieldRole::BillingRegion, FieldRole::BillingPostalCode];
+        return [
+            FieldRole::FirstName,
+            FieldRole::LastName,
+            FieldRole::CompanyName,
+            FieldRole::TaxId,
+            FieldRole::BuyerReference,
+            FieldRole::BillingStreet,
+            FieldRole::BillingPostalCode,
+            FieldRole::BillingCity,
+            FieldRole::BillingRegion,
+        ];
     }
 
     #[\Override]

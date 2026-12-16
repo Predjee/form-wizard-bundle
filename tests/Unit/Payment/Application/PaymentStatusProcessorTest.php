@@ -14,6 +14,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Yiggle\Hive\Form\Domain\Mail\StatusMail;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
+use Yiggle\Hive\Ordering\Domain\Event\ExtraPaymentReceivedEvent;
 use Yiggle\Hive\Ordering\Domain\Event\OrderPaidEvent;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
@@ -23,9 +24,11 @@ use Yiggle\Hive\Payment\Application\Mail\PaymentMailTypes;
 use Yiggle\Hive\Payment\Application\PaymentProviderMismatch;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Application\PaymentStatusProcessor;
+use Yiggle\Hive\Payment\Domain\Event\PaymentChargedBackEvent;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
@@ -65,8 +68,9 @@ final class PaymentStatusProcessorTest extends TestCase
         $events = $this->createMock(EventDispatcherInterface::class);
         $bus = $this->createMock(MessageBusInterface::class);
         $completed = $allowed && $from !== PaymentStatus::Completed && $to === PaymentStatus::Completed;
-        $events->expects($completed ? self::once() : self::never())->method('dispatch')
-            ->with(self::isInstanceOf(SubmissionCompletedEvent::class));
+        $chargedBack = $allowed && $from !== $to && $to === PaymentStatus::ChargedBack;
+        $events->expects($completed || $chargedBack ? self::once() : self::never())->method('dispatch')
+            ->with(self::isInstanceOf($chargedBack ? PaymentChargedBackEvent::class : SubmissionCompletedEvent::class));
         $bus->expects($completed ? self::once() : self::never())->method('dispatch')
             ->with(self::isInstanceOf(ProcessSubmission::class))
             ->willReturnCallback(static fn (object $message): Envelope => Envelope::wrap($message));
@@ -75,7 +79,7 @@ final class PaymentStatusProcessorTest extends TestCase
         $expected = $allowed ? $to : $from;
         self::assertSame($expected, $processor->processByTransactionId('test', 'tr_123'));
         self::assertSame($expected, $payment->getStatus());
-        self::assertSame($expected === PaymentStatus::Completed || $from === PaymentStatus::Completed || $from === PaymentStatus::Refunded ? SubmissionStatus::Completed : SubmissionStatus::AwaitingPayment, $submission->getStatus());
+        self::assertSame($expected === PaymentStatus::Completed || \in_array($from, [PaymentStatus::Completed, PaymentStatus::Refunded, PaymentStatus::ChargedBack], true) ? SubmissionStatus::Completed : SubmissionStatus::AwaitingPayment, $submission->getStatus());
     }
 
     public function testProviderMismatchDoesNotContactProviderOrChangeSubmission(): void
@@ -217,6 +221,39 @@ final class PaymentStatusProcessorTest extends TestCase
         self::assertSame([$order], $paid);
     }
 
+    public function testASecondPaidAttemptIsAnnouncedAsExtraMoneyAndLeavesTheOrderAlone(): void
+    {
+        $first = $this->payment(PaymentStatus::Open);
+        $order = $this->orderOf($first);
+        $second = new SubmissionPayment(Submission::of($first->getSubmission()), 1000, 'EUR', 'test');
+        $second->recordCheckout('tr_456');
+        $this->payments->add($second);
+        [$processor, $paid, $extra] = $this->processorAnnouncing($order);
+
+        $processor->processByTransactionId('test', 'tr_123');
+        $processor->processByTransactionId('test', 'tr_456');
+
+        self::assertSame(OrderState::Paid, $order->getState());
+        self::assertTrue($order->keeps($first));
+        self::assertSame([$order], $paid->getArrayCopy());
+        self::assertSame([$second], $extra->getArrayCopy());
+    }
+
+    public function testAnAttemptPaidAfterCancellingIsAnnouncedAsExtraMoneyAndPaysNothing(): void
+    {
+        $payment = $this->payment(PaymentStatus::Open);
+        $order = $this->orderOf($payment);
+        $payment->getSubmission()->cancel();
+        [$processor, $paid, $extra] = $this->processorAnnouncing($order);
+
+        $processor->processByTransactionId('test', 'tr_123');
+
+        self::assertSame(SubmissionStatus::Cancelled, $payment->getSubmission()->getStatus());
+        self::assertSame(OrderState::Placed, $order->getState());
+        self::assertSame([], $paid->getArrayCopy());
+        self::assertSame([$payment], $extra->getArrayCopy());
+    }
+
     public function testFailedLatestAttemptCancelsTheOrder(): void
     {
         $payment = $this->payment(PaymentStatus::Open);
@@ -265,17 +302,47 @@ final class PaymentStatusProcessorTest extends TestCase
         yield 'still open' => [PaymentStatus::Pending, null];
     }
 
+    private function orderOf(SubmissionPayment $payment): Order
+    {
+        return new Order(Submission::of($payment->getSubmission()), 'EUR', [new OrderLine(0, OrderLineKind::Item, 'Ticket', 1, 1000, true, 1000, 0, 1000)], new \DateTimeImmutable());
+    }
+
+    /**
+     * @return array{PaymentStatusProcessor, \ArrayObject<int, Order>, \ArrayObject<int, SubmissionPaymentInterface>}
+     */
+    private function processorAnnouncing(Order $order): array
+    {
+        $orders = new InMemoryOrders();
+        $orders->add($order);
+        $provider = new TestPaymentProvider();
+        $provider->status = PaymentStatus::Completed;
+        $registry = $this->createStub(PaymentProviderRegistryInterface::class);
+        $registry->method('get')->willReturn($provider);
+        /** @var \ArrayObject<int, Order> $paid */
+        $paid = new \ArrayObject();
+        /** @var \ArrayObject<int, SubmissionPaymentInterface> $extra */
+        $extra = new \ArrayObject();
+        $events = new EventDispatcher();
+        $events->addListener(OrderPaidEvent::class, static fn (OrderPaidEvent $event) => $paid->append(Order::of($event->order)));
+        $events->addListener(ExtraPaymentReceivedEvent::class, static fn (ExtraPaymentReceivedEvent $event) => $extra->append($event->payment));
+        $bus = $this->createStub(MessageBusInterface::class);
+        $bus->method('dispatch')->willReturnCallback(static fn (object $message): Envelope => Envelope::wrap($message));
+
+        return [new PaymentStatusProcessor($this->createStub(SubmissionRepositoryInterface::class), $registry, $events, $bus, $this->payments, new PaymentMailTypes($this->payments), orders: $orders), $paid, $extra];
+    }
+
     private function payment(PaymentStatus $status): SubmissionPayment
     {
         $submission = new Submission(new Form('wizard-123'), 'sub-123');
         $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test');
         $payment->recordCheckout('tr_123');
         $this->payments->add($payment);
-        if ($status === PaymentStatus::Refunded) {
+        $paid = \in_array($status, [PaymentStatus::Completed, PaymentStatus::Refunded, PaymentStatus::ChargedBack], true);
+        if ($paid) {
             $payment->transitionTo(PaymentStatus::Completed);
         }
-        $payment->transitionTo($status);
-        \in_array($status, [PaymentStatus::Completed, PaymentStatus::Refunded], true) ? $submission->complete() : $submission->awaitPayment();
+        $status === PaymentStatus::ChargedBack ? $payment->recordChargeback(1000, new \DateTimeImmutable()) : $payment->transitionTo($status);
+        $paid ? $submission->complete() : $submission->awaitPayment();
 
         return $payment;
     }

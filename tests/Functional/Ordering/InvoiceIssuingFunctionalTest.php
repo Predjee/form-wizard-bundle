@@ -7,9 +7,11 @@ namespace Yiggle\Hive\Tests\Functional\Ordering;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\Hive\Notification\Application\Webhook\Payload\WebhookPayloadBuilder;
+use Yiggle\Hive\Ordering\Application\Invoice\MissedInvoices;
 use Yiggle\Hive\Ordering\Domain\Model\Invoice;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceType;
+use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
@@ -21,7 +23,8 @@ use Yiggle\Hive\Tests\Support\Kernel\Payment\TestPaymentProvider;
 use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
 
 /**
- * A paid order gets one invoice, a repeated webhook none, a refund a credit note; the webhook reports both.
+ * A paid order gets one invoice, a repeated webhook none, a refund a credit note; the webhook reports both. An order
+ * paid while a business detail was missing gets its invoice once the detail is filled in.
  */
 final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
 {
@@ -60,6 +63,31 @@ final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
         self::assertSame($invoices[1]->getNumber(), $payload['submission']['creditNoteNumber'] ?? null);
     }
 
+    public function testAnOrderPaidWhileABusinessDetailWasMissingGetsItsInvoiceOnceTheDetailIsFilledIn(): void
+    {
+        $shop = InvoiceFixtures::completeShop();
+        $shop->changeIban(null);
+        $this->createOpenPayment(InvoiceMode::OnPayment, $shop);
+        $this->provider()->status = PaymentStatus::Completed;
+        $this->webhook();
+
+        self::assertSame([], $this->invoices());
+        self::assertSame(1, $this->missedInvoices()->count());
+
+        $this->client->request('PUT', '/admin/api/hive/shop-settings/shop', server: [
+            'CONTENT_TYPE' => 'application/json',
+        ], content: json_encode([
+            'iban' => 'NL91 ABNA 0417 1643 00',
+        ], \JSON_THROW_ON_ERROR));
+        self::assertResponseIsSuccessful();
+
+        $invoices = $this->invoices();
+        self::assertCount(1, $invoices);
+        self::assertSame(InvoiceType::Invoice, $invoices[0]->getType());
+        self::assertSame(0, $this->missedInvoices()->count());
+        self::assertSame(0, $this->missedInvoices()->issue(), 'Issuing again gives no second invoice.');
+    }
+
     public function testAFormThatSendsNoInvoiceGetsNone(): void
     {
         $this->createOpenPayment(InvoiceMode::Off);
@@ -70,7 +98,7 @@ final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
         self::assertSame([], $this->invoices());
     }
 
-    private function createOpenPayment(InvoiceMode $mode): void
+    private function createOpenPayment(InvoiceMode $mode, ?ShopSettings $shop = null): void
     {
         $this->client->disableReboot();
         $form = new Form('invoice-wizard');
@@ -83,8 +111,16 @@ final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
         $this->em->persist($payment);
         $this->em->persist(new FormPaymentSettings($form, new PaymentSettings(PaymentMode::Online, 'test', invoiceMode: $mode)));
         $this->em->persist(InvoiceFixtures::order($submission));
-        $this->em->persist(InvoiceFixtures::completeShop());
+        $this->em->persist($shop ?? InvoiceFixtures::completeShop());
         $this->em->flush();
+    }
+
+    private function missedInvoices(): MissedInvoices
+    {
+        $missedInvoices = self::getContainer()->get(MissedInvoices::class);
+        self::assertInstanceOf(MissedInvoices::class, $missedInvoices);
+
+        return $missedInvoices;
     }
 
     private function provider(): TestPaymentProvider

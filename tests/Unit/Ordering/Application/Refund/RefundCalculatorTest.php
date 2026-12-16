@@ -79,8 +79,9 @@ final class RefundCalculatorTest extends TestCase
         $order = new Order($submission, 'EUR', [new OrderLine(0, OrderLineKind::Item, 'Seat', 3, 1000, true, 826, 174, 1000)], new \DateTimeImmutable());
         $line = $order->getLines()[0];
         new \ReflectionProperty($line, 'id')->setValue($line, 7);
-        $order->followPayment(PaymentStatus::Completed, true, new \DateTimeImmutable());
         $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test');
+        $payment->transitionTo(PaymentStatus::Completed);
+        $order->followPayment($payment, true, new \DateTimeImmutable());
 
         $refunds = [];
         foreach ([1, 2, 3] as $sequence) {
@@ -159,5 +160,43 @@ final class RefundCalculatorTest extends TestCase
     {
         $this->expectException(RefundNotPossible::class);
         $this->expectExceptionMessage('yiggle_hive.commerce.refund.errors.' . $reason);
+    }
+
+    public function testAnAmountIsSpreadOverTheItemsWithoutSendingUnitsBack(): void
+    {
+        [$order] = RefundFixtures::paidOrder();
+
+        $plan = RefundCalculator::planAmount($order, [], 1400);
+
+        self::assertSame(1400, $plan->amount->minor);
+        self::assertSame(1400, array_sum(array_column($plan->lines, 'grossMinor')));
+        self::assertSame([0], array_values(array_unique(array_column($plan->lines, 'quantity'))));
+        self::assertEqualsWithDelta(395 / 2, array_sum(array_column($plan->lines, 'taxMinor')), 1);
+        self::assertFalse($plan->completesOrder);
+    }
+
+    public function testAnAmountThenTheRestAddUpToWhatWasPaid(): void
+    {
+        [$order, $payment] = RefundFixtures::paidOrder();
+        $first = $this->refund($order, $payment, 1, RefundCalculator::planAmount($order, [], 500));
+
+        $rest = RefundCalculator::plan($order, [$first], null);
+
+        self::assertSame(2300, $rest->amount->minor);
+        self::assertTrue($rest->completesOrder);
+        self::assertSame(395, array_sum(array_column($first->getLines(), 'taxMinor')) + array_sum(array_column($rest->lines, 'taxMinor')));
+        foreach ($rest->lines as $line) {
+            self::assertGreaterThan(0, $line['grossMinor']);
+        }
+    }
+
+    public function testAnAmountThatCoversWhatIsLeftRefundsEverything(): void
+    {
+        [$order] = RefundFixtures::paidOrder();
+
+        $plan = RefundCalculator::planAmount($order, [], 2800);
+
+        self::assertSame(2800, $plan->amount->minor);
+        self::assertTrue($plan->completesOrder);
     }
 }

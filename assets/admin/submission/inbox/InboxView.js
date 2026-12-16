@@ -39,7 +39,7 @@ const PAGE_SIZE = 30;
 const SEARCH_DEBOUNCE_MS = 300;
 const NARROW_QUERY = '(max-width: 899px)';
 const SETTINGS_VIEW = 'yiggle_hive.form_edit.details';
-const KNOWN_CHIPS = ['all', 'to_do', 'awaiting_payment', 'refunded', 'cancelled'];
+const KNOWN_CHIPS = ['all', 'to_do', 'awaiting_payment', 'refunded', 'charged_back', 'cancelled'];
 const SEARCH_ID = 'hive-inbox-search';
 
 const notify = (type, text) => snackbarStore.add({ type, text }, 6000);

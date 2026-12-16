@@ -206,6 +206,8 @@ field is an ordinary input that costs nothing.
 - A setting only the price needs, such as a price or a receipt label, carries
   `AdminFieldTypeInterface::PART => CoreFieldType::PRICE_PART` in `getSuluProperties()`, also inside a block. The
   settings screen shows it only where a price part is registered for the key, so without payments it stays out.
+  A field type with such a setting is left out of the builder's palette while the installation offers no prices; a
+  field of that type already on a form stays.
 - An amount of money uses the property type `AdminFieldTypeInterface::MONEY_TYPE` instead of `number`: the builder
   shows it with the form's currency and stores the decimal the editor typed, which `Currency::toMinor()` reads.
 

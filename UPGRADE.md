@@ -1,5 +1,113 @@
 # Upgrading
 
+## 0.6 to 0.7
+
+### Steps
+
+1. **Update the bundle.** `composer require yiggle/hive-bundle:^0.7`. It brings `symfony/rate-limiter`, which the
+   spam limits use now.
+2. **Migrate the database.** Back up the database and run `bin/console doctrine:migrations:migrate`. The migration
+   moves the answers to *Who buys?* and *Where are your customers?* that most forms gave into the shop settings, keeps
+   them on a form that differs, and writes what a form sold onto its price fields (the `supplyKind` key of their
+   config). It adds `charged_back_cents` and `charged_back_at` to `hive_submission_payment` and `charged_back_at` to
+   `hive_orders`.
+3. **Messenger routing (with payments).** Route
+   `Yiggle\Hive\Ordering\Application\Invoice\Message\IssueMissedInvoices` to `async`, like the other bundle
+   messages; otherwise a missed invoice is issued during the request that completes the business details.
+4. **Scheduled commands.** With `symfony/scheduler`, the bundle's schedule purges unfinished uploads every hour:
+   remove the `yiggle:hive:purge-uploads` cron line. Do not route the schedule's messages to another transport.
+5. **Template overrides.** An override of `pricing/order_summary/_order_summary.html.twig` or of the receipt part of the
+   confirmation mail: `order_summary_subtotal` and `order_summary_tax_lines` only render for a business now
+   (`receipt.buyer.business`); a consumer sees the total and the new `order_summary_tax_included` block under it. Check
+   `receipt.buyer` in an override that shows the subtotal or the VAT lines. A row of `receipt.vatBreakdown` is an object
+   now: `vat.vat` becomes `row.taxMinor`, `vat.net` `row.netMinor`, `vat.gross` `row.grossMinor`; name it with
+   `hive_tax_label(row, locale)` instead of reading `vat.rate`; `hive_tax_included(row, currency, locale)` gives the
+   line under a consumer's total for a row of `receipt.taxIncludedRows`. Use `receipt.taxIncludedRows` and
+   `receipt.notesReverseCharge` instead of filtering the rows in Twig. The mail macro
+   `notification/mail/_vat_label.html.twig` is gone.
+6. **Webhook receivers.** A `receipt.vat` row no longer carries `category`; rows taxed alike are one row. A seller who
+   charges no tax sends no tax rows. `paymentStatus` can be `charged_back`.
+7. **PHP code against the money contexts** (experimental in 0.6, stable from 0.7):
+
+   - `PaymentSettings`: `getSupplyKind()` and `withSupplyKind()` are gone; set `SupplyKind::CONFIG_KEY` on a price
+     field's config, or give a `SourceOption` or `SourceLine` its `supplyKind`. `getBuyers()` and `getSalesRegion()`
+     return null while the form follows the shop settings; `withBuyers()` and `withSalesRegion()` become
+     `withOwnCustomers(Buyers, SalesRegion)` and `withShopCustomers()`. `hasOwnCustomers()` now says whether the form
+     differs from the shop.
+   - `FormPaymentSettingsRepositoryInterface` only reads a form's settings: `settingsFor()` stays. `save()`,
+     `anySendsInvoices()`, `anySellsAcrossBorders()`, `anySellsWhereRegisteredOutsideEu()` and `discountCodeCurrency()`
+     are gone; change payment settings in the admin, and read them per form with `settingsFor()`.
+   - The money interfaces only let you read; the bundle makes every change to a payment, order or refund itself, with
+     the duplicate-webhook claim, the order, the place and code holds and the mails that go with it. React to the
+     events instead (`PaymentInitiatedEvent`, `PaymentFailedEvent`, `PaymentChargedBackEvent`, `OrderPaidEvent`,
+     `OrderRefundedEvent`, `ExtraPaymentReceivedEvent`). Gone:
+     - `SubmissionPaymentInterface::transitionTo()`, `markStarted()`, `recordCheckout()` and `getReturnUrl()`.
+     - `SubmissionPaymentRepositoryInterface::add()`, `claimTransition()` and `countOpen()`; the *Processing* overview
+       shows the open payments.
+     - `OrderInterface::followPayment()` and `followRefunds()`, `OrderLineInterface::shareDiscount()`,
+       `RefundInterface::follow()` and `releasesPlaces()`, and `OrderRepositoryInterface::add()`.
+   - An order line source or option source whose lines have no `supplyKind` sold what the form sold; they now sell
+     admission. Give such lines their kind.
+   - `SubmissionPaymentInterface::getAmount()` returns `Money` instead of a decimal string; use `getAmountMinor()` for
+     the number in minor units.
+   - `PaymentProviderInterface::startPayment()` returns `?ProviderCheckout` instead of the checkout URL: return
+     `new ProviderCheckout($providerId, $checkoutUrl)` and drop the call to `$payment->recordCheckout()`; the bundle
+     stores the id.
+   - `PaymentProviderInterface::fetchStatus(string): PaymentStatus` becomes `fetchPayment(string): ProviderPayment`.
+     Return `new ProviderPayment($status, $refundedMinor, $chargedBackMinor)`: the amounts are totals in minor units,
+     0 when your provider does not report them. Keep a partially refunded payment `Completed`.
+   - `TaxRegimeInterface::taxesPerRegion(): bool` is new: return `true` only when the seller's state or province changes
+     their tax, so the shop settings ask for it.
+   - `PaymentStatus` and `OrderState` have a new case `ChargedBack` (`charged_back`); a `match` over them needs an arm
+     for it.
+   - `FieldRole` (forms) has the new cases `BillingStreet`, `BillingCity` and `BuyerReference`; a `match` over it
+     needs arms for them.
+   - `OrderRefundedEvent::$refund` is always set and required when you create the event.
+   - `RefundInterface::getLines()` can hold lines with `quantity` 0: a refund of an amount made at the provider sends
+     money back but no units.
+
+8. **Sulu admin.** The admin screens changed (*Mark as paid…*, *Send back…*, the inbox views, the builder palette).
+   Refresh the copied admin package and rebuild:
+
+   ```bash
+   cd assets/admin && rm -rf node_modules/@yiggle && npm install && cd ../..
+   bin/adminconsole sulu:admin:update-build
+   ```
+
+9. **Caches and workers.** Run `bin/console cache:clear` and restart the Messenger workers.
+
+10. **Shop settings and forms for e-invoices (with invoices).** Invoices issued from 0.7 on keep what 0.8 needs to send
+    them as e-invoices over Peppol. Complete what applies to you:
+    - Shop settings: street and number, postal code and city; for a Dutch seller the chamber of commerce number, for a
+      Belgian seller the enterprise number. Fill in *Peppol ID for e-invoices* only if your accountant gave you one
+      that differs from these.
+    - Forms that sell to businesses: set *Used for* on the text fields that ask street and number, postal code, city
+      and, if you ask one, the customer's own reference for the invoice.
+
+    Invoices issued before 0.7 keep what they stored; they lack the buyer's address and cannot become e-invoices.
+
+### Behaviour that changes without a step
+
+- **Priced forms pay online by default when the site has one payment provider.** This applies only to a form whose
+  payment settings were never saved; every form saved in 0.6 keeps the mode it stored, also when that was the offline
+  default. With no provider or several, the default stays offline.
+- **Consumers see prices including VAT** in the order summary, the mails and the retry page; a business still sees the
+  subtotal and the VAT per rate. Amounts and invoices do not change.
+- **A seller who charges no tax** shows no tax rows and is asked no tax questions; turning tax on again restores the
+  stored rates.
+- **Admin screens ask only what applies.** Without money, the builder does not offer price field types (fields
+  already on a form stay); the inbox, mail settings and shop settings hide money and tax options that cannot apply.
+  Stored answers are kept.
+- **Rate limits slide** over `spam_protection.interval` instead of resetting on the hour, and every discount code
+  checked counts once against `max_discount_attempts`, a valid one too. The options keep their names and defaults.
+
+## 0.6 to 0.7: recovery
+
+The migration has no way back: restore the database backup, run `composer require yiggle/hive-bundle:^0.6`, put back
+the `yiggle:hive:purge-uploads` cron line if you removed it, rebuild the admin as in step 8 and restart the workers.
+Payments, refunds and chargebacks that came in after the upgrade are in the provider's dashboard but not in the
+restored database; record them by hand.
+
 ## 0.5 to 0.6
 
 0.6 renames the package to Yiggle Hive, turns payments off unless you switch them on, and gives editors a new admin

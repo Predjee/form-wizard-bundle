@@ -8,22 +8,26 @@ use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
-use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 
 final class PaymentSettingsCustomersTest extends TestCase
 {
-    public function testASimpleRegistrationHasNoOwnCustomers(): void
-    {
-        self::assertFalse(new PaymentSettings(PaymentMode::Online)->hasOwnCustomers());
-    }
-
-    public function testSellingSomethingElseToBusinessesOrAbroadHasOwnCustomers(): void
+    public function testANewFormFollowsTheShop(): void
     {
         $settings = new PaymentSettings(PaymentMode::Online);
 
-        self::assertTrue($settings->withSupplyKind(SupplyKind::GoodsSent)->hasOwnCustomers());
-        self::assertTrue($settings->withBuyers(Buyers::Businesses)->hasOwnCustomers());
-        self::assertTrue($settings->withSalesRegion(SalesRegion::Abroad)->hasOwnCustomers());
+        self::assertFalse($settings->hasOwnCustomers());
+        self::assertNull($settings->getBuyers());
+        self::assertNull($settings->getSalesRegion());
+    }
+
+    public function testAFormCanHaveItsOwnCustomersAndFollowTheShopAgain(): void
+    {
+        $own = new PaymentSettings(PaymentMode::Online)->withOwnCustomers(Buyers::Businesses, SalesRegion::Abroad);
+
+        self::assertTrue($own->hasOwnCustomers());
+        self::assertSame(Buyers::Businesses, $own->getBuyers());
+        self::assertSame(SalesRegion::Abroad, $own->getSalesRegion());
+        self::assertFalse($own->withShopCustomers()->hasOwnCustomers());
     }
 }

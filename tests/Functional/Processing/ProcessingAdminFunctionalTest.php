@@ -28,6 +28,7 @@ final class ProcessingAdminFunctionalTest extends FunctionalTestCase
 
         self::assertSame(['warning', 2], $signals['unconfirmed']);
         self::assertSame(['warning', 1], $signals['open_payments']);
+        self::assertSame(['ok', 0], $signals['missed_invoices']);
         self::assertSame(['async', 'failed'], array_values($data['transports']));
         self::assertSame('week', $data['throughput'][1]['period']);
         self::assertSame(6, $data['throughput'][1]['registrations']);

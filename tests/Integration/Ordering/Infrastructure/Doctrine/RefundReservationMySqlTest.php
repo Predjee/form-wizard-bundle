@@ -38,7 +38,7 @@ final class RefundReservationMySqlTest extends MySqlConcurrencyTestCase
         $payment = new SubmissionPayment($submission, 2800, 'EUR', 'test', self::PAYMENT);
         $payment->transitionTo(PaymentStatus::Completed);
         $order = InvoiceFixtures::order($submission);
-        $order->followPayment(PaymentStatus::Completed, true, new \DateTimeImmutable());
+        $order->followPayment($payment, true, new \DateTimeImmutable());
         $this->em->persist($form);
         $this->em->persist($submission);
         $this->em->persist($payment);

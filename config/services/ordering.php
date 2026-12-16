@@ -8,8 +8,11 @@ use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingActivityLogInterface;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsAlertInterface;
+use Yiggle\Hive\Ordering\Application\ExtraPayment\ExtraPaymentsInterface;
 use Yiggle\Hive\Ordering\Application\Invoice\InvoiceLinkGeneratorInterface;
 use Yiggle\Hive\Ordering\Application\Invoice\InvoiceRendererInterface;
+use Yiggle\Hive\Ordering\Application\Invoice\OrdersOwedAnInvoiceInterface;
+use Yiggle\Hive\Ordering\Application\OfflinePayment\UnpaidOfflineOrdersInterface;
 use Yiggle\Hive\Ordering\Application\Order\OrderBook;
 use Yiggle\Hive\Ordering\Application\Order\OrdersOfSubmissionsInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\AsOrderLineSource;
@@ -17,8 +20,10 @@ use Yiggle\Hive\Ordering\Domain\Event\CreditNoteIssuedEvent;
 use Yiggle\Hive\Ordering\Domain\Event\InvoiceIssuedEvent;
 use Yiggle\Hive\Ordering\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
+use Yiggle\Hive\Ordering\Domain\Repository\OrderStoreInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\RefundRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
+use Yiggle\Hive\Ordering\Infrastructure\Doctrine\ExtraPaymentQuery;
 use Yiggle\Hive\Ordering\Infrastructure\Doctrine\InvoiceRepository;
 use Yiggle\Hive\Ordering\Infrastructure\Doctrine\OrderRepository;
 use Yiggle\Hive\Ordering\Infrastructure\Doctrine\RefundRepository;
@@ -80,21 +85,32 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->exclude([
             __DIR__ . '/../../src/Ordering/Application/Admin/Message/',
             __DIR__ . '/../../src/Ordering/Application/Admin/MessageHandler/',
+            __DIR__ . '/../../src/Ordering/Application/Invoice/Message/',
             __DIR__ . '/../../src/Ordering/Domain/',
             __DIR__ . '/../../src/Ordering/Infrastructure/Maker/',
             __DIR__ . '/../../src/Ordering/Infrastructure/Sulu/',
             __DIR__ . '/../../src/Ordering/Infrastructure/Symfony/OrderLineSourceKindsPass.php',
             __DIR__ . '/../../src/Ordering/UserInterface/Controller/Admin/',
             // Issuing is the one thing the invoice switch turns on; reading issued invoices always works.
-            ...($invoices ? [] : [__DIR__ . '/../../src/Ordering/Application/Invoice/IssueInvoiceOnPayment.php']),
+            ...($invoices ? [] : [
+                __DIR__ . '/../../src/Ordering/Application/Invoice/IssueInvoiceOnPayment.php',
+                __DIR__ . '/../../src/Ordering/Application/Invoice/IssueMissedInvoicesOnBusinessDetails.php',
+                __DIR__ . '/../../src/Ordering/Application/Invoice/MessageHandler/',
+                __DIR__ . '/../../src/Ordering/Application/Invoice/Monitoring/',
+                __DIR__ . '/../../src/Ordering/UserInterface/Command/IssueMissedInvoicesCommand.php',
+            ]),
         ]);
 
     $services->alias(OrderRepositoryInterface::class, OrderRepository::class);
+    $services->alias(OrderStoreInterface::class, OrderRepository::class);
     $services->alias(InvoiceRepositoryInterface::class, InvoiceRepository::class);
     $services->alias(RefundRepositoryInterface::class, RefundRepository::class);
+    $services->alias(ExtraPaymentsInterface::class, ExtraPaymentQuery::class);
     $services->alias(InvoiceLinkGeneratorInterface::class, InvoiceLinkGenerator::class);
     $services->alias(InvoiceRendererInterface::class, PdfInvoiceRenderer::isAvailable() ? PdfInvoiceRenderer::class : HtmlInvoiceRenderer::class);
     $services->alias(OrdersOfSubmissionsInterface::class, OrderRepository::class);
+    $services->alias(UnpaidOfflineOrdersInterface::class, OrderRepository::class);
+    $services->alias(OrdersOwedAnInvoiceInterface::class, OrderRepository::class);
     $services->alias(StoredReceiptsInterface::class, OrderBook::class);
     $services->alias(ShopSettingsRepositoryInterface::class, ShopSettingsRepository::class);
     $services->alias(ShopSettingsAlertInterface::class, ShopSettingsAlertMailer::class);

@@ -21,6 +21,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Payment\Application\PaymentDescription;
 use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
+use Yiggle\Hive\Payment\Application\ProviderCheckout;
+use Yiggle\Hive\Payment\Application\ProviderPayment;
 use Yiggle\Hive\Payment\Application\ProviderRefund;
 use Yiggle\Hive\Payment\Application\RefundingPaymentProviderInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
@@ -65,7 +67,7 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
     }
 
     #[\Override]
-    public function startPayment(SubmissionPaymentInterface $payment): ?string
+    public function startPayment(SubmissionPaymentInterface $payment): ?ProviderCheckout
     {
         if (! $this->isEnabled()) {
             return null;
@@ -107,13 +109,11 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
         if (! $checkoutUrl) {
             throw new \RuntimeException('Mollie returned payment without checkout URL.');
         }
-        $payment->recordCheckout($molliePayment->id, $redirectUrl);
-
-        return $checkoutUrl;
+        return new ProviderCheckout($molliePayment->id, $checkoutUrl);
     }
 
     #[\Override]
-    public function fetchStatus(string $transactionId): PaymentStatus
+    public function fetchPayment(string $transactionId): ProviderPayment
     {
         $transactionId = trim($transactionId);
         if ($transactionId === '') {
@@ -122,20 +122,31 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
 
         try {
             $payment = $this->client()->send(new GetPaymentRequest($transactionId));
+            $currency = Currency::of($payment->amount->currency);
+            $refunded = $this->minorOf($payment->amountRefunded, $currency);
 
-            return match (true) {
-                $this->isFullyRefunded($payment) => PaymentStatus::Refunded,
-                $payment->isPaid() => PaymentStatus::Completed,
-                $payment->isCanceled() => PaymentStatus::Cancelled,
-                $payment->isFailed() => PaymentStatus::Failed,
-                $payment->isExpired() => PaymentStatus::Expired,
-                $payment->isOpen() => PaymentStatus::Open,
-                $payment->isPending() => PaymentStatus::Pending,
-                default => PaymentStatus::Pending,
-            };
+            return new ProviderPayment(
+                $this->status($payment, $refunded > 0 && $refunded >= $this->toMinor($payment->amount->value, $currency)),
+                $refunded,
+                $this->minorOf($payment->amountChargedBack, $currency),
+            );
         } catch (ApiException $exception) {
             throw new \RuntimeException('Could not refresh payment status.', 0, $exception);
         }
+    }
+
+    private function status(Payment $payment, bool $fullyRefunded): PaymentStatus
+    {
+        return match (true) {
+            $fullyRefunded => PaymentStatus::Refunded,
+            $payment->isPaid() => PaymentStatus::Completed,
+            $payment->isCanceled() => PaymentStatus::Cancelled,
+            $payment->isFailed() => PaymentStatus::Failed,
+            $payment->isExpired() => PaymentStatus::Expired,
+            $payment->isOpen() => PaymentStatus::Open,
+            $payment->isPending() => PaymentStatus::Pending,
+            default => PaymentStatus::Pending,
+        };
     }
 
     #[\Override]
@@ -203,17 +214,16 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
         return $this->mollie ?? throw Misconfiguration::mollieNotConfigured();
     }
 
-    private function isFullyRefunded(Payment $payment): bool
+    /**
+     * Mollie leaves an amount out while nothing went back; an amount in another currency is not this payment's.
+     */
+    private function minorOf(?object $amount, Currency $currency): int
     {
-        $refunded = $payment->amountRefunded;
-        if ($refunded === null || $refunded->currency !== $payment->amount->currency) {
-            return false;
+        if ($amount === null || ! \is_string($amount->currency ?? null) || ! \is_string($amount->value ?? null) || $amount->currency !== $currency->code) {
+            return 0;
         }
 
-        $currency = Currency::of($payment->amount->currency);
-        $refunded = $this->toMinor($refunded->value, $currency);
-
-        return $refunded > 0 && $refunded >= $this->toMinor($payment->amount->value, $currency);
+        return $this->toMinor($amount->value, $currency);
     }
 
     /**

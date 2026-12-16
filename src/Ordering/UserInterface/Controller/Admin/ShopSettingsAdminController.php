@@ -29,7 +29,7 @@ use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsDataMapper;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsSummaries;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
-use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 use Yiggle\Hive\Tax\Application\Admin\Message\AddTaxRateMessage;
 use Yiggle\Hive\Tax\Application\Admin\Message\RemoveTaxRateMessage;
@@ -49,7 +49,7 @@ final class ShopSettingsAdminController extends AbstractController
 
     public function __construct(
         private readonly ShopSettingsRepositoryInterface $settings,
-        private readonly FormPaymentSettingsRepositoryInterface $paymentSettings,
+        private readonly FormPaymentSettingsStoreInterface $paymentSettings,
         private readonly ShopSettingsDataMapper $mapper,
         private readonly ShopSettingsSummaries $summaries,
         private readonly SellerTaxRateSchedule $taxRates,
@@ -187,8 +187,9 @@ final class ShopSettingsAdminController extends AbstractController
             'invoicesEnabled' => $this->invoices,
             'invoicesInUse' => $this->invoices && $this->paymentSettings->anySendsInvoices(),
             'taxRegime' => $this->taxes->regimeAlias(),
-            'sellsAcrossBorders' => $this->paymentSettings->anySellsAcrossBorders(),
-            'sellsWhereRegisteredOutsideEu' => $this->paymentSettings->anySellsWhereRegisteredOutsideEu(),
+            ShopSettingsDataMapper::FORMS_SELL_ABROAD => $this->paymentSettings->anyHasOwnCustomersAbroad(),
+            ShopSettingsDataMapper::FORMS_SELL_TO_BUSINESSES => $this->paymentSettings->anyHasOwnBusinessBuyers(),
+            ShopSettingsDataMapper::REGION_COUNTRIES => $this->taxes->countriesTaxedPerRegion(),
             FormSettingsSections::SUMMARIES_KEY => array_map(
                 static fn (SettingsSummary $summary): array => [
                     'key' => $summary->key,

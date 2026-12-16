@@ -5,12 +5,18 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Support\Kernel\Payment;
 
 use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
+use Yiggle\Hive\Payment\Application\ProviderCheckout;
+use Yiggle\Hive\Payment\Application\ProviderPayment;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 
 final class TestPaymentProvider implements PaymentProviderInterface
 {
     public PaymentStatus $status = PaymentStatus::Pending;
+
+    public int $refundedMinor = 0;
+
+    public int $chargedBackMinor = 0;
 
     public bool $failStart = false;
 
@@ -26,25 +32,29 @@ final class TestPaymentProvider implements PaymentProviderInterface
         return true;
     }
 
-    public function startPayment(SubmissionPaymentInterface $payment): string
+    public function startPayment(SubmissionPaymentInterface $payment): ProviderCheckout
     {
         $this->startedSubmissions[] = $payment->getSubmission()->getUuid();
         if ($this->failStart) {
             throw new \RuntimeException('Test payment failure.');
         }
 
-        $payment->recordCheckout('transaction-' . count($this->startedSubmissions));
         $this->status = PaymentStatus::Open;
 
-        return 'https://payments.example/checkout';
+        return new ProviderCheckout('transaction-' . count($this->startedSubmissions), 'https://payments.example/checkout');
     }
 
-    public function fetchStatus(string $transactionId): PaymentStatus
+    public function fetchPayment(string $transactionId): ProviderPayment
     {
         if ($this->failFetch) {
             throw new \RuntimeException('Test provider outage.');
         }
 
-        return $this->status;
+        // A provider reports a chargeback as an amount on a paid payment.
+        if ($this->status === PaymentStatus::ChargedBack) {
+            return new ProviderPayment(PaymentStatus::Completed, $this->refundedMinor, max($this->chargedBackMinor, 1));
+        }
+
+        return new ProviderPayment($this->status, $this->refundedMinor, $this->chargedBackMinor);
     }
 }

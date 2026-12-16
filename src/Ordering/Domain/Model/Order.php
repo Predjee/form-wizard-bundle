@@ -9,9 +9,11 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
 
 /**
@@ -46,6 +48,17 @@ final class Order implements OrderInterface
     #[ORM\Column(name: 'refunded_at', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $refundedAt = null;
 
+    #[ORM\Column(name: 'charged_back_at', type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $chargedBackAt = null;
+
+    #[ORM\Column(name: 'paid_by_payment_id', type: 'string', length: 36, nullable: true)]
+    private ?string $paidByPaymentId = null;
+
+    #[ORM\Column(name: 'invoice_owed', type: 'boolean', options: [
+        'default' => false,
+    ])]
+    private bool $invoiceOwed = false;
+
     /**
      * @var Collection<int, OrderLine>
      */
@@ -72,6 +85,8 @@ final class Order implements OrderInterface
         ?string $id = null,
         #[ORM\Embedded(class: CustomerTaxProfile::class, columnPrefix: 'customer_')]
         private CustomerTaxProfile $customer = new CustomerTaxProfile(),
+        #[ORM\Embedded(class: BillingDetails::class, columnPrefix: 'billing_')]
+        private BillingDetails $billing = new BillingDetails(),
     ) {
         $this->id = $id ?? Uuid::v7()->toRfc4122();
         $this->currency = new Money(0, $currency)->currency;
@@ -111,6 +126,14 @@ final class Order implements OrderInterface
     public function getCustomer(): CustomerTaxProfile
     {
         return $this->customer;
+    }
+
+    /**
+     * The name, address and reference the invoice is made out to.
+     */
+    public function getBilling(): BillingDetails
+    {
+        return $this->billing;
     }
 
     public function getCurrency(): string
@@ -154,6 +177,11 @@ final class Order implements OrderInterface
         return $this->refundedAt;
     }
 
+    public function getChargedBackAt(): ?\DateTimeImmutable
+    {
+        return $this->chargedBackAt;
+    }
+
     /**
      * @return list<OrderLine> in receipt order
      */
@@ -163,18 +191,67 @@ final class Order implements OrderInterface
     }
 
     /**
-     * A completed payment pays the order, also after an earlier attempt cancelled it: the customer may retry.
-     * A failed, expired or cancelled latest attempt cancels an order that is not paid.
+     * Whether the order was paid on a form that sends invoices, so it is owed one even while it cannot be issued yet.
+     */
+    public function owesInvoice(): bool
+    {
+        return $this->invoiceOwed;
+    }
+
+    /**
+     * Records that the payment of this order is owed an invoice, before it is issued.
+     *
+     * @return bool whether this changed the order
+     *
+     * @internal driven by the bundle's invoicing
+     */
+    public function oweInvoice(): bool
+    {
+        if (! $this->state->hasBeenPaid()) {
+            throw new \DomainException(\sprintf('Order %s is %s and is owed no invoice.', $this->id, $this->state->value));
+        }
+        if ($this->invoiceOwed) {
+            return false;
+        }
+        $this->invoiceOwed = true;
+
+        return true;
+    }
+
+    /**
+     * Whether this attempt's money is the money the order keeps: the attempt that paid it.
+     */
+    public function keeps(SubmissionPaymentInterface $payment): bool
+    {
+        return $this->paidByPaymentId !== null && $this->paidByPaymentId === $payment->getId();
+    }
+
+    /**
+     * A completed attempt pays the order, also after an earlier attempt cancelled it: the customer may retry. It does
+     * not pay an order that is paid already or whose registration was cancelled; that money is extra and the order
+     * does not keep it. A failed, expired or cancelled latest attempt cancels an order that is not paid. A chargeback
+     * of the kept payment ends the order, also a partially or fully refunded one.
      *
      * @return bool whether the state changed
      *
      * @internal driven by the bundle's payment processing
      */
-    public function followPayment(PaymentStatus $status, bool $latestAttempt, \DateTimeImmutable $at): bool
+    public function followPayment(SubmissionPaymentInterface $payment, bool $latestAttempt, \DateTimeImmutable $at): bool
     {
-        if ($status === PaymentStatus::Completed && \in_array($this->state, [OrderState::Placed, OrderState::Cancelled], true)) {
+        $status = $payment->getStatus();
+        if ($status === PaymentStatus::ChargedBack && $this->keeps($payment) && $this->state->hasBeenPaid()) {
+            $this->state = OrderState::ChargedBack;
+            $this->chargedBackAt = $at;
+
+            return true;
+        }
+
+        $payable = \in_array($this->state, [OrderState::Placed, OrderState::Cancelled], true)
+            && $this->submission->getStatus() !== SubmissionStatus::Cancelled;
+        if ($status === PaymentStatus::Completed && $payable) {
             $this->state = OrderState::Paid;
             $this->paidAt = $at;
+            $this->paidByPaymentId = $payment->getId();
 
             return true;
         }
@@ -188,6 +265,68 @@ final class Order implements OrderInterface
         }
 
         return false;
+    }
+
+    /**
+     * Whether money paid outside the site can be received on this day: not before the day the order was placed and
+     * not after today.
+     */
+    public function canReceivePaymentOn(\DateTimeImmutable $day, \DateTimeImmutable $now): bool
+    {
+        $date = $day->format('Y-m-d');
+
+        return $date >= $this->placedAt->format('Y-m-d') && $date <= $now->format('Y-m-d');
+    }
+
+    /**
+     * Money paid in cash or by transfer, as an editor received it, pays a placed order. Today keeps the current time;
+     * an earlier day never puts the payment before the order.
+     *
+     * @return bool whether the state changed; false when the order is paid already
+     *
+     * @internal driven by the bundle's offline payments
+     */
+    public function receivePayment(\DateTimeImmutable $day, \DateTimeImmutable $now): bool
+    {
+        if ($this->state === OrderState::Paid) {
+            return false;
+        }
+        if ($this->state !== OrderState::Placed) {
+            throw new \DomainException(\sprintf('Order %s is %s and cannot be paid.', $this->id, $this->state->value));
+        }
+        if (! $this->canReceivePaymentOn($day, $now)) {
+            throw new \DomainException(\sprintf('Order %s cannot be paid on %s.', $this->id, $day->format('Y-m-d')));
+        }
+
+        $this->state = OrderState::Paid;
+        $this->paidAt = $day->format('Y-m-d') === $now->format('Y-m-d')
+            ? $now
+            : max($this->placedAt, $day->setTime(0, 0));
+
+        return true;
+    }
+
+    /**
+     * Takes back a payment received by hand, for an order that was marked as paid by mistake.
+     *
+     * @return bool whether the state changed; false when the order is not paid
+     *
+     * @internal driven by the bundle's offline payments
+     */
+    public function undoReceivedPayment(): bool
+    {
+        if ($this->state === OrderState::Placed) {
+            return false;
+        }
+        if ($this->state !== OrderState::Paid) {
+            throw new \DomainException(\sprintf('Order %s is %s; its payment cannot be taken back.', $this->id, $this->state->value));
+        }
+
+        $this->state = OrderState::Placed;
+        $this->paidAt = null;
+        $this->paidByPaymentId = null;
+
+        return true;
     }
 
     /**

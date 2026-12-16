@@ -24,11 +24,12 @@ final class PaymentStatusTest extends TestCase
         $allowed = [
             'open' => ['open', 'pending', 'completed', 'cancelled', 'failed', 'expired', 'refunded'],
             'pending' => ['open', 'pending', 'completed', 'cancelled', 'failed', 'expired', 'refunded'],
-            'completed' => ['completed', 'refunded'],
+            'completed' => ['completed', 'refunded', 'charged_back'],
             'cancelled' => ['open', 'pending', 'completed', 'cancelled', 'failed', 'expired', 'refunded'],
             'failed' => ['open', 'pending', 'completed', 'cancelled', 'failed', 'expired', 'refunded'],
             'expired' => ['open', 'pending', 'completed', 'cancelled', 'failed', 'expired', 'refunded'],
-            'refunded' => ['refunded'],
+            'refunded' => ['refunded', 'charged_back'],
+            'charged_back' => ['charged_back'],
         ];
         foreach (PaymentStatus::cases() as $from) {
             foreach (PaymentStatus::cases() as $to) {

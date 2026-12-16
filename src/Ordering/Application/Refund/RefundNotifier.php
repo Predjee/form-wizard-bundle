@@ -29,9 +29,6 @@ final readonly class RefundNotifier
     #[AsEventListener(priority: -10)]
     public function __invoke(OrderRefundedEvent $event): void
     {
-        if ($event->refund === null) {
-            return;
-        }
         $submission = $event->order->getSubmission();
         $form = $submission->getForm();
         $occurrence = (string) $event->refund->getSequence();

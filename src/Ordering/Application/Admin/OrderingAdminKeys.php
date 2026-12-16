@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Application\Admin;
 
 /**
- * Sulu view and metadata keys of the shop settings and invoices.
+ * Sulu view, route and metadata keys of the shop settings, invoices and extra payments.
  *
  * @internal
  */
@@ -31,6 +31,11 @@ final class OrderingAdminKeys
      * Tab key of an overview warning fixed in the shop settings, which is no tab of the form.
      */
     public const string OVERVIEW_TAB_SHOP_SETTINGS = 'shop_settings';
+
+    /**
+     * The admin route that sends an extra payment back, posted from its notice in the inbox pane.
+     */
+    public const string EXTRA_PAYMENT_ROUTE = 'hive_extra_payment_refund';
 
     private function __construct()
     {

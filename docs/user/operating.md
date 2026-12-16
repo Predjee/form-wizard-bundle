@@ -15,6 +15,7 @@ refreshes every 30 seconds and shows one status per signal:
 | Consumer last active | Not active in the last 5 minutes (error) | The worker or its cron line stopped. |
 | Missing confirmation | Paid or free submissions older than 15 minutes whose confirmation or mail to your organisation was not sent (warning) | Mails fail, the worker does not run, or a worker stopped while sending. |
 | Open payments | Payments of the last 7 days still open or pending after 60 minutes (warning) | The provider's webhook does not reach the site. |
+| Paid orders without invoice | A paid order on a form that sends invoices has none (warning) | A business detail is missing in the shop settings, or issuing failed; see the log. |
 
 Below the signals, **Throughput** compares the last 24 hours with the last 7 days: registrations started, cancelled
 registrations, and mails sent per type; with payments also paid or free and still awaiting payment.
@@ -27,10 +28,11 @@ Outside the admin, run these after a deploy or from your monitoring:
 ```bash
 bin/console yiggle:hive:check      # host setup
 bin/console yiggle:hive:validate   # broken rules, mails without receivers, prices that cannot be charged
+bin/console yiggle:hive:invoices:issue-missed   # invoices of paid orders that did not get one (with payments)
 bin/console messenger:stats               # messages waiting per transport
 ```
 
-Both bundle commands exit with 1 when they find a problem.
+The bundle commands exit with 1 when they find a problem or, for the invoices, when a paid order is still without one.
 
 ## Failed messages
 
@@ -60,6 +62,7 @@ bin/console messenger:failed:retry
 | No mails arrive, the worker runs | Mailer DSN wrong, or mails rejected. | Look at **Failed messages** for the error; check `MAILER_DSN`. |
 | Mails end up as spam | The sender address is not allowed by SPF/DKIM of its domain. | Set `notifiers.email.default_from_email` to an address of your own domain. |
 | Payments stay *open*, *Open payments* is orange | Mollie cannot reach the webhook. | Make sure `/_hive/…` is publicly reachable and not behind a login or firewall; locally, use a tunnel and `webhook_url_base`. |
+| *Paid orders without invoice* is above 0 | A payment came in while a business detail was missing, or issuing the invoice failed. | Fill in the business details in the shop settings; the invoices follow by themselves. Otherwise read the log and run `bin/console yiggle:hive:invoices:issue-missed`. |
 | Starting a payment fails on `localhost` | Mollie cannot call `localhost`. | Use the *Test payment* provider or a tunnel, see [Configuration](configuration.md#testing-payments-locally). |
 | Every visitor is blocked by the spam limits | Behind a proxy all visitors share its IP address. | Set `framework.trusted_proxies`, see [Before you go live](#before-you-go-live). |
 | Visitors are rejected as too fast | Autofill finishes the form within `min_seconds`. | Lower `spam_protection.min_seconds`. |
@@ -69,6 +72,7 @@ bin/console messenger:failed:retry
 | Uploads fail for larger files | PHP limits are below the field's limit. | Raise `upload_max_filesize` and `post_max_size`. |
 | A webhook keeps failing | The receiver answers non-`2xx`, is slow (> 10 s) or redirects. | See **Connections** on the form's *Settings* tab and use *Send test message*; ask the receiver to answer `2xx` quickly ([Integrations](integrations.md)). |
 | A registration is *Over the limit* | Its payment completed after the reservation time (`capacity.reservation_minutes`), for example by bank transfer, and the places were taken by then. | Make room (raise the maximum or an option's *Places*) or cancel and refund the registration. To prevent it, offer only ways of paying that finish within the reservation time in your provider's dashboard. |
+| A registration is *Paid twice* or *Paid after cancelling* | A second payment was paid while the first was open, or a payment completed after the registration was cancelled. | Open the person and use *Send back…*; see [Refunds](refunds.md#money-the-order-does-not-keep). The order keeps its own payment. |
 | A rule in a mail or field never matches | It points to a deleted field or option. | Run `bin/console yiggle:hive:validate` and fix the rule. |
 | `doctrine:migrations:diff` shows `hive_*` changes | Bundle migrations did not run, or the mapping was changed. | Run `doctrine:migrations:migrate`; never commit a generated `fw_*` migration. |
 | *Missing confirmation* stays above 0 | Failed mails, submissions from before the worker ran, or a worker that stopped while sending (its mail is sent again by the next retry). | Retry the failed messages, or **Send confirmation again**. |
@@ -192,7 +196,7 @@ Every form is protected without extra setup. Tune it under `yiggle_hive.spam_pro
 | `min_seconds` | `3` | A form finished faster than this is rejected. |
 | `max_completions` | `20` | Finished forms per IP address per interval. |
 | `max_previews` | `600` | Price previews and live checks per IP address per interval. |
-| `max_discount_attempts` | `10` | Wrong discount codes per IP address per interval. |
+| `max_discount_attempts` | `10` | Discount codes checked per IP address per interval; the same code again counts once. |
 | `max_vat_checks` | `10` | VAT numbers checked in the EU VAT register (VIES) per IP address per interval; answers already known do not count. |
 | `max_customer_mails` | `5` | Confirmation mails to one e-mail address per interval. |
 | `interval` | `3600` | Length of the counting window, in seconds. |

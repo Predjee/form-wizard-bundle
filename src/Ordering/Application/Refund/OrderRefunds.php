@@ -77,13 +77,49 @@ final readonly class OrderRefunds
      */
     public function refund(OrderInterface $order, ?array $selection, string $idempotencyKey, bool $releasePlaces = false): RefundInterface
     {
-        if ($idempotencyKey === '' || \strlen($idempotencyKey) > self::MAX_KEY_LENGTH || str_starts_with($idempotencyKey, Refund::PROVIDER_KEY_PREFIX)) {
-            throw new \InvalidArgumentException('A refund needs an idempotency key of at most 64 characters.');
-        }
+        self::assertKey($idempotencyKey);
         $payment = $this->paidPayment($order) ?? throw RefundNotPossible::because(RefundNotPossible::NOT_PAID);
         $provider = $this->refundingProvider($payment) ?? throw RefundNotPossible::because(RefundNotPossible::PROVIDER_CANNOT_REFUND);
 
         $refund = $this->refunds->reserve($order, $idempotencyKey, fn (array $earlier): Refund => $this->newRefund($order, $payment, $earlier, $selection, $idempotencyKey, $releasePlaces));
+        if ($refund->getProviderReference() === null && ! $refund->getStatus()->isFinal()) {
+            $this->send($refund, $provider);
+        }
+
+        return $refund;
+    }
+
+    /**
+     * Whether the payment provider of this attempt can send money back.
+     */
+    public function canSendBack(SubmissionPaymentInterface $payment): bool
+    {
+        return $this->refundingProvider($payment) !== null;
+    }
+
+    /**
+     * Sends back in full a payment the order does not keep. The order, its lines and the payment it keeps stay as
+     * they are.
+     *
+     * @throws RefundNotPossible
+     */
+    public function refundExtraPayment(OrderInterface $order, SubmissionPaymentInterface $payment, string $idempotencyKey): RefundInterface
+    {
+        self::assertKey($idempotencyKey);
+        if ($payment->getSubmission() !== $order->getSubmission() || $order->keeps($payment) || $payment->getStatus() !== PaymentStatus::Completed) {
+            throw RefundNotPossible::because(RefundNotPossible::NOT_EXTRA);
+        }
+        $provider = $this->refundingProvider($payment) ?? throw RefundNotPossible::because(RefundNotPossible::PROVIDER_CANNOT_REFUND);
+
+        $refund = $this->refunds->reserve($order, $idempotencyKey, function (array $earlier) use ($order, $payment, $idempotencyKey): Refund {
+            foreach ($earlier as $made) {
+                if ($made->getPayment()->getId() === $payment->getId() && $made->getStatus() !== RefundStatus::Failed) {
+                    throw RefundNotPossible::because(RefundNotPossible::NOT_EXTRA);
+                }
+            }
+
+            return Refund::ofExtraPayment(Order::of($order), SubmissionPayment::of($payment), \count($earlier) + 1, $idempotencyKey, $this->clock->now());
+        });
         if ($refund->getProviderReference() === null && ! $refund->getStatus()->isFinal()) {
             $this->send($refund, $provider);
         }
@@ -121,17 +157,40 @@ final readonly class OrderRefunds
     }
 
     /**
-     * Records a full refund made at the payment provider itself, for whatever the admin did not refund already.
+     * Records a refund made at the payment provider itself, for the part the bundle does not know of yet.
+     *
+     * @param int|null $refundedAtProviderMinor what the provider refunded of the payment in total; null for all of it
      */
-    public function recordProviderRefund(OrderInterface $order, SubmissionPaymentInterface $payment): ?RefundInterface
+    public function recordProviderRefund(OrderInterface $order, SubmissionPaymentInterface $payment, ?int $refundedAtProviderMinor = null): ?RefundInterface
     {
+        if (! $order->keeps($payment)) {
+            return null;
+        }
         $this->sync($order);
-        if (RefundCalculator::leftMinor($order, $this->refunds->forOrder($order)) <= 0 || ! $order->getState()->hasRefundableMoney()) {
+        $known = $this->refunds->forOrder($order);
+        $left = RefundCalculator::leftMinor($order, $known);
+        if ($left <= 0 || ! $order->getState()->hasRefundableMoney()) {
+            return null;
+        }
+        if ($refundedAtProviderMinor !== null && $refundedAtProviderMinor - ($order->getTotal()->minor - $left) <= 0) {
             return null;
         }
 
-        $key = Refund::PROVIDER_KEY_PREFIX . $payment->getId();
-        $refund = $this->refunds->reserve($order, $key, fn (array $earlier): Refund => $this->newRefund($order, $payment, $earlier, null, $key));
+        // The provider's running total names the refund, so the same report recorded twice is one refund.
+        $key = Refund::PROVIDER_KEY_PREFIX . $payment->getId() . ($refundedAtProviderMinor === null ? '' : ':' . $refundedAtProviderMinor);
+        try {
+            $refund = $this->refunds->reserve($order, $key, function (array $earlier) use ($order, $payment, $key, $refundedAtProviderMinor): Refund {
+                $unknown = $refundedAtProviderMinor === null
+                    ? RefundCalculator::leftMinor($order, $earlier)
+                    : $refundedAtProviderMinor - ($order->getTotal()->minor - RefundCalculator::leftMinor($order, $earlier));
+                $plan = RefundCalculator::planAmount($order, $earlier, $unknown);
+
+                return new Refund(Order::of($order), SubmissionPayment::of($payment), \count($earlier) + 1, $key, $plan->amount->minor, $plan->lines, $this->clock->now());
+            });
+        } catch (RefundNotPossible) {
+            // Another request recorded the same money between the check and the lock.
+            return null;
+        }
         $this->settle($refund, RefundStatus::Refunded, null);
 
         return $refund;
@@ -170,22 +229,28 @@ final readonly class OrderRefunds
         $this->settle($refund, $answer->status, $answer->reference);
     }
 
-    private function settle(RefundInterface $refund, RefundStatus $status, ?string $reference): void
+    private function settle(RefundInterface $made, RefundStatus $status, ?string $reference): void
     {
-        $order = $refund->getOrder();
+        $refund = Refund::of($made);
+        if ($refund->isOfExtraPayment()) {
+            $this->settleExtraPayment($refund, $status, $reference);
+
+            return;
+        }
+        $order = Order::of($refund->getOrder());
         // Read before the refund changes: reading refunds refreshes them from the database.
         $refundedBefore = $this->refundedMinor($order, $refund);
         $changed = $refund->follow($status, $reference, $this->clock->now());
         if ($changed && $status === RefundStatus::Refunded) {
             $order->followRefunds($refundedBefore + $refund->getAmountMinor(), $this->clock->now());
             if ($order->getState() === OrderState::Refunded) {
-                $refund->getPayment()->transitionTo(PaymentStatus::Refunded, $this->clock->now());
+                SubmissionPayment::of($refund->getPayment())->transitionTo(PaymentStatus::Refunded, $this->clock->now());
             }
         }
         $this->refunds->save($refund);
 
         if ($changed && $status === RefundStatus::Refunded) {
-            $this->events->dispatch(new OrderRefundedEvent($order, 'refund:' . $refund->getId(), $refund));
+            $this->events->dispatch(new OrderRefundedEvent($order, $refund->creditNoteKey(), $refund));
         }
         if ($changed && $status === RefundStatus::Failed) {
             $this->logger->warning('Yiggle Hive: the payment provider did not make refund {refund}.', [
@@ -194,11 +259,32 @@ final readonly class OrderRefunds
         }
     }
 
+    private function settleExtraPayment(Refund $refund, RefundStatus $status, ?string $reference): void
+    {
+        $changed = $refund->follow($status, $reference, $this->clock->now());
+        if ($changed && $status === RefundStatus::Refunded) {
+            SubmissionPayment::of($refund->getPayment())->transitionTo(PaymentStatus::Refunded, $this->clock->now());
+        }
+        $this->refunds->save($refund);
+        if ($changed && $status === RefundStatus::Failed) {
+            $this->logger->warning('Yiggle Hive: the payment provider did not send back extra payment {payment}.', [
+                'payment' => $refund->getPayment()->getId(),
+            ]);
+        }
+    }
+
+    private static function assertKey(string $idempotencyKey): void
+    {
+        if ($idempotencyKey === '' || \strlen($idempotencyKey) > self::MAX_KEY_LENGTH || str_starts_with($idempotencyKey, Refund::PROVIDER_KEY_PREFIX)) {
+            throw new \InvalidArgumentException('A refund needs an idempotency key of at most 64 characters.');
+        }
+    }
+
     private function refundedMinor(OrderInterface $order, RefundInterface $except): int
     {
         $cents = 0;
         foreach ($this->refunds->forOrder($order) as $refund) {
-            if ($refund !== $except && $refund->getStatus() === RefundStatus::Refunded) {
+            if ($refund !== $except && $refund->getStatus() === RefundStatus::Refunded && ! $refund->isOfExtraPayment()) {
                 $cents += $refund->getAmountMinor();
             }
         }
@@ -208,14 +294,13 @@ final readonly class OrderRefunds
 
     private function paidPayment(OrderInterface $order): ?SubmissionPaymentInterface
     {
-        $paid = null;
         foreach ($this->payments->paymentsOf($order->getSubmission()) as $payment) {
-            if (\in_array($payment->getStatus(), [PaymentStatus::Completed, PaymentStatus::Refunded], true)) {
-                $paid = $payment;
+            if ($order->keeps($payment) && \in_array($payment->getStatus(), [PaymentStatus::Completed, PaymentStatus::Refunded], true)) {
+                return $payment;
             }
         }
 
-        return $paid;
+        return null;
     }
 
     private function refundingProvider(SubmissionPaymentInterface $payment): ?RefundingPaymentProviderInterface

@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Ordering\Application\Invoice;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsSummaries;
 use Yiggle\Hive\Ordering\Domain\Event\CreditNoteIssuedEvent;
 use Yiggle\Hive\Ordering\Domain\Event\InvoiceIssuedEvent;
@@ -25,7 +26,8 @@ use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface
 
 /**
  * Issues the invoice of a paid order and the credit note of a refund, each once: asking again returns the document
- * already issued, so a repeated webhook issues nothing new.
+ * already issued, so a repeated webhook issues nothing new. An order paid on a form that sends invoices is marked as
+ * owed one first, so an invoice that cannot be issued yet is issued later.
  *
  * @internal
  */
@@ -35,12 +37,24 @@ final readonly class InvoiceIssuer
         private InvoiceRepositoryInterface $invoices,
         private FormPaymentSettingsRepositoryInterface $paymentSettings,
         private ShopSettingsRepositoryInterface $shopSettings,
+        private OrdersOwedAnInvoiceInterface $owed,
         private EventDispatcherInterface $events,
         private ClockInterface $clock = new NativeClock(),
     ) {
     }
 
     /**
+     * Whether paying an order of the form issues an invoice: the form sends one and the business details are complete.
+     */
+    public function invoicesOnPayment(FormInterface $form): bool
+    {
+        return $this->paymentSettings->settingsFor($form)->getInvoiceMode() === InvoiceMode::OnPayment
+            && $this->completeShop() !== null;
+    }
+
+    /**
+     * Records that the paid order is owed an invoice when its form sends one, then issues it.
+     *
      * @return InvoiceInterface|null null when the order is not paid, its form sends no invoice or the business details are
      *                      incomplete
      */
@@ -52,19 +66,27 @@ final readonly class InvoiceIssuer
         if ($this->paymentSettings->settingsFor($order->getSubmission()->getForm())->getInvoiceMode() !== InvoiceMode::OnPayment) {
             return null;
         }
-        $shop = $this->completeShop();
-        if ($shop === null) {
+        $entity = Order::of($order);
+        if ($entity->oweInvoice()) {
+            $this->owed->save($entity);
+        }
+
+        return $this->issue($entity);
+    }
+
+    /**
+     * Issues the invoice an order was owed when it was paid but did not get, dated today, whatever its form sends now.
+     *
+     * @return InvoiceInterface|null null when the order is owed no invoice, its money was charged back or the business
+     *                      details are incomplete
+     */
+    public function missedInvoice(Order $order): ?InvoiceInterface
+    {
+        if (! $order->owesInvoice() || ! $order->getState()->hasBeenPaid()) {
             return null;
         }
-        $existing = $this->invoices->findByIssueKey($order, Invoice::INVOICE_KEY);
-        if ($existing !== null) {
-            return $existing;
-        }
 
-        $invoice = $this->numbered($shop, static fn (string $number, \DateTimeImmutable $at): InvoiceInterface => Invoice::forOrder(Order::of($order), $shop, $number, $at));
-        $this->events->dispatch(new InvoiceIssuedEvent($invoice));
-
-        return $invoice;
+        return $this->issue($order);
     }
 
     /**
@@ -97,6 +119,23 @@ final readonly class InvoiceIssuer
         $this->events->dispatch(new CreditNoteIssuedEvent($creditNote));
 
         return $creditNote;
+    }
+
+    private function issue(Order $order): ?InvoiceInterface
+    {
+        $shop = $this->completeShop();
+        if ($shop === null) {
+            return null;
+        }
+        $existing = $this->invoices->findByIssueKey($order, Invoice::INVOICE_KEY);
+        if ($existing !== null) {
+            return $existing;
+        }
+
+        $invoice = $this->numbered($shop, static fn (string $number, \DateTimeImmutable $at): InvoiceInterface => Invoice::forOrder($order, $shop, $number, $at));
+        $this->events->dispatch(new InvoiceIssuedEvent($invoice));
+
+        return $invoice;
     }
 
     private function completeShop(): ?ShopSettings

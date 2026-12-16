@@ -7,15 +7,13 @@ namespace Yiggle\Hive\Payment\Domain\Model;
 use Doctrine\ORM\Mapping as ORM;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
-use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 
 /**
- * Whether and how a form takes payment: mode, provider, currency, fixed amount, discount codes, receipt, who buys
- * from where, and whether an invoice is sent.
+ * Whether and how a form takes payment: mode, provider, currency, fixed amount, discount codes, receipt, whether an
+ * invoice is sent, and who buys from where when that differs from the shop settings.
  *
  * @api
- * @experimental
  */
 #[ORM\Embeddable]
 final class PaymentSettings
@@ -43,25 +41,33 @@ final class PaymentSettings
         private bool $discountCodesEnabled = false,
         #[ORM\Column(name: 'show_receipt', type: 'boolean')]
         private bool $showReceipt = false,
-        #[ORM\Column(name: 'buyers', length: 30, enumType: Buyers::class, options: [
-            'default' => 'consumers',
-        ])]
-        private Buyers $buyers = Buyers::Consumers,
-        #[ORM\Column(name: 'sales_region', length: 20, enumType: SalesRegion::class, options: [
-            'default' => 'home_country',
-        ])]
-        private SalesRegion $salesRegion = SalesRegion::HomeCountry,
+        #[ORM\Column(name: 'buyers', length: 30, nullable: true, enumType: Buyers::class)]
+        private ?Buyers $buyers = null,
+        #[ORM\Column(name: 'sales_region', length: 20, nullable: true, enumType: SalesRegion::class)]
+        private ?SalesRegion $salesRegion = null,
         #[ORM\Column(name: 'invoice_mode', length: 20, enumType: InvoiceMode::class, options: [
             'default' => 'off',
         ])]
         private InvoiceMode $invoiceMode = InvoiceMode::Off,
-        #[ORM\Column(name: 'supply_kind', length: 20, enumType: SupplyKind::class, options: [
-            'default' => 'admission',
-        ])]
-        private SupplyKind $supplyKind = SupplyKind::Admission,
     ) {
         $this->currency = self::currency($currency);
         $this->fixedAmount = self::amount($fixedAmount);
+    }
+
+    /**
+     * The settings of a form that never chose how visitors pay: online through the provider when the installation has
+     * exactly one, offline otherwise. With several, an online default would leave the form unsaveable until the editor
+     * picks one, so they choose the mode too.
+     *
+     * @param list<string> $enabledProviders aliases of the payment providers enabled for the installation
+     */
+    public static function defaultFor(array $enabledProviders): self
+    {
+        if (\count($enabledProviders) !== 1) {
+            return new self(PaymentMode::Offline);
+        }
+
+        return new self(PaymentMode::Online, $enabledProviders[0]);
     }
 
     public function getPaymentMode(): PaymentMode
@@ -101,24 +107,27 @@ final class PaymentSettings
     }
 
     /**
-     * Whether the form sells anything but a ticket to consumers in the seller's own country, the case every simple
-     * registration is.
+     * Who buys through this form, or null while it follows the shop settings.
      */
-    public function hasOwnCustomers(): bool
-    {
-        return $this->supplyKind !== SupplyKind::Admission
-            || $this->buyers !== Buyers::Consumers
-            || $this->salesRegion !== SalesRegion::HomeCountry;
-    }
-
-    public function getBuyers(): Buyers
+    public function getBuyers(): ?Buyers
     {
         return $this->buyers;
     }
 
-    public function getSalesRegion(): SalesRegion
+    /**
+     * Where this form's customers live, or null while it follows the shop settings.
+     */
+    public function getSalesRegion(): ?SalesRegion
     {
         return $this->salesRegion;
+    }
+
+    /**
+     * Whether the form has its own answers to who buys and where, instead of the shop's.
+     */
+    public function hasOwnCustomers(): bool
+    {
+        return $this->buyers !== null || $this->salesRegion !== null;
     }
 
     public function getInvoiceMode(): InvoiceMode
@@ -177,34 +186,23 @@ final class PaymentSettings
         return $clone;
     }
 
-    public function withBuyers(Buyers $buyers): self
+    /**
+     * The form's own answers to who buys and where; both or neither, so a form never half follows the shop.
+     */
+    public function withOwnCustomers(Buyers $buyers, SalesRegion $salesRegion): self
     {
         $clone = clone $this;
         $clone->buyers = $buyers;
-
-        return $clone;
-    }
-
-    public function withSalesRegion(SalesRegion $salesRegion): self
-    {
-        $clone = clone $this;
         $clone->salesRegion = $salesRegion;
 
         return $clone;
     }
 
-    /**
-     * What visitors pay for, which decides whose VAT applies to a customer abroad.
-     */
-    public function getSupplyKind(): SupplyKind
-    {
-        return $this->supplyKind;
-    }
-
-    public function withSupplyKind(SupplyKind $supplyKind): self
+    public function withShopCustomers(): self
     {
         $clone = clone $this;
-        $clone->supplyKind = $supplyKind;
+        $clone->buyers = null;
+        $clone->salesRegion = null;
 
         return $clone;
     }

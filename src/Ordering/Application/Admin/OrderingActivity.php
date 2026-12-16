@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\Application\Admin;
 
+use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\RefundInterface;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Tax\Domain\Model\TaxRateEntry;
 use Yiggle\Hive\Tax\Domain\Model\TaxRatePercentage;
 
 /**
- * An admin change to the shop settings or a refund for the activity log. Carries the id and title instead of the
+ * An admin change to the shop settings, a refund or a payment received by hand for the activity log. Carries the id and title instead of the
  * entity, so the entry outlives what it describes.
  *
  * @internal
@@ -43,6 +44,27 @@ final readonly class OrderingActivity
             'refundId' => $refund->getId(),
             'amountMinor' => $refund->getAmountMinor(),
             'currency' => $refund->getAmount()->currency,
+        ]);
+    }
+
+    public static function paymentReceived(OrderInterface $order, \DateTimeImmutable $receivedOn): self
+    {
+        $submission = $order->getSubmission();
+
+        return new self(OrderingActivityType::PaymentReceived, $submission->getUuid(), $submission->getForm()->getTitle(), [
+            'orderId' => $order->getId(),
+            'receivedOn' => $receivedOn->format('Y-m-d'),
+            'amountMinor' => $order->getTotal()->minor,
+            'currency' => $order->getCurrency(),
+        ]);
+    }
+
+    public static function paymentReceiptUndone(OrderInterface $order): self
+    {
+        $submission = $order->getSubmission();
+
+        return new self(OrderingActivityType::PaymentReceiptUndone, $submission->getUuid(), $submission->getForm()->getTitle(), [
+            'orderId' => $order->getId(),
         ]);
     }
 

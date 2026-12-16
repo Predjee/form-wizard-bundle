@@ -9,6 +9,8 @@ use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
+use Yiggle\Hive\Payment\Application\ProviderCheckout;
+use Yiggle\Hive\Payment\Application\ProviderPayment;
 use Yiggle\Hive\Payment\Application\ProviderRefund;
 use Yiggle\Hive\Payment\Application\RefundingPaymentProviderInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
@@ -46,30 +48,36 @@ final readonly class FakePaymentProvider implements PaymentProviderInterface, Re
     }
 
     #[\Override]
-    public function startPayment(SubmissionPaymentInterface $payment): ?string
+    public function startPayment(SubmissionPaymentInterface $payment): ?ProviderCheckout
     {
         if ($payment->getAmountMinor() <= 0) {
             return null;
         }
 
         $reference = 'fake_' . bin2hex(random_bytes(12));
-        $payment->recordCheckout($reference);
 
-        return $this->uriSigner->sign(
+        return new ProviderCheckout($reference, $this->uriSigner->sign(
             $this->urlGenerator->generate('hive_fake_payment', [
                 'reference' => $reference,
             ], UrlGeneratorInterface::ABSOLUTE_URL),
             new \DateInterval('PT24H'),
-        );
+        ));
     }
 
     #[\Override]
-    public function fetchStatus(string $transactionId): PaymentStatus
+    public function fetchPayment(string $transactionId): ProviderPayment
     {
         $item = $this->statuses->getItem($this->key($transactionId));
-        $status = $item->isHit() ? $item->get() : null;
+        $stored = $item->isHit() ? $item->get() : null;
+        if (! \is_array($stored) || ! \is_string($stored['status'] ?? null)) {
+            return new ProviderPayment(PaymentStatus::Open);
+        }
 
-        return \is_string($status) ? (PaymentStatus::tryFrom($status) ?? PaymentStatus::Open) : PaymentStatus::Open;
+        return new ProviderPayment(
+            PaymentStatus::tryFrom($stored['status']) ?? PaymentStatus::Open,
+            \is_int($stored['refunded'] ?? null) ? $stored['refunded'] : 0,
+            \is_int($stored['chargedBack'] ?? null) ? $stored['chargedBack'] : 0,
+        );
     }
 
     /**
@@ -93,8 +101,20 @@ final readonly class FakePaymentProvider implements PaymentProviderInterface, Re
 
     public function choose(string $transactionId, PaymentStatus $status): void
     {
+        $this->report($transactionId, new ProviderPayment($status));
+    }
+
+    /**
+     * Plays the provider's side, for example a refund or a chargeback made in the provider's dashboard.
+     */
+    public function report(string $transactionId, ProviderPayment $payment): void
+    {
         $item = $this->statuses->getItem($this->key($transactionId));
-        $item->set($status->value);
+        $item->set([
+            'status' => $payment->status->value,
+            'refunded' => $payment->refundedMinor,
+            'chargedBack' => $payment->chargedBackMinor,
+        ]);
         $item->expiresAfter(86_400);
         $this->statuses->save($item);
     }

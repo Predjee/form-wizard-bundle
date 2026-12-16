@@ -6,8 +6,8 @@ namespace Yiggle\Hive\Ordering\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
+use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
-use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
 
 /**
  * An issued invoice or credit note. It stores a snapshot of the seller, the customer, the lines and the VAT per rate
@@ -34,6 +34,11 @@ final class Invoice implements InvoiceInterface
      * The issue key of an order's invoice; credit notes carry the key of the refund they document.
      */
     public const string INVOICE_KEY = 'invoice';
+
+    /**
+     * Every line counts in units ("one", UN/ECE Recommendation 20).
+     */
+    public const string UNIT_CODE = 'C62';
 
     #[ORM\Id]
     #[ORM\Column(name: 'id', type: 'string', length: 36)]
@@ -106,7 +111,7 @@ final class Invoice implements InvoiceInterface
             array_sum(array_column($lines, 'taxMinor')),
             $order->getTotal()->minor,
             self::seller($shop),
-            self::customer($order->getCustomer()),
+            self::customer($order, $shop),
             $lines,
             self::breakdown($lines),
         );
@@ -172,11 +177,12 @@ final class Invoice implements InvoiceInterface
             $line = self::line($orderLine);
             $quantity = $refunded['quantity'];
             $gross = $refunded['grossMinor'];
-            // A unit price that does not divide evenly would not add up to the line, so the line becomes one unit.
-            $even = $gross % $quantity === 0;
+            // A unit price that does not divide evenly would not add up to the line, so the line becomes one unit; so
+            // does a refund of an amount, which sends no units back.
+            $even = $quantity > 0 && $gross % $quantity === 0;
             $lines[] = [
                 ...$line,
-                'label' => $even ? $line['label'] : $quantity . ' × ' . $line['label'],
+                'label' => $even || $quantity === 0 ? $line['label'] : $quantity . ' × ' . $line['label'],
                 'quantity' => $even ? $quantity : 1,
                 'unitPriceMinor' => -($even ? intdiv($gross, $quantity) : $gross),
                 'unitPriceIncludesTax' => true,
@@ -320,14 +326,27 @@ final class Invoice implements InvoiceInterface
             'netMinor' => $line->getNetMinor(),
             'taxMinor' => $line->getTaxMinor(),
             'grossMinor' => $line->getGrossMinor(),
-            'tax' => $tax === null ? null : [
-                'category' => $tax->category->value,
-                'ratePpm' => $tax->ratePpm,
-                'jurisdiction' => $tax->jurisdiction->code(),
-                'scheme' => $tax->scheme->value,
-                'supplyKind' => $tax->supplyKind?->value,
-                'name' => $tax->taxName,
-            ],
+            'unitCode' => self::UNIT_CODE,
+            'tax' => $tax === null ? null : self::tax($tax),
+        ];
+    }
+
+    /**
+     * @return Tax
+     */
+    private static function tax(TaxDecision $tax): array
+    {
+        $category = InvoiceTaxCategory::of($tax);
+
+        return [
+            'category' => $tax->category->value,
+            'ratePpm' => $tax->ratePpm,
+            'jurisdiction' => $tax->jurisdiction->code(),
+            'scheme' => $tax->scheme->value,
+            'supplyKind' => $tax->supplyKind?->value,
+            'name' => $tax->taxName,
+            'code' => $category->value,
+            'exemptionReason' => $category->exemptionReasonCode(),
         ];
     }
 
@@ -344,12 +363,15 @@ final class Invoice implements InvoiceInterface
             if ($tax === null) {
                 continue;
             }
-            $key = implode('|', [$tax['ratePpm'], $tax['scheme'], $tax['jurisdiction'], $tax['name']]);
+            $code = $tax['code'] ?? null;
+            $key = implode('|', [$tax['ratePpm'], $tax['scheme'], $tax['jurisdiction'], $tax['name'], $code]);
             $rows[$key] ??= [
                 'ratePpm' => $tax['ratePpm'],
                 'scheme' => $tax['scheme'],
                 'jurisdiction' => $tax['jurisdiction'],
                 'name' => $tax['name'],
+                'code' => $code,
+                'exemptionReason' => $tax['exemptionReason'] ?? null,
                 'netMinor' => 0,
                 'taxMinor' => 0,
                 'grossMinor' => 0,
@@ -378,19 +400,29 @@ final class Invoice implements InvoiceInterface
             'iban' => $shop->getIban()?->formatted(),
             'email' => $shop->getInvoiceEmail(),
             'chargesTax' => $shop->chargesTax(),
+            'electronicAddress' => $shop->getElectronicAddress()?->toString(),
         ];
     }
 
     /**
      * @return Customer
      */
-    private static function customer(CustomerTaxProfile $customer): array
+    private static function customer(Order $order, ShopSettings $shop): array
     {
+        $customer = $order->getCustomer();
+        $billing = $order->getBilling();
+
         return [
             'country' => $customer->country,
             'business' => $customer->business,
             'companyName' => $customer->companyName,
             'taxId' => $customer->taxId,
+            'name' => $billing->name,
+            'street' => $billing->street,
+            'postalCode' => $billing->postalCode ?? $customer->postalCode,
+            'city' => $billing->city,
+            'countryCode' => $customer->country ?? $shop->getCountry(),
+            'reference' => $billing->reference,
         ];
     }
 }

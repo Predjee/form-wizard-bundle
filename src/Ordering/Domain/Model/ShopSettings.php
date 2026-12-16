@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
+use Yiggle\Hive\Ordering\Domain\Shop\ElectronicAddress;
 use Yiggle\Hive\Ordering\Domain\Shop\Iban;
 use Yiggle\Hive\Ordering\Domain\Shop\InvoiceNumberFormat;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Tax\Domain\Model\NonEuVatCountry;
+use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 
 /**
- * Who sells: business details, VAT status and the invoice number format, one record per installation.
+ * Who sells: business details, VAT status, who buys from where, and the invoice number format, one record per
+ * installation.
  *
  * @internal
  */
@@ -57,6 +60,9 @@ final class ShopSettings
     #[ORM\Column(name: 'invoice_email', type: 'string', length: 180, nullable: true)]
     private ?string $invoiceEmail = null;
 
+    #[ORM\Column(name: 'electronic_address', type: 'string', length: ElectronicAddress::MAX_LENGTH, nullable: true)]
+    private ?string $electronicAddress = null;
+
     #[ORM\Column(name: 'payment_term_days', type: 'integer')]
     private int $paymentTermDays = 14;
 
@@ -67,6 +73,16 @@ final class ShopSettings
         'default' => false,
     ])]
     private bool $checkVatNumbers = false;
+
+    #[ORM\Column(name: 'buyers', length: 30, enumType: Buyers::class, options: [
+        'default' => 'consumers',
+    ])]
+    private Buyers $buyers = Buyers::Consumers;
+
+    #[ORM\Column(name: 'sales_region', length: 20, enumType: SalesRegion::class, options: [
+        'default' => 'home_country',
+    ])]
+    private SalesRegion $salesRegion = SalesRegion::HomeCountry;
 
     #[ORM\Column(name: 'above_eu_threshold', type: 'boolean', nullable: true)]
     private ?bool $aboveEuThreshold = null;
@@ -195,6 +211,28 @@ final class ShopSettings
         $this->invoiceEmail = $email;
     }
 
+    /**
+     * The Peppol address the seller gave; null when it is derived from the registration numbers.
+     */
+    public function getGivenElectronicAddress(): ?ElectronicAddress
+    {
+        return $this->electronicAddress === null ? null : ElectronicAddress::tryFrom($this->electronicAddress);
+    }
+
+    /**
+     * Where the seller receives e-invoices: the address they gave, else the one their registration number implies.
+     */
+    public function getElectronicAddress(): ?ElectronicAddress
+    {
+        return $this->getGivenElectronicAddress()
+            ?? ElectronicAddress::derivedFor($this->country, $this->chamberOfCommerceNumber, $this->chargesTax ? $this->taxNumber : null);
+    }
+
+    public function changeElectronicAddress(?ElectronicAddress $address): void
+    {
+        $this->electronicAddress = $address?->toString();
+    }
+
     public function getPaymentTermDays(): int
     {
         return $this->paymentTermDays;
@@ -230,6 +268,28 @@ final class ShopSettings
     public function changeVatNumberCheck(bool $checkVatNumbers): void
     {
         $this->checkVatNumbers = $checkVatNumbers;
+    }
+
+    /**
+     * Who buys, unless a form says otherwise.
+     */
+    public function getBuyers(): Buyers
+    {
+        return $this->buyers;
+    }
+
+    /**
+     * Where the customers live, unless a form says otherwise.
+     */
+    public function getSalesRegion(): SalesRegion
+    {
+        return $this->salesRegion;
+    }
+
+    public function changeCustomers(Buyers $buyers, SalesRegion $salesRegion): void
+    {
+        $this->buyers = $buyers;
+        $this->salesRegion = $salesRegion;
     }
 
     /**
@@ -315,9 +375,12 @@ final class ShopSettings
             'chamberOfCommerceNumber' => $this->chamberOfCommerceNumber,
             'iban' => $this->iban,
             'invoiceEmail' => $this->invoiceEmail,
+            'electronicAddress' => $this->electronicAddress,
             'paymentTermDays' => $this->paymentTermDays,
             'chargesTax' => $this->chargesTax,
             'checkVatNumbers' => $this->checkVatNumbers,
+            'buyers' => $this->buyers->value,
+            'salesRegion' => $this->salesRegion->value,
             'aboveEuThreshold' => $this->aboveEuThreshold,
             'vatRegistrationsOutsideEu' => $this->vatRegistrationsOutsideEu === null ? null : implode(', ', $this->vatRegistrationsOutsideEu),
             'invoicePrefix' => $this->invoicePrefix,

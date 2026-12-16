@@ -6,7 +6,6 @@ namespace Yiggle\Hive\Ordering\Domain\Model;
 
 /**
  * @api
- * @experimental
  */
 enum OrderLineKind: string
 {

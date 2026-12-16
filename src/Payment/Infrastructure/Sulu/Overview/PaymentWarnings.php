@@ -12,18 +12,19 @@ use Yiggle\Hive\Form\Application\Admin\Overview\OverviewWarning;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Payment\Application\FormCharges;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
-use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Tax\Application\FormSales;
 use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
-use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
+use Yiggle\Hive\Tax\Application\Sales;
 
 /**
  * Warns, for who may see the payment settings, when payment is on without a provider that can take it, and when the
- * answers to "Who buys?" and "Where are your customers?" need a field the form does not have.
+ * customers the form sells to, from its own answers or the shop settings, need a field it does not have.
  *
  * @internal
  */
@@ -37,6 +38,8 @@ final readonly class PaymentWarnings implements FormOverviewWarningsInterface
         private SecurityCheckerInterface $securityChecker,
         private FormCharges $charges,
         private TaxQuoter $taxes,
+        private FormSales $sales,
+        private ShopSettingsRepositoryInterface $shopSettings,
     ) {
     }
 
@@ -58,7 +61,7 @@ final readonly class PaymentWarnings implements FormOverviewWarningsInterface
             $warnings[] = new OverviewWarning(self::PREFIX . 'no_provider', FormSettingsTab::PAYMENT, 'commerce.payment');
         }
 
-        foreach ($this->missingRoles($form, $settings) as $role) {
+        foreach ($this->missingRoles($form, $this->sales->of($form)) as $role) {
             $warnings[] = new OverviewWarning(self::PREFIX . 'missing_role.' . $role->value, FormOverview::STEPS_TAB);
         }
 
@@ -68,13 +71,16 @@ final readonly class PaymentWarnings implements FormOverviewWarningsInterface
     /**
      * @return list<FieldRole>
      */
-    private function missingRoles(FormInterface $form, PaymentSettings $settings): array
+    private function missingRoles(FormInterface $form, Sales $sales): array
     {
+        if (! ($this->shopSettings->find()?->chargesTax() ?? true)) {
+            return [];
+        }
         $needed = [];
-        if ($settings->getBuyers()->includesBusinesses() && $this->taxes->taxIdChangesTax($settings->getSupplyKind())) {
+        if ($sales->buyers->includesBusinesses() && $this->taxes->taxIdChangesTax($sales->kinds)) {
             $needed[] = FieldRole::TaxId;
         }
-        if ($settings->getSalesRegion() === SalesRegion::Abroad) {
+        if ($sales->isAbroad()) {
             $needed[] = FieldRole::BillingCountry;
         }
 

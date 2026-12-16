@@ -1,17 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { generalVariables, groupedVariables, insertAt, mailVariables, setFieldTypes, setGeneralVariables } from '../../assets/admin/notification/mail/mailVariables.js';
+import { generalVariables, groupedVariables, insertAt, mailVariables, setFieldTypes } from '../../assets/admin/notification/mail/mailVariables.js';
 
 setFieldTypes({ content_block: { answers: false, rows: false }, repeatable_group: { answers: true, rows: true }, acme_list: { answers: true, rows: true } });
 
 const labels = { step: 'Step', general: { reference: 'Reference', date: 'Date', total: 'Total', payment_status: 'Status', form: 'Form' } };
 
-test('offers the general variables the admin config names, or the core ones without it', () => {
-  setGeneralVariables(undefined);
-  assert.deepEqual(generalVariables(), ['reference', 'date', 'form']);
-
-  setGeneralVariables(['reference', 'date', 'total', 'payment_status', 'form']);
-  assert.deepEqual(generalVariables(), ['reference', 'date', 'total', 'payment_status', 'form']);
+test('offers the general variables the form names, or the core ones without them', () => {
+  assert.deepEqual(generalVariables(undefined), ['reference', 'date', 'form']);
+  assert.deepEqual(generalVariables(['reference', 'date', 'total', 'payment_status', 'form']), ['reference', 'date', 'total', 'payment_status', 'form']);
 });
 
 test('lists general variables and named fields by label', () => {
@@ -73,13 +70,12 @@ test('a host field type that repeats rows gets the same group variables as the b
 });
 
 test('the picker shows general data first, then one section per step without the step in each label', () => {
-  setGeneralVariables(undefined);
   const steps = [
     { fields: [{ name: 'name', label: 'Name', type: 'text' }] },
     { fields: [{ name: 'email', label: 'Email · work', type: 'email' }] },
   ];
 
-  const groups = groupedVariables(mailVariables(steps, labels), 'General');
+  const groups = groupedVariables(mailVariables(steps, { ...labels, general: { reference: 'Reference', date: 'Date', form: 'Form' } }), 'General');
 
   assert.deepEqual(groups.map((group) => group.title), ['General', 'Step 1', 'Step 2']);
   assert.deepEqual(groups[0].variables.map((variable) => variable.label), ['Reference', 'Date', 'Form']);

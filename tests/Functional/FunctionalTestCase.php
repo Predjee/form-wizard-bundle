@@ -10,6 +10,7 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Yiggle\Hive\Tests\Kernel\MinimalTestKernel;
 use Yiggle\Hive\Tests\Support\Shared\RecordingLogger;
+use Yiggle\Hive\Tests\Support\Translation\StrictTranslator;
 
 abstract class FunctionalTestCase extends WebTestCase
 {
@@ -27,6 +28,7 @@ abstract class FunctionalTestCase extends WebTestCase
         self::ensureKernelShutdown();
         parent::setUp();
         RecordingLogger::forget();
+        StrictTranslator::forget();
 
         $this->client = static::createClient();
 
@@ -40,6 +42,7 @@ abstract class FunctionalTestCase extends WebTestCase
     #[\Override]
     protected function assertPostConditions(): void
     {
+        self::assertSame([], StrictTranslator::missing(), 'Translations missing; add them to translations/*.en.yaml and *.nl.yaml.');
         $logged = RecordingLogger::errors();
         self::assertCount(\count($this->expectedErrors), $logged, 'Logged errors: ' . implode(' | ', $logged));
         foreach ($this->expectedErrors as $i => $pattern) {

@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Discount\Infrastructure\Sulu\Metadata;
 
 use Yiggle\Hive\Discount\Domain\Model\DiscountType;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
-use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
 
 /**
  * The kind of discount and its amount, shared by codes and series. The amount field follows the kind: a percentage,
@@ -21,7 +21,7 @@ final readonly class DiscountAmountFields
     private const string LABEL = 'yiggle_hive.commerce.discount_codes.';
 
     public function __construct(
-        private FormPaymentSettingsRepositoryInterface $paymentSettings,
+        private FormPaymentSettingsStoreInterface $paymentSettings,
     ) {
     }
 

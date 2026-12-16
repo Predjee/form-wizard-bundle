@@ -21,9 +21,9 @@ This page names internal classes so you can find your way in `src/`. Extensions 
 `src/` holds eleven bounded contexts, each a vertical slice with up to four layers (`Domain`, `Application`,
 `Infrastructure`, `UserInterface`). A context may use another context's `Domain` and `Application` layers only.
 `deptrac.php` enforces both rules ([ADR 007](../adr/007-bounded-contexts-as-vertical-slices.md),
-[ADR 031](../adr/031-contexts-after-the-commerce-split.md)). The core contexts are stable; the money contexts
-(`Pricing`, `Discount`, `Tax`, `Payment`, `Ordering`) are experimental until 0.7: off by default, their `@api` types
-also `@experimental`, and no stable `@api` type names one ([ADR 038](../adr/038-release-based-contracts.md)).
+[ADR 031](../adr/031-contexts-after-the-commerce-split.md)). Every context is stable; the money contexts
+(`Pricing`, `Discount`, `Tax`, `Payment`, `Ordering`) are off by default. A new context may start `@experimental`,
+and no stable `@api` type names one ([ADR 038](../adr/038-release-based-contracts.md)).
 
 ```mermaid
 flowchart LR
@@ -153,7 +153,8 @@ twice. A failing handler throws, and Messenger retries the message before it mov
 ## Payment lifecycle
 
 A submission and its payments have separate lifecycles. Every attempt is its own `SubmissionPayment` row; a
-retry adds a row, so the history of attempts and refunds stays visible.
+retry adds a row, so the history of attempts and refunds stays visible. The state rules are the bundle's own code on
+the enums and entities, not Symfony Workflow ([ADR 043](../adr/043-use-a-symfony-component-where-it-solves-a-generic-problem.md)).
 
 ```mermaid
 stateDiagram-v2
@@ -197,7 +198,8 @@ their `hive_builder` tag, and their settings panel notes that earlier orders kee
 
 | Payment event | Order |
 |---------------|-------|
-| an attempt is `completed` | `paid` (`OrderPaidEvent`), also after an earlier attempt cancelled it |
+| an attempt is `completed` | `paid` (`OrderPaidEvent`), also after an earlier attempt cancelled it; the order keeps that payment |
+| another attempt is `completed` on a paid order, or one on a cancelled registration | unchanged; the money is extra (`ExtraPaymentReceivedEvent`) until an editor sends it back |
 | the latest attempt `failed`, `expired` or `cancelled` | `cancelled`, unless already paid |
 | no payment collected | stays `placed` |
 | a refund is confirmed by the provider | `partially_refunded`, or `refunded` once all money went back |
@@ -218,7 +220,8 @@ the provider's dashboard is recorded as a refund of whatever was left. Each conf
 *on payment*, and a credit note on `OrderRefundedEvent`: for the whole invoice on a full refund, for the refunded
 lines only otherwise; it dispatches `InvoiceIssuedEvent` and
 `CreditNoteIssuedEvent`. `Invoice` (`hive_invoices`) is an immutable snapshot of seller, customer, lines and VAT per rate
-and scheme. A unique key on (order, issue key) keeps a repeated webhook from issuing twice. Numbers come from
+and scheme. Each line's tax and each breakdown row also store the EN 16931 VAT category code and VATEX exemption reason
+(`InvoiceTaxCategory`), and each line its unit code, so an invoice can later be sent as an e-invoice. A unique key on (order, issue key) keeps a repeated webhook from issuing twice. Numbers come from
 `hive_invoice_sequences`: `InvoiceNumberSequence` raises the row of the series and year inside the transaction that
 stores the document, so the row lock serialises parallel payments and a rollback gives the number back.
 `InvoiceRendererInterface` (`@api`) renders a document: `HtmlInvoiceRenderer` from the overridable template
@@ -283,7 +286,7 @@ erDiagram
 | `hive_submission` | Answers (`data`, JSON), status, total and currency, editor note and timestamps. Replaceable entity. |
 | `hive_sent_notifications` | One row per mail type per submission, which keeps mails idempotent: claimed before sending (`claimed_at`), `sent_at` set after. |
 | `hive_webhook_attempts` | The delivery log of every webhook attempt; references form and submission by UUID, without foreign keys. |
-| `hive_orders`, `hive_order_lines` | Ordering: the order of a submission with prices (state, currency, total) and its lines as the customer saw them: quantity, unit price, discount share, net, VAT, gross, the tax decision (category, rate, country, scheme) and where the price came from (field uuid, sub-field path, option value or discount code). Never recalculated. |
+| `hive_orders`, `hive_order_lines` | Ordering: the order of a submission with prices (state, currency, total, the customer's tax profile and the billing name, address and reference) and its lines as the customer saw them: quantity, unit price, discount share, net, VAT, gross, the tax decision (category, rate, country, scheme) and where the price came from (field uuid, sub-field path, option value or discount code). Never recalculated. |
 | `hive_tax_rates` | Tax: VAT rates administrators added per country and category with a start date (ADR 021). Only added, never changed. |
 | `hive_form_payment_settings`, `hive_submission_payment`, `hive_discount_codes`, `hive_discount_code_series` | Payment and Discount: price settings per form, payment attempts, discount codes (which list their forms in JSON) and series of generated single-use codes, whose codes read their settings from the series. |
 

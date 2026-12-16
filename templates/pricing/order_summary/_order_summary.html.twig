@@ -2,7 +2,8 @@
     The order summary: the receipt step, the payment retry page and the success page render this.
     Variables: receipt (ReceiptInterface), locale (the form's, null for the request's), notices
     (list of OrderSummaryNotice), compact (no title and no total, for the mobile bar that shows the total itself),
-    showTitle (false when the page has its own heading).
+    showTitle (false when the page has its own heading). A consumer sees the total and the tax it includes, a
+    business the subtotal excluding tax and the tax per rate (receipt.buyer).
     Override one block by extending '@!YiggleHive/pricing/order_summary/_order_summary.html.twig'.
 -#}
 {% trans_default_domain 'yiggle_hive' %}
@@ -80,7 +81,8 @@
         {% endif %}
     {% endblock %}
 
-    {% if receipt.hasVat and not receipt.isEmpty() %}
+    {% set showsTax = receipt.hasVat and not receipt.isEmpty() %}
+    {% if showsTax and receipt.buyer.business %}
         <dl class="{{ hive_class('receipt_vat') }}">
             {% block order_summary_subtotal %}
                 <div class="{{ hive_class('receipt_line') }}">
@@ -88,42 +90,39 @@
                     <dd>{{ receipt.subtotalMinor|hive_money(currency, locale) }}</dd>
                 </div>
             {% endblock %}
-
             {% block order_summary_tax_lines %}
-                {% for vat in receipt.vatBreakdown %}
-                    {% set scheme = vat.rate.scheme.value %}
-                    {% set name = ('yiggle_hive.tax.name.' ~ vat.rate.taxName)|trans %}
+                {% for row in receipt.vatBreakdown %}
                     <div class="{{ hive_class('receipt_line') }}">
-                        <dt>
-                            {%- if scheme == 'reverse_charge' -%}
-                                {{ 'yiggle_hive.form.order_summary.vat_reverse_charge'|trans }}
-                            {%- elseif vat.rate.exempt -%}
-                                {{ 'yiggle_hive.form.receipt.tax_exempt'|trans({'%name%': name}) }}
-                            {%- elseif vat.rate.scheme.namesJurisdiction -%}
-                                {{ 'yiggle_hive.form.order_summary.tax_rate_country'|trans({'%name%': name, '%rate%': vat.rate.percentage, '%country%': vat.rate.jurisdiction.country|country_name(locale)}) }}
-                            {%- else -%}
-                                {{ 'yiggle_hive.form.receipt.tax_rate'|trans({'%name%': name, '%rate%': vat.rate.percentage}) }}
-                            {%- endif -%}
-                        </dt>
-                        <dd>{{ vat.vat|hive_money(currency, locale) }}</dd>
+                        <dt>{{ hive_tax_label(row, locale) }}</dt>
+                        <dd>{{ row.taxMinor|hive_money(currency, locale) }}</dd>
                     </div>
                 {% endfor %}
             {% endblock %}
         </dl>
-
+    {% endif %}
+    {% if showsTax %}
         {% block order_summary_reverse_charge %}
-            {% if receipt.vatBreakdown|filter(vat => vat.rate.scheme.value == 'reverse_charge') is not empty %}
+            {% if receipt.notesReverseCharge %}
                 <p class="{{ hive_class('order_summary_note') }}">{{ 'yiggle_hive.form.order_summary.reverse_charge_note'|trans }}</p>
             {% endif %}
         {% endblock %}
     {% endif %}
-
     {% block order_summary_total %}
         {% if not compact %}
             <div class="{{ hive_class('receipt_total') }}">
                 <span>{{ 'yiggle_hive.form.receipt.total'|trans }}</span>
                 <span class="{{ hive_class('receipt_total_value') }}">{{ receipt.totalMinor|hive_money(currency, locale) }}</span>
             </div>
+        {% endif %}
+    {% endblock %}
+    {% block order_summary_tax_included %}
+        {% set included = receipt.taxIncludedRows %}
+        {% if showsTax and not compact and not receipt.buyer.business and included is not empty %}
+            <ul class="{{ hive_class('receipt_tax_included') }}">
+                {% for row in included %}
+                    <li>{{ hive_tax_included(row, currency, locale) }}</li>
+                {% endfor %}
+            </ul>
         {% endif %}
     {% endblock %}
 </div>

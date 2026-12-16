@@ -42,12 +42,12 @@ final class DiscountReceiptTest extends TestCase
         self::assertSame(1150, $receipt->getTotalMinor());
 
         $breakdown = [];
-        foreach ($receipt->getVatBreakdown() as $rate) {
-            $breakdown[$rate['rate']->key()] = [$rate['gross'], $rate['vat']];
+        foreach ($receipt->getVatBreakdown() as $row) {
+            $breakdown[$row->getPercentage()] = [$row->grossMinor, $row->taxMinor];
         }
         self::assertSame([
-            'standard|210000|NL|origin|vat' => [605, 105],
-            'reduced|90000|NL|origin|vat' => [545, 45],
+            '21' => [605, 105],
+            '9' => [545, 45],
         ], $breakdown);
     }
 

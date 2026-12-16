@@ -6,17 +6,21 @@ namespace Yiggle\Hive\Ordering\Application\Admin\MessageHandler;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\Hive\Ordering\Application\Admin\Message\ModifyShopSettingsMessage;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingActivity;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingActivityLogInterface;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsAlertInterface;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsDataMapper;
+use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsSummaries;
+use Yiggle\Hive\Ordering\Domain\Event\BusinessDetailsCompletedEvent;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 
 /**
  * Stores the shop settings, logs every changed value and alerts the invoice address when a setting where money goes
- * changed. Both the old and the new invoice address get that alert, so moving it is noticed.
+ * changed. Both the old and the new invoice address get that alert, so moving it is noticed. Completing the business
+ * details is announced, so the invoices missed while one was lacking are issued.
  *
  * @internal
  */
@@ -34,6 +38,7 @@ final readonly class ModifyShopSettingsMessageHandler
         private OrderingActivityLogInterface $activityLog,
         private ShopSettingsAlertInterface $alert,
         private ClockInterface $clock,
+        private EventDispatcherInterface $events,
     ) {
     }
 
@@ -46,6 +51,7 @@ final readonly class ModifyShopSettingsMessageHandler
         }
 
         $before = $settings->values();
+        $wasComplete = ShopSettingsSummaries::missingDetails($settings) === [];
         $this->mapper->apply($settings, $message->data);
         $changes = self::changes($before, $settings->values());
         if ($changes === []) {
@@ -61,6 +67,9 @@ final readonly class ModifyShopSettingsMessageHandler
             static fn (mixed $email): bool => \is_string($email) && $email !== '',
         )));
         $this->alert->sensitiveSettingsChanged($sensitive, $recipients);
+        if (! $wasComplete && ShopSettingsSummaries::missingDetails($settings) === []) {
+            $this->events->dispatch(new BusinessDetailsCompletedEvent());
+        }
 
         return $settings;
     }

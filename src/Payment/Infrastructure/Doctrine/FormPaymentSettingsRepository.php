@@ -8,12 +8,12 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
+use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
-use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
-use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
-use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
+use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 
 /**
@@ -21,17 +21,19 @@ use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
  *
  * @extends ServiceEntityRepository<FormPaymentSettings>
  */
-final class FormPaymentSettingsRepository extends ServiceEntityRepository implements FormPaymentSettingsRepositoryInterface
+final class FormPaymentSettingsRepository extends ServiceEntityRepository implements FormPaymentSettingsStoreInterface
 {
-    public function __construct(ManagerRegistry $registry)
-    {
+    public function __construct(
+        ManagerRegistry $registry,
+        private readonly PaymentProviderRegistryInterface $providers,
+    ) {
         parent::__construct($registry, FormPaymentSettings::class);
     }
 
     #[\Override]
     public function settingsFor(FormInterface $form): PaymentSettings
     {
-        return $this->entry($form)?->getSettings() ?? new PaymentSettings();
+        return $this->entry($form)?->getSettings() ?? PaymentSettings::defaultFor(array_keys($this->providers->enabled()));
     }
 
     #[\Override]
@@ -40,35 +42,31 @@ final class FormPaymentSettingsRepository extends ServiceEntityRepository implem
         return $this->createQueryBuilder('entry')
             ->select('1')
             ->where('entry.settings.invoiceMode = :invoices')
-            ->andWhere('entry.settings.paymentMode = :online')
             ->setParameter('invoices', InvoiceMode::OnPayment)
-            ->setParameter('online', PaymentMode::Online)
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult() !== null;
     }
 
     #[\Override]
-    public function anySellsAcrossBorders(): bool
+    public function anyHasOwnCustomersAbroad(): bool
     {
         return $this->createQueryBuilder('entry')
             ->select('1')
-            ->where('entry.settings.supplyKind IN (:kinds)')
-            ->setParameter('kinds', SupplyKind::followingTheThreshold())
-            ->setMaxResults(1)
-            ->getQuery()
-            ->getOneOrNullResult() !== null;
-    }
-
-    #[\Override]
-    public function anySellsWhereRegisteredOutsideEu(): bool
-    {
-        return $this->createQueryBuilder('entry')
-            ->select('1')
-            ->where('entry.settings.supplyKind IN (:kinds)')
-            ->andWhere('entry.settings.salesRegion = :region')
-            ->setParameter('kinds', SupplyKind::taxedWhereRegisteredOutsideEu())
+            ->where('entry.settings.salesRegion = :region')
             ->setParameter('region', SalesRegion::Abroad)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult() !== null;
+    }
+
+    #[\Override]
+    public function anyHasOwnBusinessBuyers(): bool
+    {
+        return $this->createQueryBuilder('entry')
+            ->select('1')
+            ->where('entry.settings.buyers IN (:buyers)')
+            ->setParameter('buyers', array_values(array_filter(Buyers::cases(), static fn (Buyers $buyers): bool => $buyers->includesBusinesses())))
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult() !== null;

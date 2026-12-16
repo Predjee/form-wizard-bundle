@@ -21,11 +21,15 @@
 
 An editor picks a category on the price field, never a rate ([ADR 019](../../adr/019-order-in-core-shop-in-bridge-product-in-pim.md),
 [ADR 021](../../adr/021-shop-settings-and-tax-rates.md)). What is sold, the *supply kind*, decides whose VAT applies
-to a customer abroad ([ADR 027](../../adr/027-vat-follows-the-place-of-supply.md)): a form has one
-(`PaymentSettings::getSupplyKind()`, `admission` by default), and a source line or source option may give its own.
+to a customer abroad ([ADR 027](../../adr/027-vat-follows-the-place-of-supply.md)). It belongs to what is sold, never
+to the form ([ADR 041](../../adr/041-tax-facts-belong-to-seller-and-product.md)): a source line or source option gives
+its own, else the `supplyKind` key of the price field's config (`SupplyKind::CONFIG_KEY`), else `admission`. The form
+builder offers no supply kind; a host that writes fields itself may set the key.
 While the receipt is calculated, every taxed price becomes a `TaxLine` and the whole sale one `TaxTransaction`:
 
-1. A seller who does not charge tax, or an `exempt` price: `exempt`, 0%, in every country.
+1. A seller who does not charge tax: no `TaxLine` at all. The line carries no tax decision, the receipt no tax row and
+   the order line no tax; a seller outside tax is not the same as an exempt sale.
+   An `exempt` price of a seller who does charge tax: `exempt`, 0%, in every country.
 2. The other lines go to the regime of the seller's country, in one call. The bundle ships two: the EU VAT regime
    (`eu_vat`) for a seller in an EU member state, which decides each line as follows, and `own_rates` for every
    other country, which charges the seller's own rate for the category to every customer (`origin`, in the seller's
@@ -119,12 +123,18 @@ final readonly class SwissVat implements TaxRegimeInterface
     {
         return false;
     }
+
+    public function taxesPerRegion(): bool
+    {
+        return false;
+    }
 }
 ```
 
 A regime runs on the server only, with answers that passed validation. Exempt lines and a seller who charges no tax
 never reach it. `checkTaxId()` returns `null` for a tax id the regime does not know, and `taxIdChangesTax()` says
 whether a business customer's tax id can change the tax, so a form selling to businesses needs a tax id question.
+`taxesPerRegion()` says whether the seller's state or province matters; the shop settings only ask for it then.
 
 Each decision carries the regime's name of the tax (`TaxDecision::$taxName`: `vat` for `eu_vat`, `tax` otherwise, up to
 30 lowercase letters, digits or `_`). Receipts, mails, invoices and the admin show it through three translation keys in
@@ -140,8 +150,9 @@ yiggle_hive:
 
 ## Who buys
 
-The customer side of the question comes from the form: the *Payment* tab answers (`PaymentSettings::getBuyers()`,
-`getSalesRegion()`) and the answers to the fields with a role (`Form\Domain\FieldType\FieldRole`: `billing_country`,
+The customer side of the question comes from who buys and where, and from the form's answers. Who buys and where
+is the form's own *Payment* tab answer (`PaymentSettings::getBuyers()` and `getSalesRegion()`, null while the form
+follows the shop), else the shop settings. The answers that count come from the fields with a role (`Form\Domain\FieldType\FieldRole`: `billing_country`,
 `billing_region`, `billing_postal_code`, `company_name`, `tax_id`). A form for consumers never asks as a business and a
 form for the own country never with another country; once a form sells abroad any existing country counts, and the
 regime decides what it changes. Only visible answers count. The order keeps the result as
@@ -152,7 +163,7 @@ the tax id.
 The regime of the seller's country reads the tax id: `TaxRegimeInterface::checkTaxId()` returns it as the tax office
 writes it with a `TaxIdCheck` (`format_only`, `verified`, `not_registered`, `unavailable`), or null for a number it
 does not know, which the form refuses. `taxIdChangesTax()` says whether a form selling to businesses needs the
-question. `own_rates` takes any number for the invoice. `eu_vat` takes an EU VAT number in the format of the state that
+question; a form asks it when the number changes the tax of any kind it sells, and checks it as that kind. `own_rates` takes any number for the invoice. `eu_vat` takes an EU VAT number in the format of the state that
 issued it and, when the shop settings turn on the check, asks the EU VAT register (VIES) for a number of the customer's
 own country: a fixed European Commission host, a five-second timeout, cached answers and
 `spam_protection.max_vat_checks` checks per IP address. An `unavailable` number is never reverse charged.

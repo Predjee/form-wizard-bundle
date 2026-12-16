@@ -18,6 +18,9 @@ enum FieldRole: string
     case BillingCountry = 'billing_country';
     case BillingRegion = 'billing_region';
     case BillingPostalCode = 'billing_postal_code';
+    case BillingStreet = 'billing_street';
+    case BillingCity = 'billing_city';
+    case BuyerReference = 'buyer_reference';
     case CompanyName = 'company_name';
     case TaxId = 'tax_id';
 
@@ -27,13 +30,24 @@ enum FieldRole: string
     }
 
     /**
+     * A role only tax reads: offered while the seller charges tax.
+     */
+    public function isForTax(): bool
+    {
+        return match ($this) {
+            self::TaxId, self::BillingRegion => true,
+            self::FirstName, self::LastName, self::BillingCountry, self::BillingPostalCode, self::BillingStreet, self::BillingCity, self::CompanyName, self::BuyerReference => false,
+        };
+    }
+
+    /**
      * A role only payments read, offered when the shop part is installed.
      */
     public function isForPayments(): bool
     {
         return match ($this) {
             self::FirstName, self::LastName => false,
-            self::BillingCountry, self::BillingRegion, self::BillingPostalCode, self::CompanyName, self::TaxId => true,
+            self::BillingCountry, self::BillingRegion, self::BillingPostalCode, self::BillingStreet, self::BillingCity, self::CompanyName, self::TaxId, self::BuyerReference => true,
         };
     }
 }

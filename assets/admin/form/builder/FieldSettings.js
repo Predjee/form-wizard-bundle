@@ -17,8 +17,8 @@ const t = (key, parameters) => translate(`yiggle_hive.form.builder.${key}`, para
  * `nameSetting` is the builder's own name setting, shown first under *Advanced*. `notice` is an optional line above
  * the settings, such as the reminder that a price change leaves earlier orders alone.
  */
-function FieldSettings({ field, type, notice = null, backLabel, schema, schemaPath, dataPath, data, error, formInspector, router, showAllErrors, nameSetting, currency, locale, onChange, onFinish, onBack, disabled = false }) {
-  const groups = schema ? settingsGroups(schema, { currency, locale }) : [];
+function FieldSettings({ field, type, notice = null, backLabel, schema, schemaPath, dataPath, data, error, formInspector, router, showAllErrors, nameSetting, currency, locale, sellsToBusinesses, onChange, onFinish, onBack, disabled = false }) {
+  const groups = schema ? settingsGroups(schema, { currency, locale, sellsToBusinesses }) : [];
 
   return h('div', { className: 'hive-settings' },
     h('div', { className: 'hive-settings__back' }, h(Button, { variant: 'ghost', small: true, icon: 'chevronLeft', onClick: onBack }, backLabel ?? t('step_settings'))),

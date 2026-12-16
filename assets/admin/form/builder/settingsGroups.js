@@ -11,6 +11,9 @@ const GROUPED_KEYS = {
   advanced: ['prefillParam', 'prefillLocked'],
 };
 
+// Prices excluding tax are for business sales: a form that sells to consumers only keeps the switch out of the way.
+const NET_PRICES_KEY = 'pricesExcludeTax';
+
 // `type` is never offered: changing it would invalidate stored answers. `name` is not rendered by Sulu: the builder
 // shows its own setting for it under *Advanced*. A group's row fields are edited on the
 // canvas, inside the group's card.
@@ -35,19 +38,21 @@ export function fieldTypeSchema(types, type) {
 /**
  * The entries of a field type's form, grouped for the panel. Every entry spans the full width of the narrow
  * panel, checkboxes become switches and amounts get the form's `currency` and the admin `locale`; empty groups are
- * left out. `name` marks the group that shows the builder's own name setting.
+ * left out. `name` marks the group that shows the builder's own name setting. Unless the form `sellsToBusinesses`,
+ * the switch for prices excluding tax goes under *Advanced*.
  */
-export function settingsGroups(schema, { currency, locale } = {}) {
+export function settingsGroups(schema, { currency, locale, sellsToBusinesses = false } = {}) {
   const shown = (entry) => panelEntry(entry, { currency, locale });
   const keys = Object.keys(schema ?? {}).filter((key) => !HIDDEN_KEYS.includes(key));
-  const known = Object.values(GROUPED_KEYS).flat();
+  const grouped = sellsToBusinesses ? GROUPED_KEYS : { ...GROUPED_KEYS, advanced: [...GROUPED_KEYS.advanced, NET_PRICES_KEY] };
+  const known = Object.values(grouped).flat();
   const hasName = Object.hasOwn(schema ?? {}, 'name');
 
   return SETTINGS_GROUPS
     .map((group) => {
       const groupKeys = group === 'options'
         ? keys.filter((key) => !known.includes(key))
-        : GROUPED_KEYS[group].filter((key) => keys.includes(key));
+        : grouped[group].filter((key) => keys.includes(key));
 
       return {
         key: group,

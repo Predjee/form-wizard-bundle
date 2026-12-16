@@ -18,6 +18,7 @@ use Symfony\Component\Translation\IdentityTranslator;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Payment\Application\PaymentDescription;
+use Yiggle\Hive\Payment\Application\ProviderPayment;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Payment\Infrastructure\Mollie\MollieProvider;
@@ -58,15 +59,33 @@ final class MollieProviderTest extends TestCase
     #[DataProvider('statuses')]
     public function testProviderStatusMapping(string $status, ?string $refunded, bool $paid, PaymentStatus $expected): void
     {
-        $client = $this->createStub(MollieApiClient::class);
-        $payment = new Payment($client);
-        $payment->status = $status;
-        $payment->paidAt = $paid ? '2026-10-30T10:00:00+00:00' : null;
-        $payment->amount = new Money(currency: 'EUR', value: '10.00');
-        $payment->amountRefunded = $refunded !== null ? new Money(currency: 'EUR', value: $refunded) : null;
-        $client->method('send')->willReturn($payment);
+        self::assertSame($expected, $this->fetch($status, $paid, $refunded)->status);
+    }
 
-        self::assertSame($expected, $this->provider($client)->fetchStatus('tr_123'));
+    public function testAPartialRefundKeepsThePaymentPaidAndReportsTheAmount(): void
+    {
+        $reported = $this->fetch('paid', true, '2.50');
+
+        self::assertSame(PaymentStatus::Completed, $reported->effectiveStatus());
+        self::assertSame(250, $reported->refundedMinor);
+        self::assertSame(0, $reported->chargedBackMinor);
+    }
+
+    public function testAChargebackIsReportedOnAPaidPayment(): void
+    {
+        $reported = $this->fetch('paid', true, null, new Money(currency: 'EUR', value: '10.00'));
+
+        self::assertSame(PaymentStatus::Completed, $reported->status);
+        self::assertSame(1000, $reported->chargedBackMinor);
+        self::assertSame(PaymentStatus::ChargedBack, $reported->effectiveStatus());
+    }
+
+    public function testAnAmountInAnotherCurrencyIsNotThisPayments(): void
+    {
+        $reported = $this->fetch('paid', true, null, new Money(currency: 'USD', value: '10.00'));
+
+        self::assertSame(0, $reported->chargedBackMinor);
+        self::assertSame(PaymentStatus::Completed, $reported->effectiveStatus());
     }
 
     /**
@@ -94,7 +113,7 @@ final class MollieProviderTest extends TestCase
         $client->method('send')->willThrowException($failure);
 
         try {
-            $this->provider($client)->fetchStatus('tr_123');
+            $this->provider($client)->fetchPayment('tr_123');
             self::fail('Expected an exception for an API failure.');
         } catch (\RuntimeException $exception) {
             self::assertSame($failure, $exception->getPrevious());
@@ -199,6 +218,20 @@ final class MollieProviderTest extends TestCase
     private function paidPayment(): SubmissionPayment
     {
         return new SubmissionPayment(new Submission(new \Yiggle\Hive\Form\Domain\Model\Form(), 'paid'), 2800, 'EUR', 'mollie')->recordCheckout('tr_paid');
+    }
+
+    private function fetch(string $status, bool $paid, ?string $refunded, ?Money $chargedBack = null): ProviderPayment
+    {
+        $client = $this->createStub(MollieApiClient::class);
+        $payment = new Payment($client);
+        $payment->status = $status;
+        $payment->paidAt = $paid ? '2026-10-30T10:00:00+00:00' : null;
+        $payment->amount = new Money(currency: 'EUR', value: '10.00');
+        $payment->amountRefunded = $refunded !== null ? new Money(currency: 'EUR', value: $refunded) : null;
+        $payment->amountChargedBack = $chargedBack;
+        $client->method('send')->willReturn($payment);
+
+        return $this->provider($client)->fetchPayment('tr_123');
     }
 
     private function provider(MollieApiClient $client): MollieProvider

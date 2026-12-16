@@ -14,7 +14,6 @@ use Yiggle\Hive\Tax\Domain\Model\TaxAddress;
  * `#[AsTaxRegime('alias')]`; called on the server only, with input that passed validation.
  *
  * @api
- * @experimental
  */
 interface TaxRegimeInterface
 {
@@ -37,4 +36,9 @@ interface TaxRegimeInterface
      * needs a tax id question; otherwise the id only goes on the invoice.
      */
     public function taxIdChangesTax(SupplyKind $sold): bool;
+
+    /**
+     * Whether a seller's tax depends on their state or province, so the shop settings ask for it.
+     */
+    public function taxesPerRegion(): bool;
 }

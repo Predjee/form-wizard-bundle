@@ -93,6 +93,12 @@ final readonly class EuVatRegime implements TaxRegimeInterface
      * A reverse charge needs the number; for admission and goods collected the VAT never depends on it.
      */
     #[\Override]
+    public function taxesPerRegion(): bool
+    {
+        return false;
+    }
+
+    #[\Override]
     public function taxIdChangesTax(SupplyKind $sold): bool
     {
         return $sold->dependsOnVatNumber();

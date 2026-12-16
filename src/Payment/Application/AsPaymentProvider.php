@@ -9,7 +9,6 @@ namespace Yiggle\Hive\Payment\Application;
  * webhook URL and stored with each payment, so it must not change once payments use it.
  *
  * @api
- * @experimental
  */
 #[\Attribute(\Attribute::TARGET_CLASS)]
 final readonly class AsPaymentProvider

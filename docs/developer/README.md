@@ -14,9 +14,8 @@ Start with [Getting started](getting-started.md): one extension built, named, tr
 | [Reference](reference.md) | Events, messages, services, tags, Twig functions, console commands, translation domains, routes |
 | [Testing your extension](testing.md) | Unit tests for field types, listeners and payment providers, and checking the wiring |
 
-Build only on types marked `@api`. The forms are stable. Prices, payments, discount codes, VAT and orders are a
-preview until 0.7: their `@api` types are also `@experimental` and may change in any release; their extension points
-are listed apart in [Extending](extending/README.md#preview-money-for-forms). Installing and configuring is in the
+Build only on types marked `@api`. Prices, payments, discount codes, VAT and orders are optional; their extension
+points are listed apart in [Extending](extending/README.md#money-for-forms). Installing and configuring is in the
 [user guide](../user/README.md).
 
 ## Contributing to the bundle

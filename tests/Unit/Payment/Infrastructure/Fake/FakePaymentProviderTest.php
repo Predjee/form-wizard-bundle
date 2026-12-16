@@ -28,25 +28,25 @@ final class FakePaymentProviderTest extends TestCase
         $payment = new SubmissionPayment(new Submission(new \Yiggle\Hive\Form\Domain\Model\Form(), 'free'), 0, 'EUR', FakePaymentProvider::ALIAS);
 
         self::assertNull($this->provider()->startPayment($payment));
-        self::assertNull($payment->getProviderReference());
     }
 
     public function testStartPaymentReturnsSignedCheckoutUrl(): void
     {
         $payment = new SubmissionPayment(new Submission(new \Yiggle\Hive\Form\Domain\Model\Form(), 'paid'), 1000, 'EUR', FakePaymentProvider::ALIAS);
 
-        $url = $this->provider()->startPayment($payment);
+        $checkout = $this->provider()->startPayment($payment);
 
-        $reference = (string) $payment->getProviderReference();
+        self::assertNotNull($checkout);
+        $reference = $checkout->reference;
+        $url = $checkout->checkoutUrl;
         self::assertMatchesRegularExpression('/^fake_[0-9a-f]{24}$/', $reference);
-        self::assertNotNull($url);
         self::assertStringStartsWith('http://localhost/_hive/fake-payment/' . $reference, $url);
         self::assertTrue($this->signer->checkRequest(Request::create($url)));
     }
 
     public function testUnknownTransactionIsOpen(): void
     {
-        self::assertSame(PaymentStatus::Open, $this->provider()->fetchStatus('fake_unknown'));
+        self::assertSame(PaymentStatus::Open, $this->provider()->fetchPayment('fake_unknown')->status);
     }
 
     public function testChosenOutcomeIsReturnedAsStatus(): void
@@ -55,8 +55,8 @@ final class FakePaymentProviderTest extends TestCase
         $provider->choose('fake_a', PaymentStatus::Completed);
         $provider->choose('fake_b', PaymentStatus::Failed);
 
-        self::assertSame(PaymentStatus::Completed, $provider->fetchStatus('fake_a'));
-        self::assertSame(PaymentStatus::Failed, $provider->fetchStatus('fake_b'));
+        self::assertSame(PaymentStatus::Completed, $provider->fetchPayment('fake_a')->status);
+        self::assertSame(PaymentStatus::Failed, $provider->fetchPayment('fake_b')->status);
     }
 
     private function provider(): FakePaymentProvider

@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted (2026-12-11). Supersedes point 7 of [ADR 023](023-one-package-with-catalog-and-shop.md) (the release
+Accepted (2026-12-11); point 5 superseded by [ADR 045](045-invoices-and-customer-account-get-their-own-release.md)
+(2026-12-14). Supersedes point 7 of [ADR 023](023-one-package-with-catalog-and-shop.md) (the release
 order). Amends [ADR 012](012-bundle-owned-migrations.md) (*one migration per release*) and refines
 [ADR 030](030-target-architecture-before-1-0.md) (*breaks are explicit*).
 

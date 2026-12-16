@@ -12,6 +12,7 @@ use Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata\PropertyMetadataMapperRegist
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Translation\IdentityTranslator;
 use Symfony\Component\Validator\Validation;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Discount\Infrastructure\Sulu\Settings\DiscountCodesSection;
 use Yiggle\Hive\Form\Application\Admin\AdminConditionParser;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
@@ -34,6 +35,7 @@ use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\CustomerMailSecti
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailBrandingSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailSenderSection;
 use Yiggle\Hive\Notification\Infrastructure\Webhook\Sulu\Settings\WebhooksSection;
+use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentMailsSection;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentSection;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentTextsSection;
@@ -42,13 +44,15 @@ use Yiggle\Hive\Tests\Support\Form\FormMetadataSnapshot;
 use Yiggle\Hive\Tests\Support\Notification\InMemoryWebhookAttempts;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
-
 /**
  * The settings tabs built from sections match the XML they replaced (fixtures captured from the details, emails
  * and payment form XML with the mail visitors applied). Since the webhook cards the
  * webhooks are one card field instead of a block list; they are the last section of the settings tab and
  * the payment mails moved from the emails tab to the payment tab.
- */
+ */ use Yiggle\Hive\Notification\Application\Mail\Template\MailVariableBuilder;
+use Yiggle\Hive\Tests\Support\Submission\FieldValueMappers;
+use Yiggle\Hive\Tests\Support\Translation\StrictTranslator;
+
 final class SettingsFormMetadataParityTest extends TestCase
 {
     private const string FIXTURES = __DIR__ . '/../../Fixtures/SettingsMetadata';
@@ -61,6 +65,19 @@ final class SettingsFormMetadataParityTest extends TestCase
         yield 'settings' => ['hive_form_settings', 'settings.json'];
         yield 'emails' => ['hive_form_emails', 'emails.json'];
         yield 'payment' => ['hive_form_payment', 'payment.json'];
+    }
+
+    public function testEveryLabelOfEveryTabIsTranslated(): void
+    {
+        StrictTranslator::forget();
+        foreach (StrictTranslator::LOCALES as $locale) {
+            foreach (self::tabs() as [$formKey]) {
+                $this->loader(true, StrictTranslator::ofBundle())->getMetadata($formKey, $locale);
+                $this->loader(false, StrictTranslator::ofBundle())->getMetadata($formKey, $locale);
+            }
+        }
+
+        self::assertSame([], StrictTranslator::missing());
     }
 
     #[DataProvider('tabs')]
@@ -161,9 +178,8 @@ final class SettingsFormMetadataParityTest extends TestCase
         }, $items);
     }
 
-    private function loader(bool $commerce): SettingsFormMetadataLoader
+    private function loader(bool $commerce, TranslatorInterface $translator = new IdentityTranslator()): SettingsFormMetadataLoader
     {
-        $translator = new IdentityTranslator();
 
         return new SettingsFormMetadataLoader(
             new FormSettingsSections(new FixedSettingsAccess(), $this->sections($commerce)),
@@ -199,7 +215,7 @@ final class SettingsFormMetadataParityTest extends TestCase
             new CustomerMailSection($conditionFieldTypes, $feature, new AdminConditionParser()),
             new MailBrandingSection($templates),
             new CancellationMailSection(),
-            new AdminMailSection($conditionFieldTypes, $feature, new AdminConditionParser(), Validation::createValidator()),
+            new AdminMailSection($conditionFieldTypes, $feature, new AdminConditionParser(), Validation::createValidator(), new MailVariableBuilder(FieldValueMappers::core(), new IdentityTranslator())),
         ];
         if (! $commerce) {
             return $sections;
@@ -212,7 +228,7 @@ final class SettingsFormMetadataParityTest extends TestCase
             new PaymentMailsSection(),
             new DiscountCodesSection($payment),
             new PaymentTextsSection(),
-            new PaymentSection($payment, PaymentProfiles::charges($payment)),
+            new PaymentSection($payment, PaymentProfiles::charges($payment), $this->createStub(PaymentProviderRegistryInterface::class)),
         ];
     }
 }

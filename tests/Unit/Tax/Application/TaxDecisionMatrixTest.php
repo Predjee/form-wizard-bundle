@@ -10,12 +10,14 @@ use Psr\Log\AbstractLogger;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
+use Yiggle\Hive\Form\Application\OptionSource\OptionSourceRegistry;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Pricing\Application\FieldType\FieldPriceRegistry;
@@ -23,6 +25,7 @@ use Yiggle\Hive\Pricing\Application\PriceCalculator;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
+use Yiggle\Hive\Tax\Application\FormSales;
 use Yiggle\Hive\Tax\Application\Regime\EuVat\EuVatQuestion;
 use Yiggle\Hive\Tax\Application\Regime\EuVat\EuVatRegime;
 use Yiggle\Hive\Tax\Application\Regime\EuVat\EuVatRules;
@@ -119,6 +122,7 @@ final class TaxDecisionMatrixTest extends TestCase
         $form->addStep($step);
         $ticket = self::field($step, 'ticket', 'text', [
             'taxCategory' => $case['category'],
+            SupplyKind::CONFIG_KEY => $case['supplyKind'],
             'pricesExcludeTax' => true,
         ]);
         $ticket->chargeBasePrice('100.00');
@@ -135,10 +139,7 @@ final class TaxDecisionMatrixTest extends TestCase
             ]);
             $data[$name] = $case['answers'][$name];
         }
-        $settings = new PaymentSettings()
-            ->withBuyers(Buyers::from($case['buyers']))
-            ->withSalesRegion(SalesRegion::from($case['salesRegion']))
-            ->withSupplyKind(SupplyKind::from($case['supplyKind']));
+        $settings = new PaymentSettings()->withOwnCustomers(Buyers::from($case['buyers']), SalesRegion::from($case['salesRegion']));
         $seller = new FixedSellerTaxProfile('NL', registeredIn: $case['sellerRegisteredOutsideEu'] ?? []);
         $shop = InMemoryShopSettings::aboveEuThreshold($case['sellerAboveEuThreshold']);
         $vies = $case['vies'] ?? null;
@@ -149,11 +150,13 @@ final class TaxDecisionMatrixTest extends TestCase
             $registry->down = $vies === 'down';
             $verifier = new VatNumberVerifier($shop, $registry);
         }
+        $paymentSettings = InMemoryFormPaymentSettings::with($form, $settings);
         $calculator = new PriceCalculator(
             new FieldPriceRegistry(new ServiceLocator([])),
             new ConditionEvaluator(),
-            paymentSettings: InMemoryFormPaymentSettings::with($form, $settings),
+            paymentSettings: $paymentSettings,
             taxes: new TaxQuoter(self::regimes($shop, $verifier), $seller, new MockClock($case['date'] . ' 14:30')),
+            sales: new FormSales($paymentSettings, $shop, new OptionSourceRegistry(), new OrderLineSourceRegistry()),
         );
 
         $lines = $calculator->getReceipt($form, [

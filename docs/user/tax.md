@@ -19,8 +19,8 @@ Receipts, mails, invoices and the admin use that name: *VAT 21%* and *Subtotal e
 
 ## EU VAT
 
-What you sell, who buys and where they are decide the VAT, as [Payments](payments.md) explains per
-answer on the *Payment* tab: your VAT at home, the customer's VAT once you are above the EU threshold, a reverse charge
+What you sell, who buys and where they are decide the VAT, as
+[Payments](payments.md#what-is-sold-who-buys-and-where) explains: your VAT at home, the customer's VAT once you are above the EU threshold, a reverse charge
 for businesses with a valid VAT number. Outside the EU, products you send are an export at 0%; something digital and an
 online event carry your VAT unless you are registered in the customer's country.
 
@@ -28,8 +28,9 @@ Set up in the *Tax* section of the shop settings:
 
 1. Keep **You charge tax** on, unless you use a small-business scheme or are an exempt organisation.
 2. Check the VAT rates of your country. The official rates of every member state ship with Yiggle Hive.
-3. Answer the EU threshold question once a form sells products you send or something digital.
-4. Choose the countries outside the EU where you are registered for VAT, if a form sells something digital abroad.
+3. Answer **Who buys?** and **Where are your customers?**; a form can differ on its *Payment* tab.
+4. Once you or a form sell abroad, answer the EU threshold question, and choose the countries outside the EU where you
+   are registered for VAT if you sell something digital there.
 5. Turn on the check of VAT numbers in the EU VAT register when you sell to businesses in other EU countries.
 
 ## Your own rates

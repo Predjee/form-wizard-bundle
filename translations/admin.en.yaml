@@ -124,6 +124,9 @@ yiggle_hive:
       send_never_visible: 'These conditions can never be met, so this receiver never gets the mail.'
       this_row: 'In this row'
       step_title: 'When to show this step?'
+      field_title: 'When to show this field?'
+      row_title: 'When to show this field in a row?'
+      option_title: 'When to offer this option?'
       always: 'Always show'
       only_if: 'Only show if…'
       match_prefix: 'Show if'
@@ -437,6 +440,9 @@ yiggle_hive:
         billing_country: 'Billing country'
         billing_region: 'Billing state or province'
         billing_postal_code: 'Billing postal code'
+        billing_street: 'Billing street and number'
+        billing_city: 'Billing city'
+        buyer_reference: 'Reference for the invoice'
         company_name: 'Company name'
         tax_id: 'Tax number'
       tel:
@@ -620,9 +626,13 @@ yiggle_hive:
         to_do: 'To do'
         awaiting_payment: 'Awaiting payment'
         refunded: Refunded
+        charged_back: 'Charged back'
+        not_paid: 'Not yet paid'
         cancelled: Cancelled
       not_handled: 'Not handled yet'
       over_limit: 'Over the limit'
+      paid_twice: 'Paid twice'
+      paid_after_cancelling: 'Paid after cancelling'
       row_reference: 'Submission %reference%'
       load_more: 'Load more'
       load_error: 'The list could not be loaded. Reload the page to try again.'
@@ -643,6 +653,8 @@ yiggle_hive:
           to_do: 'Nothing left to do.'
           awaiting_payment: 'Nobody is awaiting payment.'
           refunded: 'Nobody has been refunded.'
+          charged_back: 'No payment has been charged back.'
+          not_paid: 'Every payment has come in.'
           cancelled: 'Nobody has been cancelled.'
           other: 'Nobody matches this filter.'
       delete:
@@ -685,6 +697,7 @@ yiggle_hive:
         quantity: '{quantity} × {price}'
         total: Total
         paid_via: 'Payment via %provider%'
+        paid_offline: 'Paid in cash or by transfer, received on %date%'
         documents: Documents
         documents_empty: 'No documents yet.'
         document:
@@ -692,6 +705,8 @@ yiggle_hive:
           credit_note: 'Credit note %number% · %date% · %amount%'
         download: Download
         refund_action: 'Refund money…'
+        receive_payment_action: 'Mark as paid…'
+        undo_payment_action: 'Undo “paid”'
         refund_elsewhere: 'This payment cannot be refunded from here. Refund it in the dashboard of the payment provider.'
         refunded: Refunded
         line_refunded: Refunded
@@ -700,6 +715,7 @@ yiggle_hive:
           awaiting_payment: 'Started paying, not finished. A reminder goes out after %hours% hours.'
           payment_failed: 'The payment failed.'
           payment_stopped: 'Started paying, but the payment was cancelled or has expired.'
+          payment_charged_back: 'The customer''s bank took this payment back (a chargeback). Contact the customer or your payment provider.'
           refund_pending: '%amount% is on its way to the customer.'
         timeline: History
         handling: Handling
@@ -729,6 +745,7 @@ yiggle_hive:
         payment_reminder: 'Payment reminder sent'
         payment_refunded: 'Refund mail sent'
         registration_cancelled: 'Cancellation mail sent'
+        extra_payment: 'Mail about extra money sent'
         other: 'Mail sent'
       handled: 'Marked as handled'
     filter:
@@ -773,7 +790,7 @@ yiggle_hive:
         country: 'Country'
         country_info: 'The tax rules of this country apply to what you sell.'
         subdivision: 'State or province'
-        subdivision_info: 'Only where taxes differ per state or province: its code, for example CA for California or ON for Ontario.'
+        subdivision_info: 'Its code, for example CA for California or ON for Ontario.'
         vat_number: 'Tax number'
         vat_number_info: 'As it goes on your invoices. In the EU your VAT number with the country code, for example NL123456789B01.'
         chamber_of_commerce_number: 'Chamber of commerce number'
@@ -782,6 +799,8 @@ yiggle_hive:
         invoice_email: 'E-mail address for invoices'
         invoice_email_info: 'Shown on invoices. A change to the bank account, VAT number or VAT status is also reported to this address.'
         payment_term: 'Payment term in days'
+        electronic_address: 'Peppol ID for e-invoices'
+        electronic_address_info: 'Only if your accountant gave you one, for example 0106:12345678. Leave it empty to use your chamber of commerce number.'
         change_alert: '{count, plural, =0 {Nobody is told about this change: fill in the e-mail address for invoices.} other {Saving tells {recipients} about this change, so a change nobody made is noticed.}}'
       tax:
         title: 'Tax'
@@ -854,11 +873,14 @@ yiggle_hive:
         tax_number: 'Use only letters, digits, spaces, dots, - or / in the tax number.'
         vat_number: 'This VAT number does not match the format of the chosen country. Start with the country code, for example NL123456789B01.'
         chamber_of_commerce_number: 'Use only letters, digits, spaces, dots, - or / in the chamber of commerce number.'
+        electronic_address: 'Write the Peppol ID as four digits, a colon and the number, for example 0106:12345678.'
         iban: 'This is not a valid IBAN. Check the bank account number.'
         invoice_email: 'This is not a valid e-mail address.'
         payment_term: 'Choose a payment term from 0 to 365 days.'
         tax_status: 'Choose whether you charge tax.'
         eu_threshold: 'Choose whether you sell more than €10,000 a year across EU borders.'
+        buyers: 'Choose who buys.'
+        sales_region: 'Choose where your customers live.'
         vat_registrations: 'Choose countries from the list.'
         invoice_number_digits: 'Choose 3 to 8 digits.'
         invoice_prefix: 'The text in front holds up to 12 letters, digits, - _ / or .'
@@ -897,22 +919,12 @@ yiggle_hive:
       no_provider: 'Choose a way of paying that is ready, or visitors cannot pay.'
     customers:
       title: 'Customers'
-      info: 'What visitors pay for, who buys and where they live decide the VAT each customer pays.'
-      supply_kind: 'What do visitors pay for?'
-      supply_kind_admission: 'A ticket or place at an event or activity'
-      supply_kind_service: 'A membership, fee or other service'
-      supply_kind_goods_sent: 'Products we send'
-      supply_kind_goods_collected: 'Products they collect'
-      supply_kind_digital: 'Something digital: a download or online access'
-      supply_kind_virtual_event: 'An event or activity attended online, live-streamed'
-      supply_kind_admission_info: 'Such as a run, a workshop, a concert or a course on location.'
-      supply_kind_service_info: 'Such as a club membership, advice or a subscription.'
-      supply_kind_goods_sent_info: 'Such as T-shirts or books sent by post.'
-      supply_kind_goods_collected_info: 'Such as merchandise picked up at the event.'
-      supply_kind_digital_info: 'Such as an e-book, a recording or a course without a live teacher.'
-      supply_kind_virtual_event_info: 'Such as a webinar or a live-streamed class.'
-      supply_kind_invalid: 'Choose what visitors pay for.'
-      tax_id_invoice_only: 'For what visitors pay for here, a tax number does not change the tax. Ask for it only if businesses want it on their invoice.'
+      info: 'Who buys and where they live decide the VAT each customer pays. The shop settings answer it for every form; a form can differ.'
+      customers: 'Customers of this form'
+      customers_shop: 'The same as in the shop settings'
+      customers_own: 'Different for this form'
+      customers_invalid: 'Choose who buys and where they live.'
+      tax_id_invoice_only: 'For what this form sells, a tax number does not change the tax. Ask for it only if businesses want it on their invoice.'
       abroad_eu_vat_export: 'Customers outside the EU pay no VAT on products you send them: it is an export. Keep proof that the products left the EU. Their own country may charge import taxes.'
       abroad_eu_vat_registration: 'Customers outside the EU pay your VAT on this, unless you are registered for VAT in their country: choose such countries in the shop settings and Yiggle Hive charges that country''s VAT instead.'
       abroad_eu_vat_seller_vat: 'Customers outside the EU pay your VAT on this. Their own country may tax it too.'
@@ -922,13 +934,36 @@ yiggle_hive:
       buyers_consumers_and_businesses: 'Consumers and businesses'
       buyers_businesses: 'Businesses only'
       region: 'Where are your customers?'
-      region_info: 'With customers abroad, add a Country field used for the billing country. Whose tax applies then follows from what visitors pay for and the tax rules of your country.'
+      region_info: 'With customers abroad, add a Country field used for the billing country. Whose tax applies then follows from what is sold and the tax rules of your country.'
       region_home_country: 'Only in my own country'
       region_abroad: 'Also abroad'
-      summary: '{kind, select, service {A service} goods_sent {Products sent} goods_collected {Products collected} digital {Something digital} virtual_event {An online event} other {A ticket or place}} for {buyers, select, businesses {businesses} consumers_and_businesses {consumers and businesses} other {consumers}} {region, select, abroad {at home and abroad} other {in your own country}}'
+      summary: '{own, select, yes {This form: } other {As the shop: }}{buyers, select, businesses {businesses} consumers_and_businesses {consumers and businesses} other {consumers}} {region, select, abroad {at home and abroad} other {in your own country}}'
+    offline_payment:
+      done: '%amount% is marked as paid.'
+      undone: 'The payment is no longer marked as received.'
+      errors:
+        not_offline: 'Only an order paid in cash or by transfer can be marked as paid here.'
+        not_open: 'This order cannot be marked as paid or unpaid right now.'
+        wrong_day: 'Choose a day from the day of the order up to today.'
+        invoiced: 'An invoice has already been made for this payment, so it can no longer be undone.'
+      dialog:
+        title: 'Mark as paid'
+        received_on: 'Received on'
+        loading: 'Loading…'
+        load_error: 'The order could not be loaded. Please try again.'
+        error: 'The payment could not be marked as received. Please try again.'
+        wrong_day: 'Choose a day from the day of the order up to today.'
+        send_invoice: 'Mail the invoice to the customer'
+        paid: 'The order counts as paid and leaves “Not yet paid”.'
+        invoice: 'An invoice with a number is made.'
+        invoice_mail: 'The customer gets the confirmation again, with a link to the invoice.'
+        undo_possible: 'You can undo this afterwards.'
+        irreversible: 'An invoice cannot be taken back once it is made.'
+        confirm: 'Mark as paid'
+        cancel: Cancel
     invoices:
       title: 'Invoices'
-      info: 'An invoice with a number goes to the customer when the payment comes in. Refunds get a credit note.'
+      info: 'An invoice with a number is made when the payment comes in: online at once, in cash or by transfer once you mark it as paid in the submissions. Refunds get a credit note.'
       send: 'Send an invoice?'
       send_off: 'Off'
       send_on_payment: 'When the payment comes in'
@@ -944,6 +979,7 @@ yiggle_hive:
         more_than_left: 'That is more than is left to refund.'
         provider_cannot_refund: 'This payment cannot be refunded from here. Refund it in the dashboard of the payment provider.'
         provider_failed: 'The payment provider could not be reached. Try again in a moment; the money is never refunded twice.'
+        not_extra: 'This payment is not extra money, or it was sent back already.'
       dialog:
         title: 'Refund money'
         what: 'What goes back to the customer?'
@@ -962,6 +998,24 @@ yiggle_hive:
         load_error: 'The refund could not be prepared. Close this window and try again.'
         error: 'The refund did not go through. Please try again.'
         done: '%amount% has been refunded.'
+        on_its_way: '%amount% is on its way to the customer.'
+    extra_payment:
+      notice:
+        paid_twice: 'Paid twice: %amount% came in on top of the payment the order keeps. Send it back to the customer.'
+        paid_after_cancelling: 'Paid after cancelling: %amount% came in after this registration was cancelled. Send it back to the customer.'
+      action: 'Send back %amount%…'
+      dialog:
+        title: 'Send back extra money'
+        amount_sentence: '{amount} goes back to the customer''s bank account.'
+        order_stays: 'The order and the payment it keeps stay as they are.'
+        cancelled_stays: 'The registration stays cancelled.'
+        irreversible: 'This cannot be undone.'
+        confirm: 'Send back'
+        cancel: Cancel
+        loading: 'Loading…'
+        load_error: 'This payment could not be loaded. Close this window and try again.'
+        error: 'The money was not sent back. Please try again.'
+        done: '%amount% has been sent back.'
         on_its_way: '%amount% is on its way to the customer.'
     payment_texts:
       title: 'Texts while paying'
@@ -1140,6 +1194,9 @@ yiggle_hive:
       open_payments:
         label: 'Open payments'
         hint: "Payments of the last {days} days still open after {minutes} minutes. Usually the payment provider's webhook did not arrive."
+      missed_invoices:
+        label: 'Paid orders without invoice'
+        hint: 'Paid orders that are owed an invoice and did not get one, usually because a business detail was missing. Completing the business details issues them; otherwise run yiggle:hive:invoices:issue-missed and read the log.'
       tax_rate_check:
         label: 'Official VAT rate check'
         hint: 'Weekly comparison with the rates of the European Commission. The count is the differences that concern this shop, shown in the shop settings. An error means the last check could not read the official rates; the log says why.'
@@ -1194,12 +1251,14 @@ yiggle_hive:
       failed: Failed
       expired: Expired
       refunded: Refunded
+      charged_back: 'Charged back'
     order:
       placed: Placed
       paid: Paid
       cancelled: Cancelled
       partially_refunded: 'Partly refunded'
       refunded: Refunded
+      charged_back: 'Charged back'
     invoice:
       search_resource: 'Invoices and credit notes'
       issued: Issued
@@ -1208,6 +1267,8 @@ yiggle_hive:
       pending: 'Being refunded'
       completed: Refunded
       failed: 'Refund failed'
+  admin:
+    id: ID
   select_form: 'Choose forms'
   no_form_selected: 'No form chosen'
 
@@ -1231,6 +1292,8 @@ sulu_activity:
       cancelled: '{userFullName} has cancelled a registration for the form "{resourceTitle}"'
       removed: '{userFullName} has deleted a submission of the form "{resourceTitle}"'
       refunded: '{userFullName} has refunded money for a submission of the form "{resourceTitle}"'
+      payment_received: '{userFullName} has marked a payment for a submission of the form "{resourceTitle}" as received'
+      payment_receipt_undone: '{userFullName} has undone a payment marked as received for a submission of the form "{resourceTitle}"'
     hive_discount_codes:
       removed: '{userFullName} has deleted the discount code "{resourceTitle}"'
     hive_discount_code_series:

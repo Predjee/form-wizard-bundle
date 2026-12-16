@@ -16,6 +16,8 @@ reopen settled questions without new arguments.
 | [003](003-admin-writes-via-sulu-message-bus.md) | Send admin writes as messages over `sulu_message_bus` | Accepted | `Form`, `Commerce` |
 | [004](004-sulu-activity-trash-references.md) | Integrate forms with Sulu Activity, Trash and References | Accepted | `Form`, `Submission` |
 | [005](005-public-api-boundary.md) | Mark every type `@api` or `@internal` and let a test keep `@api` signatures closed | Accepted | all |
+| [045](045-invoices-and-customer-account-get-their-own-release.md) | Give invoices and the customer account a release of their own | Accepted | `Ordering`, `Catalog`, `Shop`, `Crm`, `Account` |
+| [044](044-rate-limits-use-symfony-rate-limiter.md) | Count rate limits with Symfony RateLimiter | Accepted | `Shared`, `Submission`, `Discount`, `Notification`, `Tax` |
 | [006](006-security-model.md) | Treat every website request as untrusted visitor input and secure each surface on the server | Accepted | `Submission`, `Upload`, `Commerce`, `Mail`, `Webhook`, `Form` |
 | [007](007-bounded-contexts-as-vertical-slices.md) | Split the bundle into bounded contexts as vertical slices with one-way dependencies | Accepted | all |
 | [008](008-extension-model.md) | Extend the bundle through attributes, autoconfigured interfaces, replaceable models and template overrides only | Accepted, amended by 030 | `Form`, `Submission`, `Mail`, `Commerce`, `Shared` |
@@ -35,9 +37,9 @@ reopen settled questions without new arguments.
 | [022](022-admin-workspaces-over-records.md) | Build the admin around editor workspaces, not around records | Accepted | `Submission`, `Commerce`, `Mail`, `Form`, `Shared` |
 | [023](023-one-package-with-catalog-and-shop.md) | Ship forms, commerce, an own PIM and a shop as switchable slices of one package, Yiggle Hive | Accepted | `Catalog`, `Shop`, `Commerce`, `Form`, `Submission`, `Shared` |
 | [024](024-own-settings-screens.md) | Render the Yiggle Hive settings screens ourselves, as one document with an index | Accepted, palette superseded by 040 | `Form`, `Mail`, `Commerce`, `Webhook`, `Shared` |
-| [025](025-what-a-form-costs-follows-from-its-prices.md) | Derive whether a form costs money from its prices, and ask only how visitors pay | Accepted | `Form`, `Commerce`, `Submission` |
+| [025](025-what-a-form-costs-follows-from-its-prices.md) | Derive whether a form costs money from its prices, and ask only how visitors pay | Accepted, no invoices offline superseded by [042](042-money-received-by-hand-pays-the-order.md) | `Form`, `Commerce`, `Submission` |
 | [026](026-tax-category-is-shared-rates-are-the-shops.md) | Keep the tax category with what is sold and let administrators choose which categories their shop uses | Accepted | `Shared`, `Form`, `Commerce` |
-| [027](027-vat-follows-the-place-of-supply.md) | Decide whose VAT applies from what is sold, not only from where the customer lives | Accepted | `Shared`, `Commerce`, `Form` |
+| [027](027-vat-follows-the-place-of-supply.md) | Decide whose VAT applies from what is sold, not only from where the customer lives | Accepted, points 1 and 5 superseded by [041](041-tax-facts-belong-to-seller-and-product.md) | `Shared`, `Commerce`, `Form` |
 | [028](028-vat-where-the-seller-is-registered-outside-the-eu.md) | Charge VAT outside the EU only where the seller says they are registered, for digital services | Accepted | `Shared`, `Commerce` |
 | [029](029-tax-regimes-around-a-neutral-core.md) | Model tax as regimes around a neutral core, with EU VAT as one regime | Proposed | `Shared`, `Commerce`, `Form`, `Mail`, `Webhook` |
 | [030](030-target-architecture-before-1-0.md) | Settle the target architecture before 1.0, and land every host-visible break in 0.6 | Accepted | all |
@@ -51,6 +53,9 @@ reopen settled questions without new arguments.
 | [038](038-release-based-contracts.md) | Measure every contract from release to release, and stabilise one context group per release | Accepted | all |
 | [039](039-no-old-names-in-0-6.md) | Leave no name of the form wizard in 0.6, also not outside PHP | Accepted | all |
 | [040](040-own-admin-look.md) | Give the Yiggle Hive screens their own look inside Sulu's chrome | Accepted | `Shared`, admin screens |
+| [041](041-tax-facts-belong-to-seller-and-product.md) | Keep tax facts with the seller and the product, never with the form | Accepted | `Shared`, `Payment`, `Ordering`, `Tax`, `Pricing` |
+| [042](042-money-received-by-hand-pays-the-order.md) | Let an editor mark money paid in cash or by transfer as received, and invoice it like an online payment | Accepted | `Ordering`, `Payment`, `Submission` |
+| [043](043-use-a-symfony-component-where-it-solves-a-generic-problem.md) | Use a Symfony component where it solves a generic problem without taking rules out of the model | Accepted | all |
 
 ## Status legend
 

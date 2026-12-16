@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Payment\Application\Admin\Inbox;
 
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Payment\Application\FormCharges;
 use Yiggle\Hive\Submission\Application\Admin\Inbox\InboxFilterInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionListFilter;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
@@ -16,6 +17,11 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 #[AsTaggedItem(priority: 50)]
 final readonly class AwaitingPaymentInboxFilter implements InboxFilterInterface
 {
+    public function __construct(
+        private FormCharges $charges,
+    ) {
+    }
+
     #[\Override]
     public function key(): string
     {
@@ -31,7 +37,7 @@ final readonly class AwaitingPaymentInboxFilter implements InboxFilterInterface
     #[\Override]
     public function isOfferedFor(FormInterface $form): bool
     {
-        return true;
+        return $this->charges->collectsOnline($form);
     }
 
     #[\Override]

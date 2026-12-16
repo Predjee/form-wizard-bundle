@@ -17,6 +17,7 @@ final readonly class SubmissionListFilter
      * @param list<SubmissionStatus> $statuses
      * @param list<string>|null $uuids only these submissions; null does not restrict
      * @param array<string, non-empty-list<string>> $answers per question one of these values; every question must match
+     * @param list<string> $stillToDo submissions that count as not handled, whatever their handled mark
      */
     public function __construct(
         public array $statuses = [],
@@ -25,6 +26,7 @@ final readonly class SubmissionListFilter
         public ?bool $handled = null,
         public ?array $uuids = null,
         public array $answers = [],
+        public array $stillToDo = [],
     ) {
     }
 
@@ -66,6 +68,7 @@ final readonly class SubmissionListFilter
             $this->handled ?? $other->handled,
             $this->uuids === null || $other->uuids === null ? $this->uuids ?? $other->uuids : array_values(array_intersect($this->uuids, $other->uuids)),
             $answers,
+            array_values(array_unique([...$this->stillToDo, ...$other->stillToDo])),
         );
     }
 

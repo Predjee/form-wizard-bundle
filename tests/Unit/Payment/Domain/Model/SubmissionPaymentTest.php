@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tests\Unit\Payment\Domain\Model;
 use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
@@ -17,7 +18,7 @@ final class SubmissionPaymentTest extends TestCase
         $payment = new SubmissionPayment(new Submission(new \Yiggle\Hive\Form\Domain\Model\Form(), 's'), 1250, 'eur', 'mollie');
 
         self::assertSame(PaymentStatus::Open, $payment->getStatus());
-        self::assertSame('12.50', $payment->getAmount());
+        self::assertTrue($payment->getAmount()->equals(new Money(1250, 'EUR')));
         self::assertSame('EUR', $payment->getCurrency());
         self::assertNull($payment->getStartedAt());
     }
@@ -66,5 +67,23 @@ final class SubmissionPaymentTest extends TestCase
 
         self::assertNotNull($completedAt);
         self::assertSame($completedAt, $submission->getCompletedAt());
+    }
+
+    public function testAChargebackOnlyGrowsAndNeedsAPaidPayment(): void
+    {
+        $payment = new SubmissionPayment(new Submission(new \Yiggle\Hive\Form\Domain\Model\Form(), 's'), 1000, 'EUR', 'test');
+        $at = new \DateTimeImmutable('2026-12-14 09:00');
+        $payment->transitionTo(PaymentStatus::Completed);
+
+        self::assertTrue($payment->recordChargeback(400, $at));
+        self::assertFalse($payment->recordChargeback(400, new \DateTimeImmutable()));
+        self::assertTrue($payment->recordChargeback(1000, new \DateTimeImmutable()));
+        self::assertSame(PaymentStatus::ChargedBack, $payment->getStatus());
+        self::assertSame(1000, $payment->getChargedBackMinor());
+        self::assertSame($at, $payment->getChargedBackAt());
+
+        $open = new SubmissionPayment(new Submission(new \Yiggle\Hive\Form\Domain\Model\Form(), 't'), 1000, 'EUR', 'test');
+        $this->expectException(\LogicException::class);
+        $open->recordChargeback(100, $at);
     }
 }

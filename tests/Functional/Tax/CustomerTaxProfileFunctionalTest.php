@@ -235,19 +235,88 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
      * Products sent by a seller above the EU threshold unless a test says otherwise: the sale where the customer's
      * country and VAT number decide the VAT.
      */
-    private function hiveForm(Buyers $buyers, bool $checkVatNumbers = false, SupplyKind $supplyKind = SupplyKind::GoodsSent): void
+    public function testTheReceiptPreviewShowsAConsumerTheTaxIncludedInTheTotal(): void
+    {
+        $this->hiveForm(Buyers::ConsumersAndBusinesses);
+
+        $receipt = $this->preview([
+            'country' => 'BE',
+        ]);
+
+        self::assertStringContainsString('Including €3.78 VAT (21%, Belgium)', $receipt);
+        self::assertStringNotContainsString('Subtotal excl.', $receipt);
+    }
+
+    public function testTheReceiptPreviewShowsABusinessTheSubtotalExcludingTax(): void
+    {
+        $this->hiveForm(Buyers::ConsumersAndBusinesses);
+
+        $receipt = $this->preview([
+            'country' => 'BE',
+            'company' => 'Acme BV',
+        ]);
+
+        self::assertStringContainsString('Subtotal excl. VAT', $receipt);
+        self::assertStringNotContainsString('Including', $receipt);
+    }
+
+    /**
+     * @param array<string, string> $answers
+     */
+    private function preview(array $answers): string
+    {
+        $this->client->request('GET', '/_hive/form/tickets');
+        self::assertResponseIsSuccessful();
+        $this->client->request('POST', '/_hive/receipt-preview/tickets', [
+            'hive_flow' => [
+                'only' => [
+                    'ticket' => 'day',
+                    'drink' => 'coffee',
+                    ...$answers,
+                ],
+            ],
+        ]);
+        self::assertResponseIsSuccessful();
+
+        return html_entity_decode(strip_tags((string) $this->client->getResponse()->getContent()));
+    }
+
+    public function testASellerOutsideTaxChargesTheEnteredPricesAndNeverChecksAVatNumber(): void
+    {
+        $this->hiveForm(Buyers::ConsumersAndBusinesses, checkVatNumbers: true, chargesTax: false);
+
+        $receipt = $this->preview([
+            'country' => 'BE',
+            'company' => 'Acme BV',
+            'vat' => 'not a VAT number',
+        ]);
+        self::assertStringNotContainsString('VAT', $receipt);
+        self::assertStringContainsString('€21.00', $receipt);
+
+        $this->post([
+            'country' => 'BE',
+            'company' => 'Acme BV',
+            'vat' => 'not a VAT number',
+        ]);
+
+        $order = $this->onlyOrder();
+        self::assertSame([[null, null, null, 1800, 0], [null, null, null, 300, 0]], self::taxes($order));
+        self::assertSame(2100, $order->getTotal()->minor);
+        self::assertSame([null, 'Acme BV'], [$order->getCustomer()->taxId, $order->getCustomer()->companyName]);
+    }
+
+    private function hiveForm(Buyers $buyers, bool $checkVatNumbers = false, SupplyKind $supplyKind = SupplyKind::GoodsSent, bool $chargesTax = true): void
     {
         $this->client->disableReboot();
         $shop = new ShopSettings();
         $shop->changeVatNumberCheck($checkVatNumbers);
+        $shop->changeTaxStatus($chargesTax);
         $shop->changeEuThreshold(true);
         $this->em->persist($shop);
         $hiveForm = new Form('tickets');
         $hiveForm->rename('Tickets');
         $settings = new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)
-            ->withBuyers($buyers)
-            ->withSalesRegion(SalesRegion::Abroad)
-            ->withSupplyKind($supplyKind);
+            ->withOwnCustomers($buyers, SalesRegion::Abroad);
         $this->em->persist(new FormPaymentSettings($hiveForm, $settings));
         $hiveForm->changeMailSettings($hiveForm->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true)->withFromEmail('shop@example.test'));
         $step = new Step('only');
@@ -256,8 +325,8 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
 
         $position = 0;
         foreach ([
-            'ticket' => [CoreFieldType::CHOICE_WITH_PRICE, self::priced('day', '18.00', 'standard')],
-            'drink' => [CoreFieldType::CHOICE_WITH_PRICE, self::priced('coffee', '3.00', 'reduced')],
+            'ticket' => [CoreFieldType::CHOICE_WITH_PRICE, self::priced('day', '18.00', 'standard', $supplyKind)],
+            'drink' => [CoreFieldType::CHOICE_WITH_PRICE, self::priced('coffee', '3.00', 'reduced', $supplyKind)],
             'country' => [CoreFieldType::COUNTRY, [
                 'role' => FieldRole::BillingCountry->value,
             ]],
@@ -286,10 +355,11 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
     /**
      * @return array<string, mixed>
      */
-    private static function priced(string $value, string $price, string $taxCategory): array
+    private static function priced(string $value, string $price, string $taxCategory, SupplyKind $supplyKind): array
     {
         return [
             'taxCategory' => $taxCategory,
+            SupplyKind::CONFIG_KEY => $supplyKind->value,
             'pricesExcludeTax' => true,
             'options' => [[
                 'value' => $value,

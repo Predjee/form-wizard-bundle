@@ -6,7 +6,9 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Yiggle\Hive\Form\Application\Pricing\TaxRatePercentagesInterface;
+use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Tax\Application\Official\OfficialTaxRateSourceInterface;
 use Yiggle\Hive\Tax\Application\Regime\AsTaxRegime;
 use Yiggle\Hive\Tax\Application\Regime\EuVat\VatNumberRegistryInterface;
@@ -32,6 +34,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
      * @var array{
      *     enable_sulu: bool,
      *     commerce: array{enabled: bool, tax_rate_check: array{enabled: bool}},
+     *     spam_protection: array{interval: int, max_vat_checks: int},
      * } $config
      */
     $config = $builder->getParameter('yiggle_hive.config');
@@ -76,6 +79,13 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     if ($commerce['tax_rate_check']['enabled'] && interface_exists(\Symfony\Component\Scheduler\ScheduleProviderInterface::class)) {
         $services->set(TaxRateCheckTasks::class);
     }
+
+    $services->set(ViesVatNumberRegistry::LIMITER, RateLimiterFactory::class)
+        ->args([
+            RateLimitPolicy::of(ViesVatNumberRegistry::LIMITER, $config['spam_protection']['max_vat_checks'], $config['spam_protection']['interval']),
+            service(RateLimitPolicy::STORAGE),
+            service('lock.factory'),
+        ]);
 
     if (! $config['enable_sulu']) {
         return;

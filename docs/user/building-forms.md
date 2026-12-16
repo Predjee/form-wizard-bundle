@@ -135,8 +135,9 @@ webhooks use it.
 
 A text field has the setting **Used for**: *First name* or *Last name* puts the answer as the person's name in the
 list of submissions. With payments turned on, there is more: *Billing country* on a country field, and *Billing state
-or province*, *Billing postal code*, *Company name* or *Tax number* on a text field. Payments read these answers, for
-example to charge the right tax.
+or province*, *Billing street and number*, *Billing postal code*, *Billing city*, *Company name*, *Tax number* or
+*Reference for the invoice* on a text field. Payments read these answers, for example to charge the right tax, and the
+invoice shows the address and the reference a business gave.
 Each choice can be used by one field in the form, and not by a field inside a repeatable group; the problems overview
 says so before saving.
 

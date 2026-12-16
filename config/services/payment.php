@@ -9,6 +9,7 @@ use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Ordering\Application\Admin\Inbox\RefundedSubmissionsInterface;
+use Yiggle\Hive\Payment\Application\Admin\Inbox\ChargedBackSubmissionsInterface;
 use Yiggle\Hive\Payment\Application\AsPaymentProvider;
 use Yiggle\Hive\Payment\Application\Export\LatestPaymentStatusesInterface;
 use Yiggle\Hive\Payment\Application\FormPaymentProfile;
@@ -19,7 +20,9 @@ use Yiggle\Hive\Payment\Application\PaymentProviderRegistry;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Application\PaymentRetryUrlGeneratorInterface;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
+use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentStoreInterface;
 use Yiggle\Hive\Payment\Infrastructure\Doctrine\FormPaymentSettingsRepository;
 use Yiggle\Hive\Payment\Infrastructure\Doctrine\SubmissionPaymentRepository;
 use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentController;
@@ -96,9 +99,12 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(PaymentInitiatorInterface::class, PaymentInitiator::class);
     $services->alias(PaymentRetryUrlGeneratorInterface::class, PaymentRetryUrlGenerator::class);
     $services->alias(FormPaymentSettingsRepositoryInterface::class, FormPaymentSettingsRepository::class);
+    $services->alias(FormPaymentSettingsStoreInterface::class, FormPaymentSettingsRepository::class);
     $services->alias(SubmissionPaymentRepositoryInterface::class, SubmissionPaymentRepository::class);
+    $services->alias(SubmissionPaymentStoreInterface::class, SubmissionPaymentRepository::class);
     $services->alias(LatestPaymentStatusesInterface::class, SubmissionPaymentRepository::class);
     $services->alias(RefundedSubmissionsInterface::class, SubmissionPaymentRepository::class);
+    $services->alias(ChargedBackSubmissionsInterface::class, SubmissionPaymentRepository::class);
     $services->alias(CompletionGateInterface::class, PaymentCompletionGate::class);
 
     if ($config['enable_sulu']) {

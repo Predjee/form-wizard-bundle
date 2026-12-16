@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Payment\Application\Monitoring;
 
-use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
+use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentStoreInterface;
 use Yiggle\Hive\Processing\Application\Monitoring\ProcessingHealth;
 use Yiggle\Hive\Processing\Application\Monitoring\ProcessingSignalProviderInterface;
 use Yiggle\Hive\Processing\Application\Monitoring\Signal;
@@ -27,7 +27,7 @@ final readonly class OpenPaymentsSignalProvider implements ProcessingSignalProvi
     public const int OPEN_PAYMENT_WINDOW_DAYS = 7;
 
     public function __construct(
-        private SubmissionPaymentRepositoryInterface $payments,
+        private SubmissionPaymentStoreInterface $payments,
     ) {
     }
 

@@ -19,6 +19,7 @@ use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Tax\Application\Admin\SellerTaxRateSchedule;
+use Yiggle\Hive\Tax\Application\Sales;
 use Yiggle\Hive\Tax\Application\TaxRates;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 use Yiggle\Hive\Tax\Domain\Model\TaxRateEntry;
@@ -93,14 +94,14 @@ final class ShopSetupCheckTest extends TestCase
 
     public function testAFormWithoutVatOnItsPricesHasNoVatIssues(): void
     {
-        $form = new PaymentSettings()->withBuyers(Buyers::ConsumersAndBusinesses)->withSalesRegion(SalesRegion::Abroad)->withSupplyKind(SupplyKind::Service);
+        $sales = new Sales(Buyers::ConsumersAndBusinesses, SalesRegion::Abroad, [SupplyKind::Admission, SupplyKind::Service]);
 
-        self::assertSame([], $this->check([], $this->complete())->issues($form, []));
+        self::assertSame([], $this->check([], $this->complete())->issues(new PaymentSettings(), $sales, []));
     }
 
     public function testOnlyTheKindsOfVatAFormUsesAnnounceRateChanges(): void
     {
-        $issues = $this->check([new TaxRateEntry('NL', TaxCategory::Reduced, 80000, new \DateTimeImmutable('2027-01-01'))], $this->complete())->issues(null, [TaxCategory::Reduced]);
+        $issues = $this->check([new TaxRateEntry('NL', TaxCategory::Reduced, 80000, new \DateTimeImmutable('2027-01-01'))], $this->complete())->issues(null, null, [TaxCategory::Reduced]);
 
         self::assertEquals([ShopSetupIssue::rateOverridden(TaxCategory::Reduced, '8', '9')], $issues);
     }
@@ -186,15 +187,30 @@ final class ShopSetupCheckTest extends TestCase
     public function testAFormSellingToEuBusinessesAsksForTheVatNumberCheck(): void
     {
         $settings = $this->complete();
-        $form = new PaymentSettings()->withBuyers(Buyers::ConsumersAndBusinesses)->withSalesRegion(SalesRegion::Abroad)->withSupplyKind(SupplyKind::Service);
+        $form = new PaymentSettings();
+        $kinds = [SupplyKind::Admission, SupplyKind::Service];
+        $issues = fn (Sales $sales): array => $this->check([], $settings)->issues($form, $sales);
 
-        self::assertContainsEquals(ShopSetupIssue::vatNumbersUnchecked(), $this->check([], $settings)->issues($form));
-        self::assertNotContainsEquals(ShopSetupIssue::vatNumbersUnchecked(), $this->check([], $settings)->issues($form->withSalesRegion(SalesRegion::HomeCountry)));
-        self::assertNotContainsEquals(ShopSetupIssue::vatNumbersUnchecked(), $this->check([], $settings)->issues($form->withBuyers(Buyers::Consumers)));
-        self::assertNotContainsEquals(ShopSetupIssue::vatNumbersUnchecked(), $this->check([], $settings)->issues($form->withSupplyKind(SupplyKind::Admission)));
+        self::assertContainsEquals(ShopSetupIssue::vatNumbersUnchecked(), $issues(new Sales(Buyers::ConsumersAndBusinesses, SalesRegion::Abroad, $kinds)));
+        self::assertNotContainsEquals(ShopSetupIssue::vatNumbersUnchecked(), $issues(new Sales(Buyers::ConsumersAndBusinesses, SalesRegion::HomeCountry, $kinds)));
+        self::assertNotContainsEquals(ShopSetupIssue::vatNumbersUnchecked(), $issues(new Sales(Buyers::Consumers, SalesRegion::Abroad, $kinds)));
+        self::assertNotContainsEquals(ShopSetupIssue::vatNumbersUnchecked(), $issues(new Sales(Buyers::ConsumersAndBusinesses, SalesRegion::Abroad)), 'A ticket never depends on the VAT number.');
 
         $settings->changeVatNumberCheck(true);
-        self::assertNotContainsEquals(ShopSetupIssue::vatNumbersUnchecked(), $this->check([], $settings)->issues($form));
+        self::assertNotContainsEquals(ShopSetupIssue::vatNumbersUnchecked(), $issues(new Sales(Buyers::ConsumersAndBusinesses, SalesRegion::Abroad, $kinds)));
+    }
+
+    public function testTheEuThresholdIsAskedForAFormSellingDigitalOrSentProductsAbroad(): void
+    {
+        $settings = $this->complete();
+        $issues = fn (Sales $sales): array => $this->check([], $settings)->issues(new PaymentSettings(), $sales);
+
+        self::assertContainsEquals(ShopSetupIssue::euThresholdUnanswered(), $issues(new Sales(Buyers::Consumers, SalesRegion::Abroad, [SupplyKind::Admission, SupplyKind::Digital])));
+        self::assertNotContainsEquals(ShopSetupIssue::euThresholdUnanswered(), $issues(new Sales(Buyers::Consumers, SalesRegion::Abroad)), 'Tickets abroad do not follow the threshold.');
+        self::assertNotContainsEquals(ShopSetupIssue::euThresholdUnanswered(), $issues(new Sales(Buyers::Consumers, SalesRegion::HomeCountry, [SupplyKind::Admission, SupplyKind::Digital])));
+
+        $settings->changeEuThreshold(false);
+        self::assertNotContainsEquals(ShopSetupIssue::euThresholdUnanswered(), $issues(new Sales(Buyers::Consumers, SalesRegion::Abroad, [SupplyKind::Admission, SupplyKind::Digital])));
     }
 
     /**

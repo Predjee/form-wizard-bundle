@@ -11,6 +11,7 @@ use Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata\PropertyMetadataMapperRegist
 use Sulu\Component\Rest\ListBuilder\Doctrine\FieldDescriptor\DoctrineFieldDescriptor;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Translation\IdentityTranslator;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Discount\Infrastructure\Sulu\Metadata\DiscountAmountFields;
 use Yiggle\Hive\Discount\Infrastructure\Sulu\Metadata\DiscountCodeForm;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
@@ -30,11 +31,11 @@ use Yiggle\Hive\Submission\Infrastructure\Sulu\Metadata\SubmissionsList;
 use Yiggle\Hive\Tests\Support\Form\FormMetadataSnapshot;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
-
 /**
  * The admin lists and forms built in PHP match the metadata Sulu built from the former XML files
  * (config/lists, config/forms), captured in the fixture before they were removed.
- */
+ */ use Yiggle\Hive\Tests\Support\Translation\StrictTranslator;
+
 final class AdminMetadataParityTest extends TestCase
 {
     private const string FIXTURE = __DIR__ . '/../../Fixtures/AdminMetadata/xml-baseline.json';
@@ -57,6 +58,21 @@ final class AdminMetadataParityTest extends TestCase
         foreach (['hive_form_add', 'hive_form_steps', 'hive_discount_code_details'] as $key) {
             yield $key => [$key];
         }
+    }
+
+    public function testEveryLabelOfTheListsAndFormsIsTranslated(): void
+    {
+        StrictTranslator::forget();
+        foreach (StrictTranslator::LOCALES as $locale) {
+            foreach (self::listKeys() as [$key]) {
+                $this->lists(true, StrictTranslator::ofBundle())->getMetadata($key, $locale);
+            }
+            foreach (self::formKeys() as [$key]) {
+                $this->formLoader(StrictTranslator::ofBundle())->getMetadata($key, $locale);
+            }
+        }
+
+        self::assertSame([], StrictTranslator::missing());
     }
 
     #[DataProvider('listKeys')]
@@ -127,7 +143,7 @@ final class AdminMetadataParityTest extends TestCase
         self::assertNull($this->formLoader()->getMetadata('page', 'en'));
     }
 
-    private function lists(bool $commerce): AdminLists
+    private function lists(bool $commerce, TranslatorInterface $translator = new IdentityTranslator()): AdminLists
     {
         $lists = [
             new FormsList(),
@@ -141,11 +157,11 @@ final class AdminMetadataParityTest extends TestCase
                 array_map(static fn (AdminListInterface $list): string => $list::key(), $lists),
                 array_map(static fn (AdminListInterface $list): \Closure => static fn (): AdminListInterface => $list, $lists),
             )),
-            new AdminListMetadataFactory(new IdentityTranslator()),
+            new AdminListMetadataFactory($translator),
         );
     }
 
-    private function formLoader(): AdminFormMetadataLoader
+    private function formLoader(TranslatorInterface $translator = new IdentityTranslator()): AdminFormMetadataLoader
     {
         $forms = [new FormAddForm(), new FormStepsForm(), new DiscountCodeForm(new DiscountAmountFields(new InMemoryFormPaymentSettings()))];
 
@@ -154,7 +170,7 @@ final class AdminMetadataParityTest extends TestCase
                 array_map(static fn (AdminFormInterface $form): string => $form::key(), $forms),
                 array_map(static fn (AdminFormInterface $form): \Closure => static fn (): AdminFormInterface => $form, $forms),
             )),
-            new SettingsMetadataFactory(new IdentityTranslator()),
+            new SettingsMetadataFactory($translator),
             new FormSchema(new SchemaMetadataProvider(new PropertyMetadataMapperRegistry(new ServiceLocator([])))),
         );
     }

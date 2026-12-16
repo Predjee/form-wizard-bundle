@@ -22,12 +22,13 @@ of the page; *Undo changes* goes back to what was saved. With *View* only, the p
 |---------|---------------|
 | Company or organisation name, street and number, postal code, city | As they should appear on an invoice |
 | Country | The country you sell from, anywhere in the world. Its tax rules apply to what you sell |
-| State or province | Only where taxes differ per state or province: its code, for example `CA` for California or `ON` for Ontario |
-| Tax number | As it goes on your invoices. In the EU your VAT number with the country code, for example `NL123456789B01`, which must match the format of the chosen country; elsewhere your tax number as your tax office writes it |
+| State or province | Its code, for example `CA` for California or `ON` for Ontario. Only asked for a country whose taxes differ per state or province |
+| Tax number | As it goes on your invoices. In the EU your VAT number with the country code, for example `NL123456789B01`, which must match the format of the chosen country; elsewhere your tax number as your tax office writes it. Only asked while you charge tax |
 | Chamber of commerce number | Optional |
 | Bank account (IBAN) | Checked for typing errors before it is saved; shown in groups of four |
 | E-mail address for invoices | Shown on invoices, and where changes to the settings below are reported |
 | Payment term in days | 0 to 365, 14 by default |
+| Peppol ID for e-invoices | Only asked when you sell to businesses. Leave it empty: a Dutch seller is found by the chamber of commerce number, a Belgian seller by the enterprise number. Fill it in only if your accountant gave you another one, written as four digits, a colon and the number, for example `0106:12345678` |
 
 The summary tells you how many details an invoice still lacks. A tax number only counts while you charge tax.
 
@@ -39,8 +40,15 @@ such as US sales tax per state or GST in Australia, need an extension for that c
 ## Tax
 
 The switch **You charge tax** is on by default; turn it off when you use a small-business scheme (such as the
-Dutch *kleineondernemersregeling*) or are an exempt organisation. Without tax, every price is sold without tax,
-whatever its price field says; you do not need to change your forms.
+Dutch *kleineondernemersregeling*) or are an organisation outside VAT, such as many volunteer associations. Without
+tax, tax disappears from the whole shop:
+
+- a price is charged exactly as entered, and receipts, mails, the inbox and webhooks show no tax rows;
+- price fields no longer ask for a tax rate or whether prices exclude tax, and the *Tax number*, *Region* and
+  *Postal code* roles are no longer offered; a tax number field on a form is not checked and never stops a step;
+- the invoice shows no tax column, only that no tax is charged.
+
+What you set while charging tax is kept: turn the switch on again and every price field has its tax rate back.
 
 Until the shop settings are saved for the first time, the bundle sells as a Dutch seller who charges VAT. The
 questions below about the EU threshold, registrations outside the EU and checking VAT numbers only show for a seller
@@ -70,20 +78,28 @@ The bundle ships the official rates of the EU member states, the United Kingdom,
 another country starts with an empty list and adds a rate for every rate type their prices use. Until a rate type has
 a rate, its prices carry no tax and the form's overview says so.
 
+### Who buys and where
+
+While you charge tax, the *Tax* section asks **Who buys?** (*Consumers only*, *Consumers and businesses* or *Businesses
+only*) and **Where are your customers?** (*Only in my own country* or *Also abroad*). Every form follows these answers;
+a form that sells to other customers says so under *Customers* on its *Payment* tab (see
+[What is sold, who buys and where](payments.md#what-is-sold-who-buys-and-where)). Selling to businesses or abroad needs
+a tax number or country field on the form; its overview says which one is missing.
+
 ### Selling across EU borders
 
-Once a form sells products you send or something digital, the *Tax* section asks a seller in the EU: *Did you sell more than €10,000 in
+Once you or a form sell abroad, the *Tax* section asks a seller in the EU: *Did you sell more than €10,000 in
 products you send or digital services to consumers in other EU countries, this calendar year or last, or are you
 registered for OSS?* Count without VAT and over all EU countries together; the threshold only applies when your
 business is established in one EU country. Below it you charge your own VAT to every EU consumer; from the sale that
 crosses it, or once registered for the One Stop Shop (which binds you for two years), a consumer in another EU country
 pays the VAT of their own country. The bundle does not count your sales, which may also happen outside it. Online events
 never use the threshold: a consumer abroad always pays their own country's VAT. Until you answer, you count as below the threshold, and the overview of
-such a form reminds you. A change is listed on the *Activity* tab and reported to the invoice address.
+a form that sells products you send or something digital abroad reminds you. A change is listed on the *Activity* tab and reported to the invoice address.
 
 ### Selling something digital outside the EU
 
-Once a form sells something digital to customers in other countries, the *Tax* section also asks a seller in the EU *Countries outside the
+Once you or a form sell abroad, the *Tax* section also asks a seller in the EU *Countries outside the
 EU where you are registered for VAT*: the United Kingdom, Norway or Switzerland. These countries tax digital services
 to their consumers themselves: the United Kingdom from your first sale, Norway from NOK 50,000 a year, Switzerland from
 CHF 100,000 a year of turnover worldwide. Choose a country only once you are registered there. A customer who gives
@@ -120,7 +136,7 @@ issues. The register is only asked where the number can change the VAT, never fo
 format stops the step with "Enter a valid VAT number, starting with the country code".
 
 Turn on **Check VAT numbers of business customers in the EU VAT register (VIES)** to also ask the European Commission's
-register whether the number exists. It is off by default. With the check on:
+register whether the number exists. It is off by default, and only offered while the shop or a form sells to businesses. With the check on:
 
 - a number the register does not know stops the step, so the customer can correct it;
 - a number the register confirms is reverse-charged;

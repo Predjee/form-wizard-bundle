@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Payment\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
-use Yiggle\Hive\Shared\Domain\Money\Currency;
+use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -48,6 +48,14 @@ final class SubmissionPayment implements SubmissionPaymentInterface
     #[ORM\Column(name: 'refunded_at', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $refundedAt = null;
 
+    #[ORM\Column(name: 'charged_back_cents', type: 'integer', options: [
+        'default' => 0,
+    ])]
+    private int $chargedBackMinor = 0;
+
+    #[ORM\Column(name: 'charged_back_at', type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $chargedBackAt = null;
+
     public function __construct(
         #[ORM\ManyToOne(targetEntity: Submission::class)]
         #[ORM\JoinColumn(name: 'submission_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
@@ -87,9 +95,9 @@ final class SubmissionPayment implements SubmissionPaymentInterface
         return $this->amountMinor;
     }
 
-    public function getAmount(): string
+    public function getAmount(): Money
     {
-        return Currency::of($this->currency)->toDecimal($this->amountMinor);
+        return new Money($this->amountMinor, $this->currency);
     }
 
     public function getCurrency(): string
@@ -108,12 +116,11 @@ final class SubmissionPayment implements SubmissionPaymentInterface
     }
 
     /**
-     * The provider started the payment under its own reference; the customer pays at the checkout URL, if any.
+     * The provider started the payment under its own reference.
      */
-    public function recordCheckout(string $providerReference, ?string $checkoutUrl = null): static
+    public function recordCheckout(string $providerReference): static
     {
         $this->providerReference = $providerReference;
-        $this->returnUrl = $checkoutUrl;
 
         return $this;
     }
@@ -124,7 +131,7 @@ final class SubmissionPayment implements SubmissionPaymentInterface
     }
 
     /**
-     * Applies the `PaymentStatus` transition rules and stamps paid/refunded moments.
+     * Applies the `PaymentStatus` transition rules and stamps paid/refunded/charged-back moments.
      *
      * @return bool whether the status changed
      */
@@ -142,13 +149,11 @@ final class SubmissionPayment implements SubmissionPaymentInterface
         if ($status === PaymentStatus::Refunded) {
             $this->refundedAt ??= $at;
         }
+        if ($status === PaymentStatus::ChargedBack) {
+            $this->chargedBackAt ??= $at;
+        }
 
         return true;
-    }
-
-    public function getReturnUrl(): ?string
-    {
-        return $this->returnUrl;
     }
 
     public function getCreatedAt(): \DateTimeImmutable
@@ -176,5 +181,34 @@ final class SubmissionPayment implements SubmissionPaymentInterface
     public function getRefundedAt(): ?\DateTimeImmutable
     {
         return $this->refundedAt;
+    }
+
+    public function getChargedBackMinor(): int
+    {
+        return $this->chargedBackMinor;
+    }
+
+    public function getChargedBackAt(): ?\DateTimeImmutable
+    {
+        return $this->chargedBackAt;
+    }
+
+    /**
+     * The bank took money of this paid payment back; the amount only grows, as the provider reports it in total.
+     *
+     * @return bool whether the payment changed
+     */
+    public function recordChargeback(int $chargedBackMinor, \DateTimeImmutable $at): bool
+    {
+        if ($chargedBackMinor <= $this->chargedBackMinor) {
+            return false;
+        }
+        if (! \in_array($this->status, [PaymentStatus::Completed, PaymentStatus::Refunded, PaymentStatus::ChargedBack], true)) {
+            throw new \LogicException('Only a paid payment can be charged back.');
+        }
+        $this->chargedBackMinor = min($chargedBackMinor, $this->amountMinor);
+        $this->transitionTo(PaymentStatus::ChargedBack, $at);
+
+        return true;
     }
 }

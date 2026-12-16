@@ -13,7 +13,6 @@ use Yiggle\Hive\Shared\Domain\Money\Money;
  * offers a refund when the paid payment's provider implements it.
  *
  * @api
- * @experimental
  */
 interface RefundingPaymentProviderInterface
 {

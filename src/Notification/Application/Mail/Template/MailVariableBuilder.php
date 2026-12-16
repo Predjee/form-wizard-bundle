@@ -90,15 +90,15 @@ final readonly class MailVariableBuilder
     }
 
     /**
-     * The general variables the editor's picker offers, in the order it shows them.
+     * The general variables the editor's picker offers for the form, in the order it shows them.
      *
      * @return list<string>
      */
-    public function generalVariableNames(): array
+    public function generalVariableNames(FormInterface $form): array
     {
         $names = [self::REFERENCE, self::DATE];
         foreach ($this->contextProviders as $provider) {
-            array_push($names, ...$provider->variableNames());
+            array_push($names, ...$provider->variableNames($form));
         }
 
         return [...$names, self::FORM];
@@ -130,7 +130,10 @@ final readonly class MailVariableBuilder
      */
     public function displayValue(Field $field, mixed $value): mixed
     {
-        return $this->translateValue($this->fieldValueMapper->map($field, $value));
+        $display = $this->translateValue($this->fieldValueMapper->map($field, $value));
+
+        // A mail template prints the value as is; a date answer comes back as a date.
+        return $display instanceof \DateTimeInterface ? $this->stringify($display) : $display;
     }
 
     /**

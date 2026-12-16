@@ -35,12 +35,40 @@ same request every time. Close the dialog and open it again for another refund.
 - A connection that listens to refunds gets the event `submission.refunded`; see [Integrations](integrations.md).
 - The refund is in Sulu's activity log, with who made it.
 
+## Money the order does not keep
+
+Two things can bring in money an order does not keep:
+
+- **Paid twice.** Someone starts a second payment while the first is still open, and pays both.
+- **Paid after cancelling.** You cancel a registration while its payment is still open, and the person pays after
+  all. The registration stays cancelled and the order stays unpaid: no invoice is made.
+
+The inbox marks the person *Paid twice* or *Paid after cancelling* and keeps them under *To do* until the money is
+back. When the form mails your organisation, that mail is sent again with the same warning.
+
+To send it back, open the person: the warning names the amount and has *Send back € 28,00…*. The dialog sends that
+payment back in full. The order, the payment it keeps and its invoice stay as they are, and nothing is mailed to the
+person. Like any refund it cannot be undone, and clicking twice sends the money back once. When the button is missing,
+the payment provider cannot refund from the site (send it back in the provider's dashboard) or your role may not
+refund.
+
+## Refunds and chargebacks at the payment provider
+
+- **A refund made in the provider's dashboard** reaches the site when the provider reports it: the order becomes
+  *Partly refunded* or *Refunded*, and a credit note is created for the amount when the form sends invoices. A
+  partial refund there names no lines, so the credit note spreads the amount over what is left of each line.
+- **A chargeback**, when the customer's bank takes a payment back, marks the payment and the order *Charged back*.
+  The *Charged back* view in the inbox finds them; on a form that follows up its submissions the person is back
+  under *To do*. The customer gets no mail and no credit note is made: settle it with the customer or the provider
+  first.
+
 ## When the button is missing
 
 | You see | Why | What to do |
 |---------|-----|------------|
 | No *Refund money…* and no hint | The person has not paid, or everything is refunded already. | Nothing. |
-| "This payment cannot be refunded from here…" | The payment provider of this payment cannot refund from the site. | Refund it in the provider's dashboard; the site picks up a full refund made there. |
+| "This payment cannot be refunded from here…" | The payment provider of this payment cannot refund from the site. | Refund it in the provider's dashboard; the site picks up a refund made there, also a partial one. |
+| No *Refund money…* on a *Charged back* order | The customer's bank took the money back already. | Settle it with the customer or the payment provider. |
 | No *Refund money…* although the person paid | Your role may not refund. | Ask an administrator for edit on the payment permission, on this form too if it has permissions of its own; see [Permissions per form](form-permissions.md). |
 
 Refunding needs view on the submissions and edit on `yiggle.hive.payment`, both checked per form.

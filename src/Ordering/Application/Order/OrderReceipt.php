@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\Application\Order;
 
+use Yiggle\Hive\Form\Domain\Receipt\BuyerKind;
 use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\Hive\Form\Domain\Vat\VatPart;
@@ -30,6 +31,7 @@ final class OrderReceipt
             array_values(array_map(self::receiptLine(...), $positions)),
             $order->getTotal()->minor,
             $order->getCurrency(),
+            BuyerKind::fromBusiness($order->getCustomer()->business),
         );
     }
 

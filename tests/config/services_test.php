@@ -102,6 +102,7 @@ use Yiggle\Hive\Tests\Support\Shared\RecordingCacheManager;
 use Yiggle\Hive\Tests\Support\Shared\RecordingDomainEventCollector;
 use Yiggle\Hive\Tests\Support\Shared\RecordingLogger;
 use Yiggle\Hive\Tests\Support\Submission\RecordingAvailability;
+use Yiggle\Hive\Tests\Support\Translation\StrictTranslator;
 
 return static function (ContainerConfigurator $container): void {
     $services = $container->services();
@@ -110,6 +111,10 @@ return static function (ContainerConfigurator $container): void {
         ->autowire()
         ->autoconfigure()
         ->public();
+
+    $services->set(StrictTranslator::class)
+        ->decorate('translator')
+        ->args([service('.inner')]);
 
     $services->set('logger', RecordingLogger::class)
         ->autowire(false)

@@ -64,8 +64,8 @@ test('a field type without metadata falls back to its key and the default icon',
 test('a custom field type without presentation, or with an unknown category, is listed under advanced', () => {
   const catalog = fieldTypeCatalog(types);
 
-  assert.deepEqual(catalog.find((type) => type.key === 'acme_rating'), { key: 'acme_rating', title: 'Rating', icon: 'su-pen', category: 'advanced' });
-  assert.deepEqual(catalog.find((type) => type.key === 'acme_odd'), { key: 'acme_odd', title: 'Éénmalige code', icon: 'su-pen', category: 'advanced' });
+  assert.deepEqual(catalog.find((type) => type.key === 'acme_rating'), { key: 'acme_rating', title: 'Rating', icon: 'su-pen', category: 'advanced', offered: true });
+  assert.deepEqual(catalog.find((type) => type.key === 'acme_odd'), { key: 'acme_odd', title: 'Éénmalige code', icon: 'su-pen', category: 'advanced', offered: true });
 });
 
 test('the palette groups field types by category in a fixed order, sorted by title', () => {
@@ -88,6 +88,18 @@ test('tags in an array-like list, as Sulu\'s MobX 4 schema holds them, still pla
   assert.deepEqual(groups.map((group) => group.category), ['basic', 'price', 'advanced']);
   assert.equal(groups[1].types[0].icon, 'su-euro');
   assert.deepEqual(paletteGroups(fieldTypeCatalog(observable), 'checkbox').map((group) => group.category), ['price']);
+});
+
+test('a field type the installation does not offer is left out of the palette but keeps its title on the form', () => {
+  const withoutMoney = { step: { form: { fields: { types: {
+    text: { title: 'Text', tags: tag('su-pen', 'basic') },
+    checkbox_with_price: { title: 'Checkbox (with price)', tags: [{ name: 'hive_builder', attributes: { icon: 'su-euro', category: 'price', offered: 'false' } }] },
+  } } } } };
+  const catalog = fieldTypeCatalog(withoutMoney);
+
+  assert.deepEqual(paletteGroups(catalog).map((group) => group.category), ['basic']);
+  assert.deepEqual(paletteGroups(catalog, 'checkbox'), []);
+  assert.equal(fieldRows({ fields: [{ type: 'checkbox_with_price', label: 'Lunch' }] }, catalog)[0].typeLabel, 'Checkbox (with price)');
 });
 
 test('the palette search matches titles regardless of case and accents and drops empty groups', () => {

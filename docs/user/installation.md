@@ -187,6 +187,7 @@ framework:
             'Yiggle\Hive\Submission\Application\Message\ProcessSubmission': async
             'Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail': async
             'Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook': async
+            'Yiggle\Hive\Ordering\Application\Invoice\Message\IssueMissedInvoices': async  # with payments
 ```
 
 Without this routing everything is handled during the request: a slow mail server or webhook receiver then slows down
@@ -222,9 +223,10 @@ On shared hosting, start it from cron every minute; the time limit stops it befo
 | `yiggle:hive:purge` | Daily | Deletes submissions past their retention period, see [Submissions](submissions.md#retention-and-purging). |
 | `yiggle:hive:tax-rates:check` | Weekly, only with `commerce.tax_rate_check.enabled` | Compares your VAT rates with the official rates, see [Shop settings](shop-settings.md#checking-against-the-official-rates). |
 
-With `symfony/scheduler` installed, the bundle schedules the nightly purge itself (03:17) and, when switched on, the
-weekly rate check (Monday 04:41). It keeps their last runs in the app cache, so a worker that was not running at that
-time catches up once when it starts. Consume its transport instead of the third cron line:
+With `symfony/scheduler` installed, the bundle schedules the hourly upload purge (at minute 17), the nightly purge
+(03:17) and, when switched on, the weekly rate check (Monday 04:41) itself. It keeps their last runs in the app cache,
+so a worker that was not running at that time catches up once when it starts. Consume its transport instead of the
+second and third cron line:
 
 ```cron
 * * * * *   cd /path/to/project && bin/console messenger:consume scheduler_yiggle_hive --time-limit=55 --quiet

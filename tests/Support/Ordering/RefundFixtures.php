@@ -38,7 +38,7 @@ final class RefundFixtures
         $payment = new SubmissionPayment($submission, 2800, 'EUR', $provider, 'payment');
         $payment->recordCheckout('tr_paid');
         $payment->transitionTo(PaymentStatus::Completed);
-        $order->followPayment(PaymentStatus::Completed, true, new \DateTimeImmutable('2027-03-01 10:05'));
+        $order->followPayment($payment, true, new \DateTimeImmutable('2027-03-01 10:05'));
 
         return [$order, $payment];
     }

@@ -5,14 +5,11 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Unit\Submission\UserInterface\Security;
 
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
-use Symfony\Component\Lock\LockFactory;
-use Symfony\Component\Lock\Store\InMemoryStore;
-use Yiggle\Hive\Submission\Application\Security\AttemptLimiter;
 use Yiggle\Hive\Submission\UserInterface\Security\SpamGuard;
+use Yiggle\Hive\Tests\Support\Shared\InMemoryRateLimiter;
 
 final class SpamGuardTest extends TestCase
 {
@@ -208,13 +205,11 @@ final class SpamGuardTest extends TestCase
         int $maxPreviews = 600,
     ): SpamGuard {
         return new SpamGuard(
-            new AttemptLimiter(new ArrayAdapter(), new LockFactory(new InMemoryStore())),
+            InMemoryRateLimiter::allowing($maxCompletions),
+            InMemoryRateLimiter::allowing($maxPreviews),
             secret: 'test-secret',
             honeypot: $honeypot,
             minSeconds: $minSeconds,
-            maxCompletions: $maxCompletions,
-            interval: 3600,
-            maxPreviews: $maxPreviews,
         );
     }
 

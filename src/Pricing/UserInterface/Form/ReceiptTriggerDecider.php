@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Pricing\UserInterface\Form;
 
+use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Pricing\Application\FieldType\FieldPriceRegistry;
 
 /**
@@ -21,6 +22,11 @@ final readonly class ReceiptTriggerDecider
      */
     public function shouldAttach(string $fieldType, array $config): bool
     {
+        // The customer's billing answers decide the tax and whether the receipt shows the business view.
+        if (FieldRole::fromConfig($config['role'] ?? null)?->isForPayments() === true) {
+            return true;
+        }
+
         return $this->prices->of($fieldType)?->triggersReceiptUpdate($config) ?? false;
     }
 

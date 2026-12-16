@@ -44,6 +44,24 @@ final class ShopSettingsDataMapperTest extends TestCase
         self::assertTrue($settings->checksVatNumbers());
         self::assertTrue($settings->isAboveEuThreshold());
         self::assertSame(['CH', 'GB'], $read['vatRegistrations']);
+        self::assertNull($read['electronicAddress']);
+        self::assertSame('0106:40123456', $settings->getElectronicAddress()?->toString());
+    }
+
+    public function testAGivenPeppolIdIsStoredAndEmptiedAgain(): void
+    {
+        $settings = new ShopSettings();
+        $mapper = new ShopSettingsDataMapper();
+
+        $mapper->apply($settings, [
+            'electronicAddress' => ' 0190 : 00000099999999990001 ',
+        ]);
+        self::assertSame('0190:00000099999999990001', $mapper->read($settings)['electronicAddress']);
+
+        $mapper->apply($settings, [
+            'electronicAddress' => '',
+        ]);
+        self::assertNull($mapper->read($settings)['electronicAddress']);
     }
 
     public function testASellerOutsideTheEuKeepsTheirStateAndTaxNumberAsWritten(): void
@@ -110,6 +128,9 @@ final class ShopSettingsDataMapperTest extends TestCase
      */
     public static function refused(): iterable
     {
+        yield 'a Peppol ID without its scheme' => [[
+            'electronicAddress' => '12345678',
+        ], 'electronicAddress'];
         yield 'a country that does not exist' => [[
             'country' => 'XX',
         ], 'country'];

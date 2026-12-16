@@ -5,7 +5,118 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ---
 
-## [0.7.0] - Unreleased
+## [0.7.0] - Unreleased (rc.1 2026-12-16)
+
+### Money
+
+#### Changed
+
+- **Prices, payments, discount codes, VAT and orders are stable.** Their `@api` types are no longer
+  `@experimental` and follow semantic versioning like the forms. They stay off unless `commerce.enabled` is set.
+- **Who buys and where are answered once, in the shop settings.** *Who buys?* and *Where are your customers?* moved
+  to the *Tax* section of the shop settings; every form follows them. A form that sells to other customers chooses
+  *Different for this form* under *Customers* on its *Payment* tab. A seller who charges no tax sees neither.
+- **What is sold belongs to each price, not to the form.** *What do visitors pay for?* is gone. A price on a form
+  sells a ticket or place; an option source or order line source says what else it sells, per option or line, so one
+  form can sell a ticket and a download with the right VAT on each.
+- **The EU threshold and the registrations outside the EU** are asked once the shop or a form sells abroad.
+- **Upgrade:** the answers most forms gave become the shop's, a form that differs keeps its own, and what a form sold
+  moves onto its price fields, so every price keeps its VAT.
+- **Payment providers report money, not only a status.** `PaymentProviderInterface::fetchStatus()` becomes
+  `fetchPayment()` and returns a `ProviderPayment` with the status and the amounts refunded and charged back.
+  `startPayment()` returns a `ProviderCheckout` with the provider's id and the checkout URL; the bundle stores the id.
+- **Consumers see prices including VAT.** The order summary and the confirmation mail show a consumer the total and,
+  under it, how much VAT it includes per rate; a business still sees the subtotal excluding VAT, the VAT per rate and
+  the total. A form for consumers and businesses follows what the customer fills in, and the receipt switches while
+  they do. Amounts and invoices are unchanged. A form for consumers only keeps *Prices are entered excluding tax*
+  under *Advanced*.
+- **A seller who charges no tax is not asked or told about tax.** With *You charge tax* off, prices are charged as
+  entered without tax rows on receipts, mails, the inbox or webhooks (they used to show *VAT exempt*), price fields
+  no longer ask for a tax rate, the tax number, region and postal code roles are not offered, and a tax number is
+  neither checked nor able to stop a step. Turning tax on again restores the stored rates.
+- **Mail settings only offer what the form can send.** *Show cost overview* appears only for a form that costs
+  money, and *Insert data* offers *Payment status* only for a form paid online. A stored choice is kept.
+- **The inbox shows money views only for a form that takes money.** *Refunded* appears for a form that costs money,
+  *Awaiting payment* and *Charged back* only for a form paid online.
+- **Shop settings ask only what the seller's tax needs.** *Tax number* appears while you charge tax, *Check VAT
+  numbers* only while the shop or a form sells to businesses, and *State or province* only for a country whose tax
+  regime differs per region, which no bundled regime does. A stored answer is kept.
+- **Without money, the builder does not offer price fields.** On an installation without money the palette leaves out
+  *Choice with price*, *Yes/no with price*, *Checkbox with price* and *Quantity with price*; a field of one of these
+  types already on a form stays. With money on, every form offers them, also a free one.
+- **A priced form pays online when the site has a payment provider.** A form whose payment settings were never saved
+  pays through the only enabled provider, such as Mollie, instead of in cash or by transfer; with no provider or
+  several it stays offline. A form keeps the choice it saved.
+- **One name for every tax row.** The order summary, the mails, the inbox and the invoice name tax rows the same way,
+  and a seller who charges no tax shows one exempt row instead of one per category. Templates get
+  `hive_tax_label()` and `hive_tax_included()`; a `receipt.vat` row in webhooks no longer carries `category`.
+- **The money interfaces only let you read.** Payments, orders, refunds and the payment settings per form are changed
+  by the bundle alone, so a host cannot skip the duplicate-webhook claim, the holds or the mails; see
+  [UPGRADE.md](UPGRADE.md) for each removed method. A payment's amount is `Money`, like an order's total and a
+  refund's amount, and `OrderRefundedEvent` always carries its refund.
+
+#### Added
+
+- **Chargebacks.** A payment the customer's bank takes back becomes *Charged back*, and so does its order. The inbox
+  has a *Charged back* view, the person shows under *To do* again, webhooks carry `paymentStatus` `charged_back`, and
+  `PaymentChargedBackEvent` is dispatched. The customer gets no mail.
+- **Payments in cash or by transfer can be marked as received.** *Mark as paid…* in the inbox pays the order on the
+  day the money came in and dispatches `OrderPaidEvent`; *Undo "paid"* takes it back until an invoice is made. Until
+  then the person shows under the new *Not yet paid* view and under *To do*, and the export of such a form has a
+  *Paid on* column.
+- **A paid order whose invoice was missed still gets one.** When a payment comes in while a business detail is
+  missing, or issuing fails, the order is remembered as owed an invoice. Completing the business details issues it,
+  dated that day, followed by the credit notes of refunds made since; the queue does this through
+  `IssueMissedInvoices`, which you route to `async` like the other bundle messages. The Processing overview shows
+  *Paid orders without invoice*, and `bin/console yiggle:hive:invoices:issue-missed` issues them on demand. `BusinessDetailsCompletedEvent`
+  is dispatched when the business details become complete.
+- **Invoices for payments in cash or by transfer.** *Send an invoice?* is offered on every form that costs money; a
+  marked payment gets its invoice and, if the editor wants, the confirmation with the link to it again.
+- **Invoices store their e-invoice VAT codes.** Every invoice and credit note records, per line and per VAT row, the
+  EN 16931 VAT category (`code`, such as `S`, `AE` or `K`) and exemption reason (`exemptionReason`, such as
+  `VATEX-EU-AE`), and per line the unit (`unitCode`, `C62`), in the arrays `InvoiceInterface` returns. Invoices
+  issued before 0.7 lack these keys. The PDF does not change.
+- **The invoice knows who it is made out to.** A text field can be *Used for* *Billing street and number*, *Billing
+  city* or *Reference for the invoice* (the reference only counts for a business), and *Billing postal code* is offered
+  also when you charge no tax. The order keeps these answers and the person's name, and the invoice's customer holds
+  `name`, `street`, `postalCode`, `city`, `reference` and `countryCode` (also for a customer in your own country).
+- **A Peppol ID in the shop settings.** *Peppol ID for e-invoices* is asked when you sell to businesses; left empty, a
+  Dutch seller's chamber of commerce number or a Belgian seller's enterprise number is used. The invoice's seller
+  holds it as `electronicAddress`. See UPGRADE.md for what to complete before 0.8 sends e-invoices.
+
+- **Money the order does not keep is shown and can go back.** A second payment of a paid order, or a payment that
+  completes after the registration was cancelled, no longer passes unnoticed: the inbox marks the person *Paid twice*
+  or *Paid after cancelling* and keeps them under *To do*, the mail to your organisation is sent again with a warning,
+  and *Send back…* refunds that payment in full without touching the order or the payment it keeps.
+  `ExtraPaymentReceivedEvent` is dispatched. A payment that completes after cancelling no longer pays the order.
+
+#### Fixed
+
+- **A partial refund made in the payment provider's dashboard** is recorded: the order becomes *Partly refunded* and
+  a credit note is created for that amount. Before, only a full refund made there was picked up.
+- **A charged-back payment** shows *Charged back* in mails instead of a translation key.
+- **The payment description** sent to the payment provider, which the customer sees on their bank statement, is the
+  form title and reference again instead of a translation key.
+
+### Forms
+
+#### Changed
+
+- **Limits slide instead of resetting on the hour.** Finished forms, previews, discount codes, VAT number checks and
+  customer mails are counted with Symfony RateLimiter over a sliding `spam_protection.interval`, so a client cannot
+  use a limit twice around the end of a window. The options keep their names and defaults.
+- **Every discount code checked counts once against `max_discount_attempts`**, a valid one too; checking the same
+  code again does not count.
+- **Unfinished uploads are purged on the bundle's schedule.** With `symfony/scheduler`, the hourly
+  `yiggle:hive:purge-uploads` runs from the `scheduler_yiggle_hive` transport, so its cron line can go. The command
+  stays for running by hand and for hosts without the scheduler.
+- **Requirements:** `symfony/rate-limiter`.
+
+#### Fixed
+
+- **Condition settings of a field, a field in a repeatable group and an option** have a title in the admin instead of
+  a translation key, and the forms list's *ID* column has a name.
+- **A date answer** no longer stops the plain-text part of a mail from being built.
 
 ## [0.6.0] - 2026-12-12
 

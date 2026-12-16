@@ -6,6 +6,8 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpFoundation\UriSigner;
+use Symfony\Component\RateLimiter\Storage\CacheStorage;
+use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Shared\Application\Url\SubmissionFlowQuery;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationsCheck;
 use Yiggle\Hive\Shared\Infrastructure\Scheduler\YiggleHiveScheduleProvider;
@@ -48,4 +50,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // DoctrineMigrationsBundle is optional; the check reports it when missing.
     $services->get(MigrationsCheck::class)
         ->arg('$migrations', service('doctrine.migrations.dependency_factory')->nullOnInvalid());
+
+    $services->set(RateLimitPolicy::STORAGE, CacheStorage::class)
+        ->args([service('cache.app')]);
 };

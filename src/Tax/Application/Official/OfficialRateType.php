@@ -6,7 +6,6 @@ namespace Yiggle\Hive\Tax\Application\Official;
 
 /**
  * @api
- * @experimental
  */
 enum OfficialRateType: string
 {

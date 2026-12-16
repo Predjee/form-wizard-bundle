@@ -9,6 +9,7 @@ const TONES = {
     failed: 'danger',
     expired: 'neutral',
     refunded: 'neutral',
+    charged_back: 'danger',
   },
   order: {
     placed: 'neutral',
@@ -16,6 +17,7 @@ const TONES = {
     cancelled: 'neutral',
     partially_refunded: 'warning',
     refunded: 'neutral',
+    charged_back: 'danger',
   },
   invoice: {
     issued: 'success',

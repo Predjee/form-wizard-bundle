@@ -22,7 +22,7 @@ final readonly class TaxedLine
         public int $minor,
         public TaxCategory $category,
         public bool $includesTax,
-        public ?SupplyKind $supplyKind,
+        public SupplyKind $supplyKind,
         public \Closure $line,
     ) {
     }

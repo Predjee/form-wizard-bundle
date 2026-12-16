@@ -18,6 +18,7 @@ use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
 use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Notification\Application\Mail\Template\MailVariableBuilder;
 
 /**
  * The mail to the organisation for every submission, and who receives it.
@@ -31,6 +32,7 @@ final readonly class AdminMailSection implements FormSettingsSectionInterface, F
         private FormPaymentProfileInterface $payments,
         private AdminConditionParser $conditions,
         private ValidatorInterface $validator,
+        private MailVariableBuilder $variables,
     ) {
     }
 
@@ -83,12 +85,14 @@ final readonly class AdminMailSection implements FormSettingsSectionInterface, F
         $section->field('mailTextAdmin', 'hive_mail_text', 'yiggle_hive.form.email.admin_email_text');
         $section->switch('includeFormCopyInAdminMail', 'yiggle_hive.form.email.include_copy_admin')->colspan(6);
         if ($this->payments->offersPrices()) {
-            $section->switch('includeReceiptInAdminMail', 'yiggle_hive.form.email.include_receipt')->colspan(6);
+            $section->switch('includeReceiptInAdminMail', 'yiggle_hive.form.email.include_receipt')->colspan(6)
+                ->visibleIf(MailFormFacts::RECEIPT_APPLIES);
         }
     }
 
     /**
-     * The send switch is derived from the stored disable flag and never stored itself.
+     * The send switch is derived from the stored disable flag and never stored itself. The facts of
+     * {@see MailFormFacts} are read here once for every mail setting of the form, also those on other tabs.
      */
     #[\Override]
     public function read(FormInterface $form): array
@@ -96,6 +100,8 @@ final readonly class AdminMailSection implements FormSettingsSectionInterface, F
         $mail = $form->getMailSettings();
 
         return [
+            MailFormFacts::COSTS_MONEY => $this->payments->costsMoney($form),
+            MailFormFacts::VARIABLES => $this->variables->generalVariableNames($form),
             'sendAdminMails' => ! $mail->isDisableAdminMails(),
             'disableAdminMails' => $mail->isDisableAdminMails(),
             'subject' => $mail->getSubject(),

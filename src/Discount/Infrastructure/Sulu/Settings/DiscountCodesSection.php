@@ -13,7 +13,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
-use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentConditions;
 
 /**
@@ -24,7 +24,7 @@ use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentConditions;
 final readonly class DiscountCodesSection implements SecuredFormSettingsSectionInterface, FormSettingsSummaryInterface
 {
     public function __construct(
-        private FormPaymentSettingsRepositoryInterface $settings,
+        private FormPaymentSettingsStoreInterface $settings,
     ) {
     }
 

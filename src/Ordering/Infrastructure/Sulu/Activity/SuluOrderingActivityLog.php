@@ -27,6 +27,8 @@ final readonly class SuluOrderingActivityLog implements OrderingActivityLogInter
         $this->events->collect(match ($activity->type) {
             OrderingActivityType::ShopSettingsModified => new ShopSettingsModifiedActivityEvent($activity->uuid, $activity->title, $activity->context),
             OrderingActivityType::SubmissionRefunded => new SubmissionRefundedActivityEvent($activity->uuid, $activity->title, $activity->context),
+            OrderingActivityType::PaymentReceived,
+            OrderingActivityType::PaymentReceiptUndone => new OfflinePaymentActivityEvent($activity->type->value, $activity->uuid, $activity->title, $activity->context),
         });
     }
 }

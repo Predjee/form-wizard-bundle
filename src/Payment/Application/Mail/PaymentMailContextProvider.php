@@ -44,9 +44,9 @@ final readonly class PaymentMailContextProvider implements MailContextProviderIn
     }
 
     #[\Override]
-    public function variableNames(): array
+    public function variableNames(FormInterface $form): array
     {
-        return [self::STATUS];
+        return $this->charges->collectsOnline($form) ? [self::STATUS] : [];
     }
 
     #[\Override]
