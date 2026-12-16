@@ -11,8 +11,8 @@ use Yiggle\Hive\Shared\Application\Check\CheckResult;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
 
 /**
- * The money contexts are off by default; a site whose forms took payments before must switch them on, or its forms
- * stop charging. Reads the tables, because the core may not know the money contexts.
+ * Forms that took payments stop charging when money is switched off. Reads the tables: the core may not know the money
+ * contexts.
  *
  * @internal
  */

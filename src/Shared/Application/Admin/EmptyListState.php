@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shared\Application\Admin;
 
 /**
- * What an empty Sulu list says instead of its bare placeholder, as admin translation keys: what is missing, the next
- * step and, only for who may add, the button that adds the first item; or, for a list where empty is good news, that
- * all is clear. Drawn by the `hive_table` adapter.
+ * Admin translation keys; drawn by the `hive_table` adapter.
  *
  * @internal
  */
@@ -24,7 +22,7 @@ final readonly class EmptyListState
     }
 
     /**
-     * A list of problems: empty means nothing needs doing, so there is nothing to add either.
+     * For a list of problems, where empty is good news: there is no add button.
      */
     public static function allClear(string $title, string $next): self
     {

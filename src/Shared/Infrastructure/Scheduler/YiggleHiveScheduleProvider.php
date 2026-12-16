@@ -15,8 +15,6 @@ use Symfony\Contracts\Cache\CacheInterface;
 use Yiggle\Hive\Shared\Application\Schedule\ScheduledTasksInterface;
 
 /**
- * Registered only with symfony/scheduler installed; runs once `messenger:consume scheduler_yiggle_hive` does.
- *
  * @internal
  */
 #[AsSchedule('yiggle_hive')]

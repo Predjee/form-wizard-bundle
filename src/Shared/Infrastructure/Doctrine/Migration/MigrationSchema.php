@@ -18,9 +18,6 @@ use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Schema\TableEditor;
 
 /**
- * Builds the bundle's migration schemas from plain table specs on the DBAL 4.5 editor API, so the migrations
- * declare tables and columns as data instead of repeating builder calls.
- *
  * @phpstan-type ColumnSpec array{0: string, 1: array{length?: int, precision?: int, scale?: int, default?: scalar, notnull?: bool, autoincrement?: bool}}
  * @phpstan-type TableSpec array{
  *     columns: non-empty-array<non-empty-string, ColumnSpec>,
@@ -29,7 +26,6 @@ use Doctrine\DBAL\Schema\TableEditor;
  *     indexes?: array<non-empty-string, non-empty-list<non-empty-string>>,
  *     foreignKeys?: array<non-empty-string, array{0: non-empty-string, 1: non-empty-string, 2: non-empty-string, 3: 'CASCADE'|'RESTRICT'|'SET NULL'}>,
  * }
- *
  * Not part of the public API and not covered by the BC promise: only the bundle's own migrations use it. Not tagged
  * `@internal`, because those migrations live outside the autoloaded sources and IDEs would flag every use.
  */
@@ -76,8 +72,6 @@ final class MigrationSchema
     }
 
     /**
-     * Adds indexes and foreign keys to an existing table.
-     *
      * @param non-empty-string $table
      * @param array<non-empty-string, non-empty-list<non-empty-string>> $indexes
      * @param array<non-empty-string, array{0: non-empty-string, 1: non-empty-string, 2: non-empty-string, 3: 'CASCADE'|'RESTRICT'|'SET NULL'}> $foreignKeys
@@ -95,8 +89,6 @@ final class MigrationSchema
     }
 
     /**
-     * Adds unique indexes to an existing table.
-     *
      * @param non-empty-string $table
      * @param array<non-empty-string, non-empty-list<non-empty-string>> $indexes
      */
@@ -123,10 +115,9 @@ final class MigrationSchema
     }
 
     /**
-     * SQL that turns $from into $to. Index modification reporting is off, as DBAL 4.5 deprecates it.
+     * Index modification reporting is off: DBAL 4.5 deprecates it.
      *
      * @param AbstractSchemaManager<AbstractPlatform> $schemaManager
-     *
      * @return list<string>
      */
     public static function diffSql(AbstractSchemaManager $schemaManager, AbstractPlatform $platform, Schema $from, Schema $to): array

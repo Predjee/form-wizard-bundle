@@ -9,8 +9,7 @@ use Symfony\Component\Messenger\Exception\LogicException as MessengerLogicExcept
 use Symfony\Component\Messenger\HandleTrait;
 
 /**
- * {@see HandleTrait} for commands whose result the caller needs: a command routed to a transport by the host raises
- * {@see Misconfiguration} instead of Messenger's "handled zero times".
+ * A command a host routed to a transport raises {@see Misconfiguration} instead of Messenger's "handled zero times".
  *
  * @internal
  */

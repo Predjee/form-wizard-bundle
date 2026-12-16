@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shared\Application\Money;
 
 /**
- * Describes why a configured price (as typed in the admin, e.g. "€ 7,50") cannot be charged.
- *
  * @internal
  */
 final class PriceValueProblems

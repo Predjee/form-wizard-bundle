@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shared\Domain\Tax;
 
 /**
- * Why a line carries the tax it carries, in terms every tax regime can use.
- *
  * @api
  */
 enum TaxScheme: string

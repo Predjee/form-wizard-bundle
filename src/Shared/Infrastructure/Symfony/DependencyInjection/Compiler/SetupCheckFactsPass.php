@@ -9,8 +9,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 
 /**
- * Records the framework configuration the setup checks need but that the compiled container does not expose: the
- * Messenger routing and the mailer DSNs (env placeholders stay unresolved until runtime).
+ * Mailer DSNs keep their env placeholders unresolved until runtime.
  *
  * @internal
  */

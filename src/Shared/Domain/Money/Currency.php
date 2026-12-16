@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shared\Domain\Money;
 
 /**
- * An ISO 4217 currency and its minor unit: how many decimals an amount has (2 for the euro, 0 for the yen, 3 for the
- * Kuwaiti dinar). Amounts are stored as whole minor units; this turns them into decimals and back, without floats.
+ * Amounts are stored in whole minor units; turns them into decimals and back without floats.
  *
  * @api
  */
@@ -98,9 +97,6 @@ final readonly class Currency
         return $this->toMinorWith($decimal, $this->fractionDigits);
     }
 
-    /**
-     * Whether an amount as typed is more than zero, in any currency.
-     */
     public static function isPositive(mixed $decimal): bool
     {
         return new self('XXX')->toMinorWith($decimal, 8) > 0;

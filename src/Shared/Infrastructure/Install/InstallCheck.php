@@ -7,8 +7,6 @@ namespace Yiggle\Hive\Shared\Infrastructure\Install;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
 
 /**
- * The route imports and Stimulus controllers that yiggle:hive:install sets up are in place.
- *
  * @internal
  */
 final readonly class InstallCheck implements SetupCheckInterface

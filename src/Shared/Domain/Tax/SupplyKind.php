@@ -12,7 +12,7 @@ namespace Yiggle\Hive\Shared\Domain\Tax;
 enum SupplyKind: string
 {
     /**
-     * The key of a price field's setting that holds what it sells; a price without one sells admission.
+     * A price without one sells admission.
      */
     public const string CONFIG_KEY = 'supplyKind';
 
@@ -47,9 +47,6 @@ enum SupplyKind: string
      */
     case VirtualEvent = 'virtual_event';
 
-    /**
-     * Reads a price field's supply kind setting.
-     */
     public static function fromConfig(mixed $value): ?self
     {
         return \is_string($value) ? self::tryFrom($value) : null;

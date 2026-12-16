@@ -7,9 +7,6 @@ namespace Yiggle\Hive\Shared\Application\Money;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
 
 /**
- * Amounts in whole minor units as text in a locale, with the currency's own decimals: `€ 12,50`, `￥1,000`,
- * `KWD 1.250`. The admin and the templates never format amounts themselves.
- *
  * @internal
  */
 final readonly class MoneyFormatter

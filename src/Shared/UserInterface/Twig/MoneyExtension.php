@@ -9,9 +9,6 @@ use Twig\TwigFilter;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 
 /**
- * `{{ amountMinor|hive_money(currency, locale) }}`: an amount in whole minor units with the currency's own decimals,
- * in the given locale or the current one.
- *
  * @internal
  */
 final class MoneyExtension extends AbstractExtension

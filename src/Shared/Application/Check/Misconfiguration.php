@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shared\Application\Check;
 
 /**
- * A known host misconfiguration: the message names the option or service and how to fix it, instead of the raw
- * Messenger, Sulu or payment provider error it would otherwise surface as.
- *
  * @internal
  */
 final class Misconfiguration extends \LogicException

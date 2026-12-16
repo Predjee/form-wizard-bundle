@@ -8,8 +8,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Shared\Application\Check\CheckResult;
 
 /**
- * The two host files a Flex recipe would set up: the route imports and the Stimulus controllers. Inspects them, and
- * on request adds what is missing without touching what the host has.
+ * For hosts without Flex: adds what a recipe would, never changes what the host has.
  *
  * @internal
  */
@@ -124,8 +123,6 @@ final readonly class HostInstaller
     }
 
     /**
-     * The host's route files, relative to the project directory.
-     *
      * @return list<string>
      */
     private function routeFiles(): array
@@ -143,8 +140,6 @@ final readonly class HostInstaller
     }
 
     /**
-     * The controllers the bundle ships, with the options Flex would copy from its package.json.
-     *
      * @return array<string, \stdClass>
      */
     private function bundleControllers(): array

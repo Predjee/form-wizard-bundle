@@ -9,8 +9,6 @@ use Yiggle\Hive\Shared\Application\Check\CheckResult;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
 
 /**
- * The Sulu admin build contains the admin JavaScript of the bundle.
- *
  * @internal
  */
 final readonly class AdminBuildCheck implements SetupCheckInterface
@@ -18,13 +16,10 @@ final readonly class AdminBuildCheck implements SetupCheckInterface
     private const string LABEL = 'Sulu admin build';
 
     /**
-     * A view the bundle registers in `assets/admin`; it survives minification as a string.
+     * Survives minification as a string.
      */
     private const string MARKER = 'yiggle_hive.processing_overview';
 
-    /**
-     * The field type of the visual form builder, registered in `assets/admin/form/builder`.
-     */
     private const string BUILDER_MARKER = 'hive_steps_builder';
 
     private const string FIX = 'Import the bundle in assets/admin/app.js and run bin/adminconsole sulu:admin:update-build.';

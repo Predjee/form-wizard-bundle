@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shared\Domain\Money;
 
 /**
- * An amount in whole minor units of one ISO 4217 currency. Amounts in different currencies never add up.
+ * Amounts in different currencies never add up.
  *
  * @api
  */

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shared\Domain\Country;
 
 /**
- * The member states of the European Union as ISO 3166 alpha-2 codes (Greece is `GR` here, `EL` only in VAT numbers).
+ * Greece is `GR` here; `EL` only appears in VAT numbers.
  *
  * @internal
  */

@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shared\Domain\Tax;
 
 /**
- * What a row of a tax breakdown is, which decides how it is named and who is told about it.
- *
  * @internal
  */
 enum TaxRowKind: string

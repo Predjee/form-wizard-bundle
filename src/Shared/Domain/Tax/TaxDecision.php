@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shared\Domain\Tax;
 
 /**
- * The tax applied to one price: its category, the rate in parts per million (210000 is 21%, 88750 is 8.875%), the
- * jurisdiction whose rate applies, the scheme, what was sold (null on a decision made before 0.6 knew it) and the name
- * of the tax as the regime calls it (`vat`, `tax`, `gst`), which `yiggle_hive.tax.name.<name>` translates. It is
- * decided once and stored on the order line, so a later rate change never alters it.
+ * Decided once and stored on the order line, so a later rate change never alters it. The rate is in parts per million
+ * (210000 = 21%); what was sold is null on decisions made before 0.6. `yiggle_hive.tax.name.<name>` translates the tax
+ * name (`vat`, `gst`).
  *
  * @api
  */
@@ -44,7 +43,7 @@ final readonly class TaxDecision
     }
 
     /**
-     * The rate as people write it: `21`, `5.5`, `8.875`.
+     * `21`, `5.5`, `8.875`.
      */
     public function getPercentage(): string
     {

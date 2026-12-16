@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shared\Application\RateLimit;
 
 /**
- * Turns a `yiggle_hive.spam_protection` limit into the configuration of a Symfony rate limiter factory.
- *
  * @internal
  */
 final class RateLimitPolicy
@@ -34,7 +32,7 @@ final class RateLimitPolicy
     }
 
     /**
-     * Subjects are IP and e-mail addresses; the limiter stores its key in the cache, so only a hash goes in.
+     * Subjects are IP and e-mail addresses, so only a hash goes into the cache.
      */
     public static function key(string $subject): string
     {

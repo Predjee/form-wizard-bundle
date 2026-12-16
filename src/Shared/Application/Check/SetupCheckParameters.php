@@ -7,8 +7,7 @@ namespace Yiggle\Hive\Shared\Application\Check;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 /**
- * Container parameters holding framework configuration the setup checks need but the compiled container does not
- * expose; filled in by a compiler pass.
+ * Framework configuration the compiled container does not expose, recorded by a compiler pass.
  *
  * @internal
  */
@@ -25,8 +24,6 @@ final class SetupCheckParameters
     }
 
     /**
-     * Each context names the messages it dispatches that must not run inside the web request.
-     *
      * @param class-string ...$messages
      */
     public static function addQueuedMessages(ContainerBuilder $builder, string ...$messages): void

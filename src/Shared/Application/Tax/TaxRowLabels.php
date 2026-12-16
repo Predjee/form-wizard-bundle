@@ -11,9 +11,6 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxBreakdownRow;
 use Yiggle\Hive\Shared\Domain\Tax\TaxRowKind;
 
 /**
- * Names the rows of a tax breakdown the same way on the order summary, in mails, in the admin and on invoices:
- * "VAT 21%", "VAT 19% (Germany)", "VAT reverse-charged", "VAT exempt", and a consumer's "Including €2.10 VAT (21%)".
- *
  * @internal
  */
 final readonly class TaxRowLabels
@@ -47,9 +44,6 @@ final readonly class TaxRowLabels
         };
     }
 
-    /**
-     * The line under a consumer's total; an exemption is named as in the breakdown.
-     */
     public function included(TaxBreakdownRow $row, string $currency, ?string $locale = null): string
     {
         $parameters = [

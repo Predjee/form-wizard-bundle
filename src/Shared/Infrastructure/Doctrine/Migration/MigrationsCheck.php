@@ -9,8 +9,6 @@ use Yiggle\Hive\Shared\Application\Check\CheckResult;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
 
 /**
- * The bundle migrations are registered with DoctrineMigrationsBundle and all of them have run.
- *
  * @internal
  */
 final readonly class MigrationsCheck implements SetupCheckInterface

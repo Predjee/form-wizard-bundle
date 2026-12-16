@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shared\Domain\Tax;
 
 /**
- * One row of a tax breakdown: the amounts under one rate, scheme, jurisdiction and tax name, in minor units. Categories
- * with the same rate share a row, as on the invoice.
+ * Categories with the same rate share a row, as on the invoice.
  *
  * @internal
  */
@@ -31,9 +30,6 @@ final readonly class TaxBreakdownRow
         return new self($tax->scheme, $tax->ratePpm, $tax->jurisdiction, $tax->taxName);
     }
 
-    /**
-     * Two decisions with the same key are one row.
-     */
     public static function keyOf(TaxDecision $tax): string
     {
         return implode('|', [$tax->ratePpm, $tax->scheme->value, $tax->jurisdiction->code(), $tax->taxName]);
@@ -44,9 +40,6 @@ final readonly class TaxBreakdownRow
         return new self($this->scheme, $this->ratePpm, $this->jurisdiction, $this->taxName, $this->netMinor + $netMinor, $this->taxMinor + $taxMinor, $this->grossMinor + $grossMinor);
     }
 
-    /**
-     * The rate as people write it: `21`, `5.5`, `8.875`.
-     */
     public function getPercentage(): string
     {
         return TaxDecision::percentageOf($this->ratePpm);

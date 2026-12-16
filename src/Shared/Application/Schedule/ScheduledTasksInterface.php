@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Shared\Application\Schedule;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 /**
- * Adds tasks to the one `yiggle_hive` schedule, so a host runs a single scheduler worker for every context.
+ * One schedule for every context, so a host runs a single scheduler worker.
  *
  * @internal
  */
