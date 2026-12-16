@@ -7,6 +7,13 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ## [0.8.0] - Unreleased
 
+## [0.7.1] - 2026-12-16
+
+### Changed
+
+- **Code comments** say only what the code cannot: the comments that repeated names or told history are gone, the
+  contracts of the `@api` types are shorter. No behaviour changes; nothing to do for an upgrade.
+
 ## [0.7.0] - 2026-12-16
 
 ### Money
