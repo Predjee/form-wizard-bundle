@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Ordering;
 
 use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Ordering\Application\Invoice\Message\IssueMissedInvoices;
 use Yiggle\Hive\Ordering\Domain\Model\Invoice;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
@@ -12,6 +13,7 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
@@ -24,6 +26,14 @@ use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
  */
 final class InvoicesDisabledFunctionalTest extends FunctionalTestCase
 {
+    public function testTheSetupCheckDoesNotAskToRouteTheMissedInvoiceMessage(): void
+    {
+        $queued = self::getContainer()->getParameter(SetupCheckParameters::QUEUED_MESSAGES);
+
+        self::assertIsArray($queued);
+        self::assertNotContains(IssueMissedInvoices::class, $queued);
+    }
+
     public function testAPaidOrderGetsNoInvoice(): void
     {
         $this->client->disableReboot();

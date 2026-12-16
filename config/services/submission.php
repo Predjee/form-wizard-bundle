@@ -6,6 +6,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
+use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityLogInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminQueryInterface;
@@ -15,6 +16,7 @@ use Yiggle\Hive\Submission\Application\Completion\CompletionGateInterface;
 use Yiggle\Hive\Submission\Application\Completion\DirectCompletionGate;
 use Yiggle\Hive\Submission\Application\Export\SpreadsheetExportWriterInterface;
 use Yiggle\Hive\Submission\Application\Export\SubmissionExportSourceInterface;
+use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
 use Yiggle\Hive\Submission\Application\Provider\FormProviderInterface;
 use Yiggle\Hive\Submission\Application\Receipt\NoStoredReceipts;
 use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
@@ -64,6 +66,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
      * } $config
      */
     $config = $builder->getParameter('yiggle_hive.config');
+    SetupCheckParameters::addQueuedMessages($builder, ProcessSubmission::class);
     $builder->setParameter('yiggle_hive.capacity.reservation_minutes', $config['capacity']['reservation_minutes']);
     $builder->setParameter('yiggle_hive.retention.months', $config['retention']['months']);
     $builder->setParameter('yiggle_hive.retention.anonymize_paid', $config['retention']['anonymize_paid']);

@@ -11,6 +11,7 @@ use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsAlertInterface;
 use Yiggle\Hive\Ordering\Application\ExtraPayment\ExtraPaymentsInterface;
 use Yiggle\Hive\Ordering\Application\Invoice\InvoiceLinkGeneratorInterface;
 use Yiggle\Hive\Ordering\Application\Invoice\InvoiceRendererInterface;
+use Yiggle\Hive\Ordering\Application\Invoice\Message\IssueMissedInvoices;
 use Yiggle\Hive\Ordering\Application\Invoice\OrdersOwedAnInvoiceInterface;
 use Yiggle\Hive\Ordering\Application\OfflinePayment\UnpaidOfflineOrdersInterface;
 use Yiggle\Hive\Ordering\Application\Order\OrderBook;
@@ -36,6 +37,7 @@ use Yiggle\Hive\Ordering\Infrastructure\Sulu\Search\AdminInvoiceReindexProvider;
 use Yiggle\Hive\Ordering\Infrastructure\Symfony\InvoiceLinkGenerator;
 use Yiggle\Hive\Ordering\Infrastructure\Symfony\ShopSettingsAlertMailer;
 use Yiggle\Hive\Ordering\Infrastructure\Twig\HtmlInvoiceRenderer;
+use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
 
@@ -58,6 +60,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $invoices = $config['commerce']['invoices']['enabled'];
     $builder->setParameter('yiggle_hive.commerce.invoices.enabled', $invoices);
     $builder->setParameter('yiggle_hive.commerce.invoices.keep_years', $config['commerce']['invoices']['keep_years']);
+    if ($invoices) {
+        SetupCheckParameters::addQueuedMessages($builder, IssueMissedInvoices::class);
+    }
     ModuleRoutes::add(
         $builder,
         website: ['@YiggleHiveBundle/src/Ordering/UserInterface/Controller/Website/'],

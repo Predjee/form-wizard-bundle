@@ -5,7 +5,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ---
 
-## [0.7.0] - Unreleased (rc.1 2026-12-16)
+## [0.8.0] - Unreleased
+
+## [0.7.0] - 2026-12-16
 
 ### Money
 
@@ -117,6 +119,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **Condition settings of a field, a field in a repeatable group and an option** have a title in the admin instead of
   a translation key, and the forms list's *ID* column has a name.
 - **A date answer** no longer stops the plain-text part of a mail from being built.
+- **`yiggle:hive:check`** counts the bundle migrations under `Yiggle\Hive\Migrations` too, so it no longer reports
+  them as executed while the 0.6 or 0.7 migration still has to run, and no longer reports the 0.4.2 baseline as
+  missing on a database it skipped itself on.
 
 ## [0.6.0] - 2026-12-12
 

@@ -7,6 +7,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\RateLimiter\Storage\CacheStorage;
+use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Shared\Application\Url\SubmissionFlowQuery;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationsCheck;
@@ -24,6 +25,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // it is off and adds its controller directories when it is on.
     $builder->setParameter('yiggle_hive.commerce.enabled', $config['commerce']['enabled']);
     $builder->setParameter(ModuleRoutes::PARAMETER, []);
+    $builder->setParameter(SetupCheckParameters::QUEUED_MESSAGES, []);
 
     $services = $container->services();
 
