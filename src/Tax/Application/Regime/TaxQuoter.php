@@ -16,8 +16,8 @@ use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
 use Yiggle\Hive\Tax\Domain\Model\TaxAddress;
 
 /**
- * Decides the tax of one sale and reads a customer's tax id, both by the regime of the seller's country. What holds in every country is decided here: a seller who charges no tax and an
- * exempt price are exempt. The regime of the seller's country decides the other lines, in one quote.
+ * What holds in every country is decided here: a seller who charges no tax and an exempt price are exempt. The regime
+ * of the seller's country decides the other lines, in one quote.
  *
  * @internal
  */
@@ -31,7 +31,7 @@ final readonly class TaxQuoter
     }
 
     /**
-     * False for a seller outside tax, such as an association that is no VAT entrepreneur: no price carries tax then.
+     * False for a seller outside tax, such as an association that is no VAT entrepreneur.
      */
     public function chargesTax(): bool
     {
@@ -39,8 +39,6 @@ final readonly class TaxQuoter
     }
 
     /**
-     * Checks the number as the kind it can change the tax of, when the sale has one.
-     *
      * @param non-empty-list<SupplyKind> $sold
      */
     public function checkTaxId(string $taxId, array $sold, ?TaxAddress $customer = null): ?CheckedTaxId
@@ -65,9 +63,6 @@ final readonly class TaxQuoter
         return array_any($sold, $regime->taxIdChangesTax(...));
     }
 
-    /**
-     * The alias the seller's regime is registered under.
-     */
     public function regimeAlias(): string
     {
         return $this->regimes->aliasFor($this->seller->getJurisdiction());

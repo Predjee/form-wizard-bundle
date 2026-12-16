@@ -15,17 +15,16 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 use Yiggle\Hive\Tax\Application\TaxRates;
 
 /**
- * The EU VAT rules for one price; the regime has already taken out what is exempt everywhere. What is sold decides
- * the place of supply:
+ * The regime has already taken out what is exempt everywhere. What is sold decides the place of supply:
  * - admission and goods collected: the seller's country for everyone, never reverse charged;
- * - another service: the seller's country for consumers; a business abroad with a valid VAT number in the EU is
- *   reverse charged, a business outside the EU pays none;
- * - goods sent and digital services: an EU business with a valid VAT number is reverse charged, an EU consumer
- *   abroad pays their country's rate when the seller is above the EU threshold and the seller's below it; outside the
- *   EU goods sent are an export at 0%, and something digital carries the seller's VAT unless the seller is registered
- *   in the customer's country, which then charges its own rate to consumers and businesses alike;
- * - an event attended online: the same, but an EU consumer abroad always pays their country's rate, as no threshold
- *   applies to it, and a customer outside the EU the seller's.
+ * - another service: the seller's country for consumers; a business abroad with a valid EU VAT number is reverse
+ *   charged, a business outside the EU pays none;
+ * - goods sent and digital services: an EU business with a valid VAT number is reverse charged; an EU consumer abroad
+ *   pays their country's rate when the seller is above the EU threshold, the seller's below it; outside the EU goods
+ *   sent are an export at 0%, and something digital carries the seller's VAT unless the seller is registered in the
+ *   customer's country, which then charges its own rate;
+ * - an event attended online: the same, but an EU consumer abroad always pays their country's rate (no threshold
+ *   applies), a customer outside the EU the seller's.
  *
  * @internal
  */
@@ -103,7 +102,7 @@ final readonly class EuVatRules
             return null;
         }
 
-        // An error, not a warning: the seller's own rate is missing, so every price at this category is undercharged.
+        // An error, not a warning: every price at this category is undercharged.
         $this->logger->error('No {category} VAT rate for the seller\'s country {country} on {date}; 0% applies.', [
             'category' => $question->category->value,
             'country' => $country,
@@ -114,9 +113,9 @@ final readonly class EuVatRules
     }
 
     /**
-     * Goods sent leave the EU at 0%; the form only knows a billing country, which proves no place of consumption, so
-     * the rest carries the seller's VAT unless the seller is registered in the customer's country and it taxes what is
-     * sold. VAT numbers outside the EU cannot be checked, so a business there pays it as a consumer does.
+     * The form only knows a billing country, which proves no place of consumption, so the rest carries the seller's VAT
+     * unless the seller is registered in that country. VAT numbers outside the EU cannot be checked, so a business
+     * there pays as a consumer does.
      */
     private function outsideEu(string $customer, EuVatQuestion $question): TaxDecision
     {

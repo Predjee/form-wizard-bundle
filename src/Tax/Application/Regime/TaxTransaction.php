@@ -8,8 +8,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
 
 /**
- * One sale to decide the tax of: the seller's home jurisdiction and where else they are registered for tax, the
- * customer, the moment of sale and every taxable line, each with a unique key.
+ * Every taxable line has a unique key.
  *
  * @api
  */

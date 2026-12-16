@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tax\Application\Admin\Message;
 
 /**
- * Removes an administrator's VAT rate that has not taken effect yet. Handled on `sulu_message_bus`.
- *
  * @internal
  */
 final readonly class RemoveTaxRateMessage

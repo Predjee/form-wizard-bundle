@@ -7,8 +7,6 @@ namespace Yiggle\Hive\Tax\Application\Regime;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 
 /**
- * The tax decision of every line of a transaction, by line key.
- *
  * @api
  */
 final readonly class TaxQuote

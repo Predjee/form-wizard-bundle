@@ -18,14 +18,14 @@ use Yiggle\Hive\Tax\Application\Regime\EuVat\VatNumberRegistryInterface;
 use Yiggle\Hive\Tax\Domain\Model\VatNumber;
 
 /**
- * Asks the European Commission's VIES service whether a VAT number is registered. Answers are cached, so the live
- * receipt, the step check and the order ask once; only real requests count against the visitor's IP address.
+ * Answers are cached, so the live receipt, the step check and the order ask once; only real requests count against the
+ * visitor's IP address.
  *
  * @internal
  */
 final readonly class ViesVatNumberRegistry implements VatNumberRegistryInterface
 {
-    // A fixed host: the number only ever goes into the request body, never into the URL.
+    // A fixed host: the number only goes into the request body, never into the URL.
     private const string URL = 'https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number';
 
     private const float TIMEOUT = 5.0;

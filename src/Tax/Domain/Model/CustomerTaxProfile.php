@@ -7,8 +7,7 @@ namespace Yiggle\Hive\Tax\Domain\Model;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * Who bought, as far as tax is concerned: where the customer is (null country for the seller's own country), whether
- * they buy as a business, the company name and tax id they gave, and how far that id was checked.
+ * The country is null for the seller's own country.
  *
  * @api
  */
@@ -50,16 +49,13 @@ final readonly class CustomerTaxProfile
         }
     }
 
-    /**
-     * Where the customer is, or null when they buy in the seller's own country.
-     */
     public function address(): ?TaxAddress
     {
         return $this->country === null ? null : new TaxAddress($this->country, $this->subdivision, $this->postalCode);
     }
 
     /**
-     * A business tax id the register could not answer for yet: the order was decided without relying on it.
+     * The order was decided without relying on it.
      */
     public function isTaxIdCheckPending(): bool
     {

@@ -7,8 +7,6 @@ namespace Yiggle\Hive\Tax\Application;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 
 /**
- * A rate that applies from a date on, until a rate with a later date takes over.
- *
  * @internal
  */
 final readonly class ScheduledTaxRate
@@ -23,7 +21,7 @@ final readonly class ScheduledTaxRate
     }
 
     /**
-     * The rate in basis points, as official EU sources publish it; they never have more than two decimals.
+     * As official EU sources publish it: never more than two decimals.
      */
     public function basisPoints(): int
     {

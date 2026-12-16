@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tax\Application\Regime;
 
 /**
- * Registers a tax regime under an alias, e.g. `#[AsTaxRegime('uk_vat')]`. A regime with a higher priority is asked
- * first whether it supports the seller's country.
+ * A regime with a higher priority is asked first whether it supports the seller's country.
  *
  * @api
  */

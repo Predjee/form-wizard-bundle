@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Tax\Application;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 
 /**
- * A Dutch seller charging VAT: what every form calculated with before the shop settings existed.
+ * What every form calculated with before the shop settings existed.
  *
  * @internal
  */

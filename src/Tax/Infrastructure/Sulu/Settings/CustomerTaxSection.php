@@ -23,8 +23,7 @@ use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 
 /**
- * "Who buys?" and "Where are your customers?" for one form: the shop settings' answers, or the form's own. Only a
- * seller that charges tax sees it; the tax of a paying form follows the answers, read by the seller's regime.
+ * Only a seller that charges tax sees it.
  *
  * @internal
  */
@@ -38,9 +37,6 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
 
     private const string OWN = 'own';
 
-    /**
-     * Read-only payload key: the seller charges tax, so who buys and where matter.
-     */
     private const string CHARGES_TAX = 'sellerChargesTax';
 
     private const string SHOWN = PaymentConditions::COSTS_MONEY . ' && ' . self::CHARGES_TAX . ' == true';
@@ -119,7 +115,7 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
     }
 
     /**
-     * Who buys and where as they apply, so switching to the form's own answers starts from the shop's.
+     * So switching to the form's own answers starts from the shop's.
      */
     #[\Override]
     public function read(FormInterface $form): array
@@ -131,7 +127,7 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
             'buyers' => $sales->buyers->value,
             'salesRegion' => $sales->region->value,
             self::CHARGES_TAX => $this->shop()->chargesTax(),
-            // Read-only facts the notes beside these questions follow.
+            // The notes beside these questions follow these facts.
             'taxRegime' => $this->taxes->regimeAlias(),
             'taxIdChangesTax' => $this->taxes->taxIdChangesTax($sales->kinds),
             'supplyKinds' => array_map(static fn (SupplyKind $kind): string => $kind->value, $sales->kinds),

@@ -12,8 +12,7 @@ use Yiggle\Hive\Tax\Application\Official\ShopTaxRateFindings;
 use Yiggle\Hive\Tax\Application\Official\TaxRateCheckLog;
 
 /**
- * The weekly check of the official VAT rates, while it is switched on: an error when the last run could not read
- * them, a warning per open finding, unknown before the first run or after a cache clear.
+ * Unknown before the first run or after a cache clear.
  *
  * @internal
  */

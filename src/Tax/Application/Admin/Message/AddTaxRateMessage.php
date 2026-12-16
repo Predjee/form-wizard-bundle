@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tax\Application\Admin\Message;
 
 /**
- * Adds a VAT rate for the seller's country from a date on. Handled on `sulu_message_bus`.
- *
  * @internal
  */
 final readonly class AddTaxRateMessage

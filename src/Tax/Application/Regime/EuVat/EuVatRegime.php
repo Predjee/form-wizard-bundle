@@ -19,7 +19,7 @@ use Yiggle\Hive\Tax\Domain\Model\TaxIdCheck;
 use Yiggle\Hive\Tax\Domain\Model\VatNumber;
 
 /**
- * EU VAT for a seller established in a member state, decided per line by the place-of-supply rules.
+ * Decided per line by the place-of-supply rules.
  *
  * @internal
  */
@@ -73,8 +73,8 @@ final readonly class EuVatRegime implements TaxRegimeInterface
 
     /**
      * Only a number in the format of an EU member state counts. Where it cannot change the VAT it only goes on the
-     * invoice, and only a number the customer's own country issued can be reverse charged: the register is asked for
-     * that one alone.
+     * invoice, and only a number of the customer's own country can be reverse charged: the register is asked for that
+     * one alone.
      */
     #[\Override]
     public function checkTaxId(string $taxId, SupplyKind $sold, ?TaxAddress $customer): ?CheckedTaxId
@@ -89,9 +89,6 @@ final readonly class EuVatRegime implements TaxRegimeInterface
         return new CheckedTaxId($number->value, $asksRegister && $this->verifier !== null ? $this->verifier->verify($number) : TaxIdCheck::FormatOnly);
     }
 
-    /**
-     * A reverse charge needs the number; for admission and goods collected the VAT never depends on it.
-     */
     #[\Override]
     public function taxesPerRegion(): bool
     {
@@ -105,7 +102,7 @@ final readonly class EuVatRegime implements TaxRegimeInterface
     }
 
     /**
-     * A business with a number its own country issued, which the register did not leave unchecked or reject.
+     * Issued by its own country, and not left unchecked or rejected by the register.
      */
     private static function hasValidVatNumber(CustomerTaxProfile $customer): bool
     {

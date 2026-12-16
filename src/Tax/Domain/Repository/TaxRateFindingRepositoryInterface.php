@@ -19,7 +19,7 @@ interface TaxRateFindingRepositoryInterface
     public function findById(int $id): ?TaxRateFinding;
 
     /**
-     * Replaces every finding with the given ones in one transaction.
+     * In one transaction.
      *
      * @param list<TaxRateFinding> $findings
      */

@@ -21,9 +21,7 @@ use Yiggle\Hive\Tax\Domain\Model\TaxRatePercentage;
 use Yiggle\Hive\Tax\Domain\Repository\TaxRateEntryRepositoryInterface;
 
 /**
- * Adds a rate for the seller's country, or for another member state. A start date in the past would rewrite what
- * applied then, so the earliest start is today. Any category with a rate can be added, also one the bundled data does
- * not know for the country.
+ * A start in the past would rewrite what applied then, so the earliest start is today.
  *
  * @internal
  */
@@ -65,8 +63,7 @@ final readonly class AddTaxRateMessageHandler
     }
 
     /**
-     * The seller's country, or for a seller in the EU another member state when a rate there is taken over from the
-     * official rate check.
+     * Another member state only for an EU seller taking over a rate from the official rate check.
      */
     private function country(mixed $value): string
     {

@@ -14,12 +14,10 @@ use Yiggle\Hive\Tax\Domain\Model\TaxRatePercentage;
 use Yiggle\Hive\Tax\Domain\Repository\TaxRateFindingRepositoryInterface;
 
 /**
- * The findings of the last check that concern this shop: those of the seller's own country, and of every other
- * member state once the seller charges consumers there their own rates (above the EU threshold). A finding a rate
- * added since then settles is left out.
+ * Those of the seller's own country, and of every member state whose consumers the seller charges their own rates
+ * (above the EU threshold). A finding a rate added since then settles is left out.
  *
  * @internal
- *
  * @phpstan-type FindingRow array{id: int|null, country: string, category: string, kind: string, appliesOn: string, startsOn: string, official: list<string>, yours: string|null, canBeAdded: bool}
  */
 final readonly class ShopTaxRateFindings
@@ -53,8 +51,6 @@ final readonly class ShopTaxRateFindings
     }
 
     /**
-     * The open findings as the shop settings show them, rates as percentages.
-     *
      * @return list<FindingRow>
      */
     public function rows(): array
@@ -73,7 +69,7 @@ final readonly class ShopTaxRateFindings
     }
 
     /**
-     * The day a rate taken over from this finding starts: the day it applies, or today for one already in force.
+     * Today for a rate already in force.
      */
     public function startOf(TaxRateFinding $finding): \DateTimeImmutable
     {

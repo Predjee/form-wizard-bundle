@@ -15,10 +15,8 @@ use Yiggle\Hive\Tax\Domain\Model\TaxAddress;
 use Yiggle\Hive\Tax\Domain\Model\TaxIdCheck;
 
 /**
- * Reads the customer's tax profile from the answers of the fields with a role, within who buys and where the form
- * sells: a form for consumers never sees a business, a form for the own country never another country. Any existing
- * country counts once the form sells abroad; whose tax applies is the regime's decision. The tax id is read and
- * checked by the regime of the seller's country; one it does not know is left out.
+ * Within who buys and where the form sells: a form for consumers never sees a business, a form for the own country
+ * never another one. The tax id is read by the regime of the seller's country; one it does not know is left out.
  *
  * @internal
  */

@@ -9,11 +9,9 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Tax\Domain\Repository\TaxRateEntryRepositoryInterface;
 
 /**
- * The bundled rates and the rates administrators added, as one schedule per country and category: the
- * rate with the latest start date on or before the date applies, an administrator's on a tie.
+ * The rate with the latest start on or before the date applies; on a tie the administrator's.
  *
  * @internal
- *
  * @phpstan-type BundledRates array<string, array<string, list<array{since: string, rate: int}>>>
  */
 final class TaxRates implements ResetInterface
@@ -56,7 +54,7 @@ final class TaxRates implements ResetInterface
     }
 
     /**
-     * Every rate of a country and category, oldest first; on the same start date the one that applies comes last.
+     * Oldest first; on the same start date the one that applies comes last.
      *
      * @return list<ScheduledTaxRate>
      */

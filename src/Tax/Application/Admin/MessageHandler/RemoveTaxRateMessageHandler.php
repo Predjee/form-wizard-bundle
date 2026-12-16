@@ -16,7 +16,7 @@ use Yiggle\Hive\Tax\Application\Admin\TaxRateNotFound;
 use Yiggle\Hive\Tax\Domain\Repository\TaxRateEntryRepositoryInterface;
 
 /**
- * Removes an administrator's rate before it takes effect; once in force it stays, so what applied stays known.
+ * Once in force it stays, so what applied stays known.
  *
  * @internal
  */

@@ -8,8 +8,7 @@ use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 
 /**
- * The seller of the shop settings; until they are saved, the Dutch seller charging VAT that prices were
- * calculated for before.
+ * Until they are saved, the Dutch seller charging VAT that prices were calculated for before.
  *
  * @internal
  */

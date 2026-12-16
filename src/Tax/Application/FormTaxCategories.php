@@ -10,9 +10,7 @@ use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
- * The kinds of VAT a form's prices fall under: the rate chosen on a price field, also inside repeating groups, and the
- * tax categories of sourced options. Order lines of the form's kind are only known per order, so such a form may use
- * every kind.
+ * Order lines of the form's kind are only known per order, so such a form may use every category.
  *
  * @internal
  */

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tax\Domain\Model;
 
 /**
- * A tax rate as an administrator types it ("21", "5.5", "8,875") and in parts per million, without floats.
+ * Without floats.
  *
  * @internal
  */

@@ -23,8 +23,8 @@ use Yiggle\Hive\Tax\Domain\Model\TaxAddress;
 use Yiggle\Hive\Tax\Domain\Model\TaxIdCheck;
 
 /**
- * The regime of every country no other regime supports: the seller's own rate per category, for every customer.
- * It knows no cross-border rules; a seller who owes tax elsewhere needs that country's regime.
+ * For every country no other regime supports. It knows no cross-border rules; a seller who owes tax elsewhere needs
+ * that country's regime.
  *
  * @internal
  */
@@ -57,7 +57,7 @@ final readonly class OwnRatesRegime implements TaxRegimeInterface
     }
 
     /**
-     * Any number as a tax office writes it: own rates never change for a business, so it only goes on the invoice.
+     * Own rates never change for a business, so the number only goes on the invoice.
      */
     #[\Override]
     public function checkTaxId(string $taxId, SupplyKind $sold, ?TaxAddress $customer): ?CheckedTaxId
@@ -93,7 +93,7 @@ final readonly class OwnRatesRegime implements TaxRegimeInterface
             return $rate->ratePpm;
         }
 
-        // An error, not a warning: the seller's own rate is missing, so every price at this category is undercharged.
+        // An error, not a warning: every price at this category is undercharged.
         $this->logger->error('No {category} tax rate for the seller\'s country {country} on {date}; 0% applies.', [
             'category' => $line->category->value,
             'country' => $transaction->seller->country,

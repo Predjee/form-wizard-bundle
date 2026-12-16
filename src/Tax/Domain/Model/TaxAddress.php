@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tax\Domain\Model;
 
 /**
- * Where a customer is, as far as tax is concerned: the country (ISO 3166-1 alpha-2), the ISO 3166-2 subdivision code
- * after the hyphen (`CA` for `US-CA`) and the postal code, each as the customer gave it.
+ * Each part as the customer gave it.
  *
  * @api
  */

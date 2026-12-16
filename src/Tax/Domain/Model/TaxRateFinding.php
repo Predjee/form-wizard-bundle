@@ -8,8 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
- * What the weekly check found different from the official rates of one member state. A finding is advice: nothing in
- * it is charged until an administrator adds a rate.
+ * Advice only: nothing in it is charged until an administrator adds a rate.
  *
  * @internal
  */
@@ -94,7 +93,7 @@ final class TaxRateFinding
     }
 
     /**
-     * Only an unambiguous standard rate can be taken over as it is; a reduced rate needs the administrator's choice.
+     * A reduced rate needs the administrator's choice.
      */
     public function canBeAdded(): bool
     {
@@ -102,7 +101,7 @@ final class TaxRateFinding
     }
 
     /**
-     * Two findings saying the same thing, so a repeated check keeps the first.
+     * So a repeated check keeps the first.
      */
     public function sameAs(self $other): bool
     {

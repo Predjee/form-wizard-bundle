@@ -38,7 +38,7 @@ final class TaxRateFindingRepository extends ServiceEntityRepository implements 
     }
 
     /**
-     * A finding the check makes again keeps its row, so when it was first found stays known.
+     * So when it was first found stays known.
      */
     #[\Override]
     public function replaceAll(array $findings): void

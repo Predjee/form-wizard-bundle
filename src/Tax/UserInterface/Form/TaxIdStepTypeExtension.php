@@ -18,8 +18,8 @@ use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
 use Yiggle\Hive\Tax\Domain\Model\TaxIdCheck;
 
 /**
- * Checks the answer of the field with the tax id role as the regime of the seller's country reads it: its format
- * always, a register where the regime and the shop ask it. A register that cannot answer never stops the visitor.
+ * Its format always, a register only where the regime and the shop ask it. A register that cannot answer never stops
+ * the visitor.
  *
  * @internal
  */
@@ -47,7 +47,7 @@ final class TaxIdStepTypeExtension extends AbstractTypeExtension
         if (! $step instanceof Step) {
             return;
         }
-        // A seller outside tax has no use for the number, so it is neither checked nor able to stop the step.
+        // A seller outside tax has no use for the number.
         $name = $this->taxes->chargesTax() ? $this->taxIdField($step) : null;
         if ($name === null) {
             return;

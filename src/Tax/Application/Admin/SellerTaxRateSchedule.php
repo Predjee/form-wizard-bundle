@@ -11,11 +11,9 @@ use Yiggle\Hive\Tax\Application\TaxRates;
 use Yiggle\Hive\Tax\Domain\Model\TaxRatePercentage;
 
 /**
- * The VAT rates of a country as the shop settings show them: per category the rate in force today and the
- * changes to come, each with who set it. Only an administrator's entry that has not taken effect can be removed.
+ * Only an administrator's entry that has not taken effect can be removed.
  *
  * @internal
- *
  * @phpstan-type TaxRateRow array{id: int|null, rate: string, since: string, setByYou: bool, removable: bool}
  * @phpstan-type CategoryRates array{category: string, current: TaxRateRow|null, upcoming: list<TaxRateRow>}
  * @phpstan-type RateType array{category: string, suggestion: string|null}
@@ -31,8 +29,7 @@ final readonly class SellerTaxRateSchedule
     }
 
     /**
-     * Every category an administrator can add a rate for, with the rate that applies today as the
-     * suggestion: the bundled one, or the administrator's own once it took effect.
+     * The suggestion is the rate that applies today.
      *
      * @return list<RateType>
      */
@@ -53,7 +50,7 @@ final readonly class SellerTaxRateSchedule
      */
     public function of(string $country): array
     {
-        // The admin screen reads right after a change was flushed, so the cached schedule may be outdated.
+        // Read right after a change was flushed, so the cached schedule may be outdated.
         $this->rates->reset();
         $today = $this->clock->now()->setTime(0, 0);
 
@@ -83,10 +80,7 @@ final readonly class SellerTaxRateSchedule
     }
 
     /**
-     * One rate per start date: the one that applies on that date.
-     *
      * @param list<ScheduledTaxRate> $schedule
-     *
      * @return list<ScheduledTaxRate>
      */
     public static function applying(array $schedule): array

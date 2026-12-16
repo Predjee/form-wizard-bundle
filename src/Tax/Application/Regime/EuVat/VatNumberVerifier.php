@@ -9,8 +9,7 @@ use Yiggle\Hive\Tax\Domain\Model\TaxIdCheck;
 use Yiggle\Hive\Tax\Domain\Model\VatNumber;
 
 /**
- * Checks a customer's VAT number in the EU VAT register when the shop settings ask for it; otherwise its format is all
- * that counts.
+ * Only when the shop settings ask for it; otherwise the format is all that counts.
  *
  * @internal
  */

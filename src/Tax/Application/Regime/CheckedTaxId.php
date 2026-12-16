@@ -8,7 +8,7 @@ use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
 use Yiggle\Hive\Tax\Domain\Model\TaxIdCheck;
 
 /**
- * A customer's tax id as a regime reads it: written the way the tax office writes it, and how far it was checked.
+ * Written the way the tax office writes it.
  *
  * @api
  */

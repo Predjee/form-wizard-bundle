@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tax\Domain\Model;
 
 /**
- * A country outside the EU that taxes digital services to its consumers and whose rates the bundle ships, so a
- * seller registered there can charge its VAT.
+ * Taxes digital services to its consumers and its rates ship with the bundle, so a seller registered there can charge
+ * its VAT.
  *
  * @internal
  */

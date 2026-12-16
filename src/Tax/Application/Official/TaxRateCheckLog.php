@@ -8,8 +8,7 @@ use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * When the official rates were last checked and whether that worked, for the processing dashboard. Kept in the
- * application cache: after a cache clear the dashboard shows the check as not run until the next run.
+ * Kept in the application cache: after a cache clear the dashboard shows the check as not run.
  *
  * @internal
  */

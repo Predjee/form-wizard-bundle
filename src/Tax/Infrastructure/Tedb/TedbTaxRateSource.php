@@ -12,9 +12,8 @@ use Yiggle\Hive\Tax\Application\Official\OfficialTaxRateSourceInterface;
 use Yiggle\Hive\Tax\Application\Official\OfficialTaxRatesUnavailable;
 
 /**
- * Reads the rates of the European Commission's Taxes in Europe Database through its SOAP service, posting the
- * envelope with the HTTP client and reading the answer with DOM, so no SOAP extension is needed. Only the standard
- * rate and the reduced and super-reduced rates are read; exemptions and parking rates are not rates a shop charges.
+ * Posts the SOAP envelope with the HTTP client and reads the answer with DOM, so no SOAP extension is needed.
+ * Exemptions and parking rates are not rates a shop charges, so they are not read.
  *
  * @internal
  */
@@ -143,7 +142,7 @@ final readonly class TedbTaxRateSource implements OfficialTaxRateSourceInterface
     }
 
     /**
-     * "21.0" or "5.5" as basis points, without floating point.
+     * Without floating point.
      */
     private static function basisPoints(string $value): ?int
     {

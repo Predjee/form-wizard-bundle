@@ -9,14 +9,14 @@ use Symfony\Component\Intl\Countries;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 
 /**
- * The registered regimes, highest priority first.
+ * Highest priority first.
  *
  * @internal
  */
 final readonly class TaxRegimeRegistry
 {
     /**
-     * Below every regime a host or bundle registers: the regime that supports any seller.
+     * Below every regime a host or the bundle registers.
      */
     public const int FALLBACK_PRIORITY = -1000;
 
@@ -46,8 +46,6 @@ final readonly class TaxRegimeRegistry
     }
 
     /**
-     * The countries a seller can be based in whose regime taxes per state or province.
-     *
      * @return list<string>
      */
     public function countriesTaxedPerRegion(): array

@@ -13,7 +13,7 @@ use Yiggle\Hive\Tax\Application\Official\ShopTaxRateFindings;
 use Yiggle\Hive\Tax\Application\Official\TaxRateCheck;
 
 /**
- * Runs the check of the official VAT rates now, for a cron job without the scheduler or to see its result.
+ * For a cron job without the scheduler, or to see its result.
  *
  * @internal
  */

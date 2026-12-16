@@ -14,9 +14,7 @@ use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 
 /**
- * The sales of a form: who buys and where from the form's own answers, else the shop settings; what it sells from its
- * price fields, also inside repeating groups, and their option sources. A price without a kind sells admission, and a
- * form with order line sources may sell every kind.
+ * A price without a kind sells admission; a form with order line sources may sell every kind.
  *
  * @internal
  */

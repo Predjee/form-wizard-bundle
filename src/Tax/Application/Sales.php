@@ -9,8 +9,6 @@ use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 
 /**
- * Who buys through a form, where they live and what its prices can sell: the facts its tax follows.
- *
  * @internal
  */
 final readonly class Sales

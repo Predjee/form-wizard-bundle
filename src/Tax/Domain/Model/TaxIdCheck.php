@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tax\Domain\Model;
 
 /**
- * How far a customer's tax id was checked: none given, its format only, confirmed by the tax office's register, not
- * known to that register, or not checked because the register could not answer when the order was placed.
+ * Not checked means the register could not answer when the order was placed.
  *
  * @api
  */
@@ -19,7 +18,7 @@ enum TaxIdCheck: string
     case Unavailable = 'unavailable';
 
     /**
-     * Whether a regime may rely on the number, for example to reverse charge.
+     * For example to reverse charge.
      */
     public function counts(): bool
     {

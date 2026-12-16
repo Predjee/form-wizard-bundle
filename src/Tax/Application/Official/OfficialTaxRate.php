@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tax\Application\Official;
 
 /**
- * One rate as an official source publishes it: a member state's standard rate or one of its reduced rates, from the
- * day it applies. A reduced rate may name what it is for (`BOOKS`, `REGION`, `TEMPORARY`).
+ * A reduced rate may name what it is for (`BOOKS`, `REGION`, `TEMPORARY`).
  *
  * @api
  */

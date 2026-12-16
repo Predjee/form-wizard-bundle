@@ -12,9 +12,7 @@ use Yiggle\Hive\Tax\Application\TaxRates;
 use Yiggle\Hive\Tax\Domain\Repository\TaxRateFindingRepositoryInterface;
 
 /**
- * Reads the official rates of every member state for the coming year, compares them with the rates the shop would
- * charge and keeps what differs as findings. A source that fails leaves the findings as they were; nothing it reads
- * is ever charged.
+ * A source that fails leaves the findings as they were; nothing it reads is ever charged.
  *
  * @internal
  */

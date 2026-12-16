@@ -9,8 +9,6 @@ use Yiggle\Hive\Shared\Application\Schedule\ScheduledTasksInterface;
 use Yiggle\Hive\Tax\Application\Message\CheckOfficialTaxRates;
 
 /**
- * Registered only while `yiggle_hive.commerce.tax_rate_check.enabled` is true.
- *
  * @internal
  */
 final readonly class TaxRateCheckTasks implements ScheduledTasksInterface

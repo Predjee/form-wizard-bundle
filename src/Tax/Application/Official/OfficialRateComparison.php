@@ -10,16 +10,15 @@ use Yiggle\Hive\Tax\Domain\Model\TaxRateFinding;
 use Yiggle\Hive\Tax\Domain\Model\TaxRateFindingKind;
 
 /**
- * Compares the official rates with the rates the shop would charge, today and on every day a rate changes. The
- * standard rate is compared exactly; the shop's reduced rates must each be one of the official reduced rates, because
- * the official source lists those per kind of product, not as a first and second reduced rate.
+ * The standard rate is compared exactly. A reduced rate must be one of the official reduced rates, because the official
+ * source lists them per kind of product, not as a first and second reduced rate.
  *
  * @internal
  */
 final readonly class OfficialRateComparison
 {
     /**
-     * Reduced rates that apply to a region or for a while only, never to a country's products in general.
+     * Reduced rates for a region or a while only, never for a country's products in general.
      */
     private const array NOT_GENERAL = ['REGION', 'TEMPORARY', 'PARKING', 'SUPER_TEMPORARY', 'NEW_PARKING_RATE'];
 
@@ -101,10 +100,7 @@ final readonly class OfficialRateComparison
     }
 
     /**
-     * Today and every later day on which an official rate or one of the shop's rates of the category starts.
-     *
      * @param list<OfficialTaxRate> $official
-     *
      * @return list<\DateTimeImmutable>
      */
     private function days(array $official, \DateTimeImmutable $today, TaxCategory $category, string $country): array
@@ -128,10 +124,9 @@ final readonly class OfficialRateComparison
     }
 
     /**
-     * The official rates that apply on a day: per kind of product, the ones with the latest start on or before it.
+     * Per kind of product, the ones with the latest start on or before it.
      *
      * @param list<OfficialTaxRate> $rates
-     *
      * @return list<OfficialTaxRate>
      */
     private static function latestOn(array $rates, \DateTimeImmutable $day): array
@@ -154,10 +149,9 @@ final readonly class OfficialRateComparison
     }
 
     /**
-     * A difference that lasts from today until a change says it once, on the first day it applies.
+     * A difference that lasts until a change is said once, on its first day.
      *
      * @param list<TaxRateFinding> $findings
-     *
      * @return list<TaxRateFinding>
      */
     private static function firstPerSituation(array $findings): array

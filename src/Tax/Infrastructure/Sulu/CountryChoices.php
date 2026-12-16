@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tax\Infrastructure\Sulu;
 
 /**
- * Countries as admin choices: by name in the admin's language and in alphabetical order.
- *
  * @internal
  */
 final class CountryChoices
