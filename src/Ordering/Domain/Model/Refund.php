@@ -10,12 +10,10 @@ use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Shared\Domain\Money\Money;
 
 /**
- * Money sent back to the customer for some or all of an order's lines. The amount and the lines are worked out by
- * the bundle from the stored order lines when the refund is asked for, and never change; only the provider's status
- * follows. The idempotency key ties a repeated request to the refund it already made.
+ * Amount and lines are worked out from the stored order lines when the refund is asked for, and never change; only the
+ * provider's status follows. The idempotency key ties a repeated request to the refund it already made.
  *
  * @phpstan-import-type RefundLine from RefundInterface
- *
  * @internal
  */
 #[ORM\Entity]
@@ -25,7 +23,7 @@ use Yiggle\Hive\Shared\Domain\Money\Money;
 final class Refund implements RefundInterface
 {
     /**
-     * The idempotency key prefix of a refund made at the payment provider itself, outside the admin.
+     * A refund made at the payment provider itself, outside the admin.
      */
     public const string PROVIDER_KEY_PREFIX = 'provider:';
 
@@ -91,8 +89,7 @@ final class Refund implements RefundInterface
     }
 
     /**
-     * Sends back in full a payment the order does not keep, such as a second payment or one made after the
-     * registration was cancelled. It refunds no order lines, so the order and the payment it keeps stay as they are.
+     * Such as a second payment, or one made after the registration was cancelled. It refunds no order lines.
      *
      * @internal refunds are made by the bundle's refund service
      */
@@ -102,7 +99,7 @@ final class Refund implements RefundInterface
     }
 
     /**
-     * The bundle's Refund behind the interface it hands out; only the bundle implements the interface.
+     * Only the bundle implements the interface.
      */
     public static function of(RefundInterface $refund): self
     {
@@ -119,9 +116,6 @@ final class Refund implements RefundInterface
         return $this->order;
     }
 
-    /**
-     * The issue key of the credit note that documents this refund.
-     */
     public function creditNoteKey(): string
     {
         return self::CREDIT_NOTE_KEY_PREFIX . $this->id;
@@ -132,9 +126,6 @@ final class Refund implements RefundInterface
         return $this->payment;
     }
 
-    /**
-     * The refund's number within its order: 1 for the first refund, 2 for the second.
-     */
     public function getSequence(): int
     {
         return $this->sequence;
@@ -145,9 +136,6 @@ final class Refund implements RefundInterface
         return $this->idempotencyKey;
     }
 
-    /**
-     * Whether the refund was made at the payment provider itself, outside the admin.
-     */
     public function isMadeAtProvider(): bool
     {
         return str_starts_with($this->idempotencyKey, self::PROVIDER_KEY_PREFIX);
@@ -163,17 +151,12 @@ final class Refund implements RefundInterface
         return $this->amountMinor;
     }
 
-    /**
-     * Whether the refund sends back a payment the order does not keep, instead of some of the order's lines.
-     */
     public function isOfExtraPayment(): bool
     {
         return $this->lines === [];
     }
 
     /**
-     * The refunded quantity and amounts per order line id.
-     *
      * @return list<RefundLine>
      */
     public function getLines(): array
@@ -182,8 +165,6 @@ final class Refund implements RefundInterface
     }
 
     /**
-     * The refunded quantity per order line id.
-     *
      * @return array<int, int>
      */
     public function getQuantities(): array
@@ -196,9 +177,6 @@ final class Refund implements RefundInterface
         return $quantities;
     }
 
-    /**
-     * Whether the places the submission holds go to someone else once the refund is made.
-     */
     public function releasesPlaces(): bool
     {
         return $this->releasesPlaces;
@@ -225,10 +203,9 @@ final class Refund implements RefundInterface
     }
 
     /**
-     * Records the provider's answer. A final status never changes again.
+     * A final status never changes again.
      *
      * @return bool whether the status changed
-     *
      * @internal driven by the bundle's refund service
      */
     public function follow(RefundStatus $status, ?string $providerReference, \DateTimeImmutable $at): bool

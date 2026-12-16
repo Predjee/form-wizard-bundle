@@ -12,10 +12,9 @@ use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 interface OrdersOfSubmissionsInterface
 {
     /**
-     * One query for a whole batch, lines included, so a large export does not load the orders one by one.
+     * So a large export does not load the orders one by one.
      *
      * @param list<string> $submissionUuids
-     *
      * @return array<string, OrderInterface> keyed by submission uuid; submissions without an order are left out
      */
     public function ordersOf(array $submissionUuids): array;

@@ -7,8 +7,7 @@ namespace Yiggle\Hive\Ordering\Domain\Model;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * Who the invoice is made out to beyond tax: the person's name, the street, postal code and city they gave, and a
- * business buyer's own reference. Each part is null when the form did not ask it.
+ * Each part is null when the form did not ask it.
  *
  * @internal
  */

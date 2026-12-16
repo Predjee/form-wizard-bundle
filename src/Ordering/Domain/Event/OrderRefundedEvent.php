@@ -8,8 +8,7 @@ use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\RefundInterface;
 
 /**
- * Money of the order went back to the customer: all of it or part of it. Dispatched synchronously once per refund,
- * when the payment provider confirms it; `refundKey` identifies that refund and `refund` holds its lines and amount.
+ * All of it or part of it. Dispatched synchronously once per refund, when the payment provider confirms it.
  *
  * @api
  */

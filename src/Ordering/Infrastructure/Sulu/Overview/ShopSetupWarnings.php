@@ -20,8 +20,7 @@ use Yiggle\Hive\Tax\Application\FormSales;
 use Yiggle\Hive\Tax\Application\FormTaxCategories;
 
 /**
- * The shop setup check on the overview of a form that takes payment, for who may see the shop settings:
- * one sentence per issue, linking to the section of the shop settings where it is fixed.
+ * Only for who may see the shop settings.
  *
  * @internal
  */

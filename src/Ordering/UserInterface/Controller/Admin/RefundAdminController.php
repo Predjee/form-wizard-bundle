@@ -86,7 +86,7 @@ final class RefundAdminController extends AbstractController
                 'creditNote' => $this->invoices->findByIssueKey($order, Invoice::INVOICE_KEY) !== null,
                 'mail' => $mail->enabled,
             ],
-            // Places the submission holds and the dialog may give to someone else; 0 hides that choice.
+            // Places the submission holds that the dialog may give to someone else; 0 hides that choice.
             'places' => $this->reservations?->heldPlaces($order->getSubmission()) ?? 0,
         ]);
     }
@@ -158,7 +158,7 @@ final class RefundAdminController extends AbstractController
     }
 
     /**
-     * The order behind the submission, for an editor who may refund on its form.
+     * For an editor who may refund on its form.
      */
     private function refundableOrder(string $uuid): OrderInterface
     {

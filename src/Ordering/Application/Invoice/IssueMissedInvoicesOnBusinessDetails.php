@@ -10,8 +10,7 @@ use Yiggle\Hive\Ordering\Application\Invoice\Message\IssueMissedInvoices;
 use Yiggle\Hive\Ordering\Domain\Event\BusinessDetailsCompletedEvent;
 
 /**
- * Once the business details are complete, the invoices missed while one was lacking are issued by the queue, not by
- * the editor's save.
+ * Through the queue, not in the editor's save.
  *
  * @internal
  */

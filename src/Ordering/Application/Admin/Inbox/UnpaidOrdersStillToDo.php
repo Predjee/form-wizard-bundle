@@ -8,8 +8,6 @@ use Yiggle\Hive\Ordering\Application\OfflinePayment\UnpaidOfflineOrdersInterface
 use Yiggle\Hive\Submission\Application\Admin\Inbox\StillToDoInterface;
 
 /**
- * Money paid outside the site that has not come in keeps the submission under *To do*.
- *
  * @internal
  */
 final readonly class UnpaidOrdersStillToDo implements StillToDoInterface

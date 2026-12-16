@@ -11,7 +11,7 @@ use Yiggle\Hive\Ordering\Application\Admin\ExtraPayment\ExtraPaymentKind;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Money the order does not keep, so the mail for the organisation can say it came in.
+ * So the organisation's mail can say it came in.
  *
  * @internal
  */

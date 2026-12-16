@@ -16,11 +16,9 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 
 /**
- * What an invoice template shows, with every amount and label already formatted for the locale, so templates and
- * renderers do no arithmetic.
+ * Every amount and label is already formatted, so templates and renderers do no arithmetic.
  *
  * @internal
- *
  * @phpstan-import-type Line from InvoiceInterface
  * @phpstan-import-type TaxRow from InvoiceInterface
  */
@@ -105,7 +103,7 @@ final readonly class InvoiceDocument
     }
 
     /**
-     * The regime's name of the tax on this invoice: one regime decides every line of a sale.
+     * One regime decides every line of a sale.
      *
      * @param list<Line> $lines
      */

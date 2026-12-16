@@ -22,10 +22,9 @@ use Yiggle\Hive\Tax\Application\TaxRates;
 use Yiggle\Hive\Tax\Domain\Model\TaxRatePercentage;
 
 /**
- * What the shop settings still need or an administrator should know: business details an invoice lacks
- * (only while invoices are on, and for a form only when it is paid online and sends invoices), and for a seller charging tax on prices that carry it: a category
- * without a rate in the seller's country, a bundled rate the administrator overrides, a bundled rate change within {@see self::NOTICE_DAYS} days, and for a form that sells to
- * businesses in other EU countries from a seller in the EU, VAT numbers that are not checked in the EU VAT register.
+ * Business details only while invoices are on, and for a form only when it is paid online and sends invoices. Rate
+ * issues only for a seller charging tax on prices that carry it; unchecked VAT numbers only for a form selling to
+ * businesses in other EU countries from a seller in the EU.
  *
  * @internal
  */
@@ -85,7 +84,7 @@ final readonly class ShopSetupCheck
     }
 
     /**
-     * A missing rate only counts for a category a form's prices use: not every country has every category.
+     * Not every country has every category, so only categories a form's prices use count.
      *
      * @return list<ShopSetupIssue>
      */

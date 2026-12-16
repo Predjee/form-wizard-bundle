@@ -13,8 +13,8 @@ use Yiggle\Hive\Ordering\Domain\Model\Invoice;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
- * Feeds invoice and credit note numbers into Sulu's admin search; a hit opens the submission in its form's inbox.
- * Invoices whose submission was deleted are left out, so a reindex removes their document.
+ * A hit opens the submission in its form's inbox. Invoices whose submission was deleted are left out, so a reindex
+ * removes them.
  *
  * @internal
  */

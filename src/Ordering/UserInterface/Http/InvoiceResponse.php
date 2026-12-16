@@ -9,8 +9,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Ordering\Application\Invoice\RenderedInvoice;
 
 /**
- * An invoice file that is never cached or indexed. An HTML invoice runs no script and loads nothing: its only
- * allowance is the inline stylesheet of the template.
+ * Never cached or indexed. An HTML invoice runs no script and loads nothing: its only allowance is the template's
+ * inline stylesheet.
  *
  * @internal
  */

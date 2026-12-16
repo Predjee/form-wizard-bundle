@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Application\OfflinePayment;
 
 /**
- * A payment received by hand that the bundle refuses to record or take back. The reason is a translation key under
- * `yiggle_hive.commerce.offline_payment.errors` in the `admin` domain.
+ * The reason is a translation key under `yiggle_hive.commerce.offline_payment.errors` in the `admin` domain.
  *
  * @internal
  */

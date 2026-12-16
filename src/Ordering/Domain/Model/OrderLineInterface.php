@@ -8,8 +8,7 @@ use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 
 /**
- * A line of an order as hosts read it. Its changes are the bundle's own; only the
- * bundle implements this interface, so a minor release may add methods.
+ * Only the bundle implements this interface, so a minor release may add methods.
  *
  * @api
  * @use-only
@@ -37,15 +36,15 @@ interface OrderLineInterface
     public function getQuantity(): int;
 
     /**
-     * The unit price as the editor entered it; see isUnitPriceIncludingTax().
+     * As the editor entered it; see isUnitPriceIncludingTax().
      */
     public function getUnitPriceMinor(): int;
 
     public function isUnitPriceIncludingTax(): bool;
 
     /**
-     * The part of the order's discount that lowered this item, as a positive amount. The discount itself is on
-     * the order's discount lines; this share only tells how it spreads over the items.
+     * As a positive amount. The discount itself is on the discount lines; this share tells how it spreads over the
+     * items.
      */
     public function getDiscountShareMinor(): int;
 
@@ -58,17 +57,17 @@ interface OrderLineInterface
     public function getGross(): Money;
 
     /**
-     * The tax decided when the order was placed; null when the price had no tax category.
+     * Null when the price had no tax category.
      */
     public function getTaxDecision(): ?TaxDecision;
 
     /**
-     * The uuid of the form field the price came from; null for the form's fixed amount and for discounts.
+     * Null for the form's fixed amount and for discounts.
      */
     public function getSourceField(): ?string;
 
     /**
-     * The path of the sub-field inside a repeatable group (`group.field`), null for a field on a step.
+     * `group.field` inside a repeatable group; null for a field on a step.
      */
     public function getSourceKey(): ?string;
 
@@ -78,7 +77,7 @@ interface OrderLineInterface
     public function getSourceOption(): ?string;
 
     /**
-     * The item the line reserves one unit of per quantity, through the host's availability.
+     * Reserves one unit per quantity through the host's availability.
      */
     public function getItemReference(): ?string;
 }

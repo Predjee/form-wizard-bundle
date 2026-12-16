@@ -16,8 +16,7 @@ use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * The signed link to the order's invoice in the confirmation mail (`invoiceUrl`), and to the latest credit note in
- * the refund mail (`creditNoteUrl`). The other status mails go out before payment, so they have neither.
+ * The other status mails go out before payment, so they have neither.
  *
  * @internal
  */

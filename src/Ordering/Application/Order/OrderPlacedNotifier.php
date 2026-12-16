@@ -11,7 +11,7 @@ use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Event\SubmissionCreatedEvent;
 
 /**
- * The order is stored with its submission; it counts as placed once the submission is.
+ * It counts as placed once its submission is.
  *
  * @internal
  */

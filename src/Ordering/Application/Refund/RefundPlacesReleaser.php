@@ -10,7 +10,6 @@ use Yiggle\Hive\Ordering\Domain\Model\Refund;
 use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 
 /**
- * Gives the places of a refunded submission to someone else, when the editor asked for it in the refund dialog.
  * Runs once the provider confirms the refund, not when it is asked.
  *
  * @internal

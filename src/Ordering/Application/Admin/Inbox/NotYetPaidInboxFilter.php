@@ -14,8 +14,6 @@ use Yiggle\Hive\Submission\Application\Admin\Inbox\InboxFilterInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionListFilter;
 
 /**
- * Orders of a form paid in cash or by transfer whose money has not come in, as an editor marks it.
- *
  * @internal
  */
 #[AsTaggedItem(priority: 45)]

@@ -13,7 +13,7 @@ use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
 
 /**
- * The receipt an order was placed with, rebuilt from its stored lines: lines sharing a position are one receipt line.
+ * Lines sharing a position are one receipt line.
  *
  * @internal
  */

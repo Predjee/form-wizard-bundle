@@ -8,8 +8,6 @@ use Yiggle\Hive\Ordering\Application\ExtraPayment\ExtraPaymentsInterface;
 use Yiggle\Hive\Submission\Application\Admin\Inbox\StillToDoInterface;
 
 /**
- * Money the order does not keep keeps the submission under *To do* until it is sent back.
- *
  * @internal
  */
 final readonly class ExtraPaymentsStillToDo implements StillToDoInterface

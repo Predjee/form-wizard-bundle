@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Domain\Model;
 
 /**
- * Whether a paying form sends an invoice: the answer to "Send an invoice?" on the Payment tab.
- *
  * @api
  */
 enum InvoiceMode: string

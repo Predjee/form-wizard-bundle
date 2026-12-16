@@ -22,8 +22,8 @@ use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentConditions;
 
 /**
- * "Send an invoice?" on the Payment tab. It cannot be turned on while the business details an invoice needs are
- * incomplete; the editor gets the reason and a link to the shop settings instead, or whom to ask without access to them.
+ * It cannot be turned on while the business details are incomplete; the editor gets the reason and a link to the shop
+ * settings, or whom to ask without access to them.
  *
  * @internal
  */
@@ -118,8 +118,8 @@ final readonly class InvoiceSection implements SecuredFormSettingsSectionInterfa
     }
 
     /**
-     * A missing or unknown answer keeps what is stored. Turning invoices on needs complete business details; a form
-     * that already sends them keeps doing so, so its other payment settings can still be saved.
+     * A missing or unknown answer keeps what is stored. A form that already sends invoices keeps doing so, so its other
+     * payment settings can still be saved.
      */
     #[\Override]
     public function write(FormInterface $form, array $payload): void

@@ -11,7 +11,7 @@ use Yiggle\Hive\Processing\Application\Monitoring\Signal;
 use Yiggle\Hive\Processing\Application\Monitoring\SignalStatus;
 
 /**
- * Warns about paid orders that are owed an invoice and have none, usually because a business detail is missing.
+ * Usually because a business detail is missing.
  *
  * @internal
  */

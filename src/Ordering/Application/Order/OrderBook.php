@@ -17,9 +17,8 @@ use Yiggle\Hive\Tax\Application\CustomerTaxProfileReader;
 use Yiggle\Hive\Tax\Application\FormSales;
 
 /**
- * Keeps a placed submission's receipt as its order, with the customer tax profile its VAT was decided on and the
- * billing details its invoice is made out to.
- * Forms without prices place no order.
+ * With the customer tax profile its VAT was decided on and the billing details its invoice is made out to. Forms
+ * without prices place no order.
  *
  * @internal
  */

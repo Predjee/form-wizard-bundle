@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Application\Admin\Message;
 
 /**
- * Refunds a selection of a submission's order. Only the selection and the dialog's idempotency key travel; the amount
- * is worked out on the server. Handled on `sulu_message_bus`.
+ * Only the selection and the dialog's idempotency key travel; the amount is worked out on the server.
  *
  * @internal
  */

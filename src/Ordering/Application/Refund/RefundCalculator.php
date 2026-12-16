@@ -13,15 +13,12 @@ use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Shared\Domain\Money\Money;
 
 /**
- * Works out what a refund of a selection of an order's items sends back, from the stored order lines only.
- *
- * Each item is refunded at what the customer paid for it: its amount minus its share of the discount, with the VAT
- * lowered the same way. Units of a line are refunded at cumulative shares of that amount, so the units add up to the
- * line exactly; the refund that empties the order takes what is left of the total, so all refunds add up to what
- * was paid, to the cent.
+ * From the stored order lines only. Each item is refunded at what the customer paid for it: its amount minus its share
+ * of the discount, with the VAT lowered the same way. Units are refunded at cumulative shares, so they add up to the
+ * line exactly; the refund that empties the order takes what is left, so all refunds add up to what was paid, to the
+ * cent.
  *
  * @phpstan-import-type RefundLine from Refund
- *
  * @internal
  */
 final class RefundCalculator
@@ -75,12 +72,11 @@ final class RefundCalculator
     }
 
     /**
-     * A refund of an amount rather than of items, such as a partial refund made at the payment provider. The amount
-     * is spread over the items in proportion to what is left of each, VAT lowered the same way; no unit goes back,
-     * so the lines carry quantity 0. An amount that covers what is left refunds everything.
+     * Such as a partial refund made at the provider. Spread over the items in proportion to what is left of each, VAT
+     * lowered the same way; no unit goes back, so the lines carry quantity 0. An amount that covers what is left
+     * refunds everything.
      *
      * @param list<RefundInterface> $earlier the order's earlier refunds; failed ones and those of extra payments are ignored
-     *
      * @throws RefundNotPossible
      */
     public static function planAmount(OrderInterface $order, array $earlier, int $amountMinor): RefundPlan
@@ -123,7 +119,7 @@ final class RefundCalculator
     }
 
     /**
-     * What is left to refund of the order, counting pending refunds as gone.
+     * Pending refunds count as gone.
      *
      * @param list<RefundInterface> $earlier
      */
@@ -133,10 +129,9 @@ final class RefundCalculator
     }
 
     /**
-     * The quantity per order line id the refunds take, failed ones left out.
+     * Failed refunds left out.
      *
      * @param list<RefundInterface> $earlier
-     *
      * @return array<int, int>
      */
     public static function refundedQuantities(array $earlier): array
@@ -152,12 +147,11 @@ final class RefundCalculator
     }
 
     /**
-     * The selected quantities as refund lines, at cumulative shares of what was paid.
+     * At cumulative shares of what was paid.
      *
      * @param array<int, int> $selection
      * @param array<int, array{id: int, line: OrderLineInterface, grossMinor: int, taxMinor: int}> $items
      * @param array<int, int> $refunded the quantity refunded so far per line id; gains this refund's quantities
-     *
      * @return list<array{line: int, quantity: int, grossMinor: int, taxMinor: int}>
      */
     private static function lines(array $selection, array $items, array &$refunded): array
@@ -186,7 +180,7 @@ final class RefundCalculator
     }
 
     /**
-     * The order's items by id, with what the customer paid for each after the discount, gross and VAT.
+     * With what the customer paid for each after the discount, gross and VAT.
      *
      * @return array<int, array{id: int, line: OrderLineInterface, grossMinor: int, taxMinor: int}>
      */
@@ -215,11 +209,9 @@ final class RefundCalculator
     }
 
     /**
-     * The discount lines spread over the items the way OrderLineFactory spread them: in proportion to the items
-     * under the same tax decision, the last taking the rest. Amounts are negative.
+     * Spread the way OrderLineFactory spreads them, so a refund matches the order. Amounts are negative.
      *
      * @param array<int, OrderLineInterface> $items
-     *
      * @return array<int, array{grossMinor: int, taxMinor: int}>
      */
     private static function discountShares(OrderInterface $order, array $items): array
@@ -257,7 +249,7 @@ final class RefundCalculator
     }
 
     /**
-     * Rounds half away from zero, like the discount split for positive amounts.
+     * Half away from zero, like the discount split for positive amounts.
      */
     private static function proportion(int $total, int $part, int $base): int
     {
@@ -267,11 +259,8 @@ final class RefundCalculator
     }
 
     /**
-     * What the customer paid per item minus what earlier refunds sent back for it.
-     *
      * @param array<int, array{id: int, line: OrderLineInterface, grossMinor: int, taxMinor: int}> $items
      * @param list<RefundInterface> $earlier
-     *
      * @return array<int, array{grossMinor: int, taxMinor: int}>
      */
     private static function openAmounts(array $items, array $earlier): array

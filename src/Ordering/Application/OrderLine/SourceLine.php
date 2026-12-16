@@ -8,12 +8,9 @@ use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
- * One line of a source. The unit price is in minor units of the given currency, or of the form's when null; a line in
- * another currency than the form's is refused. A null tax category means the line carries no VAT; a null
- * supply kind means the form's. An item reference
- * makes the line reserve its quantity of that item through the host's availability.
- *
- * Text is shown as plain text everywhere, never as HTML.
+ * The unit price is in minor units of the given currency, or the form's when null; another currency than the form's is
+ * refused. A null tax category means no VAT; a null supply kind means the form's. An item reference reserves its
+ * quantity through the host's availability. Text is always shown as plain text, never as HTML.
  *
  * @api
  */

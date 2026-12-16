@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Application\OrderLine;
 
 /**
- * Registers an order line source under a key for the forms of one kind, e.g.
- * `#[AsOrderLineSource('cart', kind: 'checkout')]`. Order lines store the key, so it must not change once orders use
- * the source.
+ * Order lines store the key, so it must not change once orders use the source.
  *
  * @api
  */

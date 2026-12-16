@@ -10,16 +10,14 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 
 /**
- * An issued invoice or credit note. It stores a snapshot of the seller, the customer, the lines and the VAT per rate
- * and scheme, summed from the stored order lines, so it never changes after it is issued, not even when the order,
- * the shop settings or the order's submission change or go away.
+ * A snapshot of seller, customer, lines and VAT, so it never changes after it is issued, not even when the order, the
+ * shop settings or the submission change or go away.
  *
  * @phpstan-import-type Seller from InvoiceInterface
  * @phpstan-import-type Customer from InvoiceInterface
  * @phpstan-import-type Tax from InvoiceInterface
  * @phpstan-import-type Line from InvoiceInterface
  * @phpstan-import-type TaxRow from InvoiceInterface
- *
  * @internal
  */
 #[ORM\Entity]
@@ -31,12 +29,12 @@ final class Invoice implements InvoiceInterface
     public const string SERIES = 'default';
 
     /**
-     * The issue key of an order's invoice; credit notes carry the key of the refund they document.
+     * Credit notes carry the key of the refund they document.
      */
     public const string INVOICE_KEY = 'invoice';
 
     /**
-     * Every line counts in units ("one", UN/ECE Recommendation 20).
+     * "One", UN/ECE Recommendation 20.
      */
     public const string UNIT_CODE = 'C62';
 
@@ -86,7 +84,7 @@ final class Invoice implements InvoiceInterface
     }
 
     /**
-     * The bundle's Invoice behind the interface it hands out; only the bundle implements the interface.
+     * Only the bundle implements the interface.
      */
     public static function of(InvoiceInterface $invoice): self
     {
@@ -118,7 +116,7 @@ final class Invoice implements InvoiceInterface
     }
 
     /**
-     * A credit note for the whole invoice: the same lines with negative amounts.
+     * The same lines with negative amounts.
      *
      * @internal issued by the bundle when the payment is refunded
      */
@@ -154,8 +152,7 @@ final class Invoice implements InvoiceInterface
     }
 
     /**
-     * A credit note for part of the invoice: one line per refunded item, with the amount and VAT the refund sent
-     * back (what the customer paid for it after the discount).
+     * One line per refunded item, with what the customer paid for it after the discount.
      *
      * @internal issued by the bundle when part of an order is refunded
      */
@@ -225,9 +222,6 @@ final class Invoice implements InvoiceInterface
         return $this->number;
     }
 
-    /**
-     * Null once the order (with its submission) is deleted; the invoice itself stays.
-     */
     public function getOrder(): ?Order
     {
         return $this->order;
@@ -288,8 +282,6 @@ final class Invoice implements InvoiceInterface
     }
 
     /**
-     * VAT per rate, scheme and country, summed from the lines.
-     *
      * @return list<TaxRow>
      */
     public function getTaxBreakdown(): array
@@ -297,9 +289,6 @@ final class Invoice implements InvoiceInterface
         return $this->vatBreakdown;
     }
 
-    /**
-     * Whether the invoice must say that the customer accounts for the VAT.
-     */
     public function isReverseCharged(): bool
     {
         return array_any($this->vatBreakdown, fn (array $row): bool => $row['scheme'] === TaxScheme::ReverseCharge->value);

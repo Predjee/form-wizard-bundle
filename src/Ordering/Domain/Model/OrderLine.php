@@ -13,10 +13,9 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 
 /**
- * One line of an order, written once when the order is placed and never changed. Lines sharing a position form one
- * receipt line: a discount is split into a line per tax decision. Amounts are cents in the order's currency; a
- * discount line has negative amounts. The tax decision is stored with the line, or absent when the price had no VAT
- * category, so a later rate change never alters it.
+ * Written once and never changed. Lines sharing a position form one receipt line: a discount is split into a line per
+ * tax decision. A discount line has negative amounts. The tax decision is stored with the line, so a later rate change
+ * never alters it.
  *
  * @internal
  */
@@ -180,9 +179,6 @@ final class OrderLine implements OrderLineInterface
         return $this->quantity;
     }
 
-    /**
-     * The unit price as the editor entered it; see isUnitPriceIncludingTax().
-     */
     public function getUnitPriceMinor(): int
     {
         return $this->unitPriceMinor;
@@ -193,10 +189,6 @@ final class OrderLine implements OrderLineInterface
         return $this->unitPriceIncludesTax;
     }
 
-    /**
-     * The part of the order's discount that lowered this item, as a positive amount. The discount itself is on
-     * the order's discount lines; this share only tells how it spreads over the items.
-     */
     public function getDiscountShareMinor(): int
     {
         return $this->discountShareMinor;
@@ -222,9 +214,6 @@ final class OrderLine implements OrderLineInterface
         return new Money($this->grossMinor, $this->order->getCurrency());
     }
 
-    /**
-     * The tax decided when the order was placed; null when the price had no tax category.
-     */
     public function getTaxDecision(): ?TaxDecision
     {
         if ($this->taxCategory === null || $this->taxRatePpm === null || $this->taxJurisdiction === null || $this->taxScheme === null || $this->taxName === null) {
@@ -234,33 +223,21 @@ final class OrderLine implements OrderLineInterface
         return new TaxDecision($this->taxCategory, $this->taxRatePpm, TaxJurisdiction::fromCode($this->taxJurisdiction), $this->taxScheme, $this->supplyKind, $this->taxName);
     }
 
-    /**
-     * The uuid of the form field the price came from; null for the form's fixed amount and for discounts.
-     */
     public function getSourceField(): ?string
     {
         return $this->sourceField;
     }
 
-    /**
-     * The path of the sub-field inside a repeatable group (`group.field`), null for a field on a step.
-     */
     public function getSourceKey(): ?string
     {
         return $this->sourceKey;
     }
 
-    /**
-     * The chosen option's value, or the discount code on a discount line.
-     */
     public function getSourceOption(): ?string
     {
         return $this->sourceOption;
     }
 
-    /**
-     * The item the line reserves one unit of per quantity, through the host's availability.
-     */
     public function getItemReference(): ?string
     {
         return $this->itemReference;

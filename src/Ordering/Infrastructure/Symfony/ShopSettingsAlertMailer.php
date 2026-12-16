@@ -12,8 +12,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsAlertInterface;
 
 /**
- * A plain-text mail in the language of the administrator who saved; it names what changed, never the new values,
- * so the mail itself gives nothing away.
+ * It names what changed, never the new values, so the mail itself gives nothing away.
  *
  * @internal
  */

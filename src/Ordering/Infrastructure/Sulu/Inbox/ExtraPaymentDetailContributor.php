@@ -18,8 +18,7 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * One notice per payment the order does not keep, with *Send back…* for an editor who may refund, when the provider
- * can send money back.
+ * *Send back…* only for an editor who may refund, when the provider can send money back.
  *
  * @internal
  */

@@ -11,8 +11,7 @@ use Yiggle\Hive\Ordering\Application\Invoice\RenderedInvoice;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceInterface;
 
 /**
- * The invoice as a standalone HTML page from `@YiggleHive/ordering/invoice/invoice.html.twig`, which a host
- * overrides like any bundle template.
+ * From `@YiggleHive/ordering/invoice/invoice.html.twig`, which a host overrides like any bundle template.
  *
  * @internal
  */

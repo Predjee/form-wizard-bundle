@@ -8,7 +8,7 @@ use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Orders of placed submissions, one per submission at most.
+ * One per submission at most.
  *
  * @api
  * @use-only

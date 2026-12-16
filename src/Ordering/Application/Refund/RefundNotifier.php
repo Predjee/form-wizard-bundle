@@ -13,8 +13,7 @@ use Yiggle\Hive\Ordering\Domain\Event\OrderRefundedEvent;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 
 /**
- * Tells the customer and the form's webhooks about each refund. Runs after the credit note is issued, so the mail
- * can link to it.
+ * Runs after the credit note is issued, so the mail can link to it.
  *
  * @internal
  */

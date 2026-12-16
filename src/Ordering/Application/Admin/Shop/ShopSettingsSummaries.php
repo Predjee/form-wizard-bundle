@@ -10,9 +10,6 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 
 /**
- * The sentence the shop settings index shows for each section, and which business details an invoice
- * still lacks.
- *
  * @internal
  */
 final readonly class ShopSettingsSummaries
@@ -64,7 +61,7 @@ final readonly class ShopSettingsSummaries
     }
 
     /**
-     * Details an invoice needs that are not filled in yet; a VAT number only while the seller charges VAT.
+     * A VAT number only while the seller charges VAT.
      *
      * @return list<string> setting names
      */

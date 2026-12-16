@@ -10,8 +10,7 @@ use Yiggle\Hive\Ordering\Domain\Event\OrderPaidEvent;
 use Yiggle\Hive\Ordering\Domain\Event\OrderRefundedEvent;
 
 /**
- * Issues the invoice when an order is paid and the credit note when it is refunded. The payment is already stored,
- * so a failure here is logged and never undoes it.
+ * The payment is already stored, so a failure here is logged and never undoes it.
  *
  * @internal
  */

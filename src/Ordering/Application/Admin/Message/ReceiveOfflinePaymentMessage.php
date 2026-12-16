@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Application\Admin\Message;
 
 /**
- * Marks the order of a submission as paid in cash or by transfer, on the day the editor gives. Handled on
- * `sulu_message_bus`.
+ * On the day the editor gives.
  *
  * @internal
  */

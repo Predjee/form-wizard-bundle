@@ -13,8 +13,8 @@ use Yiggle\Hive\Ordering\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Indexes a new invoice or credit note, and reindexes the invoices of a deleted submission so the provider drops
- * their documents: the database unlinks them from the order, which Doctrine does not see.
+ * A deleted submission's invoices are reindexed so the provider drops them: the database unlinks them from the order,
+ * which Doctrine does not see.
  *
  * @internal
  */

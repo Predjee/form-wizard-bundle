@@ -10,8 +10,7 @@ use Yiggle\Hive\Submission\Application\Availability\SubmissionItemsInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * The items the stored order lines of a submission reserve, so a new payment attempt holds what was ordered even when
- * the cart has changed since.
+ * So a new payment attempt holds what was ordered even when the cart has changed since.
  *
  * @internal
  */

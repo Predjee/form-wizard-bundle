@@ -16,8 +16,7 @@ use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 use Yiggle\Hive\Tax\Domain\Model\VatNumber;
 
 /**
- * Turns the admin payload into shop settings and back. Every value is checked here, whatever the admin form allowed;
- * a missing key keeps the stored value.
+ * Every value is checked here, whatever the admin form allowed; a missing key keeps the stored value.
  *
  * @internal
  */
@@ -32,19 +31,17 @@ final readonly class ShopSettingsDataMapper
     public const string BELOW_THRESHOLD = 'below';
 
     /**
-     * Read-only payload key: a form has its own customers abroad, so the cross-border questions matter even while the
-     * shop sells at home.
+     * Read-only: the cross-border questions matter even while the shop sells at home.
      */
     public const string FORMS_SELL_ABROAD = 'formsSellAbroad';
 
     /**
-     * Read-only payload key: a form has its own business buyers, so VAT numbers can be checked even while the shop
-     * sells to consumers only.
+     * Read-only: VAT numbers can be checked even while the shop sells to consumers only.
      */
     public const string FORMS_SELL_TO_BUSINESSES = 'formsSellToBusinesses';
 
     /**
-     * Read-only payload key: the seller countries whose tax regime asks for the state or province.
+     * Read-only: the seller countries whose tax regime asks for the state or province.
      */
     public const string REGION_COUNTRIES = 'regionCountries';
 
@@ -101,8 +98,6 @@ final readonly class ShopSettingsDataMapper
     }
 
     /**
-     * Who sells: address, country and subdivision with tax number, chamber of commerce number and IBAN.
-     *
      * @param array<string, mixed> $data
      */
     private static function applyBusiness(ShopSettings $settings, array $data): void
@@ -158,7 +153,7 @@ final readonly class ShopSettingsDataMapper
     }
 
     /**
-     * An EU VAT number in the format of the state that issued it; elsewhere any number as the tax office writes it.
+     * Elsewhere any number as the tax office writes it.
      *
      * @param array<string, mixed> $data
      */
@@ -195,7 +190,7 @@ final readonly class ShopSettingsDataMapper
             $settings->changeVatNumberCheck($data['checkVatNumbers'] === true);
         }
 
-        // No answer keeps it unanswered; the shop settings only ask it while the shop or a form sells abroad.
+        // No answer keeps it unanswered; it is only asked while the shop or a form sells abroad.
         if (($data['euThreshold'] ?? null) !== null) {
             $settings->changeEuThreshold(match ($data['euThreshold']) {
                 self::ABOVE_THRESHOLD => true,
@@ -210,7 +205,7 @@ final readonly class ShopSettingsDataMapper
     }
 
     /**
-     * Who buys and where; a missing answer keeps what is stored.
+     * A missing answer keeps what is stored.
      *
      * @param array<string, mixed> $data
      */
@@ -242,8 +237,6 @@ final readonly class ShopSettingsDataMapper
     }
 
     /**
-     * Where invoices go, where e-invoices are received and when they are due.
-     *
      * @param array<string, mixed> $data
      */
     private static function applyInvoicing(ShopSettings $settings, array $data): void

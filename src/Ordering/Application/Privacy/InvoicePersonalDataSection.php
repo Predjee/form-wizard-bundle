@@ -10,8 +10,6 @@ use Yiggle\Hive\Submission\Application\Privacy\PersonalDataSectionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * The invoices and credit notes of a submission in personal-data requests.
- *
  * @internal
  */
 final readonly class InvoicePersonalDataSection implements PersonalDataSectionInterface

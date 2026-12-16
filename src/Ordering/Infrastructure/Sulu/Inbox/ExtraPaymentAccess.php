@@ -11,8 +11,7 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Who may send an extra payment back: the same rights as a refund, view on the submissions and edit on the payments
- * of the form.
+ * The same rights as a refund.
  *
  * @internal
  */

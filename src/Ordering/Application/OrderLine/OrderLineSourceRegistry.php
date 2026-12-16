@@ -14,9 +14,8 @@ use Symfony\Contracts\Service\ServiceProviderInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * The checked lines the order line sources of a form's kind add to its order. A source that fails, returns something
- * else than {@see SourceLine}s or a line in another currency adds nothing, so a misbehaving cart cannot reach an
- * order.
+ * A source that fails, returns something other than {@see SourceLine}s or a line in another currency adds nothing, so a
+ * misbehaving cart cannot reach an order.
  *
  * @internal
  */
@@ -42,17 +41,12 @@ final class OrderLineSourceRegistry implements ResetInterface
     ) {
     }
 
-    /**
-     * Whether a source adds lines to the orders of forms of this kind.
-     */
     public function servesKind(string $kind): bool
     {
         return array_any($this->kinds, fn (string $sourceKind, $key): bool => $sourceKind === $kind && $this->sources->has($key));
     }
 
     /**
-     * Lines by source key, for a form whose order is in the currency.
-     *
      * @return array<string, list<SourceLine>>
      */
     public function linesFor(FormInterface $form, string $currency): array
@@ -102,7 +96,7 @@ final class OrderLineSourceRegistry implements ResetInterface
         }
 
         foreach ($lines as $line) {
-            // The interface promises SourceLines, but a source is host code and PHP does not check list contents.
+            // A source is host code and PHP does not check list contents.
             if (! $line instanceof SourceLine || ($line->currency !== null && $line->currency !== $currency)) {
                 $this->logger->error('Order line source "{source}" returned a line that is not a SourceLine or in another currency than {currency}; it adds no lines to the order.', [
                     'source' => $key,

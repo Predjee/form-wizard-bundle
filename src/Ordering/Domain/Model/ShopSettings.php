@@ -13,8 +13,7 @@ use Yiggle\Hive\Tax\Domain\Model\NonEuVatCountry;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 
 /**
- * Who sells: business details, VAT status, who buys from where, and the invoice number format, one record per
- * installation.
+ * One record per installation.
  *
  * @internal
  */
@@ -149,7 +148,7 @@ final class ShopSettings
     }
 
     /**
-     * The country with, where its taxes differ per state or province, the ISO 3166-2 subdivision.
+     * With the ISO 3166-2 subdivision where its taxes differ per state or province.
      */
     public function getJurisdiction(): TaxJurisdiction
     {
@@ -159,8 +158,8 @@ final class ShopSettings
     }
 
     /**
-     * Where the seller is established and their tax number change together: a number belongs to the state that issued
-     * it. The caller checks the number's format for that state.
+     * Country and tax number change together: a number belongs to the state that issued it. The caller checks its
+     * format.
      */
     public function changeCountry(TaxJurisdiction $home, ?string $taxNumber): void
     {
@@ -212,7 +211,7 @@ final class ShopSettings
     }
 
     /**
-     * The Peppol address the seller gave; null when it is derived from the registration numbers.
+     * Null when it is derived from the registration numbers.
      */
     public function getGivenElectronicAddress(): ?ElectronicAddress
     {
@@ -220,7 +219,7 @@ final class ShopSettings
     }
 
     /**
-     * Where the seller receives e-invoices: the address they gave, else the one their registration number implies.
+     * The address given, else the one the registration number implies.
      */
     public function getElectronicAddress(): ?ElectronicAddress
     {
@@ -258,7 +257,7 @@ final class ShopSettings
     }
 
     /**
-     * Whether customers' VAT numbers are checked with VIES before they are reverse-charged.
+     * With VIES, before they are reverse-charged.
      */
     public function checksVatNumbers(): bool
     {
@@ -271,7 +270,7 @@ final class ShopSettings
     }
 
     /**
-     * Who buys, unless a form says otherwise.
+     * Unless a form says otherwise.
      */
     public function getBuyers(): Buyers
     {
@@ -279,7 +278,7 @@ final class ShopSettings
     }
 
     /**
-     * Where the customers live, unless a form says otherwise.
+     * Unless a form says otherwise.
      */
     public function getSalesRegion(): SalesRegion
     {
@@ -293,8 +292,8 @@ final class ShopSettings
     }
 
     /**
-     * The seller's answer to the EU threshold: above EUR 10,000 a year in goods sent and digital services
-     * to consumers in other EU countries, or registered for OSS.
+     * Above EUR 10,000 a year in goods sent and digital services to consumers in other EU countries, or registered for
+     * OSS.
      */
     public function isAboveEuThreshold(): bool
     {
@@ -302,7 +301,7 @@ final class ShopSettings
     }
 
     /**
-     * Whether the administrator answered the threshold question; until then the shop counts as below it.
+     * Until then the shop counts as below it.
      */
     public function hasAnsweredEuThreshold(): bool
     {
@@ -315,7 +314,7 @@ final class ShopSettings
     }
 
     /**
-     * The countries outside the EU where the seller is registered for VAT and charges it to their consumers.
+     * Where the seller charges VAT to their consumers.
      *
      * @return list<string>
      */
@@ -358,7 +357,7 @@ final class ShopSettings
     }
 
     /**
-     * Every stored value by setting name, to compare before and after a change.
+     * To compare before and after a change.
      *
      * @return array<string, string|int|bool|null>
      */

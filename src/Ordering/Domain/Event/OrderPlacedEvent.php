@@ -7,8 +7,7 @@ namespace Yiggle\Hive\Ordering\Domain\Event;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 
 /**
- * A submission with prices was placed and its order stored. Dispatched synchronously once per order, after the
- * submission's created event.
+ * Dispatched synchronously once per order, after the submission's created event.
  *
  * @api
  */

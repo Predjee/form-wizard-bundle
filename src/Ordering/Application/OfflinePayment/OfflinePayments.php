@@ -19,9 +19,8 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
- * Money paid in cash or by transfer, recorded by an editor once it came in. Only an order of a form paid outside the
- * site that never had an online payment qualifies; the order is stored before `OrderPaidEvent`, so an invoice follows
- * as it does for an online payment.
+ * Only an order of a form paid outside the site that never had an online payment qualifies; the order is stored before
+ * `OrderPaidEvent`, so an invoice follows as for an online payment.
  *
  * @internal
  */
@@ -39,7 +38,7 @@ final readonly class OfflinePayments
     }
 
     /**
-     * Whether the order is paid outside the site, so only an editor can say the money came in.
+     * Then only an editor can say the money came in.
      */
     public function isOffline(OrderInterface $order): bool
     {

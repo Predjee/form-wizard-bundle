@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Application\Admin\Shop;
 
 /**
- * A shop setting the admin cannot store; the message is an `admin` translation key, the property the setting.
+ * The message is an `admin` translation key, the property the setting.
  *
  * @internal
  */

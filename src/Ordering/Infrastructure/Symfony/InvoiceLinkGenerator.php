@@ -12,8 +12,8 @@ use Yiggle\Hive\Ordering\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Submission\Application\Security\UrlOrigin;
 
 /**
- * The signature covers the invoice and its order, so a link opens that one document only, and it expires. Mails are
- * sent from a worker without a request, so the host comes from the page the form was filled in on.
+ * The signature covers the invoice and its order, so a link opens that one document only. Mails are sent from a worker
+ * without a request, so the host comes from the page the form was filled in on.
  *
  * @internal
  */

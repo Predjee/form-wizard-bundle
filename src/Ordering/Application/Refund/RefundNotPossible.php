@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Application\Refund;
 
 /**
- * A refund the bundle refuses or the provider could not make. The reason is a translation key under
- * `yiggle_hive.commerce.refund.errors` in the `admin` domain.
+ * The reason is a translation key under `yiggle_hive.commerce.refund.errors` in the `admin` domain.
  *
  * @internal
  */

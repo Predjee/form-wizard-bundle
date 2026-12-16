@@ -14,7 +14,7 @@ use Yiggle\Hive\Submission\Application\Export\SubmissionExportColumnsInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * The day the money of an order came in, for a form paid in cash or by transfer; empty while it has not.
+ * Empty while it has not come in.
  *
  * @internal
  */

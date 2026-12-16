@@ -13,8 +13,8 @@ use Yiggle\Hive\Ordering\Domain\Event\ExtraPaymentReceivedEvent;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
 
 /**
- * Sends the organisation's mail again for each extra payment, once per payment, so someone sends the money back.
- * A mail that cannot go out never fails the payment that is being followed; the inbox still flags it.
+ * Once per payment, so someone sends the money back. A mail that cannot go out never fails the payment being followed;
+ * the inbox still flags it.
  *
  * @internal
  */

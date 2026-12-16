@@ -9,8 +9,8 @@ use Doctrine\DBAL\Exception\DeadlockException;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 
 /**
- * Gap-free numbers per series and year in `hive_invoice_sequences`. Raising the counter takes the row lock first, so
- * a second transaction waits until the first commits or rolls back; a rollback gives the number back.
+ * Raising the counter takes the row lock first, so a second transaction waits until the first commits or rolls back; a
+ * rollback gives the number back.
  *
  * @internal
  */
@@ -24,8 +24,8 @@ final readonly class InvoiceNumberSequence
     }
 
     /**
-     * Creates the row of a new series or year; run it before the transaction that takes a number. Requests that
-     * create the same row at the same moment may collide; the row exists afterwards either way.
+     * Run it before the transaction that takes a number. Requests that create the same row at the same moment may
+     * collide; the row exists afterwards either way.
      */
     public function prepare(string $series, int $year): void
     {
@@ -41,13 +41,13 @@ final readonly class InvoiceNumberSequence
 
                 return;
             } catch (UniqueConstraintViolationException|DeadlockException) {
-                // Another request created the row first; the next check finds it.
+                // Another request created the row first.
             }
         }
     }
 
     /**
-     * Must run inside the transaction that stores the document numbered with it.
+     * Inside the transaction that stores the document numbered with it.
      */
     public function next(string $series, int $year): int
     {

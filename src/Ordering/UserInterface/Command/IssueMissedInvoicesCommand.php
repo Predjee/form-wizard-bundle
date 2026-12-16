@@ -12,7 +12,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Yiggle\Hive\Ordering\Application\Invoice\MissedInvoices;
 
 /**
- * Issues the invoices that paid orders missed now, after the cause is fixed or to see what is still missing.
+ * After the cause is fixed, or to see what is still missing.
  *
  * @internal
  */

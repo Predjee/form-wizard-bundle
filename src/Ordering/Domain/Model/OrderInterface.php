@@ -10,8 +10,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
 
 /**
- * An order as hosts read it. Its changes are the bundle's own; only the
- * bundle implements this interface, so a minor release may add methods.
+ * Only the bundle implements this interface, so a minor release may add methods.
  *
  * @api
  * @use-only
@@ -43,13 +42,10 @@ interface OrderInterface
     public function getCancelledAt(): ?\DateTimeImmutable;
 
     /**
-     * When the order last moved to partially refunded or refunded.
+     * When it last moved to partially refunded or refunded.
      */
     public function getRefundedAt(): ?\DateTimeImmutable;
 
-    /**
-     * When the customer's bank took the payment back.
-     */
     public function getChargedBackAt(): ?\DateTimeImmutable;
 
     /**
@@ -58,7 +54,7 @@ interface OrderInterface
     public function getLines(): array;
 
     /**
-     * Whether this attempt's money is the money the order keeps: the attempt that paid it.
+     * The attempt that paid it.
      */
     public function keeps(SubmissionPaymentInterface $payment): bool;
 }

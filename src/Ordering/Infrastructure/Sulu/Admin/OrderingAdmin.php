@@ -20,8 +20,7 @@ use Yiggle\Hive\Ordering\Application\Admin\OrderingActivity;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 
 /**
- * The shop settings as a menu item under Yiggle Hive, guarded by the shop settings permission. Only registered
- * with commerce enabled.
+ * Only registered with commerce enabled.
  *
  * @internal
  */
@@ -35,7 +34,7 @@ final class OrderingAdmin extends Admin
     ) {
     }
 
-    // After the form admin, which adds the Yiggle Hive navigation item and the form views.
+    // The form admin adds the Yiggle Hive navigation item and the form views.
     #[\Override]
     public static function getPriority(): int
     {

@@ -10,8 +10,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Domain\Model\BillingDetails;
 
 /**
- * Reads the billing details an invoice is made out to from the answers of the fields with a role. Only a business
- * buyer's reference is kept: a consumer has none to give.
+ * Only a business buyer's reference is kept: a consumer has none to give.
  *
  * @internal
  */

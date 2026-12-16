@@ -8,11 +8,9 @@ use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Shared\Domain\Money\Money;
 
 /**
- * A refund as hosts read it. Its changes are the bundle's own; only the
- * bundle implements this interface, so a minor release may add methods.
+ * Only the bundle implements this interface, so a minor release may add methods.
  *
  * @phpstan-type RefundLine array{line: int, quantity: int, grossMinor: int, taxMinor: int}
- *
  * @api
  * @use-only
  */
@@ -25,19 +23,19 @@ interface RefundInterface
     public function getPayment(): SubmissionPaymentInterface;
 
     /**
-     * The refund's number within its order: 1 for the first refund, 2 for the second.
+     * 1 for the first refund, 2 for the second.
      */
     public function getSequence(): int;
 
     public function getIdempotencyKey(): string;
 
     /**
-     * Whether the refund was made at the payment provider itself, outside the admin.
+     * Made at the payment provider itself, outside the admin.
      */
     public function isMadeAtProvider(): bool;
 
     /**
-     * Whether the refund sends back a payment the order does not keep, instead of some of the order's lines.
+     * It sends back a payment the order does not keep, instead of order lines.
      */
     public function isOfExtraPayment(): bool;
 
@@ -46,14 +44,14 @@ interface RefundInterface
     public function getAmountMinor(): int;
 
     /**
-     * The refunded quantity and amounts per order line id.
+     * Per order line id.
      *
      * @return list<RefundLine>
      */
     public function getLines(): array;
 
     /**
-     * The refunded quantity per order line id.
+     * Per order line id.
      *
      * @return array<int, int>
      */

@@ -14,8 +14,8 @@ use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
- * The caller has checked the permissions and the access to the form. A second message for a paid order changes
- * nothing and logs no second activity.
+ * The caller checked the permissions and the access to the form. A second message for a paid order changes nothing and
+ * logs no second activity.
  *
  * @internal
  */

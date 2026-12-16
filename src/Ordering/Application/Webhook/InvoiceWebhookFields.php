@@ -10,7 +10,7 @@ use Yiggle\Hive\Ordering\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * `submission.invoiceNumber` and `submission.creditNoteNumber`: the latest of each, null when none was issued.
+ * The latest of each; null when none was issued.
  *
  * @internal
  */

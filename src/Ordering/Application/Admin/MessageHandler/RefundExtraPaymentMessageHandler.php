@@ -18,8 +18,8 @@ use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
- * Sends an extra payment back from the admin. The caller has checked the payment permission and the access to the
- * form; a repeated message with the same key returns the refund already made and logs no second activity.
+ * The caller checked the payment permission and the access to the form; a repeated message with the same key returns
+ * the refund already made and logs no second activity.
  *
  * @internal
  */

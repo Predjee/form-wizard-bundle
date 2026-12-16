@@ -7,8 +7,6 @@ namespace Yiggle\Hive\Ordering\Infrastructure\Sulu\Activity;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 
 /**
- * A save of the shop settings; the payload keeps the old and new value of every changed setting.
- *
  * @internal
  */
 final class ShopSettingsModifiedActivityEvent extends OrderingActivityEvent

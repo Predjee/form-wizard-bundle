@@ -11,8 +11,7 @@ use Yiggle\Hive\Tax\Domain\Model\TaxRateEntry;
 use Yiggle\Hive\Tax\Domain\Model\TaxRatePercentage;
 
 /**
- * An admin change to the shop settings, a refund or a payment received by hand for the activity log. Carries the id and title instead of the
- * entity, so the entry outlives what it describes.
+ * Carries id and title instead of the entity, so the entry outlives what it describes.
  *
  * @internal
  */
@@ -34,7 +33,7 @@ final readonly class OrderingActivity
     }
 
     /**
-     * Logged on the submission, titled with its form, like the other changes to a submission.
+     * Titled with its form, like the other changes to a submission.
      */
     public static function refunded(RefundInterface $refund): self
     {
@@ -79,7 +78,7 @@ final readonly class OrderingActivity
     }
 
     /**
-     * Logged as a change of the shop settings: the entry as the old value when removed, as the new one when added.
+     * The entry is the old value when removed, the new one when added.
      */
     public static function taxRateAdded(?ShopSettings $settings, TaxRateEntry $entry): self
     {

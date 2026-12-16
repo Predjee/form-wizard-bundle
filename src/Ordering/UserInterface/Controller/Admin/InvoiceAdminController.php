@@ -19,7 +19,7 @@ use Yiggle\Hive\Ordering\UserInterface\Http\InvoiceResponse;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
- * Downloads an invoice or credit note from the inbox, for editors who may view the submissions of its form.
+ * For editors who may view the submissions of its form.
  *
  * @internal
  */

@@ -10,7 +10,7 @@ use Yiggle\Hive\Ordering\Application\Admin\OrderingActivityLogInterface;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingActivityType;
 
 /**
- * Collects the activity as a Sulu domain event; Sulu dispatches it to the activity log after the flush.
+ * Sulu dispatches it to the activity log after the flush.
  *
  * @internal
  */

@@ -16,8 +16,7 @@ use Yiggle\Hive\Ordering\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Ordering\UserInterface\Http\InvoiceResponse;
 
 /**
- * The customer's invoice behind the signed link from their mail. A link that is changed, expired, or names another
- * order is not found, so nobody learns which invoices exist.
+ * A link that is changed, expired or names another order is not found, so nobody learns which invoices exist.
  *
  * @internal
  */

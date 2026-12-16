@@ -17,8 +17,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
 
 /**
- * The money side of one placed submission: the lines the customer agreed to, stored once and never
- * recalculated. The order follows the payment; the submission's own status stays independent.
+ * Stored once and never recalculated. The order follows the payment; the submission's own status stays independent.
  *
  * @internal
  */
@@ -103,7 +102,7 @@ final class Order implements OrderInterface
     }
 
     /**
-     * The bundle's Order behind the interface it hands out; only the bundle implements the interface.
+     * Only the bundle implements the interface.
      */
     public static function of(OrderInterface $order): self
     {
@@ -120,17 +119,11 @@ final class Order implements OrderInterface
         return $this->submission;
     }
 
-    /**
-     * The customer's country and business details the VAT of the lines was decided on.
-     */
     public function getCustomer(): CustomerTaxProfile
     {
         return $this->customer;
     }
 
-    /**
-     * The name, address and reference the invoice is made out to.
-     */
     public function getBilling(): BillingDetails
     {
         return $this->billing;
@@ -141,9 +134,6 @@ final class Order implements OrderInterface
         return $this->currency;
     }
 
-    /**
-     * The sum of the lines' gross amounts.
-     */
     public function getTotal(): Money
     {
         return new Money($this->totalMinor, $this->currency);
@@ -169,9 +159,6 @@ final class Order implements OrderInterface
         return $this->cancelledAt;
     }
 
-    /**
-     * When the order last moved to partially refunded or refunded.
-     */
     public function getRefundedAt(): ?\DateTimeImmutable
     {
         return $this->refundedAt;
@@ -191,7 +178,7 @@ final class Order implements OrderInterface
     }
 
     /**
-     * Whether the order was paid on a form that sends invoices, so it is owed one even while it cannot be issued yet.
+     * Owed even while it cannot be issued yet.
      */
     public function owesInvoice(): bool
     {
@@ -199,10 +186,7 @@ final class Order implements OrderInterface
     }
 
     /**
-     * Records that the payment of this order is owed an invoice, before it is issued.
-     *
      * @return bool whether this changed the order
-     *
      * @internal driven by the bundle's invoicing
      */
     public function oweInvoice(): bool
@@ -218,22 +202,17 @@ final class Order implements OrderInterface
         return true;
     }
 
-    /**
-     * Whether this attempt's money is the money the order keeps: the attempt that paid it.
-     */
     public function keeps(SubmissionPaymentInterface $payment): bool
     {
         return $this->paidByPaymentId !== null && $this->paidByPaymentId === $payment->getId();
     }
 
     /**
-     * A completed attempt pays the order, also after an earlier attempt cancelled it: the customer may retry. It does
-     * not pay an order that is paid already or whose registration was cancelled; that money is extra and the order
-     * does not keep it. A failed, expired or cancelled latest attempt cancels an order that is not paid. A chargeback
-     * of the kept payment ends the order, also a partially or fully refunded one.
+     * A completed attempt pays the order, also after an earlier attempt cancelled it. It does not pay an order that is
+     * paid already or whose registration was cancelled: that money is extra. A failed, expired or cancelled latest
+     * attempt cancels an unpaid order. A chargeback of the kept payment ends the order, also a refunded one.
      *
      * @return bool whether the state changed
-     *
      * @internal driven by the bundle's payment processing
      */
     public function followPayment(SubmissionPaymentInterface $payment, bool $latestAttempt, \DateTimeImmutable $at): bool
@@ -268,8 +247,7 @@ final class Order implements OrderInterface
     }
 
     /**
-     * Whether money paid outside the site can be received on this day: not before the day the order was placed and
-     * not after today.
+     * Not before the day the order was placed and not after today.
      */
     public function canReceivePaymentOn(\DateTimeImmutable $day, \DateTimeImmutable $now): bool
     {
@@ -279,11 +257,9 @@ final class Order implements OrderInterface
     }
 
     /**
-     * Money paid in cash or by transfer, as an editor received it, pays a placed order. Today keeps the current time;
-     * an earlier day never puts the payment before the order.
+     * Today keeps the current time; an earlier day never puts the payment before the order.
      *
      * @return bool whether the state changed; false when the order is paid already
-     *
      * @internal driven by the bundle's offline payments
      */
     public function receivePayment(\DateTimeImmutable $day, \DateTimeImmutable $now): bool
@@ -307,10 +283,9 @@ final class Order implements OrderInterface
     }
 
     /**
-     * Takes back a payment received by hand, for an order that was marked as paid by mistake.
+     * For an order marked as paid by mistake.
      *
      * @return bool whether the state changed; false when the order is not paid
-     *
      * @internal driven by the bundle's offline payments
      */
     public function undoReceivedPayment(): bool
@@ -330,10 +305,7 @@ final class Order implements OrderInterface
     }
 
     /**
-     * A paid order is partially refunded once some of its money went back, and refunded once all of it did.
-     *
      * @return bool whether the state changed
-     *
      * @internal driven by the bundle's refund service
      */
     public function followRefunds(int $refundedMinor, \DateTimeImmutable $at): bool

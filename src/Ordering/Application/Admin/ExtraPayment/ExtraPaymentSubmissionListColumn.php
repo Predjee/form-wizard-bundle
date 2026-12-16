@@ -8,8 +8,6 @@ use Yiggle\Hive\Ordering\Application\ExtraPayment\ExtraPaymentsInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionListColumnInterface;
 
 /**
- * Marks a registration that holds money its order does not keep, so the inbox can flag it.
- *
  * @internal
  */
 final readonly class ExtraPaymentSubmissionListColumn implements SubmissionListColumnInterface

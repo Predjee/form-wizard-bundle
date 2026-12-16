@@ -7,10 +7,6 @@ namespace Yiggle\Hive\Ordering\Application\Admin\Shop;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
- * One thing in the shop settings an administrator should look at: missing business details, a category without a
- * rate, a bundled rate they override, a bundled rate change coming soon, VAT numbers of EU businesses checked for their format only,
- * or differences with the official rates.
- *
  * @internal
  */
 final readonly class ShopSetupIssue
@@ -53,9 +49,6 @@ final readonly class ShopSetupIssue
         return new self(self::MISSING_DETAILS, $settings);
     }
 
-    /**
-     * The administrator's rate applies where the bundled rate in force says otherwise.
-     */
     public static function rateMissing(TaxCategory $category): self
     {
         return new self(self::RATE_MISSING, category: $category);
@@ -66,9 +59,6 @@ final readonly class ShopSetupIssue
         return new self(self::RATE_OVERRIDDEN, category: $category, rate: $yours, otherRate: $bundled);
     }
 
-    /**
-     * The administrator's rate replaces a bundled change that has not taken effect yet.
-     */
     public static function rateChangeOverridden(TaxCategory $category, string $yours, string $bundled, \DateTimeImmutable $since): self
     {
         return new self(self::RATE_CHANGE_OVERRIDDEN, category: $category, rate: $yours, otherRate: $bundled, date: $since);
@@ -84,18 +74,11 @@ final readonly class ShopSetupIssue
         return new self(self::VAT_NUMBERS_UNCHECKED);
     }
 
-    /**
-     * The form sells goods sent or something digital, and the shop settings do not say yet whether the seller is
-     * above the EU threshold.
-     */
     public static function euThresholdUnanswered(): self
     {
         return new self(self::EU_THRESHOLD_UNANSWERED);
     }
 
-    /**
-     * The weekly check found differences with the official rates; the shop settings list them.
-     */
     public static function officialRatesDiffer(int $count): self
     {
         return new self(self::OFFICIAL_RATES_DIFFER, count: $count);

@@ -14,7 +14,7 @@ use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
- * The caller has checked the permissions and the access to the form.
+ * The caller checked the permissions and the access to the form.
  *
  * @internal
  */

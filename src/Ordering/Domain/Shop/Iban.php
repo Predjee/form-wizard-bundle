@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Domain\Shop;
 
 /**
- * An international bank account number with a valid ISO 13616 check (mod 97), stored without spaces.
+ * Stored without spaces.
  *
  * @internal
  */
@@ -26,9 +26,6 @@ final readonly class Iban
         return new self($iban);
     }
 
-    /**
-     * In groups of four, the way it is printed on an invoice.
-     */
     public function formatted(): string
     {
         return implode(' ', str_split($this->value, 4));

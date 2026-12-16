@@ -8,8 +8,6 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
- * Why the order does not keep a payment, as the inbox names it.
- *
  * @internal
  */
 enum ExtraPaymentKind: string

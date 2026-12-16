@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Domain\Shop;
 
 /**
- * How invoice numbers look: an optional prefix, optionally the year, and a running number padded to a fixed width
- * (`2027-00001`, `INV-00042`). The same rule exists in `assets/admin/commerce/invoiceNumber.js` for the live
- * preview.
+ * `2027-00001`, `INV-00042`. The same rule exists in `assets/admin/commerce/invoiceNumber.js` for the live preview.
  *
  * @internal
  */

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Application\Admin\Shop;
 
 /**
- * Tells the shop's invoice address that a setting where money goes changed, so a change nobody made is noticed.
+ * So a change nobody made is noticed.
  *
  * @internal
  */

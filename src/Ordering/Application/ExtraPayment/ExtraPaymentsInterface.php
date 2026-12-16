@@ -7,8 +7,7 @@ namespace Yiggle\Hive\Ordering\Application\ExtraPayment;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 
 /**
- * Completed payments an order does not keep and that were not sent back yet: paid a second time, or paid after the
- * registration was cancelled.
+ * Paid a second time, or paid after the registration was cancelled.
  *
  * @internal
  */

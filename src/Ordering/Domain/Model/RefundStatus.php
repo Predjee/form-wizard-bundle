@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Domain\Model;
 
 /**
- * Where a refund stands at the payment provider. A pending refund still counts against what is left to refund, so
- * the same money is never sent back twice.
+ * A pending refund still counts against what is left to refund, so the same money is never sent back twice.
  *
  * @api
  */

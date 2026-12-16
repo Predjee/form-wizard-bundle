@@ -25,9 +25,8 @@ use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 
 /**
- * Issues the invoice of a paid order and the credit note of a refund, each once: asking again returns the document
- * already issued, so a repeated webhook issues nothing new. An order paid on a form that sends invoices is marked as
- * owed one first, so an invoice that cannot be issued yet is issued later.
+ * Each once: asking again returns the document already issued, so a repeated webhook issues nothing new. An order paid
+ * on a form that sends invoices is first marked as owed one, so an invoice that cannot be issued yet is issued later.
  *
  * @internal
  */
@@ -44,7 +43,7 @@ final readonly class InvoiceIssuer
     }
 
     /**
-     * Whether paying an order of the form issues an invoice: the form sends one and the business details are complete.
+     * The form sends one and the business details are complete.
      */
     public function invoicesOnPayment(FormInterface $form): bool
     {
@@ -53,8 +52,6 @@ final readonly class InvoiceIssuer
     }
 
     /**
-     * Records that the paid order is owed an invoice when its form sends one, then issues it.
-     *
      * @return InvoiceInterface|null null when the order is not paid, its form sends no invoice or the business details are
      *                      incomplete
      */
@@ -75,7 +72,7 @@ final readonly class InvoiceIssuer
     }
 
     /**
-     * Issues the invoice an order was owed when it was paid but did not get, dated today, whatever its form sends now.
+     * Dated today, whatever its form sends now.
      *
      * @return InvoiceInterface|null null when the order is owed no invoice, its money was charged back or the business
      *                      details are incomplete
@@ -90,7 +87,7 @@ final readonly class InvoiceIssuer
     }
 
     /**
-     * Credits the whole invoice, or only the refund's lines when the refund sent back part of the order.
+     * Only the refund's lines when the refund sent back part of the order.
      *
      * @return InvoiceInterface|null null when the order has no invoice to credit or the business details are incomplete
      */
@@ -146,7 +143,7 @@ final readonly class InvoiceIssuer
     }
 
     /**
-     * Invoices and credit notes share one series, so no two documents ever carry the same number.
+     * So no two documents ever carry the same number.
      *
      * @param \Closure(string, \DateTimeImmutable): InvoiceInterface $create
      */

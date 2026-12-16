@@ -7,14 +7,12 @@ namespace Yiggle\Hive\Ordering\Application\Refund;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
-use Yiggle\Hive\Ordering\Domain\Model\Refund;
 use Yiggle\Hive\Ordering\Domain\Model\RefundInterface;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Ordering\Domain\Repository\RefundRepositoryInterface;
 
 /**
- * The items of an order as the editor sees them in the refund dialog and the inbox pane: one row per receipt line
- * (its position), however many order lines its VAT split stored, with what is refunded and what is left of it.
+ * One row per receipt line (its position), however many order lines its VAT split stored.
  *
  * @phpstan-type RefundRow array{
  *     position: int,
@@ -25,7 +23,6 @@ use Yiggle\Hive\Ordering\Domain\Repository\RefundRepositoryInterface;
  *     left: int,
  *     lineIds: list<int>,
  * }
- *
  * @internal
  */
 final readonly class RefundableLines
@@ -66,8 +63,7 @@ final readonly class RefundableLines
     }
 
     /**
-     * What the order's refunds sent back, and what is still on its way to the customer (an extra payment too), in minor
-     * units.
+     * Including what is still on its way to the customer (an extra payment too), in minor units.
      *
      * @return array{refunded: int, pending: int}
      */
@@ -89,12 +85,8 @@ final readonly class RefundableLines
     }
 
     /**
-     * Turns a quantity per row position into the quantity per order line id that the refund service takes.
-     *
      * @param array<int, int> $perPosition
-     *
      * @return array<int, int>
-     *
      * @throws RefundNotPossible when a position is not an item of the order
      */
     public function selection(OrderInterface $order, array $perPosition): array

@@ -22,15 +22,14 @@ interface RefundRepositoryInterface
     public function hasRefunded(SubmissionInterface $submission): bool;
 
     /**
-     * Returns the order's refund with this idempotency key, or stores the one `$create` builds. Both run while the
-     * order is locked, so two requests at the same moment never refund the same money twice.
+     * Both run while the order is locked, so two requests at the same moment never refund the same money twice.
      *
      * @param \Closure(list<RefundInterface>): Refund $create receives the order's earlier refunds, oldest first
      */
     public function reserve(OrderInterface $order, string $idempotencyKey, \Closure $create): RefundInterface;
 
     /**
-     * Stores the refund's new status together with the order's state.
+     * Together with the order's state.
      */
     public function save(RefundInterface $refund): void;
 }

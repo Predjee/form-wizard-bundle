@@ -18,9 +18,8 @@ use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 
 /**
- * Stores the shop settings, logs every changed value and alerts the invoice address when a setting where money goes
- * changed. Both the old and the new invoice address get that alert, so moving it is noticed. Completing the business
- * details is announced, so the invoices missed while one was lacking are issued.
+ * Both the old and the new invoice address get the alert, so moving it is noticed. Completing the business details is
+ * announced, so the invoices missed meanwhile are issued.
  *
  * @internal
  */
@@ -28,7 +27,7 @@ use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 final readonly class ModifyShopSettingsMessageHandler
 {
     /**
-     * Bank account, VAT number, VAT status, the VAT number check, the EU threshold, VAT registrations outside the EU and the address the alerts go to.
+     * Settings where money goes: a change of one alerts the invoice address.
      */
     private const array SENSITIVE = ['iban', 'taxNumber', 'chargesTax', 'checkVatNumbers', 'aboveEuThreshold', 'vatRegistrationsOutsideEu', 'invoiceEmail'];
 

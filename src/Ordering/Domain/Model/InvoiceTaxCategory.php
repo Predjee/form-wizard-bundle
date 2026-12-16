@@ -9,8 +9,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 
 /**
- * The VAT category code an e-invoice gives a line (EN 16931 BT-151, UNCL 5305), with the exemption reason code
- * (BT-121, VATEX) every category without VAT needs.
+ * EN 16931 BT-151 (UNCL 5305), with the exemption reason code (BT-121, VATEX) every category without VAT needs.
  *
  * @internal
  */
@@ -36,7 +35,7 @@ enum InvoiceTaxCategory: string
     }
 
     /**
-     * Null where no code applies, and for an exemption, whose article the bundle does not know.
+     * Also null for an exemption, whose article the bundle does not know.
      */
     public function exemptionReasonCode(): ?string
     {

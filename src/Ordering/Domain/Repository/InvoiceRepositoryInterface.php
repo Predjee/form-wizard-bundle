@@ -8,8 +8,6 @@ use Yiggle\Hive\Ordering\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 
 /**
- * Issued invoices and credit notes.
- *
  * @internal
  */
 interface InvoiceRepositoryInterface
@@ -32,8 +30,7 @@ interface InvoiceRepositoryInterface
     public function existForForm(string $formUuid): bool;
 
     /**
-     * Takes the next number of a series and stores the document `$create` builds with it, in one transaction: a
-     * failure gives the number back, so numbers never repeat or skip.
+     * In one transaction: a failure gives the number back, so numbers never repeat or skip.
      *
      * @param \Closure(int): InvoiceInterface $create receives the sequence number
      */

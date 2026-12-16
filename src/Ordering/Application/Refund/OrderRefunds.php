@@ -24,9 +24,9 @@ use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
 
 /**
- * Refunds orders at their payment provider. The amount always comes from the order lines (RefundCalculator); a
- * refund is reserved under the order lock before the provider is called, so parallel requests never send the same
- * money back twice, and the idempotency key makes a repeated request return the refund it already made.
+ * The amount always comes from the order lines. A refund is reserved under the order lock before the provider is
+ * called, so parallel requests never send the same money back twice; the idempotency key makes a repeated request
+ * return the refund it already made.
  *
  * @internal
  */
@@ -45,8 +45,7 @@ final readonly class OrderRefunds
     }
 
     /**
-     * Whether money of the order can be sent back from the admin: it is paid, something is left and its payment
-     * provider can refund.
+     * It is paid, something is left and its payment provider can refund.
      */
     public function canRefund(OrderInterface $order): bool
     {
@@ -59,10 +58,9 @@ final readonly class OrderRefunds
     }
 
     /**
-     * What refunding the selection would send back, without refunding anything.
+     * Refunds nothing.
      *
      * @param array<int, int>|null $selection quantity per order line id; null for everything that is left
-     *
      * @throws RefundNotPossible
      */
     public function preview(OrderInterface $order, ?array $selection): RefundPlan
@@ -89,17 +87,13 @@ final readonly class OrderRefunds
         return $refund;
     }
 
-    /**
-     * Whether the payment provider of this attempt can send money back.
-     */
     public function canSendBack(SubmissionPaymentInterface $payment): bool
     {
         return $this->refundingProvider($payment) !== null;
     }
 
     /**
-     * Sends back in full a payment the order does not keep. The order, its lines and the payment it keeps stay as
-     * they are.
+     * The order, its lines and the payment it keeps stay as they are.
      *
      * @throws RefundNotPossible
      */
@@ -128,7 +122,7 @@ final readonly class OrderRefunds
     }
 
     /**
-     * Asks the provider about the order's pending refunds, and sends again the ones it never received.
+     * Sends again the ones the provider never received.
      */
     public function sync(OrderInterface $order): void
     {
@@ -157,7 +151,7 @@ final readonly class OrderRefunds
     }
 
     /**
-     * Records a refund made at the payment provider itself, for the part the bundle does not know of yet.
+     * Only the part the bundle does not know of yet.
      *
      * @param int|null $refundedAtProviderMinor what the provider refunded of the payment in total; null for all of it
      */
@@ -208,8 +202,8 @@ final readonly class OrderRefunds
     }
 
     /**
-     * A provider that cannot be reached leaves the refund pending without a reference; sync() or the same request
-     * again sends it with the same idempotency key.
+     * A provider that cannot be reached leaves the refund pending without a reference; sync() or the same request again
+     * sends it with the same idempotency key.
      *
      * @throws RefundNotPossible
      */

@@ -14,7 +14,7 @@ use Yiggle\Hive\Submission\Application\Export\SubmissionExportColumnsInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Invoice and credit note numbers, only for forms that issued at least one invoice.
+ * Only for forms that issued at least one invoice.
  *
  * @internal
  */

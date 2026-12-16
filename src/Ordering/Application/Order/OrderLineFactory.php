@@ -10,9 +10,9 @@ use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
 
 /**
- * Turns a receipt into order lines without recalculating anything: every amount comes from the receipt, so the
- * order equals what the customer saw to the cent. A receipt line with VAT under several tax decisions (a discount)
- * becomes a line per decision, plus one for the part without VAT; all share the receipt line's position.
+ * Recalculates nothing, so the order equals what the customer saw to the cent. A receipt line under several tax
+ * decisions (a discount) becomes a line per decision plus one for the part without VAT, all at the receipt line's
+ * position.
  *
  * @internal
  */
@@ -75,8 +75,8 @@ final class OrderLineFactory
     }
 
     /**
-     * Spreads each discount line over the items under its tax decision, in proportion to their amounts; the last item of a
-     * decision takes the rounding rest, so the shares add up to the discount exactly.
+     * In proportion to the items under its tax decision; the last item takes the rounding rest, so the shares add up to
+     * the discount exactly.
      *
      * @param list<OrderLine> $lines
      */

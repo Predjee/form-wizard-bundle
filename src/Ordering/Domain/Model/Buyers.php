@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Domain\Model;
 
 /**
- * Who buys through a paying form: the answer to "Who buys?" in the shop settings, or a form's own.
- *
  * @api
  */
 enum Buyers: string

@@ -11,8 +11,7 @@ use Yiggle\Hive\Ordering\Domain\Repository\OrderStoreInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\RefundRepositoryInterface;
 
 /**
- * Issues the invoices that paid orders missed, each followed by the credit notes of the refunds made since, in the
- * order they were made. Running it again issues nothing twice.
+ * Each followed by the credit notes of the refunds made since, in order. Running it again issues nothing twice.
  *
  * @internal
  */

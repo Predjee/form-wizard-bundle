@@ -7,8 +7,8 @@ namespace Yiggle\Hive\Ordering\Domain\Model;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * The last number given out per series and year (0 when the number format has no year). Read and raised only inside
- * the transaction that stores the invoice, so numbers never repeat or skip.
+ * 0 as the year when the format has none. Raised only inside the transaction that stores the invoice, so numbers never
+ * repeat or skip.
  *
  * @internal
  */

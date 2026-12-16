@@ -17,8 +17,8 @@ use Yiggle\Hive\Ordering\Domain\Repository\RefundRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
- * Refunds from the admin. The caller has checked the payment permission and the access to the form; a repeated
- * message with the same key returns the refund already made and logs no second activity.
+ * The caller checked the payment permission and the access to the form; a repeated message with the same key returns
+ * the refund already made and logs no second activity.
  *
  * @internal
  */
@@ -45,7 +45,8 @@ final readonly class RefundOrderMessageHandler
             throw RefundNotPossible::because(RefundNotPossible::NOT_PAID);
         }
 
-        // A retry after the provider could not be reached sends the same refund: that is still the first time it is made.
+        // A retry after the provider could not be reached sends the same refund: that is still the first time it is
+        // made.
         $repeated = array_filter($this->refunds->forOrder($order), static fn (RefundInterface $refund): bool => $refund->getIdempotencyKey() === $message->idempotencyKey
             && ($refund->getProviderReference() !== null || $refund->getStatus()->isFinal())) !== [];
         $refund = $this->orderRefunds->refund($order, $message->quantities, $message->idempotencyKey, $message->releasePlaces);

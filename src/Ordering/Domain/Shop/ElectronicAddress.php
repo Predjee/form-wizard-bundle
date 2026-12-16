@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Domain\Shop;
 
 /**
- * Where a party receives e-invoices over Peppol: an ISO 6523 scheme code and the id within it, written as
- * `0106:12345678`.
+ * An ISO 6523 scheme code and the id within it: `0106:12345678`.
  *
  * @internal
  */
@@ -25,7 +24,7 @@ final readonly class ElectronicAddress
     }
 
     /**
-     * Reads `scheme:id`, as an accountant or Peppol access point gives it; null when it is not one.
+     * As an accountant or Peppol access point gives it.
      */
     public static function tryFrom(string $value): ?self
     {
@@ -38,8 +37,8 @@ final readonly class ElectronicAddress
     }
 
     /**
-     * The address a seller has without asking: the Dutch chamber of commerce number, or the Belgian enterprise number
-     * (also inside a Belgian VAT number). Null elsewhere.
+     * The Dutch chamber of commerce number, or the Belgian enterprise number (also inside a Belgian VAT number). Null
+     * elsewhere.
      */
     public static function derivedFor(string $country, ?string $chamberOfCommerceNumber, ?string $taxNumber): ?self
     {

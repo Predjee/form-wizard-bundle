@@ -173,7 +173,7 @@ final class ShopSettingsAdminController extends AbstractController
     }
 
     /**
-     * The settings with the section summaries; who may only view them gets every section read-only.
+     * Who may only view them gets every section read-only.
      *
      * @return array<string, mixed>
      */

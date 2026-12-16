@@ -10,7 +10,7 @@ use Yiggle\Hive\Ordering\Application\OrderLine\AsOrderLineSource;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 
 /**
- * Records the form kind of every order line source, so the registry only calls the sources of a form's kind.
+ * So the registry only calls the sources of a form's kind.
  *
  * @internal
  */

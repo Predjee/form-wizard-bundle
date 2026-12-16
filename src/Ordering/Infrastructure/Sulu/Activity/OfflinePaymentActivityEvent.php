@@ -7,8 +7,7 @@ namespace Yiggle\Hive\Ordering\Infrastructure\Sulu\Activity;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
- * An editor marked the payment of a submission as received, or took that back; logged on the submission, for
- * whoever may see its submissions.
+ * Logged on the submission, for whoever may see its submissions.
  *
  * @internal
  */

@@ -8,9 +8,8 @@ use Yiggle\Hive\Ordering\Domain\Model\OrderInterface;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 
 /**
- * A payment completed that the order does not keep: the order was paid already, or its registration was cancelled.
- * The money stays with the seller until an editor sends it back. Dispatched synchronously once per payment, after
- * the payment and its order are stored.
+ * The order was paid already, or its registration was cancelled; the money stays with the seller until an editor sends
+ * it back. Dispatched synchronously once per payment, after the payment and its order are stored.
  *
  * @api
  */

@@ -61,7 +61,7 @@ final readonly class RefundRepository implements RefundRepositoryInterface
     public function reserve(OrderInterface $order, string $idempotencyKey, \Closure $create): RefundInterface
     {
         return $this->em->wrapInTransaction(function () use ($order, $idempotencyKey, $create): RefundInterface {
-            // The order row lock makes a second request wait until the first has stored its refund.
+            // A second request waits until the first has stored its refund.
             $this->em->lock($order, LockMode::PESSIMISTIC_WRITE);
             $earlier = $this->forOrder($order);
             foreach ($earlier as $refund) {

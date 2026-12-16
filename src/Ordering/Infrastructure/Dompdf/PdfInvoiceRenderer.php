@@ -13,7 +13,7 @@ use Yiggle\Hive\Ordering\Domain\Model\InvoiceInterface;
 use Yiggle\Hive\Ordering\Infrastructure\Twig\HtmlInvoiceRenderer;
 
 /**
- * The HTML invoice printed to PDF with dompdf; active only when `dompdf/dompdf` is installed.
+ * Active only when `dompdf/dompdf` is installed.
  *
  * @internal
  */

@@ -18,9 +18,6 @@ use Yiggle\Hive\Tax\Infrastructure\Sulu\NonEuVatCountryValuesProvider;
 use Yiggle\Hive\Tax\Infrastructure\Sulu\SellerCountryValuesProvider;
 
 /**
- * The shop settings: business details, VAT status with the rates and who buys from where, and, while invoices are
- * on, invoice numbers, each a section with its summary on the settings document.
- *
  * @internal
  */
 final readonly class ShopSettingsForm implements AdminFormInterface
@@ -28,7 +25,7 @@ final readonly class ShopSettingsForm implements AdminFormInterface
     private const string LABEL = 'yiggle_hive.commerce.shop_settings.';
 
     /**
-     * The questions of the EU VAT regime only show while the saved seller sells under it.
+     * Only while the saved seller sells under it.
      */
     private const string EU_VAT = 'taxRegime == "eu_vat"';
 
@@ -84,7 +81,6 @@ final readonly class ShopSettingsForm implements AdminFormInterface
         $vat = $form->section(ShopSettingsSummaries::TAX)
             ->title(self::LABEL . 'tax.title')
             ->help(self::LABEL . 'tax.info');
-        // Drawn as a switch; the rates sit right below it while it is on.
         $vat->singleSelect('taxStatus', self::LABEL . 'tax.charges')->required()
             ->help(self::LABEL . 'tax.charges_info')
             ->defaultValue(ShopSettingsDataMapper::TAX_CHARGED)

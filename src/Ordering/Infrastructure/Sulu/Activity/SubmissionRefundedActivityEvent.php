@@ -7,8 +7,6 @@ namespace Yiggle\Hive\Ordering\Infrastructure\Sulu\Activity;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
- * Money of a submission was refunded from the admin; logged on the submission.
- *
  * @internal
  */
 final class SubmissionRefundedActivityEvent extends OrderingActivityEvent

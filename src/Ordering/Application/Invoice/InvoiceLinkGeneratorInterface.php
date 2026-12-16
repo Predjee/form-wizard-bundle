@@ -12,7 +12,7 @@ use Yiggle\Hive\Ordering\Domain\Model\InvoiceInterface;
 interface InvoiceLinkGeneratorInterface
 {
     /**
-     * Absolute, signed and expiring URL where the customer downloads the invoice, or null when it cannot be built.
+     * Signed and expiring; null when it cannot be built.
      */
     public function generate(InvoiceInterface $invoice): ?string;
 }
