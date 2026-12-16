@@ -185,7 +185,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             'Yiggle\\Hive\\Form\\UserInterface\\Controller\\Admin\\',
             '../../src/Form/UserInterface/Controller/Admin/'
         );
-        // The admin use case lives with its input DTOs, which the context service set excludes.
         $services->set(FormSettingsSections::class);
         $services->set(SettingsSchema::class);
         $services->set(FormOverview::class);
@@ -197,7 +196,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->set(FormStructureRules::class);
         $services->set(FormStructureSynchronizer::class);
         $services->set(FormAggregateUpdater::class);
-        // Ports of the admin use case, implemented on Sulu's activity log, trash and references.
         $services->alias(FormActivityLogInterface::class, SuluFormActivityLog::class);
         $services->alias(FormTrashInterface::class, SuluFormTrash::class);
         $services->alias(FormPageCacheInvalidatorInterface::class, SuluFormPageCacheInvalidator::class);

@@ -21,8 +21,7 @@ use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\ModuleRoutes;
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
     /** @var array{commerce: array{enabled: bool}} $config */
     $config = $builder->getParameter('yiggle_hive.config');
-    // The switch of the money contexts (Pricing, Discount, Tax, Payment, Ordering); each one registers nothing while
-    // it is off and adds its controller directories when it is on.
+    // Each money context registers nothing while it is off.
     $builder->setParameter('yiggle_hive.commerce.enabled', $config['commerce']['enabled']);
     $builder->setParameter(ModuleRoutes::PARAMETER, []);
     $builder->setParameter(SetupCheckParameters::QUEUED_MESSAGES, []);

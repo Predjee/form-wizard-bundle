@@ -27,9 +27,6 @@ use Yiggle\Hive\Submission\UserInterface\FieldType\WebsitePartPass;
 use Yiggle\Hive\Tax\Application\Regime\AsTaxRegime;
 
 /**
- * Composition root: only wires. The configuration tree lives in config/definition.php, services and prepended
- * configuration per context in config/services/ and config/prepend/.
- *
  * @api registered by the host in config/bundles.php
  */
 final class YiggleHiveBundle extends AbstractBundle
@@ -79,7 +76,6 @@ final class YiggleHiveBundle extends AbstractBundle
     {
         $config['enable_sulu'] = self::resolveEnableSulu($config['enable_sulu'] ?? null, $builder);
 
-        // The context service files read their options from this parameter.
         $builder->setParameter('yiggle_hive.config', $config);
 
         foreach (self::CONTEXTS as $context) {
@@ -90,7 +86,6 @@ final class YiggleHiveBundle extends AbstractBundle
     #[\Override]
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        // Not every context prepends configuration of other bundles.
         foreach (glob(\dirname(__DIR__) . '/config/prepend/*.php') ?: [] as $file) {
             $container->import($file);
         }
