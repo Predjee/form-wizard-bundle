@@ -56,6 +56,7 @@
      their tax, so the shop settings ask for it.
    - `PaymentStatus` and `OrderState` have a new case `ChargedBack` (`charged_back`); a `match` over them needs an arm
      for it.
+   - `OrderRefundedEvent::$refund` is always set and required when you create the event.
    - `RefundInterface::getLines()` can hold lines with `quantity` 0: a refund of an amount made at the provider sends
      money back but no units.
 

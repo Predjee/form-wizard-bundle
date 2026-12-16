@@ -18,7 +18,7 @@ final readonly class OrderRefundedEvent
     public function __construct(
         public OrderInterface $order,
         public string $refundKey,
-        public ?RefundInterface $refund = null,
+        public RefundInterface $refund,
     ) {
     }
 }

@@ -22,7 +22,7 @@ current request (or payment webhook), while the stored state stays. Use them to 
 | `Payment\Domain\Event\PaymentChargedBackEvent` | Once per payment, when the customer's bank takes a paid payment back | `form`, `submission`, `payment` |
 | `Ordering\Domain\Event\OrderPlacedEvent` | Once per order, when a submission with prices is stored | `order` |
 | `Ordering\Domain\Event\OrderPaidEvent` | Once per order, when an online payment completes or an editor marks it paid | `order` |
-| `Ordering\Domain\Event\OrderRefundedEvent` | Once per refund, when money goes back to the customer, all or part of it | `order`, `refundKey`, `refund` (or `null`) |
+| `Ordering\Domain\Event\OrderRefundedEvent` | Once per refund, when money goes back to the customer, all or part of it | `order`, `refundKey`, `refund` |
 | `Ordering\Domain\Event\ExtraPaymentReceivedEvent` | Once per payment that completes on a paid order or a cancelled registration | `order`, `payment` |
 | `Ordering\Domain\Event\InvoiceIssuedEvent` | Once per invoice, after it is stored | `invoice` |
 | `Ordering\Domain\Event\CreditNoteIssuedEvent` | Once per credit note, after it is stored | `invoice` |

@@ -32,8 +32,6 @@ final class RefundPlacesReleaserTest extends TestCase
         $availability = new RecordingAvailability();
 
         $this->releaser($availability)(new OrderRefundedEvent(...$this->refunded(releasePlaces: false)));
-        [$order] = RefundFixtures::paidOrder();
-        $this->releaser($availability)(new OrderRefundedEvent($order, 'provider'));
 
         self::assertSame([], $availability->calls);
     }

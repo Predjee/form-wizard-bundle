@@ -25,7 +25,7 @@ final readonly class RefundPlacesReleaser
     #[AsEventListener]
     public function __invoke(OrderRefundedEvent $event): void
     {
-        if ($event->refund !== null && Refund::of($event->refund)->releasesPlaces()) {
+        if (Refund::of($event->refund)->releasesPlaces()) {
             $this->reservations->release($event->order->getSubmission());
         }
     }

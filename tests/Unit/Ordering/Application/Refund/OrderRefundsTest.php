@@ -69,7 +69,7 @@ final class OrderRefundsTest extends TestCase
         self::assertSame(PaymentStatus::Refunded, $this->payment->getStatus());
         self::assertFalse($refunds->canRefund($this->order));
         self::assertSame([[900, 'dialog-1'], [1900, 'dialog-2']], $this->provider->refunds);
-        self::assertSame([$first, $rest], array_map(static fn (OrderRefundedEvent $event): ?RefundInterface => $event->refund, $this->events));
+        self::assertSame([$first, $rest], array_map(static fn (OrderRefundedEvent $event): RefundInterface => $event->refund, $this->events));
     }
 
     public function testTheSameDialogRefundsOnce(): void
