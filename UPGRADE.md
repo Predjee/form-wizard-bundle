@@ -74,6 +74,9 @@
    bin/adminconsole sulu:admin:update-build
    ```
 
+   Answer `n` when it asks to overwrite `webpack.config.js` and `package.json`; otherwise it drops the
+   `@yiggle/hive-bundle` dependency and the build fails with `Can't resolve '@yiggle/hive-bundle'`.
+
 9. **Caches and workers.** Run `bin/console cache:clear` and restart the Messenger workers.
 
 10. **Shop settings and forms for e-invoices (with invoices).** Invoices issued from 0.7 on keep what 0.8 needs to send
