@@ -6,6 +6,7 @@ namespace <?= $namespace ?>;
 
 use Yiggle\Hive\Payment\Application\AsPaymentProvider;
 use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
+use Yiggle\Hive\Payment\Application\ProviderCheckout;
 use Yiggle\Hive\Payment\Application\ProviderPayment;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 
@@ -20,16 +21,15 @@ final class <?= $class_name ?> implements PaymentProviderInterface
     }
 
     /**
-     * Create the payment and return the checkout URL. Store the provider's payment id with
-     * $payment->recordCheckout(): the webhook looks the payment up by that reference.
-     * $payment->getSubmission() gives the submission, for a description or metadata.
+     * Create the payment and return the provider's payment id with the checkout URL: the webhook looks the payment
+     * up by that reference. $payment->getSubmission() gives the submission, for a description or metadata.
      */
-    public function startPayment(SubmissionPaymentInterface $payment): ?string
+    public function startPayment(SubmissionPaymentInterface $payment): ?ProviderCheckout
     {
         $amountInMinor = $payment->getAmountMinor();
         $currency = $payment->getCurrency();
 
-        throw new \LogicException(sprintf('Create a payment of %d cents in %s and return its checkout URL.', $amountInMinor, $currency));
+        throw new \LogicException(sprintf('Create a payment of %d cents in %s and return a ProviderCheckout with its id and checkout URL.', $amountInMinor, $currency));
     }
 
     /**

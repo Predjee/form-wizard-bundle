@@ -41,14 +41,16 @@
      the duplicate-webhook claim, the order, the place and code holds and the mails that go with it. React to the
      events instead (`PaymentInitiatedEvent`, `PaymentFailedEvent`, `PaymentChargedBackEvent`, `OrderPaidEvent`,
      `OrderRefundedEvent`, `ExtraPaymentReceivedEvent`). Gone:
-     - `SubmissionPaymentInterface::transitionTo()` and `markStarted()`. A payment provider still calls
-       `recordCheckout()`, and reports later changes through `fetchPayment()`.
+     - `SubmissionPaymentInterface::transitionTo()`, `markStarted()`, `recordCheckout()` and `getReturnUrl()`.
      - `SubmissionPaymentRepositoryInterface::add()`, `claimTransition()` and `countOpen()`; the *Processing* overview
        shows the open payments.
      - `OrderInterface::followPayment()` and `followRefunds()`, `OrderLineInterface::shareDiscount()`,
        `RefundInterface::follow()` and `releasesPlaces()`, and `OrderRepositoryInterface::add()`.
    - An order line source or option source whose lines have no `supplyKind` sold what the form sold; they now sell
      admission. Give such lines their kind.
+   - `PaymentProviderInterface::startPayment()` returns `?ProviderCheckout` instead of the checkout URL: return
+     `new ProviderCheckout($providerId, $checkoutUrl)` and drop the call to `$payment->recordCheckout()`; the bundle
+     stores the id.
    - `PaymentProviderInterface::fetchStatus(string): PaymentStatus` becomes `fetchPayment(string): ProviderPayment`.
      Return `new ProviderPayment($status, $refundedMinor, $chargedBackMinor)`: the amounts are totals in minor units,
      0 when your provider does not report them. Keep a partially refunded payment `Completed`.

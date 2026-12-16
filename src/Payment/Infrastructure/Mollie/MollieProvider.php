@@ -21,6 +21,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Payment\Application\PaymentDescription;
 use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
+use Yiggle\Hive\Payment\Application\ProviderCheckout;
 use Yiggle\Hive\Payment\Application\ProviderPayment;
 use Yiggle\Hive\Payment\Application\ProviderRefund;
 use Yiggle\Hive\Payment\Application\RefundingPaymentProviderInterface;
@@ -66,7 +67,7 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
     }
 
     #[\Override]
-    public function startPayment(SubmissionPaymentInterface $payment): ?string
+    public function startPayment(SubmissionPaymentInterface $payment): ?ProviderCheckout
     {
         if (! $this->isEnabled()) {
             return null;
@@ -108,9 +109,7 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
         if (! $checkoutUrl) {
             throw new \RuntimeException('Mollie returned payment without checkout URL.');
         }
-        $payment->recordCheckout($molliePayment->id, $redirectUrl);
-
-        return $checkoutUrl;
+        return new ProviderCheckout($molliePayment->id, $checkoutUrl);
     }
 
     #[\Override]

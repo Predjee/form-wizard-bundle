@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Support\Payment;
 
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
+use Yiggle\Hive\Payment\Application\ProviderCheckout;
 use Yiggle\Hive\Payment\Application\ProviderPayment;
 use Yiggle\Hive\Payment\Application\ProviderRefund;
 use Yiggle\Hive\Payment\Application\RefundingPaymentProviderInterface;
@@ -34,7 +35,7 @@ final class RecordingRefundProvider implements PaymentProviderInterface, Refundi
         return true;
     }
 
-    public function startPayment(SubmissionPaymentInterface $payment): ?string
+    public function startPayment(SubmissionPaymentInterface $payment): ?ProviderCheckout
     {
         return null;
     }

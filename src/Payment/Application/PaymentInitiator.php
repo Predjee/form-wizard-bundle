@@ -71,10 +71,12 @@ final readonly class PaymentInitiator implements PaymentInitiatorInterface
             $reserve = fn (): SubmissionPayment => $this->reserve($form, $submission, $alias);
             $payment = $this->capacity?->guard($form, $submission->getData(), $reserve, $submission->getUuid()) ?? $reserve();
 
-            $paymentUrl = $provider->startPayment($payment);
-            if (! is_string($paymentUrl) || trim($paymentUrl) === '') {
-                throw new \RuntimeException(sprintf('Payment provider "%s" returned an empty paymentUrl.', $alias));
+            $checkout = $provider->startPayment($payment);
+            if ($checkout === null) {
+                throw new \RuntimeException(sprintf('Payment provider "%s" did not start the payment.', $alias));
             }
+            $payment->recordCheckout($checkout->reference);
+            $paymentUrl = $checkout->checkoutUrl;
         } catch (\Throwable $exception) {
             if ($payment !== null) {
                 $payment->transitionTo(PaymentStatus::Failed);

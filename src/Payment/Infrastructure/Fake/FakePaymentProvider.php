@@ -9,6 +9,7 @@ use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
+use Yiggle\Hive\Payment\Application\ProviderCheckout;
 use Yiggle\Hive\Payment\Application\ProviderPayment;
 use Yiggle\Hive\Payment\Application\ProviderRefund;
 use Yiggle\Hive\Payment\Application\RefundingPaymentProviderInterface;
@@ -47,21 +48,20 @@ final readonly class FakePaymentProvider implements PaymentProviderInterface, Re
     }
 
     #[\Override]
-    public function startPayment(SubmissionPaymentInterface $payment): ?string
+    public function startPayment(SubmissionPaymentInterface $payment): ?ProviderCheckout
     {
         if ($payment->getAmountMinor() <= 0) {
             return null;
         }
 
         $reference = 'fake_' . bin2hex(random_bytes(12));
-        $payment->recordCheckout($reference);
 
-        return $this->uriSigner->sign(
+        return new ProviderCheckout($reference, $this->uriSigner->sign(
             $this->urlGenerator->generate('hive_fake_payment', [
                 'reference' => $reference,
             ], UrlGeneratorInterface::ABSOLUTE_URL),
             new \DateInterval('PT24H'),
-        );
+        ));
     }
 
     #[\Override]

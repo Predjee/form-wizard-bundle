@@ -28,18 +28,18 @@ final class FakePaymentProviderTest extends TestCase
         $payment = new SubmissionPayment(new Submission(new \Yiggle\Hive\Form\Domain\Model\Form(), 'free'), 0, 'EUR', FakePaymentProvider::ALIAS);
 
         self::assertNull($this->provider()->startPayment($payment));
-        self::assertNull($payment->getProviderReference());
     }
 
     public function testStartPaymentReturnsSignedCheckoutUrl(): void
     {
         $payment = new SubmissionPayment(new Submission(new \Yiggle\Hive\Form\Domain\Model\Form(), 'paid'), 1000, 'EUR', FakePaymentProvider::ALIAS);
 
-        $url = $this->provider()->startPayment($payment);
+        $checkout = $this->provider()->startPayment($payment);
 
-        $reference = (string) $payment->getProviderReference();
+        self::assertNotNull($checkout);
+        $reference = $checkout->reference;
+        $url = $checkout->checkoutUrl;
         self::assertMatchesRegularExpression('/^fake_[0-9a-f]{24}$/', $reference);
-        self::assertNotNull($url);
         self::assertStringStartsWith('http://localhost/_hive/fake-payment/' . $reference, $url);
         self::assertTrue($this->signer->checkRequest(Request::create($url)));
     }

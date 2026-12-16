@@ -29,14 +29,7 @@ interface SubmissionPaymentInterface
 
     public function getProviderReference(): ?string;
 
-    /**
-     * The provider started the payment under its own reference; the customer pays at the checkout URL, if any.
-     */
-    public function recordCheckout(string $providerReference, ?string $checkoutUrl = null): static;
-
     public function getStatus(): PaymentStatus;
-
-    public function getReturnUrl(): ?string;
 
     public function getCreatedAt(): \DateTimeImmutable;
 

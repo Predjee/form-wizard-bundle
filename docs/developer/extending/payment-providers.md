@@ -34,6 +34,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Yiggle\Hive\Payment\Application\AsPaymentProvider;
 use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
+use Yiggle\Hive\Payment\Application\ProviderCheckout;
 use Yiggle\Hive\Payment\Application\ProviderPayment;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
@@ -56,7 +57,7 @@ final readonly class AcmePayProvider implements PaymentProviderInterface
         return true;
     }
 
-    public function startPayment(SubmissionPaymentInterface $payment): ?string
+    public function startPayment(SubmissionPaymentInterface $payment): ?ProviderCheckout
     {
         $submission = $payment->getSubmission();
         $returnUrl = $submission->getReturnUrl();
@@ -72,9 +73,7 @@ final readonly class AcmePayProvider implements PaymentProviderInterface
             'webhook_url' => $this->urls->generate('hive_payment_webhook', ['provider' => self::ALIAS], UrlGeneratorInterface::ABSOLUTE_URL),
         ]])->toArray();
 
-        $payment->recordCheckout((string) $response['id'], (string) $response['checkout_url']);
-
-        return (string) $response['checkout_url'];
+        return new ProviderCheckout((string) $response['id'], (string) $response['checkout_url']);
     }
 
     public function fetchPayment(string $transactionId): ProviderPayment
@@ -103,9 +102,10 @@ key; `isEnabled()` may return `false` when the key is missing, which hides the p
 
 - **Alias.** It is part of the webhook URL and stored with every payment. Never change it once payments use it.
   Two providers with the same alias fail the container build.
-- **`startPayment()`** creates the attempt at the provider and returns the checkout URL. Store the provider's id
-  with `recordCheckout()`: the webhook and the return page find the attempt by it. Throw when the provider
-  refuses: the bundle marks the attempt `failed`, dispatches `PaymentFailedEvent` and shows the failure page
+- **`startPayment()`** creates the attempt at the provider and returns a `ProviderCheckout` with the provider's id
+  and the checkout URL. The bundle stores the id, by which the webhook and the return page find the attempt, and
+  sends the customer to the URL. Return null when the payment cannot be paid with your provider, or throw when the
+  provider refuses; either way the bundle marks the attempt `failed`, dispatches `PaymentFailedEvent` and shows the failure page
   with a retry.
 - **`fetchPayment()`** returns a `ProviderPayment`: the provider's current status and, in minor units, how much of
   the payment was refunded and charged back in total. A partially refunded payment stays `Completed`; report

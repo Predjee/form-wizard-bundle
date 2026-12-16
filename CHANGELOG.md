@@ -24,6 +24,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   moves onto its price fields, so every price keeps its VAT.
 - **Payment providers report money, not only a status.** `PaymentProviderInterface::fetchStatus()` becomes
   `fetchPayment()` and returns a `ProviderPayment` with the status and the amounts refunded and charged back.
+  `startPayment()` returns a `ProviderCheckout` with the provider's id and the checkout URL; the bundle stores the id.
 - **Consumers see prices including VAT.** The order summary and the confirmation mail show a consumer the total and,
   under it, how much VAT it includes per rate; a business still sees the subtotal excluding VAT, the VAT per rate and
   the total. A form for consumers and businesses follows what the customer fills in, and the receipt switches while
@@ -50,8 +51,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   and a seller who charges no tax shows one exempt row instead of one per category. Templates get
   `hive_tax_label()` and `hive_tax_included()`; a `receipt.vat` row in webhooks no longer carries `category`.
 - **The money interfaces only let you read.** Payments, orders, refunds and the payment settings per form are changed
-  by the bundle alone, so a host cannot skip the duplicate-webhook claim, the holds or the mails. A payment provider
-  still records its checkout; see [UPGRADE.md](UPGRADE.md) for each removed method.
+  by the bundle alone, so a host cannot skip the duplicate-webhook claim, the holds or the mails; see
+  [UPGRADE.md](UPGRADE.md) for each removed method.
 
 #### Added
 
