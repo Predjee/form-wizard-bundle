@@ -5,9 +5,14 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Shared;
 
 use Doctrine\Migrations\DependencyFactory;
+use Doctrine\Migrations\Metadata\AvailableMigration;
+use Doctrine\Migrations\Version\Direction;
+use Doctrine\Migrations\Version\ExecutionResult;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\HttpKernel\KernelInterface;
+use Yiggle\Hive\Shared\Application\Check\CheckStatus;
+use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationsCheck;
 use Yiggle\Hive\Tests\Kernel\IsolatedKernel;
 use Yiggle\Hive\Tests\Kernel\PlainSymfonyTestKernel;
 
@@ -56,6 +61,41 @@ final class PlainSymfonyHostFunctionalTest extends TestCase
 
         self::assertSame('/host/migrations', $directories[self::MIGRATIONS_NAMESPACE]);
         self::assertSame('/host/app-migrations', $directories['App\\Migrations']);
+    }
+
+    public function testTheSetupCheckReportsMigrationsUnderTheOldAndTheNewNamespace(): void
+    {
+        [$result] = IsolatedKernel::run(new PlainSymfonyTestKernel(), static function (KernelInterface $kernel): array {
+            $factory = $kernel->getContainer()->get(PlainSymfonyTestKernel::MIGRATIONS);
+            self::assertInstanceOf(DependencyFactory::class, $factory);
+            $factory->getMetadataStorage()->ensureInitialized();
+
+            return new MigrationsCheck($factory)->check();
+        });
+
+        self::assertSame(CheckStatus::Error, $result->status);
+        self::assertStringContainsString('Version20261125120000', $result->message);
+        self::assertStringContainsString('Version20270101120000', $result->message);
+    }
+
+    public function testTheSetupCheckAcceptsTheBaselineThatSkippedItselfOnAnUpgradedDatabase(): void
+    {
+        [$result] = IsolatedKernel::run(new PlainSymfonyTestKernel(), static function (KernelInterface $kernel): array {
+            $factory = $kernel->getContainer()->get(PlainSymfonyTestKernel::MIGRATIONS);
+            self::assertInstanceOf(DependencyFactory::class, $factory);
+            $storage = $factory->getMetadataStorage();
+            $storage->ensureInitialized();
+            foreach ($factory->getMigrationRepository()->getMigrations()->getItems() as $migration) {
+                \assert($migration instanceof AvailableMigration);
+                if (! str_ends_with((string) $migration->getVersion(), 'Version20260401000000')) {
+                    $storage->complete(new ExecutionResult($migration->getVersion(), Direction::UP, new \DateTimeImmutable()));
+                }
+            }
+
+            return new MigrationsCheck($factory)->check();
+        });
+
+        self::assertSame(CheckStatus::Ok, $result->status, $result->message);
     }
 
     /**

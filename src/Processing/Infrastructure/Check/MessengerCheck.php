@@ -9,15 +9,12 @@ use Psr\Container\ContainerInterface;
 use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Messenger\Transport\Receiver\MessageCountAwareInterface;
-use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
-use Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook;
 use Yiggle\Hive\Processing\Application\Monitoring\ProcessingHealth;
 use Yiggle\Hive\Processing\Application\Queue\MessageQueueInterface;
 use Yiggle\Hive\Processing\Application\Queue\WorkerHeartbeatInterface;
 use Yiggle\Hive\Shared\Application\Check\CheckResult;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
-use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
 
 /**
  * The bundle messages are routed to the queue transport, both transports exist and can be read, and a consumer
@@ -27,15 +24,11 @@ use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
  */
 final readonly class MessengerCheck implements SetupCheckInterface
 {
-    /**
-     * Messages that must not run inside the web request (mails, webhooks and their retries).
-     */
-    private const array MESSAGES = [ProcessSubmission::class, SendStatusMail::class, SendWebhook::class];
-
     private const string TRANSPORT_PREFIX = 'messenger.transport.';
 
     /**
      * @param array<string, list<string>> $routing message class or wildcard => sender names
+     * @param list<class-string> $queuedMessages messages that must not run inside the web request
      */
     public function __construct(
         #[Autowire(service: 'messenger.receiver_locator')]
@@ -44,6 +37,8 @@ final readonly class MessengerCheck implements SetupCheckInterface
         private WorkerHeartbeatInterface $heartbeat,
         #[Autowire(param: SetupCheckParameters::MESSENGER_ROUTING)]
         private array $routing,
+        #[Autowire(param: SetupCheckParameters::QUEUED_MESSAGES)]
+        private array $queuedMessages,
         #[Autowire(param: 'yiggle_hive.processing.queue_transport')]
         private string $queueTransport,
         #[Autowire(param: 'yiggle_hive.processing.failure_transport')]
@@ -90,7 +85,7 @@ final readonly class MessengerCheck implements SetupCheckInterface
     {
         $label = 'Messenger routing';
         $wrong = [];
-        foreach (self::MESSAGES as $message) {
+        foreach ($this->queuedMessages as $message) {
             $senders = $this->sendersOf($message);
             if (! \in_array($this->queueTransport, $senders, true)) {
                 $wrong[] = \sprintf('%s (%s)', $message, $senders === [] ? 'handled synchronously' : 'routed to ' . implode(', ', $senders));
@@ -101,7 +96,7 @@ final readonly class MessengerCheck implements SetupCheckInterface
             return CheckResult::error($label, \sprintf('Not routed to "%s": %s. Add them to framework.messenger.routing.', $this->queueTransport, implode('; ', $wrong)));
         }
 
-        return CheckResult::ok($label, \sprintf('All %d bundle messages are routed to "%s".', \count(self::MESSAGES), $this->queueTransport));
+        return CheckResult::ok($label, \sprintf('All %d bundle messages are routed to "%s".', \count($this->queuedMessages), $this->queueTransport));
     }
 
     private function consumer(): CheckResult

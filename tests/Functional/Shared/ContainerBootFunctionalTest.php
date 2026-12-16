@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Shared;
 
+use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
+use Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook;
+use Yiggle\Hive\Ordering\Application\Invoice\Message\IssueMissedInvoices;
+use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
+use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 final class ContainerBootFunctionalTest extends FunctionalTestCase
@@ -40,5 +45,13 @@ final class ContainerBootFunctionalTest extends FunctionalTestCase
 
         self::assertSame('noreply@domain.tld', $c->getParameter('yiggle_hive.notifiers.email.default_from_email'));
         self::assertNull($c->getParameter('yiggle_hive.payment.mollie.api_key'));
+    }
+
+    public function testTheSetupCheckExpectsEveryQueuedMessageOfTheEnabledContexts(): void
+    {
+        self::assertSame(
+            [ProcessSubmission::class, SendStatusMail::class, SendWebhook::class, IssueMissedInvoices::class],
+            static::getContainer()->getParameter(SetupCheckParameters::QUEUED_MESSAGES),
+        );
     }
 }

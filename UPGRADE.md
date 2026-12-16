@@ -11,9 +11,10 @@
    them on a form that differs, and writes what a form sold onto its price fields (the `supplyKind` key of their
    config). It adds `charged_back_cents` and `charged_back_at` to `hive_submission_payment` and `charged_back_at` to
    `hive_orders`.
-3. **Messenger routing (with payments).** Route
+3. **Messenger routing (with invoices).** Route
    `Yiggle\Hive\Ordering\Application\Invoice\Message\IssueMissedInvoices` to `async`, like the other bundle
    messages; otherwise a missed invoice is issued during the request that completes the business details.
+   `bin/console yiggle:hive:check` reports the bundle migrations and messages that are still missing.
 4. **Scheduled commands.** With `symfony/scheduler`, the bundle's schedule purges unfinished uploads every hour:
    remove the `yiggle:hive:purge-uploads` cron line. Do not route the schedule's messages to another transport.
 5. **Template overrides.** An override of `pricing/order_summary/_order_summary.html.twig` or of the receipt part of the
