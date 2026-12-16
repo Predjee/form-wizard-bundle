@@ -9,8 +9,6 @@ use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListBuilder;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface;
 
 /**
- * The codes of one series: used or not, and where.
- *
  * @internal
  */
 final readonly class DiscountSeriesCodesList implements AdminListInterface

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Discount\Domain;
 
 /**
- * Random codes for a series: no look-alike characters (0/O, 1/I/L) and a cryptographically secure source.
+ * No look-alike characters (0/O, 1/I/L), from a cryptographically secure source.
  *
  * @internal
  */
@@ -23,7 +23,7 @@ final readonly class DiscountCodeGenerator
     public const int MAX_PREFIX_LENGTH = 20;
 
     /**
-     * Upper case; letters, digits and dashes only, so a prefix never breaks a mail merge or a URL.
+     * So a prefix never breaks a mail merge or a URL.
      *
      * @throws \InvalidArgumentException
      */

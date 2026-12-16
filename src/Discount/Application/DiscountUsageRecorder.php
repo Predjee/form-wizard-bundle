@@ -12,7 +12,7 @@ use Yiggle\Hive\Discount\Domain\Repository\DiscountCodeRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Event\SubmissionCompletedEvent;
 
 /**
- * Counts a discount code once its submission is paid or completed without payment, never earlier.
+ * Never before the submission is paid or completed without payment.
  *
  * @internal
  */

@@ -9,8 +9,6 @@ use Yiggle\Hive\Discount\Domain\Model\DiscountType;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
- * How the admin shows a discount and where a single-use code was used.
- *
  * @internal
  */
 final readonly class DiscountCodeUsage
@@ -26,7 +24,7 @@ final readonly class DiscountCodeUsage
     }
 
     /**
-     * The form and moment of the submission the code was used on, or null while unused or when it was deleted.
+     * Null while unused or when the submission was deleted.
      *
      * @return array{label: string, form: string, at: \DateTimeImmutable}|null
      */

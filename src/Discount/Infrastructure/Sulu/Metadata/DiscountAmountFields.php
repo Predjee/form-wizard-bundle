@@ -9,8 +9,7 @@ use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
 
 /**
- * The kind of discount and its amount, shared by codes and series. The amount field follows the kind: a percentage,
- * or an amount in the currency the forms taking codes charge in.
+ * The amount field follows the kind: a percentage, or an amount in the currency the forms taking codes charge in.
  *
  * @internal
  */

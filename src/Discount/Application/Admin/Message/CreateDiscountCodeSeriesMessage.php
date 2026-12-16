@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Discount\Application\Admin\Message;
 
 /**
- * Creates a series and generates its codes. Handled on `sulu_message_bus`; the handler returns the new series.
+ * The handler returns the new series.
  *
  * @internal
  */

@@ -7,8 +7,6 @@ namespace Yiggle\Hive\Discount\Infrastructure\Sulu\Metadata;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
 
 /**
- * The fields a series shares with all its codes, on both the add and the edit form.
- *
  * @internal
  */
 final class DiscountCodeSeriesTerms

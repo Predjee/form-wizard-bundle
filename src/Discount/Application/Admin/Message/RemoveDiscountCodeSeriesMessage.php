@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Discount\Application\Admin\Message;
 
 /**
- * Deletes a series with its codes; submissions keep the discount they were given.
+ * Submissions keep the discount they were given.
  *
  * @internal
  */

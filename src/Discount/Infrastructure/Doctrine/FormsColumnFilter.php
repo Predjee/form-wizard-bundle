@@ -8,8 +8,8 @@ use Doctrine\ORM\Query\Expr\Comparison;
 use Doctrine\ORM\QueryBuilder;
 
 /**
- * Leaves out rows whose JSON `forms` list names one of the given forms. A `LIKE` on the encoded list, not a JSON
- * function, so it runs on every supported database; an empty list (valid for every form) never matches.
+ * A `LIKE` on the encoded list rather than a JSON function, so it runs on every supported database; an empty list
+ * (every form) never matches.
  *
  * @internal
  */

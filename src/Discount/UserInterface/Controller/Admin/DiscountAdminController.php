@@ -90,9 +90,6 @@ final class DiscountAdminController extends AbstractController
         ]);
     }
 
-    /**
-     * Tells the admin which view opens a row.
-     */
     #[Route('/admin/api/hive/discounts/{id}', name: 'hive_discounts_detail', methods: ['GET'])]
     public function detail(string $id): JsonResponse
     {

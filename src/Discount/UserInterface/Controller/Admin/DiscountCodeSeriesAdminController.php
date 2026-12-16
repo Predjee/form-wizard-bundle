@@ -127,9 +127,6 @@ final class DiscountCodeSeriesAdminController extends AbstractController
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }
 
-    /**
-     * The codes of the series as a spreadsheet for a mail merge.
-     */
     #[Route('/admin/api/hive/discount-code-series/{id}/download', name: 'hive_discount_code_series_download', methods: ['GET'])]
     public function download(string $id, Request $request): Response
     {

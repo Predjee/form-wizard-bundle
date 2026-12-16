@@ -12,19 +12,19 @@ use Yiggle\Hive\Discount\Domain\Model\DiscountCodeSeries;
 interface DiscountCodeSeriesRepositoryInterface
 {
     /**
-     * Registers a new series without writing it; the caller flushes.
+     * The caller flushes.
      */
     public function add(DiscountCodeSeries $series): void;
 
     /**
-     * Marks the series for removal without writing; the caller flushes. Its codes go with it.
+     * The caller flushes; its codes go with it.
      */
     public function remove(DiscountCodeSeries $series): void;
 
     public function findByUuid(string $uuid): ?DiscountCodeSeries;
 
     /**
-     * Newest first; `$search` matches part of the name. Series limited to one of `$deniedForms` are left out.
+     * Newest first; series limited to one of `$deniedForms` are left out.
      *
      * @param list<string> $deniedForms
      * @return array{items: list<DiscountCodeSeries>, total: int}

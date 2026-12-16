@@ -9,8 +9,6 @@ use Yiggle\Hive\Discount\Domain\DiscountCodeGenerator;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCodeSeries;
 
 /**
- * Validates the admin's series data and writes it onto the series; the number of codes to make is validated here too.
- *
  * @internal
  */
 final readonly class DiscountCodeSeriesDataMapper
@@ -45,7 +43,7 @@ final readonly class DiscountCodeSeriesDataMapper
     }
 
     /**
-     * The look of the codes, chosen once when the series is created.
+     * Chosen once when the series is created.
      *
      * @param array<string, mixed> $data
      * @throws InvalidDiscountCode
@@ -65,7 +63,7 @@ final readonly class DiscountCodeSeriesDataMapper
     }
 
     /**
-     * How many codes to make: required when creating a series, optional when adding to one.
+     * Required when creating a series, optional when adding to one.
      *
      * @throws InvalidDiscountCode
      */

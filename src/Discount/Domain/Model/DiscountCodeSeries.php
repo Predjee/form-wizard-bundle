@@ -9,8 +9,7 @@ use Symfony\Component\Uid\Uuid;
 use Yiggle\Hive\Discount\Domain\DiscountCodeGenerator;
 
 /**
- * Shared settings of a batch of generated single-use codes; its codes read the discount, validity, forms and
- * active state from here, so changing the series changes every code at once.
+ * Its codes read their terms from here, so changing the series changes every code at once.
  *
  * @internal
  */
@@ -41,7 +40,7 @@ final class DiscountCodeSeries
     private ?\DateTimeImmutable $validUntil = null;
 
     /**
-     * Form UUIDs the codes are valid for; empty means every form.
+     * Empty means every form.
      *
      * @var list<string>
      */
@@ -57,16 +56,13 @@ final class DiscountCodeSeries
     private \DateTimeImmutable $createdAt;
 
     /**
-     * Start of every code, so codes added later look like the first ones.
+     * So codes added later look like the first ones.
      */
     #[ORM\Column(name: 'prefix', type: 'string', length: 20, options: [
         'default' => '',
     ])]
     private string $prefix = '';
 
-    /**
-     * Characters after the prefix.
-     */
     #[ORM\Column(name: 'code_length', type: 'integer', options: [
         'default' => DiscountCodeGenerator::DEFAULT_LENGTH,
     ])]
@@ -130,7 +126,7 @@ final class DiscountCodeSeries
     }
 
     /**
-     * The period the discount can be used in; either end may be open.
+     * Either end may be open.
      */
     public function changeValidity(?\DateTimeImmutable $from, ?\DateTimeImmutable $until): self
     {

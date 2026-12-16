@@ -8,8 +8,6 @@ use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
 use Yiggle\Hive\Discount\Domain\Repository\DiscountCodeRepositoryInterface;
 
 /**
- * Validates the admin's discount code data and writes it onto the code.
- *
  * @internal
  */
 final readonly class DiscountCodeDataMapper

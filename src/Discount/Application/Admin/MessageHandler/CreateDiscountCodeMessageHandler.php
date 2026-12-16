@@ -11,7 +11,7 @@ use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
 use Yiggle\Hive\Discount\Domain\Repository\DiscountCodeRepositoryInterface;
 
 /**
- * Does not flush: the dispatcher adds `EnableFlushStamp` and Sulu's flush middleware writes the unit of work.
+ * Does not flush: Sulu's flush middleware writes the unit of work.
  *
  * @internal
  */

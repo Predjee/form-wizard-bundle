@@ -8,8 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * A code of a series takes its discount, validity, forms and active state from the series and is used once;
- * its own active flag can only switch it off on its own.
+ * A code of a series takes its terms from the series and is used once; its own flag can only switch it off.
  *
  * @internal
  */
@@ -49,7 +48,7 @@ final class DiscountCode
     private int $uses = 0;
 
     /**
-     * Form UUIDs the code is valid for; empty means every form.
+     * Empty means every form.
      *
      * @var list<string>
      */
@@ -68,18 +67,12 @@ final class DiscountCode
     #[ORM\JoinColumn(name: 'series_uuid', referencedColumnName: 'uuid', nullable: true, onDelete: 'CASCADE')]
     private ?DiscountCodeSeries $series = null;
 
-    /**
-     * The visitor whose open payment holds a single-use code until `$heldUntil`.
-     */
     #[ORM\Column(name: 'held_by', type: 'string', length: 36, nullable: true)]
     private ?string $heldBy = null;
 
     #[ORM\Column(name: 'held_until', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $heldUntil = null;
 
-    /**
-     * The submission the code was last used on.
-     */
     #[ORM\Column(name: 'used_by', type: 'string', length: 36, nullable: true)]
     private ?string $usedBy = null;
 
@@ -120,7 +113,7 @@ final class DiscountCode
     }
 
     /**
-     * Only single-use codes are held while a payment is open; a shared code with a maximum is counted on completion.
+     * A shared code with a maximum is counted on completion instead.
      */
     public function isSingleUse(): bool
     {
@@ -207,7 +200,7 @@ final class DiscountCode
     }
 
     /**
-     * The period the discount can be used in; either end may be open.
+     * Either end may be open.
      */
     public function changeValidity(?\DateTimeImmutable $from, ?\DateTimeImmutable $until): self
     {
@@ -269,7 +262,7 @@ final class DiscountCode
     }
 
     /**
-     * The code's own switch, without its series.
+     * Without its series.
      */
     public function isSwitchedOn(): bool
     {
@@ -295,9 +288,6 @@ final class DiscountCode
         return $this->createdAt;
     }
 
-    /**
-     * A code of a series takes its terms from the series; on its own it can only be switched off.
-     */
     private function assertOwnTerms(): void
     {
         if ($this->series !== null) {

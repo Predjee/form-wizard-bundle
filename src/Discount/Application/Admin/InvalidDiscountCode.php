@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Discount\Application\Admin;
 
 /**
- * Thrown when the admin submits a discount code that cannot be stored; the message is an `admin` translation key.
+ * The message is an `admin` translation key.
  *
  * @internal
  */

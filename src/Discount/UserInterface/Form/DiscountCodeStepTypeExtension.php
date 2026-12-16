@@ -11,8 +11,6 @@ use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Submission\UserInterface\Form\Type\DynamicStepType;
 
 /**
- * Adds the optional discount code field to the last step of a form that accepts codes.
- *
  * @internal
  */
 final class DiscountCodeStepTypeExtension extends AbstractTypeExtension

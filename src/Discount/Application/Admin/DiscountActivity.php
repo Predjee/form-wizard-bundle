@@ -8,8 +8,7 @@ use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCodeSeries;
 
 /**
- * An admin change to a discount code or series for the activity log. Carries id and title instead of the entity, so a
- * removed code can still be described.
+ * Carries id and title instead of the entity, so a removed code can still be described.
  *
  * @internal
  */

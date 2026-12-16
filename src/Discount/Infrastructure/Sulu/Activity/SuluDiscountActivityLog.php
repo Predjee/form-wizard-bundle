@@ -10,8 +10,6 @@ use Yiggle\Hive\Discount\Application\Admin\DiscountActivityLogInterface;
 use Yiggle\Hive\Discount\Application\Admin\DiscountActivityType;
 
 /**
- * Collects the activity as a Sulu domain event; Sulu dispatches it to the activity log after the flush.
- *
  * @internal
  */
 final readonly class SuluDiscountActivityLog implements DiscountActivityLogInterface

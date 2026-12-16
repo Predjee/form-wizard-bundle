@@ -10,7 +10,7 @@ use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
 
 /**
- * One code of a series: everything comes from the series, so it can only be switched off on its own.
+ * Everything comes from the series, so it can only be switched off on its own.
  *
  * @internal
  */

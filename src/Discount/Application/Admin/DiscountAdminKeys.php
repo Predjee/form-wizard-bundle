@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Discount\Application\Admin;
 
 /**
- * Sulu view, list and metadata keys of the discount code admin.
- *
  * @internal
  */
 final class DiscountAdminKeys
@@ -24,20 +22,14 @@ final class DiscountAdminKeys
     public const string RESOURCE_KEY_DISCOUNT_SERIES = 'hive_discount_code_series';
 
     /**
-     * The one list of single codes and code series.
+     * Single codes and code series in one list.
      */
     public const string RESOURCE_KEY_DISCOUNTS = 'hive_discounts';
 
     public const string LIST_KEY_DISCOUNTS = 'hive_discounts_list';
 
-    /**
-     * Asks which kind of discount to add, then opens its add view.
-     */
     public const string DISCOUNT_KIND_VIEW = 'yiggle_hive.discount_kind';
 
-    /**
-     * Opens a row of the list in the details view of its kind.
-     */
     public const string DISCOUNT_OPEN_VIEW = 'yiggle_hive.discount_open';
 
     public const string LIST_KEY_SERIES_CODES = 'hive_discount_series_codes_list';

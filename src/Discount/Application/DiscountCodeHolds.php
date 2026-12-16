@@ -12,8 +12,8 @@ use Yiggle\Hive\Discount\Domain\Repository\DiscountCodeRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Flow\SubmittedDataRejected;
 
 /**
- * A single-use code is held for the visitor while their payment is open, the way places on a form with a maximum are
- * held, so two visitors paying at the same moment cannot both get the discount. Shared codes are not held.
+ * Held while the payment is open, like places on a form with a maximum, so two visitors paying at the same moment
+ * cannot both get it. Shared codes are not held.
  *
  * @internal
  */
@@ -29,8 +29,6 @@ final readonly class DiscountCodeHolds
     }
 
     /**
-     * Holds the single-use code in the discount snapshot for the current visitor and records them on the snapshot.
-     *
      * @param array<string, array<string, mixed>> $submittedData
      * @return array<string, array<string, mixed>>
      * @throws SubmittedDataRejected when another visitor holds or used the code
@@ -59,7 +57,7 @@ final readonly class DiscountCodeHolds
     }
 
     /**
-     * Extends the hold for a payment that starts, also a retry after the hold was released.
+     * Also a retry after the hold was released.
      *
      * @param array<array-key, mixed> $submissionData
      * @throws DiscountCodeTaken
@@ -73,8 +71,6 @@ final readonly class DiscountCodeHolds
     }
 
     /**
-     * Frees the code of a failed or expired payment for other visitors.
-     *
      * @param array<array-key, mixed> $submissionData
      */
     public function release(array $submissionData): void

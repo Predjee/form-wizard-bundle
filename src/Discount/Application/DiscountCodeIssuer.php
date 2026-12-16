@@ -10,7 +10,7 @@ use Yiggle\Hive\Discount\Domain\Model\DiscountCodeSeries;
 use Yiggle\Hive\Discount\Domain\Repository\DiscountCodeRepositoryInterface;
 
 /**
- * Adds generated codes to a series, each unique across all codes; a clash with an existing code is drawn again.
+ * A clash with an existing code is drawn again.
  *
  * @internal
  */
@@ -35,7 +35,7 @@ final readonly class DiscountCodeIssuer
     }
 
     /**
-     * Registers codes in the format of the series without writing them; the caller flushes.
+     * Does not write them; the caller flushes.
      *
      * @return list<DiscountCode>
      * @throws \InvalidArgumentException for a count below one

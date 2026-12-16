@@ -13,9 +13,8 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 
 /**
- * Checks codes a visitor types. Every path that reveals whether a code works (step validation and the live
- * receipt) goes through here, so every code checked counts against the visitor's IP address everywhere. Checking
- * the same code again (the receipt refreshes on every change) counts once.
+ * Every path that reveals whether a code works goes through here, so each code counts once against the visitor's IP
+ * everywhere; the same code checked again counts once.
  *
  * @internal
  */
@@ -39,7 +38,7 @@ final readonly class DiscountCodeCheck
     }
 
     /**
-     * The discount the code gives, or null for an unknown, expired or used-up code (which counts as a miss).
+     * An unknown, expired or used-up code is null and counts as a miss.
      */
     public function usable(FormInterface $form, string $code): ?AppliedDiscount
     {
@@ -60,7 +59,7 @@ final readonly class DiscountCodeCheck
     }
 
     /**
-     * Posted step data for a preview: a posted snapshot is never trusted and a code only stays when it works.
+     * A posted snapshot is never trusted; a code only stays when it works.
      *
      * @param array<array-key, mixed> $postData
      * @return array<array-key, mixed>

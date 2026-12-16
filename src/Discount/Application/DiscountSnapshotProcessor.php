@@ -9,9 +9,7 @@ use Yiggle\Hive\Submission\Application\Flow\SubmittedDataProcessorInterface;
 use Yiggle\Hive\Submission\Application\Flow\SubmittedDataRejected;
 
 /**
- * Stores the discount a typed code gave instead of the code, see DiscountResolver::snapshot(), and holds a single-use
- * code for the visitor. A typed code that no longer works is refused rather than silently dropped, so nobody pays
- * more than the receipt they saw.
+ * A typed code that no longer works is refused rather than dropped, so nobody pays more than the receipt they saw.
  *
  * @internal
  */

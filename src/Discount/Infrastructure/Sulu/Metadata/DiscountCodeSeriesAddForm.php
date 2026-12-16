@@ -10,8 +10,6 @@ use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
 
 /**
- * A new series: its shared settings plus how many codes to make and how they look.
- *
  * @internal
  */
 final readonly class DiscountCodeSeriesAddForm implements AdminFormInterface

@@ -11,9 +11,8 @@ use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCodeSeries;
 
 /**
- * Pages over two tables without a UNION, which DQL lacks: it reads only the keys of both, merges them and loads the
- * entities of one page. Single codes and series are made by hand, so their keys stay few; the generated codes of a
- * series are never read here.
+ * Pages over two tables without a UNION, which DQL lacks: reads only the keys of both, merges them and loads one page.
+ * The generated codes of a series are never read here.
  *
  * @internal
  */

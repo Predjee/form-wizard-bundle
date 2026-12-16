@@ -9,8 +9,8 @@ use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 
 /**
- * Per-form permissions on discount codes and series: one limited to forms needs the permission on every one
- * of them; one valid for every form is governed by the payment security context alone.
+ * A discount limited to forms needs the permission on every one of them; one for every form is governed by the payment
+ * security context alone.
  *
  * @internal
  */
@@ -40,7 +40,7 @@ final readonly class DiscountFormAccess
     }
 
     /**
-     * The forms an editor sends in a create or update payload, unvalidated: the data mapper validates them afterwards.
+     * Unvalidated: the data mapper validates them afterwards.
      *
      * @param array<mixed> $payload
      * @return list<string>

@@ -12,7 +12,7 @@ use Yiggle\Hive\Discount\Domain\Model\DiscountCodeSeries;
 use Yiggle\Hive\Discount\Domain\Repository\DiscountCodeSeriesRepositoryInterface;
 
 /**
- * Does not flush: the series and all its codes are written in one go by Sulu's flush middleware.
+ * Does not flush: the series and its codes are written in one go by Sulu's flush middleware.
  *
  * @internal
  */

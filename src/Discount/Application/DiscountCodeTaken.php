@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Discount\Application;
 
 /**
- * A payment restarted after the hold on its single-use code ran out, and another visitor holds or used the code since.
+ * A restarted payment whose hold ran out, while another visitor held or used the code since.
  *
  * @internal
  */

@@ -12,12 +12,12 @@ use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
 interface DiscountCodeRepositoryInterface
 {
     /**
-     * Registers a new code without writing it; the caller flushes (the admin through Sulu's flush middleware).
+     * The caller flushes.
      */
     public function add(DiscountCode $code): void;
 
     /**
-     * Marks the code for removal without writing; the caller flushes.
+     * The caller flushes.
      */
     public function remove(DiscountCode $code): void;
 
@@ -26,8 +26,8 @@ interface DiscountCodeRepositoryInterface
     public function findByCode(string $code): ?DiscountCode;
 
     /**
-     * Newest first; `$search` matches part of the normalized code. Without `$seriesUuid` only codes outside a series.
-     * Codes limited to one of `$deniedForms` are left out.
+     * Newest first. Without `$seriesUuid` only codes outside a series; codes limited to one of `$deniedForms` are left
+     * out.
      *
      * @param list<string> $deniedForms
      * @return array{items: list<DiscountCode>, total: int}
@@ -35,48 +35,40 @@ interface DiscountCodeRepositoryInterface
     public function findPage(int $page, int $limit, ?string $search, ?string $seriesUuid = null, array $deniedForms = []): array;
 
     /**
-     * Codes and used codes per series.
-     *
      * @param list<string> $seriesUuids
      * @return array<string, array{total: int, used: int}>
      */
     public function usageBySeries(array $seriesUuids): array;
 
     /**
-     * Every code of a series in the order they were made, without loading them all at once.
+     * Without loading them all at once.
      *
      * @return iterable<DiscountCode>
      */
     public function iterateSeries(string $seriesUuid): iterable;
 
-    /**
-     * Deletes every code of a series at once.
-     */
     public function removeSeriesCodes(string $seriesUuid): void;
 
     /**
-     * The codes among `$codes` that already exist.
-     *
      * @param list<string> $codes normalized codes
      * @return list<string>
      */
     public function existingCodes(array $codes): array;
 
     /**
-     * Counts one use, atomically and only while the code has uses left, and ends any hold on it.
+     * Atomic and only while uses are left; ends any hold.
      *
      * @return bool false when the code is unknown or used up
      */
     public function recordUse(string $code, string $submissionUuid): bool;
 
     /**
-     * Holds an unused code for `$holder` until `$until`, atomically: fails while another holder's hold lasts.
-     * Holding again as the same holder extends the hold.
+     * Atomic: fails while another holder's hold lasts. The same holder holding again extends it.
      */
     public function hold(string $code, string $holder, \DateTimeImmutable $until, \DateTimeImmutable $now): bool;
 
     /**
-     * Ends the hold of `$holder`; a hold taken over by someone else stays.
+     * A hold taken over by someone else stays.
      */
     public function release(string $code, string $holder): void;
 }

@@ -9,7 +9,7 @@ use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
 
 /**
- * An existing series: changes apply to all its codes; *Add codes* makes more in the same format on save.
+ * Changes apply to all its codes; *Add codes* makes more in the same format on save.
  *
  * @internal
  */

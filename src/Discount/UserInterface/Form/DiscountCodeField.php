@@ -13,8 +13,6 @@ use Yiggle\Hive\Discount\UserInterface\DiscountCodeCheck;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * The optional discount code field on the last step of forms with discount codes switched on.
- *
  * @internal
  */
 final readonly class DiscountCodeField

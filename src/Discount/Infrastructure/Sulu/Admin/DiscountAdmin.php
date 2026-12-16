@@ -21,8 +21,7 @@ use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Shared\Application\Admin\EmptyListState;
 
 /**
- * The discount codes as a menu item under Yiggle Hive, guarded by the payment permission. Only registered with
- * commerce enabled.
+ * Only registered with commerce enabled.
  *
  * @internal
  */
@@ -51,15 +50,14 @@ final class DiscountAdmin extends Admin
     ) {
     }
 
-    // After the form admin, which adds the Yiggle Hive navigation item and the form views.
+    // The form admin adds the Yiggle Hive navigation item and the form views.
     #[\Override]
     public static function getPriority(): int
     {
         return 10;
     }
 
-    // Codes apply across forms, so they get their own item between *Forms* and *Shop settings*. The detail views of
-    // codes and series do not share the list's path prefix, hence the child views.
+    // The detail views do not share the list's path prefix, hence the child views.
     #[\Override]
     public function configureNavigationItems(NavigationItemCollection $navigationItemCollection): void
     {
@@ -142,8 +140,7 @@ final class DiscountAdmin extends Admin
     }
 
     /**
-     * The one list holds both kinds: adding first asks which kind, opening a row asks the server which kind
-     * it is. Both views then move on to the details view of that kind.
+     * One list holds both kinds: adding asks which kind, opening a row asks the server which kind it is.
      */
     private function configureListRouting(ViewCollection $viewCollection): void
     {
@@ -171,10 +168,6 @@ final class DiscountAdmin extends Admin
         }
     }
 
-    /**
-     * Series of single-use codes: a series with its settings and its codes, and one code of a series, which can only
-     * be switched off.
-     */
     private function configureSeries(ViewCollection $viewCollection, bool $canEdit): void
     {
         foreach ([
@@ -244,7 +237,7 @@ final class DiscountAdmin extends Admin
     }
 
     /**
-     * The details tab of a code or series as a settings document; an add view opens `$editView` once saved.
+     * An add view opens `$editView` once saved.
      *
      * @param list<ToolbarAction> $toolbarActions
      */

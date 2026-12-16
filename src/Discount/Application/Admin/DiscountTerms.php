@@ -7,8 +7,6 @@ namespace Yiggle\Hive\Discount\Application\Admin;
 use Yiggle\Hive\Discount\Domain\Model\DiscountType;
 
 /**
- * The discount, validity, forms and active state an editor enters for a code or a series, validated.
- *
  * @internal
  */
 final readonly class DiscountTerms

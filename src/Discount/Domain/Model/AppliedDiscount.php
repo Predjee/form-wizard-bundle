@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Discount\Domain\Model;
 
 /**
- * The discount as it was when the submission was made; stored with the answers so later changes to the code
- * (or its expiry) never change an existing receipt.
+ * Stored with the answers, so later changes to the code never change an existing receipt.
  *
  * @internal
  */

@@ -17,8 +17,6 @@ use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentConditions;
 
 /**
- * Whether visitors can enter a discount code, with a link to the codes.
- *
  * @internal
  */
 final readonly class DiscountCodesSection implements SecuredFormSettingsSectionInterface, FormSettingsSummaryInterface

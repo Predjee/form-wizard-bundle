@@ -9,7 +9,7 @@ use Symfony\Component\Uid\Uuid;
 use Yiggle\Hive\Discount\Application\DiscountHolderInterface;
 
 /**
- * A random id kept in the visitor's session; without a session (a console command) one id per process.
+ * Without a session (a console command) one id per process.
  *
  * @internal
  */

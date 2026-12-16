@@ -12,8 +12,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 
 /**
- * Finds the discount in submitted data: the snapshot a stored submission carries, or the code the visitor
- * typed while filling in the form. Keys start with "fw:" so they never collide with editor field names.
+ * Keys start with "fw:", so they never collide with editor field names.
  *
  * @internal
  */
@@ -24,7 +23,7 @@ final readonly class DiscountResolver
     public const string SNAPSHOT = 'fw:discount';
 
     /**
-     * One message for an unknown, used, held, expired or switched-off code, so it never reveals that a code exists.
+     * One message for every kind of unusable code, so it never reveals that a code exists.
      */
     public const string INVALID_MESSAGE = 'yiggle_hive.commerce.validation.discount_invalid';
 
@@ -36,9 +35,6 @@ final readonly class DiscountResolver
     ) {
     }
 
-    /**
-     * True when the form lets visitors enter a discount code.
-     */
     public function acceptsCodes(FormInterface $form): bool
     {
         return $this->paymentSettings?->settingsFor($form)->isDiscountCodesEnabled() ?? false;
@@ -77,7 +73,7 @@ final readonly class DiscountResolver
     }
 
     /**
-     * Replaces the typed code by the discount it gave, so the stored submission keeps its receipt.
+     * So the stored submission keeps its receipt.
      *
      * @param array<string, array<string, mixed>> $submittedData
      * @return array<string, array<string, mixed>>
