@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Processing\Application\Monitoring;
 
 /**
- * Raw figures of the background processing at one moment; null means the figure could not be read.
- *
  * @internal
  */
 final readonly class ProcessingSnapshot

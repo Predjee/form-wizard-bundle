@@ -19,8 +19,6 @@ use Yiggle\Hive\Shared\Application\Admin\EmptyListState;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
- * Processing dashboard: a sub item of the shared "Forms" menu item with its own permission.
- *
  * @internal
  */
 #[AutoconfigureTag('sulu.admin')]
@@ -32,7 +30,7 @@ final class ProcessingAdmin extends Admin
     ) {
     }
 
-    // After the form admin, which registers the parent menu item.
+    // The form admin registers the parent menu item.
     #[\Override]
     public static function getPriority(): int
     {

@@ -17,9 +17,6 @@ use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 
 /**
- * The bundle messages are routed to the queue transport, both transports exist and can be read, and a consumer
- * processes the queue.
- *
  * @internal
  */
 final readonly class MessengerCheck implements SetupCheckInterface
@@ -121,7 +118,7 @@ final readonly class MessengerCheck implements SetupCheckInterface
     }
 
     /**
-     * Resolves the routing the way Messenger does: class, parents, interfaces, namespace wildcards, then "*".
+     * The way Messenger resolves it: class, parents, interfaces, namespace wildcards, then "*".
      *
      * @param class-string $message
      * @return list<string>

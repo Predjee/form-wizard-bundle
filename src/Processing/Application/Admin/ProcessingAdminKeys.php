@@ -21,8 +21,5 @@ final class ProcessingAdminKeys
 
     public const string VIEW = 'yiggle_hive.processing';
 
-    /**
-     * View type registered by the admin JavaScript.
-     */
     public const string OVERVIEW_VIEW_TYPE = 'yiggle_hive.processing_overview';
 }

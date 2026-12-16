@@ -7,15 +7,12 @@ namespace Yiggle\Hive\Processing\Application\Query;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Read model of the processing dashboard: submissions and the mails sent for them.
- *
  * @internal
  */
 interface ProcessingQueryInterface
 {
     /**
-     * Finished submissions created before the date with a mail of one of the given types that is not done: never
-     * logged (still queued or failed), or claimed before the date and never sent (the worker died). Oldest first.
+     * Not done: never logged (still queued or failed), or claimed before the date and never sent (the worker died).
      *
      * @param non-empty-list<string> $mailTypes
      * @return list<SubmissionInterface>

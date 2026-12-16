@@ -22,8 +22,6 @@ use Yiggle\Hive\Processing\Application\Queue\MessageQueueInterface;
 use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
 
 /**
- * Reads the queue and failure transports through the Messenger interfaces, so it works with any transport that supports them.
- *
  * @internal
  */
 final readonly class MessageQueueInspector implements MessageQueueInterface
@@ -83,8 +81,8 @@ final readonly class MessageQueueInspector implements MessageQueueInterface
     }
 
     /**
-     * Dispatches the message again as a new one and only then removes it, so it is never lost; a duplicate is harmless
-     * because every mail is logged once per submission and type.
+     * Dispatched again before it is removed, so it is never lost; a duplicate is harmless because every mail is logged
+     * once per submission and type.
      */
     #[\Override]
     public function retry(string $id): bool

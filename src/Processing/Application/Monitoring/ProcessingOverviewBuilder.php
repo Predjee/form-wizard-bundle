@@ -16,10 +16,9 @@ use Yiggle\Hive\Processing\Application\Queue\WorkerHeartbeatInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
- * Collects the figures of the processing dashboard. Labels are translated by the admin, so this returns keys and numbers only.
+ * Labels are translated by the admin, so this returns keys and numbers only.
  *
  * @internal
- *
  * @phpstan-type Throughput array{period: string, registrations: int, paid?: int, unpaid?: int, open?: int, mails: array<string, int>}
  */
 final readonly class ProcessingOverviewBuilder

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Processing\Application\Monitoring;
 
 /**
- * Turns a snapshot into signals. The thresholds assume a consumer that runs at least every few minutes (e.g. cron).
+ * The thresholds assume a consumer that runs at least every few minutes.
  *
  * @internal
  */
@@ -22,7 +22,7 @@ final readonly class ProcessingHealth
     public const int WORKER_STALE_AFTER_SECONDS = 300;
 
     /**
-     * Confirmations younger than this are still on their way through the queue.
+     * Younger confirmations are still on their way through the queue.
      */
     public const int UNCONFIRMED_AFTER_MINUTES = 15;
 

@@ -15,7 +15,7 @@ use Symfony\Component\Messenger\Worker;
 use Yiggle\Hive\Processing\Application\Queue\WorkerHeartbeatInterface;
 
 /**
- * Records the heartbeat in the app cache on worker events, throttled to one write per interval.
+ * Throttled: the running event fires on every loop.
  *
  * @internal
  */
@@ -63,7 +63,6 @@ final class WorkerHeartbeat implements WorkerHeartbeatInterface
         }
 
         $now = $this->clock->now()->getTimestamp();
-        // The running event fires on every loop; one cache write per interval is enough.
         if ($this->lastWrite !== null && $now - $this->lastWrite < self::WRITE_INTERVAL_SECONDS) {
             return;
         }

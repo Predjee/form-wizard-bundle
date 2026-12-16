@@ -8,8 +8,6 @@ use Sulu\Bundle\ActivityBundle\Domain\Event\DomainEvent;
 use Yiggle\Hive\Processing\Application\Admin\ProcessingAdminKeys;
 
 /**
- * A failed background message removed from the Processing dashboard, written to Sulu's activity log.
- *
  * @internal
  */
 final class FailedMessageRemovedActivityEvent extends DomainEvent

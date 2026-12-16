@@ -27,8 +27,8 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
- * Technical view on the background processing: queue, consumer, failed messages and confirmations that never went out.
- * Retrying (POST) needs EDIT and removing (DELETE) needs DELETE on the processing context. Shows no answers or addresses.
+ * Retrying (POST) needs EDIT and removing (DELETE) needs DELETE on the processing context. Shows no answers or
+ * addresses.
  *
  * @internal
  */
