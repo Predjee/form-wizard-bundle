@@ -1,6 +1,6 @@
 # Invoices: model
 
-> **Status:** definitions for 0.8, agreed before the code.
+> **Status:** definitions for 0.8, approved 2026-12-16 ([ADR 046](../../adr/046-invoices-get-their-own-context.md)).
 
 ## Tables
 

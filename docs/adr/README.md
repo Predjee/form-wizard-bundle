@@ -16,7 +16,7 @@ reopen settled questions without new arguments.
 | [003](003-admin-writes-via-sulu-message-bus.md) | Send admin writes as messages over `sulu_message_bus` | Accepted | `Form`, `Commerce` |
 | [004](004-sulu-activity-trash-references.md) | Integrate forms with Sulu Activity, Trash and References | Accepted | `Form`, `Submission` |
 | [005](005-public-api-boundary.md) | Mark every type `@api` or `@internal` and let a test keep `@api` signatures closed | Accepted | all |
-| [046](046-invoices-get-their-own-context.md) | Give invoices their own context, laid out from zones and blocks | Proposed | `Invoicing`, `Ordering`, `Payment`, `Tax` |
+| [046](046-invoices-get-their-own-context.md) | Give invoices their own context, laid out from zones and blocks | Accepted | `Invoicing`, `Ordering`, `Payment`, `Tax` |
 | [045](045-invoices-and-customer-account-get-their-own-release.md) | Give invoices and the customer account a release of their own | Accepted | `Ordering`, `Catalog`, `Shop`, `Crm`, `Account` |
 | [044](044-rate-limits-use-symfony-rate-limiter.md) | Count rate limits with Symfony RateLimiter | Accepted | `Shared`, `Submission`, `Discount`, `Notification`, `Tax` |
 | [006](006-security-model.md) | Treat every website request as untrusted visitor input and secure each surface on the server | Accepted | `Submission`, `Upload`, `Commerce`, `Mail`, `Webhook`, `Form` |

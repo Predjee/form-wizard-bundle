@@ -1,6 +1,6 @@
 # Invoices: the page and its zones
 
-> **Status:** definitions for 0.8, agreed before the code.
+> **Status:** definitions for 0.8, approved 2026-12-16 ([ADR 046](../../adr/046-invoices-get-their-own-context.md)).
 
 An invoice is an A4 page in portrait (210 × 297 mm) with margins of 20 mm left and right and 15 mm top and bottom.
 Long invoices flow onto more pages; the header and footer repeat on every page, the address window and invoice

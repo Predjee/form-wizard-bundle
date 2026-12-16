@@ -1,7 +1,7 @@
 # Invoices: glossary
 
-> **Status:** definitions for 0.8, agreed before the code. Names in `code` are the classes 0.8 introduces in the
-> `Invoicing` context; they do not exist before that release.
+> **Status:** definitions for 0.8, approved 2026-12-16 ([ADR 046](../../adr/046-invoices-get-their-own-context.md)).
+> Names in `code` are the classes 0.8 introduces in the `Invoicing` context; they do not exist before that release.
 
 Every later invoice change uses these words. The editor words are the admin labels in English and Dutch.
 
