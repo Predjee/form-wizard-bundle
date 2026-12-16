@@ -12,8 +12,6 @@ use Yiggle\Hive\Submission\UserInterface\Form\Type\DynamicStepType;
 use Yiggle\Hive\Submission\UserInterface\Form\Type\RepeatableRowType;
 
 /**
- * Lets priced fields of a step or repeatable row refresh the live receipt when they change.
- *
  * @internal
  */
 final class ReceiptTriggerTypeExtension extends AbstractTypeExtension

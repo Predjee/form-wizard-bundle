@@ -11,7 +11,7 @@ use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * The `{{total}}` mail variable (`{{totaal}}` in Dutch).
+ * `{{totaal}}` in Dutch.
  *
  * @internal
  */

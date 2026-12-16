@@ -8,8 +8,6 @@ use Yiggle\Hive\Form\Domain\Receipt\BuyerKind;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 
 /**
- * The lines of one receipt while it is built, the total they add up to, and who it is for.
- *
  * @internal
  */
 final class ReceiptLines

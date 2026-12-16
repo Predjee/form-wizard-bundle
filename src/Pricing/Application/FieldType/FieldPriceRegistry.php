@@ -9,7 +9,7 @@ use Symfony\Contracts\Service\ServiceProviderInterface;
 use Yiggle\Hive\Pricing\Domain\FieldType\FieldPriceInterface;
 
 /**
- * The price parts of field types by key; a field type without one costs nothing.
+ * A field type without one costs nothing.
  *
  * @internal
  */

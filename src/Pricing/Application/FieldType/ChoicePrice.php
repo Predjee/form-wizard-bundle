@@ -14,8 +14,6 @@ use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
- * Every chosen option with a price is an item of its own.
- *
  * @internal
  */
 #[AsFieldType(CoreFieldType::CHOICE_WITH_PRICE)]

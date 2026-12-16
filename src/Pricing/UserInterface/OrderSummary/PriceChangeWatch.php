@@ -12,8 +12,6 @@ use Yiggle\Hive\Pricing\Application\OrderSummary\OrderSummaryNoticeKind;
 use Yiggle\Hive\Pricing\Application\OrderSummary\QuotedPrices;
 
 /**
- * Remembers the prices a visitor was shown and tells them once when one changed since.
- *
  * @internal
  */
 final readonly class PriceChangeWatch

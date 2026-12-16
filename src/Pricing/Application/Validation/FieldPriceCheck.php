@@ -10,8 +10,6 @@ use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Shared\Application\Money\PriceValueProblems;
 
 /**
- * Every price a field, one of its options or one of its row fields asks for can be charged.
- *
  * @internal
  */
 final readonly class FieldPriceCheck implements FormDefinitionCheckInterface

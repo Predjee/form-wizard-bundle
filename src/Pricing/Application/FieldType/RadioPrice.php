@@ -13,7 +13,7 @@ use Yiggle\Hive\Pricing\Domain\FieldType\PriceItem;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
 
 /**
- * Answering yes costs the price; the receipt also names a no.
+ * The receipt also names a no.
  *
  * @internal
  */

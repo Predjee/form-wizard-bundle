@@ -13,8 +13,6 @@ use Yiggle\Hive\Pricing\Domain\FieldType\PriceItem;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
 
 /**
- * A ticked checkbox costs its price.
- *
  * @internal
  */
 #[AsFieldType(CoreFieldType::CHECKBOX_WITH_PRICE)]

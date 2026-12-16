@@ -7,8 +7,6 @@ namespace Yiggle\Hive\Pricing\Application\OrderSummary;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 
 /**
- * The unit prices a visitor was shown, per price source, so a later render can tell them a price changed.
- *
  * @internal
  */
 final readonly class QuotedPrices
@@ -35,7 +33,7 @@ final readonly class QuotedPrices
     }
 
     /**
-     * Only prices quoted both times count: choosing another option is not a price change.
+     * Choosing another option is not a price change.
      */
     public function changedSince(self $earlier): bool
     {

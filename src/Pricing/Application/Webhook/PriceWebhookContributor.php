@@ -13,8 +13,6 @@ use Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * `submission.currency`, `submission.totalMinor` and the `receipt` section of the webhook payload.
- *
  * @internal
  */
 final readonly class PriceWebhookContributor implements WebhookPayloadContributorInterface

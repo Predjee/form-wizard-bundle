@@ -25,8 +25,7 @@ use Yiggle\Hive\Tax\Application\Sales;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
 
 /**
- * The receipt of a form for the given answers, always worked out on the server: the fixed amount, the price of every
- * visible question, the lines of the form's order line sources, then the discount.
+ * Always worked out on the server.
  *
  * @internal
  */
@@ -93,10 +92,6 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         return new Receipt($receipt->lines(), $receipt->totalMinor(), $settings->getCurrency(), $receipt->buyer);
     }
 
-    /**
-     * Lines from the order line sources of the form's kind, priced like an option: the unit price as entered, tax
-     * from the line's own tax category.
-     */
     private function addSourceLines(FormInterface $form, string $currency, PendingReceipt $receipt): void
     {
         foreach ($this->lineSources->linesFor($form, $currency) as $key => $sourceLines) {

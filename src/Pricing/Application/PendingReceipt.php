@@ -15,12 +15,10 @@ use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
 
 /**
- * The lines of a receipt in their order, the taxed ones waiting until the whole sale is known, so the tax of every
- * line is decided in one quote. An item's own tax category and supply kind come before the field's; a price without a
- * category carries no tax, one without a supply kind sells admission.
+ * Taxed lines wait until the whole sale is known, so every line's tax is decided in one quote. An item's own category
+ * and supply kind come before the field's; a price without a category carries no tax.
  *
  * @internal
- *
  * @phpstan-import-type Config from Types
  */
 final class PendingReceipt

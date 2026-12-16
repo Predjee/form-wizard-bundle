@@ -11,11 +11,7 @@ use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Shared\Domain\Types;
 
 /**
- * The receipt lines of one answered question: its base price, the price of its answer, and for a repeatable group
- * the prices of every row, nested groups included.
- *
  * @internal
- *
  * @phpstan-import-type Config from Types
  */
 final readonly class FieldPriceLines
@@ -174,10 +170,7 @@ final readonly class FieldPriceLines
     }
 
     /**
-     * The rows of a repeatable group in their order, ignoring anything that is not a numbered row.
-     *
      * @param array<mixed> $value
-     *
      * @return list<array<mixed>>
      */
     private static function rows(array $value): array
@@ -199,7 +192,7 @@ final readonly class FieldPriceLines
     }
 
     /**
-     * A choice whose answer reads like the field's own label ("Lunch" for the field "Lunch") adds nothing to it.
+     * "Lunch" as answer to the field "Lunch" adds nothing.
      */
     private static function description(?string $description, string $label): ?string
     {

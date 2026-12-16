@@ -13,8 +13,6 @@ use Yiggle\Hive\Pricing\Domain\FieldType\PriceItem;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
 
 /**
- * The quantity times the unit price, as one item.
- *
  * @internal
  */
 #[AsFieldType(CoreFieldType::QUANTITY_WITH_PRICE)]
@@ -40,7 +38,6 @@ final readonly class QuantityPrice implements FieldPriceInterface
             return null;
         }
 
-        // The receipt shows the label and the amount in the form's currency; the description adds "3 × 15,00".
         return \sprintf('%d × %s', $quantity, number_format((float) $currency->toDecimal($this->unitMinor($config, $currency)), $currency->fractionDigits, ',', '.'));
     }
 
