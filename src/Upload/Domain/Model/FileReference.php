@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Upload\Domain\Model;
 
 /**
- * What a submission stores for an uploaded file; the file itself lives in the upload storage.
- *
  * @internal
  */
 final readonly class FileReference

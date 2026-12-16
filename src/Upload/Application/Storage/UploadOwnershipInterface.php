@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Upload\Application\Storage;
 use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
 /**
- * Remembers which uploads belong to the current visitor, so a posted file id can only refer to their own upload.
+ * So a posted file id can only refer to the visitor's own upload.
  *
  * @internal
  */

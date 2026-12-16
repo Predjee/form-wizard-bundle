@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Upload\Application\Storage;
 
 /**
- * Stores uploads outside the webroot: first as temporary files while the form is being filled in,
- * then per submission.
+ * Uploads live outside the webroot: temporary while the form is filled in, then per submission.
  *
  * @internal
  */
@@ -16,9 +15,6 @@ interface FileStorageInterface
 
     public function hasTemporary(string $id): bool;
 
-    /**
-     * Moves a temporary file to the submission; returns false when the temporary file is gone.
-     */
     public function moveToSubmission(string $id, string $submissionUuid): bool;
 
     /**
@@ -26,13 +22,7 @@ interface FileStorageInterface
      */
     public function readStream(string $submissionUuid, string $id);
 
-    /**
-     * Deletes temporary files last changed before the given moment; returns how many were deleted.
-     */
     public function purgeTemporary(\DateTimeImmutable $before): int;
 
-    /**
-     * Deletes every stored file of a submission (retention or erasure request).
-     */
     public function deleteSubmissionFiles(string $submissionUuid): void;
 }

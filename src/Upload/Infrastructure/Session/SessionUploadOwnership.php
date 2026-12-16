@@ -9,8 +9,6 @@ use Yiggle\Hive\Upload\Application\Storage\UploadOwnershipInterface;
 use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
 /**
- * Keeps the visitor's uploads in their session.
- *
  * @internal
  */
 final readonly class SessionUploadOwnership implements UploadOwnershipInterface

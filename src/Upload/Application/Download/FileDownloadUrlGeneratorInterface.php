@@ -10,7 +10,7 @@ namespace Yiggle\Hive\Upload\Application\Download;
 interface FileDownloadUrlGeneratorInterface
 {
     /**
-     * Absolute admin URL to download a submitted file; only admins with access to submissions can open it.
+     * Only admins with access to submissions can open it.
      *
      * @param string|null $origin scheme and host to use, e.g. when generating outside a request
      */
