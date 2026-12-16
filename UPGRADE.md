@@ -48,6 +48,8 @@
        `RefundInterface::follow()` and `releasesPlaces()`, and `OrderRepositoryInterface::add()`.
    - An order line source or option source whose lines have no `supplyKind` sold what the form sold; they now sell
      admission. Give such lines their kind.
+   - `SubmissionPaymentInterface::getAmount()` returns `Money` instead of a decimal string; use `getAmountMinor()` for
+     the number in minor units.
    - `PaymentProviderInterface::startPayment()` returns `?ProviderCheckout` instead of the checkout URL: return
      `new ProviderCheckout($providerId, $checkoutUrl)` and drop the call to `$payment->recordCheckout()`; the bundle
      stores the id.

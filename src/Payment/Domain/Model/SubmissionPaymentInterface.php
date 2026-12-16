@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Payment\Domain\Model;
 
+use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -21,7 +22,7 @@ interface SubmissionPaymentInterface
 
     public function getAmountMinor(): int;
 
-    public function getAmount(): string;
+    public function getAmount(): Money;
 
     public function getCurrency(): string;
 

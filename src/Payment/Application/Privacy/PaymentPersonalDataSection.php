@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Payment\Application\Privacy;
 
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
+use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Submission\Application\Privacy\PersonalDataSectionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -46,7 +47,7 @@ final readonly class PaymentPersonalDataSection implements PersonalDataSectionIn
             'provider' => $payment->getProvider(),
             'reference' => $payment->getProviderReference(),
             'status' => $payment->getStatus()->value,
-            'amount' => $payment->getAmount(),
+            'amount' => Currency::of($payment->getCurrency())->toDecimal($payment->getAmountMinor()),
             'currency' => $payment->getCurrency(),
             'createdAt' => $payment->getCreatedAt()->format(\DATE_ATOM),
         ], $this->payments->paymentsOf($submission));

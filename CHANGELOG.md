@@ -52,7 +52,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
   `hive_tax_label()` and `hive_tax_included()`; a `receipt.vat` row in webhooks no longer carries `category`.
 - **The money interfaces only let you read.** Payments, orders, refunds and the payment settings per form are changed
   by the bundle alone, so a host cannot skip the duplicate-webhook claim, the holds or the mails; see
-  [UPGRADE.md](UPGRADE.md) for each removed method.
+  [UPGRADE.md](UPGRADE.md) for each removed method. A payment's amount is `Money`, like an order's total and a
+  refund's amount, and `OrderRefundedEvent` always carries its refund.
 
 #### Added
 
