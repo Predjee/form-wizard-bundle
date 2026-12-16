@@ -19,9 +19,6 @@ use Yiggle\Hive\Submission\Application\Receipt\ReceiptResolver;
 use Yiggle\Hive\Submission\UserInterface\Form\Flow\SubmissionFlowType;
 
 /**
- * The Symfony form flow of a website form: opening it, knowing when the visitor sent the last step, and the step
- * pages it shows, the current one or one with a message for the visitor.
- *
  * @internal
  */
 final readonly class FlowPages
@@ -49,8 +46,7 @@ final readonly class FlowPages
     }
 
     /**
-     * Whether the visitor sent the last step. Symfony's flow resets itself when "Next" only finds skipped steps, but
-     * does not report that as finished.
+     * Symfony's flow resets itself when "Next" only finds skipped steps, but does not report that as finished.
      *
      * @param FormFlowInterface<mixed> $flow
      * @param string                   $submittedStep the step the flow was on before it handled the request
@@ -69,7 +65,7 @@ final readonly class FlowPages
     }
 
     /**
-     * The current step; a step that was sent with errors answers 422.
+     * A step sent with errors answers 422.
      *
      * @param FormFlowInterface<mixed> $flow
      */
@@ -82,8 +78,6 @@ final readonly class FlowPages
     }
 
     /**
-     * The step again, with a message on the whole form.
-     *
      * @param FormFlowInterface<mixed> $flow
      * @param array<string, string>    $parameters
      * @param string|null              $fallback   the message without a translator; the key when null
@@ -130,9 +124,6 @@ final readonly class FlowPages
         return $later !== [] && array_all($later, static fn (string $step): bool => ! $visibility->isStepVisible($step));
     }
 
-    /**
-     * The receipt shows once it has lines.
-     */
     private function steps(FormInterface $hiveForm, FormView $form, ReceiptInterface $receipt, int $status): SubmissionFlowResult
     {
         return SubmissionFlowResult::steps($hiveForm, $form, $receipt, \count($receipt->getLines()) > 0, $status);

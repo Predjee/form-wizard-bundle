@@ -9,7 +9,7 @@ use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
- * Remembers in the editor's session which forms they may preview, after they opened a signed preview link.
+ * After they opened a signed preview link.
  *
  * @internal
  */

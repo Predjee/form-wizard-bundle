@@ -16,12 +16,8 @@ use Yiggle\Hive\Submission\UserInterface\FormMount\HybridFormMountResolver;
 use Yiggle\Hive\Submission\UserInterface\HttpCache\FormPageCacheLifetime;
 
 /**
- * Sulu page controller for pages that mount a form.
- *
  * @api class name and `indexAction` are referenced from host page templates (`<controller>`); the rest is internal
- *
  * @template T of DimensionContentInterface
- *
  * @extends ContentController<T>
  */
 final class FormContentController extends ContentController

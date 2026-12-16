@@ -7,8 +7,8 @@ namespace Yiggle\Hive\Submission\UserInterface\HttpCache;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
- * Reading a session the visitor does not have yet starts one, and Symfony then sends the page private. A visitor's
- * first view of a form must stay session-free so a shared cache can keep it.
+ * Reading a session the visitor does not have starts one, and Symfony then sends the page private. A first view must
+ * stay session-free so a shared cache can keep it.
  *
  * @internal
  */

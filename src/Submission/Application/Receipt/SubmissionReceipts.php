@@ -10,8 +10,7 @@ use Yiggle\Hive\Shared\Domain\Types;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * The receipt of a placed submission: the stored lines, or a recalculation from the current form for submissions
- * placed before receipts were stored and for samples that were never placed.
+ * Recalculated from the current form for submissions placed before receipts were stored and for samples never placed.
  *
  * @internal
  * @phpstan-import-type SubmittedData from Types

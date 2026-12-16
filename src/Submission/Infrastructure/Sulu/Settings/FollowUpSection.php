@@ -11,8 +11,6 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * Whether editors follow up each submission and mark it as handled in the inbox.
- *
  * @internal
  */
 final readonly class FollowUpSection implements FormSettingsSectionInterface

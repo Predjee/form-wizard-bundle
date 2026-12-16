@@ -5,19 +5,17 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Export;
 
 /**
- * Writes an export as a spreadsheet file (.xlsx).
- *
  * @internal
  */
 interface SpreadsheetExportWriterInterface
 {
     /**
-     * False when the runtime lacks what the writer needs (ext-zip); the export then falls back to CSV.
+     * False without ext-zip; the export then falls back to CSV.
      */
     public function isSupported(): bool;
 
     /**
-     * Writes one sheet and returns the path of a temporary file; the caller removes it.
+     * The caller removes the temporary file.
      *
      * @param list<string> $headers
      * @param iterable<list<string|int|float|\DateTimeInterface|ExportAmount|null>> $rows

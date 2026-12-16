@@ -16,8 +16,8 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Repository\ReservationRepositoryInterface;
 
 /**
- * The places a submission holds, through the availability of each item: held when it is placed or its payment
- * starts, confirmed when it is paid or free, released when the payment fails or the order is refunded.
+ * Held when it is placed or its payment starts, confirmed when it is paid or free, released when the payment fails or
+ * the order is refunded.
  *
  * @internal
  */
@@ -39,8 +39,8 @@ final readonly class SubmissionReservations
     }
 
     /**
-     * Holds the places of a submission that was just stored; one that needs no payment keeps them at once. Runs
-     * inside {@see CapacityService::guard()}, so the places are counted under the form's lock.
+     * One that needs no payment keeps them at once. Runs inside {@see CapacityService::guard()}, so the places are
+     * counted under the form's lock.
      *
      * @param array<string, mixed> $answers
      * @throws CapacityExceeded
@@ -54,7 +54,7 @@ final readonly class SubmissionReservations
     }
 
     /**
-     * Holds the places again for a new payment attempt, for the reservation period.
+     * For the reservation period.
      *
      * @param array<string, mixed> $answers
      * @throws CapacityExceeded
@@ -88,8 +88,8 @@ final readonly class SubmissionReservations
     }
 
     /**
-     * How many places the submission holds and can give back: the largest quantity of one of its items, so a
-     * registration that takes a place on the form and on an option counts once.
+     * The largest quantity of one of its items, so a registration with a place on the form and on an option counts
+     * once.
      */
     public function heldPlaces(SubmissionInterface $submission): int
     {
@@ -105,8 +105,7 @@ final readonly class SubmissionReservations
     }
 
     /**
-     * How many places the submission takes beyond a limit, because its payment completed after its hold lapsed and
-     * the places were taken by then.
+     * Its payment completed after its hold lapsed and the places were taken by then.
      */
     public function placesOverLimit(SubmissionInterface $submission): int
     {
@@ -114,7 +113,7 @@ final readonly class SubmissionReservations
     }
 
     /**
-     * Units per item the submission takes: one per place its answers take, plus its other items.
+     * One per place its answers take, plus its other items.
      *
      * @param array<string, mixed> $answers
      * @return array<string, int>

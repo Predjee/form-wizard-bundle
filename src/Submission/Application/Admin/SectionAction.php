@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Admin;
 
 /**
- * A button inside a pane section that posts to an admin route. The route must be one its contributor lists in
- * `actionRoutes()`; the endpoint itself still checks permission and per-form access. With a `dialog`, the button opens
- * the admin dialog registered under that name for the endpoint instead of posting at once.
+ * The route must be one its contributor lists in `actionRoutes()`; the endpoint still checks permission and per-form
+ * access. With a `dialog`, the button opens that admin dialog instead of posting at once.
  *
  * @internal
  */

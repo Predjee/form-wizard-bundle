@@ -8,11 +8,9 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Submission\Domain\Model\ItemReference;
 
 /**
- * How many places or units of an item are left, and who holds them. The bundle's own implementation covers forms
- * with a maximum and options with places (`form:` references); implement this interface for stock kept elsewhere.
- *
- * Reservations are only made for a stored submission, inside the transaction that places it or starts its payment,
- * never while a visitor is looking. A hold lasts until the given moment unless it is confirmed; a released item is
+ * The bundle's own implementation covers forms with a maximum and options with places (`form:` references); implement
+ * this interface for stock kept elsewhere. Reservations are only made for a stored submission, inside the transaction
+ * that places it or starts its payment. A hold lasts until the given moment unless it is confirmed; a released item is
  * free for someone else.
  *
  * @api
@@ -25,13 +23,12 @@ interface AvailabilityInterface
     public function supports(ItemReference $item): bool;
 
     /**
-     * Units left for new reservations, or null when the item has no limit.
+     * Null when the item has no limit.
      */
     public function left(ItemReference $item): ?int;
 
     /**
-     * Holds units for the submission until the moment. Called again for the same submission and item, for a new
-     * payment attempt, it renews the hold.
+     * Called again for the same submission and item, for a new payment attempt, it renews the hold.
      *
      * @throws ItemUnavailable when fewer units are left
      */
@@ -45,7 +42,7 @@ interface AvailabilityInterface
     public function confirm(string $submissionUuid): void;
 
     /**
-     * Gives the submission's units back: its payment failed, expired or was cancelled, or its order was refunded.
+     * Its payment failed, expired or was cancelled, or its order was refunded.
      */
     public function release(string $submissionUuid): void;
 }

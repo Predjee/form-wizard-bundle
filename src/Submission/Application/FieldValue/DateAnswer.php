@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\FieldValue;
 
 /**
- * A date answer as stored: "Y-m-d". Submissions stored before 0.6 hold the JSON form of a PHP DateTime instead
- * ({"date": "1990-05-17 00:00:00.000000", "timezone_type": 3, "timezone": "UTC"}), which is read as well.
+ * Stored as "Y-m-d". Submissions stored before 0.6 hold the JSON form of a PHP DateTime ({"date": "1990-05-17
+ * 00:00:00.000000", "timezone_type": 3, "timezone": "UTC"}), which is read as well.
  *
  * @internal
  */
@@ -31,7 +31,7 @@ final class DateAnswer
     }
 
     /**
-     * The submitted answers with every date, also inside repeatable groups, as "Y-m-d".
+     * Also inside repeatable groups.
      *
      * @param array<array-key, mixed> $answers
      * @return array<array-key, mixed>

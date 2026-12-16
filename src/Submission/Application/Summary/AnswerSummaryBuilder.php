@@ -16,8 +16,8 @@ use Yiggle\Hive\Submission\Domain\Answer\Answers;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Summarises the answers a visitor gave, with the display values the confirmation mail uses. Questions left
- * empty or hidden by a condition and display-only fields are left out, and so is a step without answers.
+ * With the display values the confirmation mail uses. Empty or hidden questions, display-only fields and steps without
+ * answers are left out.
  *
  * @internal
  */
@@ -41,7 +41,7 @@ final readonly class AnswerSummaryBuilder
     }
 
     /**
-     * Answers that were not stored, such as those of an editor's preview.
+     * Such as those of an editor's preview.
      *
      * @param array<string, mixed> $data answers by step uuid and field name
      */

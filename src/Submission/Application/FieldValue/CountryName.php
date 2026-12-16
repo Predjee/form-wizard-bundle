@@ -9,8 +9,6 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * A stored country code shown as the country's name in the language of the mail, export or admin view.
- *
  * @internal
  */
 final readonly class CountryName implements TranslatableInterface, \Stringable

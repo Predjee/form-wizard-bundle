@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Completion;
 
 /**
- * What a visitor's completed or held form needs to remember between requests.
- *
  * @internal
  */
 interface CompletionStateInterface
@@ -26,7 +24,7 @@ interface CompletionStateInterface
     public function getSummary(string $formId): ?CompletionSummary;
 
     /**
-     * Whether the form was just completed; forgets that it was.
+     * Forgets it once read.
      */
     public function consume(string $formId): bool;
 

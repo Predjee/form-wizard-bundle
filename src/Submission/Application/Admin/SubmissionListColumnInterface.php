@@ -8,7 +8,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Adds columns to the submissions list in the admin, so other contexts can show their state there.
+ * So other contexts can show their state there.
  *
  * @api
  */
@@ -18,7 +18,7 @@ interface SubmissionListColumnInterface
     public const string TAG = 'yiggle_hive.submission_list_column';
 
     /**
-     * Gets one page at a time, so an implementation can load what it needs in one query.
+     * One page at a time, so an implementation can load what it needs in one query.
      *
      * @param list<SubmissionInterface> $submissions
      * @return array<string, array<string, scalar|null>> list fields by name, per submission uuid

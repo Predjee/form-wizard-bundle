@@ -9,7 +9,7 @@ use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Tells the editor that a registration takes places beyond the limit, because it was paid after its places were taken.
+ * Paid after its places were taken.
  *
  * @internal
  */

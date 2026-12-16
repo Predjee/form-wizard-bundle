@@ -10,7 +10,7 @@ namespace Yiggle\Hive\Submission\UserInterface\Preview;
 interface PreviewPageResolverInterface
 {
     /**
-     * Null when there is no website page to render in; the preview then uses the stand-alone page.
+     * Null when there is no website page; the preview then uses the stand-alone page.
      */
     public function resolve(string $locale): ?PreviewPage;
 }

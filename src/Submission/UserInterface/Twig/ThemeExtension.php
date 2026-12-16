@@ -10,23 +10,15 @@ use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
 /**
- * Framework-agnostic styling of the form templates. Every element renders a stable `hive-*` hook class
- * (used by the optional bundle stylesheet and the JavaScript) followed by the classes the host configures
- * under `yiggle_hive.theme.classes`, e.g. Tailwind utilities or Bootstrap classes:
- *
- *     yiggle_hive:
- *         theme:
- *             classes:
- *                 button_primary: 'btn btn-primary'
- *
- * Templates call `hive_class('button_primary')`; unknown elements only return the configured classes.
+ * Every element renders a stable `hive-*` hook class (for the optional stylesheet and the JavaScript), followed by the
+ * classes the host configures under `yiggle_hive.theme.classes`; unknown elements only return the configured classes.
  *
  * @internal
  */
 final class ThemeExtension extends AbstractExtension
 {
     /**
-     * Element => hook classes. These names are part of the documented markup contract.
+     * Part of the documented markup contract.
      */
     public const array HOOKS = [
         'shell' => 'hive-shell',
@@ -180,8 +172,8 @@ final class ThemeExtension extends AbstractExtension
     }
 
     /**
-     * Stimulus wiring of the form <form>; merge it into form_start(form, { attr: … }) in custom variants. Pass
-     * `receipt` as `hive_shows_receipt(hiveForm)`: the live receipt is wired only where the form shows one.
+     * Merge it into form_start(form, { attr: … }) in custom variants. Pass `receipt` as `hive_shows_receipt(hiveForm)`:
+     * the live receipt is wired only where the form shows one.
      *
      * @param array<string, string> $attr
      * @return array<string, string>
@@ -218,7 +210,7 @@ final class ThemeExtension extends AbstractExtension
     }
 
     /**
-     * Column width (1–12) of a field in the 12-column field grid: hook `hive-col-N` plus `classes.width_N`.
+     * Hook `hive-col-N` plus `classes.width_N`.
      */
     public function widthClass(mixed $width): string
     {

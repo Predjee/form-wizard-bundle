@@ -12,9 +12,6 @@ use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Submission\Application\Completion\CompletionService;
 
 /**
- * Turns the submit gate's refusals into pages: too many posts on any step, and a failed captcha, spam or rate
- * limit when a finished form is sent.
- *
  * @internal
  */
 final readonly class FlowGate
@@ -38,8 +35,7 @@ final readonly class FlowGate
     }
 
     /**
-     * The page when the gate refuses a finished form, null when it lets it through. Spam looks finished to the bot,
-     * so it learns nothing.
+     * Null when it lets it through. Spam looks finished to the bot, so it learns nothing.
      *
      * @param FormFlowInterface<mixed> $flow
      */

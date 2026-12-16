@@ -17,7 +17,6 @@ use Yiggle\Hive\Submission\Domain\Answer\Answers;
 use Yiggle\Hive\Submission\Domain\Model\SearchText;
 
 /**
- * The answers as the editor reads them in the inbox: option labels, yes and no, the answers in every row of a group.
  * Files are left out, so a file name does not make a person findable.
  *
  * @internal
@@ -64,7 +63,7 @@ final readonly class AnswerSearchText
     }
 
     /**
-     * A row of a repeatable group reads as its labelled answers; only the answers are searched.
+     * Only the answers are searched.
      *
      * @return list<string>
      */

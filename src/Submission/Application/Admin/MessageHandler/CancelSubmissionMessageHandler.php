@@ -17,8 +17,8 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
- * The caller has checked edit permission on the form's submissions. Places of a registration that was never
- * completed only waited for a payment, so they always go back; those of a completed one only when asked.
+ * The caller has checked edit permission on the form's submissions. Places of a registration never completed only
+ * waited for a payment, so they always go back; those of a completed one only when asked.
  *
  * @internal
  */

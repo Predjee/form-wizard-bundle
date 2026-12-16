@@ -12,9 +12,6 @@ use Yiggle\Hive\Submission\Application\Completion\CompletionStateInterface;
 use Yiggle\Hive\Submission\Application\Completion\HeldResultType;
 
 /**
- * The pages that replace the steps of a form: the result of a held submission, the success page right after
- * finishing, and the reason the form takes no answers now.
- *
  * @internal
  */
 final readonly class FlowEndStates
@@ -50,8 +47,7 @@ final readonly class FlowEndStates
     }
 
     /**
-     * Result page of a submission held by the completion gate, for example while a payment is open; null when none
-     * is held.
+     * Null when none is held.
      */
     public function held(Request $request, FormInterface $hiveForm): ?SubmissionFlowResult
     {

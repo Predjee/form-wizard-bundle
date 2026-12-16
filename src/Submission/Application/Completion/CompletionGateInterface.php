@@ -8,7 +8,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Decides whether a new submission completes directly or is held until something else happens, such as a payment.
+ * Decides whether a new submission completes at once or is held until something else happens, such as a payment.
  *
  * @api
  */
@@ -20,16 +20,12 @@ interface CompletionGateInterface
     public function holds(FormInterface $form, SubmissionInterface $submission): bool;
 
     /**
-     * Called after a held submission is stored. Starts what it waits for and returns the URL to send the
-     * visitor to, or null to show the regular finish page. Also called when the visitor retries a held
-     * submission whose status is retryable.
+     * Called after a held submission is stored, and again when the visitor retries one whose status is retryable.
+     * Returns the URL to send the visitor to, or null for the regular finish page.
      *
      * @throws CompletionStartFailed
      */
     public function start(FormInterface $form, SubmissionInterface $submission): ?string;
 
-    /**
-     * Refreshes and returns the state of a held submission.
-     */
     public function status(SubmissionInterface $submission): CompletionStatus;
 }

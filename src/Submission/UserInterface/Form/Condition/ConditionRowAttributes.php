@@ -44,7 +44,7 @@ final readonly class ConditionRowAttributes
     }
 
     /**
-     * Per-option attributes for `choice_attr`, keyed by option value.
+     * Keyed by option value.
      *
      * @param array<string, mixed> $config
      * @param array<string, array<string, mixed>> $visibleAnswers
@@ -74,7 +74,7 @@ final readonly class ConditionRowAttributes
     }
 
     /**
-     * Rules of one later step, so the browser can show or hide it in the step overview.
+     * So the browser can show or hide it in the step overview.
      *
      * @param array<string, array<string, mixed>> $visibleAnswers
      */
@@ -84,7 +84,7 @@ final readonly class ConditionRowAttributes
     }
 
     /**
-     * Rules of the later steps, so the browser can show "Finish" instead of "Next" when all of them are skipped.
+     * So the browser can show "Finish" instead of "Next" when all of them are skipped.
      *
      * @param list<ConditionSet> $laterSteps
      * @param array<string, array<string, mixed>> $visibleAnswers
@@ -136,7 +136,7 @@ final readonly class ConditionRowAttributes
     }
 
     /**
-     * Inside a row the current step's fields are read from the page, so only other steps are embedded.
+     * Inside a row the current step's fields are read from the page.
      *
      * @param array<string, array<string, mixed>> $visibleAnswers
      * @return array<string, array<string, mixed>>

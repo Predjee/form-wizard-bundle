@@ -9,11 +9,9 @@ use Yiggle\Hive\Form\Domain\FieldType\FieldTypePart;
 use Yiggle\Hive\Shared\Domain\Types;
 
 /**
- * How a field type renders on the website, as a Symfony form field. Every field type implements it next to
- * FieldTypeHandlerInterface.
+ * Every field type implements it next to FieldTypeHandlerInterface.
  *
  * @phpstan-import-type Config from Types
- *
  * @api
  */
 #[FieldTypePart(self::TAG)]

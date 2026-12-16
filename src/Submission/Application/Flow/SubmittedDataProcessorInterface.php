@@ -8,8 +8,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * Rewrites the visible answers before a submission is stored and priced, for example to replace a typed
- * discount code by the discount it gave.
+ * Such as replacing a typed discount code by the discount it gave.
  *
  * @internal
  */

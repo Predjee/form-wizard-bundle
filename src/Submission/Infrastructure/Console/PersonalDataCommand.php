@@ -19,9 +19,8 @@ use Yiggle\Hive\Submission\Infrastructure\Doctrine\PersonalDataFinder;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionPurger;
 
 /**
- * GDPR access and erasure requests: finds every submission, over all forms, that contains the given
- * e-mail address as an answer. Shows them, writes them as JSON, or deletes them including uploads; a submission
- * whose invoice the law requires to keep stays as a record without answers.
+ * GDPR access and erasure requests. A submission whose invoice the law requires to keep stays as a record without
+ * answers.
  *
  * @internal
  */

@@ -8,8 +8,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Range validation for numeric fields. Symfony rejects separate min and max messages once both bounds are set,
- * so a field with both gets one "from ... to ..." message.
+ * Symfony rejects separate min and max messages once both bounds are set, so a field with both gets one "from ... to
+ * ..." message.
  *
  * @internal
  */

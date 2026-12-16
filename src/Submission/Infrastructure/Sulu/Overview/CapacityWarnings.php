@@ -12,8 +12,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 
 /**
- * Warns when the maximum number of registrations is reached, and when a payment that came in late took more places
- * than there are, on the form or on a choice; the closing date is the form's own warning.
+ * Also when a late payment took more places than there are; the closing date is the form's own warning.
  *
  * @internal
  */

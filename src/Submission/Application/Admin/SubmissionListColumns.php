@@ -23,7 +23,7 @@ final readonly class SubmissionListColumns
     }
 
     /**
-     * Every column of a page, with the row's title and summary worked out from them.
+     * With the row's title and summary worked out from them.
      *
      * @param list<SubmissionInterface> $submissions
      * @return array<string, array<string, scalar|null>> per submission uuid

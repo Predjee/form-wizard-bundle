@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Admin;
 
 /**
- * One typed block of the inbox pane. Every text and amount is final, so the pane only renders.
+ * Every text and amount is final, so the pane only renders.
  *
  * @phpstan-type MoneyLine array{label: string, quantity: int, unitPrice: ?string, amount: string, refunded?: ?string}
  * @phpstan-type Amount array{label: string, amount: string}
@@ -21,7 +21,6 @@ namespace Yiggle\Hive\Submission\Application\Admin;
  *     refunded?: ?string,
  *     refundHint?: ?string,
  * }
- *
  * @internal
  */
 final readonly class SubmissionDetailSection

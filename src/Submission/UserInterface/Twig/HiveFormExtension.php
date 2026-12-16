@@ -10,8 +10,7 @@ use Yiggle\Hive\Form\Application\Locale\FormLocale;
 use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 
 /**
- * `{{ hive_form('<uuid>') }}`, plus `hive_costs_money(form)`, `hive_shows_receipt(form)` and `hive_form_locale(form)` for
- * templates that show prices or receipts.
+ * `{{ hive_form('<uuid>') }}`, plus `hive_costs_money(form)`, `hive_shows_receipt(form)` and `hive_form_locale(form)`.
  *
  * @internal
  */

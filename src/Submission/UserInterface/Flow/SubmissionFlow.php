@@ -9,8 +9,6 @@ use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 
 /**
- * Runs a website form for one request: shows what replaces its steps, or the current step, or finishes it.
- *
  * @internal
  */
 final readonly class SubmissionFlow

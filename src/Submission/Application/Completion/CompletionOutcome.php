@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Submission\Application\Completion;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * What happened when a finished form was submitted, free of HTTP concerns.
+ * Free of HTTP concerns.
  *
  * @internal
  */
@@ -28,7 +28,7 @@ final readonly class CompletionOutcome
     }
 
     /**
-     * The completion gate continues elsewhere, usually at a payment provider.
+     * Usually at a payment provider.
      */
     public static function redirect(string $url): self
     {
@@ -36,7 +36,7 @@ final readonly class CompletionOutcome
     }
 
     /**
-     * The gate could not start; the submission is held and its result page takes over.
+     * The submission is held and its result page takes over.
      */
     public static function held(): self
     {
@@ -44,7 +44,7 @@ final readonly class CompletionOutcome
     }
 
     /**
-     * A chosen option is full; the visitor can pick another one on the step named by `stepUuid`, when known.
+     * The visitor can pick another on the step named by `stepUuid`, when known.
      */
     public static function optionFull(?string $stepUuid = null): self
     {
@@ -52,7 +52,7 @@ final readonly class CompletionOutcome
     }
 
     /**
-     * A data processor refused the answers; the visitor can change them.
+     * The visitor can change the answers.
      *
      * @param string $translationKey in the `yiggle_hive` domain
      */
@@ -67,8 +67,7 @@ final readonly class CompletionOutcome
     }
 
     /**
-     * The message for a refused form, in the `yiggle_hive` domain: a full option names its step, so the visitor
-     * knows where to choose another one.
+     * In the `yiggle_hive` domain; a full option names its step, so the visitor knows where to choose another.
      *
      * @return array{string, array<string, string>} translation key and parameters
      */

@@ -92,11 +92,10 @@ final class SubmissionRepository extends ServiceEntityRepository implements Subm
     }
 
     /**
-     * Pages by (createdAt, uuid) instead of an offset, so every batch costs one indexed query, and detaches each
-     * batch before loading the next.
+     * By (createdAt, uuid) instead of an offset, so every batch costs one indexed query; each batch is detached before
+     * the next is loaded.
      *
      * @return iterable<list<SubmissionInterface>>
-     *
      * @internal port of the CSV export, not part of the repository's public API
      */
     public function batchesForExport(string $formUuid, SubmissionExportFilter $filter): iterable
@@ -121,11 +120,9 @@ final class SubmissionRepository extends ServiceEntityRepository implements Subm
     }
 
     /**
-     * Newest first. The search matches the reference or any answer as the editor reads it, e.g. an email address or a
-     * name.
+     * The search matches the reference or any answer as the editor reads it.
      *
      * @return array{items: list<SubmissionInterface>, total: int}
-     *
      * @internal port of the admin submission list, not part of the repository's public API
      */
     public function findPageForForm(string $formUuid, int $page, int $limit, ?string $search, SubmissionListFilter $filter = new SubmissionListFilter()): array
@@ -253,7 +250,7 @@ final class SubmissionRepository extends ServiceEntityRepository implements Subm
     }
 
     /**
-     * Every word must occur somewhere, so "Anna de Vries" finds a first and a last name stored apart.
+     * So "Anna de Vries" finds a first and a last name stored apart.
      */
     private function searchForForm(string $formUuid, ?string $search): QueryBuilder
     {
@@ -275,8 +272,7 @@ final class SubmissionRepository extends ServiceEntityRepository implements Subm
     }
 
     /**
-     * The filter as one condition, with its parameters set on the query under the given prefix; null when it filters
-     * nothing.
+     * Null when it filters nothing.
      */
     private function filterCondition(QueryBuilder $qb, SubmissionListFilter $filter, string $prefix): ?Andx
     {

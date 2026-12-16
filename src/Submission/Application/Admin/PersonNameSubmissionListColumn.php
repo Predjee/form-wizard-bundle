@@ -8,8 +8,6 @@ use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * The person's name in the submissions list, from the answers to the fields used for the first and last name.
- *
  * @internal
  */
 final readonly class PersonNameSubmissionListColumn implements SubmissionListColumnInterface
@@ -17,8 +15,7 @@ final readonly class PersonNameSubmissionListColumn implements SubmissionListCol
     private const array NAME_ROLES = [FieldRole::FirstName, FieldRole::LastName];
 
     /**
-     * Field names that mean a name, lowered and without spaces, "-" and "_"; used when no field has a name role, as on
-     * forms built before 0.6.
+     * Lowered and without spaces, "-" and "_"; used when no field has a name role, as on forms built before 0.6.
      */
     private const array NAMES_BY_PART = [
         'first' => ['firstname', 'givenname', 'voornaam', 'roepnaam'],

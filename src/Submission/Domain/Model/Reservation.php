@@ -8,10 +8,10 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Places of one item a placed submission holds. A held reservation expires with its unpaid submission; a confirmed
- * one stays until it is released for someone else. Only a stored submission can hold places, never a visitor who
- * is still looking, and a hold never lasts longer than {@see self::MAX_HOLD}. A payment that completes after its hold
- * lapsed still takes its places, and the places it takes beyond the limit are kept as over the limit.
+ * A held reservation expires with its unpaid submission; a confirmed one stays until it is released. Only a stored
+ * submission can hold places, never a visitor who is still looking, and a hold never lasts longer than {@see
+ * self::MAX_HOLD}. A payment that completes after its hold lapsed still takes its places; those beyond the limit are
+ * kept as over the limit.
  *
  * @internal
  */
@@ -98,7 +98,7 @@ final class Reservation
     }
 
     /**
-     * Places this reservation takes beyond the item's limit, because its payment completed after the hold lapsed.
+     * Its payment completed after the hold lapsed.
      */
     public function getOverLimit(): int
     {
@@ -106,7 +106,7 @@ final class Reservation
     }
 
     /**
-     * Holds the places (again) until the moment, for a new payment attempt or after they were released.
+     * For a new payment attempt or after they were released.
      */
     public function hold(int $quantity, \DateTimeImmutable $until, \DateTimeImmutable $now): void
     {
@@ -125,8 +125,8 @@ final class Reservation
     }
 
     /**
-     * The submission was paid or needed no payment: the places stay taken. A payment that arrives after its places
-     * were released or its hold expired takes them back, since the customer paid for them, also when fewer are left.
+     * A payment that arrives after its places were released or its hold expired takes them back, as the customer paid
+     * for them, also when fewer are left.
      *
      * @param int|null $placesLeft places left for this reservation besides the others, null when the item has no limit
      */
@@ -151,17 +151,11 @@ final class Reservation
         }
     }
 
-    /**
-     * Whether the places count as taken at the moment.
-     */
     public function isActiveAt(\DateTimeImmutable $now): bool
     {
         return $this->state === ReservationState::Confirmed || $this->isWaitingAt($now);
     }
 
-    /**
-     * Whether the places are held for a payment that has not expired.
-     */
     public function isWaitingAt(\DateTimeImmutable $now): bool
     {
         return $this->state === ReservationState::Held && $this->expiresAt !== null && $this->expiresAt > $now;

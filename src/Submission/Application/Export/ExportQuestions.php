@@ -8,9 +8,8 @@ use Yiggle\Hive\Form\Domain\Definition\FieldDefinition;
 use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
 
 /**
- * The questions an export has columns for: every question of the definitions the exported submissions were answered
- * against, once per step field. A question takes its label and place from the newest definition that has it; questions
- * only older definitions have follow at the end, so a removed question keeps its column for those who answered it.
+ * Once per step field. A question takes its label and place from the newest definition that has it; questions only
+ * older definitions have follow at the end, so a removed question keeps its column for those who answered it.
  *
  * @internal
  */

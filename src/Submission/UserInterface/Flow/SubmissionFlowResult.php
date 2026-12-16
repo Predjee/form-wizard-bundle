@@ -15,8 +15,6 @@ use Yiggle\Hive\Submission\Application\Completion\CompletionSummary;
 use Yiggle\Hive\Submission\Application\Summary\AnswerSummary;
 
 /**
- * What the submission flow answers: a page to render with its view data, a ready response, or not found.
- *
  * @internal
  */
 final readonly class SubmissionFlowResult
@@ -48,8 +46,7 @@ final readonly class SubmissionFlowResult
     }
 
     /**
-     * Sends the whole page to another site, usually a payment provider. A Turbo frame cannot follow such a redirect,
-     * so it gets a link that its frame-exit controller follows at once.
+     * A Turbo frame cannot follow such a redirect, so it gets a link that its frame-exit controller follows at once.
      */
     public static function redirectOutOfFrame(Request $request, FormInterface $hiveForm, string $url): self
     {
@@ -64,17 +61,11 @@ final readonly class SubmissionFlowResult
         return self::render($hiveForm, $hiveForm->getUuid(), null, null, false, $hiveForm->getRenderVariant()->template(), false, leaveTo: $url);
     }
 
-    /**
-     * The steps of the form with the given form view.
-     */
     public static function steps(FormInterface $hiveForm, FormView $form, ?ReceiptInterface $receipt, bool $showReceipt, int $status = Response::HTTP_OK): self
     {
         return self::render($hiveForm, $hiveForm->getUuid(), $form, $receipt, false, $hiveForm->getRenderVariant()->template(), $showReceipt, $status);
     }
 
-    /**
-     * The success page, with a summary of the answers and the receipt when the form shows one.
-     */
     public static function completed(FormInterface $hiveForm, ?CompletionSummary $summary, ?CompletionStatus $status = null, ?string $retryToken = null): self
     {
         $summary = $hiveForm->getShowSummary() ? $summary : null;
@@ -82,9 +73,6 @@ final readonly class SubmissionFlowResult
         return self::render($hiveForm, $hiveForm->getUuid(), null, $summary?->receipt, true, $hiveForm->getRenderVariant()->template(), $summary?->receipt !== null, completionStatus: $status, retryToken: $retryToken, answers: $summary?->answers);
     }
 
-    /**
-     * The reason the form takes no answers now, instead of its steps.
-     */
     public static function unavailable(FormInterface $hiveForm, string $reason, int $status = Response::HTTP_OK): self
     {
         return self::render($hiveForm, $hiveForm->getUuid(), null, null, false, $hiveForm->getRenderVariant()->template(), false, $status, unavailable: $reason);

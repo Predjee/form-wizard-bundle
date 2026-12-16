@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Admin;
 
 /**
- * The stored answers of a form's submissions, without loading the submissions themselves.
+ * Without loading the submissions themselves.
  *
  * @internal
  */
 interface SubmissionAnswerSourceInterface
 {
     /**
-     * One entry per submission: its answers keyed by step uuid, then by field name.
+     * Keyed by step uuid, then by field name.
      *
      * @return iterable<int, array<string, mixed>>
      */

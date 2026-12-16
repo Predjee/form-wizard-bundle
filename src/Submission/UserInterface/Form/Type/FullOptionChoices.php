@@ -12,8 +12,7 @@ use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 use Yiggle\Hive\Submission\Domain\Model\FormCapacities;
 
 /**
- * Choice options without places left: they stay visible with "– Full" after their label but cannot be chosen, and
- * the server refuses them whatever is posted.
+ * They stay visible with "– Full" after their label but cannot be chosen; the server refuses them whatever is posted.
  *
  * @internal
  */
@@ -34,10 +33,9 @@ final readonly class FullOptionChoices
     }
 
     /**
-     * The full options of the fields inside one repeatable group, per row field name.
+     * Per row field name.
      *
      * @param array<string, list<string>> $full full option values per field of the step
-     *
      * @return array<string, list<string>>
      */
     public function inRows(array $full, string $group): array
@@ -54,11 +52,8 @@ final readonly class FullOptionChoices
     }
 
     /**
-     * Marks the full options in the label and refuses them on submit.
-     *
      * @param array<string, mixed> $fieldOptions
      * @param list<string> $full
-     *
      * @return array<string, mixed>
      */
     public function labelAndRefuse(array $fieldOptions, array $full): array
@@ -83,12 +78,10 @@ final readonly class FullOptionChoices
     }
 
     /**
-     * Disables the full options in the rendered choice, on top of the attributes the field already has. Applied
-     * last, because the condition options rebuild the choice attributes.
+     * Applied last, because the condition options rebuild the choice attributes.
      *
      * @param array<string, mixed> $options
      * @param list<string> $full
-     *
      * @return array<string, mixed>
      */
     public function disable(array $options, array $full): array

@@ -13,11 +13,9 @@ use Yiggle\Hive\Submission\Domain\Model\ItemReference;
 use Yiggle\Hive\Submission\Domain\Repository\ReservationRepositoryInterface;
 
 /**
- * Places per option with places, for the option's setting in the form builder: "12 of 50 taken, 3 waiting for
- * payment". Taken counts paid and free submissions; waiting counts places held for an open payment.
+ * Taken counts paid and free submissions; waiting counts places held for an open payment.
  *
  * @internal
- *
  * @phpstan-type Usage array<string, array{taken: int, waiting: int}>
  */
 final readonly class OptionPlaces
@@ -30,8 +28,7 @@ final readonly class OptionPlaces
     }
 
     /**
-     * Usage per step field uuid, and for the fields inside a repeatable group per group step field uuid and row
-     * field name.
+     * Fields inside a repeatable group per group step field uuid and row field name.
      *
      * @return array{fields: array<string, Usage>, rows: array<string, array<string, Usage>>}
      */

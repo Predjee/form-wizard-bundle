@@ -100,7 +100,7 @@ final class DynamicStepType extends AbstractType
     }
 
     /**
-     * Names the posted fields and the theme blocks, which host templates and the website scripts rely on.
+     * Host templates and the website scripts rely on this name.
      */
     #[\Override]
     public function getBlockPrefix(): string
@@ -109,13 +109,12 @@ final class DynamicStepType extends AbstractType
     }
 
     /**
-     * A field's form type and options before the visibility rules: label, required, width, and a value the link
-     * enforces (locked) or suggests (only while the step has no saved answer).
+     * Before the visibility rules; a link value is enforced (locked) or suggested (only while the step has no saved
+     * answer).
      *
      * @param array<string, mixed> $suggested
      * @param array<string, mixed> $enforced
      * @param array<string, mixed> $savedAnswers
-     *
      * @return array{class-string<FormTypeInterface<mixed>>, array<string, mixed>}
      */
     private function baseOptions(Step $step, StepField $stepField, array $suggested, array $enforced, array $savedAnswers): array
@@ -150,12 +149,11 @@ final class DynamicStepType extends AbstractType
     }
 
     /**
-     * Rebuilds the step's fields for the answers just posted; a hidden field loses its answer.
+     * A hidden field loses its answer.
      *
      * @param array<string, array{class-string<FormTypeInterface<mixed>>, array<string, mixed>, StepField}> $definitions
      * @param array<string, mixed> $enforced
      * @param array<string, list<string>> $fullOptions
-     *
      * @return list<string> the names of the hidden fields
      */
     private function applyRules(FormEvent $event, Step $step, array $definitions, ConditionContext $context, array $enforced, array $fullOptions): array

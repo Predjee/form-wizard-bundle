@@ -86,7 +86,7 @@ final class Submission implements SubmissionInterface
     }
 
     /**
-     * The bundle's Submission behind the interface it hands out; only the bundle implements the interface.
+     * Only the bundle implements the interface.
      */
     public static function of(SubmissionInterface $submission): self
     {
@@ -117,8 +117,7 @@ final class Submission implements SubmissionInterface
     }
 
     /**
-     * The answers by step, stored as the visitor gave them, with the text the inbox search finds them by and the
-     * choices the inbox filters on; they no longer change once the submission is final.
+     * They no longer change once the submission is final.
      *
      * @param array<string, mixed> $data
      */
@@ -131,7 +130,7 @@ final class Submission implements SubmissionInterface
     }
 
     /**
-     * The steps and questions the answers belong to; kept when the form changes later.
+     * Kept when the form changes later.
      */
     public function answeredAgainst(FormDefinitionRecord $definition): void
     {
@@ -154,8 +153,7 @@ final class Submission implements SubmissionInterface
     }
 
     /**
-     * The form with the steps and questions the person answered, for readers that walk a form; its settings are those
-     * of the live form.
+     * For readers that walk a form; its settings are those of the live form.
      */
     public function answeredForm(?FormInterface $live = null): FormInterface
     {
@@ -179,9 +177,6 @@ final class Submission implements SubmissionInterface
         return $this->status;
     }
 
-    /**
-     * Held until a payment completes it.
-     */
     public function awaitPayment(): void
     {
         $this->transitionTo(SubmissionStatus::AwaitingPayment);
@@ -194,7 +189,7 @@ final class Submission implements SubmissionInterface
     }
 
     /**
-     * Withdraws the registration; the record and its answers stay.
+     * The record and its answers stay.
      */
     public function cancel(): void
     {
@@ -216,7 +211,7 @@ final class Submission implements SubmissionInterface
     }
 
     /**
-     * What the answers cost, in minor units of the currency.
+     * In minor units of the currency.
      */
     public function price(int $totalAmountMinor, string $currency): void
     {
@@ -248,9 +243,6 @@ final class Submission implements SubmissionInterface
         return $this->returnUrl;
     }
 
-    /**
-     * The page the visitor returns to after paying.
-     */
     public function returnTo(?string $returnUrl): void
     {
         $this->assertOpen();
@@ -295,7 +287,7 @@ final class Submission implements SubmissionInterface
     }
 
     /**
-     * Erases what identifies the person once the retention period is over; the record of the submission stays.
+     * The record of the submission stays.
      */
     public function anonymize(): void
     {

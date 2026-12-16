@@ -38,7 +38,7 @@ final readonly class ConditionalFieldOptions
     }
 
     /**
-     * Marks options with a rule for the browser and rejects a submitted option whose rule is not met.
+     * A submitted option whose rule is not met is rejected.
      *
      * @param array<string, mixed> $fieldOptions
      * @param array<string, mixed> $config

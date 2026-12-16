@@ -12,8 +12,8 @@ use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 
 /**
- * Keeps bots out of public forms without a captcha or an extra package: a hidden honeypot field,
- * a minimum time between opening and finishing a form, and a per-IP limit on finished forms.
+ * Without a captcha or an extra package: a hidden honeypot field, a minimum time between opening and finishing, and a
+ * per-IP limit on finished forms.
  *
  * @internal
  */
@@ -48,7 +48,7 @@ final readonly class SpamGuard
     }
 
     /**
-     * Call on every request of a form: remembers when it was opened and whether a bot filled the honeypot.
+     * Call it on every request of a form.
      */
     public function observe(Request $request, string $formId): void
     {
@@ -71,7 +71,7 @@ final readonly class SpamGuard
     }
 
     /**
-     * Returns the reason when finishing now looks automated, null when it looks human.
+     * Null when it looks human.
      */
     public function suspicion(Request $request, string $formId): ?string
     {
@@ -99,7 +99,7 @@ final readonly class SpamGuard
     }
 
     /**
-     * Whether this client has used up its finished forms for the current window. Does not count.
+     * Does not count.
      */
     public function isLimited(Request $request): bool
     {
@@ -107,7 +107,7 @@ final readonly class SpamGuard
     }
 
     /**
-     * Counts one finished form; false when the client used up its finished forms for the current window.
+     * False when the client used up its finished forms for the current window.
      */
     public function claimCompletion(Request $request): bool
     {
@@ -115,7 +115,7 @@ final readonly class SpamGuard
     }
 
     /**
-     * Receipt previews and live validation per IP address; false when the limit is reached.
+     * False when the limit is reached.
      */
     public function allowPreview(Request $request): bool
     {
@@ -128,7 +128,7 @@ final readonly class SpamGuard
     }
 
     /**
-     * Signed so a bot cannot claim to have opened the form long ago without fetching it.
+     * Signed, so a bot cannot claim to have opened the form long ago without fetching it.
      */
     public function openedStamp(string $formId): string
     {

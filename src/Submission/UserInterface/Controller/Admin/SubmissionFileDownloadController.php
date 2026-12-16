@@ -20,7 +20,7 @@ use Yiggle\Hive\Upload\Application\Storage\FileStorageInterface;
 use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
 /**
- * Serves an uploaded file to admins with access to submissions; the file must belong to the submission.
+ * The file must belong to the submission.
  *
  * @internal
  */

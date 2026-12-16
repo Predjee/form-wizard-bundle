@@ -10,8 +10,7 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
- * Which submissions (and which repeatable group rows) an export contains.
- * Period, status and total are applied in the query; answer filters per submission.
+ * Period, status and total are applied in the query, answer filters per submission.
  *
  * @internal
  */
@@ -32,8 +31,8 @@ final readonly class SubmissionExportFilter
     }
 
     /**
-     * Applies the answer filters. Returns false when the submission does not match, null when every
-     * repeatable group row may stay, or the row indexes that match every row filter.
+     * False when the submission does not match, null when every repeatable group row may stay, or the row indexes that
+     * match every row filter.
      *
      * @param array<string, mixed> $data visible answers per step
      * @return list<int>|false|null

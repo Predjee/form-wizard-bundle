@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\UserInterface\Preview;
 
 /**
- * The website page a form preview renders in: its Twig template and the request attributes that template needs.
- *
  * @internal
  */
 final readonly class PreviewPage

@@ -16,8 +16,7 @@ use Yiggle\Hive\Submission\Application\Completion\CompletionService;
 use Yiggle\Hive\Submission\Application\Flow\SubmissionFlowData;
 
 /**
- * Finishes a form the visitor sent: completes it once the submit gate lets it through and turns the outcome into a
- * page, or, in an editor's preview, shows the success page without storing anything.
+ * In an editor's preview it shows the success page without storing anything.
  *
  * @internal
  */
@@ -84,7 +83,7 @@ final readonly class FlowFinisher
     }
 
     /**
-     * Shows the normal success page without creating a submission, so no mail, payment or webhook follows.
+     * No submission is created, so no mail, payment or webhook follows.
      *
      * @param FormFlowInterface<mixed> $flow
      */
@@ -99,8 +98,8 @@ final readonly class FlowFinisher
     }
 
     /**
-     * The storage only holds steps saved by an earlier move, so the answers of the step that was just submitted live
-     * in the flow data. Finishing through skipped steps leaves stale storage behind.
+     * The storage only holds steps saved by an earlier move, so the step just submitted lives in the flow data.
+     * Finishing through skipped steps leaves stale storage behind.
      *
      * @param FormFlowInterface<mixed> $flow
      */

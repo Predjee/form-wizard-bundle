@@ -10,8 +10,8 @@ use Yiggle\Hive\Submission\Application\Security\ReturnUrlServiceInterface;
 use Yiggle\Hive\Submission\UserInterface\HttpCache\VisitorSession;
 
 /**
- * The page a visitor returns to after a form: the host page that embedded it, remembered per form in the session,
- * else the page asked for or the referring one, on this host only.
+ * The host page that embedded it, remembered per form in the session, else the page asked for or the referring one, on
+ * this host only.
  *
  * @internal
  */
@@ -56,9 +56,6 @@ final readonly class FlowReturnUrl
         );
     }
 
-    /**
-     * Where to send the visitor after a finished form: the return page, else the page they are on.
-     */
     public function afterFinishing(Request $request, string $formId): string
     {
         return $this->of($request, $formId) ?? $request->getSchemeAndHttpHost() . $request->getPathInfo();

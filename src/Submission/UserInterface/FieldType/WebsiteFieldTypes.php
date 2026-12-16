@@ -8,8 +8,6 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 use Symfony\Contracts\Service\ServiceProviderInterface;
 
 /**
- * The website part of every field type, by field type key.
- *
  * @internal
  */
 final readonly class WebsiteFieldTypes

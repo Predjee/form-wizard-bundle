@@ -38,7 +38,7 @@ final readonly class FieldValueMapper
     }
 
     /**
-     * The readable value of an answer, against the question as the person saw it.
+     * Against the question as the person saw it.
      */
     public function mapAnswer(Answer $answer): mixed
     {

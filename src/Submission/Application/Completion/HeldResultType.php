@@ -15,7 +15,7 @@ enum HeldResultType
     case Show;
 
     /**
-     * A retried payment found the places taken; the visitor is not sent to pay.
+     * The visitor is not sent to pay.
      */
     case SoldOut;
 }

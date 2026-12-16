@@ -10,10 +10,9 @@ use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
- * Shows editor text and an optional image between the fields; it is not mapped, so it never adds data.
+ * Not mapped, so it never adds data.
  *
  * @extends AbstractType<null>
- *
  * @internal
  */
 final class ContentBlockType extends AbstractType

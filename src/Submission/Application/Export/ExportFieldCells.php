@@ -16,8 +16,7 @@ use Yiggle\Hive\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
 use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
 /**
- * The export columns of one question and the cells of one answer: a single column for most questions, one column
- * per row field (plus the row price) for a repeatable group, whose rows become rows of the export.
+ * One column per row field (plus the row price) for a repeatable group, whose rows become rows of the export.
  *
  * @internal
  */
@@ -60,7 +59,7 @@ final readonly class ExportFieldCells
     }
 
     /**
-     * Empty cells for a question the visitor never saw, so every row keeps the same columns.
+     * So every row keeps the same columns.
      *
      * @return array<string, string>
      */
@@ -70,8 +69,7 @@ final readonly class ExportFieldCells
     }
 
     /**
-     * The cells of a single answer, for every question but a repeatable group: under the export's column, read against
-     * the question as the person saw it.
+     * Read against the question as the person saw it.
      *
      * @return array<string, string>
      */
@@ -97,11 +95,10 @@ final readonly class ExportFieldCells
     }
 
     /**
-     * The cells of every row of a repeatable group, by row index, with the row price when the form costs money. The
-     * columns are the export's row fields; a value is read with the row field the person saw when it still had it.
+     * With the row price when the form costs money. A value is read with the row field the person saw, when it still
+     * had it.
      *
      * @param array<mixed> $rows
-     *
      * @return array<int, array<string, string|ExportAmount>>
      */
     public function groupRows(FieldDefinition $column, FieldDefinition $answered, array $rows, ?ReceiptGroup $prices, Currency $currency): array

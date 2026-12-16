@@ -5,20 +5,20 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Security;
 
 /**
- * Optional captcha on the last step of forms that have "Ask for a captcha" switched on. Register one
- * implementation as a service; the bundle ships Cloudflare Turnstile (`spam_protection.captcha`).
+ * For forms with "Ask for a captcha" on. Register one implementation; the bundle ships Cloudflare Turnstile
+ * (`spam_protection.captcha`).
  *
  * @api
  */
 interface CaptchaVerifierInterface
 {
     /**
-     * Name of the POST field the widget puts its token in.
+     * The POST field the widget puts its token in.
      */
     public function responseField(): string;
 
     /**
-     * Twig template rendering the widget; it receives `site_key`.
+     * It receives `site_key`.
      */
     public function widgetTemplate(): string;
 

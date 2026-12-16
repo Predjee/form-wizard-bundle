@@ -8,9 +8,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
 
 /**
- * What depends on a form's saved definition outside of it: stored answers, webhooks and orders. The builder warns
- * with it before a name changes or a price changes; references inside the definition it reads from
- * the form itself.
+ * Stored answers, webhooks and orders. The builder warns with it before a name or a price changes.
  *
  * @internal
  */

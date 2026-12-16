@@ -16,8 +16,7 @@ use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Everything an editor needs to handle one submission, as typed sections: the answers by label, what happened when
- * and whatever other contexts contribute, such as the payment.
+ * As typed sections, including whatever other contexts contribute, such as the payment.
  *
  * @internal
  */
@@ -66,10 +65,9 @@ final readonly class SubmissionDetailBuilder
     }
 
     /**
-     * The answers per step, without display-only fields and steps without answers.
+     * Without display-only fields and steps without answers.
      *
      * @param array<string, array<string, mixed>> $visible
-     *
      * @return list<array{title: string, answers: list<array{label: string, value: string, rows?: list<list<array{label: string, value: string}>>}>}>
      */
     private function steps(FormInterface $form, array $visible, string $locale): array
@@ -106,7 +104,7 @@ final readonly class SubmissionDetailBuilder
     }
 
     /**
-     * The entries of a repeatable group, each as label and value per filled-in field; null for any other field.
+     * Null for any other field.
      *
      * @return list<list<array{label: string, value: string}>>|null
      */

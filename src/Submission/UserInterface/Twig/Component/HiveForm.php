@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Submission\UserInterface\Twig\Component;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 
 /**
- * `<twig:HiveForm id="<uuid>" />`; registered only when symfony/ux-twig-component is installed.
+ * Registered only when symfony/ux-twig-component is installed.
  *
  * @internal
  */

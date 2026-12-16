@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Domain\Model;
 
 /**
- * What the inbox search looks through: words as the editor reads them, lower-cased and separated by single spaces.
+ * Lower-cased and separated by single spaces.
  *
  * @internal
  */
 final readonly class SearchText
 {
     /**
-     * Bounds what one submission stores; the answers to a long form fit many times over.
+     * The answers to a long form fit many times over.
      */
     public const int MAX_BYTES = 65535;
 

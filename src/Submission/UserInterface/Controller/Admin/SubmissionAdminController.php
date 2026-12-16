@@ -38,8 +38,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
- * Lists, shows, updates and deletes the submissions of a form; other contexts add list columns and detail
- * fields through tagged hooks. Writes go as messages over `sulu_message_bus`.
+ * Other contexts add list columns and detail fields through tagged hooks.
  *
  * @internal
  */

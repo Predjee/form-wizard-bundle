@@ -19,8 +19,7 @@ use Yiggle\Hive\Submission\UserInterface\Preview\PreviewPage;
 use Yiggle\Hive\Submission\UserInterface\Preview\PreviewPageResolverInterface;
 
 /**
- * Shows a form to an editor as visitors see it, also when it is not published. A signed link from the admin opens
- * it; finishing the preview stores and sends nothing.
+ * Also when it is not published. A signed link from the admin opens it; finishing the preview stores and sends nothing.
  *
  * @internal
  */

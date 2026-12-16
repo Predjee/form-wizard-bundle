@@ -8,8 +8,7 @@ use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Submission\Application\Summary\AnswerSummary;
 
 /**
- * What the thank-you step repeats when the form shows a summary: the answers and, for a form that costs money,
- * the receipt.
+ * For a form that costs money, also the receipt.
  *
  * @internal
  */

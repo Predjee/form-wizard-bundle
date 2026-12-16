@@ -8,8 +8,8 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * An editor cancelled a registration. Dispatched synchronously in the admin request, after the status changed and
- * before the flush. Money is never refunded by a cancellation.
+ * Dispatched synchronously in the admin request, after the status changed and before the flush. Money is never refunded
+ * by a cancellation.
  *
  * @api
  */

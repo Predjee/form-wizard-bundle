@@ -33,7 +33,7 @@ use Yiggle\Hive\Submission\UserInterface\Security\SpamGuard;
 final class SubmissionFlowType extends AbstractFlowType
 {
     /**
-     * The posted field that names the form, so a page with several forms knows which one was sent.
+     * So a page with several forms knows which one was sent.
      */
     public const string FORM_ID_FIELD = '_hive_form_id';
 
@@ -102,7 +102,7 @@ final class SubmissionFlowType extends AbstractFlowType
     }
 
     /**
-     * Names the posted fields and the theme blocks, which host templates and the website scripts rely on.
+     * Host templates and the website scripts rely on this name.
      */
     #[\Override]
     public function getBlockPrefix(): string
@@ -152,7 +152,7 @@ final class SubmissionFlowType extends AbstractFlowType
     }
 
     /**
-     * Rules per later step, keyed by step uuid, so the step overview can follow the current step's answers live.
+     * So the step overview can follow the current step's answers live.
      *
      * @param list<Step> $steps
      * @return array<string, string>
@@ -181,9 +181,8 @@ final class SubmissionFlowType extends AbstractFlowType
     }
 
     /**
-     * "Finish" may only replace "Next" when no later step can still appear. A later step whose rules
-     * look at the current step (or beyond) could appear after this step's answers, so it keeps "Next";
-     * moving next then finishes automatically if every remaining step turns out to be skipped.
+     * A later step whose rules look at the current step (or beyond) could still appear after this step's answers, so it
+     * keeps "Next"; moving next then finishes when every remaining step turns out to be skipped.
      *
      * @param list<Step> $steps
      */
@@ -215,7 +214,7 @@ final class SubmissionFlowType extends AbstractFlowType
     }
 
     /**
-     * Only when every later step has a rule (and could be skipped) can "Next" turn out to finish the form.
+     * Only when every later step has a rule can "Next" turn out to finish the form.
      *
      * @param list<Step> $steps
      */

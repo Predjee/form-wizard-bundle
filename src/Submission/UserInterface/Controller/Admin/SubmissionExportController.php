@@ -24,8 +24,7 @@ use Yiggle\Hive\Submission\Application\Export\SubmissionExportSourceInterface;
 use Yiggle\Hive\Submission\UserInterface\Http\ExportDownload;
 
 /**
- * Exports the submissions of one form as Excel (.xlsx, needs ext-zip) or CSV, filtered by period,
- * payment status, total and answers. Without filters a form with payments exports paid submissions only.
+ * Excel needs ext-zip. Without filters a form with payments exports paid submissions only.
  *
  * @internal
  */

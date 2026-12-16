@@ -16,10 +16,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Twig\Environment;
 
 /**
- * Picks the webspace of the form's language and renders the preview in the configured template or, without one, in
- * the default page template of that webspace. It never looks up pages, so the result does not depend on where the
- * form is placed. It is the only class that builds Sulu's request context itself (see "Sulu internals we rely on" in
- * docs/developer/architecture.md).
+ * The configured template or, without one, the default page template of the webspace of the form's language. It never
+ * looks up pages, so the result does not depend on where the form is placed. The only class that builds Sulu's request
+ * context itself (see "Sulu internals we rely on" in docs/developer/architecture.md).
  *
  * @internal
  */

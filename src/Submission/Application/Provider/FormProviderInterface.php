@@ -9,8 +9,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
- * Read access to forms and submissions for host code (reports, integrations, custom pages).
- * Inject this interface; it is the stable public API, the Doctrine repositories are not.
+ * For reports, integrations and custom pages. Inject this interface; the Doctrine repositories are no public API.
  *
  * @api
  * @use-only

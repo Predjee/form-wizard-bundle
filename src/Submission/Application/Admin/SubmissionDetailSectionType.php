@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Admin;
 
 /**
- * The kinds of section the inbox pane can render; each has one component in the admin.
+ * Each has one component in the admin.
  *
  * @internal
  */
@@ -18,7 +18,7 @@ enum SubmissionDetailSectionType: string
     case History = 'history';
 
     /**
-     * Where the section sits in the pane; sections of the same type keep the order they were contributed in.
+     * Sections of the same type keep the order they were contributed in.
      */
     public function position(): int
     {

@@ -76,7 +76,7 @@ final class RepeatableGroupType extends AbstractType
     }
 
     /**
-     * Names the posted fields and the theme blocks, which host templates and the website scripts rely on.
+     * Host templates and the website scripts rely on this name.
      */
     #[\Override]
     public function getBlockPrefix(): string

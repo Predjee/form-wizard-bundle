@@ -14,8 +14,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Upload\Application\Storage\FileStorageInterface;
 
 /**
- * Deletes submissions after their retention period or on request, or keeps paid and held ones without answers and
- * files.
+ * Paid and held ones can be kept without answers and files.
  *
  * @internal
  */
@@ -39,8 +38,8 @@ final readonly class SubmissionPurger
     }
 
     /**
-     * Every form by its own retention period: null follows the bundle default, 0 keeps submissions forever.
-     * Trashed forms too: their submissions stay until the trash item is removed, and retention still applies.
+     * Null follows the bundle default, 0 keeps them forever. Trashed forms too: their submissions stay until the trash
+     * item is removed.
      *
      * @return array{deleted: int, anonymized: int}
      */
@@ -83,7 +82,7 @@ final readonly class SubmissionPurger
             } else {
                 ++$deleted;
                 if (! $dryRun) {
-                    // The files go once the flush succeeded (RemoveSubmissionFilesListener).
+                    // The files go once the flush succeeded.
                     $this->em->remove($submission);
                 }
             }
@@ -105,8 +104,8 @@ final readonly class SubmissionPurger
     }
 
     /**
-     * Erases one submission on a person's request: deleted, or kept as a record without answers and files while a
-     * record hold (such as an invoice the law requires to keep) applies.
+     * Deleted, or kept as a record without answers and files while a record hold applies, such as an invoice the law
+     * requires to keep.
      *
      * @return bool true when deleted, false when kept as a record
      */

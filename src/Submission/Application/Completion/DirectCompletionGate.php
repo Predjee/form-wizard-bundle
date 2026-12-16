@@ -8,8 +8,6 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Core default: every submission completes directly.
- *
  * @internal
  */
 final readonly class DirectCompletionGate implements CompletionGateInterface

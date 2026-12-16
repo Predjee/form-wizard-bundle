@@ -41,7 +41,7 @@ final readonly class SubmissionListFilter
     }
 
     /**
-     * Only what both filters let through, e.g. a view of the inbox narrowed by the editor's filters.
+     * Only what both let through, such as a view narrowed by the editor's filters.
      */
     public function and(self $other): self
     {
@@ -73,11 +73,10 @@ final readonly class SubmissionListFilter
     }
 
     /**
-     * Sulu sends `filter[status]=a,b`, `filter[createdAt][from|to]=Y-m-d` and `filter[handled]=true|false`; only a
-     * form that follows up its submissions knows the handled filter.
+     * Sulu sends `filter[status]=a,b`, `filter[createdAt][from|to]=Y-m-d` and `filter[handled]=true|false`; only a form
+     * that follows up its submissions knows the handled filter.
      *
      * @param array<string, mixed> $filter
-     *
      * @throws FollowUpIsOff
      */
     public static function fromQuery(array $filter, FormInterface $form): self

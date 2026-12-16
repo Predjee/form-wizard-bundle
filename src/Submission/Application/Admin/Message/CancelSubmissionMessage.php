@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Admin\Message;
 
 /**
- * Cancels a registration from the admin. Handled on `sulu_message_bus`; the handler returns the submission.
+ * The handler returns the submission.
  *
  * @internal
  */

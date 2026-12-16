@@ -9,7 +9,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Adds columns to the submission export, after the fixed columns and before the answers.
+ * After the fixed columns and before the answers.
  *
  * @api
  */
@@ -24,10 +24,9 @@ interface SubmissionExportColumnsInterface
     public function headers(FormInterface $form): array;
 
     /**
-     * Cells for one export batch at a time, so a column can look up what it needs once per batch.
+     * One batch at a time, so a column can look up what it needs once per batch.
      *
      * @param list<SubmissionInterface> $submissions
-     *
      * @return array<string, array<string, string>> per submission uuid, a cell per header returned by headers()
      */
     public function cells(FormInterface $form, array $submissions): array;

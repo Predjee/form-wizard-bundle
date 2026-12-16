@@ -20,8 +20,7 @@ use Yiggle\Hive\Submission\Domain\Answer\Answers;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * What an inbox row is called and the short answers under it, so people on a form without name or email fields can
- * still be told apart.
+ * So people on a form without name or email fields can still be told apart.
  *
  * @internal
  */
@@ -78,7 +77,7 @@ final readonly class SubmissionRowLabel
     }
 
     /**
-     * The visible short answers in form order, each once, against the question as the person saw it.
+     * Each once, against the question as the person saw it.
      *
      * @return list<string>
      */

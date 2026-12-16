@@ -12,8 +12,6 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionListFilter;
 use Yiggle\Hive\Submission\Domain\Model\FollowUpIsOff;
 
 /**
- * The views of the inbox, narrowed by the editor's filters, and how many people each view holds.
- *
  * @internal
  */
 final readonly class InboxFilters
@@ -33,7 +31,7 @@ final readonly class InboxFilters
     }
 
     /**
-     * An unknown key or a view the form does not offer shows everything, so an outdated link still opens the inbox.
+     * So an outdated link still opens the inbox.
      */
     public function filterFor(string $key, FormInterface $form, SubmissionListFilter $narrowing = new SubmissionListFilter()): SubmissionListFilter
     {
@@ -47,11 +45,10 @@ final readonly class InboxFilters
     }
 
     /**
-     * The editor's filters: `filter[status]=a,b`, `filter[createdAt][from|to]=Y-m-d`, `filter[handled]=true|false`
-     * and `filter[answers][<question>][]=<value>`.
+     * `filter[status]=a,b`, `filter[createdAt][from|to]=Y-m-d`, `filter[handled]=true|false` and
+     * `filter[answers][<question>][]=<value>`.
      *
      * @param array<string, mixed> $query
-     *
      * @throws FollowUpIsOff when the handled filter is used on a form that does not follow up its submissions
      * @throws \InvalidArgumentException when an answer filter names a question or option the form does not have
      */
@@ -63,7 +60,7 @@ final readonly class InboxFilters
     }
 
     /**
-     * Counts follow the search and the editor's filters, so a view says how many people it would show.
+     * They follow the search and the editor's filters, so a view says how many people it would show.
      *
      * @return list<array{key: string, label: string, count: int}>
      */

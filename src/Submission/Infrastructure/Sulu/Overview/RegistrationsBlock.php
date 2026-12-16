@@ -9,7 +9,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 
 /**
- * Places taken against the maximum: counts only, so the form view permission is enough.
+ * Counts only, so the form view permission is enough.
  *
  * @internal
  */

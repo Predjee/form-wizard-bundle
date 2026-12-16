@@ -18,8 +18,7 @@ use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Admin\OptionPlaces;
 
 /**
- * Guarded by the form permissions, like the field usage: editors of a form see how full its options are without
- * seeing answers.
+ * Guarded by the form permissions: editors of a form see how full its options are without seeing answers.
  *
  * @internal
  */

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Completion;
 
 /**
- * Result page state of a submission held by the completion gate, free of HTTP concerns.
+ * Free of HTTP concerns.
  *
  * @internal
  */
@@ -25,9 +25,6 @@ final readonly class HeldResult
         return new self(HeldResultType::NotFound);
     }
 
-    /**
-     * A retry was requested with an invalid token.
-     */
     public static function forbidden(): self
     {
         return new self(HeldResultType::Forbidden);

@@ -8,7 +8,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Items a stored submission reserves besides those its answers take, such as the lines of its order.
+ * Such as the lines of its order.
  *
  * @internal
  */
@@ -18,8 +18,6 @@ interface SubmissionItemsInterface
     public const string TAG = 'yiggle_hive.submission_items';
 
     /**
-     * Units by item reference.
-     *
      * @return array<string, positive-int>
      */
     public function items(SubmissionInterface $submission): array;

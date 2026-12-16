@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Summary;
 
 /**
- * One question with the answer as the visitor gave it, ready to show; a repeatable group carries one list of
- * questions per entry instead of an answer.
+ * A repeatable group carries one list of questions per entry instead of an answer.
  *
  * @internal
  */

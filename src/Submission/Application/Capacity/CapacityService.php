@@ -12,9 +12,8 @@ use Yiggle\Hive\Submission\Domain\Model\FormCapacities;
 use Yiggle\Hive\Submission\Domain\Model\ItemReference;
 
 /**
- * Registration limits: a closing moment, a maximum number of places and places per choice option. A place is a
- * registration or a row of a repeatable group, as {@see FormCapacities} decides. Completed submissions hold their
- * places; an open payment holds them for the reservation period.
+ * A place is a registration or a row of a repeatable group, as {@see FormCapacities} decides. Completed submissions
+ * hold their places; an open payment holds them for the reservation period.
  *
  * @internal
  */
@@ -47,7 +46,7 @@ final readonly class CapacityService
     }
 
     /**
-     * Why the form cannot be filled in right now, or null when it can.
+     * Null when it can be filled in.
      */
     public function unavailability(FormInterface $form, ?string $excludeSubmission = null): ?string
     {
@@ -70,7 +69,7 @@ final readonly class CapacityService
     }
 
     /**
-     * Option values without places left, per step and field.
+     * Per step and field.
      *
      * @return array<string, array<string, list<string>>>
      */
@@ -93,7 +92,7 @@ final readonly class CapacityService
     }
 
     /**
-     * Checks a submission's answers against the places left, other submissions only.
+     * Against other submissions only.
      *
      * @param array<string, mixed> $answers
      * @throws CapacityExceeded
@@ -127,8 +126,8 @@ final readonly class CapacityService
     }
 
     /**
-     * The items the answers take places of, once per place: the form when it has a maximum, every chosen option
-     * with places and every chosen option from an option source that names an item.
+     * Once per place: the form when it has a maximum, every chosen option with places, and every chosen option from a
+     * source that names an item.
      *
      * @param array<string, mixed> $answers
      * @return list<ItemReference>
@@ -153,7 +152,7 @@ final readonly class CapacityService
     }
 
     /**
-     * Places left of one of the form's own items, or null when it has no limit.
+     * Null when it has no limit.
      */
     public function left(FormInterface $form, ItemReference $item, ?string $excludeSubmission = null): ?int
     {
@@ -174,7 +173,7 @@ final readonly class CapacityService
     }
 
     /**
-     * Places taken per option with places, keyed by item reference: paid and free ones and those held for a payment.
+     * Keyed by item reference: paid, free and held for a payment.
      *
      * @return array<string, array{item: ItemReference, capacity: int, taken: int}>
      */
@@ -204,8 +203,7 @@ final readonly class CapacityService
     }
 
     /**
-     * Runs the operation (saving a submission, starting its payment) only while places are left, and so that
-     * two visitors can never both take the last one.
+     * So two visitors can never both take the last place.
      *
      * @template T
      * @param array<string, mixed> $answers
@@ -227,7 +225,7 @@ final readonly class CapacityService
     }
 
     /**
-     * The option places other submissions take: completed ones and those held for a payment.
+     * Completed ones and those held for a payment.
      *
      * @return array<string, array<string, array<string, int>>>
      */
@@ -244,7 +242,7 @@ final readonly class CapacityService
     }
 
     /**
-     * Places left under the form's maximum, or null when it has none.
+     * Null when it has none.
      */
     private function formPlacesLeft(FormInterface $form, FormCapacities $capacities, ?string $excludeSubmission = null): ?int
     {
@@ -254,8 +252,7 @@ final readonly class CapacityService
     }
 
     /**
-     * The places other submissions hold: one per registration, or the rows they take; counting registrations needs
-     * no answers.
+     * Counting registrations needs no answers.
      */
     private function placesTaken(FormInterface $form, FormCapacities $capacities, ?string $excludeSubmission = null): int
     {

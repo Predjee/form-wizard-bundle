@@ -11,11 +11,9 @@ use Yiggle\Hive\Submission\Application\Search\ChoiceAnswers;
 use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 
 /**
- * The choice questions of a form the inbox filters on, and the editor's choice turned into a filter. Only questions
- * and options of that form are accepted, so nothing arbitrary reaches the query.
+ * Only questions and options of that form are accepted, so nothing arbitrary reaches the query.
  *
  * @internal
- *
  * @phpstan-type InboxQuestion array{key: string, label: string, stepTitle: string, options: list<array{value: string, label: string}>}
  */
 final readonly class InboxAnswerFilters

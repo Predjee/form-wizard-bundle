@@ -8,13 +8,10 @@ use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * The places a form's structure sets: what one place is, the places per choice option, and the items its option
- * sources name. A place is one registration, or one row of the repeatable group the form names; an option with
- * places inside such a group takes one place per row that chooses it. It counts which places a set of answers
- * takes, per step, field and option value; how many are taken already is not its concern.
+ * A place is one registration, or one row of the repeatable group the form names; an option with places inside such a
+ * group takes one place per row that chooses it. How many places are taken already is not its concern.
  *
  * @internal
- *
  * @phpstan-type OptionCounts array<string, array<string, array<string, int>>>
  */
 final readonly class FormCapacities
@@ -68,9 +65,6 @@ final readonly class FormCapacities
         return new self($form, $options, $rowFields, $placeRows);
     }
 
-    /**
-     * The key an option field inside a repeatable group has its places under.
-     */
     public static function rowField(string $group, string $field): string
     {
         return $group . self::ROW_FIELD_SEPARATOR . $field;
@@ -81,16 +75,13 @@ final readonly class FormCapacities
         return $this->options !== [];
     }
 
-    /**
-     * Whether a place is a row of a repeatable group rather than a registration.
-     */
     public function countsRows(): bool
     {
         return $this->placeRows !== null;
     }
 
     /**
-     * The places one registration takes: one, or one per row of the group whose rows are the places.
+     * One, or one per row of the group whose rows are the places.
      *
      * @param array<string, mixed> $answers answers per step
      */
@@ -138,11 +129,9 @@ final readonly class FormCapacities
     }
 
     /**
-     * How many places of each option the given submissions take: one per chosen option, and one per row that
-     * chooses it inside a repeatable group.
+     * One per chosen option, and one per row that chooses it inside a repeatable group.
      *
      * @param iterable<array<string, mixed>> $submissions answers per step
-     *
      * @return OptionCounts
      */
     public function count(iterable $submissions): array
@@ -168,8 +157,6 @@ final readonly class FormCapacities
     }
 
     /**
-     * Every option with places, with the item reference it is reserved under.
-     *
      * @return \Generator<int, array{string, string, string, ItemReference}> step uuid, field name, option value, item
      */
     public function optionItems(): \Generator
@@ -184,10 +171,9 @@ final readonly class FormCapacities
     }
 
     /**
-     * The items the answers choose from the form's option sources, one place each.
+     * One place each.
      *
      * @param array<string, mixed> $answers answers per step
-     *
      * @return list<ItemReference>
      */
     public function sourcedItems(array $answers): array
@@ -234,10 +220,9 @@ final readonly class FormCapacities
     }
 
     /**
-     * The option values the answers of one step choose in the field or row field under the key, once per row.
+     * Once per row.
      *
      * @param array<mixed> $stepAnswers
-     *
      * @return list<string>
      */
     private function chosen(array $stepAnswers, string $stepUuid, string $key): array
@@ -264,7 +249,7 @@ final readonly class FormCapacities
     }
 
     /**
-     * The rows of a repeatable group's answer, ignoring anything that is not a numbered row.
+     * Anything that is not a numbered row is ignored.
      *
      * @return list<array<mixed>>
      */

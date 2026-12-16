@@ -22,8 +22,7 @@ use Yiggle\Hive\Submission\Application\FieldValue\CountryName;
 use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
- * A country from the ISO 3166 list, stored as its two-letter code and shown in the visitor's language with the
- * EU member states first.
+ * Stored as its two-letter code, shown in the visitor's language with the EU member states first.
  *
  * @internal Built-in field type handler.
  */

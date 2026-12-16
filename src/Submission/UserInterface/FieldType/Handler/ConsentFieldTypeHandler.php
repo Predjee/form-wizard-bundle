@@ -14,8 +14,7 @@ use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
- * Consent (GDPR, terms): a checkbox that is never ticked beforehand, with a link to the privacy statement
- * or terms. The moment of consent is the submission date; the answer is stored as "yes".
+ * Never ticked beforehand. The moment of consent is the submission date; the answer is stored as "yes".
  *
  * @internal
  */

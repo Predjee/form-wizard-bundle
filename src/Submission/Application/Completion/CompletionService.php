@@ -24,8 +24,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
- * Decides availability, captcha, completion and held results of a website form. The flow driver in
- * UserInterface translates the neutral outcomes into responses.
+ * The flow driver in UserInterface turns the neutral outcomes into responses.
  *
  * @internal
  */
@@ -69,7 +68,7 @@ final readonly class CompletionService
     }
 
     /**
-     * Spam looks like the normal success to the sender, but nothing is stored or mailed.
+     * It looks like the normal success to the sender, but nothing is stored or mailed.
      */
     public function discard(FormInterface $form): void
     {
@@ -77,7 +76,7 @@ final readonly class CompletionService
     }
 
     /**
-     * An editor's preview finishes like the real form, but nothing is stored.
+     * It finishes like the real form, but nothing is stored.
      */
     public function completePreview(FormInterface $form, SubmissionFlowData $data, ReceiptInterface $receipt): void
     {
@@ -170,7 +169,7 @@ final readonly class CompletionService
     }
 
     /**
-     * The status stored with the result, or the gate's current one. A gate that cannot answer now leaves it pending.
+     * A gate that cannot answer now leaves it pending.
      */
     private function heldStatus(string $formId, SubmissionInterface $submission, bool $refresh): CompletionStatus
     {
@@ -184,8 +183,6 @@ final readonly class CompletionService
     }
 
     /**
-     * Starts what the gate waits for again.
-     *
      * @return HeldResult|CompletionStatus a result that replaces the page, or the status to show on it
      */
     private function retry(FormInterface $form, SubmissionInterface $submission): HeldResult|CompletionStatus
@@ -202,8 +199,8 @@ final readonly class CompletionService
     }
 
     /**
-     * Dispatches the completion message and returns the result of its synchronous handler. Exceptions
-     * from the handler are unwrapped so they can be decided on (e.g. {@see CapacityExceeded}).
+     * Exceptions from the synchronous handler are unwrapped so they can be decided on (such as {@see
+     * CapacityExceeded}).
      */
     private function dispatch(CompleteSubmission $message): CompletionResult
     {
@@ -222,7 +219,7 @@ final readonly class CompletionService
     }
 
     /**
-     * The answers as stored and the receipt as placed; the flow's receipt when the submission has none.
+     * The flow's receipt when the submission has none.
      */
     private function summaryOf(string $submissionUuid, ReceiptInterface $flowReceipt): CompletionSummary
     {

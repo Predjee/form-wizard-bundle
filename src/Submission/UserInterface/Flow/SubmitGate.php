@@ -13,8 +13,7 @@ use Yiggle\Hive\Submission\Application\Completion\CompletionService;
 use Yiggle\Hive\Submission\UserInterface\Security\SpamGuard;
 
 /**
- * Keeps abuse out of a public form: the rate limit on every post, and before a finished form is completed the
- * captcha, the spam checks and the limit on completions. Every refusal is logged with the visitor's network only.
+ * Every refusal is logged with the visitor's network only.
  *
  * @internal
  */
@@ -27,9 +26,6 @@ final readonly class SubmitGate
     ) {
     }
 
-    /**
-     * Records the request and tells whether a post may be handled at all.
-     */
     public function admits(Request $request, string $formId): bool
     {
         $this->spamGuard?->observe($request, $formId);
@@ -92,7 +88,7 @@ final readonly class SubmitGate
     }
 
     /**
-     * The visitor's network without the host part: enough to spot abuse from one place, not personal data in logs.
+     * Enough to spot abuse from one place, without personal data in the logs.
      */
     private static function network(Request $request): ?string
     {

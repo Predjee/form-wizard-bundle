@@ -8,8 +8,7 @@ use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 
 /**
- * The choices a person made, one key per question and chosen value, so the inbox filters on answers in the query.
- * A question inside a repeatable group holds the choices of every row.
+ * So the inbox filters on answers in the query. A question inside a repeatable group holds the choices of every row.
  *
  * @internal
  */
@@ -66,16 +65,13 @@ final readonly class AnswerKeys
     }
 
     /**
-     * How a question is named in a key: its step, the repeatable group it sits in, and its field name.
+     * Its step, its repeatable group and its field name.
      */
     public static function question(string $stepUuid, ?string $group, string $field): string
     {
         return implode(self::PATH_SEPARATOR, array_filter([$stepUuid, $group, $field], static fn (?string $part): bool => $part !== null));
     }
 
-    /**
-     * The text a stored value contains when the person chose this value for this question.
-     */
     public static function needle(string $question, string $value): string
     {
         return self::SEPARATOR . self::key($question, $value) . self::SEPARATOR;
@@ -92,7 +88,7 @@ final readonly class AnswerKeys
     }
 
     /**
-     * A multiple choice holds a list; yes and no are stored as booleans or as 1 and 0, and read as 1 and 0.
+     * Yes and no are stored as booleans or as 1 and 0, and read as 1 and 0.
      *
      * @return list<string>
      */

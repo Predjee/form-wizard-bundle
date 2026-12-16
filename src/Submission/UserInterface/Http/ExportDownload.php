@@ -18,8 +18,8 @@ use Yiggle\Hive\Submission\Application\Export\SpreadsheetExportWriterInterface;
 use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
 
 /**
- * Sends rows from the admin as a download: an Excel sheet where the runtime can write one, CSV otherwise. The CSV
- * opens in a spreadsheet as it is (UTF-8 mark, semicolons) and no cell can start a formula.
+ * An Excel sheet where the runtime can write one, CSV otherwise. The CSV opens in a spreadsheet as it is (UTF-8 mark,
+ * semicolons) and no cell can start a formula.
  *
  * @internal
  */

@@ -18,8 +18,6 @@ use Yiggle\Hive\Submission\Application\Admin\Inbox\InboxAnswerFilters;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
- * The choice questions of a form the inbox filter panel offers, with their options as the editor reads them.
- *
  * @internal
  */
 final class InboxFilterController extends AbstractController implements SecuredControllerInterface

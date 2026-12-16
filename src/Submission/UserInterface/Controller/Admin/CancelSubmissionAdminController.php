@@ -29,8 +29,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
- * The cancel dialog of the inbox: what cancelling a registration changes, and the cancellation itself as a message
- * over `sulu_message_bus`. Both need edit on the submissions of the form. Money is never refunded here.
+ * Both need edit on the submissions of the form. Money is never refunded here.
  *
  * @internal
  */

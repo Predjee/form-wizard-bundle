@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Domain\Model;
 
 /**
- * The short code a person reads out or types to find their submission, such as `K7M4-Q2XP`. Random rather than a
- * sequence, so it does not reveal how many people registered; the alphabet leaves out look-alikes (0/O, 1/I/L, U/V).
+ * Random rather than a sequence, so it does not reveal how many people registered; the alphabet leaves out look-alikes
+ * (0/O, 1/I/L, U/V).
  *
  * @internal
  */
@@ -40,7 +40,7 @@ final readonly class SubmissionReference implements \Stringable
     }
 
     /**
-     * The reference a person typed, in any case and with or without the dash; null when it cannot be one.
+     * In any case and with or without the dash; null when it cannot be one.
      */
     public static function normalize(string $typed): ?string
     {

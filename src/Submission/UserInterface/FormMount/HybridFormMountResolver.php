@@ -7,8 +7,8 @@ namespace Yiggle\Hive\Submission\UserInterface\FormMount;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * Finds the forms a page's resolved content selects, keyed by the block they sit in (or their property path
- * outside a block), so a page can mount the same form in two blocks.
+ * Keyed by the block they sit in (or their property path outside a block), so a page can mount the same form in two
+ * blocks.
  *
  * @internal
  */

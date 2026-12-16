@@ -109,7 +109,7 @@ final readonly class SessionCompletionState implements CompletionStateInterface
     }
 
     /**
-     * Reading a session the visitor does not have yet would start one and make their first view uncacheable.
+     * Reading a session the visitor does not have would start one and make their first view uncacheable.
      */
     private function existingSession(): ?SessionInterface
     {

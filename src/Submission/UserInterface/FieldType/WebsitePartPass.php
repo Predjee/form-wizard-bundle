@@ -9,7 +9,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 
 /**
- * Fails the container build for a field type that cannot render on the website, instead of the first visitor.
+ * So the build fails instead of the first visitor.
  *
  * @internal
  */

@@ -8,8 +8,6 @@ use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Core default: forms without commerce have no prices to keep.
- *
  * @internal
  */
 final readonly class NoStoredReceipts implements StoredReceiptsInterface

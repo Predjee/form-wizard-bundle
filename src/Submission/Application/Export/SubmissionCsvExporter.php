@@ -24,8 +24,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
 
 /**
- * The submissions of a form as export rows: headers, one row per submission or per row of its repeatable groups,
- * the extra columns of other contexts, and the amounts when the form costs money.
+ * One row per submission, or per row of its repeatable groups.
  *
  * @internal
  */
@@ -54,8 +53,6 @@ final readonly class SubmissionCsvExporter
     }
 
     /**
-     * The questions of the form now and of the definitions the exported submissions were answered against.
-     *
      * @param list<FormDefinition> $answeredAgainst newest first
      */
     public function questions(FormInterface $form, array $answeredAgainst): ExportQuestions
@@ -93,7 +90,7 @@ final readonly class SubmissionCsvExporter
     }
 
     /**
-     * Rows as text, for paid (or payment-free) submissions only.
+     * For paid (or payment-free) submissions only.
      *
      * @return array<int, array<string, string>>
      */
@@ -110,8 +107,8 @@ final readonly class SubmissionCsvExporter
     }
 
     /**
-     * Rows with typed cells (dates and amounts stay values). Returns no rows when an answer filter does not
-     * match; filters on repeatable group fields keep only the matching rows of that group.
+     * Dates and amounts stay values. No rows when an answer filter does not match; filters on repeatable group fields
+     * keep only the matching rows of that group.
      *
      * @return array<int, array<string, string|\DateTimeImmutable|ExportAmount>>
      */
@@ -121,10 +118,9 @@ final readonly class SubmissionCsvExporter
     }
 
     /**
-     * The rows of a batch of submissions, in order. Extra columns are looked up once for the whole batch.
+     * Extra columns are looked up once for the whole batch.
      *
      * @param list<SubmissionInterface> $submissions
-     *
      * @return \Generator<int, array<string, string|\DateTimeImmutable|ExportAmount>>
      */
     public function exportBatch(FormInterface $form, array $submissions, SubmissionExportFilter $filter, ExportQuestions $questions): \Generator
@@ -153,12 +149,10 @@ final readonly class SubmissionCsvExporter
     }
 
     /**
-     * The rows of one submission: one row of its answers, or one per row of its repeatable groups with the answers
-     * repeated on each.
+     * The answers are repeated on each row of a repeatable group.
      *
      * @param array<string, string> $extraCells
      * @param array<string, ReceiptInterface> $storedReceipts
-     *
      * @return array<int, array<string, string|\DateTimeImmutable|ExportAmount>>
      */
     private function rowsOf(FormInterface $form, SubmissionInterface $submission, SubmissionExportFilter $filter, ExportQuestions $questions, array $extraCells, array $storedReceipts): array
@@ -189,11 +183,9 @@ final readonly class SubmissionCsvExporter
     }
 
     /**
-     * The answer cells of one submission under the export's columns, and the cells of each repeated row apart. A
-     * question the submission's definition lacks, or one the person never saw, stays empty.
+     * A question the submission's definition lacks, or one the person never saw, stays empty.
      *
      * @param array<string, mixed> $data the visible answers by step
-     *
      * @return array{array<string, string|\DateTimeImmutable|ExportAmount>, array<int, array<string, string|ExportAmount>>}
      */
     private function answerCells(ExportQuestions $questions, SubmissionInterface $submission, VisibilityMap $visibility, array $data, ?ReceiptInterface $receipt, bool $costsMoney): array
@@ -224,8 +216,6 @@ final readonly class SubmissionCsvExporter
     }
 
     /**
-     * When it was sent, its reference, and with prices the amounts and, when paid online, the status.
-     *
      * @return array<string, string|\DateTimeImmutable|ExportAmount>
      */
     private function summaryCells(FormInterface $form, SubmissionInterface $submission, ?ReceiptInterface $receipt): array

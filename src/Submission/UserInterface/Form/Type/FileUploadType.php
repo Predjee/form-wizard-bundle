@@ -22,11 +22,10 @@ use Yiggle\Hive\Upload\Application\Storage\UploadOwnershipInterface;
 use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
 /**
- * Uploads files right away and keeps only references in the answers, so files survive going back and forth
- * between steps. Already uploaded files are posted back as ids and must belong to the visitor's session.
+ * Files are uploaded right away and the answers keep only references, so files survive going back and forth. Files
+ * uploaded earlier are posted back as ids and must belong to the visitor's session.
  *
  * @extends AbstractType<list<array{id: string, name: string, size: int, mimeType: string}>>
- *
  * @internal
  */
 final class FileUploadType extends AbstractType
@@ -127,12 +126,10 @@ final class FileUploadType extends AbstractType
     }
 
     /**
-     * Stores the files just uploaded next to the ones kept from earlier, up to the limit; never more, as extra files
-     * would only fill the temporary storage.
+     * Never more than the limit, as extra files would only fill the temporary storage.
      *
      * @param list<FileReference> $files
      * @param list<FileKind> $kinds
-     *
      * @return array{list<FileReference>, list<string>} the files and the error messages
      */
     private function receive(array $files, mixed $uploads, array $kinds, int $maxFiles, int $maxBytes): array

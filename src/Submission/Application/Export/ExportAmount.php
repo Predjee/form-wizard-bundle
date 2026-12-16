@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Submission\Application\Export;
 use Yiggle\Hive\Shared\Domain\Money\Currency;
 
 /**
- * An amount in an export row, so writers can store it as a number instead of formatted text.
+ * So writers can store it as a number instead of text.
  *
  * @internal
  */
@@ -20,7 +20,7 @@ final readonly class ExportAmount
     }
 
     /**
-     * The amount with the currency's decimals and a decimal comma, as the export has always written it.
+     * A decimal comma, as the export has always written it.
      */
     public function format(): string
     {

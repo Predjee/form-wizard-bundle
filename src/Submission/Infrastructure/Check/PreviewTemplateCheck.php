@@ -10,8 +10,6 @@ use Yiggle\Hive\Shared\Application\Check\CheckResult;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
 
 /**
- * The page template set in yiggle_hive.preview.template exists.
- *
  * @internal
  */
 final readonly class PreviewTemplateCheck implements SetupCheckInterface

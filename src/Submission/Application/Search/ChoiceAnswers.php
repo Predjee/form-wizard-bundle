@@ -11,8 +11,7 @@ use Yiggle\Hive\Form\Domain\FieldType\FixedOptionsFieldTypeInterface;
 use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 
 /**
- * The questions the inbox filters on: one of the editor's own options, or yes and no. A type that brings its own
- * options, such as a country, is left out; a list that long is no filter.
+ * A type that brings its own options, such as a country, is left out: a list that long is no filter.
  *
  * @internal
  */

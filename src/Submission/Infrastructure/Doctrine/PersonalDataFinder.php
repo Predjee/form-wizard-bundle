@@ -10,7 +10,7 @@ use Symfony\Component\Clock\NativeClock;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Finds every submission, over all forms, that has an e-mail address as an answer, also inside repeated rows.
+ * Over all forms, also inside repeated rows.
  *
  * @internal
  */

@@ -15,7 +15,7 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionRowLabel;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * The newest submissions, only for who may see submissions. Date and status only, never answers.
+ * Only for who may see submissions; date and status, never answers.
  *
  * @internal
  */

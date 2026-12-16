@@ -11,9 +11,8 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
- * Removes a form's submissions together with the form, so the Form context needs no association to Submission;
- * {@see RemoveSubmissionFilesListener} deletes their uploaded files after the flush. Payments and sent mails follow through
- * their own ON DELETE CASCADE.
+ * So the Form context needs no association to Submission; {@see RemoveSubmissionFilesListener} deletes their files
+ * after the flush. Payments and sent mails follow through their own ON DELETE CASCADE.
  *
  * @internal
  */

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Message;
 
 /**
- * Processes a submitted form after the visitor finished it. Route it to an async transport.
+ * Route it to an async transport.
  *
  * @api class name is stable for messenger routing (`framework.messenger.routing`); constructing or dispatching it is internal
  */

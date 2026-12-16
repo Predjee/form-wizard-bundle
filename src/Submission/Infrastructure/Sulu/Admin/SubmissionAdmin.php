@@ -17,8 +17,7 @@ use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
- * Submissions tab on a form, shown as the inbox. It shows personal data, so it has its own permission next to
- * managing forms.
+ * It shows personal data, so it has its own permission next to managing forms.
  *
  * @internal
  */
@@ -35,7 +34,7 @@ final class SubmissionAdmin extends Admin
     ) {
     }
 
-    // After the form admin, whose views and menu item this admin extends.
+    // The form admin's views and menu item are extended here.
     #[\Override]
     public static function getPriority(): int
     {

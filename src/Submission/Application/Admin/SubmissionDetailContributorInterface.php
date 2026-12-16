@@ -8,8 +8,6 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Adds sections and timeline events to the submission detail in the admin inbox.
- *
  * @internal
  */
 #[AutoconfigureTag(self::TAG)]
@@ -23,8 +21,7 @@ interface SubmissionDetailContributorInterface
     public function sections(SubmissionInterface $submission, string $locale): array;
 
     /**
-     * Names of the admin routes the actions in this contributor's sections may post to; any other route is refused
-     * when the detail is built.
+     * Any other route is refused when the detail is built.
      *
      * @return list<string>
      */

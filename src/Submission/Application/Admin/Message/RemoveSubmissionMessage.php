@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Admin\Message;
 
 /**
- * Deletes a submission; its uploaded files go after the flush. Handled on `sulu_message_bus`.
+ * Its uploaded files go after the flush.
  *
  * @internal
  */

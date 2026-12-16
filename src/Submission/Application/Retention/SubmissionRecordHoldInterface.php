@@ -8,8 +8,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Keeps an expired submission as a record without answers instead of deleting it, for example while the law requires
- * keeping the invoice it belongs to.
+ * For example while the law requires keeping its invoice.
  *
  * @api
  */

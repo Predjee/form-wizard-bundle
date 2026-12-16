@@ -11,8 +11,8 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 
 /**
- * Keeps a shared cache from serving a form page past a time-based availability boundary, which no event announces.
- * Which responses are private is left to Symfony's session listener.
+ * A time-based availability boundary has no event to announce it. Which responses are private is left to Symfony's
+ * session listener.
  *
  * @internal
  */
@@ -35,7 +35,7 @@ final readonly class FormPageCacheLifetime
     }
 
     /**
-     * Seconds a shared cache may keep the form's first view, or null when the form sets no limit.
+     * Null when the form sets no limit.
      */
     public function sharedLifetime(FormInterface $form): ?int
     {

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Domain\Model;
 
 /**
- * What a reservation holds places of: a form with a maximum, one of its options with places, or an item an
- * availability of the host knows, such as a product in a shop. The bundle's own references start with `form:`.
+ * A form with a maximum, one of its options with places, or an item the host's availability knows, such as a product in
+ * a shop. The bundle's own references start with `form:`.
  *
  * @api
  */
@@ -34,16 +34,13 @@ final readonly class ItemReference implements \Stringable
         return $this->value;
     }
 
-    /**
-     * The places of a form with a maximum number of registrations.
-     */
     public static function form(string $formUuid): self
     {
         return new self(self::FORM_PREFIX . $formUuid);
     }
 
     /**
-     * The places of one option of a choice field; a long option value is shortened to its hash.
+     * A long option value is shortened to its hash.
      */
     public static function option(string $formUuid, string $stepUuid, string $fieldName, string $value): self
     {
@@ -55,16 +52,13 @@ final readonly class ItemReference implements \Stringable
         return new self($reference);
     }
 
-    /**
-     * The prefix every reference of the form's own items starts with.
-     */
     public static function formPrefix(string $formUuid): string
     {
         return self::FORM_PREFIX . $formUuid;
     }
 
     /**
-     * The form uuid of one of the bundle's own references, or null for an item of another availability.
+     * Null for an item of another availability.
      */
     public function formUuid(): ?string
     {

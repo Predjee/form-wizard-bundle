@@ -7,9 +7,7 @@ namespace Yiggle\Hive\Submission\Infrastructure\Export;
 use Yiggle\Hive\Submission\Application\Export\ExportAmount;
 
 /**
- * Minimal streaming XLSX writer on top of ext-zip, so the bundle needs no spreadsheet library.
- * One sheet with a bold, frozen header row, filter buttons on the header, fitted column widths,
- * real dates and amounts. Text cells are stored as text, so they can never become formulas.
+ * So the bundle needs no spreadsheet library. Text cells are stored as text, so they can never become formulas.
  *
  * @internal
  */
@@ -22,7 +20,7 @@ final class XlsxWriter
     private const int STYLE_AMOUNT = 3;
 
     /**
-     * The style of an amount by its currency's decimals; two decimals use STYLE_AMOUNT.
+     * Two decimals use STYLE_AMOUNT.
      */
     private const array STYLE_AMOUNT_BY_DECIMALS = [
         0 => 4,
@@ -86,7 +84,7 @@ final class XlsxWriter
     }
 
     /**
-     * Writes the workbook and returns the path of the temporary .xlsx file; the caller removes it.
+     * The caller removes the temporary file.
      */
     public function finish(): string
     {

@@ -15,8 +15,6 @@ use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
 use Yiggle\Hive\Submission\Domain\Event\SubmissionCompletedEvent;
 
 /**
- * Stores the submission and either completes it right away or hands it to the completion gate.
- *
  * @internal
  */
 #[AsMessageHandler]

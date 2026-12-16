@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Capacity;
 
 /**
- * The form closed, or its last places (or those of a chosen option) were taken while the visitor filled it in.
  * `stepUuid` names the step of a chosen option that is full.
  *
  * @internal

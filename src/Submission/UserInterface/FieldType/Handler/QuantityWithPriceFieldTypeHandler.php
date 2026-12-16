@@ -20,8 +20,7 @@ use Yiggle\Hive\Submission\UserInterface\FieldType\NumberRangeConstraint;
 use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
- * "Quantity × price", e.g. three tickets at € 15. The price always comes from the configuration and is
- * calculated in minor units: quantity × unit price. The quantity is validated against minimum, maximum and step.
+ * The price always comes from the configuration, in minor units.
  *
  * @internal
  */

@@ -8,7 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
 
 /**
- * A form's steps and questions as submissions were answered against them, stored once per content.
+ * Stored once per content.
  *
  * @internal
  */

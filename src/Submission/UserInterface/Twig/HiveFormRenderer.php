@@ -11,8 +11,7 @@ use Twig\Extension\RuntimeExtensionInterface;
 use Yiggle\Hive\Submission\UserInterface\Flow\SubmissionFlow;
 
 /**
- * Renders a form anywhere in Twig, outside Sulu content. The form posts to `/_hive/form/{id}` inside its
- * Turbo frame, so the page that embeds it needs no controller code.
+ * The form posts to `/_hive/form/{id}` inside its Turbo frame, so the embedding page needs no controller code.
  *
  * @internal
  */

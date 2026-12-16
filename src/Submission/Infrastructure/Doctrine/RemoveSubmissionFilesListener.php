@@ -11,8 +11,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Upload\Application\Storage\FileStorageInterface;
 
 /**
- * Deletes the uploaded files of removed submissions only after the flush succeeded, so a failing delete leaves a
- * submission with its files instead of without them.
+ * Only after the flush succeeded, so a failing delete leaves a submission with its files instead of without them.
  *
  * @internal
  */

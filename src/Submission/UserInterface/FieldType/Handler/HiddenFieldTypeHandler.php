@@ -14,8 +14,8 @@ use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
- * A value the visitor never sees or changes: a fixed value, or the value of the field's link parameter
- * (for example the campaign source). The server always sets it; a posted value is ignored.
+ * A fixed value, or the value of the field's link parameter (for example the campaign source); a posted value is
+ * ignored.
  *
  * @internal
  */

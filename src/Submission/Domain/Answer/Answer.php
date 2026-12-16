@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Submission\Domain\Answer;
 use Yiggle\Hive\Form\Domain\Definition\FieldDefinition;
 
 /**
- * What a person answered to one question, together with the question as they saw it.
+ * Together with the question as they saw it.
  *
  * @api
  */

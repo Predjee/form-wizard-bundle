@@ -84,7 +84,7 @@ final class RepeatableRowType extends AbstractType
     }
 
     /**
-     * Names the posted fields and the theme blocks, which host templates and the website scripts rely on.
+     * Host templates and the website scripts rely on this name.
      */
     #[\Override]
     public function getBlockPrefix(): string
@@ -134,13 +134,11 @@ final class RepeatableRowType extends AbstractType
     }
 
     /**
-     * Rebuilds the row's fields for what the row and the earlier answers show; a submitted hidden field loses its
-     * answer.
+     * A submitted hidden field loses its answer.
      *
      * @param array<string, array{class-string<FormTypeInterface<mixed>>, array<string, mixed>, array<string, mixed>}> $definitions
      * @param list<array<string, mixed>> $rowFieldConfigs
      * @param array<string, list<string>> $full full option values per row field name
-     *
      * @return list<string> the names of the hidden fields
      */
     private function applyRules(FormEvent $event, bool $submitted, array $definitions, array $rowFieldConfigs, ConditionContext $context, string $step, array $full): array

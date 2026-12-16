@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Flow;
 
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
-use Yiggle\Hive\Submission\Application\Completion\CompletionGateInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -14,8 +13,8 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 interface SubmissionCreatorInterface
 {
     /**
-     * `held` is true when the completion gate holds the submission (see CompletionGateInterface).
-     * `$returnUrl` is the already validated page the visitor returns to after an external step, such as a payment.
+     * `held` is true when the completion gate holds the submission. `$returnUrl` is the already validated page the
+     * visitor returns to after an external step, such as a payment.
      *
      * @return array{
      *     submission: SubmissionInterface,

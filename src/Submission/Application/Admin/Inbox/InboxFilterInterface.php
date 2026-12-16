@@ -9,7 +9,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionListFilter;
 
 /**
- * One filter chip above the inbox list. Order the chips with `#[AsTaggedItem(priority: ...)]`, highest first.
+ * Order the chips with `#[AsTaggedItem(priority: ...)]`, highest first.
  *
  * @internal
  */
@@ -19,7 +19,7 @@ interface InboxFilterInterface
     public const string TAG = 'yiggle_hive.inbox_filter';
 
     /**
-     * Stable key used in the request (`?chip=`) and the response.
+     * Used in the request (`?chip=`) and the response.
      */
     public function key(): string;
 
@@ -29,7 +29,7 @@ interface InboxFilterInterface
     public function label(): string;
 
     /**
-     * Whether the chip shows for this form; a chip not offered filters nothing.
+     * A chip not offered filters nothing.
      */
     public function isOfferedFor(FormInterface $form): bool;
 

@@ -10,7 +10,7 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityLogInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityType;
 
 /**
- * Collects the activity as a Sulu domain event; Sulu dispatches it to the activity log after the flush.
+ * Sulu dispatches it to the activity log after the flush.
  *
  * @internal
  */

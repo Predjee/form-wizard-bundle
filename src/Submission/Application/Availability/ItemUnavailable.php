@@ -7,8 +7,6 @@ namespace Yiggle\Hive\Submission\Application\Availability;
 use Yiggle\Hive\Submission\Domain\Model\ItemReference;
 
 /**
- * Fewer units of the item are left than a submission asks for.
- *
  * @api
  */
 final class ItemUnavailable extends \RuntimeException

@@ -17,9 +17,8 @@ use Yiggle\Hive\Submission\Domain\Repository\ReservationRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
- * Places of a form with a maximum and of options with places. The places left are counted over the submissions by
- * {@see CapacityService}, as before reservations existed; a released reservation takes its submission out of that
- * count. Reserving runs under the form's lock that {@see CapacityService::guard()} takes.
+ * The places left are counted over the submissions by {@see CapacityService}; a released reservation takes its
+ * submission out of that count. Reserving runs under the form's lock that {@see CapacityService::guard()} takes.
  *
  * @internal
  */
@@ -93,7 +92,7 @@ final readonly class FormPlacesAvailability implements AvailabilityInterface
     }
 
     /**
-     * Places the others leave for a reservation being confirmed; only one whose hold lapsed can find fewer.
+     * Only a reservation whose hold lapsed can find fewer.
      */
     private function placesLeftFor(Reservation $reservation, string $submissionUuid): ?int
     {

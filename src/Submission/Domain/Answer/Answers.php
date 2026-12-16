@@ -7,10 +7,9 @@ namespace Yiggle\Hive\Submission\Domain\Answer;
 use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
 
 /**
- * The answers of a submission in the order of its questions; a question nobody answered has a null value.
+ * In the order of its questions; an unanswered question has a null value.
  *
  * @api
- *
  * @implements \IteratorAggregate<int, Answer>
  */
 final readonly class Answers implements \IteratorAggregate, \Countable

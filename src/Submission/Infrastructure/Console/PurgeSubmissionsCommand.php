@@ -13,9 +13,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionPurger;
 
 /**
- * GDPR retention: deletes submissions (and their uploads) older than the retention period. Paid submissions
- * can be anonymised instead, so amount, status, date and reference stay available for the bookkeeping.
- * Run it daily from cron or the scheduler.
+ * Paid submissions can be anonymised instead, so amount, status, date and reference stay for the bookkeeping.
  *
  * @internal
  */

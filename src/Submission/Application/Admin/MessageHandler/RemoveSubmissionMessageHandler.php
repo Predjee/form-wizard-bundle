@@ -12,7 +12,7 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionNotFound;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
- * Only removes the row; the uploaded files are deleted once the removal is flushed, so a failing delete keeps them.
+ * The uploaded files are deleted once the removal is flushed, so a failing delete keeps them.
  *
  * @internal
  */

@@ -15,11 +15,9 @@ use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
- * Describes which filters an export of one form offers, and turns the admin's choice into a filter.
- * Answer filters may only use the fields (and operators) of that form, so nothing arbitrary reaches the data.
+ * Answer filters may only use the fields and operators of that form, so nothing arbitrary reaches the data.
  *
  * @internal
- *
  * @phpstan-type FilterField array{key: string, step: string, field: string, group: ?string, groupLabel: ?string, stepTitle: string, label: string, type: string, operators: list<string>, values: string, options: list<array{value: string, label: string}>}
  */
 final readonly class ExportFilterFactory
@@ -94,8 +92,7 @@ final readonly class ExportFilterFactory
     }
 
     /**
-     * The questions an answer filter may use, by key; options of a type that brings its own are labelled only when a
-     * locale is given.
+     * Options of a type that brings its own are labelled only when a locale is given.
      *
      * @return array<string, FilterField>
      */

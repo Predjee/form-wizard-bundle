@@ -21,8 +21,6 @@ use Yiggle\Hive\Submission\UserInterface\Controller\Website\FormPreviewControlle
 use Yiggle\Hive\Submission\UserInterface\Preview\FormPreviewAccess;
 
 /**
- * Hands an editor a short-lived signed link to the website preview of a form.
- *
  * The path is built by hand: the admin kernel does not load the website routes, and Sulu serves both on one host.
  *
  * @internal

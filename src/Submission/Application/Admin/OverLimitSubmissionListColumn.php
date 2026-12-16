@@ -8,8 +8,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Repository\ReservationRepositoryInterface;
 
 /**
- * The places a registration takes beyond the limit, so the inbox can mark one that was paid after its places were
- * taken.
+ * So the inbox can mark one that was paid after its places were taken.
  *
  * @internal
  */

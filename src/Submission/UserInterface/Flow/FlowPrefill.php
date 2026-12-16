@@ -14,12 +14,10 @@ use Yiggle\Hive\Shared\Domain\Types;
 use Yiggle\Hive\Submission\UserInterface\HttpCache\VisitorSession;
 
 /**
- * Answers filled in from the page link (`?package=gold`). Values are validated by their field type when the
- * link is opened and kept in the session, so they survive the steps. Fixed-value (hidden) fields and locked
- * fields are enforced: the server sets their value and ignores whatever is posted.
+ * Validated by their field type when the link is opened and kept in the session, so they survive the steps. Hidden and
+ * locked fields are enforced: the server sets their value and ignores what is posted.
  *
  * @internal
- *
  * @phpstan-import-type SubmittedData from Types
  */
 final readonly class FlowPrefill
@@ -68,8 +66,6 @@ final readonly class FlowPrefill
     }
 
     /**
-     * Values from the link that the visitor may still change.
-     *
      * @return SubmittedData
      */
     public function suggested(Request $request, FormInterface $form): array
@@ -78,8 +74,6 @@ final readonly class FlowPrefill
     }
 
     /**
-     * Values the server sets regardless of the POST: hidden fields and fields locked to their link value.
-     *
      * @return SubmittedData
      */
     public function enforced(Request $request, FormInterface $form): array
