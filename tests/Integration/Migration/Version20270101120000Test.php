@@ -15,8 +15,7 @@ use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
 require_once __DIR__ . '/../../../migrations/Version20270101120000.php';
 
 /**
- * The 0.6 to 0.7 migration on a filled SQLite 0.6 database: who buys and where move to the shop, what a form sold
- * moves to its price fields.
+ * On a filled SQLite 0.6 database.
  */
 final class Version20270101120000Test extends TestCase
 {

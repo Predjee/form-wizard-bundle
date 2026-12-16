@@ -7,7 +7,6 @@ namespace Yiggle\Hive\Tests\Integration\Submission\Infrastructure\Doctrine;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
-use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\DoctrineCapacityCounter;
 use Yiggle\Hive\Tests\Integration\IntegrationTestCase;
@@ -54,7 +53,6 @@ final class DoctrineCapacityCounterTest extends IntegrationTestCase
 
     public function testCreationTimeHoldsThePlaceWhenNoPaymentStarted(): void
     {
-        // In a window starting after every creation and payment start, only the completed submission holds a place.
         self::assertSame(1, $this->counter->countRegistrations('form', new \DateTimeImmutable('+1 minute')));
     }
 

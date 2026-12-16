@@ -8,8 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
 
 /**
- * The bundle has one product name: no name from before Yiggle Hive (`wizard`, `fw-`/`fw_`, `yw-`/`yw_`) comes back in
- * what a host or a contributor reads.
+ * What a host or a contributor reads keeps one product name.
  */
 final class OldNamesTest extends TestCase
 {
@@ -48,8 +47,7 @@ final class OldNamesTest extends TestCase
     }
 
     /**
-     * Tests, CI and contributor docs use the Hive prefix too; only the released migrations, their 0.5 fixtures and
-     * the tests that load them name the old tables.
+     * Only the released migrations, their 0.5 fixtures and the tests that load them name the old tables.
      */
     public function testNoTestOrToolUsesTheOldPrefix(): void
     {

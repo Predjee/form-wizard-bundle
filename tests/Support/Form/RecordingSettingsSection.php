@@ -9,9 +9,6 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SecuredFormSettingsSectionInterf
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
-/**
- * A secured section with one value, counting its writes.
- */
 final class RecordingSettingsSection implements SecuredFormSettingsSectionInterface
 {
     public string $stored = 'stored';

@@ -18,10 +18,6 @@ use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 
-/**
- * A second payment of a paid registration: the inbox flags it and keeps it under *To do*, the pane offers to send it
- * back, and sending it back leaves the order and the payment it keeps alone.
- */
 final class ExtraPaymentAdminFunctionalTest extends FunctionalTestCase
 {
     use PaidRefundSubmission;

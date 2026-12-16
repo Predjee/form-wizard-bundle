@@ -8,7 +8,7 @@ use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 /**
- * The minimal kernel on the naming strategy of the Symfony recipe, to prove the bundle schema does not depend on it.
+ * The Symfony recipe's naming strategy, to prove the schema does not depend on it.
  */
 final class UnderscoreNamingTestKernel extends MinimalTestKernel
 {

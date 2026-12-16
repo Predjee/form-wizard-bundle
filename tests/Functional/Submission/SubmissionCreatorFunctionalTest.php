@@ -46,7 +46,6 @@ final class SubmissionCreatorFunctionalTest extends FunctionalTestCase
 
         self::assertNotNull($saved);
         self::assertSame('EUR', $saved->getCurrency());
-        // A free form completes straight away, without any payment attempt.
         self::assertSame(SubmissionStatus::Completed, $saved->getStatus());
         self::assertNotNull($saved->getCompletedAt());
         self::assertSame([], $this->payments()->paymentsOf($saved));

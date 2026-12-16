@@ -9,9 +9,6 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Submission\UserInterface\Preview\PreviewPageResolverInterface;
 use Yiggle\Hive\Tests\Fixtures\Preview\FixedPreviewPageResolver;
 
-/**
- * Renders the form preview inside the website page template of a webspace.
- */
 final class PreviewPageTestKernel extends MinimalTestKernel
 {
     #[\Override]

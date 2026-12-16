@@ -11,7 +11,7 @@ use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 /**
- * Sulu's search bundle on SEAL's in-memory adapter, for the forms in the admin search.
+ * On SEAL's in-memory adapter.
  */
 final class SearchTestKernel extends MinimalTestKernel
 {

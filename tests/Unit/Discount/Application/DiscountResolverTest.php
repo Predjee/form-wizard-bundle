@@ -59,7 +59,7 @@ final class DiscountResolverTest extends TestCase
 
     public function testStoredSnapshotWinsOverTheCurrentCode(): void
     {
-        // The code has expired since, but the stored submission keeps the discount it was made with.
+        // The code has expired since, but the stored submission keeps its discount.
         $data = [
             'first' => 'not a step',
             'last' => [

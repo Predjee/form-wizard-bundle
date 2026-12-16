@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-// One admin request for RefundReservationMySqlTest: at the shared start moment, reserves a refund of everything left
-// of the order under the given idempotency key. Prints "created", "existing" or "refused".
+// For RefundReservationMySqlTest: reserves a refund of everything left under the given idempotency key. Prints
+// "created", "existing" or "refused".
 
 use Doctrine\ORM\EntityManagerInterface;
 use Yiggle\Hive\Ordering\Application\Refund\RefundCalculator;

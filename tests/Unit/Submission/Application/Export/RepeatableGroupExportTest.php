@@ -24,10 +24,6 @@ use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
 use Yiggle\Hive\Tests\Support\Submission\FieldValueMappers;
 
-/**
- * Every row of a repeatable group becomes a row of the export, with the other answers repeated on it and the price
- * of that row next to its answers.
- */
 final class RepeatableGroupExportTest extends TestCase
 {
     public function testEveryGroupRowIsAnExportRowWithItsPrice(): void

@@ -22,10 +22,6 @@ use Yiggle\Hive\Tests\Kernel\MinimalTestKernel;
 use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
 
 /**
- * Bundle migrations on a real MySQL or MariaDB server: an empty database and the databases of the
- * released versions 0.4.2, 0.5.0 and 0.6.0 all end on exactly the schema of the ORM mapping, the check
- * `doctrine:schema:validate` does, without losing a row.
- *
  * Runs only when HIVE_TEST_MYSQL_URL points to a database whose name ends in "_test"; every table in it is dropped.
  */
 final class MySqlMigrationTest extends TestCase
@@ -296,8 +292,7 @@ final class MySqlMigrationTest extends TestCase
     }
 
     /**
-     * What 0.6 rewrites in the rows an editor of 0.5.0 saved: VAT rates become tax categories and variable chips
-     * take the new attribute.
+     * VAT rates become tax categories and variable chips take the new attribute.
      *
      * @param array<string, list<array<string, mixed>>> $rows
      * @return array<string, list<array<string, mixed>>>
@@ -335,8 +330,6 @@ final class MySqlMigrationTest extends TestCase
     }
 
     /**
-     * The column 0.6 drops: the enabled flag that the published status replaced.
-     *
      * @param array<string, list<array<string, mixed>>> $rows
      * @return array<string, list<array<string, mixed>>>
      */
@@ -350,8 +343,6 @@ final class MySqlMigrationTest extends TestCase
     }
 
     /**
-     * The field type key 0.6 renames.
-     *
      * @param array<string, list<array<string, mixed>>> $rows
      * @return array<string, list<array<string, mixed>>>
      */
@@ -366,7 +357,7 @@ final class MySqlMigrationTest extends TestCase
     }
 
     /**
-     * How visitors pay, which 0.6 changes on purpose.
+     * 0.6 changes these on purpose.
      *
      * @param array<string, list<array<string, mixed>>> $rows
      * @return array<string, list<array<string, mixed>>>
@@ -384,11 +375,9 @@ final class MySqlMigrationTest extends TestCase
     }
 
     /**
-     * The grants of a 0.5 database after 0.6: the same ones under the new contexts, plus the permissions per task
-     * for roles that had the matching access.
+     * The same grants under the new contexts, plus the permissions per task for roles that had the matching access.
      *
      * @param array<string, string> $grants "role context" => permissions
-     *
      * @return array<string, string>
      */
     private function expectedGrants(array $grants): array
@@ -418,8 +407,7 @@ final class MySqlMigrationTest extends TestCase
     }
 
     /**
-     * Checks that every logged confirmation got an admin mail entry and that every entry is claimed at its send time,
-     * then returns the entries as they were before.
+     * Every logged confirmation must have an admin mail entry claimed at its send time.
      *
      * @param list<array<string, mixed>> $rows
      * @return list<array<string, mixed>>
@@ -452,7 +440,7 @@ final class MySqlMigrationTest extends TestCase
     }
 
     /**
-     * Drops the columns later migrations added, all empty on an upgraded database, so the rows can be compared.
+     * All empty on an upgraded database.
      *
      * @param array<string, list<array<string, mixed>>> $rows
      * @param array<string, list<string>> $columns
@@ -474,7 +462,7 @@ final class MySqlMigrationTest extends TestCase
     }
 
     /**
-     * Checks that existing rows got the default of every added column, then returns the rows as they were before.
+     * Existing rows must have the default of every added column.
      *
      * @param array<string, list<array<string, mixed>>> $rows
      * @param array<string, array<string, scalar|null>> $defaults
@@ -496,7 +484,7 @@ final class MySqlMigrationTest extends TestCase
     }
 
     /**
-     * SQL that would bring the hive_ tables in line with the ORM mapping; empty when they match. Host tables are ignored.
+     * Host tables are ignored.
      *
      * @return list<string>
      */

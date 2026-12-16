@@ -10,9 +10,6 @@ use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Shared\RecordingCacheManager;
 
-/**
- * Saving, trashing and restoring a form clears the cached pages that show it.
- */
 final class FormPageCacheInvalidationFunctionalTest extends FunctionalTestCase
 {
     private const string ID = '3f6a2c81-9d4e-4b57-a1c0-8e2d5f7b9a46';

@@ -12,9 +12,6 @@ use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 
-/**
- * Per-form permissions on discount codes and series: one limited to a denied form is out of reach.
- */
 final class DiscountCodeFormPermissionFunctionalTest extends FunctionalTestCase
 {
     public function testListsLeaveOutCodesAndSeriesLimitedToADeniedForm(): void

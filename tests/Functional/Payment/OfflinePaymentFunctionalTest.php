@@ -18,10 +18,6 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Payment\PaymentLookup;
 
-/**
- * Whether a form costs money follows from its prices, and the *Payment* tab only asks how visitors pay. A
- * volunteer organisation that collects in cash or by transfer sets nothing up and sees no warnings.
- */
 final class OfflinePaymentFunctionalTest extends FunctionalTestCase
 {
     use PaymentLookup;

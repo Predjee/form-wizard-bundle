@@ -11,7 +11,8 @@ use Yiggle\Hive\Tests\Kernel\MySqlTestKernel;
 use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
 
 /**
- * Two visitors at the same moment, in two processes on MySQL or MariaDB: the guards SQLite cannot prove. Each test starts from the migrated schema. Runs only with HIVE_TEST_MYSQL_URL, see MySqlMigrationTest.
+ * In two processes on MySQL or MariaDB: the guards SQLite cannot prove. Runs only with HIVE_TEST_MYSQL_URL, see
+ * MySqlMigrationTest.
  */
 abstract class MySqlConcurrencyTestCase extends KernelTestCase
 {

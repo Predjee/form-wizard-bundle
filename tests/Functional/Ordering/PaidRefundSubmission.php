@@ -27,8 +27,7 @@ use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
 
 /**
- * The submission "refund-submission" of the form "refund-wizard", paid with the fake provider: two tickets and a book
- * with a discount (€ 28,00), an invoice, and the refund mail switched on.
+ * Two tickets and a book with a discount (€ 28,00), an invoice, and the refund mail switched on.
  */
 trait PaidRefundSubmission
 {

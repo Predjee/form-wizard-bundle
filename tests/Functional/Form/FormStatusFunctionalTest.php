@@ -12,10 +12,6 @@ use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
-/**
- * One status (Draft / Online) on `published`; the old `published` and `enabled` keys keep working.
- * A new form starts as a draft and cannot go online without questions.
- */
 final class FormStatusFunctionalTest extends FunctionalTestCase
 {
     private const string ID = '0b9e3c1a-6f2d-4c7e-9a51-3d8f2b6e4a10';

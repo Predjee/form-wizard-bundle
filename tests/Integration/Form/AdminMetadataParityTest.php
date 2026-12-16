@@ -34,8 +34,7 @@ use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
 use Yiggle\Hive\Tests\Support\Translation\StrictTranslator;
 
 /**
- * The admin lists and forms built in PHP match the metadata Sulu built from the former XML files
- * (config/lists, config/forms), captured in the fixture before they were removed.
+ * Compared with the metadata Sulu built from the former XML files, captured in the fixture before they were removed.
  */
 final class AdminMetadataParityTest extends TestCase
 {

@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Submission;
 
 /**
- * Page caching with a session-based CSRF token: the token lives in the session, so even the first view is private and
- * nothing a visitor sees reaches a shared cache.
+ * A session-based CSRF token lives in the session, so even the first view is private.
  */
 final class FormPageHttpCacheSessionCsrfFunctionalTest extends FormPageHttpCacheTestCase
 {

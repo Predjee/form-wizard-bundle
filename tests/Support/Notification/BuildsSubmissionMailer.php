@@ -27,9 +27,6 @@ use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\FileUploadFieldTypeHa
 use Yiggle\Hive\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
 use Yiggle\Hive\Upload\Application\Storage\FileStorageInterface;
 
-/**
- * Wires the mailer with its composer and resolvers the way the container does.
- */
 trait BuildsSubmissionMailer
 {
     /**

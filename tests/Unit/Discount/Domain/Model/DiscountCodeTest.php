@@ -88,7 +88,7 @@ final class DiscountCodeTest extends TestCase
         return new DiscountCode()->changeCode('spring')->changeValue(10);
     }
 
-    // Uses only grow through the repository's atomic update, so the test sets them directly.
+    // Uses only grow through the repository's atomic update, so they are set directly here.
     private function setUses(DiscountCode $code, int $uses): void
     {
         new \ReflectionProperty(DiscountCode::class, 'uses')->setValue($code, $uses);

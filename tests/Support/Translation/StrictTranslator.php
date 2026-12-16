@@ -12,8 +12,8 @@ use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Translates as the translator it wraps, and records every key of the bundle that the requested locale does not
- * define itself, so a key shown to a user or a fallback to English fails the test that asked for it.
+ * Records every bundle key the requested locale does not define itself, so a key shown to a user or a fallback to
+ * English fails the test that asked for it.
  */
 final class StrictTranslator implements TranslatorInterface, TranslatorBagInterface, LocaleAwareInterface
 {
@@ -24,7 +24,7 @@ final class StrictTranslator implements TranslatorInterface, TranslatorBagInterf
     private const string KEY_PREFIX = 'yiggle_hive.';
 
     /**
-     * Keys the code asks for knowing they may not exist: a host's own payment provider is named by its alias.
+     * A host's own payment provider is named by its alias.
      */
     private const array OPTIONAL = ['/^yiggle_hive\.commerce\.payment_provider\./'];
 
@@ -39,8 +39,7 @@ final class StrictTranslator implements TranslatorInterface, TranslatorBagInterf
     }
 
     /**
-     * A translator over the bundle's own translation files, for tests that build admin metadata or labels without a
-     * kernel.
+     * For tests that build admin metadata or labels without a kernel.
      */
     public static function ofBundle(string $locale = 'en'): self
     {

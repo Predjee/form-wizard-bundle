@@ -9,9 +9,6 @@ use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
-/**
- * The payment fields reach the form admin API through the Commerce admin section, not the form itself.
- */
 final class AdminPaymentSettingsFunctionalTest extends FunctionalTestCase
 {
     public function testPaymentSettingsRoundTripThroughTheAdminApi(): void

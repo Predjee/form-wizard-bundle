@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Fixtures\Extension;
 
-/**
- * Stands in for a host's own table of cost centers per form.
- */
 final class CostCenters
 {
     /**

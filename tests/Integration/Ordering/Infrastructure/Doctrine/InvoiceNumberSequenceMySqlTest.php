@@ -8,8 +8,7 @@ use Yiggle\Hive\Tests\Support\Concurrency\MySqlConcurrencyTestCase;
 use Yiggle\Hive\Tests\Support\Concurrency\ParallelProcesses;
 
 /**
- * Parallel payments take invoice numbers at the same moment: no number is shared or skipped, also when some
- * transactions roll back.
+ * Also when some transactions roll back.
  */
 final class InvoiceNumberSequenceMySqlTest extends MySqlConcurrencyTestCase
 {

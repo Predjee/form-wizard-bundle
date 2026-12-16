@@ -15,10 +15,6 @@ use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
-/**
- * Money that goes back in the payment provider's dashboard reaches the bundle through the provider's webhook: a
- * partial refund gets its credit note, a chargeback shows in the inbox.
- */
 final class ProviderMoneyChangesFunctionalTest extends FunctionalTestCase
 {
     use PaidRefundSubmission;

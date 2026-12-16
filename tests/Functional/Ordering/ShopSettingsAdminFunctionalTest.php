@@ -25,10 +25,6 @@ use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 use Yiggle\Hive\Tests\Support\Shared\RecordingDomainEventCollector;
 
-/**
- * The shop settings in the admin: their own permission, server-side checks of every value, the invoice
- * number preview, the activity log and the alert to the invoice address.
- */
 final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
 {
     private const string URI = '/admin/api/hive/shop-settings/shop';
@@ -327,7 +323,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
     }
 
     /**
-     * The settings document sends back what it read: every setting it lists survives that unchanged, without an alert.
+     * The settings document sends back what it read.
      */
     public function testEverySettingOnTheDocumentRoundTripsUnchanged(): void
     {

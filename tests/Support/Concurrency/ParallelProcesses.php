@@ -7,8 +7,7 @@ namespace Yiggle\Hive\Tests\Support\Concurrency;
 use PHPUnit\Framework\Assert;
 
 /**
- * Runs one PHP script per visitor in its own process, so each has its own database connection, and lets them all
- * start their work at the same moment: the script gets that moment as its last argument and waits for it.
+ * Each in its own process with its own connection, starting at one shared moment it receives as its last argument.
  */
 final class ParallelProcesses
 {

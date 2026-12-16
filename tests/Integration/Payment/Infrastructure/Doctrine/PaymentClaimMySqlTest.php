@@ -13,8 +13,7 @@ use Yiggle\Hive\Tests\Support\Concurrency\MySqlConcurrencyTestCase;
 use Yiggle\Hive\Tests\Support\Concurrency\ParallelProcesses;
 
 /**
- * The webhook and the customer's return claim the same paid payment at the same moment: the conditional
- * update of SubmissionPaymentRepository::claimTransition lets only one of them run the follow-ups.
+ * The webhook and the customer's return claim the same paid payment at once.
  */
 final class PaymentClaimMySqlTest extends MySqlConcurrencyTestCase
 {

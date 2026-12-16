@@ -16,9 +16,6 @@ use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 use Yiggle\Hive\YiggleHiveBundle;
 
-/**
- * Payment settings have their own tab, owned by Commerce, and keep the payload of the form resource. * the payment mails are on it too.
- */
 final class PaymentTabFunctionalTest extends FunctionalTestCase
 {
     private const array PAYMENT_PROPERTIES = [
@@ -134,8 +131,6 @@ final class PaymentTabFunctionalTest extends FunctionalTestCase
     }
 
     /**
-     * Property names of a settings tab as the admin loads it.
-     *
      * @return list<string>
      */
     private function propertyNames(string $tab): array

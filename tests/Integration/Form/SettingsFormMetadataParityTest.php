@@ -49,10 +49,8 @@ use Yiggle\Hive\Tests\Support\Submission\FieldValueMappers;
 use Yiggle\Hive\Tests\Support\Translation\StrictTranslator;
 
 /**
- * The settings tabs built from sections match the XML they replaced (fixtures captured from the details, emails
- * and payment form XML with the mail visitors applied). Since the webhook cards the
- * webhooks are one card field instead of a block list; they are the last section of the settings tab and
- * the payment mails moved from the emails tab to the payment tab.
+ * Fixtures captured from the former XML with the mail visitors applied. Intended differences: the webhooks are one card
+ * field and the last section of the settings tab, and the payment mails sit on the payment tab.
  */
 final class SettingsFormMetadataParityTest extends TestCase
 {
@@ -154,10 +152,7 @@ final class SettingsFormMetadataParityTest extends TestCase
     }
 
     /**
-     * The read-only and hidden conditions are the intended differences from the XML.
-     *
      * @param list<array<string, mixed>> $items
-     *
      * @return list<array<string, mixed>>
      */
     private function withoutReadOnly(array $items): array
@@ -181,7 +176,6 @@ final class SettingsFormMetadataParityTest extends TestCase
 
     private function loader(bool $commerce, TranslatorInterface $translator = new IdentityTranslator()): SettingsFormMetadataLoader
     {
-
         return new SettingsFormMetadataLoader(
             new FormSettingsSections(new FixedSettingsAccess(), $this->sections($commerce)),
             new SettingsMetadataFactory($translator),

@@ -20,9 +20,6 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Payment\PaymentLookup;
 
-/**
- * Counterpart of CommerceDisabledFunctionalTest: with commerce enabled the same priced form is held until paid.
- */
 final class CommercePaidFlowFunctionalTest extends FunctionalTestCase
 {
     use PaymentLookup;

@@ -19,10 +19,6 @@ use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
-/**
- * A generated code of a series gives its discount once: the visitor who pays with it holds it and uses it,
- * a later visitor gets the same message as for an unknown code.
- */
 final class SingleUseDiscountCodeFunctionalTest extends FunctionalTestCase
 {
     private const string INVALID = 'This discount code is not valid.';

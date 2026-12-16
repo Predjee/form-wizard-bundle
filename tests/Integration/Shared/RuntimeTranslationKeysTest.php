@@ -27,15 +27,14 @@ use Yiggle\Hive\Tests\Integration\IntegrationTestCase;
 use Yiggle\Hive\Tests\Support\Translation\StrictTranslator;
 
 /**
- * Keys the code puts together from a prefix and a value: every value it can take has a translation in English and
- * Dutch. A new place that builds a key fails until its values are listed here.
+ * A new place that builds a key fails until its values are listed here.
  */
 final class RuntimeTranslationKeysTest extends IntegrationTestCase
 {
     private const string ROOT = __DIR__ . '/../../..';
 
     /**
-     * Private helpers that prefix the key their callers pass: file => [method, prefix, domain].
+     * file => [method, prefix, domain].
      */
     private const array HELPERS = [
         'src/Payment/Infrastructure/Sulu/PaymentSubmissionDetailContributor.php' => ['trans', 'yiggle_hive.submission.inbox.detail.', 'admin'],

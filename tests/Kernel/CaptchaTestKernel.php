@@ -10,7 +10,7 @@ use Yiggle\Hive\Submission\Application\Security\CaptchaVerifierInterface;
 use Yiggle\Hive\Tests\Fixtures\Captcha\FakeCaptchaVerifier;
 
 /**
- * A captcha provider is configured, without calling out to Turnstile.
+ * Without calling out to Turnstile.
  */
 final class CaptchaTestKernel extends MinimalTestKernel
 {

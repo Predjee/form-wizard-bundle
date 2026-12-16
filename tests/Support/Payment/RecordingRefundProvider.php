@@ -15,7 +15,7 @@ use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Shared\Domain\Money\Money;
 
 /**
- * Records every refund it is asked for; answers with `$answer`, or fails while `$unreachable` is set.
+ * Answers with `$answer`, or fails while `$unreachable` is set.
  */
 final class RecordingRefundProvider implements PaymentProviderInterface, RefundingPaymentProviderInterface
 {

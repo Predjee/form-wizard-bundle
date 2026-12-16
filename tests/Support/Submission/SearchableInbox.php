@@ -14,9 +14,6 @@ use Yiggle\Hive\Submission\Application\Search\AnswerSearchText;
 use Yiggle\Hive\Submission\Domain\Model\AnswerKeys;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 
-/**
- * A form with a name, an option list and a repeatable group, and the people who answered it, for inbox search tests.
- */
 final class SearchableInbox
 {
     public const string FORM = 'search-form';

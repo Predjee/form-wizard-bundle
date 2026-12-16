@@ -21,10 +21,6 @@ use Yiggle\Hive\Pricing\Domain\FieldType\FieldPriceInterface;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Pricing\FieldPrices;
 
-/**
- * A form costs money through its prices, never through the *Payment* tab, and collects online only when it
- * costs money and visitors pay online.
- */
 final class FormChargesTest extends TestCase
 {
     /**

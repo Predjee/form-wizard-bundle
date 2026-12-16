@@ -7,10 +7,8 @@ namespace Yiggle\Hive\Tests\Kernel;
 use Symfony\Component\HttpKernel\KernelInterface;
 
 /**
- * Boots a kernel outside KernelTestCase and leaves the PHP exception handler stack as it found it.
- *
- * FrameworkBundle registers Symfony's ErrorHandler on boot; on some supported versions shutting the kernel down
- * does not remove it, which PHPUnit reports as a risky test.
+ * FrameworkBundle registers Symfony's ErrorHandler on boot; on some supported versions shutting the kernel down does
+ * not remove it, which PHPUnit reports as a risky test.
  */
 final class IsolatedKernel
 {

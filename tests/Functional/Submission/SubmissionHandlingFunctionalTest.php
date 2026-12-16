@@ -27,9 +27,6 @@ use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
-/**
- * List filters, detail with timeline, handled/internal note and delete; detail sections.
- */
 final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
 {
     public function testListFiltersByStatusPeriodAndHandled(): void
@@ -253,7 +250,7 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
     }
 
     /**
-     * Ids oldest first, so assertions read chronologically.
+     * Oldest first, so assertions read chronologically.
      *
      * @param array<string, mixed> $query
      * @return list<string>

@@ -9,8 +9,7 @@ use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
- * A save from an older revision is rejected so two editors cannot overwrite each other; a save without a
- * revision keeps working for older integrations.
+ * A save without a revision keeps working for older integrations.
  */
 final class FormRevisionConflictFunctionalTest extends FunctionalTestCase
 {

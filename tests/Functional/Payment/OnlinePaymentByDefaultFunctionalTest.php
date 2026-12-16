@@ -20,9 +20,6 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Payment\PaymentLookup;
 
-/**
- * With one payment provider enabled, a priced form that never chose how visitors pay pays online through it.
- */
 final class OnlinePaymentByDefaultFunctionalTest extends FunctionalTestCase
 {
     use PaymentLookup;

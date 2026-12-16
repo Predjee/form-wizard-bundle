@@ -17,10 +17,6 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
-/**
- * A refund from the admin with the fake provider issues a credit note and mails the customer; a repeated
- * message with the same key refunds nothing more.
- */
 final class RefundFunctionalTest extends FunctionalTestCase
 {
     use PaidRefundSubmission;

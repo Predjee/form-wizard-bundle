@@ -19,9 +19,6 @@ use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Kernel\SearchTestKernel;
 use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
 
-/**
- * Invoice and credit note numbers are found in the admin search and open the submission in the inbox.
- */
 final class InvoiceAdminSearchFunctionalTest extends FunctionalTestCase
 {
     #[\Override]

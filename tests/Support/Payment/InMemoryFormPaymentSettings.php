@@ -23,9 +23,6 @@ final class InMemoryFormPaymentSettings implements FormPaymentSettingsStoreInter
         $this->settings = new \WeakMap();
     }
 
-    /**
-     * Shorthand for tests: stores the settings and returns the repository.
-     */
     public static function with(FormInterface $form, PaymentSettings $settings): self
     {
         $repository = new self();

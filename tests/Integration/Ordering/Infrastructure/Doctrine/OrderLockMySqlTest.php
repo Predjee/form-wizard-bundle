@@ -13,8 +13,7 @@ use Yiggle\Hive\Tests\Support\Concurrency\ParallelProcesses;
 use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
 
 /**
- * Two changes of one order at the same moment: OrderRepository::exclusively lets the second see what the first did,
- * so a double click on *Mark as paid…* pays the order once.
+ * A double click on *Mark as paid…* pays the order once.
  */
 final class OrderLockMySqlTest extends MySqlConcurrencyTestCase
 {
@@ -31,7 +30,7 @@ final class OrderLockMySqlTest extends MySqlConcurrencyTestCase
         $submission = new Submission($form, 'submission');
         $submission->recordAnswers([], SearchText::none(), AnswerKeys::none());
         $submission->complete();
-        // An order is paid on its day or later, and the workers pay it today.
+        // Paid on its day or later, and the workers pay it today.
         $order = InvoiceFixtures::order($submission, placedAt: new \DateTimeImmutable('today'));
         $this->em->persist($form);
         $this->em->persist($submission);

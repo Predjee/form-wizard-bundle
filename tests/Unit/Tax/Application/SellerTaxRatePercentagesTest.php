@@ -14,9 +14,6 @@ use Yiggle\Hive\Tax\Application\TaxRates;
 use Yiggle\Hive\Tax\Domain\Model\TaxRateEntry;
 use Yiggle\Hive\Tests\Support\Tax\InMemoryTaxRateEntries;
 
-/**
- * A rate type the administrator adds is offered on price fields from its start date.
- */
 final class SellerTaxRatePercentagesTest extends TestCase
 {
     private const string TODAY = '2027-03-15';

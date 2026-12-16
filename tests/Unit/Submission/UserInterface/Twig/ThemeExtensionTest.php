@@ -35,9 +35,6 @@ final class ThemeExtensionTest extends TestCase
     }
 }
 
-/**
- * The website routes of a site with payments switched off: the receipt preview does not exist.
- */
 final class RoutesWithoutTheReceipt implements UrlGeneratorInterface
 {
     private RequestContext $context;

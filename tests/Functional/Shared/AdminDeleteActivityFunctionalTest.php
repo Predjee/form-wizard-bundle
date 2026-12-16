@@ -20,8 +20,7 @@ use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Shared\RecordingDomainEventCollector;
 
 /**
- * Every admin delete writes an activity entry. Forms and submissions are covered by their own trash and
- * admin write tests.
+ * Forms and submissions are covered by their own trash and admin write tests.
  */
 final class AdminDeleteActivityFunctionalTest extends FunctionalTestCase
 {

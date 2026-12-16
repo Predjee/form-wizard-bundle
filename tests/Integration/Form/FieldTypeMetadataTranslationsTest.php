@@ -23,10 +23,6 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Tests\Integration\IntegrationTestCase;
 use Yiggle\Hive\Tests\Support\Translation\StrictTranslator;
 
-/**
- * The builder's settings of every field type the bundle registers, with their condition fields, are translated in
- * English and Dutch.
- */
 final class FieldTypeMetadataTranslationsTest extends IntegrationTestCase
 {
     public function testEverySettingOfEveryFieldTypeIsTranslated(): void

@@ -2,8 +2,7 @@
 
 declare(strict_types=1);
 
-// One payment process for InvoiceNumberSequenceMySqlTest: at the shared start moment, takes invoice numbers in quick
-// succession, each in its own transaction that stores it in the probe table; every fifth transaction fails and rolls
+// For InvoiceNumberSequenceMySqlTest: takes numbers in quick succession, each in its own transaction; every fifth rolls
 // back. Prints "done".
 
 use Doctrine\DBAL\Connection;

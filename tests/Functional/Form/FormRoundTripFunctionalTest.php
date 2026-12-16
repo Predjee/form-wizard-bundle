@@ -17,8 +17,8 @@ use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Submission\WebsiteFlowWalker;
 
 /**
- * Opening a form in the admin and saving it without changes must not change the stored definition.
- * Every builder ticket keeps this green; the fixtures in tests/Fixtures/RoundTrip are shared with tests/js.
+ * Opening a form in the admin and saving it unchanged must not change the stored definition. The fixtures in
+ * tests/Fixtures/RoundTrip are shared with tests/js.
  */
 final class FormRoundTripFunctionalTest extends FunctionalTestCase
 {
@@ -61,9 +61,6 @@ final class FormRoundTripFunctionalTest extends FunctionalTestCase
         self::assertSame($resultsBefore, $this->results($answers));
     }
 
-    /**
-     * The first answer set of every fixture is a complete, valid submission: the website accepts it.
-     */
     #[DataProvider('fixtures')]
     public function testFirstAnswerSetSubmitsOnTheWebsite(string $file): void
     {
@@ -79,9 +76,6 @@ final class FormRoundTripFunctionalTest extends FunctionalTestCase
         self::assertCount(1, $this->em->getRepository(Submission::class)->findAll());
     }
 
-    /**
-     * The builder's settings panel changes only the key the editor edits; unknown config keys survive.
-     */
     #[DataProvider('fixtures')]
     public function testEditingOneLabelChangesOnlyThatLabel(string $file): void
     {
@@ -188,7 +182,6 @@ final class FormRoundTripFunctionalTest extends FunctionalTestCase
             foreach (\is_array($step['fields']) ? $step['fields'] : [] as $field) {
                 self::assertIsArray($field);
                 $config = $field['config'];
-                // Options of an option source are read from the source, never stored.
                 if (\is_array($config) && isset($config['optionSource'])) {
                     unset($config['options']);
                 }

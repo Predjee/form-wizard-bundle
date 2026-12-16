@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-// One visitor for CapacityLockMySqlTest: at the shared start moment, takes the single place of the form inside
-// DoctrineCapacityCounter::exclusively when it is still free. Prints "taken" or "full".
+// For CapacityLockMySqlTest: takes the form's single place inside DoctrineCapacityCounter::exclusively when it is still
+// free. Prints "taken" or "full".
 
 use Doctrine\ORM\EntityManagerInterface;
 use Yiggle\Hive\Form\Domain\Model\Form;

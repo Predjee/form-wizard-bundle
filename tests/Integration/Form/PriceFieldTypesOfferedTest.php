@@ -20,8 +20,7 @@ use Yiggle\Hive\Tests\Integration\IntegrationTestCase;
 use Yiggle\Hive\Tests\Support\Translation\StrictTranslator;
 
 /**
- * The builder palette offers the price field types exactly when the installation offers prices, whatever the form
- * costs: adding a price field is how a free form starts costing money.
+ * Adding a price field is how a free form starts costing money.
  */
 final class PriceFieldTypesOfferedTest extends IntegrationTestCase
 {

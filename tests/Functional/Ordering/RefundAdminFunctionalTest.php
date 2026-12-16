@@ -19,10 +19,6 @@ use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 
-/**
- * The refund dialog's endpoints. The preview changes nothing, the refund works out the amount itself, the
- * same dialog refunds once, and the pane offers *Refund money…* only to an editor who may refund.
- */
 final class RefundAdminFunctionalTest extends FunctionalTestCase
 {
     use PaidRefundSubmission;
@@ -251,7 +247,7 @@ final class RefundAdminFunctionalTest extends FunctionalTestCase
     }
 
     /**
-     * The paid submission on a form with a maximum, holding one place since before its payment.
+     * Holding one place since before its payment.
      */
     private function paidSubmissionWithAPlace(): void
     {

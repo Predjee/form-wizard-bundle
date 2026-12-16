@@ -14,7 +14,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 final class InMemorySubmissionPayments implements SubmissionPaymentStoreInterface, LatestPaymentStatusesInterface
 {
     /**
-     * Payments listed here lose the claim, as if a concurrent request changed their status first.
+     * As if a concurrent request changed their status first.
      *
      * @var list<SubmissionPaymentInterface>
      */
@@ -25,9 +25,6 @@ final class InMemorySubmissionPayments implements SubmissionPaymentStoreInterfac
      */
     private array $payments = [];
 
-    /**
-     * Shorthand for tests: stores the attempts in the given order and returns the repository.
-     */
     public static function with(SubmissionPayment ...$payments): self
     {
         $repository = new self();

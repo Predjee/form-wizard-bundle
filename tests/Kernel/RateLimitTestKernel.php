@@ -8,7 +8,7 @@ use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 /**
- * One finished wizard per connection; the time check stays off so tests can finish at once.
+ * The time check stays off so tests can finish at once.
  */
 final class RateLimitTestKernel extends MinimalTestKernel
 {

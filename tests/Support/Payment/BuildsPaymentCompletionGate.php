@@ -14,7 +14,7 @@ use Yiggle\Hive\Payment\Application\PaymentStatusProcessor;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
- * Builds a PaymentCompletionGate whose status processor only reads in-memory payments.
+ * Its status processor only reads in-memory payments.
  *
  * @phpstan-require-extends \PHPUnit\Framework\TestCase
  */

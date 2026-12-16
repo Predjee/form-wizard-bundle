@@ -16,10 +16,6 @@ use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
-/**
- * The builder warns before a field name or a price changes: the endpoint reports what depends on the
- * saved definition, and a rename never rewrites stored answers.
- */
 final class FieldUsageFunctionalTest extends FunctionalTestCase
 {
     private const string STEP = '0192e7a0-0000-7000-8000-00000000e001';

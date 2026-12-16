@@ -12,7 +12,7 @@ use Yiggle\Hive\Tests\Support\Submission\WebsiteFlowWalker;
 
 /**
  * Runs inside a freshly installed Sulu skeleton, not in the bundle's own suite (see
- * .github/workflows/fresh-install.yml): an editor creates a published form in the admin, a visitor submits it.
+ * .github/workflows/fresh-install.yml).
  */
 final class FreshInstallSmokeTest extends SuluTestCase
 {

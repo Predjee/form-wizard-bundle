@@ -9,8 +9,7 @@ use Sulu\Bundle\ActivityBundle\Domain\Event\DomainEvent;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
- * Dispatches collected activity under its class name after each flush, as Sulu's activity bundle does, so listeners on
- * a specific activity event run in tests.
+ * As Sulu's activity bundle does, so listeners on a specific activity event run in tests.
  */
 final class FlushDispatchingDomainEventCollector implements DomainEventCollectorInterface
 {

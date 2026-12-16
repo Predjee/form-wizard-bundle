@@ -16,7 +16,7 @@ use Symfony\Component\HttpKernel\Kernel;
 use Yiggle\Hive\YiggleHiveBundle;
 
 /**
- * A host like a fresh symfony/skeleton: no Sulu bundles, no bundle-specific doctrine_migrations configuration.
+ * Like a fresh symfony/skeleton: no Sulu bundles, no bundle-specific doctrine_migrations configuration.
  */
 final class PlainSymfonyTestKernel extends Kernel implements CompilerPassInterface
 {

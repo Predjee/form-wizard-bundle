@@ -11,8 +11,8 @@ use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Submission\UserInterface\Flow\SubmissionFlow;
 
 /**
- * A page that mounts a wizard with the public headers Sulu's cache lifetime enhancer sets, so tests can see what
- * Symfony's session listener leaves for a shared cache without Sulu's content stack.
+ * With the public headers Sulu's cache lifetime enhancer sets, so tests see what Symfony's session listener leaves for
+ * a shared cache.
  */
 final class TestCachedPageController extends AbstractController
 {

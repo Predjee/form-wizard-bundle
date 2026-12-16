@@ -19,9 +19,6 @@ use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 
-/**
- * The overview tab shows only the blocks, warnings and summaries the user may see.
- */
 final class FormOverviewFunctionalTest extends FunctionalTestCase
 {
     private const string WARNING = 'yiggle_hive.form.overview.warnings.';

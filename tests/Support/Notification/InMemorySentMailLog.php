@@ -8,7 +8,7 @@ use Yiggle\Hive\Notification\Application\Mail\Port\SentMailLogInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * The sent-mail log in memory, with claims that can be made stale to simulate a crashed worker.
+ * Claims can be made stale to simulate a crashed worker.
  */
 final class InMemorySentMailLog implements SentMailLogInterface
 {
@@ -49,9 +49,6 @@ final class InMemorySentMailLog implements SentMailLogInterface
         }
     }
 
-    /**
-     * Lets every unsent claim pass the stale threshold.
-     */
     public function expireClaims(): void
     {
         foreach ($this->entries as $type => $sent) {

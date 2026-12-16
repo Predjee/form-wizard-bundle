@@ -9,9 +9,6 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Yaml\Yaml;
 
-/**
- * Every translation exists in English and Dutch, and none is left behind when the code that showed it goes.
- */
 final class TranslationKeysTest extends TestCase
 {
     private const string ROOT = __DIR__ . '/../../..';
@@ -19,7 +16,7 @@ final class TranslationKeysTest extends TestCase
     private const array CODE = ['src', 'assets', 'config', 'templates'];
 
     /**
-     * Keys put together at runtime from a prefix and a value, so neither the key nor its last part is in the code.
+     * Neither the key nor its last part is in the code.
      */
     private const array BUILT_AT_RUNTIME = [
         '/^sulu_activity\./',
@@ -72,8 +69,7 @@ final class TranslationKeysTest extends TestCase
     }
 
     /**
-     * A key the code translates as written: `trans('…')`, `'…'|trans`, `translate('…')`, and a label key a `match` arm
-     * or an array of choices gives (`=> '…'`).
+     * `trans('…')`, `'…'|trans`, `translate('…')`, and a label key a `match` arm or a choices array gives (`=> '…'`).
      */
     public function testEveryKeyTheCodeTranslatesExists(): void
     {

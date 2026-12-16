@@ -17,8 +17,7 @@ use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Shared\RecordingDomainEventCollector;
 
 /**
- * Admin writes go over sulu_message_bus and are only written by Sulu's flush middleware: these requests
- * would leave the database untouched if a controller forgot the EnableFlushStamp.
+ * These requests would leave the database untouched if a controller forgot the EnableFlushStamp.
  */
 final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
 {
@@ -57,9 +56,6 @@ final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
         }
     }
 
-    /**
-     * Sulu's single select sends the numeric retention choices as numbers, "default" as a string.
-     */
     public function testRetentionIsAcceptedAsNumberOrString(): void
     {
         $this->send('POST', '/admin/api/hive/forms', [

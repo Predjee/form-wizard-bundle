@@ -15,8 +15,7 @@ use Yiggle\Hive\Pricing\Application\FieldType\FieldPriceRegistry;
 use Yiggle\Hive\Pricing\Application\PriceCalculator;
 
 /**
- * A form with € 10,00 excluding 21% VAT, € 5,45 including 9% VAT and € 3,00 without a rate:
- * total 2055, VAT 255 (210 + 45), subtotal 1800.
+ * Total 2055, VAT 255 (210 + 45), subtotal 1800.
  */
 trait VatFormFixture
 {

@@ -11,9 +11,6 @@ use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 
-/**
- * The one admin list of single codes and code series.
- */
 final class DiscountListFunctionalTest extends FunctionalTestCase
 {
     private string $seriesCodeId = '';

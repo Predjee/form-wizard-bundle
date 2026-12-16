@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-// One visitor for DiscountCodeHoldMySqlTest: waits for the shared start moment, checks the code like the wizard does,
-// then tries to hold it. Prints "held" or "refused".
+// For DiscountCodeHoldMySqlTest: at the shared start moment it checks the code like the wizard does, then tries to hold
+// it. Prints "held" or "refused".
 
 use Doctrine\Persistence\ManagerRegistry;
 use Yiggle\Hive\Discount\Infrastructure\Doctrine\DiscountCodeRepository;

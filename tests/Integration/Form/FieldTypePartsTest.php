@@ -12,7 +12,7 @@ use Yiggle\Hive\Pricing\Domain\FieldType\FieldPriceInterface;
 use Yiggle\Hive\Tests\Fixtures\Extension\RatingFieldTypeHandler;
 
 /**
- * Pricing prices field types through parts of its own; the core's handlers know nothing of money.
+ * The core's handlers know nothing of money.
  */
 final class FieldTypePartsTest extends KernelTestCase
 {

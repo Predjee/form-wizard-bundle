@@ -24,11 +24,6 @@ use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
 
-/**
- * *Mark as paid…* for a form paid in cash or by transfer: the order is paid once, on a day from the order up to
- * today, only when it is paid outside the site, and can be undone until an invoice follows. Until then it shows
- * under *Not yet paid* and *To do*.
- */
 final class OfflinePaymentAdminFunctionalTest extends FunctionalTestCase
 {
     private const string ENDPOINT = '/admin/api/hive/submissions/cash-submission/offline-payment';

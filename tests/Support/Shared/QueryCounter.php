@@ -14,7 +14,7 @@ use Doctrine\DBAL\Driver\Result;
 use Doctrine\DBAL\Driver\Statement;
 
 /**
- * Counts the statements sent to the database. Static because DoctrineBundle builds one middleware per connection.
+ * Static because DoctrineBundle builds one middleware per connection.
  */
 final class QueryCounter implements Middleware
 {

@@ -14,9 +14,6 @@ use Yiggle\Hive\Submission\Domain\Model\ReservationState;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Submission\WebsiteFlowWalker;
 
-/**
- * A submission placed on the website holds its places, and the form builder shows how full each option is.
- */
 final class ReservationFunctionalTest extends FunctionalTestCase
 {
     #[\Override]
@@ -134,7 +131,7 @@ final class ReservationFunctionalTest extends FunctionalTestCase
     }
 
     /**
-     * Posts the one-step walk form with a walker per row; the flow walker only fills in rows the page renders.
+     * The flow walker only fills in rows the page renders.
      */
     private function register(int $rows): void
     {

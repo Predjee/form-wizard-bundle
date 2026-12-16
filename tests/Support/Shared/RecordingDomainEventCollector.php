@@ -8,7 +8,7 @@ use Sulu\Bundle\ActivityBundle\Application\Collector\DomainEventCollectorInterfa
 use Sulu\Bundle\ActivityBundle\Domain\Event\DomainEvent;
 
 /**
- * Stands in for Sulu's activity collector, which the test kernel does not load.
+ * The test kernel does not load it.
  */
 final class RecordingDomainEventCollector implements DomainEventCollectorInterface
 {

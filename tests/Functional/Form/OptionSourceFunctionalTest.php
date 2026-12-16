@@ -23,10 +23,6 @@ use Yiggle\Hive\Tests\Fixtures\Extension\WorkshopOptionSource;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Submission\RecordingAvailability;
 
-/**
- * A choice-with-price field takes its options, prices, tax categories and items from an option source; the
- * options are never stored and a posted price or option counts for nothing.
- */
 final class OptionSourceFunctionalTest extends FunctionalTestCase
 {
     public function testTheSourcesOptionsAreChargedTaxedAndReserved(): void
@@ -57,7 +53,6 @@ final class OptionSourceFunctionalTest extends FunctionalTestCase
 
         $availability = self::getContainer()->get('test.workshop_availability');
         self::assertInstanceOf(RecordingAvailability::class, $availability);
-        // Placed with the submission, renewed when its payment starts.
         self::assertSame(
             array_fill(0, 2, 'reserve workshop:morning 1 ' . $submission->getUuid()),
             array_map(static fn (string $call): string => explode(' until ', $call)[0], $availability->calls),

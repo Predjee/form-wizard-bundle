@@ -9,10 +9,6 @@ use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Tests\Fixtures\Extension\WorkshopFormKind;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
-/**
- * A form of another kind starts with the kind's required steps, keeps them and only takes the kind's field types
- *.
- */
 final class FormKindFunctionalTest extends FunctionalTestCase
 {
     public function testAFormOfAKindStartsWithItsRequiredStep(): void

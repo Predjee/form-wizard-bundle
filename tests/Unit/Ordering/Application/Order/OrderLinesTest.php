@@ -34,9 +34,6 @@ use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Pricing\FieldPrices;
 use Yiggle\Hive\Tests\Support\Tax\EuVatTaxes;
 
-/**
- * Order lines are the receipt, stored: rebuilding the receipt from them gives the same lines, VAT and total.
- */
 final class OrderLinesTest extends TestCase
 {
     private InMemoryFormPaymentSettings $paymentSettings;
@@ -174,8 +171,6 @@ final class OrderLinesTest extends TestCase
     }
 
     /**
-     * Builds the order from the receipt, rebuilds the receipt from the order and checks both are the same.
-     *
      * @return list<OrderLine>
      */
     private function roundTrip(ReceiptInterface $receipt): array

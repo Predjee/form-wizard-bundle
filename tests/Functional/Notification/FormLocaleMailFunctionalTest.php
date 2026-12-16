@@ -14,9 +14,6 @@ use Yiggle\Hive\Notification\Application\Mail\Port\CustomerMailerInterface;
 use Yiggle\Hive\Submission\Application\Sample\SampleSubmissionFactory;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
-/**
- * A mail sent outside the frontend request uses the form's locale, not the default one.
- */
 final class FormLocaleMailFunctionalTest extends FunctionalTestCase
 {
     public function testConfirmationMailUsesTheFormLocale(): void

@@ -27,7 +27,6 @@ class MinimalTestKernel extends Kernel
         yield new FrameworkBundle();
         yield new TwigBundle();
         yield new DoctrineBundle();
-        // The admin writes go over sulu_message_bus, as in a Sulu host.
         yield new SuluMessengerBundle();
         yield new YiggleHiveBundle();
     }

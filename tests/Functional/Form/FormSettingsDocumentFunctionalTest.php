@@ -9,10 +9,6 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
-/**
- * The form *Settings* and *Emails* tabs on the settings document: every setting the document lists is
- * read, saved unchanged and refused with the name of its field.
- */
 final class FormSettingsDocumentFunctionalTest extends FunctionalTestCase
 {
     private const array SETTINGS = [
@@ -240,7 +236,7 @@ final class FormSettingsDocumentFunctionalTest extends FunctionalTestCase
     }
 
     /**
-     * Names of the fields that hold a value; a link to another screen holds none.
+     * A link to another screen holds none.
      *
      * @return list<string>
      */

@@ -11,10 +11,6 @@ use Yiggle\Hive\Discount\Domain\Model\DiscountCodeSeries;
 use Yiggle\Hive\Discount\Domain\Model\DiscountType;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
-/**
- * Series of single-use discount codes in the admin: writes over the message bus, the codes per series and
- * the download for a mail merge.
- */
 final class DiscountCodeSeriesAdminFunctionalTest extends FunctionalTestCase
 {
     public function testCreatingASeriesGeneratesItsCodesInOneSave(): void

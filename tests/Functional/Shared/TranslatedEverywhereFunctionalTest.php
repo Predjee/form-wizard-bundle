@@ -21,8 +21,7 @@ use Yiggle\Hive\Submission\Application\Sample\SampleSubmissionFactory;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
- * A form with every core field type, its page and its mails, in English and Dutch: the strict translator of the test
- * kernel fails this test for any key that the locale does not translate itself.
+ * The strict translator of the test kernel fails this for any key the locale does not translate itself.
  */
 final class TranslatedEverywhereFunctionalTest extends FunctionalTestCase
 {

@@ -26,7 +26,7 @@ use Yiggle\Hive\Tax\Domain\Model\TaxRateEntry;
 use Yiggle\Hive\Tests\Support\Tax\InMemoryTaxRateEntries;
 
 /**
- * The shop setup check and the rates screen read the same schedule: bundled rates plus the administrator's.
+ * The check and the rates screen read the same schedule.
  */
 final class ShopSetupCheckTest extends TestCase
 {

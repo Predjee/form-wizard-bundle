@@ -21,9 +21,6 @@ use Yiggle\Hive\Tests\Kernel\InvoicesDisabledTestKernel;
 use Yiggle\Hive\Tests\Support\Kernel\Payment\TestPaymentProvider;
 use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
 
-/**
- * Without the invoice switch a paid order completes and issues no invoice, also for a form that once chose to send one.
- */
 final class InvoicesDisabledFunctionalTest extends FunctionalTestCase
 {
     public function testTheSetupCheckDoesNotAskToRouteTheMissedInvoiceMessage(): void

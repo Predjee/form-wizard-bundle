@@ -20,9 +20,6 @@ use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\ChoiceWithPriceFieldT
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\CountryFieldTypeHandler;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\TextFieldTypeHandler;
 
-/**
- * A role or an option source is only stored on a field whose type offers it.
- */
 final class FormStructureRulesTest extends TestCase
 {
     /**

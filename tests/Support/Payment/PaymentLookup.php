@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Tests\Support\Payment;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
 
 /**
- * Reads payment attempts in commerce-enabled functional tests; the submission does not know them.
+ * The submission does not know them.
  */
 trait PaymentLookup
 {

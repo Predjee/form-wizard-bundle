@@ -8,8 +8,7 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\DomCrawler\Crawler;
 
 /**
- * Fills in a form on the website the way a visitor does: step by step, with the answers of a round-trip fixture
- * (keyed by step uuid and field name), until the wizard redirects after finishing.
+ * Answers are keyed by step uuid and field name.
  */
 final readonly class WebsiteFlowWalker
 {
@@ -92,7 +91,7 @@ final readonly class WebsiteFlowWalker
     }
 
     /**
-     * Read from the page, not from the form values: an unchecked checkbox is a field without a value.
+     * An unchecked checkbox is a field without a value.
      *
      * @param array<string, array<string, mixed>> $values
      * @return array<string, array<string, mixed>>
@@ -114,7 +113,7 @@ final readonly class WebsiteFlowWalker
     }
 
     /**
-     * A yes/no question is stored as "yes" or "no" but rendered as a radio pair with the values 1 and 0.
+     * Stored as "yes" or "no" but rendered as a radio pair with the values 1 and 0.
      *
      * @return list<string>
      */

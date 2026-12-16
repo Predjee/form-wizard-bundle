@@ -10,9 +10,8 @@ use Symfony\Component\TypeInfo\TypeResolver\TypeResolver;
 use Symfony\Component\TypeInfo\TypeResolver\TypeResolverInterface;
 
 /**
- * Keeps the public API boundary honest: every type is either `@api` or `@internal`, an `@api` type exposes only
- * `@api` bundle types (parents, interfaces, signatures, also in PHPDoc), only `@use-only` interfaces may gain methods
- * in a minor release, and the host-facing docs name only `@api` types.
+ * Every type is `@api` or `@internal`, an `@api` type exposes only `@api` bundle types (also in PHPDoc), only
+ * `@use-only` interfaces may gain methods in a minor release, and the host-facing docs name only `@api` types.
  */
 final class PublicApiTest extends TestCase
 {
@@ -23,8 +22,8 @@ final class PublicApiTest extends TestCase
     private const string NAMESPACE = 'Yiggle\\Hive\\';
 
     /**
-     * Pages a host developer copies from. docs/developer/architecture.md is for contributors and names internals.
-     * UPGRADE.md's class reference maps v0.4.2 names, internal ones included, and is checked only up to that heading.
+     * docs/developer/architecture.md is for contributors and names internals. UPGRADE.md's class reference maps v0.4.2
+     * names, internal ones included, so it is checked only up to that heading.
      *
      * @var array<string, string|null> glob pattern => heading where checking stops
      */
@@ -37,8 +36,6 @@ final class PublicApiTest extends TestCase
     ];
 
     /**
-     * Types that cannot carry a marker, with the reason.
-     *
      * @var array<string, string>
      */
     private const array UNMARKED = [
@@ -84,9 +81,6 @@ final class PublicApiTest extends TestCase
         self::assertSame([], $misplaced, 'Only @api interfaces can be @use-only.');
     }
 
-    /**
-     * A @use-only interface may gain methods in a minor release; the BC check must know exactly these.
-     */
     public function testBcBaselineAllowsAddedMethodsOnlyOnUseOnlyInterfaces(): void
     {
         $useOnly = array_keys(array_filter(
@@ -277,7 +271,7 @@ final class PublicApiTest extends TestCase
     }
 
     /**
-     * Resolves the PHPDoc type when there is one (generics, shapes, class-string<T>) and falls back to the native type.
+     * Generics, shapes and class-string<T> come from the PHPDoc type, else the native type.
      */
     private static function resolve(
         TypeResolverInterface $resolver,

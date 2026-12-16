@@ -19,8 +19,7 @@ use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Shared\QueryCounter;
 
 /**
- * The export reads submissions in batches of 200 and looks up their payments, orders and invoices once per batch, so neither
- * the number of queries per batch nor memory grows with the number of submissions.
+ * Neither the queries per batch nor memory may grow with the number of submissions.
  */
 final class ExportScaleFunctionalTest extends FunctionalTestCase
 {
@@ -93,8 +92,7 @@ final class ExportScaleFunctionalTest extends FunctionalTestCase
     }
 
     /**
-     * Inserted with plain SQL to keep the test fast. Seven submissions share each second, so batch boundaries fall
-     * inside a tie. Every submission has a failed attempt followed by a paid one.
+     * Plain SQL keeps the test fast. Seven submissions share each second, so batch boundaries fall inside a tie.
      */
     private function paidSubmissions(): void
     {

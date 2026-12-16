@@ -26,7 +26,7 @@ final class TestSecurityChecker implements SecurityCheckerInterface
     }
 
     /**
-     * Like a role without any permission on the object, which restricts every security context.
+     * Like a role without any permission on the object.
      */
     public function denyObject(string $objectId): void
     {

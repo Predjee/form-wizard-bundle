@@ -22,10 +22,6 @@ use Yiggle\Hive\Tax\Domain\Model\TaxRateFinding;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Tax\FakeOfficialTaxRates;
 
-/**
- * The weekly check of the official VAT rates: it stores what differs, the shop settings show it and an administrator
- * takes a standard rate over; a source that fails changes nothing.
- */
 final class OfficialTaxRateCheckFunctionalTest extends FunctionalTestCase
 {
     private const string URI = '/admin/api/hive/shop-settings/shop/tax-rates';

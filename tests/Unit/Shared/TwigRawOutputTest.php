@@ -9,15 +9,15 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
 
 /**
- * Unescaped output in a template is an XSS sink: rich text goes through `sanitize_html`, and every
- * `|raw` needs a reviewed entry here.
+ * Unescaped output is an XSS sink: rich text goes through `sanitize_html`, and every `|raw` needs a reviewed entry
+ * here.
  */
 final class TwigRawOutputTest extends TestCase
 {
     private const string UNESCAPED_OUTPUT = '/\|\s*raw\b|\{%-?\s*autoescape\s+false\b/';
 
     /**
-     * Template path => unescaped lines, each with the reason it is safe.
+     * Each with the reason it is safe.
      */
     private const array ALLOWLIST = [
         'submission/form/form_theme.html.twig' => [

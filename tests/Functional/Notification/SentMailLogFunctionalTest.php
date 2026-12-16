@@ -11,10 +11,6 @@ use Yiggle\Hive\Notification\Infrastructure\Mail\Doctrine\DoctrineSentMailQuery;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
-/**
- * The two-phase sent-mail log: a claim is not a sent mail, and a claim a crashed worker left behind can be
- * taken over by exactly one retry.
- */
 final class SentMailLogFunctionalTest extends FunctionalTestCase
 {
     private const string TYPE = 'confirmation';

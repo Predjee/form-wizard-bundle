@@ -10,9 +10,6 @@ use Sulu\Bundle\AdminBundle\SuluAdminBundle;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\YiggleHiveBundle;
 
-/**
- * The admin layer loads when the host runs Sulu, unless the host says otherwise.
- */
 final class SuluDetectionTest extends TestCase
 {
     #[DataProvider('cases')]

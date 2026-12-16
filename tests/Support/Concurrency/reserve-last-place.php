@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-// One visitor for ReservationLockMySqlTest: at the shared start moment, places a submission and reserves the last
-// place of the form the way the wizard does, through CapacityService::guard and SubmissionReservations. Prints
-// "taken" or "full".
+// For ReservationLockMySqlTest: places a submission and reserves the last place the way the wizard does. Prints "taken"
+// or "full".
 
 use Doctrine\ORM\EntityManagerInterface;
 use Yiggle\Hive\Form\Domain\Model\Form;

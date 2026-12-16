@@ -28,10 +28,6 @@ use Yiggle\Hive\Tax\Domain\Model\TaxIdCheck;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Tax\FakeVatNumberRegistry;
 
-/**
- * Who buys and where decide the VAT of every line, and the order keeps the profile it was decided on; a VAT
- * number is checked for its format and, when the shop asks for it, in the EU VAT register.
- */
 final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
 {
     public function testABelgianBusinessWithAVatNumberIsReverseChargedOnEveryLine(): void
@@ -147,10 +143,6 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
         self::assertNull($order->getCustomer()->taxId);
     }
 
-    /**
-     * Admission to an event in the seller's country: Dutch VAT for a Belgian business with a VAT number and for a
-     * consumer abroad alike, never reverse charged.
-     */
     public function testATicketFormChargesTheSellersVatToABusinessAbroad(): void
     {
         $this->hiveForm(Buyers::ConsumersAndBusinesses, supplyKind: SupplyKind::Admission);
@@ -232,8 +224,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
     }
 
     /**
-     * Products sent by a seller above the EU threshold unless a test says otherwise: the sale where the customer's
-     * country and VAT number decide the VAT.
+     * Products sent by a seller above the EU threshold, unless a test says otherwise.
      */
     public function testTheReceiptPreviewShowsAConsumerTheTaxIncludedInTheTotal(): void
     {

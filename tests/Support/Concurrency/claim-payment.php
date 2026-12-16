@@ -2,8 +2,7 @@
 
 declare(strict_types=1);
 
-// One request for PaymentClaimMySqlTest, like a webhook and the customer's return arriving together: at the shared
-// start moment, claims the open payment as completed. Prints "claimed" or "refused".
+// For PaymentClaimMySqlTest, like a webhook and the customer's return arriving together. Prints "claimed" or "refused".
 
 use Doctrine\Persistence\ManagerRegistry;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;

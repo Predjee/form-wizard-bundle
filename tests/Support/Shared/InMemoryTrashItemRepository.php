@@ -9,8 +9,7 @@ use Sulu\Bundle\TrashBundle\Domain\Model\TrashItemInterface;
 use Sulu\Bundle\TrashBundle\Domain\Repository\TrashItemRepositoryInterface;
 
 /**
- * Stands in for Sulu's Doctrine trash repository: the test kernel does not load SuluTrashBundle, but runs its
- * TrashManager against the bundle's trash item handlers.
+ * The test kernel does not load SuluTrashBundle, but runs its TrashManager against the bundle's trash item handlers.
  */
 final class InMemoryTrashItemRepository implements TrashItemRepositoryInterface
 {

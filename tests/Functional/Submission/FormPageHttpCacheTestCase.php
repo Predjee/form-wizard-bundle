@@ -11,9 +11,6 @@ use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
-/**
- * A page with a two-step wizard behind Symfony's session listener.
- */
 abstract class FormPageHttpCacheTestCase extends FunctionalTestCase
 {
     protected const string PAGE = '/test-cached-page/wizard-cache';

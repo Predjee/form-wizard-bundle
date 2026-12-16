@@ -13,8 +13,8 @@ use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
 use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
- * The makers only pass variables to these templates; what can break is the generated code drifting away
- * from the contracts it implements. Render each skeleton, parse it and load the generated class.
+ * The makers only pass variables to these templates; what can break is the generated code drifting from the contracts
+ * it implements.
  */
 final class SkeletonTemplateTest extends TestCase
 {

@@ -26,9 +26,6 @@ use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
-/**
- * What a customer paid stays what mails, exports and webhooks show, whatever the editor changes afterwards.
- */
 final class StoredOrderLinesFunctionalTest extends FunctionalTestCase
 {
     public function testPaidOrderKeepsItsLinesAfterPriceChangesAndDeletedOptions(): void

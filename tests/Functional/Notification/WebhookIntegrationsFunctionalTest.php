@@ -26,11 +26,6 @@ use Yiggle\Hive\Notification\Infrastructure\Webhook\Sulu\Settings\WebhooksSectio
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 
-/**
- * The webhook cards' endpoints: last deliveries, test message and secret rotation. The form
- * payload follows the integrations permission. The cards are a section of the settings tab, hidden without
- * integrations view.
- */
 final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
 {
     private const string URL = 'https://93.184.215.14/hook';

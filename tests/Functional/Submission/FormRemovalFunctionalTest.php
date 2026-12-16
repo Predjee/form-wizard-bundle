@@ -10,9 +10,6 @@ use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
-/**
- * The form owns no submission association; Submission removes them with the form.
- */
 final class FormRemovalFunctionalTest extends FunctionalTestCase
 {
     public function testRemovingAFormRemovesItsSubmissionsAndTheirFiles(): void

@@ -81,7 +81,7 @@ final class NoDevSmokeKernel extends Kernel implements CompilerPassInterface
     }
 
     /**
-     * Exposes the resolver the serializer uses at runtime (phpdoc aware, so it resolves type imports).
+     * The resolver the serializer uses at runtime: phpdoc aware, so it resolves type imports.
      */
     public function process(ContainerBuilder $container): void
     {
@@ -124,8 +124,6 @@ final class NoDevSmokeKernel extends Kernel implements CompilerPassInterface
 }
 
 /**
- * Classes whose source mentions $needle, derived from the PSR-4 path below src/.
- *
  * @return list<class-string>
  */
 function bundleClassesMentioning(string $srcDir, string $needle): array
@@ -195,8 +193,6 @@ function handledMessages(string $handler): array
 }
 
 /**
- * Object classes anywhere inside $type, including collection, generic and array shape members.
- *
  * @return iterable<string>
  */
 function referencedClasses(Type $type): iterable
@@ -229,8 +225,6 @@ function referencedClasses(Type $type): iterable
 }
 
 /**
- * Resolves every property and constructor parameter type of $class, then of the bundle classes they reference.
- *
  * @param array<string, true> $seen
  */
 function resolveTypes(TypeResolverInterface $resolver, string $class, array &$seen): void

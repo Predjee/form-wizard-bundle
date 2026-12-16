@@ -9,7 +9,7 @@ use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
 use Yiggle\Hive\Tax\Application\Regime\TaxRegimeRegistry;
 
 /**
- * Taxes as a Dutch seller charging VAT pays them, with the bundled rates.
+ * A Dutch seller charging VAT, with the bundled rates.
  */
 final class EuVatTaxes
 {

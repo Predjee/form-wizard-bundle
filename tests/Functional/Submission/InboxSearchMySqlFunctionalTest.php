@@ -13,10 +13,8 @@ use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
 use Yiggle\Hive\Tests\Support\Submission\SearchableInbox;
 
 /**
- * Inbox search on a real MySQL or MariaDB database, whose collation decides how LIKE compares letters with accents;
- * SQLite, used by the other functional tests, would hide that.
- *
- * Runs only with HIVE_TEST_MYSQL_URL, see MySqlMigrationTest.
+ * The collation decides how LIKE compares letters with accents; SQLite, used by the other functional tests, would hide
+ * that. Runs only with HIVE_TEST_MYSQL_URL, see MySqlMigrationTest.
  */
 final class InboxSearchMySqlFunctionalTest extends FunctionalTestCase
 {

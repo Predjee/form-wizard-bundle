@@ -16,9 +16,6 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Search\AdminFormReindexProvider;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Kernel\SearchTestKernel;
 
-/**
- * Forms are found by title in Sulu's admin search and leave it when they are trashed.
- */
 final class FormAdminSearchFunctionalTest extends FunctionalTestCase
 {
     #[\Override]

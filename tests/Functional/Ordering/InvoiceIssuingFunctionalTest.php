@@ -22,10 +22,6 @@ use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Payment\TestPaymentProvider;
 use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
 
-/**
- * A paid order gets one invoice, a repeated webhook none, a refund a credit note; the webhook reports both. An order
- * paid while a business detail was missing gets its invoice once the detail is filled in.
- */
 final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
 {
     public function testAPaidSubmissionGetsOneInvoiceAndARefundACreditNote(): void

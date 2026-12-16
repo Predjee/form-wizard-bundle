@@ -18,9 +18,6 @@ use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
 
-/**
- * Shop settings with every detail an invoice needs, and orders with lines at known rates.
- */
 final class InvoiceFixtures
 {
     public static function completeShop(): ShopSettings

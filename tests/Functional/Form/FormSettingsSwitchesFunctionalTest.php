@@ -7,9 +7,6 @@ namespace Yiggle\Hive\Tests\Functional\Form;
 use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
-/**
- * The settings switches are derived from the stored values and resolved on save.
- */
 final class FormSettingsSwitchesFunctionalTest extends FunctionalTestCase
 {
     public function testASwitchThatIsOnWithoutAValueIsRejectedWithAFieldError(): void

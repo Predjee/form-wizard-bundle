@@ -8,8 +8,8 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
 
 /**
- * Sulu gives no BC promise for its @internal types, so each one stays behind a single bundle class that is listed
- * under "Sulu internals we rely on" in docs/developer/architecture.md.
+ * Sulu gives no BC promise for its @internal types, so each stays behind one bundle class listed under "Sulu internals
+ * we rely on" in docs/developer/architecture.md.
  */
 final class SuluInternalsTest extends TestCase
 {

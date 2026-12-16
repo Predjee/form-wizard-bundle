@@ -14,9 +14,6 @@ use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
-/**
- * Answer filters reach the admin export: non-matching submissions and repeatable group rows are left out.
- */
 final class ExportAnswerFilterFunctionalTest extends FunctionalTestCase
 {
     private const string FORM = 'export-filter-form';

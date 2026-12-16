@@ -14,8 +14,8 @@ use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\QuantityWithPriceFiel
 use Yiggle\Hive\Submission\UserInterface\FieldType\NumberRangeConstraint;
 
 /**
- * Symfony throws on a Range with both bounds and separate min/max messages, which broke every quantity field
- * and every number field with a minimum and a maximum on the website.
+ * Symfony throws on a Range with both bounds and separate messages, which broke every quantity field and every number
+ * field with both a minimum and a maximum.
  */
 final class NumberRangeConstraintTest extends TestCase
 {

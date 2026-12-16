@@ -9,7 +9,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
 
 /**
- * The minimal kernel on the MySQL or MariaDB database of HIVE_TEST_MYSQL_URL, for the upgrade tests.
+ * For the upgrade tests.
  */
 final class MySqlTestKernel extends MinimalTestKernel
 {

@@ -7,8 +7,7 @@ namespace Yiggle\Hive\Tests\Unit\Shared;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The docs describe the code as it is: every bundle type and method they name exists. CHANGELOG and UPGRADE.md are
- * left out, because they name what a release removed.
+ * CHANGELOG and UPGRADE.md are left out: they name what a release removed.
  */
 final class DocNamesTest extends TestCase
 {
@@ -18,9 +17,6 @@ final class DocNamesTest extends TestCase
 
     private const array DOCS = ['README.md', 'docs/user/*.md', 'docs/developer/*.md', 'docs/developer/extending/*.md'];
 
-    /**
-     * Pages that compare with what came before on purpose.
-     */
     private const array HISTORY = ['docs/developer/builder-parity.md'];
 
     public function testEveryNamedBundleTypeAndMethodExists(): void
@@ -67,7 +63,7 @@ final class DocNamesTest extends TestCase
     }
 
     /**
-     * A namespaced name relative to the bundle, or a short name of a bundle type; null for anything else.
+     * Null for anything else.
      *
      * @return class-string|null
      */
@@ -114,8 +110,6 @@ final class DocNamesTest extends TestCase
     }
 
     /**
-     * Short names of the bundle's types that are unique.
-     *
      * @return array<string, class-string>
      */
     private static function shortNames(): array

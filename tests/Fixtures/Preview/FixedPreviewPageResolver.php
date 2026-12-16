@@ -10,7 +10,7 @@ use Yiggle\Hive\Submission\UserInterface\Preview\PreviewPage;
 use Yiggle\Hive\Submission\UserInterface\Preview\PreviewPageResolverInterface;
 
 /**
- * Stands in for the Sulu webspace lookup, which needs a full Sulu website kernel.
+ * The real lookup needs a full Sulu website kernel.
  */
 final readonly class FixedPreviewPageResolver implements PreviewPageResolverInterface
 {

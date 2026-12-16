@@ -8,8 +8,8 @@ use Psr\Log\AbstractLogger;
 use Psr\Log\LogLevel;
 
 /**
- * Keeps the errors the app logs, so a test asserts what was logged instead of how a logger prints it. The records
- * are static because the test client boots a new kernel, and with it a new logger, for each request.
+ * So a test asserts what was logged, not how a logger prints it. Static because the test client boots a new kernel, and
+ * logger, per request.
  */
 final class RecordingLogger extends AbstractLogger
 {

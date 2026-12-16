@@ -16,9 +16,6 @@ use Yiggle\Hive\Tax\Application\DefaultSellerTaxProfile;
 use Yiggle\Hive\Tax\Application\FormSales;
 use Yiggle\Hive\Tests\Support\Ordering\InMemoryShopSettings;
 
-/**
- * Wires the payment profile with the charges it reads, as the container does.
- */
 final class PaymentProfiles
 {
     /**

@@ -34,7 +34,7 @@ use Yiggle\Hive\Submission\Infrastructure\Sulu\Admin\SubmissionAdmin;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 
 /**
- * The Sulu admins of all contexts together, run in Sulu's order (descending priority).
+ * Run in Sulu's order (descending priority).
  */
 final class ContextAdminsTest extends TestCase
 {
@@ -356,10 +356,9 @@ final class ContextAdminsTest extends TestCase
     }
 
     /**
-     * Sulu's ResourceTabs: children sorted by tabOrder (missing = 0), stable for equal values; the first one opens.
+     * As Sulu's ResourceTabs sorts them: by tabOrder (missing is 0), stable for equal values; the first one opens.
      *
      * @param array<string, View> $views
-     *
      * @return list<string>
      */
     private function tabsInSuluOrder(array $views, string $parent): array

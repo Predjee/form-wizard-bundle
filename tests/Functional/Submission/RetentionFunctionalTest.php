@@ -25,9 +25,6 @@ use Yiggle\Hive\Submission\Infrastructure\Scheduler\PurgeExpiredSubmissionsHandl
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Upload\Application\Storage\FileStorageInterface;
 
-/**
- * Retention per form, scheduled purge, anonymising paid submissions and personal-data requests.
- */
 final class RetentionFunctionalTest extends FunctionalTestCase
 {
     public function testEveryFormUsesItsOwnRetentionPeriod(): void

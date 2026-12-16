@@ -10,7 +10,7 @@ use Yiggle\Hive\Form\Application\OptionSource\SourceOption;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
- * A catalogue of workshop sessions built on `@api` types only, as a host or the shop bridge would.
+ * Built on `@api` types only, as a host or the shop bridge would.
  */
 #[AsOptionSource(self::KEY)]
 final class WorkshopOptionSource implements OptionSourceInterface

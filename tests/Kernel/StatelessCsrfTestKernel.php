@@ -8,7 +8,7 @@ use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 /**
- * Forms use Symfony's stateless `submit` CSRF token, as in the Symfony 7.2+ recipe.
+ * As in the Symfony 7.2+ recipe.
  */
 final class StatelessCsrfTestKernel extends MinimalTestKernel
 {

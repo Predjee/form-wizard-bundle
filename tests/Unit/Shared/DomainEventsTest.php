@@ -8,10 +8,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
 
-/**
- * Every domain event lives in `<Context>/Domain/Event`, is a final readonly value object named `*Event`
- * and is part of the public API.
- */
 final class DomainEventsTest extends TestCase
 {
     private const string SRC = __DIR__ . '/../../../src';

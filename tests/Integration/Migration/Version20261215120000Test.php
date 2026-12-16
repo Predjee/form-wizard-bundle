@@ -21,8 +21,7 @@ use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
 require_once __DIR__ . '/../../../migrations/Version20261215120000.php';
 
 /**
- * The 0.5 to 0.6 migration on a filled SQLite 0.5 database: the data moves of every step and the rename to
- * hive_* with the same rows and grants.
+ * On a filled SQLite 0.5 database.
  */
 final class Version20261215120000Test extends TestCase
 {
@@ -311,8 +310,7 @@ final class Version20261215120000Test extends TestCase
     }
 
     /**
-     * What a host gets that let `doctrine:schema:update` create the 0.6 tables and then runs the migrations from the
-     * start: the empty tables of 0.5 next to them.
+     * A host that let `doctrine:schema:update` create the 0.6 tables and then runs the migrations from the start.
      */
     private function baselineNextTo06(): void
     {

@@ -12,9 +12,6 @@ use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
 use Yiggle\Hive\Tests\Support\Submission\WebsiteFlowWalker;
 
 /**
- * A v0.5.0 host after the upgrade: every form opens and saves unchanged in the admin, takes a new
- * submission on the website, and the submissions, payments, mails and webhook attempts from before stay as they were.
- *
  * Runs only with HIVE_TEST_MYSQL_URL, see MySqlMigrationTest.
  */
 final class UpgradedDatabaseFunctionalTest extends FunctionalTestCase
@@ -138,10 +135,9 @@ final class UpgradedDatabaseFunctionalTest extends FunctionalTestCase
     }
 
     /**
-     * MariaDB stores JSON as the text it was written as, MySQL normalises it; a JSON column is compared by content.
+     * MariaDB stores JSON as the text it was written as, MySQL normalises it.
      *
      * @param array<string, list<array<string, mixed>>> $tables
-     *
      * @return array<string, list<array<string, mixed>>>
      */
     private static function jsonByContent(array $tables): array

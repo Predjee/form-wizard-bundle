@@ -16,15 +16,10 @@ use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 
-/**
- * The schema the settings document renders from: no setting the resource accepts may be missing, and
- * sections the user may not see are left out.
- */
 final class SettingsSchemaFunctionalTest extends FunctionalTestCase
 {
     /**
-     * Fields that show something and hold no value of their own. Sections also read values that are not fields:
-     * flags for conditions and keys older API clients still send.
+     * Sections also read values that are not fields: flags for conditions and keys older API clients still send.
      */
     private const array DISPLAY_TYPES = ['hive_view_link', 'hive_tax_rates', 'hive_invoice_number_preview'];
 

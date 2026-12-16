@@ -13,8 +13,7 @@ use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 
 /**
- * The paid order of InvoiceFixtures (two tickets, a book, a discount on the tickets: € 28,00), with the line ids the
- * database would give it: 1 for the tickets, 2 for the book, 3 for the discount.
+ * The line ids the database would give it: 1 for the tickets, 2 for the book, 3 for the discount.
  */
 final class RefundFixtures
 {

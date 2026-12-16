@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Tests\Fixtures\Captcha;
 use Yiggle\Hive\Submission\Application\Security\CaptchaVerifierInterface;
 
 /**
- * Stands in for Turnstile: the widget is a plain field, and only VALID_TOKEN passes.
+ * The widget is a plain field, and only VALID_TOKEN passes.
  */
 final readonly class FakeCaptchaVerifier implements CaptchaVerifierInterface
 {

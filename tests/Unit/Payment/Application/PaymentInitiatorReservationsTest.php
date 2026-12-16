@@ -27,9 +27,6 @@ use Yiggle\Hive\Tests\Support\Submission\InMemoryCapacityCounter;
 use Yiggle\Hive\Tests\Support\Submission\InMemoryReservations;
 use Yiggle\Hive\Tests\Support\Submission\RecordingAvailability;
 
-/**
- * A payment attempt holds the submission's places again, and gives them back when it cannot start.
- */
 final class PaymentInitiatorReservationsTest extends TestCase
 {
     public function testAStartedPaymentHoldsThePlacesAgain(): void

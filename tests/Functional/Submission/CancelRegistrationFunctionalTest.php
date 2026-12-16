@@ -19,10 +19,6 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Shared\RecordingDomainEventCollector;
 
-/**
- * An editor cancels a registration from the inbox: the record stays, places come free only when chosen and no money
- * is refunded.
- */
 final class CancelRegistrationFunctionalTest extends FunctionalTestCase
 {
     private const string ENDPOINT = '/admin/api/hive/submissions/registration/cancel';

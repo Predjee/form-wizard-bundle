@@ -10,7 +10,7 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
- * A receiver codes against the status values the integrations page lists, so the list follows the enum.
+ * A receiver codes against the status values the integrations page lists.
  */
 final class WebhookStatusDocsTest extends TestCase
 {

@@ -9,7 +9,7 @@ use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Domain\Model\Form;
 
 /**
- * `SuluFormAccess` without Sulu's access control table, which the test kernel does not map.
+ * Without Sulu's access control table, which the test kernel does not map.
  */
 final readonly class TestFormAccess implements FormAccessInterface
 {

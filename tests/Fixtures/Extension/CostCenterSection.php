@@ -10,8 +10,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * A host's own settings section for data it keeps next to a form, keyed by the form's uuid, as documented in
- * docs/developer/extending/own-data.md.
+ * Keyed by the form's uuid, as documented in docs/developer/extending/own-data.md.
  */
 final readonly class CostCenterSection implements FormSettingsSectionInterface
 {

@@ -18,9 +18,6 @@ use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
 
-/**
- * The customer's signed invoice link, the admin download and the escaped HTML invoice.
- */
 final class InvoiceDownloadFunctionalTest extends FunctionalTestCase
 {
     public function testTheSignedLinkOpensTheInvoiceAsPdf(): void

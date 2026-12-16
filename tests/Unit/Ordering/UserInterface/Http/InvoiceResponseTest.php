@@ -11,8 +11,7 @@ use Yiggle\Hive\Ordering\Application\Invoice\RenderedInvoice;
 use Yiggle\Hive\Ordering\UserInterface\Http\InvoiceResponse;
 
 /**
- * The headers a passive scan would check on an invoice. The fresh-install scan runs without Commerce, so
- * these are locked here instead.
+ * The fresh-install scan runs without Commerce, so the headers a passive scan checks on an invoice are locked here.
  */
 final class InvoiceResponseTest extends TestCase
 {

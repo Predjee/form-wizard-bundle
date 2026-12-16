@@ -18,10 +18,6 @@ use Yiggle\Hive\Submission\Infrastructure\Doctrine\DoctrineCapacityCounter;
 use Yiggle\Hive\Tests\Support\Concurrency\MySqlConcurrencyTestCase;
 use Yiggle\Hive\Tests\Support\Submission\Submissions;
 
-/**
- * The rows of the stored answers, read back from MySQL's JSON column, are the places a form with a place per row
- * has given out.
- */
 final class PlacesPerRowMySqlTest extends MySqlConcurrencyTestCase
 {
     private const string NOW = '2026-06-01 12:00:00';

@@ -11,9 +11,6 @@ use Yiggle\Hive\Submission\Domain\Model\SearchText;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
-/**
- * Builds a submission in one expression, for fixtures that persist it right away.
- */
 final class Submissions
 {
     /**

@@ -8,9 +8,8 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
 
 /**
- * The core asks the money contexts instead of reading their switch: only the service files that load or skip a money
- * context, the one that publishes the switch, and the setup check that warns when it is off while forms took payments
- * (nothing of a money context runs then to warn), read it.
+ * Only the service files that load or skip a money context, the one that publishes the switch, and the setup check that
+ * warns while forms took payments may read it.
  */
 final class CommerceSwitchTest extends TestCase
 {

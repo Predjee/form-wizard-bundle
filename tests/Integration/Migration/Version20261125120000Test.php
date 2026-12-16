@@ -27,7 +27,7 @@ require_once __DIR__ . '/../../../migrations/Version20261215120000.php';
 require_once __DIR__ . '/../../../migrations/Version20270101120000.php';
 
 /**
- * The upgrade migration from v0.4.2 to 0.5.0, on SQLite: data moves, camelCase hosts, re-runs.
+ * On SQLite: data moves, camelCase hosts, re-runs.
  */
 final class Version20261125120000Test extends TestCase
 {
@@ -179,8 +179,6 @@ final class Version20261125120000Test extends TestCase
     }
 
     /**
-     * The 0.6 migration adds what the mapping holds today.
-     *
      * @return array<string, list<string>>
      */
     private function databaseColumnsAfterLaterMigrations(): array
@@ -205,7 +203,7 @@ final class Version20261125120000Test extends TestCase
     }
 
     /**
-     * Columns some pre-0.5 hosts added themselves; the migration must carry them over when present.
+     * Some pre-0.5 hosts added these themselves; the migration must carry them over.
      */
     private function addPaymentTimestampColumns(): void
     {
@@ -213,9 +211,6 @@ final class Version20261125120000Test extends TestCase
         $this->connection->executeStatement('ALTER TABLE fw_submission ADD paid_at DATETIME DEFAULT NULL');
     }
 
-    /**
-     * One form with a payment setup, one submission per old payment status, plus free submissions.
-     */
     private function seed(bool $withPaymentTimestamps): void
     {
         $this->connection->insert('fw_forms', $this->form() + [
@@ -227,7 +222,6 @@ final class Version20261125120000Test extends TestCase
         ]);
 
         $rows = [
-            // uuid => [status, amount, reference]
             'free' => ['completed', 0, null],
             'pending-free' => ['pending', null, null],
             'open' => ['open', 1250, 'tr_open'],
@@ -259,7 +253,7 @@ final class Version20261125120000Test extends TestCase
     }
 
     /**
-     * fw_forms columns without a default in v0.4.2, except the ones each test sets itself.
+     * Columns without a default in v0.4.2, except the ones each test sets itself.
      *
      * @return array<string, mixed>
      */
@@ -323,10 +317,9 @@ final class Version20261125120000Test extends TestCase
     }
 
     /**
-     * Name and nullability only: SQLite introspection does not round-trip every Doctrine type.
+     * SQLite introspection does not round-trip every Doctrine type.
      *
      * @param list<Column> $columns
-     *
      * @return list<string>
      */
     private static function describe(array $columns): array

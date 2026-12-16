@@ -20,9 +20,6 @@ use Yiggle\Hive\Tests\Support\Shared\InMemoryTrashItemRepository;
 use Yiggle\Hive\Tests\Support\Shared\RecordingDomainEventCollector;
 
 /**
- * Removing a form in the admin trashes it with its data in place; restoring brings it back, removing the
- * trash item deletes it with its submissions and files.
- *
  * The admin list filters trashed forms in Sulu's list builder, which the test kernel does not load.
  */
 final class FormTrashFunctionalTest extends FunctionalTestCase

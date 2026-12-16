@@ -9,8 +9,7 @@ use Yiggle\Hive\Tests\Support\Concurrency\MySqlConcurrencyTestCase;
 use Yiggle\Hive\Tests\Support\Concurrency\ParallelProcesses;
 
 /**
- * Two visitors take the last place of a form at the same moment: the form row lock of
- * DoctrineCapacityCounter::exclusively lets the second count only after the first has taken it.
+ * The second visitor counts only after the first has taken the place.
  */
 final class CapacityLockMySqlTest extends MySqlConcurrencyTestCase
 {

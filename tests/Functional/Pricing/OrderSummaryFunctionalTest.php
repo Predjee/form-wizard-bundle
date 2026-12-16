@@ -20,7 +20,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
- * The order summary is rendered on the server, so what these tests see is what a visitor without JavaScript sees.
+ * Rendered on the server, so this is what a visitor without JavaScript sees.
  */
 final class OrderSummaryFunctionalTest extends FunctionalTestCase
 {

@@ -7,8 +7,8 @@ namespace Yiggle\Hive\Tests\Functional\Submission;
 use Yiggle\Hive\Tests\Kernel\StatelessCsrfTestKernel;
 
 /**
- * Page caching with the stateless `submit` CSRF token: a visitor's first view starts no session and stays public; once
- * the visitor posts, Symfony's session listener makes every response private.
+ * With the stateless `submit` CSRF token a first view starts no session and stays public; once the visitor posts,
+ * Symfony's session listener makes every response private.
  */
 final class FormPageHttpCacheFunctionalTest extends FormPageHttpCacheTestCase
 {

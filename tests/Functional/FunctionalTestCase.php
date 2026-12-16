@@ -70,7 +70,7 @@ abstract class FunctionalTestCase extends WebTestCase
     }
 
     /**
-     * The test fails unless exactly these errors are logged, in this order; without this call, any logged error fails it.
+     * Without this call, any logged error fails the test.
      */
     protected function expectLoggedErrors(string ...$patterns): void
     {

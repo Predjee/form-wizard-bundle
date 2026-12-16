@@ -9,7 +9,7 @@ use Yiggle\Hive\Tax\Application\Regime\EuVat\VatNumberRegistryInterface;
 use Yiggle\Hive\Tax\Domain\Model\VatNumber;
 
 /**
- * The EU VAT register in tests: knows the numbers it is told about, and answers Unknown while it is "down".
+ * Knows the numbers it is told about and answers Unknown while it is "down".
  */
 final class FakeVatNumberRegistry implements VatNumberRegistryInterface
 {

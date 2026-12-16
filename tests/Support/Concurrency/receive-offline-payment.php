@@ -2,8 +2,7 @@
 
 declare(strict_types=1);
 
-// One admin request for OrderLockMySqlTest: at the shared start moment, records the money of the order as received
-// under the order's lock. Prints "received" or "already".
+// For OrderLockMySqlTest: records the order's money as received under the order's lock. Prints "received" or "already".
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;

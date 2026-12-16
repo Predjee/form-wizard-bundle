@@ -55,10 +55,6 @@ use Yiggle\Hive\Tax\Infrastructure\Sulu\Settings\CustomerTaxSection;
 use Yiggle\Hive\Tests\Fixtures\Extension\CostCenterSection;
 use Yiggle\Hive\YiggleHiveBundle;
 
-/**
- * In a Sulu host every bundle section, list and form and a host's own section are tagged without
- * configuration, and the Commerce ones only exist with Commerce.
- */
 final class SettingsSectionsRegistrationTest extends TestCase
 {
     private const array CORE = [
@@ -74,7 +70,7 @@ final class SettingsSectionsRegistrationTest extends TestCase
     ];
 
     /**
-     * Rarely changed sections the admin collapses: each says how it stands.
+     * The admin collapses these, so each says how it stands.
      */
     private const array COLLAPSED = [
         FormAfterSendingSection::class, FormPrivacySection::class, FormAdvancedSection::class, WebhooksSection::class,

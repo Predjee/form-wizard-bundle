@@ -11,7 +11,7 @@ use Sulu\Component\Rest\ListBuilder\Metadata\FieldDescriptorFactoryInterface;
 use Sulu\Component\Rest\RestHelperInterface;
 
 /**
- * Stand-in for the Sulu list services, which the minimal test kernel does not boot.
+ * The minimal test kernel does not boot them.
  */
 final class UnavailableListServices implements FieldDescriptorFactoryInterface, DoctrineListBuilderFactoryInterface, RestHelperInterface
 {

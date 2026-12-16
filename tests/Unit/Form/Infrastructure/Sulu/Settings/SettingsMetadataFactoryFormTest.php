@@ -10,9 +10,6 @@ use Symfony\Component\Translation\IdentityTranslator;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
 
-/**
- * The sections of an admin form that is no settings tab, such as the shop settings.
- */
 final class SettingsMetadataFactoryFormTest extends TestCase
 {
     public function testEverySectionOfAnAdminFormRendersOpenWithItsFields(): void

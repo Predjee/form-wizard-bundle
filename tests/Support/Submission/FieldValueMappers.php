@@ -14,9 +14,6 @@ use Yiggle\Hive\Submission\Application\Search\ChoiceAnswers;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\CountryFieldTypeHandler;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\DateFieldTypeHandler;
 
-/**
- * The answer mapper and the search text with the core field types whose answers read differently than stored.
- */
 final class FieldValueMappers
 {
     public static function core(): FieldValueMapper

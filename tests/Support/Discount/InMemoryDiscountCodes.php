@@ -15,8 +15,6 @@ final class InMemoryDiscountCodes implements DiscountCodeRepositoryInterface
     public array $recorded = [];
 
     /**
-     * Holder and end of the hold per code.
-     *
      * @var array<string, array{0: string, 1: \DateTimeImmutable}>
      */
     public array $holds = [];

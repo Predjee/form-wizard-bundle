@@ -9,8 +9,8 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
 
 /**
- * Code explains itself and the decision log explains why, so a comment never sends the reader to a decision record or
- * a ticket. Tickets are local-only, so no tracked file names one either.
+ * A comment never sends the reader to a decision record or a ticket; tickets are local-only, so no tracked file names
+ * one either.
  */
 final class CommentReferencesTest extends TestCase
 {
@@ -23,13 +23,10 @@ final class CommentReferencesTest extends TestCase
     private const array CODE = ['src', 'assets', 'config', 'templates', 'tests', 'migrations'];
 
     /**
-     * Released migrations are never edited (one migration per release), so their comments stay as shipped.
+     * Released migrations are never edited, so their comments stay as shipped.
      */
     private const string RELEASED_MIGRATIONS = 'namespace Yiggle\FormWizardBundle\Migrations;';
 
-    /**
-     * Files that describe the commit convention, which puts the ticket in the subject's scope.
-     */
     private const array TICKET_CONVENTION = ['CONTRIBUTING.md', 'CLAUDE.md', 'AGENTS.md'];
 
     public function testNoCommentPointsToADecisionRecordOrTicket(): void

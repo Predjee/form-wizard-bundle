@@ -13,8 +13,7 @@ use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Submission\UserInterface\FieldType\WebsiteFieldTypeInterface;
 
 /**
- * A host's own field type whose config keys (`acme`, `stars`) the bundle and its admin do not know, priced by the
- * same class.
+ * The bundle and its admin do not know its config keys (`acme`, `stars`).
  */
 #[AsFieldType(self::KEY)]
 final class RatingFieldTypeHandler extends AbstractFieldTypeHandler implements WebsiteFieldTypeInterface, FieldPriceInterface

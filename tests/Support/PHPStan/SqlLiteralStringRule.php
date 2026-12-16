@@ -20,16 +20,15 @@ use PHPStan\Type\Type;
 use PHPStan\Type\UnionType;
 
 /**
- * Query text must be written in code: values go in as parameters, never concatenated.
+ * Values go in as parameters, never concatenated.
  *
  * @internal
- *
  * @implements Rule<MethodCall>
  */
 final class SqlLiteralStringRule implements Rule
 {
     /**
-     * Class => method name pattern => whether every argument is query text (true) or only the first (false).
+     * Whether every argument is query text (true) or only the first (false).
      */
     private const array ENTRY_POINTS = [
         OrmQueryBuilder::class => [

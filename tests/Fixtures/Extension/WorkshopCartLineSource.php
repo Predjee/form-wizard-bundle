@@ -11,8 +11,7 @@ use Yiggle\Hive\Ordering\Application\OrderLine\SourceLine;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
- * A cart that adds workshop materials to the order of a workshop form, built on `@api` types only, as a host or shop
- * bridge would. Empty until a test fills it.
+ * Built on `@api` types only, as a host or shop bridge would. Empty until a test fills it.
  */
 #[AsOrderLineSource(self::KEY, kind: WorkshopFormKind::KEY)]
 final class WorkshopCartLineSource implements OrderLineSourceInterface

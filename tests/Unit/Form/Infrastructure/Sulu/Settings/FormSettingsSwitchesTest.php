@@ -13,9 +13,6 @@ use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAfterSendingSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormRegisteringSection;
 
-/**
- * The switches of the registering and after-sending sections: derived on read, never stored.
- */
 final class FormSettingsSwitchesTest extends TestCase
 {
     private const array LINK = [

@@ -16,11 +16,8 @@ use Yiggle\FormWizardBundle\Migrations\Version20260401000000;
 require_once __DIR__ . '/../../../migrations/Version20260401000000.php';
 
 /**
- * A real MySQL or MariaDB database for the migration and upgrade tests: released databases are
- * loaded from a dump and brought to the current version by the bundle migrations, as `doctrine:migrations:migrate`
- * would on a host.
- *
- * Only used when HIVE_TEST_MYSQL_URL points to a database whose name ends in "_test"; every table in it is dropped.
+ * Released databases are loaded from a dump and brought up to date by the bundle migrations, as on a host. Only used
+ * when HIVE_TEST_MYSQL_URL points to a database whose name ends in "_test"; every table in it is dropped.
  */
 final class MigrationDatabase
 {
@@ -40,7 +37,7 @@ final class MigrationDatabase
     }
 
     /**
-     * An emptied database, or null when no test database is configured.
+     * Null when no test database is configured.
      */
     public static function connect(): ?Connection
     {
@@ -87,7 +84,7 @@ final class MigrationDatabase
     }
 
     /**
-     * Runs the baseline migration; false when it skipped a database that already has the bundle tables.
+     * False when it skipped a database that already has the bundle tables.
      */
     public static function baseline(Connection $connection): bool
     {
@@ -95,7 +92,7 @@ final class MigrationDatabase
     }
 
     /**
-     * Runs every migration after the baseline; each skips what does not apply, such as permissions without Sulu.
+     * Each skips what does not apply, such as permissions without Sulu.
      *
      * @param class-string<AbstractMigration>|null $until stops before this migration
      */
@@ -110,8 +107,8 @@ final class MigrationDatabase
     }
 
     /**
-     * Runs the unreleased migration again, as after a failed or repeated deploy. Doctrine never repeats a released
-     * migration, and the earlier ones expect the `fw_*` names this one renames.
+     * As after a failed or repeated deploy. Doctrine never repeats a released migration, and the earlier ones expect
+     * the `fw_*` names this one renames.
      */
     public static function rerunLatest(Connection $connection): void
     {
@@ -124,7 +121,7 @@ final class MigrationDatabase
     }
 
     /**
-     * All rows of the tables, ordered, as a host would see them: the proof that an upgrade left data untouched.
+     * As a host would see them: the proof that an upgrade left data untouched.
      *
      * @param list<string> $tables
      * @return array<string, list<array<string, mixed>>>
@@ -142,7 +139,7 @@ final class MigrationDatabase
     }
 
     /**
-     * The bundle's tables: `hive_*`, or `fw_*` before the rename.
+     * `fw_*` before the rename.
      *
      * @return list<string>
      */
@@ -161,7 +158,7 @@ final class MigrationDatabase
     }
 
     /**
-     * Every migration after the baseline, oldest first, read from the directory so a new one is never left out.
+     * Read from the directory, so a new one is never left out.
      *
      * @return list<class-string<AbstractMigration>>
      */
@@ -186,7 +183,7 @@ final class MigrationDatabase
     }
 
     /**
-     * Released migrations keep their old namespace, new ones use the new one.
+     * Released migrations keep their old namespace.
      */
     private static function className(string $file): string
     {

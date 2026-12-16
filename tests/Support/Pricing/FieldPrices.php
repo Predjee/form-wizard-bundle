@@ -18,9 +18,6 @@ use Yiggle\Hive\Pricing\Application\PriceCalculator;
 use Yiggle\Hive\Pricing\Domain\FieldType\FieldPriceInterface;
 use Yiggle\Hive\Tests\Support\Tax\EuVatTaxes;
 
-/**
- * The price parts of field types, wired as the container does.
- */
 final class FieldPrices
 {
     /**
@@ -41,8 +38,7 @@ final class FieldPrices
     }
 
     /**
-     * A calculator that prices the built-in price fields and the given ones, for code that only asks which field
-     * types carry a price.
+     * For code that only asks which field types carry a price.
      *
      * @param array<string, FieldPriceInterface> $extra
      */

@@ -9,7 +9,7 @@ use Symfony\Component\Translation\Translator;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 
 /**
- * Renders a settings summary the way the admin does: the bundle's admin translations as ICU messages.
+ * The bundle's admin translations as ICU messages.
  */
 final class SummarySentences
 {
