@@ -3,8 +3,8 @@
 export const Phase = Object.freeze({ IDLE: 'idle', SUBMITTING: 'submitting', DONE: 'done', FAILED: 'failed' });
 
 /**
- * Holds the phase synchronously, so a second confirm in the same tick (double click, Enter held down) is refused
- * before React has re-rendered the disabled button. `onChange` receives every new phase.
+ * Holds the phase synchronously, so a second confirm in the same tick (double click, Enter held down) is refused before
+ * React re-renders the disabled button.
  */
 export function createConfirmation(action, onChange = () => {}) {
   let phase = Phase.IDLE;
@@ -39,10 +39,10 @@ export function createConfirmation(action, onChange = () => {}) {
   };
 }
 
-/** The confirm label names the action and, when there is one, the amount: "Refund € 45,00". */
+/** "Refund € 45,00". */
 export const confirmLabel = (action, amount) => (amount ? `${action} ${amount}` : action);
 
-/** Where Tab moves inside the dialog: wraps at both ends; -1 when nothing can take focus. */
+/** Wraps at both ends; -1 when nothing can take focus. */
 export function nextFocusIndex(current, count, backwards) {
   if (count <= 0) {
     return -1;

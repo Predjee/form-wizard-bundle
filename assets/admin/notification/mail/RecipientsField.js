@@ -13,9 +13,7 @@ const styles = {
   empty: { margin: 0, color: color.muted, fontSize: fontSize.body },
 };
 
-/**
- * Who receives the mail to the organisation: one card per recipient, stored as the same rows as before.
- */
+/** Stored as the same rows as before. */
 class RecipientsField extends React.Component {
   focusIndex = null;
 

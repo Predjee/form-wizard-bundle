@@ -1,4 +1,4 @@
-/** Adds a stylesheet once per page under the given id, before the first component that needs it paints. */
+/** Before the first component that needs it paints. */
 export function ensureStylesheet(id, css) {
   if (typeof document === 'undefined' || document.getElementById(id)) {
     return;

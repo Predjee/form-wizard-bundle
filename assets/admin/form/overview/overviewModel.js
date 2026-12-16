@@ -1,8 +1,6 @@
-// Pure logic behind the form overview tab: where a *Change* or a warning leads and how summaries group.
 
 const EDIT_VIEW = 'yiggle_hive.form_edit';
 
-// Views of the form tabs, by the tab keys the server uses (FormSettingsTab, FormOverview::STEPS_TAB).
 export const TAB_VIEWS = {
   steps: `${EDIT_VIEW}.steps`,
   settings: `${EDIT_VIEW}.details`,
@@ -19,14 +17,14 @@ const OUTSIDE_VIEWS = {
 
 const TAB_ORDER = ['settings', 'emails', 'payment'];
 
-/** The view a tab key opens, or `null` for a tab the overview cannot link to (e.g. a host's own tab). */
+/** `null` for a tab the overview cannot link to, such as a host's own tab. */
 export function viewOf(tab) {
   return Object.prototype.hasOwnProperty.call(TAB_VIEWS, tab) ? TAB_VIEWS[tab] : null;
 }
 
 const outsideOf = (tab) => (Object.prototype.hasOwnProperty.call(OUTSIDE_VIEWS, tab) ? OUTSIDE_VIEWS[tab] : null);
 
-/** Summaries grouped per tab in tab order, bundle tabs first: `[{ tab, sections: [{ section, key, parameters }] }]`. */
+/** Bundle tabs first: `[{ tab, sections: [{ section, key, parameters }] }]`. */
 export function summaryGroups(summaries) {
   if (summaries === null || typeof summaries !== 'object') {
     return [];
@@ -45,10 +43,7 @@ export function summaryGroups(summaries) {
     .filter((group) => group.sections.length > 0);
 }
 
-/**
- * Warnings with the view their fix lives on; a warning on an unknown tab keeps `view: null`. `attributes` is set for a
- * view outside the form (e.g. the shop settings), `null` for a form tab.
- */
+/** `view` is `null` for an unknown tab; `attributes` is set for a view outside the form (e.g. the shop settings). */
 export function warningsOf(data) {
   const warnings = Array.isArray(data?.warnings) ? data.warnings : [];
 
@@ -63,10 +58,9 @@ export function warningsOf(data) {
     }));
 }
 
-/** A form without steps gets the empty state instead of the registration and submission blocks. */
 export const isEmptyForm = (data) => data?.hasSteps !== true;
 
-/** `{ taken, max }` of the registrations block, or `null` when the server sent none. */
+/** `null` when the server sent none. */
 export function registrationsOf(data) {
   const block = data?.blocks?.registrations;
   if (!Number.isInteger(block?.taken)) {
@@ -76,7 +70,7 @@ export function registrationsOf(data) {
   return { taken: block.taken, max: Number.isInteger(block.max) ? block.max : null };
 }
 
-/** The latest submissions block, or `null` when the user may not see submissions. */
+/** `null` when the user may not see submissions. */
 export function latestSubmissionsOf(data) {
   const block = data?.blocks?.latestSubmissions;
   if (!block || !Array.isArray(block.items)) {

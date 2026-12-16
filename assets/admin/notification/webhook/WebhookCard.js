@@ -30,9 +30,7 @@ export function Outcome({ result, at }) {
   return h(Badge, { tone: outcome.tone }, text);
 }
 
-/**
- * One webhook as a sentence, with its last delivery, a test message and (under "Advanced") the signing secret.
- */
+/** Under "Advanced" the signing secret. */
 export default class WebhookCard extends React.Component {
   state = { advanced: false, history: false, confirmRotate: false };
 

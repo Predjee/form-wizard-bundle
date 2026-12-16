@@ -49,7 +49,7 @@ export default class extends Controller {
     }
   }
 
-  // "Next" finishes the form when every later step is skipped; the server decides, this only shows it.
+  // The browser follows the stream's redirect only inside a frame; leaving it needs a full visit.
   updateNextLabel(answers) {
     this.element.querySelectorAll('[data-hive-finish-hint]').forEach((button) => {
       const hint = this.parse(button.dataset.hiveFinishHint);
@@ -67,7 +67,7 @@ export default class extends Controller {
     });
   }
 
-  // Shows the later steps the current answers lead to; the server decides again on every step.
+  // Only a hint for the visitor: the server decides again on every step.
   updateStepper(answers, initial) {
     const header = this.element.querySelector('[data-hive-stepper]');
     if (!header) {
@@ -208,7 +208,7 @@ export default class extends Controller {
     return changed;
   }
 
-  // Mirrors the model value Symfony produces after reverse-transforming the submitted value.
+  // The model value Symfony produces after reverse-transforming the submitted value.
   valueOf(row) {
     const repeatable = row.querySelector('[data-controller~="hive-repeatable"]');
     if (repeatable) {

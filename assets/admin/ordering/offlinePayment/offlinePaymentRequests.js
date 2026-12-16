@@ -1,4 +1,4 @@
-// The offline payment endpoints of one submission. `endpoint` is the action endpoint the pane allowed (isAllowedEndpoint).
+// `endpoint` is an action endpoint the pane allowed (isAllowedEndpoint).
 
 const HEADERS = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
 
@@ -14,7 +14,6 @@ const json = (response) =>
 export const loadOfflinePaymentOptions = (endpoint) =>
   fetch(endpoint, { credentials: 'same-origin', headers: HEADERS }).then(json);
 
-/** Posts the day and whether the invoice goes to the customer; the server decides the rest. */
 export const postOfflinePayment = (endpoint, receivedOn, sendInvoice) =>
   fetch(endpoint, {
     method: 'POST',

@@ -12,8 +12,8 @@ const styles = {
 };
 
 /**
- * The name of a field under *Advanced*. A stored name is read-only while answers may use it; "Change
- * anyway" asks the builder to show what depends on it first.
+ * A stored name is read-only while answers may use it; "Change anyway" asks the builder to show what depends on it
+ * first.
  */
 export default function FieldNameSetting({ id, name, locked, error, onChange, onFinish, onChangeAnyway }) {
   const description = locked ? t('field_name_locked') : t('field_name_description');

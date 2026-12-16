@@ -2,8 +2,7 @@ import React from 'react';
 import { Button } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
 
-// A button to another admin view, e.g. from the payment tab to the discount codes list. Stores no value.
-// With the `id_property` option the target view opens for the id in that property of the form data.
+// Stores no value. With the `id_property` option the target view opens for the id in that property of the form data.
 export default function ViewLinkField({ router, formInspector, schemaOptions = {} }) {
   const view = schemaOptions.view?.value;
   const label = schemaOptions.label?.value;

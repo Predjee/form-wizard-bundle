@@ -106,8 +106,8 @@ const listFormat = memoizeLast((locale) => {
 const savedListeners = new WeakMap();
 
 /**
- * Visual form builder for the `steps` value. Every change goes through `onChange` with the whole
- * `steps` value, so Sulu's form view keeps handling dirty state, validation and saving.
+ * Every change goes through `onChange` with the whole `steps` value, so Sulu's form view keeps handling dirty state,
+ * validation and saving.
  */
 class StepsBuilder extends React.Component {
   state = {
@@ -221,7 +221,6 @@ class StepsBuilder extends React.Component {
     this.props.onChange(save(next));
   }
 
-  // Row operations act on the group at `field`, which becomes the selected field.
   finishRow(next) {
     this.setState({ selectedField: next.selectedField, selectedRow: next.selectedRow });
     this.props.onChange(save(next));
@@ -1037,7 +1036,7 @@ class StepsBuilder extends React.Component {
     return this.props.router?.attributes?.locale || document.documentElement.lang || undefined;
   }
 
-  // "Only if Distance is 10 km or 15 km", or null when no rule is complete yet.
+  // `null` when no rule is complete yet.
   conditionText(status) {
     const locale = this.locale;
     const phrase = conditionPhrase(status, {

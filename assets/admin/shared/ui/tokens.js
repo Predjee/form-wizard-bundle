@@ -1,15 +1,14 @@
-// Design tokens for every Yiggle Hive admin screen, in the Yiggle Hive brand.
 export const color = {
   ink: '#0F172A',
   muted: '#5B6B82',
-  // Icons, placeholders and dividers only: below AA as text.
+  // Below AA as text: only icons, placeholders and dividers.
   faint: '#94A3B8',
   paper: '#FFFFFF',
   canvas: '#FAF9F6',
   sunk: '#F3F1EC',
   line: '#E7E3DA',
   lineStrong: '#D6D0C4',
-  // A fill, border or icon; text in the accent colour is accentInk.
+  // Text in the accent colour is accentInk.
   accent: '#F5A524',
   accentInk: '#B45309',
   accentWash: '#FEF3DC',
@@ -31,13 +30,10 @@ export const color = {
   shadowStrong: 'rgba(15, 23, 42, 0.12)',
 };
 
-/** Background of an avatar, picked per person; initials are ink on every one. */
+/** Initials are ink on every one. */
 export const avatarColors = ['#FDE7B5', '#D6E9FF', '#DCF2E3', '#F6DDE8', '#E6E1FA'];
 
-/**
- * Every text colour with the backgrounds it may stand on; each pair reaches WCAG 2.2 AA (4.5:1). A pair that is
- * not listed is not used for text.
- */
+/** Each pair reaches WCAG 2.2 AA (4.5:1); a pair that is not listed is not used for text. */
 export const textOn = {
   ink: ['paper', 'canvas', 'sunk', 'accent', 'accentWash', 'okWash', 'waitWash', 'badWash', 'infoWash', ...avatarColors],
   muted: ['paper', 'canvas', 'sunk'],
@@ -68,7 +64,7 @@ export const motion = { duration: '200ms', ease: 'cubic-bezier(.34, 1.4, .64, 1)
 
 export const focusRing = { outline: `2px solid ${color.ink}`, offset: '2px', halo: `0 0 0 6px ${color.halo}` };
 
-/** Read by screen readers, not shown: a heading or label the layout already makes clear to the eye. */
+/** For a heading or label the layout already makes clear to the eye. */
 export const visuallyHidden = {
   position: 'absolute', width: 1, height: 1, margin: -1, padding: 0, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0,
 };

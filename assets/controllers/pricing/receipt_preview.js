@@ -1,4 +1,4 @@
-// Prices never depend on uploads, so files are not sent along with every preview.
+// Prices never depend on uploads, so files are not sent with every preview.
 export function withoutFiles(data, fileInputNames) {
   fileInputNames.forEach((name) => data.delete(name))
 

@@ -14,10 +14,7 @@ const styles = {
   problem: { margin: `${space.m}px 0 0`, color: color.bad, fontSize: fontSize.body },
 };
 
-/**
- * Confirms sending an extra payment back in full. Only one idempotency key per dialog is posted, so a retry or a
- * double click sends the money back once.
- */
+/** One idempotency key per dialog is posted, so a retry or a double click sends the money back once. */
 export default function ExtraPaymentDialog({ endpoint, onClose, onDone }) {
   const [payment, setPayment] = useState(null);
   const [loadFailed, setLoadFailed] = useState(false);

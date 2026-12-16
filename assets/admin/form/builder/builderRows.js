@@ -1,6 +1,5 @@
-// Row field operations of the visual form builder: the fields inside the selected repeatable group.
-// Plain functions without React or Sulu, so node tests cover them. Row fields have no uuid; their rules refer to
-// each other by name within the row (`@row`), so a name only has to be unique inside its group.
+// Plain functions without React or Sulu, so node tests cover them. Row fields have no uuid; their rules refer to each
+// other by name within the row (`@row`), so a name only has to be unique inside its group.
 
 import { fieldsOf, rowFieldsOf } from './builderState.js';
 import { uniqueName } from './builderFields.js';
@@ -9,28 +8,20 @@ import { nameFromLabel } from './fieldNames.js';
 const CURRENT_ROW = '@row';
 const LOCKED_ROW_FIELD_KEYS = ['type'];
 
-/**
- * The Sulu form metadata of the row fields of a group type, or `null` for a type without row fields. Its `types`
- * hold only the field types allowed inside a group (`isAllowedInsideRepeatableGroup()`).
- */
+/** Its `types` hold only the field types allowed inside a group (`isAllowedInsideRepeatableGroup()`). */
 export function rowFieldsSchema(types, groupType) {
   const rowFields = types?.step?.form?.fields?.types?.[groupType]?.form?.rowFields;
 
   return rowFields?.types && typeof rowFields.types === 'object' ? rowFields : null;
 }
 
-/**
- * The Sulu form metadata of a row field type inside a group, or `null` when that type is not allowed there.
- */
+/** `null` when that type is not allowed there. */
 export function rowFieldTypeSchema(types, groupType, rowType) {
   const form = rowFieldsSchema(types, groupType)?.types?.[rowType]?.form;
 
   return form && typeof form === 'object' ? form : null;
 }
 
-/**
- * The palette entries of the field types allowed inside a group, with the icon and category of the main catalog.
- */
 export function rowTypeCatalog(catalog, types, groupType) {
   const allowed = rowFieldsSchema(types, groupType)?.types ?? {};
 
@@ -45,9 +36,6 @@ export function uniqueRowFieldName(group, base) {
   return uniqueName(new Set(rowFieldsOf(group).map(nameOf)), base);
 }
 
-/**
- * Adds a row field of `type` below the selected row field, or at the end of the group, and selects it.
- */
 export function addRowField(state, type, label) {
   const group = selectedGroup(state);
   if (!group || textOf(type) === '') {
@@ -61,9 +49,7 @@ export function addRowField(state, type, label) {
   return { ...withRowFields(state, insertAt(rowFields, position, rowField)), selectedRow: position };
 }
 
-/**
- * Moves a row field to another position in its group and selects it. The object is kept, so unknown keys survive.
- */
+/** The object is kept, so unknown keys survive. */
 export function moveRowField(state, from, to) {
   const rowFields = rowFieldsOf(selectedGroup(state));
   if (![from, to].every((index) => Number.isInteger(index) && index >= 0 && index < rowFields.length) || from === to) {
@@ -77,9 +63,6 @@ export function moveRowField(state, from, to) {
   return { ...withRowFields(state, moved), selectedRow: to };
 }
 
-/**
- * Copies a row field below it with a name that is unique in the group, and selects the copy.
- */
 export function duplicateRowField(state, index) {
   const group = selectedGroup(state);
   const rowField = rowFieldsOf(group)[index];
@@ -94,8 +77,8 @@ export function duplicateRowField(state, index) {
 }
 
 /**
- * Changes one setting of a row field; every other key keeps its value and order, and the type never changes. With
- * `followLabel` a new label also renames a row field whose name was still the one made from its label.
+ * The type never changes. With `followLabel` a new label also renames a row field whose name was still the one made
+ * from its label.
  */
 export function updateRowField(state, index, key, value, followLabel = false) {
   const group = selectedGroup(state);
@@ -125,9 +108,6 @@ export function removeRowField(state, index) {
   return { ...withRowFields(state, rowFields.filter((rowField, position) => position !== index)), selectedRow: null };
 }
 
-/**
- * The labels of the other row fields in the group whose rules, or whose options' rules, use the row field.
- */
 export function rowFieldDeleteImpact(group, index) {
   const name = nameOf(rowFieldsOf(group)[index]);
   if (name === '') {

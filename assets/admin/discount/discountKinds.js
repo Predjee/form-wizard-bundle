@@ -1,10 +1,9 @@
-// The two kinds of discount in the one list: one code for everyone, or a series with a code per person.
 // The values are the server's `kind` of a row (DiscountAdminController).
 export const DISCOUNT_KINDS = ['code', 'series'];
 
 /**
- * The view for a kind: `codeView` and `seriesView` are route options, the add views on the kind choice and the edit
- * views on the view that opens a row.
+ * `codeView` and `seriesView` are route options: the add views on the kind choice, the edit views on the view that
+ * opens a row.
  *
  * @param {string} kind
  * @param {{codeView: string, seriesView: string}} views

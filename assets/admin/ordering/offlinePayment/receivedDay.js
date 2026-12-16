@@ -1,4 +1,4 @@
-// The day an editor received money paid in cash or by transfer, as `YYYY-MM-DD` in the editor's own calendar.
+// As `YYYY-MM-DD` in the editor's own calendar.
 
 export function isoDay(date) {
   const pad = (value) => String(value).padStart(2, '0');

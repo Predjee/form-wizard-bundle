@@ -9,8 +9,8 @@ export default class extends Controller {
       }
     })
 
-    // Pressing a submit button blurs the field first. Validating then removes its old error, the button moves up and the
-    // release lands next to it, so the click is lost; the server checks what is submitted anyway.
+    // Pressing the submit button blurs the field first. Validating then removes its old error, the button moves up and
+    // the release lands next to it, so the click is lost; the server checks what is submitted anyway.
     this.element.addEventListener("pointerdown", (e) => {
       this.pressingSubmit = e.target instanceof Element && e.target.closest('button[type="submit"], input[type="submit"]') !== null
     })
@@ -123,7 +123,7 @@ export default class extends Controller {
     ).filter((el) => el.name === input.name)
   }
 
-  // Inputs of a form field, whatever classes the theme gives them.
+  // The inputs of a form field, by the classes the theme gives them.
   isFieldInput(element) {
     return element.matches("input, select, textarea") && element.closest(".hive-field") !== null
   }

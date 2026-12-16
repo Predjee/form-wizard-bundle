@@ -10,7 +10,7 @@ const newUuid = () =>
     return (char === 'x' ? random : (random & 0x3) | 0x8).toString(16);
   });
 
-// Gives new steps an id before the first save, so conditions can refer to them. Shows nothing.
+// New steps get an id before the first save, so conditions can refer to them.
 export default class UuidField extends React.Component {
   marker = React.createRef();
 

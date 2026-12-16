@@ -1,13 +1,9 @@
-// Condition badges of the visual form builder. Uses the condition builder's own helpers, so the builder judges a
-// rule exactly like the settings panel does: no second condition format or evaluator.
+// Uses the condition builder's own helpers, so a rule is judged exactly as in the settings panel.
 import { VALUE_INPUT, optionsOf, ruleIssue, sourceKey, walkConditionOwners } from '../conditionSources.js';
 
 const BROKEN_ISSUES = ['missing_field', 'missing_option'];
 const NO_LABELS = { yes: '', no: '' };
 
-/**
- * The per-type operators and value kinds the condition fields carry as their `field_types` option.
- */
 export function conditionFieldTypes(types) {
   try {
     const parsed = JSON.parse(types?.step?.form?.conditions?.options?.field_types?.value ?? '{}');
@@ -21,11 +17,8 @@ export function conditionFieldTypes(types) {
 const statusKey = (step, field, row, option) => `${step}/${field ?? ''}/${row ?? ''}/${option ?? ''}`;
 
 /**
- * The condition status of every step, field, option and row field, computed in one pass over `steps`.
- * `of(step, field, row, option)` is `null` without conditions; otherwise whether a rule points to a field or option
- * that no longer exists among the earlier fields, how the rules combine and the complete rules in words. `field` is
- * `null` for a step's own conditions, `row` the position of a row field inside the group at `field`, `option` the
- * position of an option. `labels` name the yes and no of a yes/no field.
+ * `null` without conditions. `field` is `null` for a step's own conditions, `row` the position of a row field inside
+ * the group at `field`, `option` the position of an option. `labels` name the yes and no of a yes/no field.
  */
 export function conditionStatuses(steps, fieldTypes, labels = NO_LABELS) {
   const statuses = new Map();
@@ -50,7 +43,6 @@ export function conditionStatuses(steps, fieldTypes, labels = NO_LABELS) {
   };
 }
 
-// A complete rule as the editor chose it: the field's label, the operator and the labels of the chosen values.
 function readableRule(rule, sourcesByKey, fieldTypes, labels) {
   const source = sourcesByKey.get(sourceKey(rule.field));
   const input = VALUE_INPUT[rule.operator];
@@ -66,8 +58,8 @@ function readableRule(rule, sourcesByKey, fieldTypes, labels) {
 }
 
 /**
- * The complete rules of a status as one readable phrase, "Distance is 10 km or 15 km and Age is filled in", or null
- * when no rule is complete. `words` brings the translated `operator(key)`, the `joiner` per match and `list(values)`.
+ * "Distance is 10 km or 15 km and Age is filled in", or null when no rule is complete. `words` brings the translated
+ * `operator(key)`, the `joiner` per match and `list(values)`.
  */
 export function conditionPhrase(status, words) {
   if (!status || status.rules.length === 0) {

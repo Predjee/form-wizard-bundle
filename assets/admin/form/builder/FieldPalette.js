@@ -7,10 +7,7 @@ import { FieldTile } from './BuilderVisuals';
 const h = React.createElement;
 const t = (key) => translate(`yiggle_hive.form.builder.${key}`);
 
-/**
- * Grouped, searchable list of the field types an editor can add. Choosing a type calls `onSelect` with
- * its key; Escape calls `onClose`. `id` prefixes the element ids, so two open palettes do not share one.
- */
+/** `id` prefixes the element ids, so two open palettes do not share one. */
 export default function FieldPalette({ id, catalog, onSelect, onClose, nested = false }) {
   const [query, setQuery] = useState('');
   const groups = paletteGroups(catalog, query);

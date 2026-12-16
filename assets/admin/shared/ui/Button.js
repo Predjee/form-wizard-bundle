@@ -7,9 +7,8 @@ import { ensureUiStyles } from './uiStyles';
 const h = React.createElement;
 
 /**
- * A pill-shaped button: `primary` for the one main action of a screen, `accent` for a call to act, `secondary` and
- * `ghost` for the rest. An `iconOnly` button keeps its text for screen readers. A `loading` button shows a spinner
- * and is busy; whether it may be pressed meanwhile is up to `disabled`.
+ * `primary` for the one main action of a screen, `accent` for a call to act. An `iconOnly` button keeps its text for
+ * screen readers. Whether a `loading` button may be pressed is up to `disabled`.
  */
 const Button = React.forwardRef(function Button(
   { variant = 'secondary', small = false, iconOnly = false, loading = false, icon, type = 'button', children, ...attributes },

@@ -86,8 +86,8 @@ function Selection({ name, lines, selection, disabled, onChange }) {
 let dialogs = 0;
 
 /**
- * *Refund money…* in the inbox pane: everything that is left or part of it, with the amount the server works out for
- * the selection, then ConsequenceDialog. Only the selection and one idempotency key per dialog are posted.
+ * The amount is the one the server works out for the selection. Only the selection and one idempotency key per dialog
+ * are posted.
  */
 export default function RefundDialog({ endpoint, onClose, onDone }) {
   const [name] = useState(() => {

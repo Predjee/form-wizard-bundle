@@ -11,11 +11,9 @@ const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.form.builder.${key}`, parameters);
 
 /**
- * Settings of the selected field, rendered with Sulu's own form fields from the field type's metadata, with
- * checkboxes as switches and amounts in the form's `currency`. `schema` is `null` for a field type that is not
- * registered: its settings are shown as kept, not editable. `type` is the row's `{typeLabel, icon, category}`.
- * `nameSetting` is the builder's own name setting, shown first under *Advanced*. `notice` is an optional line above
- * the settings, such as the reminder that a price change leaves earlier orders alone.
+ * Checkboxes render as switches and amounts in the form's `currency`. `schema` is `null` for a field type that is not
+ * registered: its settings are kept, not editable. `type` is the row's `{typeLabel, icon, category}`; `nameSetting` is
+ * shown first under *Advanced*; `notice` is an optional line above the settings.
  */
 function FieldSettings({ field, type, notice = null, backLabel, schema, schemaPath, dataPath, data, error, formInspector, router, showAllErrors, nameSetting, currency, locale, sellsToBusinesses, onChange, onFinish, onBack, disabled = false }) {
   const groups = schema ? settingsGroups(schema, { currency, locale, sellsToBusinesses }) : [];

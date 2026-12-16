@@ -5,8 +5,6 @@ import { ensureUiStyles } from './uiStyles';
 const h = React.createElement;
 
 /**
- * The views of a list, one of them active, each with an optional count.
- *
  * @param {{label: string, views: Array<{id: string, label: string, count?: number}>, active: string, onSelect: function(string)}} props
  */
 export default function ViewChips({ label, views, active, onSelect }) {

@@ -1,11 +1,10 @@
-// The *Emails* tab in the browser: summary formulas that say the same sentences as AdminMailSection and
-// CustomerMailSection::summary() in PHP, and *Needs attention* when a mail that is on reaches nobody. Free of React
-// and Sulu so node tests cover it.
+// Summary formulas that say the same sentences as AdminMailSection and CustomerMailSection::summary() in PHP. Free of
+// React and Sulu so node tests cover it.
 
 const isOn = (switched) => switched !== false;
 const needsAttention = (data, summary) => summary?.parameters?.state === 'missing';
 
-/** The label of a question by its name, top-level fields of every step, or `null` when no such question exists. */
+/** Top-level fields of every step; `null` when no such question exists. */
 export function fieldLabel(steps, name) {
   if (typeof name !== 'string' || name === '') {
     return null;
@@ -23,7 +22,7 @@ export function fieldLabel(steps, name) {
   return null;
 }
 
-/** AdminMailSection::summary(): the first direct receiver and how many more, `to` receivers first. */
+/** Mirrors AdminMailSection::summary(): the first direct receiver and how many more, `to` receivers first. */
 export function adminMailSummary(data) {
   const receivers = (Array.isArray(data.receivers) ? data.receivers : [])
     .filter((receiver) => typeof receiver?.email === 'string' && receiver.email.trim() !== '');
@@ -39,7 +38,7 @@ export function adminMailSummary(data) {
   };
 }
 
-/** CustomerMailSection::summary(): the question whose answer the confirmation goes to. */
+/** Mirrors CustomerMailSection::summary(). */
 export function customerMailSummary(data) {
   const label = fieldLabel(data.steps, data.customerEmailToField);
   const state = !isOn(data.sendCustomerMails) ? 'off' : label === null ? 'missing' : 'on';

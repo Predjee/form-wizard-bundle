@@ -14,10 +14,9 @@ const styles = {
 let instances = 0;
 
 /**
- * A modal dialog in the Hive look with a title, its content and a cancel and an optional confirm button. Escape and
- * the cancel button call `onCancel`. On open the first control in the content takes focus, else the cancel button,
- * so Enter never confirms by accident. A dialog that only states something is described by its content; one with a
- * form (`describedByContent` false) is not, so screen readers do not read every control on open.
+ * On open the first control in the content takes focus, else the cancel button, so Enter never confirms by accident. A
+ * dialog with a form (`describedByContent` false) is not described by its content, so screen readers do not read every
+ * control on open.
  */
 export default function Dialog({
   open,

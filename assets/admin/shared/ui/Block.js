@@ -6,7 +6,7 @@ const h = React.createElement;
 
 let lastId = 0;
 
-/** A sunk section inside a card, named by its small heading; `aside` sits beside the heading, `wide` spans a grid. */
+/** `aside` sits beside the heading, `wide` spans a grid. */
 export default function Block({ title, level = 3, aside = null, wide = false, children }) {
   ensureUiStyles();
   const id = useRef(null);

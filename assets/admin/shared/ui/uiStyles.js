@@ -5,7 +5,7 @@ const STYLESHEET_ID = 'yh-ui-styles';
 
 const lift = `transform ${motion.duration} ${motion.ease}, box-shadow ${motion.duration} ease, background-color ${motion.duration} ease, border-color ${motion.duration} ease, color ${motion.duration} ease`;
 
-// Hover, focus, motion and narrow screens of the base components: what inline styles cannot express.
+// What inline styles cannot express.
 export const UI_CSS = `
 .yh-btn, .yh-chip, .yh-token__remove, .yh-switch, .yh-search__input, .yh-input, .yh-select__control, .yh-pill { font-family: ${font.family}; -webkit-font-smoothing: antialiased; }
 .yh-btn:focus-visible, .yh-chip:focus-visible, .yh-token__remove:focus-visible, .yh-switch:focus-visible, .yh-popover:focus-visible, .yh-copy__button:focus-visible { outline: ${focusRing.outline}; outline-offset: ${focusRing.offset}; box-shadow: ${focusRing.halo}; }
@@ -164,7 +164,6 @@ ${avatarColors.map((background, index) => `.yh-avatar--tone-${index} { backgroun
 }
 `;
 
-/** Adds the stylesheet once per page, before the first component paints, wherever the components are used. */
 export function ensureUiStyles() {
   ensureStylesheet(STYLESHEET_ID, UI_CSS);
 }

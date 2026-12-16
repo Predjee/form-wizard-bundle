@@ -3,7 +3,7 @@ import { ICONS } from './icons';
 
 const h = React.createElement;
 
-/** A decorative icon; the control around it carries the accessible name. */
+/** The control around it carries the accessible name. */
 export default function Icon({ name, size = 18 }) {
   const shapes = ICONS[name];
   if (!shapes) {

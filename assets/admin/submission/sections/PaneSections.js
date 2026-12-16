@@ -55,7 +55,7 @@ function renderAnswer(answer) {
   );
 }
 
-// One block for all answers; step titles only tell steps apart when there is more than one.
+// Each step its own block.
 function Answers({ section, actions }) {
   const titled = section.steps.length > 1;
 
@@ -128,8 +128,7 @@ function History({ section, actions }) {
   );
 }
 
-// Buttons a section carries (documents, refunds); one runs at a time and its error stays in the section.
-// An action with a dialog opens it; the dialog posts and reports back with the server's message.
+// Each action's server message shows next to it.
 function SectionActions({ section, post, onDone }) {
   const [state, setState] = useState({ running: null, error: null });
   const [dialog, setDialog] = useState(null);
@@ -167,8 +166,8 @@ function SectionActions({ section, post, onDone }) {
 const renderers = { notice: Notice, answers: Answers, money: Money, documents: Documents, history: History };
 
 /**
- * The typed sections of one submission as blocks, in the order the server decided; `beforeHistory` (the pane's own
- * note) goes before the history, or last when there is none.
+ * In the order the server decided; `beforeHistory` (the pane's own note) goes before the history, or last when there is
+ * none.
  */
 export default function PaneSections({ sections, post, onDone, beforeHistory = null }) {
   const renderable = renderableSections(sections);

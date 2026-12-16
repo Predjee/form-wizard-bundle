@@ -1,4 +1,4 @@
-// The refund endpoints of one submission. `endpoint` is the action endpoint the pane allowed (isAllowedEndpoint).
+// `endpoint` is an action endpoint the pane allowed (isAllowedEndpoint).
 
 const HEADERS = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
 
@@ -17,7 +17,7 @@ export const loadRefundOptions = (endpoint) =>
 export const loadRefundPreview = (endpoint, query) =>
   fetch(`${endpoint}/preview${query ? `?${query}` : ''}`, { credentials: 'same-origin', headers: HEADERS }).then(json);
 
-/** Posts only the selection, the places choice and the dialog's key; the server works out the amount. */
+/** The server works out the amount. */
 export const postRefund = (endpoint, quantities, idempotencyKey, releasePlaces = false) =>
   fetch(endpoint, {
     method: 'POST',

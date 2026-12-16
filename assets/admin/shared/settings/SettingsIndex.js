@@ -33,10 +33,7 @@ function Entry({ entry, current, onJump }) {
     summary ? h('span', { className: 'yh-index__summary' }, summary) : null));
 }
 
-/**
- * The sections of the document with the sentence each one stands at, the section in view and what needs a look.
- * Technical sections are listed apart, under *For administrators*.
- */
+/** Technical sections are listed apart, under *For administrators*. */
 export default function SettingsIndex({ entries, current, onJump }) {
   const main = entries.filter((entry) => !entry.technical);
   const technical = entries.filter((entry) => entry.technical);

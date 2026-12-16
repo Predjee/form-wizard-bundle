@@ -1,4 +1,4 @@
-// Pure state of the inbox filter panel: what is chosen, how it reads as tokens and how it goes into the list request.
+// No React or Sulu, so node tests cover it.
 
 export const WHEN = ['any', 'today', 'week', 'period'];
 
@@ -10,7 +10,7 @@ const WHEN_TOKEN = 'when';
 const HANDLED_TOKEN = 'handled';
 const ANSWER_TOKEN = 'answer:';
 
-/** Chooses a period; any choice but a custom period forgets the dates typed for it. */
+/** Any choice but a custom period forgets the dates typed for it. */
 export function withWhen(filters, when) {
   if (!WHEN.includes(when)) {
     return filters;
@@ -27,7 +27,7 @@ export function withHandled(filters, handled) {
   return HANDLED.includes(handled) ? { ...filters, handled } : filters;
 }
 
-/** Ticks or unticks one option of a question; a question without ticked options filters nothing. */
+/** A question without ticked options filters nothing. */
 export function toggleAnswer(filters, key, value) {
   const current = filters.answers[key] ?? [];
   const next = current.includes(value) ? current.filter((item) => item !== value) : [...current, value];
@@ -41,14 +41,14 @@ export function toggleAnswer(filters, key, value) {
   return { ...filters, answers };
 }
 
-/** A local calendar day as the server reads it, `YYYY-MM-DD`. */
+/** As the server reads it. */
 export function isoDay(date) {
   const pad = (number) => String(number).padStart(2, '0');
 
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-/** The days the *when* choice covers, both ends included; a week starts on Monday. `null` for any time. */
+/** Both ends included; the week starts on Monday. `null` for any time. */
 export function periodOf(filters, now = new Date()) {
   if (filters.when === 'today') {
     return { from: isoDay(now), to: isoDay(now) };
@@ -65,12 +65,11 @@ export function periodOf(filters, now = new Date()) {
   return null;
 }
 
-/** Whether the editor's filters can hide anyone. */
 export function isFiltering(filters) {
   return periodOf(filters) !== null || filters.handled !== 'either' || Object.keys(filters.answers).length > 0;
 }
 
-/** The query parameters of the filters, in the `filter[...]` form the list endpoint reads. */
+/** In the `filter[...]` form the list endpoint reads. */
 export function filterParameters(filters, { followUp = false, now = new Date() } = {}) {
   const parameters = [];
   const period = periodOf(filters, now);
@@ -93,7 +92,7 @@ export function filterParameters(filters, { followUp = false, now = new Date() }
   return parameters;
 }
 
-/** Ticked options of questions the form no longer offers are dropped, so a stale choice cannot fail the request. */
+/** Per question key. */
 export function withinQuestions(filters, questions) {
   const answers = {};
   for (const question of questions) {
@@ -107,10 +106,7 @@ export function withinQuestions(filters, questions) {
   return { ...filters, answers };
 }
 
-/**
- * The active filters as tokens, one per question with its ticked options by label. `t(key, parameters)` translates
- * the inbox's filter texts; dates read in the editor's locale.
- */
+/** In the order the questions come. */
 export function filterTokens(filters, { questions = [], followUp = false, t, locale } = {}) {
   const tokens = [];
   const period = periodOf(filters);
@@ -131,7 +127,7 @@ export function filterTokens(filters, { questions = [], followUp = false, t, loc
   return tokens;
 }
 
-/** The filters without the one a token stands for. */
+/** "Today", "From 1 to 7 March", "Handled", "Ticket: Adult, Child". */
 export function withoutToken(filters, id) {
   if (id === WHEN_TOKEN) {
     return withWhen(filters, 'any');

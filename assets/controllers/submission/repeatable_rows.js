@@ -1,7 +1,7 @@
-// Row index in names like `hive_flow[rows][3][email]`: the last numeric segment before the field name.
+// `hive_flow[rows][3][email]`: the row index sits before the field name.
 const ROW_INDEX = /\[(\d+)\](?=\[[^\]]+\]$)/
 
-// Next free row index; indexes of removed rows are never reused, so posted rows keep their keys.
+// The browser shows the row the server sends and the rows after it shift down; ids must stay unique.
 export function nextRowIndex(names) {
   let max = -1
 

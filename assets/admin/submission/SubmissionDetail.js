@@ -16,10 +16,7 @@ const NOTE_MAX_LENGTH = 10000;
 
 const notify = (type, text) => snackbarStore.add({ type, text }, 6000);
 
-/**
- * One person in the inbox pane: a header with what the editor can do to them, then the sections from the server.
- * After any action the detail reloads and the list gets the person's new row.
- */
+/** After any action the detail reloads and the list gets the person's new row. */
 export default function SubmissionDetail({ id, name, editable, deletable, onChanged, onDelete }) {
   const [detail, setDetail] = useState(null);
   const [error, setError] = useState(false);

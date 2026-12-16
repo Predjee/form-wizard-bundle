@@ -5,8 +5,8 @@ import { ensureUiStyles } from './uiStyles';
 const h = React.createElement;
 
 /**
- * An amount with the currency symbol of the form beside it. Accepts a comma or a dot as decimal mark and reports the
- * amount as a number, or undefined when emptied; text that is no amount stays visible, marked invalid, until fixed.
+ * Accepts a comma or a dot as decimal mark and reports a number, or undefined when emptied; text that is no amount
+ * stays visible, marked invalid, until fixed.
  */
 export default class MoneyInput extends React.Component {
   state = { draft: null };

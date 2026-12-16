@@ -46,10 +46,7 @@ const FOCUSABLE = [
 
 export const focusableIn = (element) => [...element.querySelectorAll(FOCUSABLE)];
 
-/**
- * The modal shell of every Hive dialog: a labelled `role="dialog"` above the page, Tab kept inside, Escape handed to
- * `onEscape`, and focus given back to where it was on close. `initialFocus` picks the element focused on open.
- */
+/** `initialFocus` picks the element focused on open. */
 export default function DialogFrame({ labelledBy, describedBy, busy = false, width = DIALOG_WIDTH.small, initialFocus, onEscape, dialogRef, children }) {
   const ownRef = useRef(null);
   const frameRef = dialogRef ?? ownRef;

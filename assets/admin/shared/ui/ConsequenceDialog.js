@@ -27,10 +27,9 @@ const styles = {
 let instances = 0;
 
 /**
- * Confirms a money action after stating its consequences. `onConfirm` returns a promise; while it runs both buttons
- * are disabled and Escape does nothing, so the action can never start twice. The caller closes the dialog on success.
- * `children` are choices above the consequences (the refund's selection); they are disabled while the action runs, and
- * `confirmDisabled` holds the confirm button back until the choices make sense.
+ * `onConfirm` returns a promise; while it runs both buttons are disabled and Escape does nothing, so the action can
+ * never start twice. The caller closes the dialog on success. `children` are choices above the consequences;
+ * `confirmDisabled` holds the confirm button back until they make sense.
  */
 export default function ConsequenceDialog({
   open,

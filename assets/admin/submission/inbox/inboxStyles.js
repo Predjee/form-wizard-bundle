@@ -2,7 +2,7 @@ import {
   color, controlHeight, ensureStylesheet, focusRing, font, fontSize, motion, radius, shadow, space,
 } from '../../shared/ui';
 
-// Layout, row states, the pane header and the timeline of the inbox: what inline styles cannot express.
+// What inline styles cannot express.
 const INBOX_CSS = `
 .hive-inbox { display: grid; grid-template-columns: minmax(300px, 420px) minmax(0, 1fr); gap: ${space.l}px; align-items: start; color: ${color.ink}; font-family: ${font.family}; font-size: ${fontSize.body}px; -webkit-font-smoothing: antialiased; }
 .hive-inbox--narrow { display: block; }

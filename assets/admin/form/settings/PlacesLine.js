@@ -4,10 +4,7 @@ import { placesLine } from './formSettingsExtensions';
 
 const h = React.createElement;
 
-/**
- * "12 of 50 places taken" under the maximum number of registrations, from the overview's registrations count and
- * the maximum as typed. Says nothing for a new form or when the count cannot be loaded.
- */
+/** Says nothing for a new form or when the count cannot be loaded. */
 export default class PlacesLine extends React.Component {
   state = { taken: null };
 

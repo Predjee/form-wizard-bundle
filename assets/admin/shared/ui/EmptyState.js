@@ -16,10 +16,7 @@ const illustration = (wash, badge, mark, markColor) => h('svg', { width: 96, hei
 const addIllustration = illustration(color.accentWash, color.accent, 'M72 46v12M66 52h12', color.ink);
 const allClearIllustration = illustration(color.okWash, color.ok, 'm66 52 4 4 8-8', color.paper);
 
-/**
- * Something with nothing in it yet: what is missing, what to do next and, for who may, the button that does it; with
- * `allClear`, a list of problems that has none.
- */
+/** With `allClear`, a list of problems that has none. */
 export default function EmptyState({ title, text = null, action = null, allClear = false, ...attributes }) {
   ensureUiStyles();
 

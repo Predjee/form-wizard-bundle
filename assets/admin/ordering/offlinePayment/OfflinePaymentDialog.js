@@ -20,8 +20,8 @@ const styles = {
 let dialogs = 0;
 
 /**
- * *Mark as paid…* in the inbox pane: the day the money came in (today unless changed) and, when paying makes an
- * invoice, whether the confirmation with the invoice goes to the customer again.
+ * The day received, then the consequences in a ConsequenceDialog. The day is the only value posted; the server checks
+ * it again.
  */
 export default function OfflinePaymentDialog({ endpoint, onClose, onDone }) {
   const [name] = useState(() => {

@@ -1,7 +1,7 @@
 import { color, focusRing, motion, radius, shadow, space } from '../ui/tokens';
 
-// One stylesheet for the settings document and its controls: focus rings, hover, the switch and the
-// narrow-screen index need selectors that inline styles cannot express. Every class starts with `yh-`.
+// Focus rings, hover, the switch and the narrow-screen index need selectors inline styles cannot express. Every class
+// starts with `yh-`.
 export const SETTINGS_CSS = `
 /* The index and the columns follow the width the screen has, with or without Sulu's navigation open. */
 .yh-doc-host { container: hive-settings / inline-size; }

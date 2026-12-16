@@ -1,10 +1,10 @@
-// Pure logic behind the VAT rates of the shop settings, mirroring TaxRatePercentage and the date rule of
-// AddTaxRateMessageHandler so the admin refuses what the server refuses.
+// Mirrors TaxRatePercentage and the date rule of AddTaxRateMessageHandler, so the admin refuses what the server
+// refuses.
 
 const PPM_PER_PERCENT = 10000;
 const MAX_PPM = 100 * PPM_PER_PERCENT;
 
-/** "21", "5.5" or "8,875" in parts per million, or `null` for anything but 0 to 100% with at most four decimals. */
+/** `null` for anything but 0 to 100% with at most four decimals. */
 export function toPpm(percentage) {
   const text = typeof percentage === 'number' && Number.isInteger(percentage) ? String(percentage) : percentage;
   const match = typeof text === 'string' ? /^(\d{1,3})(?:[.,](\d{1,4}))?$/.exec(text.trim()) : null;
@@ -17,14 +17,14 @@ export function toPpm(percentage) {
   return ppm <= MAX_PPM ? ppm : null;
 }
 
-/** A local date as `YYYY-MM-DD`, the format of the server and of `<input type="date">`. */
+/** The format of the server and of `<input type="date">`. */
 export function isoDate(date) {
   const pad = (value) => String(value).padStart(2, '0');
 
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-/** A start date is a real `YYYY-MM-DD` date from today on: an earlier one would rewrite what applied then. */
+/** An earlier date would rewrite what applied then. */
 export function isValidStartDate(value, today) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     return false;
@@ -35,7 +35,7 @@ export function isValidStartDate(value, today) {
   return isoDate(date) === value && value >= isoDate(today);
 }
 
-/** The server's rates payload, with anything malformed left out. */
+/** Anything malformed is left out. */
 export function ratesOf(data) {
   const row = (rate) => (rate !== null && typeof rate === 'object' && typeof rate.rate === 'string' && typeof rate.since === 'string'
     ? { id: Number.isInteger(rate.id) ? rate.id : null, rate: rate.rate, since: rate.since, setByYou: rate.setByYou === true, removable: rate.removable === true }
@@ -63,7 +63,7 @@ export function ratesOf(data) {
 
 const FINDING_KINDS = ['standard_differs', 'standard_ambiguous', 'reduced_not_official'];
 
-/** A difference with the official rates, as the server sends it; anything malformed is left out. */
+/** Anything malformed is left out. */
 function findingOf(finding) {
   const text = (value) => typeof value === 'string' && value !== '';
   if (!text(finding?.country) || !text(finding.category) || !FINDING_KINDS.includes(finding.kind)
@@ -84,12 +84,12 @@ function findingOf(finding) {
   };
 }
 
-/** The rate a finding takes over when the administrator adds it: the official one, from the day it can start. */
+/** The official one, from the day it can start. */
 export function rateFromFinding(finding) {
   return { country: finding.country, category: finding.category, rate: finding.official[0], validFrom: finding.startsOn };
 }
 
-/** The rate a new entry of this type starts from: the one in force today, or empty for a type without one. */
+/** Empty for a type without one. */
 export function suggestedRate(types, category) {
   return types.find((type) => type.category === category)?.suggestion ?? '';
 }

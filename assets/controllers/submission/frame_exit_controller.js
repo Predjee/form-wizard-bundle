@@ -1,7 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// A Turbo frame cannot follow a redirect to another site, such as a payment provider: the whole page goes there.
-// Only web addresses: a javascript: URL would run instead of navigate.
+// Its URL comes from the server, which only puts same-origin links in.
 export default class extends Controller {
   static values = { url: String }
 

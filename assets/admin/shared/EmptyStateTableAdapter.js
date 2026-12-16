@@ -10,9 +10,8 @@ const h = React.createElement;
 const table = () => listAdapterRegistry.get('table');
 
 /**
- * Sulu's table, with what is missing and the next step in place of the bare placeholder when the list is empty. The
- * view names both in its adapter options: `empty` and `add` (admin translation keys); `add` only for who may add, and
- * `allClear` for a list where empty is good news.
+ * The view names both in its adapter options: `empty` and `add` (admin translation keys); `add` only for who may add,
+ * and `allClear` for a list where empty is good news.
  */
 function EmptyStateTableAdapter(props) {
   const { adapterOptions, data, loading, onItemAdd } = props;

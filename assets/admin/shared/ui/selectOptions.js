@@ -2,10 +2,6 @@
 
 const PLACEHOLDER_KEY = '';
 
-/**
- * The options of a select, flat and keyed by position: `items` are options (`{value, label, disabled?}`) and groups
- * (`{label, options}`), in the order they are shown.
- */
 export function selectEntries(items) {
   const entries = [];
   const sections = (items ?? []).map((item) => {
@@ -30,14 +26,12 @@ export function selectEntries(items) {
   return { entries, sections };
 }
 
-/** Key of the option holding `value`, or the placeholder's when none does. */
 export function keyOfValue(entries, value) {
   return entries.find((entry) => Object.is(entry.value, value))?.key
     ?? entries.find((entry) => value !== undefined && value !== null && String(entry.value) === String(value))?.key
     ?? PLACEHOLDER_KEY;
 }
 
-/** Value of the chosen option; undefined for the placeholder. */
 export function valueOfKey(entries, key) {
   return entries.find((entry) => entry.key === key)?.value;
 }

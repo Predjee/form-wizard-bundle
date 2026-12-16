@@ -49,7 +49,6 @@ const extensionOf = (sectionKey) => settingsSectionRegistry.get(sectionKey);
 
 const evaluate = (expression, data) => jexl.evalSync(expression, data);
 
-/** Route attributes named by a `routerAttributesTo…` option, as Sulu's form view reads them. */
 function routerAttributeOptions(mapping, attributes) {
   const options = {};
   Object.entries(toJS(mapping) ?? {}).forEach(([key, name]) => {
@@ -74,12 +73,10 @@ function scrollParent(element) {
 }
 
 /**
- * A settings screen of Yiggle Hive as one document with an index. Sulu keeps the data: the resource store
- * of the surrounding tabs, its form store for changes, validation and saving. This view draws the sections from the
- * settings schema and owns the save flow. Route options: `formKey` (the screen), `resourceKey` and `toolbarActions`
- * as on Sulu's form view: `sulu_admin.save` turns on saving, any other action comes from Sulu's form toolbar action
- * registry. Without `sulu_admin.save` the document is read-only. An add view names its `editView`, opened with the
- * new id after the first save.
+ * Sulu keeps the data: the resource store of the surrounding tabs, and its form store for changes, validation and
+ * saving; this view draws the sections from the settings schema and owns the save flow. `toolbarActions` work as on
+ * Sulu's form view: `sulu_admin.save` turns on saving, without it the document is read-only. An add view names its
+ * `editView`, opened with the new id after the first save.
  */
 class SettingsDocument extends React.Component {
   constructor(props) {
@@ -180,7 +177,6 @@ class SettingsDocument extends React.Component {
     );
   }
 
-  /** The overview's *Change* asked for a section: jump there once the document is drawn. */
   jumpToRequestedSection() {
     if (this.jumped || !this.schema || this.formStore.loading) {
       return;

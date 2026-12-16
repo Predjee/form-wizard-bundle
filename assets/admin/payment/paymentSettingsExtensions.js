@@ -1,22 +1,19 @@
-// The *Payment* tab in the browser: summary formulas that say the same sentences as the commerce sections'
-// summary() in PHP, and *Needs attention* where PaymentWarnings warns: online payment without a way of paying that is
-// ready, or customers whose tax needs a field the form does not have. A tax number only counts where the seller's tax
-// regime lets it change the tax on something the form sells. Free of React and Sulu so node tests cover it.
+// Summary formulas that say the same sentences as the commerce sections' summary() in PHP, and *Needs attention* where
+// PaymentWarnings warns. A tax number only counts where the seller's tax regime lets it change the tax on something the
+// form sells. Free of React and Sulu so node tests cover it.
 
-/** FormCharges::costsMoney() while typing: prices on the questions, or the fixed amount as it is typed. */
+/** FormCharges::costsMoney() while typing. */
 export const costsMoney = (data) => data.pricedFields === true || Number(data.fixedAmount) > 0;
 
-/** FormCharges::collectsOnline(). */
 export const paysOnline = (data) => costsMoney(data) && data.paymentMode === 'online';
 const BUSINESSES = ['businesses', 'consumers_and_businesses'];
 
-/** TaxQuoter::taxIdChangesTax() for what the form sells, as CustomerTaxSection reads it for the seller's regime. */
+/** As CustomerTaxSection reads it for the seller's regime. */
 export const taxIdChangesTax = (data) => data.taxIdChangesTax === true;
 
-/** Who buys and where only matter, and only show, while the seller charges tax. */
+/** They only matter, and only show, while the seller charges tax. */
 const asksCustomers = (data) => costsMoney(data) && data.sellerChargesTax === true;
 
-/** The values a single select offers, from the field's choices in the settings schema. */
 export function choiceValues(section, fieldName) {
   const field = (section?.fields ?? []).find((candidate) => candidate.name === fieldName);
   const values = field?.options?.values;
@@ -24,7 +21,7 @@ export function choiceValues(section, fieldName) {
   return Array.isArray(values) ? values.map((entry) => (entry !== null && typeof entry === 'object' ? entry.name : entry)) : [];
 }
 
-/** Payment is on, but the chosen provider is missing or not among the ones that are ready. */
+/** The chosen provider is missing or not among the ones that are ready. */
 export function lacksProvider(data, section) {
   if (!paysOnline(data)) {
     return false;
@@ -34,7 +31,7 @@ export function lacksProvider(data, section) {
   return provider === '' || !choiceValues(section, 'paymentProvider').includes(provider);
 }
 
-/** Roles the answers to *Who buys?* and *Where are your customers?* need and no top-level question has. */
+/** Needed by the answers and missing as a top-level question. */
 export function missingRoles(data) {
   const needed = [];
   if (BUSINESSES.includes(data.buyers) && taxIdChangesTax(data)) {
@@ -59,14 +56,13 @@ export const customersSummary = (data) => (data.sellerChargesTax === true ? {
   },
 } : null);
 
-/** What the EU VAT regime decides for a customer outside the EU, by what is sold (EuVatRules::outsideEu()). */
+/** Mirrors EuVatRules::outsideEu(). */
 const EU_VAT_OUTSIDE_EU = {
   goods_sent: 'yiggle_hive.commerce.customers.abroad_eu_vat_export',
   digital: 'yiggle_hive.commerce.customers.abroad_eu_vat_registration',
   virtual_event: 'yiggle_hive.commerce.customers.abroad_eu_vat_seller_vat',
 };
 
-/** The note beside *Where are your customers?* for customers abroad under the seller's tax regime. */
 function abroadNote(data) {
   if (data.taxRegime === 'own_rates') {
     return 'yiggle_hive.commerce.customers.abroad_own_rates';
@@ -81,8 +77,8 @@ function abroadNote(data) {
 }
 
 /**
- * Selling to businesses where their tax number cannot change the tax: say it only goes on the invoice.
- * Selling abroad: say what the seller's tax regime charges customers outside their reach.
+ * To businesses whose tax number cannot change the tax: it only goes on the invoice. Abroad: what the seller's regime
+ * charges customers outside its reach.
  */
 export function customersNotes(data) {
   if (!asksCustomers(data)) {

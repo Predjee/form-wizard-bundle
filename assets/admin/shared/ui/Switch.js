@@ -4,8 +4,8 @@ import { ensureUiStyles } from './uiStyles';
 const h = React.createElement;
 
 /**
- * An on/off setting as a WAI-ARIA switch. The label is a separate element, named by `labelId`, so the text can carry
- * help below it; clicking the label toggles too.
+ * The label is a separate element, named by `labelId`, so the text can carry help below it; clicking the label toggles
+ * too.
  */
 export default function Switch({ id, checked, disabled = false, labelId, describedBy, onChange }) {
   ensureUiStyles();

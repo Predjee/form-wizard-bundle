@@ -1,4 +1,4 @@
-// One stroke icon set on a 24 px grid; every shape inherits the stroke from the surrounding svg.
+// Every shape inherits the stroke from the surrounding svg.
 export const ICONS = {
   search: [['circle', { cx: 11, cy: 11, r: 7 }], ['path', { d: 'm20 20-3.5-3.5' }]],
   filter: [['path', { d: 'M4 6h16M7 12h10M10 18h4' }]],

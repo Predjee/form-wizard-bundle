@@ -22,7 +22,7 @@ const styles = {
   value: { minWidth: 160 },
 };
 
-// Long labels (e.g. a full question) would stretch the dropdown beyond the screen.
+// Long labels, such as a full question, would stretch the dropdown beyond the screen.
 const short = (label) => (label.length > 70 ? `${label.slice(0, 69)}…` : label);
 
 const emptyFilter = () => ({ key: null, operator: null, value: null });
@@ -42,7 +42,7 @@ function TextField({ id, label, type, value, invalid = false, error = null, onCh
     error ? h('p', { id: `${id}-error`, style: styles.error }, error) : null);
 }
 
-// Same value kinds as the rule builder: options and yes/no become a choice, the rest a text, number or date input.
+// The same value kinds rule as the builder.
 function ValueInput({ id, field, filter, onChange }) {
   const input = VALUE_INPUT[filter.operator];
   if (!field || !input) {

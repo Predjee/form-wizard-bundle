@@ -1,12 +1,12 @@
-// The form *Settings* tab in the browser: summary formulas that say the same sentences as the sections'
-// FormSettingsSummaryInterface in PHP, and consequence notes. Free of React and Sulu so node tests cover it.
+// Summary formulas say the same sentences as FormSettingsSummaryInterface in PHP. Free of React and Sulu so node tests
+// cover them.
 
 const isEmptyLink = (link) => link === null || typeof link !== 'object'
   || Object.values(link).every((value) => value === null || value === undefined || value === '');
 
 const PRIVACY = 'form.privacy';
 
-/** Months a retention choice keeps answers; `0` is forever, `null` when the site default is not known. */
+/** `0` is forever, `null` when the site default is not known. */
 export function retentionMonths(choice, siteMonths) {
   if (choice === null || choice === undefined || choice === '' || choice === 'default') {
     return Number.isInteger(siteMonths) ? siteMonths : null;
@@ -16,7 +16,10 @@ export function retentionMonths(choice, siteMonths) {
   return Number.isInteger(months) ? months : null;
 }
 
-/** FormAfterSendingSection::summary(). The link only counts while the redirect switch is on; saving drops it otherwise. */
+/**
+ * Mirrors FormAfterSendingSection::summary(). The link only counts while the redirect switch is on; saving drops it
+ * otherwise.
+ */
 export function afterSendingSummary(data) {
   return {
     key: 'yiggle_hive.form.settings.after_sending.summary',
@@ -27,7 +30,7 @@ export function afterSendingSummary(data) {
   };
 }
 
-/** FormPrivacySection::summary(); the site's default period comes from the server's sentence. */
+/** Mirrors FormPrivacySection::summary(); the site's default period comes from the server's sentence. */
 export function privacySummary(data, server) {
   const siteMonths = server?.parameters?.siteMonths;
   const months = retentionMonths(data.retentionMonths, siteMonths);
@@ -46,7 +49,7 @@ export function privacySummary(data, server) {
   };
 }
 
-/** FormAdvancedSection::summary(). */
+/** Mirrors FormAdvancedSection::summary(). */
 export function advancedSummary(data) {
   const label = typeof data.submitLabel === 'string' ? data.submitLabel.trim() : '';
 
@@ -83,7 +86,7 @@ export function privacyNotes(data) {
   return { retentionMonths: { tone: 'attention', key: 'yiggle_hive.form.settings.privacy.never_delete' } };
 }
 
-/** `{ taken, max }` for the places line under the maximum: the typed maximum, otherwise none to show. */
+/** The typed maximum, otherwise none to show. */
 export function placesLine(taken, max) {
   const limit = typeof max === 'string' && max.trim() !== '' ? Number(max) : max;
   if (!Number.isInteger(taken) || !Number.isInteger(limit) || limit < 1) {

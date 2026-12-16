@@ -1,5 +1,5 @@
-// Field operations of the visual form builder. Plain functions without React or Sulu, so node tests
-// cover them. A field that is moved keeps its object, so its uuid, name and unknown keys survive a save.
+// Plain functions without React or Sulu, so node tests cover them. A moved field keeps its object, so its uuid, name
+// and unknown keys survive a save.
 
 import { fieldsOf } from './builderState.js';
 import { nameFromLabel } from './fieldNames.js';
@@ -19,26 +19,18 @@ const MAIL_TEXTS = {
   payment_refunded: ['refundedMailSubject', 'refundedMailText'],
 };
 
-/**
- * The settings of the Email tab that can use a field; the builder reads them to warn before a delete or move.
- */
+/** The builder reads them to warn before a delete or move. */
 export const MAIL_SETTING_KEYS = [...Object.values(MAIL_TEXTS).flat(), 'receivers', 'customerTextBlocks', 'customerEmailToField'];
 
 export function fieldAt(steps, at) {
   return fieldsOf(steps?.[at?.step])[at?.field] ?? null;
 }
 
-/**
- * A name that no other field of the form uses: mail variables and prefill links address fields by name. `base`
- * is made safe for the server's name rules; a taken name gets `_2`, `_3`, ….
- */
+/** Mail variables and prefill links address fields by name. A taken name gets `_2`, `_3`, …. */
 export function uniqueFieldName(steps, base) {
   return uniqueName(new Set(steps.flatMap((step) => fieldsOf(step).map(nameOf))), base);
 }
 
-/**
- * `base` made safe for the server's name rules, with `_2`, `_3`, … added while it is in `taken`.
- */
 export function uniqueName(taken, base) {
   const stem = (textOf(base).replace(NAME_UNSAFE, '_').replace(/^[-_]+|[-_]+$/g, '') || 'field')
     .slice(0, NAME_MAX_LENGTH - NAME_SUFFIX_ROOM);
@@ -54,9 +46,6 @@ export function uniqueName(taken, base) {
   return `${stem}_${number}`;
 }
 
-/**
- * Adds a field of `type` below the selected field, or at the end of the selected step, and selects it.
- */
 export function addField(state, type, label, newId) {
   const step = state.steps[state.selectedStep];
   if (!step || textOf(type) === '') {
@@ -74,10 +63,7 @@ export function addField(state, type, label, newId) {
   };
 }
 
-/**
- * A field can go to its own step or to a step without a field of the same name, because the stored answers of a
- * step are keyed by field name.
- */
+/** The stored answers of a step are keyed by field name. */
 export function canMoveField(steps, from, toStep) {
   const field = fieldAt(steps, from);
   if (!field || !steps[toStep]) {
@@ -87,10 +73,7 @@ export function canMoveField(steps, from, toStep) {
   return toStep === from.step || !fieldsOf(steps[toStep]).some((other) => nameOf(other) !== '' && nameOf(other) === nameOf(field));
 }
 
-/**
- * Moves a field to position `to.field` of step `to.step` (the end without `to.field`) and selects it. Rules in the
- * steps that use the field follow it to its new step.
- */
+/** Rules in the steps that use the field follow it to its new step. */
 export function moveField(state, from, to) {
   if (!canMoveField(state.steps, from, to.step)) {
     return state;
@@ -113,10 +96,7 @@ export function moveField(state, from, to) {
   return { ...state, steps, selectedStep: to.step, selectedField: position };
 }
 
-/**
- * Copies a field of the selected step below it with a new uuid and a unique name; its rules are copied too. The
- * prefill name is left out, because one link name fills one field.
- */
+/** Its rules are copied too. The prefill name is left out, because one link name fills one field. */
 export function duplicateField(state, index, newId) {
   const step = state.steps[state.selectedStep];
   const field = fieldsOf(step)[index];
@@ -135,14 +115,8 @@ export function duplicateField(state, index, newId) {
   };
 }
 
-/**
- * Changes one setting of a field of the selected step. Every other key keeps its value and order; the uuid and
- * the type never change here, because stored answers depend on them.
- */
-/**
- * Sets `key` of the field at `index` in the selected step. With `followLabel` a new label also renames a field
- * whose name was still the one made from its label.
- */
+/** The uuid and the type never change here, because stored answers depend on them. */
+/** With `followLabel` a new label also renames a field whose name was still the one made from its label. */
 export function updateField(state, index, key, value, followLabel = false) {
   const step = state.steps[state.selectedStep];
   const field = fieldsOf(step)[index];
@@ -177,10 +151,6 @@ export function removeField(state, index) {
   };
 }
 
-/**
- * What deleting a field affects: the parts of the form whose rules use it, the mails that use it (keys of
- * MAIL_TEXTS) and its prefill name.
- */
 export function fieldDeleteImpact(steps, at, mail = null) {
   const field = fieldAt(steps, at);
   const reference = { step: steps[at.step]?.id, name: nameOf(field) };
@@ -196,8 +166,8 @@ export function fieldDeleteImpact(steps, at, mail = null) {
 }
 
 /**
- * What to warn about after a field moved to `at`: parts whose rules use the field but now come before it, fields
- * the field's own rules use that now come after it, and whether mail rules still point to its old step.
+ * Parts whose rules use the field but now come before it, fields its own rules use that now come after it, and mail
+ * rules that still point to its old step.
  */
 export function moveWarnings(steps, at, mail = null, fromStepId = null) {
   const field = fieldAt(steps, at);
@@ -258,8 +228,7 @@ function mapField(field, map) {
   return update(withOptions, 'rowFields', mapList(field?.rowFields, (rowField) => mapField(rowField, map)));
 }
 
-// Every place that holds rules, with the position and label of the step or field it belongs to. Option and row
-// rules belong to their field.
+// Option and row rules belong to their field.
 function* conditionOwners(steps) {
   for (const [stepIndex, step] of steps.entries()) {
     yield { conditions: step?.conditions, step: stepIndex, field: null, label: textOf(step?.title) || String(stepIndex + 1) };

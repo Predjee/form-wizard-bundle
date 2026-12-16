@@ -9,7 +9,7 @@ const styles = {
   help: { margin: `0 0 ${space.m}px`, color: color.muted, fontSize: fontSize.small },
 };
 
-/** Heading of a settings section; `id` labels the surrounding section, `help` is its one line of help text. */
+/** `id` labels the surrounding section. */
 export default function SectionHeader({ id, title, help }) {
   if (!help) {
     return h('h4', { id, style: styles.heading }, title);

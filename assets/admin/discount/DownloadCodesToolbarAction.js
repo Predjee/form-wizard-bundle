@@ -4,7 +4,7 @@ import { translate } from 'sulu-admin-bundle/utils';
 import { action, extendObservable } from 'mobx';
 import { parseFilenameFromContentDisposition, triggerBrowserDownload } from '../shared/download';
 
-// "Download codes" on a series of discount codes: the codes as a spreadsheet, for a mail merge.
+// For a mail merge.
 export default class DownloadCodesToolbarAction extends AbstractFormToolbarAction {
   constructor(...args) {
     super(...args);

@@ -8,7 +8,6 @@ const h = React.createElement;
 
 const CONFIRM_MS = 2000;
 
-/** A short code people read out or paste, such as a reference, with a button that copies it. */
 export default function CopyChip({ text }) {
   ensureUiStyles();
   const [copied, setCopied] = useState(false);

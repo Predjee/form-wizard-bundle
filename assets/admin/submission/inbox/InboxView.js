@@ -44,10 +44,7 @@ const SEARCH_ID = 'hive-inbox-search';
 
 const notify = (type, text) => snackbarStore.add({ type, text }, 6000);
 
-/**
- * The people who filled in one form: a list on the left, the selected person on the right. The selection
- * lives in the URL, so Back, a reload and a shared link open the same person.
- */
+/** The selection lives in the URL, so Back, a reload and a shared link open the same person. */
 class InboxView extends React.Component {
   listRef = React.createRef();
 
@@ -155,7 +152,7 @@ class InboxView extends React.Component {
       .catch(() => request === this.request && this.set({ loading: false, failed: true }));
   }
 
-  // Redirect, not navigate: moving through people must not fill the Back button with every step.
+  // Moving through people must not fill the Back button with every step.
   select(id) {
     this.commitSelection.cancel();
     this.set({ highlighted: null });
@@ -163,7 +160,7 @@ class InboxView extends React.Component {
     this.router.redirect(this.router.route.name, id === null ? attributes : { ...attributes, submission: id });
   }
 
-  // Arrow keys highlight at once; the URL and the pane follow after the debounce.
+  // The URL and the pane follow after a debounce.
   get activeId() {
     return this.highlighted ?? this.selectedId;
   }
@@ -190,7 +187,7 @@ class InboxView extends React.Component {
     this.searchLater();
   };
 
-  // The last token gone, focus goes back to the search the tokens sit under.
+  // When the last token is gone, focus goes back to the search the tokens sit under.
   handleRemoveToken = (id) => {
     const filters = withoutToken(this.filters, id);
     this.handleFilters(filters);
@@ -235,8 +232,7 @@ class InboxView extends React.Component {
     }
   };
 
-  // An action changed one person: their row is replaced in place and only the chip counts reload, so the selection
-  // and the loaded pages stay.
+  // Their row is replaced in place, so the selection and the loaded pages stay.
   handleChanged = (row) => {
     this.set({ rows: replaceRow(this.rows, row) });
     loadList(this.formId, listQuery({ page: 1, limit: 1, chip: this.chip, search: this.search.trim(), filters: this.filterQuery }))
@@ -339,7 +335,7 @@ class InboxView extends React.Component {
       }, t('empty.show_all')));
   }
 
-  // What gets the first answers in: putting the form online, placing it on a page, or sharing the page it is on.
+  // The second answer of the same request is ignored: a pill applies at once, typed dates follow after a pause.
   nextStep() {
     if (!this.published) {
       return t('empty.draft');
@@ -417,7 +413,7 @@ class InboxView extends React.Component {
   }
 
   get showPane() {
-    // Without anyone in the list there is nobody to pick, so no empty pane next to the empty state.
+    // Narrow screens show the list or the pane, not both.
     return this.narrow ? this.selectedId !== null : this.selectedId !== null || this.rows.length > 0;
   }
 

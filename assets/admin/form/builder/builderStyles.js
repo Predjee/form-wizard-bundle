@@ -13,8 +13,7 @@ export const CATEGORY_TONES = {
 
 const lift = `transform ${motion.duration} ${motion.ease}, box-shadow ${motion.duration} ease, background-color ${motion.duration} ease, border-color ${motion.duration} ease`;
 
-// The route of steps, field cards, the add targets, the palette and the panels of the builder: what inline styles
-// cannot express. The host admin may reset outlines on native controls, so focus is drawn here.
+// What inline styles cannot express. The host admin may reset outlines on native controls, so focus is drawn here.
 const BUILDER_CSS = `
 .hive-steps-builder { min-width: 0; max-width: 100%; color: ${color.ink}; white-space: normal; font-family: ${font.family}; font-size: 14px; line-height: 1.45; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
 .hive-steps-builder button:focus-visible, .hive-steps-builder select:focus-visible { outline: ${focusRing.outline}; outline-offset: ${focusRing.offset}; box-shadow: ${focusRing.halo}; }
@@ -114,7 +113,6 @@ const BUILDER_CSS = `
 .hive-settings__type-hint { color: ${color.muted}; font-size: ${fontSize.small}px; }
 .hive-settings__group { margin: 0 0 ${space.s}px; padding: ${space.l}px 0 0; border-top: 1px solid ${color.line}; }
 .hive-settings .yh-note { margin: 0 0 ${space.l}px; }
-
 
 @container hive-builder (max-width: 879px) {
   .hive-builder-body { grid-template-columns: minmax(0, 1fr); }

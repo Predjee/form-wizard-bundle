@@ -1,15 +1,14 @@
-// Variables an editor can insert into mail subjects and texts; rendered by MailTemplateRenderer.
+// Rendered by MailTemplateRenderer.
 
 const CORE_GENERAL_VARIABLES = ['reference', 'date', 'form'];
 
-// The general variables the form offers (its `mailVariables`, which the money contexts extend); the core ones without.
+// The money contexts extend the form's `mailVariables`.
 export const generalVariables = (names) =>
   Array.isArray(names) && names.every((name) => typeof name === 'string') ? [...names] : [...CORE_GENERAL_VARIABLES];
 
 let fieldTypes = {};
 
-// Set from the admin config (yiggle_hive_notification.fieldTypes): per field type whether it takes answers and repeats
-// row fields, so a type of a host package takes part like a bundle type.
+// So a type of a host package takes part like a bundle type.
 export const setFieldTypes = (types) => {
   fieldTypes = types && typeof types === 'object' ? { ...types } : {};
 };
@@ -23,7 +22,7 @@ export const token = (name) => `{{${name}}}`;
 
 const named = (field) => field && typeof field.name === 'string' && field.name.trim() !== '' && takesAnswers(field.type);
 
-// {{#group}} … {{/group}} repeats its content once per row; inside it {{nr}} and the row fields are available.
+// Inside it {{nr}} and the row fields are available.
 export const loopBlock = (name, rowFields) => [
   `{{#${name}}}`,
   `{{nr}}. ${rowFields.map((field) => token(field.name)).join(' ')}`,
@@ -50,8 +49,7 @@ function groupVariables(field, prefix, labels, blocks) {
   return variables;
 }
 
-// labels.general names the general variables to offer, in order. blocks: offer repeat blocks and row fields (texts);
-// subjects are one line, so they only get the summaries.
+// Subjects are one line, so they only get the summaries; texts also get repeat blocks and row fields.
 export function mailVariables(steps, labels, blocks = false) {
   const fields = (Array.isArray(steps) ? steps : []).flatMap((step, index) =>
     (Array.isArray(step?.fields) ? step.fields : []).filter(named).flatMap((field) => {
@@ -72,7 +70,7 @@ export function mailVariables(steps, labels, blocks = false) {
 
 const STEP_SEPARATOR = ' · ';
 
-// The picker's sections: general data first, then one per step, each label without its step.
+// General data first, then one per step.
 export function groupedVariables(variables, generalTitle) {
   const groups = new Map();
   variables.forEach((variable) => {
@@ -93,11 +91,11 @@ export function insertAt(value, insertion, start, end) {
   return { value: text.slice(0, from) + insertion + text.slice(to), cursor: from + insertion.length };
 }
 
-// Simple variables ({{name}}, {{name.count}}, {{name|fallback}}); repeat block markers ({{#…}}, {{/…}}) stay text.
+// Repeat block markers ({{#…}}, {{/…}}) stay text.
 const SIMPLE_TOKEN = /\{\{\s*([A-Za-z0-9_.-]+(?:\|[^{}<>]*)?)\s*\}\}/g;
 const CHIP = /<span data-hive-variable="[^"]*">[^<]*<\/span>/g;
 
-// A stored text may hold bare tokens, saved without chips; wrap them so the editor shows them as chips.
+// A stored text may hold bare tokens saved without chips.
 export function wrapTokens(html) {
   const value = String(html ?? '');
   const chips = [];

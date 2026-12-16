@@ -5,7 +5,6 @@ import { rowBadge } from './inboxState';
 
 const h = React.createElement;
 
-/** The one badge of a person, the same in the list and in the pane. */
 export default function RowBadge({ row, followUp }) {
   const badge = rowBadge(row, followUp);
   if (badge === null) {

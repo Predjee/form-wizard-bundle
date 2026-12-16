@@ -1,4 +1,4 @@
-// The decisions behind the base components, kept free of React so they can be tested on their own.
+// Free of React so they can be tested on their own.
 
 export const BUTTON_VARIANTS = ['primary', 'accent', 'secondary', 'ghost'];
 
@@ -12,7 +12,7 @@ export function buttonClassName({ variant = 'secondary', small = false, iconOnly
 
 const COUNT_CAP = 999;
 
-/** The number in a count bubble, or null when there is nothing to count. */
+/** Null when there is nothing to count. */
 export function countText(count) {
   if (!Number.isInteger(count) || count < 0) {
     return null;
@@ -21,7 +21,7 @@ export function countText(count) {
   return count > COUNT_CAP ? `${COUNT_CAP}+` : String(count);
 }
 
-/** Initials of the first and last word, so "Jan de Vries" reads "JV" and an e-mail address its first letter. */
+/** "Jan de Vries" reads "JV", an e-mail address its first letter. */
 export function initialsOf(name) {
   const words = String(name ?? '').trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) {
@@ -44,7 +44,7 @@ export function colorIndexOf(key, count) {
   return hash % count;
 }
 
-/** Index of the filter that takes focus after one is removed: the next one, or the new last one. */
+/** The next one, or the new last one. */
 export function focusAfterRemoval(removedIndex, remaining) {
   if (remaining === 0) {
     return null;
@@ -53,14 +53,13 @@ export function focusAfterRemoval(removedIndex, remaining) {
   return Math.min(removedIndex, remaining - 1);
 }
 
-/** Whether a pointer press landed outside every given element, so a popover closes. */
 export function isOutside(target, elements) {
   return !elements.some((element) => element && element.contains(target));
 }
 
 const MENU_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
 
-/** The menu item an arrow, Home or End key moves to, wrapping at the ends; null for any other key. */
+/** Wraps at the ends; null for any other key. */
 export function menuFocusIndex(key, current, count) {
   if (!MENU_KEYS.includes(key) || count === 0) {
     return null;

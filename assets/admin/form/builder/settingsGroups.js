@@ -1,5 +1,5 @@
-// Settings panel of the visual form builder. The panel renders the field type's own Sulu form metadata,
-// so custom field types are editable without builder code; this module only picks and groups its entries.
+// It renders the field type's own Sulu form metadata, so custom field types are editable without builder code; this
+// module only picks and groups the entries.
 
 export const SETTINGS_GROUPS = ['general', 'options', 'visibility', 'mail', 'advanced'];
 
@@ -14,21 +14,16 @@ const GROUPED_KEYS = {
 // Prices excluding tax are for business sales: a form that sells to consumers only keeps the switch out of the way.
 const NET_PRICES_KEY = 'pricesExcludeTax';
 
-// `type` is never offered: changing it would invalidate stored answers. `name` is not rendered by Sulu: the builder
-// shows its own setting for it under *Advanced*. A group's row fields are edited on the
-// canvas, inside the group's card.
+// `type` is never offered: changing it would invalidate stored answers. Sulu does not render `name`: the builder shows
+// its own setting under *Advanced*. A group's row fields are edited on the canvas.
 const HIDDEN_KEYS = ['id', 'type', 'name', 'rowFields'];
 
 const FULL_WIDTH = 12;
 
-/** Field types of the panel: a checkbox shows as a switch, an amount with the form's currency. */
 export const SWITCH_SETTING = 'hive_switch';
 export const MONEY_SETTING = 'hive_money';
 
-/**
- * The Sulu form metadata of a field type from the steps field's `types`, or `null` for a type that is not
- * registered (its settings are then kept as they are).
- */
+/** `null` for a type that is not registered; its settings are then kept as they are. */
 export function fieldTypeSchema(types, type) {
   const form = types?.step?.form?.fields?.types?.[type]?.form;
 
@@ -36,10 +31,9 @@ export function fieldTypeSchema(types, type) {
 }
 
 /**
- * The entries of a field type's form, grouped for the panel. Every entry spans the full width of the narrow
- * panel, checkboxes become switches and amounts get the form's `currency` and the admin `locale`; empty groups are
- * left out. `name` marks the group that shows the builder's own name setting. Unless the form `sellsToBusinesses`,
- * the switch for prices excluding tax goes under *Advanced*.
+ * Every entry spans the full width of the narrow panel; empty groups are left out. `name` marks the group that shows
+ * the builder's own name setting. Unless the form `sellsToBusinesses`, the switch for prices excluding tax goes under
+ * *Advanced*.
  */
 export function settingsGroups(schema, { currency, locale, sellsToBusinesses = false } = {}) {
   const shown = (entry) => panelEntry(entry, { currency, locale });

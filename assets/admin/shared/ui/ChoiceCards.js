@@ -6,8 +6,7 @@ import { ensureUiStyles } from './uiStyles';
 const h = React.createElement;
 
 /**
- * A few choices with consequences, side by side as cards, each with an icon and a line of explanation. Native radio
- * buttons, so arrow keys move between them.
+ * Native radio buttons, so arrow keys move between them.
  *
  * @param {{name: string, legend: string, value: *, choices: Array<{value: *, label: string, help?: string, icon?: string}>}} props
  */

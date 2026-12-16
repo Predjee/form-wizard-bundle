@@ -33,10 +33,7 @@ const truncate = (label) => (label.length > LABEL_LENGTH ? `${label.slice(0, LAB
 const issueLine = (text, extra = {}) =>
   h('p', { className: 'hive-condition__issue', ...extra }, h(Icon, { name: 'alert', size: 16 }), h('span', null, text));
 
-/**
- * A visibility rule as sentences of pill-shaped selects: "Show if [Distance] [is one of] [10 km] [15 km]". Only
- * earlier fields, the operators of their type and their own values are offered.
- */
+/** Only earlier fields, the operators of their type and their own values are offered. */
 class ConditionBuilder extends React.Component {
   get conditions() {
     const value = toJS(this.props.value);

@@ -1,5 +1,5 @@
-// Dialogs a pane action can open instead of posting at once, registered by the context that owns them, so
-// the inbox needs to know nothing about refunds. A dialog gets `{ endpoint, onClose, onDone(message) }`.
+// Registered by the context that owns them, so the inbox needs to know nothing about refunds. A dialog gets `{
+// endpoint, onClose, onDone(message) }`.
 
 const dialogs = new Map();
 

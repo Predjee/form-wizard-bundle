@@ -4,7 +4,7 @@ import { ensureUiStyles } from './uiStyles';
 
 const h = React.createElement;
 
-/** An on/off setting on a sunk row: its label, then the switch; clicking the label toggles too. */
+/** Clicking the label toggles too. */
 export default function SwitchRow({ id, label, checked, disabled = false, describedBy, onChange }) {
   ensureUiStyles();
   const labelId = `${id}-label`;

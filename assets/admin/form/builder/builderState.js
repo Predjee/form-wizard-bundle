@@ -1,6 +1,5 @@
-// State of the visual form builder. Plain functions without React or Sulu, so node tests cover them.
-// The state holds the `steps` value as loaded: steps and fields are the original objects, never rebuilt, so
-// keys the builder does not know survive a save unchanged.
+// Plain functions without React or Sulu, so node tests cover them. Steps and fields are the original objects, never
+// rebuilt, so keys the builder does not know survive a save unchanged.
 
 const DEFAULT_FIELD_ICON = 'su-pen';
 
@@ -20,9 +19,6 @@ export function selectStep(state, index) {
   return index === state.selectedStep ? state : { ...state, selectedStep: index, selectedField: null, selectedRow: null };
 }
 
-/**
- * Selects a field of the selected step by position; `null` selects none.
- */
 export function selectField(state, index) {
   const valid = index === null || (Number.isInteger(index) && index >= 0 && index < fieldsOf(selectedStep(state)).length);
 
@@ -33,9 +29,6 @@ export function selectField(state, index) {
   return { ...state, selectedField: index, selectedRow: null };
 }
 
-/**
- * Selects a row field of the selected repeatable group field by position; `null` selects none.
- */
 export function selectRow(state, index) {
   const rowCount = rowFieldsOf(fieldsOf(selectedStep(state))[state.selectedField]).length;
   const valid = index === null || (Number.isInteger(index) && index >= 0 && index < rowCount);
@@ -49,9 +42,7 @@ export function selectedStep(state) {
 
 const EDITABLE_STEP_KEYS = ['title', 'stepInstruction', 'conditions'];
 
-/**
- * Inserts an empty step after the selected one and selects it. `newId` is injected so tests stay deterministic.
- */
+/** `newId` is injected so tests stay deterministic. */
 export function addStep(state, newId) {
   const position = state.steps.length === 0 ? 0 : state.selectedStep + 1;
   const step = { id: newId, type: 'step', title: '', stepInstruction: '', fields: [] };
@@ -59,9 +50,7 @@ export function addStep(state, newId) {
   return { ...state, steps: [...state.steps.slice(0, position), step, ...state.steps.slice(position)], selectedStep: position, selectedField: null };
 }
 
-/**
- * Changes the title, instruction or conditions of one step; every other key, including the uuid, stays as it is.
- */
+/** Every other key, including the uuid, stays as it is. */
 export function updateStep(state, index, key, value) {
   const step = state.steps[index];
   if (!step || !EDITABLE_STEP_KEYS.includes(key)) {
@@ -71,9 +60,6 @@ export function updateStep(state, index, key, value) {
   return { ...state, steps: state.steps.map((current, position) => (position === index ? { ...step, [key]: value } : current)) };
 }
 
-/**
- * Moves a step to another position; the selection stays on the step that was selected.
- */
 export function moveStep(state, from, to) {
   const count = state.steps.length;
   if (![from, to].every((index) => Number.isInteger(index) && index >= 0 && index < count) || from === to) {
@@ -92,9 +78,7 @@ export function canRemoveStep(state) {
   return state.steps.length > 1;
 }
 
-/**
- * Removes a step; a form keeps at least one step (`minOccurs` 1).
- */
+/** A form keeps at least one step (`minOccurs` 1). */
 export function removeStep(state, index) {
   if (!canRemoveStep(state) || !Number.isInteger(index) || index < 0 || index >= state.steps.length) {
     return state;
@@ -106,10 +90,6 @@ export function removeStep(state, index) {
   return { ...state, steps, selectedStep: selected, selectedField: index === state.selectedStep ? null : state.selectedField };
 }
 
-/**
- * What deleting a step affects: its number of fields and the labels of the steps, fields and row fields elsewhere
- * whose conditions use one of its fields.
- */
 export function stepDeleteImpact(steps, index) {
   const step = steps[index];
   const stepId = typeof step?.id === 'string' && step.id !== '' ? step.id : null;
@@ -167,9 +147,8 @@ const FALLBACK_CATEGORY = 'advanced';
 const PRESENTATION_TAG = 'hive_builder';
 
 /**
- * Every field type from Sulu's `types` metadata of the steps field (`types.step.form.fields.types`), with its title and the palette icon and category from the `hive_builder` tag. A type without the
- * tag, or with an unknown category, is listed under "advanced" with the default icon. A type is `offered` unless its tag
- * says otherwise: the palette leaves it out, while a field of that type already on the form keeps its title and icon.
+ * A type without the `hive_builder` tag, or with an unknown category, is listed under "advanced". A type is `offered`
+ * unless its tag says otherwise; a field of an unoffered type already on the form keeps its title and icon.
  */
 export function fieldTypeCatalog(types) {
   const fieldTypes = types?.step?.form?.fields?.types ?? {};
@@ -191,10 +170,7 @@ export function fieldTypeCatalog(types) {
   });
 }
 
-/**
- * Whether a field type adds to the price, from the `priced` attribute of its `hive_builder` tag. Row fields of a group
- * use the same field types, so the main catalog answers for them too.
- */
+/** Row fields of a group use the same field types, so the main catalog answers for them too. */
 export function isPricedType(types, key) {
   const type = types?.step?.form?.fields?.types?.[key];
   const tags = type?.tags && typeof type.tags === 'object' ? Array.from(type.tags) : [];
@@ -202,10 +178,7 @@ export function isPricedType(types, key) {
   return textOf(tags.find((candidate) => candidate?.name === PRESENTATION_TAG)?.attributes?.priced) === 'true';
 }
 
-/**
- * The palette: the offered field types grouped by category in a fixed order, sorted by title within a group, filtered
- * by a search on the title that ignores case and accents. Empty groups are left out.
- */
+/** The search on the title ignores case and accents; empty groups are left out. */
 export function paletteGroups(catalog, query = '') {
   const needle = searchable(query);
   const matches = catalog.filter((type) => type.offered !== false && (needle === '' || searchable(type.title).includes(needle)));
@@ -222,17 +195,12 @@ function searchable(value) {
   return textOf(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 
-/**
- * One row per field of a step, in stored order. `key` is stable for React: the uuid, or the position for a
- * field that has none yet.
- */
+/** `key` is stable for React: the uuid, or the position for a field that has none yet. */
 export function fieldRows(step, catalog) {
   return fieldItems(fieldsOf(step), catalog);
 }
 
-/**
- * One row per row field of a repeatable group, like `fieldRows`. Row fields have no uuid, so `key` is the position.
- */
+/** Row fields have no uuid, so `key` is the position. */
 export function rowFieldRows(field, catalog) {
   return fieldItems(rowFieldsOf(field), catalog);
 }

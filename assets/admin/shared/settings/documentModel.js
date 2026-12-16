@@ -1,12 +1,10 @@
-// Logic of the settings document, free of React and Sulu so node tests cover it. A schema comes from
-// /admin/api/hive/settings-schema/{screen}: sections in order, each with its fields.
+// Free of React and Sulu so node tests cover it. A schema comes from /admin/api/hive/settings-schema/{screen}.
 
-// Fields that show something and hold no value of their own.
 export const DISPLAY_TYPES = ['hive_view_link', 'hive_invoice_number_preview', 'hive_tax_rates'];
 
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
-/** Anchor id of a section, stable for the overview's *Change* links. */
+/** Stable for the overview's *Change* links. */
 export function sectionId(section, index) {
   const key = typeof section?.key === 'string' && section.key !== '' ? section.key : `part-${index}`;
 
@@ -17,7 +15,6 @@ export function valueNames(section) {
   return (section?.fields ?? []).filter((field) => !DISPLAY_TYPES.includes(field.type)).map((field) => field.name);
 }
 
-/** Ids of the sections with a value that differs from the saved data. */
 export function changedSections(sections, saved, current) {
   const changed = new Set();
   sections.forEach((section, index) => {
@@ -29,7 +26,7 @@ export function changedSections(sections, saved, current) {
   return changed;
 }
 
-/** Ids of the sections with a field that has an error, from Sulu's form store errors keyed by field name. */
+/** From Sulu's form store errors keyed by field name. */
 export function errorSections(sections, errors) {
   const failing = new Set();
   if (errors === null || typeof errors !== 'object') {
@@ -45,8 +42,8 @@ export function errorSections(sections, errors) {
 }
 
 /**
- * The client errors an editor sees: all of them after a save attempt, before that only those of fields they left,
- * so a new screen does not open full of complaints.
+ * All of them after a save attempt, before that only those of fields the editor left, so a new screen does not open
+ * full of complaints.
  */
 export function shownErrors(errors, { showAll = false, finished = [] } = {}) {
   if (errors === null || typeof errors !== 'object') {
@@ -57,7 +54,7 @@ export function shownErrors(errors, { showAll = false, finished = [] } = {}) {
   return Object.fromEntries(Object.entries(errors).filter(([name, error]) => error !== undefined && error !== null && (showAll || left.has(name))));
 }
 
-/** The field a rejected save is about: `property` names the payload key, possibly with a path behind it. */
+/** `property` names the payload key, possibly with a path behind it. */
 export function serverErrorTarget(sections, error) {
   const property = typeof error?.property === 'string' ? error.property.split(/[.[/]/)[0] : '';
   if (property === '') {
@@ -72,7 +69,6 @@ export function serverErrorTarget(sections, error) {
   return null;
 }
 
-/** The summary a section shows in the index, from the resource's `_summaries`. */
 export function summaryOf(summaries, section) {
   if (summaries === null || typeof summaries !== 'object') {
     return null;
@@ -89,7 +85,7 @@ export function summaryOf(summaries, section) {
 }
 
 /**
- * One entry per titled section: an error outweighs a change, a change outweighs needing attention.
+ * An error outweighs a change, a change outweighs needing attention.
  *
  * @param {{changed?: Set<string>, errors?: Set<string>, attention?: Set<string>, summaries?: object}} state
  */
@@ -108,8 +104,8 @@ export function indexEntries(sections, state = {}) {
 }
 
 /**
- * The section in view: the last one whose top passed the offset, or the last one when the page is scrolled to the
- * bottom, so a short last section can still become current.
+ * The last one whose top passed the offset, or the last one when the page is at the bottom, so a short last section can
+ * still become current.
  *
  * @param {Array<{id: string, top: number}>} tops
  */
@@ -134,10 +130,7 @@ export function isReadOnly(section, data) {
   return Array.isArray(data?._readOnly) && typeof section?.key === 'string' && data._readOnly.includes(section.key);
 }
 
-/**
- * Ids of the sections with fields of which none shows, such as the payment parts of a free form: the document and
- * its index leave them out.
- */
+/** Such as the payment parts of a free form: the document and its index leave them out. */
 export function emptySections(sections, data, evaluate) {
   const empty = new Set();
   sections.forEach((section, index) => {
@@ -150,7 +143,6 @@ export function emptySections(sections, data, evaluate) {
   return empty;
 }
 
-/** Whether a field shows, given an evaluator for Sulu's condition expressions. */
 export function isVisible(field, data, evaluate) {
   if (typeof field?.visibleCondition !== 'string' || field.visibleCondition === '') {
     return true;
@@ -162,7 +154,7 @@ export function isVisible(field, data, evaluate) {
   }
 }
 
-/** Schema options in the shape Sulu's field components read: `{name: {name, value}}`, lists of `{name, value, title}`. */
+/** `{name: {name, value}}`, lists of `{name, value, title}`. */
 export function toSchemaOptions(options) {
   const schemaOptions = {};
   Object.entries(options ?? {}).forEach(([name, value]) => {
@@ -198,8 +190,8 @@ const namedEntries = (field, suluEntry, option) => {
 };
 
 /**
- * The cards of a `display: cards` select: the settings schema's own values first, Sulu's form schema second. The
- * `cards` option adds each card's explanation (title) and icon (value).
+ * The settings schema's own values first, Sulu's form schema second. The `cards` option adds each card's explanation
+ * (title) and icon (value).
  */
 export function choicesOf(field, suluEntry) {
   const details = new Map(namedEntries(field, suluEntry, 'cards').map((entry) => [String(entry.name), entry]));
@@ -216,15 +208,12 @@ export function choicesOf(field, suluEntry) {
   });
 }
 
-/** An on/off setting: every checkbox field, and a two-way select asked to be one (`display: switch`). */
+/** Every checkbox field, and a two-way select asked to be one (`display: switch`). */
 export function isSwitch(field) {
   return field?.type === 'checkbox' || field?.options?.display === 'switch';
 }
 
-/**
- * The switch's state and the value it stores: a select drawn as a switch names its values in `on_value` and
- * `off_value`, a checkbox stores the boolean.
- */
+/** A select drawn as a switch names its values in `on_value` and `off_value`; a checkbox stores the boolean. */
 export function switchValue(field, value) {
   const on = field?.options?.on_value;
   if (on === undefined) {
@@ -234,14 +223,13 @@ export function switchValue(field, value) {
   return { checked: value === on, valueOf: (checked) => (checked ? on : field.options.off_value) };
 }
 
-/** What the save bar says about unsaved work: a translation key and its parameters. */
 export function saveState(changedCount) {
   return changedCount === 0
     ? { key: 'yiggle_hive.settings.all_saved', parameters: {} }
     : { key: 'yiggle_hive.settings.changed', parameters: { count: changedCount } };
 }
 
-/** A field's entry in Sulu's form schema, where sections hold their fields under `items`. */
+/** Sections hold their fields under `items`. */
 export function suluEntryOf(schema, name) {
   if (schema === null || typeof schema !== 'object') {
     return null;
@@ -264,8 +252,8 @@ export function suluEntryOf(schema, name) {
 const isSummary = (summary) => typeof summary?.key === 'string' && summary.key !== '';
 
 /**
- * The summaries the index shows, keyed by section key: a section's client formula while it gives a sentence,
- * otherwise the server's. A formula that throws falls back to the server's sentence.
+ * A section's client formula while it gives a sentence, otherwise the server's; a formula that throws falls back to the
+ * server's sentence.
  *
  * @param {(sectionKey: string) => ({summary?: Function}|null)} extensionOf
  */
@@ -283,14 +271,13 @@ export function liveSummaries(sections, data, serverSummaries, extensionOf) {
         summaries[section.key] = summary;
       }
     } catch {
-      // The server's sentence stays.
     }
   });
 
   return summaries;
 }
 
-/** Consequence notes of every section, keyed by field name; a section whose notes throw adds none. */
+/** A section whose notes throw adds none. */
 export function fieldNotes(sections, data, extensionOf, now = new Date(), saved = {}) {
   const notes = {};
   sections.forEach((section) => {
@@ -312,14 +299,12 @@ export function fieldNotes(sections, data, extensionOf, now = new Date(), saved 
   return notes;
 }
 
-/** The key of the requested section when it is on this document, so the document can jump to it. */
 export function requestedSectionId(sections, requestedKey) {
   const index = sections.findIndex((section) => section.key === requestedKey && typeof section.title === 'string' && section.title !== '');
 
   return index === -1 ? null : sectionId(sections[index], index);
 }
 
-/** Ids of the sections whose extension says they need attention, given the data and the summaries shown. */
 export function attentionSections(sections, data, summaries, extensionOf) {
   const attention = new Set();
   sections.forEach((section, index) => {

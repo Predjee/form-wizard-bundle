@@ -16,9 +16,6 @@ const styles = {
   subtitle: { margin: 0, color: color.ink, fontSize: fontSize.body, fontWeight: 600 },
 };
 
-/**
- * One recipient of the mail to the organisation: address, name, how it receives the mail and when.
- */
 export default class RecipientCard extends React.Component {
   get id() {
     return `hive-recipient-${this.props.index}`;

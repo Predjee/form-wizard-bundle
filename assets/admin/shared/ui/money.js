@@ -1,4 +1,4 @@
-// Amounts arrive as integer minor units with the server's currency and locale; no float ever holds money.
+// No float ever holds money.
 
 const formatters = new Map();
 
@@ -11,7 +11,7 @@ function formatterFor(locale, currency) {
   return formatters.get(key);
 }
 
-/** The amount as an exact decimal string, e.g. 4500 with 2 digits gives "45.00" and -5 gives "-0.05". */
+/** 4500 with 2 digits gives "45.00", -5 gives "-0.05". */
 export function decimalString(minorUnits, digits) {
   const negative = minorUnits < 0;
   const units = String(Math.abs(minorUnits)).padStart(digits + 1, '0');
@@ -21,10 +21,7 @@ export function decimalString(minorUnits, digits) {
   return `${negative ? '-' : ''}${whole}${digits > 0 ? `.${fraction}` : ''}`;
 }
 
-/**
- * "€ 45,00" for (4500, 'EUR', 'nl'); null when the input is not a safe integer amount with a known currency.
- * Intl formats the decimal string exactly, so large amounts do not lose cents.
- */
+/** "€ 45,00" for (4500, 'EUR', 'nl'). Intl formats the decimal string exactly, so large amounts do not lose cents. */
 export function formatMoney(minorUnits, currency, locale) {
   if (!Number.isSafeInteger(minorUnits) || typeof currency !== 'string' || !/^[A-Z]{3}$/.test(currency)) {
     return null;
@@ -51,8 +48,8 @@ function decimalFormatter(locale, currency) {
 }
 
 /**
- * "€ 2,50" for a price typed in the builder (2.5, 'EUR', 'nl'); null without a usable amount or currency. Builder
- * prices are stored as the decimal the editor typed, the server turns them into minor units.
+ * For a price typed in the builder (2.5, 'EUR', 'nl'): builder prices are stored as the decimal typed, the server turns
+ * them into minor units.
  */
 export function formatDecimalMoney(amount, currency, locale) {
   if (typeof amount !== 'number' || !Number.isFinite(amount) || typeof currency !== 'string' || !CURRENCY_CODE.test(currency)) {
@@ -62,10 +59,7 @@ export function formatDecimalMoney(amount, currency, locale) {
   return decimalFormatter(locale, currency)?.format(String(amount)) ?? null;
 }
 
-/**
- * How an amount input shows its currency: the symbol, before or after the number, and the decimals it takes
- * ({symbol: '€', after: false, digits: 2} for EUR in Dutch). Null for an unknown currency.
- */
+/** {symbol: '€', after: false, digits: 2} for EUR in Dutch; null for an unknown currency. */
 export function currencyAffix(currency, locale) {
   if (typeof currency !== 'string' || !CURRENCY_CODE.test(currency)) {
     return null;
@@ -88,8 +82,8 @@ export function currencyAffix(currency, locale) {
 }
 
 /**
- * The amount an editor typed, as a number: comma or dot as decimal mark, the last one counts, so "1.250,50" and
- * "1,250.50" are both 1250.5. Undefined for an empty input, null for text that is no amount.
+ * The last decimal mark counts, so "1.250,50" and "1,250.50" are both 1250.5. Undefined for an empty input, null for
+ * text that is no amount.
  */
 export function parseAmount(text) {
   const compact = String(text ?? '').replace(/[\s  ']/g, '');
@@ -108,7 +102,7 @@ export function parseAmount(text) {
   return Number.parseFloat(normalised);
 }
 
-/** A stored amount as the editor reads it in an input: "2,50" for 2.5 in Dutch with 2 decimals, no grouping. */
+/** "2,50" for 2.5 in Dutch with 2 decimals, no grouping. */
 export function amountText(amount, locale, digits) {
   if (typeof amount !== 'number' || !Number.isFinite(amount)) {
     return '';

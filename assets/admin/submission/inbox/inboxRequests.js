@@ -14,7 +14,7 @@ const json = (response) =>
 export const loadList = (formId, query) =>
   fetch(`/admin/api/hive/forms/${encodeURIComponent(formId)}/submissions?${query}`, { credentials: 'same-origin', headers: HEADERS }).then(json);
 
-/** The choice questions of the form the filter panel offers. */
+/** The server's message for an error when it sends one. */
 export const loadFilterQuestions = (formId) =>
   fetch(`/admin/api/hive/forms/${encodeURIComponent(formId)}/inbox-filters`, { credentials: 'same-origin', headers: HEADERS }).then(json);
 
@@ -32,7 +32,7 @@ export const updateSubmission = (id, body) =>
 export const loadSubmission = (id) =>
   fetch(`/admin/api/hive/submissions/${encodeURIComponent(id)}`, { credentials: 'same-origin', headers: HEADERS }).then(json);
 
-/** Posts a section action; callers pass only endpoints that passed `isAllowedEndpoint`. */
+/** Callers pass only endpoints that passed `isAllowedEndpoint`. */
 export const postAction = (endpoint) =>
   fetch(endpoint, { method: 'POST', credentials: 'same-origin', headers: HEADERS }).then(json);
 
@@ -43,7 +43,7 @@ export const removeSubmission = (id) =>
     }
   });
 
-/** The export file as `{ blob, filename }`; the server message is the error text when it sends one. */
+/** The server's message is the error text when it sends one. */
 export function downloadExport(formId, format, query) {
   const url = `/admin/api/hive/forms/${encodeURIComponent(formId)}/submissions.${format}${query ? `?${query}` : ''}`;
 
@@ -72,7 +72,7 @@ const cancelEndpoint = (id) => `/admin/api/hive/submissions/${encodeURIComponent
 export const loadCancelOptions = (id) =>
   fetch(cancelEndpoint(id), { credentials: 'same-origin', headers: HEADERS }).then(json);
 
-/** Posts only the places choice; the server decides everything else. */
+/** The server decides everything else. */
 export const postCancel = (id, releasePlaces) =>
   fetch(cancelEndpoint(id), {
     method: 'POST',

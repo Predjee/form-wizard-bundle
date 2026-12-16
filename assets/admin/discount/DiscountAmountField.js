@@ -12,8 +12,8 @@ const LABEL = 'yiggle_hive.commerce.discount_codes.';
 const amountOf = (value) => (typeof value === 'number' ? value : parseAmount(value) ?? undefined);
 
 /**
- * The discount's amount, labelled and suffixed after the kind chosen beside it: a whole percentage with `%`, or an
- * amount with the currency symbol the server passes when every form taking codes charges in one currency.
+ * Suffixed after the kind chosen beside it: `%`, or the currency symbol the server passes when every form taking codes
+ * charges in one currency.
  */
 function DiscountAmountField({ dataPath, disabled, error, formInspector, onChange, onFinish, schemaOptions, value }) {
   ensureUiStyles();

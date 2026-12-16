@@ -77,10 +77,7 @@ const LinkButton = ({ label, description, variant = 'secondary', onClick }) => h
   onClick,
 }, label);
 
-/**
- * First tab of an existing form: how the form stands, what needs attention and one line per settings
- * section, each linking to where it is changed. Reads only; every block is left out when the user may not see it.
- */
+/** Every block is left out when the user may not see it. */
 class FormOverview extends React.Component {
   constructor(props) {
     super(props);

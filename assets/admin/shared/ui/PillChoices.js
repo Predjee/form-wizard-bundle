@@ -5,9 +5,7 @@ import { ensureUiStyles } from './uiStyles';
 const h = React.createElement;
 
 /**
- * A few short choices as pills: one of them (`multiple` false, native radios) or any number (`multiple`, checkboxes,
- * `value` an array). The legend names the group; `hideLegend` keeps it for screen readers when a sentence already
- * says it.
+ * The legend names the group; `hideLegend` keeps it for screen readers when a sentence already says it.
  *
  * @param {{name: string, legend: string, value: *, choices: Array<{value: *, label: string, disabled?: boolean}>}} props
  */

@@ -10,9 +10,9 @@ const FOCUSABLE = 'button:not(:disabled), [href], input:not(:disabled), select:n
 let lastId = 0;
 
 /**
- * A panel that opens from a button. Escape closes it and returns focus to the button; a click outside closes it and
- * leaves focus where the editor clicked. `children` may be a function that receives `close`. A `menu` popover is a
- * narrow list of actions behind a button that may show only its icon; the arrow keys, Home and End move through it.
+ * Escape closes it and returns focus to the button; a click outside closes it and leaves focus where the editor
+ * clicked. `children` may be a function that receives `close`. A `menu` popover is a list of actions; the arrow keys,
+ * Home and End move through it.
  */
 export default function Popover({
   label, title, icon, variant = 'secondary', small = true, iconOnly = false, menu = false, align = 'start', children,

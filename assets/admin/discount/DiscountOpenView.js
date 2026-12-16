@@ -10,7 +10,7 @@ const h = React.createElement;
 
 const style = { maxWidth: 760, padding: `${space.l}px 0` };
 
-// A row of the one discount list can be a code or a series; the server says which, then its details view opens.
+// The server says which, then its details view opens.
 class DiscountOpenView extends React.Component {
   state = { failed: false };
 

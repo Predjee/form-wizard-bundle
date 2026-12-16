@@ -1,6 +1,5 @@
-// Problems of the visual builder's `steps` value that the editor can fix before saving. Plain functions,
-// so node tests cover them. They only warn: the server stays the authority (FormDefinitionValidator for the same
-// checks, FormStructureSynchronizer for what cannot be stored).
+// Plain functions, so node tests cover them. They only warn: the server stays the authority (FormDefinitionValidator
+// for the same checks, FormStructureSynchronizer for what cannot be stored).
 import { sourceKey } from '../conditionSources.js';
 import { conditionStatuses } from './conditionStatus.js';
 import { fieldsOf, rowFieldsOf } from './builderState.js';
@@ -12,14 +11,14 @@ const textOf = (value) => (typeof value === 'string' ? value.trim() : '');
 const rulesOf = (conditions) => (Array.isArray(conditions?.rules) ? conditions.rules : []);
 
 /**
- * Every problem in stored order as `{ kind, step, field, row, option, name }`: `step`, `field`, `row` and `option`
- * are positions (`null` when the problem is about the part above), `name` is the duplicated name.
+ * `step`, `field`, `row` and `option` are positions (`null` when the problem is about the part above), `name` is the
+ * duplicated name.
  */
 export function definitionProblems(steps, types, fieldTypes) {
   const list = Array.isArray(steps) ? steps : [];
   const statuses = conditionStatuses(list, fieldTypes);
   const isBroken = (step, field = null, row = null, option = null) => statuses.of(step, field, row, option)?.broken === true;
-  // One field per role in the whole form, like the server's role check.
+  // Like the server's role check.
   const roles = new Set();
 
   return list.flatMap((step, stepIndex) => {
@@ -85,7 +84,7 @@ function fieldProblems(field, isBroken) {
   return problems;
 }
 
-// Later fields that reuse a name, like the server's per-step (and per-group) name check.
+// Like the server's per-step (and per-group) name check.
 function duplicateNames(fields) {
   const seen = new Set();
 
@@ -104,8 +103,8 @@ function duplicateNames(fields) {
 }
 
 /**
- * Whether "all" rules ask the impossible of one field, such as "is A" and "is B", so what they show stays hidden.
- * Mirrors `ConditionSet::contradicts()` on the server.
+ * Such as "is A" and "is B" on one field, so what they show stays hidden. Mirrors `ConditionSet::contradicts()` on the
+ * server.
  */
 export function rulesContradict(conditions) {
   if ((conditions?.match ?? 'all') !== 'all') {
@@ -139,9 +138,8 @@ function pairContradicts(a, b) {
 const isScalar = (value) => ['string', 'number', 'boolean'].includes(typeof value);
 
 /**
- * The problem a rejected save reports: its message and, when the server named one, the positions of the step, field
- * and row field it belongs to in `steps`. `null` for anything that is not a server message, such as Sulu's own
- * "changed by someone else" answer.
+ * With the positions of the step, field and row field when the server named them. `null` for anything that is not a
+ * server message, such as Sulu's own "changed by someone else" answer.
  */
 export function serverProblem(error, steps) {
   const message = textOf(error?.detail) || textOf(error?.message);

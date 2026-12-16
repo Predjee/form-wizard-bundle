@@ -1,8 +1,7 @@
 import { isSatisfied } from './condition_rules.js';
 
 /**
- * Visibility of the later steps, in order. A hidden step's answers no longer count for the steps after it,
- * the same cascade the server applies.
+ * A hidden step's answers no longer count for the steps after it, the same cascade the server applies.
  *
  * @param {Array<{ uuid: string, conditions: object }>} steps
  * @param {Record<string, Record<string, unknown>>} answers live answers of the current step

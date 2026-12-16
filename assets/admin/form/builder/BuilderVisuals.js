@@ -4,7 +4,7 @@ import { CATEGORY_TONES } from './builderStyles';
 
 const h = React.createElement;
 
-/** The field type's icon on the colour of its palette group; decorative, the label next to it names the type. */
+/** Decorative: the label next to it names the type. */
 export function FieldTile({ icon, category }) {
   const tone = CATEGORY_TONES[category] ?? CATEGORY_TONES.advanced;
 

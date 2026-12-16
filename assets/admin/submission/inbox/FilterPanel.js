@@ -9,8 +9,8 @@ const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.submission.inbox.filter.${key}`, parameters);
 
 /**
- * Checkable pills on native inputs, so arrow keys, space and screen readers work as with any radio group or checkbox
- * list; a tick marks the chosen ones besides the colour.
+ * Native inputs, so arrow keys, space and screen readers work as in any radio group or checkbox list; a tick marks
+ * chosen ones besides colour.
  */
 function Pills({ legend, type, name, options, isChecked, onToggle }) {
   return h('fieldset', { className: 'hive-filter__group' },
@@ -40,8 +40,7 @@ function DateField({ id, label, value, min, max, onChange }) {
 }
 
 /**
- * The *Filter* button of the inbox and its panel: when, handled and the options of each choice question. A pill
- * applies at once; typed dates apply once the editor pauses.
+ * A pill applies at once; typed dates apply once the editor pauses.
  *
  * @param {{filters: object, questions: Array<{key: string, label: string, options: Array<{value: string, label: string}>}>,
  *   followUp: boolean, activeCount: number, onChange: function(object), onChangeLater: function(object)}} props

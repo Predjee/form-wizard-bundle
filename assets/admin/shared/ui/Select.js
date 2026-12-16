@@ -6,10 +6,9 @@ import { ensureUiStyles } from './uiStyles';
 const h = React.createElement;
 
 /**
- * A native select in the Hive look: `field` for a setting on its own row, `pill` for a part of a sentence ("Show if
- * [Distance] [is] [10 km]"), as wide as its choice. `items` are options `{value, label, disabled?}` and groups
- * `{label, options}`; values keep their type. Without a matching value the `placeholder` shows. Name it with a
- * `<label for>` or `aria-label`.
+ * `pill` is a part of a sentence ("Show if [Distance] [is] [10 km]"), as wide as its choice. `items` are options
+ * `{value, label, disabled?}` and groups `{label, options}`; values keep their type. Name it with a `<label for>` or
+ * `aria-label`.
  */
 export default function Select({
   id, value, items, placeholder, shape = 'field', disabled = false, invalid = false, onChange, onBlur, ...attributes

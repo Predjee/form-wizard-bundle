@@ -5,7 +5,7 @@ import { badgeOf } from './statusBadges';
 
 const h = React.createElement;
 
-/** The state of an order, payment, invoice or refund in the words and colour every screen uses. */
+/** In the words and colour every screen uses. */
 export default function StatusBadge({ kind, status }) {
   const { tone, labelKey } = badgeOf(kind, status);
 

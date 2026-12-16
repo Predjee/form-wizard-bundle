@@ -1,9 +1,8 @@
-// Pure logic behind the refund dialog. The browser only chooses rows and quantities; every amount comes
-// from the server, which works it out again when the refund is made.
+// The browser only chooses rows and quantities; every amount comes from the server, which works it out again when the
+// refund is made.
 
 export const Mode = Object.freeze({ ALL: 'all', PART: 'part' });
 
-/** The rows of the order something can still be refunded of. */
 export function refundableLines(options) {
   const lines = Array.isArray(options?.lines) ? options.lines : [];
 
@@ -12,7 +11,7 @@ export function refundableLines(options) {
 
 export const initialSelection = () => ({ mode: Mode.ALL, quantities: {} });
 
-/** A typed quantity as a whole number from 0 to what is left of the row. */
+/** A whole number from 0 up to what is left; anything else is null. */
 export function clampQuantity(value, left) {
   const number = Math.trunc(Number(value));
   if (!Number.isFinite(number) || number < 0) {
@@ -26,7 +25,7 @@ export function withQuantity(selection, line, value) {
   return { ...selection, quantities: { ...selection.quantities, [line.key]: clampQuantity(value, line.left) } };
 }
 
-/** What is posted: null for everything that is left, otherwise the quantity per row, without the rows left at 0. */
+/** `null` while nothing is chosen. */
 export function selectedQuantities(selection, lines) {
   if (selection.mode === Mode.ALL) {
     return null;
@@ -49,7 +48,7 @@ export function hasSelection(selection, lines) {
   return quantities === null || Object.keys(quantities).length > 0;
 }
 
-/** The query string of the preview endpoint: empty for everything that is left. */
+/** So the dialog can show it before anything is chosen. */
 export function previewQuery(quantities) {
   if (quantities === null) {
     return '';
@@ -62,10 +61,7 @@ export function previewQuery(quantities) {
   return query.toString();
 }
 
-/**
- * Hands out a number per preview request and tells whether an answer belongs to the newest one, so a slow answer for
- * an older selection never replaces the amount of the current one.
- */
+/** So a slow answer for an older selection never replaces the amount for the current one. */
 export function createLatest() {
   let latest = 0;
 
@@ -79,8 +75,8 @@ export function createLatest() {
 }
 
 /**
- * One key per dialog: a retry after a failure, or a double request, refunds once. 32 hex digits, which the server's
- * key rule (letters, digits and dashes) accepts; getRandomValues also works where randomUUID needs https.
+ * A retry after a failure or a double request refunds once. 32 hex digits pass the server's key rule; getRandomValues
+ * also works where randomUUID needs https.
  */
 export function newIdempotencyKey(random = globalThis.crypto) {
   const bytes = random.getRandomValues(new Uint8Array(16));

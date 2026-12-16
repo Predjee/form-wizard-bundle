@@ -1,17 +1,14 @@
 const ADMIN_API = /^\/admin\/api\/hive\/[A-Za-z0-9_\-./]+$/;
 
 /**
- * Only endpoints of the bundle's own admin API are called. The server allowlists routes when it builds a section and
- * every endpoint checks permission itself; this keeps the pane from posting anywhere else, whatever the response says.
+ * The server allowlists the routes when it builds a section and every endpoint checks permission itself; this keeps the
+ * pane from posting anywhere else, whatever a response says.
  */
 export function isAllowedEndpoint(endpoint) {
   return typeof endpoint === 'string' && ADMIN_API.test(endpoint) && !endpoint.split('/').includes('..');
 }
 
-/**
- * The actions of a section the pane can show: complete, with an allowed endpoint and, when they open a dialog, one
- * that is registered (`hasDialog`).
- */
+/** Complete, with an allowed endpoint and, when they open a dialog, one that is registered. */
 export function allowedActions(section, hasDialog = () => false) {
   if (!Array.isArray(section?.actions)) {
     return [];
@@ -26,8 +23,8 @@ export function allowedActions(section, hasDialog = () => false) {
 }
 
 /**
- * Runs one action at a time. The running flag is set synchronously, so a double click posts once even before React
- * has disabled the button. `onChange` receives `{ running, error }`, where `error` is the server's message.
+ * The running flag is set synchronously, so a double click posts once even before React disabled the button. `error` is
+ * the server's message.
  */
 export function createActionRunner(post, onChange = () => {}, fallbackError = '') {
   let running = null;

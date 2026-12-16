@@ -11,7 +11,7 @@ const h = React.createElement;
 
 const fieldId = (name) => `yh-field-${name.replace(/[^A-Za-z0-9_-]/g, '-')}`;
 
-/** Sulu's own words for a client validation error, as its Field shows them. */
+/** As Sulu's Field shows them. */
 function clientErrorText(error) {
   if (!error || Array.isArray(error) || typeof error.keyword !== 'string' || error.keyword === 'const') {
     return null;
@@ -20,11 +20,7 @@ function clientErrorText(error) {
   return translate(`sulu_admin.error_${error.keyword.toLowerCase()}`);
 }
 
-/**
- * One setting: our own switch, choice cards and pills, any other type through its Sulu field component with the
- * label, help and error around it, and below it a consequence note and a context's add-on. Read-only fields stay
- * visible and say nothing they cannot do.
- */
+/** Read-only fields stay visible and say nothing they cannot do. */
 export default function SettingsField({ field, suluEntry, formStore, formInspector, router, disabled, dependent, error, serverError, note, Addon, onFinish }) {
   const id = fieldId(field.name);
   const helpId = field.help ? `${id}-help` : undefined;

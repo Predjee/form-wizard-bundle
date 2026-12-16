@@ -71,12 +71,7 @@ function request(method, url, body) {
   }));
 }
 
-/**
- * The VAT rates of the seller's country in the shop settings: per rate type the rate in force
- * and the changes to come, removing an own change before it takes effect, and *Add rate* on request with the rate in
- * force as its suggestion. Stores no form value:
- * every change is its own request, logged and alerted by the server.
- */
+/** Stores no form value: every change is its own request, logged and alerted by the server. */
 function TaxRatesField({ disabled, saving, typedCountry }) {
   const [data, setData] = useState(null);
   const [failed, setFailed] = useState(false);

@@ -1,6 +1,6 @@
 /**
- * A `buttonRef` for Sulu's Button, which passes no ARIA or data attributes through: sets them on the element itself.
- * An attribute given as null, undefined or false is removed, so a changing value stays in sync.
+ * Sulu's Button passes no ARIA or data attributes through, so they are set on the element itself. An attribute given as
+ * null, undefined or false is removed, so a changing value stays in sync.
  */
 export function buttonAttributes(attributes) {
   return (element) => {

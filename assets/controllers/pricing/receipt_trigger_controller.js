@@ -21,12 +21,13 @@ export default class extends Controller {
     if (!formElement) return;
 
     const body = this.previewData(formElement);
-    // A click fires both input and change, and a typed field fires change again on blur: ask once per answer set.
+    // A click fires both input and change, and a typed field fires change again on blur: ask once per change of the
+    // posted values.
     const answers = new URLSearchParams(body).toString();
     if (answers === this.lastAnswers) return;
     this.lastAnswers = answers;
 
-    // Only the latest answers may reach the receipt, so a slower earlier response never overwrites it.
+    // The newest request wins; an older answer would overwrite it.
     this.request?.abort();
     const request = new AbortController();
     this.request = request;

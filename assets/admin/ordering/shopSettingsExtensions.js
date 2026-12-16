@@ -1,14 +1,13 @@
-// The shop settings in the browser: the sentences of ShopSettingsSummaries recomputed while typing,
-// *Needs attention* while a form sends invoices that still lack business details, and a note on every setting whose
-// change is reported to the invoice address (ModifyShopSettingsMessageHandler). Free of React and Sulu so node tests
-// cover it.
+// The sentences of ShopSettingsSummaries while typing, *Needs attention* while a form sends invoices that lack business
+// details, and a note on every setting whose change is reported to the invoice address
+// (ModifyShopSettingsMessageHandler). Free of React and Sulu so node tests cover it.
 import { invoiceNumber } from './invoiceNumber.js';
 
 const KEY = 'yiggle_hive.commerce.shop_settings.';
 const CHARGED = 'charged';
 const filled = (value) => typeof value === 'string' ? value.trim() !== '' : value !== null && value !== undefined;
 
-/** Business details an invoice needs that are empty; a tax number only while tax is charged. */
+/** A tax number only while tax is charged. */
 export function missingDetails(data) {
   const required = ['companyName', 'address', 'postalCode', 'city', 'iban', 'invoiceEmail'];
   if (data.taxStatus === CHARGED) {
@@ -35,10 +34,10 @@ export function taxSummary(data, server) {
   };
 }
 
-/** The shop or a form sells abroad, as ShopSettingsForm shows the cross-border questions. */
+/** Then ShopSettingsForm shows the cross-border questions. */
 export const sellsAbroad = (data) => data.salesRegion === 'abroad' || data.formsSellAbroad === true;
 
-/** Under EU VAT, the shop or a form sells abroad while the EU threshold question is still open. */
+/** Under EU VAT, when the shop or a form sells abroad and the EU threshold question is still open. */
 export const needsThresholdAnswer = (data) => data.taxStatus === CHARGED && data.taxRegime === 'eu_vat' && sellsAbroad(data)
   && (data.euThreshold === null || data.euThreshold === undefined);
 
@@ -55,7 +54,7 @@ export function invoicesSummary(data, server, year = new Date().getFullYear()) {
 // Settings whose change is mailed to the old and the new invoice address; the field that holds each one.
 const SENSITIVE = ['iban', 'taxNumber', 'taxStatus', 'checkVatNumbers', 'euThreshold', 'vatRegistrations', 'invoiceEmail'];
 
-/** A list compares by its sorted entries, an empty one as no value. */
+/** An empty list counts as no value. */
 const comparable = (value) => {
   if (!Array.isArray(value)) {
     return value ?? null;
@@ -64,7 +63,7 @@ const comparable = (value) => {
   return value.length === 0 ? null : [...value].sort().join(',');
 };
 
-/** A note on each changed sensitive setting saying who will be told about the change. */
+/** Says who will be told about the change. */
 export function changeNotes(data, saved) {
   const changed = SENSITIVE.filter((name) => comparable(data[name]) !== comparable(saved?.[name]));
   if (changed.length === 0) {

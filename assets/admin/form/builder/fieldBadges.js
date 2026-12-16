@@ -1,4 +1,4 @@
-// The badges on a field card in the builder; kept free of React so they run under node --test.
+// Free of React so they run under node --test.
 
 const numberOf = (value) => {
   const number = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
@@ -7,9 +7,8 @@ const numberOf = (value) => {
 };
 
 /**
- * What a field card shows besides its label: `required`, its `price` (the price of the field, or the lowest and
- * highest price of its options) and, for a group, the number of `rows` fields each row asks for. Prices are the
- * stored decimals in the form's currency.
+ * `price` is the field's price, or the lowest and highest of its options; `rows` is the number of fields each row of a
+ * group asks. Prices are the stored decimals in the form's currency.
  */
 export function fieldBadges(field) {
   const badges = [];

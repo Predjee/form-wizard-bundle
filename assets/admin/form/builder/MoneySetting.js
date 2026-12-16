@@ -3,7 +3,6 @@ import { observer } from 'mobx-react';
 import { MoneyInput } from '../../shared/ui';
 import { parseAmount } from '../../shared/ui/money';
 
-/** An amount in the builder's settings panel, shown with the form's currency that the panel passes as options. */
 function MoneySetting({ dataPath, disabled, error, onChange, onFinish, schemaOptions, value }) {
   return React.createElement(MoneyInput, {
     id: dataPath,

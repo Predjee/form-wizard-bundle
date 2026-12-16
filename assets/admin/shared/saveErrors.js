@@ -1,12 +1,9 @@
-// Sulu's form view turns a rejected save into a toolbar message only; the builder also needs the response body to
-// point to the step or field it is about. Wrapping the form store's `save` once per store hands every outcome to
-// the listeners and passes the result on unchanged, so Sulu's own handling stays as it is.
+// Sulu's form view turns a rejected save into a toolbar message only; the builder also needs the response body to point
+// at the step or field. Wrapping `save` once per store passes the result on unchanged, so Sulu's own handling stays as
+// it is.
 const listenersByStore = new WeakMap();
 
-/**
- * Calls `listener(error)` after every save of the store: with the rejection's body, or `null` on success. Returns
- * a function that removes the listener.
- */
+/** With the rejection's body, or `null` on success. Returns a function that removes the listener. */
 export function onSaveResult(store, listener) {
   if (!store || typeof store.save !== 'function') {
     return () => {};

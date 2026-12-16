@@ -1,4 +1,4 @@
-// RFC 9562 uuid v7: 48-bit Unix time in milliseconds, then random bits, so new ids sort after older ones.
+// So new ids sort after older ones.
 export function uuidV7(now = Date.now(), randomBytes = (length) => globalThis.crypto.getRandomValues(new Uint8Array(length))) {
   const bytes = randomBytes(16);
   let time = now;

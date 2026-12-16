@@ -7,8 +7,7 @@ import { ensureUiStyles } from './uiStyles';
 const h = React.createElement;
 
 /**
- * The active filters of a list, each with a button that names what it removes. After a removal the focus moves to
- * the next filter; when none is left, `onRemove` decides where it goes.
+ * After a removal the focus moves to the next filter; when none is left, `onRemove` decides where it goes.
  *
  * @param {{label: string, filters: Array<{id: string, label: string}>, onRemove: function(string)}} props
  */

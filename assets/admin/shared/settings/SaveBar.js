@@ -6,10 +6,7 @@ import Icon from '../ui/Icon';
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.settings.${key}`, parameters);
 
-/**
- * What is unsaved and the two ways out of it, kept in view at the bottom of the document. Right after a save the
- * status briefly shows a tick.
- */
+/** Right after a save the status briefly shows a tick. */
 export default function SaveBar({ state, changedCount, saving, justSaved, onSave, onUndo }) {
   const dirty = changedCount > 0;
 

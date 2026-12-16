@@ -6,7 +6,7 @@ const ATTRIBUTE = 'data-hive-variable';
 const labels = new Map();
 let stylesAdded = false;
 
-// Mail text fields publish the labels of the current form; other editors never contain variables.
+// Other editors never contain variables.
 export function setVariableLabels(next) {
   labels.clear();
   next.forEach((label, name) => labels.set(name, label));
@@ -45,7 +45,7 @@ class InsertVariableCommand extends Command {
   }
 }
 
-// Shows {{tokens}} as label chips; the stored HTML keeps the token, so the server renders it unchanged.
+// The stored HTML keeps the token, so the server renders it unchanged.
 export default class MailVariablePlugin extends Plugin {
   static get requires() {
     return [Widget];

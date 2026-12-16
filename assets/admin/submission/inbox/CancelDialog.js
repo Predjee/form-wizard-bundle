@@ -13,10 +13,7 @@ const styles = {
   places: { marginBottom: space.s },
 };
 
-/**
- * *Cancel registration…* in the inbox pane. The record stays; places go to someone else only when the editor
- * chooses so, and money is never refunded here: a paid registration points to *Refund money…* as the next step.
- */
+/** Places can go back, money never: a paid registration points to *Refund money…* as the next step. */
 export default function CancelDialog({ id, name, onClose, onDone }) {
   const [options, setOptions] = useState(null);
   const [loadFailed, setLoadFailed] = useState(false);

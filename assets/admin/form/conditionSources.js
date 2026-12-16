@@ -1,4 +1,4 @@
-// Pure helpers for the condition builder; kept free of Sulu imports so they run under node --test.
+// Free of Sulu imports so they run under node --test.
 
 const CONDITIONS_PATH = /^\/steps\/(\d+)(?:\/fields\/(\d+)(?:\/rowFields\/(\d+))?(\/options\/\d+)?)?\/conditions$/;
 const CURRENT_ROW = '@row';
@@ -89,9 +89,8 @@ function outerSources(steps, location, fieldTypes) {
 }
 
 /**
- * Calls `visit(owner, location, sourcesByKey)` for every step, field, option, row field and row field option in
- * stored order. `sourcesByKey` answers `get(key)` exactly like a map of `earlierSources(steps, location)` would, but
- * the walk visits every field once instead of once per location. It is only valid during the call.
+ * `sourcesByKey` answers `get(key)` like a map of `earlierSources(steps, location)`, but the walk visits every field
+ * once instead of once per location. It is only valid during the call.
  */
 export function walkConditionOwners(steps, fieldTypes, visit) {
   if (!Array.isArray(steps)) {
@@ -135,7 +134,7 @@ function visitWithOptions(field, location, sourcesByKey, visit) {
   });
 }
 
-// `choices` are the values a field type brings itself (only country codes so far), named in the admin language.
+// `choices` are the values a field type brings itself, named in the admin language.
 export function optionsOf(source, valueKind, labels, choices = null) {
   if (valueKind === 'yes_no') {
     return [

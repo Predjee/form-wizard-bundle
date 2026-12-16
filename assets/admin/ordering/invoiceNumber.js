@@ -1,5 +1,4 @@
-// The invoice number rule of InvoiceNumberFormat::format() for the live preview in the shop settings; the server
-// checks and stores the format, this only shows what it gives.
+// Mirrors InvoiceNumberFormat::format() for the live preview; the server checks and stores the format.
 
 const PREFIX = /^[A-Za-z0-9/._-]{0,12}$/;
 const MIN_DIGITS = 3;
