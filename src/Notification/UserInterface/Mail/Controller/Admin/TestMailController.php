@@ -24,7 +24,7 @@ use Yiggle\Hive\Submission\Application\Sample\SampleSubmissionFactory;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Sends both mails of a form, filled with example answers, to the admin who asks for it.
+ * Filled with example answers.
  *
  * @internal
  */

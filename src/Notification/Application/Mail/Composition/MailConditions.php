@@ -10,8 +10,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Mails only see the fields a visitor could see, and conditional receivers and text blocks
- * are evaluated against that same data.
+ * Mails only see the fields a visitor could see; conditional receivers and text blocks use that same data.
  *
  * @internal
  */
@@ -33,7 +32,7 @@ final readonly class MailConditions
     }
 
     /**
-     * A stored rule that can no longer be read never matches, so nothing is sent or shown by accident.
+     * A stored rule that can no longer be read never matches, so nothing is sent by accident.
      *
      * @param array<string, mixed>|null $conditions
      * @param array<string, array<string, mixed>> $visibleData

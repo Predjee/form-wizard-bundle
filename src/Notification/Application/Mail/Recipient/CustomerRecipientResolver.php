@@ -14,8 +14,7 @@ use Yiggle\Hive\Shared\Application\RateLimit\RateLimitPolicy;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * The customer address is typed in by the visitor: read it from the configured field and
- * limit how often one address can be mailed, so a form cannot be used to flood an inbox.
+ * The address is typed in by the visitor, so how often one address is mailed is limited: a form cannot flood an inbox.
  *
  * @internal
  */

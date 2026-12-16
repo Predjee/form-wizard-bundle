@@ -17,8 +17,7 @@ use Yiggle\Hive\Notification\Application\Webhook\Payload\WebhookPayloadBuilder;
 use Yiggle\Hive\Submission\Application\Sample\SampleSubmissionFactory;
 
 /**
- * The test message has the payload of a real delivery, built from example answers. It is not logged as an attempt,
- * so the last delivery on the card stays a real one.
+ * Not logged as an attempt, so the card's last delivery stays a real one.
  *
  * @internal
  */

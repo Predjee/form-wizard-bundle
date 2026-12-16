@@ -10,8 +10,6 @@ use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 
 /**
- * A mailer transport that delivers mail, and a sender address other than the placeholder default.
- *
  * @internal
  */
 final readonly class MailerCheck implements SetupCheckInterface

@@ -23,9 +23,6 @@ final class WebhookAttemptRepository extends ServiceEntityRepository implements 
         parent::__construct($registry, WebhookAttempt::class);
     }
 
-    /**
-     * Stores the attempt and forgets all but the most recent ones of its webhook.
-     */
     public function record(WebhookAttempt $attempt): void
     {
         $em = $this->getEntityManager();

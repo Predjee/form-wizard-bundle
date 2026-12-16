@@ -10,8 +10,6 @@ use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Adds template context and text variables to submission mails.
- *
  * @internal
  */
 #[AutoconfigureTag(self::TAG)]

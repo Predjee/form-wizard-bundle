@@ -11,7 +11,7 @@ use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * The places a registration takes beyond the limit, so the mail for the organisation can say it came in over it.
+ * So the organisation's mail can say it came in over the limit.
  *
  * @internal
  */

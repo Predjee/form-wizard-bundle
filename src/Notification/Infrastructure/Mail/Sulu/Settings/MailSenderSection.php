@@ -13,8 +13,6 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * Who the form's mails come from.
- *
  * @internal
  */
 final readonly class MailSenderSection implements FormSettingsSectionInterface, FormSettingsSummaryInterface

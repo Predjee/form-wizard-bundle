@@ -61,7 +61,7 @@ final class LifecycleMailTypeRegistry
     }
 
     /**
-     * Asks the provider that registered the type; an unregistered type never applies.
+     * An unregistered type never applies.
      */
     public function appliesToSubmission(LifecycleMailTypeInterface $type, SubmissionInterface $submission): bool
     {

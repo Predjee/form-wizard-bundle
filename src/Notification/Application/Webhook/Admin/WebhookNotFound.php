@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Notification\Application\Webhook\Admin;
 
 /**
- * Thrown when an admin action addresses a form or a saved webhook that does not exist.
- *
  * @internal
  */
 final class WebhookNotFound extends \RuntimeException

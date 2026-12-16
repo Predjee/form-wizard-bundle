@@ -10,9 +10,6 @@ use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
- * Sends the organisation mail and the customer confirmation of a finished submission once each, logged under
- * {@see self::ADMIN_TYPE} and {@see self::TYPE}.
- *
  * @internal
  */
 #[AsMessageHandler]

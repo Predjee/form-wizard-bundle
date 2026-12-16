@@ -48,8 +48,8 @@ final readonly class SentMailDetailContributor implements SubmissionDetailContri
     }
 
     /**
-     * The confirmation and the organisation's mail are logged once handled, also when the form had nobody to send them
-     * to, so the queue does not try again; only one that could have gone out is shown as sent.
+     * Logged once handled, also when there was nobody to send to, so the queue does not retry; only a mail that could
+     * have gone out shows as sent.
      */
     private function wentOut(SubmissionInterface $submission, string $type): bool
     {

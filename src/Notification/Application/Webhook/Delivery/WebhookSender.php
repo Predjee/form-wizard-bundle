@@ -15,8 +15,7 @@ use Yiggle\Hive\Form\Domain\Webhook\WebhookUrlPolicy;
 use Yiggle\Hive\Notification\Application\Webhook\Payload\WebhookPayloadBuilder;
 
 /**
- * Posts a signed payload to a webhook. Real deliveries and test messages both go through here, so they share the
- * signing and the address rules.
+ * Real deliveries and test messages share it, so they share the signing and the address rules.
  *
  * @internal
  */
@@ -32,7 +31,7 @@ final readonly class WebhookSender
         HttpClientInterface $httpClient,
         private ClockInterface $clock = new NativeClock(),
     ) {
-        // Refuses private and reserved addresses after DNS resolution, also on redirects.
+        // Private and reserved addresses are refused after DNS resolution, also on redirects.
         $this->httpClient = new NoPrivateNetworkHttpClient($httpClient);
     }
 

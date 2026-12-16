@@ -10,8 +10,6 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * Who a form's mails come from: the form's own sender, otherwise the bundle's default.
- *
  * @internal
  */
 final readonly class MailSender

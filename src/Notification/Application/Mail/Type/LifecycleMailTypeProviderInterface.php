@@ -9,7 +9,7 @@ use Yiggle\Hive\Form\Domain\Mail\LifecycleMailTypeInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Contributes lifecycle mail types to the registry; implement it to add mails for your own lifecycle states.
+ * Implement it to add mails for your own lifecycle states.
  *
  * @api
  */
@@ -24,7 +24,7 @@ interface LifecycleMailTypeProviderInterface
     public function mailTypes(): iterable;
 
     /**
-     * Whether one of this provider's mails still fits the submission when it is about to be sent.
+     * Asked again right before the mail is sent.
      */
     public function appliesToSubmission(LifecycleMailTypeInterface $type, SubmissionInterface $submission): bool;
 }

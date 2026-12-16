@@ -16,8 +16,6 @@ final readonly class ResolvedMailBranding
         public string $htmlTemplate,
         public string $textTemplate,
         /**
-         * Design tokens of the mail (colors, font, radii); see MailBrandingResolver::THEME.
-         *
          * @var array<string, string|int>
          */
         public array $theme = MailBrandingResolver::THEME,

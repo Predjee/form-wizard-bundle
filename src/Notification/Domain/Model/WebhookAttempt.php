@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Notification\Domain\Model;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * One delivery attempt of a webhook, for the admin overview. Only the most recent attempts are kept.
+ * Only the most recent attempts are kept.
  *
  * @internal
  */

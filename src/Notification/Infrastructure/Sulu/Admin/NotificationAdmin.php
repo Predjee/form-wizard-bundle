@@ -10,9 +10,6 @@ use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
 use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 
 /**
- * What the mail and webhook fields of the admin offer: whether a webhook can listen to refunds, and what each field
- * type answers.
- *
  * @internal
  */
 #[AutoconfigureTag('sulu.admin')]

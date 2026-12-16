@@ -15,7 +15,7 @@ use Yiggle\Hive\Submission\Domain\Event\SubmissionCreatedEvent;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Queues one message per webhook, so a slow or failing receiver never delays the visitor or another webhook.
+ * One message per webhook, so a slow receiver never delays the visitor or another webhook.
  *
  * @internal
  */
@@ -45,7 +45,7 @@ final readonly class WebhookTrigger
     }
 
     /**
-     * Queues the event for every webhook of the form that listens to it; other contexts call this for their events.
+     * Other contexts call this for their events.
      *
      * @param string|null $occurrence tells repeated events of one submission apart, such as the second refund
      */

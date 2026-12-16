@@ -9,8 +9,7 @@ use Yiggle\Hive\Notification\Application\Mail\Port\SentMailLogInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Sends whatever is still missing of a finished submission's admin mail and customer confirmation. Each mail has its
- * own claim in the sent-mail log, so a retry after a failure or a crashed worker never sends a mail twice.
+ * Each mail has its own claim in the sent-mail log, so a retry after a failure or a crashed worker never sends twice.
  *
  * @internal
  */
@@ -20,9 +19,6 @@ final readonly class ConfirmationDelivery
 
     public const string CUSTOMER_TYPE = 'confirmation';
 
-    /**
-     * Every log type the delivery writes, for counting unconfirmed submissions.
-     */
     public const array TYPES = [self::ADMIN_TYPE, self::CUSTOMER_TYPE];
 
     public function __construct(

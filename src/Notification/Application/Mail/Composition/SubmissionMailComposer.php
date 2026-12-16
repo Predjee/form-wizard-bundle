@@ -18,9 +18,6 @@ use Yiggle\Hive\Submission\Application\Security\UrlOrigin;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Composes the admin, customer and status mail of a submission: sender, subject, branding,
- * field overview, intro text, receipt and the files to attach.
- *
  * @internal
  */
 final readonly class SubmissionMailComposer
@@ -48,7 +45,7 @@ final readonly class SubmissionMailComposer
      */
     public function compose(FormInterface $form, SubmissionInterface $submission, bool $isAdmin, ?array $statusMail = null): ?ComposedMail
     {
-        // The questions the person answered, also when the form changed since; settings stay the form's own.
+        // The questions as answered, also when the form changed since; the settings stay the form's own.
         $form = $submission->answeredForm($form);
         $sender = $this->sender->of($form);
         if ($sender === null) {

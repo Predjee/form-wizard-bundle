@@ -18,8 +18,6 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Admin\EmailFieldProvider;
 
 /**
- * The confirmation mail to the person who filled in the form.
- *
  * @internal
  */
 final readonly class CustomerMailSection implements FormSettingsSectionInterface, FormSettingsSummaryInterface
@@ -93,7 +91,7 @@ final readonly class CustomerMailSection implements FormSettingsSectionInterface
     }
 
     /**
-     * The send switch is derived from the stored disable flag and never stored itself.
+     * The send switch is derived from the stored disable flag.
      */
     #[\Override]
     public function read(FormInterface $form): array
@@ -141,7 +139,7 @@ final readonly class CustomerMailSection implements FormSettingsSectionInterface
     }
 
     /**
-     * Which answer the confirmation goes to, by the label of its field; a removed field counts as none chosen.
+     * A removed field counts as none chosen.
      */
     #[\Override]
     public function summary(FormInterface $form): SettingsSummary
@@ -162,7 +160,7 @@ final readonly class CustomerMailSection implements FormSettingsSectionInterface
     }
 
     /**
-     * Blocks without text are dropped, so an editor can leave an empty block behind.
+     * So an editor can leave an empty block behind.
      *
      * @param list<array<string, mixed>> $blocks
      * @return list<array{text: string, conditions?: array<string, mixed>}>

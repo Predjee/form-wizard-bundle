@@ -11,9 +11,6 @@ use Yiggle\Hive\Notification\Domain\Model\WebhookAttempt;
  */
 interface WebhookAttemptRepositoryInterface
 {
-    /**
-     * Stores the attempt and keeps only the most recent attempts of its webhook.
-     */
     public function record(WebhookAttempt $attempt): void;
 
     /**

@@ -11,8 +11,6 @@ use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
 use Yiggle\Hive\Submission\Domain\Event\SubmissionCancelledEvent;
 
 /**
- * Tells the person their registration is cancelled, when the form has that mail switched on.
- *
  * @internal
  */
 final readonly class CancellationNotifier

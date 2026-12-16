@@ -9,9 +9,8 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
- * Sends the confirmation of a finished submission again on request of an admin, right away.
- * Mails never sent (queued, failed or lost): they go out now and are logged, so the queue will not send them again.
- * Confirmation sent before: only the customer gets it again; the organisation already has its mail.
+ * Unsent mails go out now and are logged, so the queue will not send them again. After an earlier send only the
+ * customer gets it again.
  *
  * @internal
  */

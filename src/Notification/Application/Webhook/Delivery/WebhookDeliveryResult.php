@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Notification\Application\Webhook\Delivery;
 
 /**
- * What happened to one post to a webhook: the receiver's status code, or why it failed.
- *
  * @internal
  */
 final readonly class WebhookDeliveryResult
@@ -32,7 +30,7 @@ final readonly class WebhookDeliveryResult
     }
 
     /**
-     * The address is not allowed, so nothing was sent and retrying cannot help.
+     * Retrying cannot help.
      */
     public static function refused(): self
     {

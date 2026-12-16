@@ -18,8 +18,7 @@ final readonly class MailBrandingResolver
     public const string DEFAULT_COLOR = '#0f172a';
 
     /**
-     * Default design tokens of the mail template. Hosts set their own under yiggle_hive.mail.theme,
-     * so the mail follows their design system without overriding the template.
+     * Hosts set their own under yiggle_hive.mail.theme instead of overriding the template.
      */
     public const array THEME = [
         'text' => '#0f172a',
@@ -55,8 +54,7 @@ final readonly class MailBrandingResolver
     }
 
     /**
-     * Configured tokens over the defaults. Values end up in style attributes, so only hex colors,
-     * plain font names and whole pixel radii pass; anything else falls back to the default.
+     * Values end up in style attributes, so only hex colors, plain font names and whole pixel radii pass.
      *
      * @return array<string, string|int>
      */
@@ -73,8 +71,7 @@ final readonly class MailBrandingResolver
     }
 
     /**
-     * Why a theme token is rejected, or null when it is valid. Shared with the configuration tree, so a wrong
-     * token fails at container build time instead of silently falling back to the default.
+     * Shared with the configuration tree, so a wrong token fails at container build time.
      */
     public static function themeTokenError(string $key, mixed $value): ?string
     {

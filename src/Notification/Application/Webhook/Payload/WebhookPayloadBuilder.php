@@ -17,7 +17,7 @@ use Yiggle\Hive\Submission\Domain\Answer\Answers;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * The JSON document a webhook receives; its schema is documented in docs/user/integrations.md.
+ * Its schema is documented in docs/user/integrations.md.
  *
  * @internal
  */
@@ -70,10 +70,9 @@ final readonly class WebhookPayloadBuilder
     }
 
     /**
-     * Every question that takes an answer, also a hidden one (null), so a receiver sees the same keys each time.
+     * A hidden question is null, so a receiver sees the same keys each time.
      *
      * @param array<string, array<string, mixed>> $visible
-     *
      * @return list<array<string, mixed>>
      */
     private function answers(SubmissionInterface $submission, array $visible): array

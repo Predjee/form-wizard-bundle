@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Notification\Application\Mail\Port;
 
 /**
- * Reads which notifications were sent, for the admin. A claim still being sent does not count as sent.
+ * A claim still being sent does not count as sent.
  *
  * @internal
  */

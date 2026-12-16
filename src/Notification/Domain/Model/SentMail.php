@@ -9,8 +9,7 @@ use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Claims a notification of a type for a submission and records when it went out; the unique key keeps it to once.
- * A claim without `sentAt` is a send in progress, or one a crashed worker left behind.
+ * The unique key keeps it to once. A claim without `sentAt` is a send in progress, or one a crashed worker left.
  *
  * @internal
  */

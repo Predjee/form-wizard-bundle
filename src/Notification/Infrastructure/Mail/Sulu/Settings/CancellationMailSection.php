@@ -14,8 +14,7 @@ use Yiggle\Hive\Form\Domain\Mail\StatusMail;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * The mail to the person whose registration an editor cancels, stored in the form's mail settings under its
- * lifecycle mail key.
+ * Stored in the form's mail settings under its lifecycle mail key.
  *
  * @internal
  */
@@ -93,7 +92,7 @@ final readonly class CancellationMailSection implements FormSettingsSectionInter
     }
 
     /**
-     * A missing flag keeps what is stored; subject and text follow the payload, as the admin always sends them.
+     * A missing flag keeps what is stored; the admin always sends subject and text.
      */
     #[\Override]
     public function write(FormInterface $form, array $payload): void

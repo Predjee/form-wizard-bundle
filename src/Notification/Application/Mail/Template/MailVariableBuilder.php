@@ -15,8 +15,6 @@ use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Turns submitted values into the {{variables}}, {{#lists}} and display values mail templates use.
- *
  * @internal
  */
 final readonly class MailVariableBuilder
@@ -43,7 +41,7 @@ final readonly class MailVariableBuilder
     }
 
     /**
-     * Field variables use the field name; general variables also have Dutch aliases.
+     * General variables also have Dutch aliases.
      *
      * @param array<string, array<string, mixed>> $visibleData
      * @return array<string, string>
@@ -90,7 +88,7 @@ final readonly class MailVariableBuilder
     }
 
     /**
-     * The general variables the editor's picker offers for the form, in the order it shows them.
+     * In the order the editor's picker shows them.
      *
      * @return list<string>
      */
@@ -105,8 +103,6 @@ final readonly class MailVariableBuilder
     }
 
     /**
-     * Rows of each repeatable group, for {{#group}} … {{/group}} blocks.
-     *
      * @param array<string, array<string, mixed>> $visibleData
      * @return array<string, list<array<string, string>>>
      */
@@ -126,13 +122,13 @@ final readonly class MailVariableBuilder
     }
 
     /**
-     * The value as the mail's field overview shows it: mapped and translated, not flattened.
+     * Mapped and translated, not flattened.
      */
     public function displayValue(Field $field, mixed $value): mixed
     {
         $display = $this->translateValue($this->fieldValueMapper->map($field, $value));
 
-        // A mail template prints the value as is; a date answer comes back as a date.
+        // A date answer comes back as a date.
         return $display instanceof \DateTimeInterface ? $this->stringify($display) : $display;
     }
 
@@ -164,7 +160,7 @@ final readonly class MailVariableBuilder
     }
 
     /**
-     * {{group}} = one line per row, {{group.count}} = number of rows, {{group.field}} = field of all rows.
+     * {{group}} is one line per row, {{group.count}} the number of rows, {{group.field}} a field of all rows.
      *
      * @param list<array<string, string>> $rows
      * @return array<string, string>

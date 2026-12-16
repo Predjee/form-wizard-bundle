@@ -68,7 +68,7 @@ final readonly class ConfirmationSubmissionListColumn implements SubmissionListC
     }
 
     /**
-     * Without a confirmation address the first e-mail answer still tells people apart in the list.
+     * Without a confirmation address the first e-mail answer still tells people apart.
      */
     private function firstEmailAnswer(SubmissionInterface $submission): ?string
     {

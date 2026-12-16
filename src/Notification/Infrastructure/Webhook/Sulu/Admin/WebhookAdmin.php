@@ -11,8 +11,6 @@ use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Notification\Application\Webhook\Admin\WebhookAdminKeys;
 
 /**
- * Owns the integrations permission; the webhooks are the *Connections* section of the settings tab.
- *
  * @internal
  */
 #[AutoconfigureTag('sulu.admin')]

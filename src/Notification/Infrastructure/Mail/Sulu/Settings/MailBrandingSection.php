@@ -15,7 +15,7 @@ use Yiggle\Hive\Form\Domain\Mail\MailBranding;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * Colour, logo and footer of the form's mails; the template choice only when a developer registered templates.
+ * The template choice only shows when a developer registered templates.
  *
  * @internal
  */
@@ -109,7 +109,7 @@ final readonly class MailBrandingSection implements FormSettingsSectionInterface
     }
 
     /**
-     * A template that is no longer registered falls back to the default one.
+     * A template that is no longer registered falls back to the default.
      */
     #[\Override]
     public function write(FormInterface $form, array $payload): void

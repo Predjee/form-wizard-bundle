@@ -21,8 +21,6 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Notification\Application\Mail\Template\MailVariableBuilder;
 
 /**
- * The mail to the organisation for every submission, and who receives it.
- *
  * @internal
  */
 final readonly class AdminMailSection implements FormSettingsSectionInterface, FormSettingsSummaryInterface
@@ -91,8 +89,8 @@ final readonly class AdminMailSection implements FormSettingsSectionInterface, F
     }
 
     /**
-     * The send switch is derived from the stored disable flag and never stored itself. The facts of
-     * {@see MailFormFacts} are read here once for every mail setting of the form, also those on other tabs.
+     * The send switch is derived from the stored disable flag. The facts of {@see MailFormFacts} are read here once for
+     * every mail setting, also those on other tabs.
      */
     #[\Override]
     public function read(FormInterface $form): array
@@ -141,9 +139,6 @@ final readonly class AdminMailSection implements FormSettingsSectionInterface, F
         $form->changeMailSettings($mail);
     }
 
-    /**
-     * Who receives the mail: the first direct receiver, and how many more.
-     */
     #[\Override]
     public function summary(FormInterface $form): SettingsSummary
     {

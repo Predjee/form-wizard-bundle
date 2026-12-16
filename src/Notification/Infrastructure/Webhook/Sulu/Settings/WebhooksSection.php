@@ -20,8 +20,6 @@ use Yiggle\Hive\Notification\Application\Webhook\Admin\WebhookAdminKeys;
 use Yiggle\Hive\Notification\Domain\Repository\WebhookAttemptRepositoryInterface;
 
 /**
- * The addresses a form calls when a submission is created or completed: the last section of the settings tab.
- *
  * @internal
  */
 final readonly class WebhooksSection implements SecuredFormSettingsSectionInterface, FormSettingsSummaryInterface
@@ -31,7 +29,7 @@ final readonly class WebhooksSection implements SecuredFormSettingsSectionInterf
     ) {
     }
 
-    // The secrets are in these values: without integrations view they never reach the browser.
+    // The secrets are in these values: without the integrations view they never reach the browser.
     #[\Override]
     public function securityContext(): string
     {
@@ -129,7 +127,7 @@ final readonly class WebhooksSection implements SecuredFormSettingsSectionInterf
     }
 
     /**
-     * Secrets are generated here and never taken from the request, so an editor cannot choose a weak one.
+     * Generated here and never taken from the request, so an editor cannot choose a weak secret.
      *
      * @param list<array<string, mixed>> $rows
      * @param list<Webhook> $existing

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Notification\Application\Mail\Template;
 
 /**
- * Replaces `{{name}}` and `{{name|fallback}}` variables in admin-written mail subjects and texts.
  * Admin text is never evaluated as a template; only known variables are replaced.
  *
  * @internal
@@ -15,8 +14,8 @@ final readonly class MailTemplateRenderer
     private const string VARIABLE = '/\{\{\s*([A-Za-z0-9_.-]+)\s*(?:\|([^{}]*))?\}\}/';
 
     /**
-     * A {{#group}} … {{/group}} loop (repeated once per row of a repeatable group) or a single variable, matched in
-     * one pass so a replaced value is never scanned again: an answer that reads "{{other}}" stays text.
+     * Loops and variables are matched in one pass, so a replaced value is never scanned again: an answer reading
+     * "{{other}}" stays text.
      */
     private const string TOKEN = '/\{\{\s*#\s*(?<loop>[A-Za-z0-9_-]+)\s*\}\}(?<body>.*?)\{\{\s*\/\s*\k<loop>\s*\}\}|\{\{\s*(?<name>[A-Za-z0-9_.-]+)\s*(?:\|(?<fallback>[^{}]*))?\}\}/s';
 
@@ -35,7 +34,7 @@ final readonly class MailTemplateRenderer
                 return $this->value($variables, (string) $match['name'], $match['fallback'], $html);
             }
 
-            // Inside a loop, row fields (and "nr") take precedence over form-wide variables.
+            // Row fields (and "nr") take precedence over form-wide variables.
             return implode('', array_map(
                 fn (array $row): string => $this->replace((string) $match['body'], [...$variables, ...$row], $html),
                 $lists[$match['loop']] ?? [],

@@ -18,8 +18,7 @@ use Yiggle\Hive\Notification\Domain\Repository\WebhookAttemptRepositoryInterface
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
- * Posts the payload through {@see WebhookSender}. A failed delivery throws, so Messenger retries it with the
- * transport's retry strategy (backoff); every attempt is logged for the admin.
+ * A failed delivery throws, so Messenger retries it with the transport's backoff; every attempt is logged.
  *
  * @internal
  */

@@ -8,9 +8,8 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Adds data to the webhook payload: keys of the `submission` object, after `status`, and sections after `answers`.
- * Autoconfigured; return the same keys for every submission of a form, `null` where there is no value, so a receiver
- * sees a stable document.
+ * Keys go into the `submission` object after `status`, sections after `answers`. Return the same keys for every
+ * submission of a form, `null` where there is no value, so a receiver sees a stable document.
  *
  * @api
  */

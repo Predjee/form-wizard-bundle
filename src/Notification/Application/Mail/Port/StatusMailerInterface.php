@@ -12,8 +12,5 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
  */
 interface StatusMailerInterface
 {
-    /**
-     * Sends the status mail to the customer; returns false when there is no customer address.
-     */
     public function sendStatusMail(SubmissionInterface $submission, LifecycleMailTypeInterface $type): bool;
 }

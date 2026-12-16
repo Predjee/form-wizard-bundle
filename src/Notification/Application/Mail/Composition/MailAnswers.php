@@ -15,9 +15,6 @@ use Yiggle\Hive\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
 use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
 /**
- * The answers a mail repeats, as the form's mail settings choose them per field, and the uploaded files it links
- * or attaches.
- *
  * @internal
  */
 final readonly class MailAnswers
@@ -61,10 +58,7 @@ final readonly class MailAnswers
     }
 
     /**
-     * The uploads the admin mail carries as attachments.
-     *
      * @param array<string, array<string, mixed>> $visibleData
-     *
      * @return list<FileReference>
      */
     public function attachments(FormInterface $form, array $visibleData): array
@@ -83,10 +77,9 @@ final readonly class MailAnswers
     }
 
     /**
-     * Admins get a download link per uploaded file; the customer only sees the file names.
+     * The customer only sees file names.
      *
      * @param array<string, mixed> $config
-     *
      * @return list<array{name: string, url: string|null}>|null
      */
     private function fileLinks(string $type, array $config, mixed $value, SubmissionInterface $submission, bool $isAdmin): ?array
