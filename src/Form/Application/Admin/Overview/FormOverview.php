@@ -10,15 +10,14 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * How a form stands: status, the blocks and warnings of every context and one summary per settings
- * section, all limited to what the current user may see.
+ * Limited to what the current user may see.
  *
  * @internal
  */
 final readonly class FormOverview
 {
     /**
-     * Tab key of *Steps & fields*, which is no settings tab.
+     * No settings tab.
      */
     public const string STEPS_TAB = 'steps';
 

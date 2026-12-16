@@ -8,8 +8,6 @@ use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 
 /**
- * A step as visitors answered it, with its questions in order.
- *
  * @api
  */
 final readonly class StepDefinition

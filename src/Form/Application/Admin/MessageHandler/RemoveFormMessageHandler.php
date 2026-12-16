@@ -14,7 +14,7 @@ use Yiggle\Hive\Form\Application\Admin\Message\RemoveFormMessage;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 
 /**
- * Moves the form to Sulu's trash; it is deleted for good when the trash item is removed.
+ * Deleted for good when the trash item is removed.
  *
  * @internal
  */

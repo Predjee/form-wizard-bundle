@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Form\Application\Admin\Message;
 use Yiggle\Hive\Form\Application\Admin\FormAggregateInput;
 
 /**
- * Saves the admin editor over an existing form. Handled on `sulu_message_bus`; the handler returns the form.
+ * The handler returns the form.
  *
  * @internal
  */

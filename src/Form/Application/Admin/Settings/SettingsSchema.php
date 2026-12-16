@@ -13,13 +13,11 @@ use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
 
 /**
- * The sections and fields of a settings screen as JSON for the admin's own settings document, built from
- * the same definitions as Sulu's form metadata. A screen is a Sulu form key: a form tab (`hive_form_settings`) or an
- * AdminFormInterface form (`hive_shop_settings_details`).
+ * Built from the same definitions as Sulu's form metadata. A screen is a Sulu form key: a form tab
+ * (`hive_form_settings`) or an AdminFormInterface form (`hive_shop_settings_details`).
  *
  * @phpstan-type Field array{name: string, type: string, label: string|null, help: string|null, width: int, required: bool, visibleCondition: string|null, disabledCondition: string|null, defaultType: string|null, options: array<string, mixed>, blockTypes: list<array{name: string, title: string|null, fields: list<array<string, mixed>>}>}
  * @phpstan-type Section array{key: string|null, name: string|null, title: string|null, help: string|null, width: int, technical: bool, fields: list<Field>}
- *
  * @internal
  */
 final readonly class SettingsSchema
@@ -90,7 +88,7 @@ final readonly class SettingsSchema
     }
 
     /**
-     * Fields outside any section are grouped in an untitled section, in their place.
+     * In an untitled section, in their place.
      *
      * @return list<Section>
      */

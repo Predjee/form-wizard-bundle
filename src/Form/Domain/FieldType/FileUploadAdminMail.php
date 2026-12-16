@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Form\Domain\FieldType;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 
 /**
- * How a file upload field hands its files to the admin mail: as a download link (default) or as attachments.
+ * As a download link (default) or as attachments.
  *
  * @api
  */

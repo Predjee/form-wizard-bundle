@@ -20,8 +20,7 @@ use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Check\Misconfiguration;
 
 /**
- * One page of the forms list: Sulu's list builder over the forms of one kind the editor may see, with the columns
- * other contexts add per form.
+ * With the columns other contexts add per form.
  *
  * @internal
  */

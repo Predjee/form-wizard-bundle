@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Admin\Settings;
 
 /**
- * A parameter of a settings field: a plain value, an expression Sulu evaluates, or a list of entries (choices).
- *
  * @api
  */
 final readonly class SettingsFieldOption

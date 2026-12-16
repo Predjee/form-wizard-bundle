@@ -23,7 +23,7 @@ interface ConditionEvaluatorInterface
     public function visibleFields(FormInterface $form, array $submittedData): VisibilityMap;
 
     /**
-     * Visibility of the fields in one repeatable group row; rules may use `ConditionFieldReference::CURRENT_ROW`.
+     * Rules may use `ConditionFieldReference::CURRENT_ROW`.
      *
      * @param array<mixed> $rowFields the group's `rowFields` config
      * @param array<string, mixed> $row
@@ -33,8 +33,6 @@ interface ConditionEvaluatorInterface
     public function visibleRowFields(array $rowFields, array $row, array $answers): array;
 
     /**
-     * Option values of a choice field whose own rule is not met.
-     *
      * @param array<string, mixed> $config
      * @param array<string, array<string, mixed>> $answers
      * @return list<string>

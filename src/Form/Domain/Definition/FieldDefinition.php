@@ -7,8 +7,6 @@ namespace Yiggle\Hive\Form\Domain\Definition;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 
 /**
- * A question as visitors answered it: the step field and its field.
- *
  * @api
  */
 final readonly class FieldDefinition

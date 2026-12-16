@@ -8,7 +8,7 @@ use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
 
 /**
- * Turns the visibility rules the admin editor sends into condition sets, naming the owner on errors.
+ * Errors name the owner.
  *
  * @internal
  */
@@ -31,7 +31,7 @@ final readonly class AdminConditionParser
     }
 
     /**
-     * Validates the rules on repeatable row fields and choice options, and drops empty ones.
+     * Empty ones are dropped.
      *
      * @param array<string, mixed> $config
      * @return array<string, mixed>

@@ -11,8 +11,7 @@ use Yiggle\Hive\Form\Application\OptionSource\OptionSourceRegistry;
 use Yiggle\Hive\Form\Domain\Model\Field;
 
 /**
- * Gives a loaded field with an option source that source's options, so every reader of the field's configuration
- * sees them without knowing about sources.
+ * So every reader of the field's configuration sees them without knowing about sources.
  *
  * @internal
  */

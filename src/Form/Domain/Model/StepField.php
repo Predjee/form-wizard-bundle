@@ -84,7 +84,7 @@ final class StepField
     }
 
     /**
-     * Moves this field with its uuid and settings to another step; the caller sets the new position.
+     * Keeps its uuid and settings; the caller sets the new position.
      */
     public function moveTo(Step $step): self
     {

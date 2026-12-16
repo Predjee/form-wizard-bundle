@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Domain\Receipt;
 
 /**
- * Who a receipt is for, as the form's buyers and the customer's answers decide it: a consumer sees the prices they pay
- * and the tax they contain, a business the subtotal excluding tax and the tax per rate.
+ * A consumer sees the prices they pay and the tax they contain, a business the subtotal and the tax per rate.
  *
  * @internal
  */

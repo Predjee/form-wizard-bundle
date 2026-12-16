@@ -52,8 +52,8 @@ final readonly class ConditionSet
     }
 
     /**
-     * Whether "all" rules ask the impossible of one field, such as "is A" and "is B", so what they show stays hidden.
-     * Mirrors `rulesContradict()` in `assets/admin/form/builder/definitionProblems.js`.
+     * Such as "is A" and "is B" on one field, so what they show stays hidden. Mirrors `rulesContradict()` in
+     * `assets/admin/form/builder/definitionProblems.js`.
      */
     public function contradicts(): bool
     {

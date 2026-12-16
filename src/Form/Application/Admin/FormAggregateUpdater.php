@@ -8,7 +8,6 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * The admin form editor's save use case: title, structure, then every settings section.
  * The caller only saves the form.
  *
  * @internal

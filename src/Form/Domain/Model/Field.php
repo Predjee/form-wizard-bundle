@@ -34,7 +34,7 @@ final class Field
     private array $config = [];
 
     /**
-     * Options of an option source, filled in after loading and never stored.
+     * Filled in after loading and never stored.
      *
      * @var list<array<string, mixed>>|null
      */
@@ -98,7 +98,7 @@ final class Field
     }
 
     /**
-     * The stored configuration; a field with an option source gets that source's options.
+     * A field with an option source gets that source's options.
      *
      * @return array<string, mixed>
      */
@@ -131,7 +131,7 @@ final class Field
     }
 
     /**
-     * The key of the source the field takes its options from; only stored on a type that offers option sources.
+     * Only stored on a type that offers option sources.
      */
     public function getOptionSource(): ?string
     {

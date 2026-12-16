@@ -24,8 +24,7 @@ use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
 use Yiggle\Hive\Shared\Application\Admin\EmptyListState;
 
 /**
- * Owns the shared "Forms" menu item and the form views. Other contexts run after it (lower priority) and hang their
- * sub items and tabs onto it.
+ * Other contexts run after it (lower priority) and hang their sub items and tabs onto it.
  *
  * @internal
  */
@@ -59,8 +58,8 @@ final class FormAdmin extends Admin
     ) {
     }
 
-    // Sulu runs admins by descending priority: Form 40, Submission 30, Webhook 20, the money contexts 10, Processing 5.
-    // It fixes the tab order of the form and the order of the permission list.
+    // Sulu runs admins by descending priority: Form 40, Submission 30, Webhook 20, money contexts 10, Processing 5.
+    // That fixes the tab order of the form and the order of the permission list.
     #[\Override]
     public static function getPriority(): int
     {
@@ -242,7 +241,7 @@ final class FormAdmin extends Admin
     }
 
     /**
-     * A list and an add view per form kind with a menu item; editing uses the form views above.
+     * Editing uses the form views above.
      */
     private function configureKindViews(ViewCollection $viewCollection): void
     {
@@ -322,10 +321,9 @@ final class FormAdmin extends Admin
     }
 
     /**
-     * Only the actions the user may perform, so a view-only user is not offered a button that would fail.
+     * So a view-only user is not offered a button that would fail.
      *
      * @param array<string, string> $actionsByPermission
-     *
      * @return list<ToolbarAction>
      */
     private function actions(array $actionsByPermission): array
@@ -341,8 +339,8 @@ final class FormAdmin extends Admin
     }
 
     /**
-     * Sulu's "Insights" tab, as on media: who changed the form and which pages embed it
-     * (references). Last tab, after the tabs other contexts add; hidden without either bundle or permission.
+     * Changed by and which pages embed it (references). The last tab, after the tabs other contexts add; hidden without
+     * either bundle permission.
      */
     private function configureInsightsViews(ViewCollection $viewCollection): void
     {
@@ -385,7 +383,7 @@ final class FormAdmin extends Admin
     }
 
     /**
-     * Sulu's own permissions form, as on pages: a form without permissions of its own follows the roles.
+     * As on pages: a form without permissions of its own follows the roles.
      */
     private function configurePermissionsView(ViewCollection $viewCollection): void
     {

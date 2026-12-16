@@ -13,17 +13,14 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 interface FormRepositoryInterface
 {
     /**
-     * Registers a new form without writing it, so other contexts can attach their data before save().
+     * So other contexts can attach their data before save().
      */
     public function add(FormInterface $form): void;
 
-    /**
-     * Registers and writes the form immediately.
-     */
     public function save(FormInterface $form): void;
 
     /**
-     * Marks the form for removal without writing; the caller flushes (the admin through Sulu's flush middleware).
+     * The caller flushes (the admin through Sulu's flush middleware).
      */
     public function remove(FormInterface $form): void;
 
@@ -47,12 +44,12 @@ interface FormRepositoryInterface
     public function findAll(): array;
 
     /**
-     * Only a trashed form; for restoring it or removing it for good.
+     * For restoring it or removing it for good.
      */
     public function findTrashedByUuid(string $uuid): ?FormInterface;
 
     /**
-     * Trashed forms too; for work that must go on while a form is in the trash, such as retention.
+     * For work that must go on while a form is in the trash, such as retention.
      *
      * @return list<FormInterface>
      */

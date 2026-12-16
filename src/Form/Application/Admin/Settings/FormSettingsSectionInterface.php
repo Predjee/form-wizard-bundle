@@ -8,9 +8,7 @@ use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * One section on a form settings tab: its fields, when it exists and how its values are stored.
- * The bundle builds every settings tab from these; replace or remove a bundle section by decorating its service.
- * Services implementing it are tagged automatically when autoconfigured.
+ * Replace or remove a bundle section by decorating its service. Autoconfigured services are tagged automatically.
  *
  * @api
  */
@@ -19,13 +17,13 @@ interface FormSettingsSectionInterface
     public const string TAG = 'yiggle_hive.admin.settings_section';
 
     /**
-     * Unique id, prefixed by its owner (`form.privacy`, `app.cost_center`). The part after the first dot names the
-     * section on its tab. Static, so duplicates are found when the container is compiled.
+     * Prefixed by its owner (`form.privacy`, `app.cost_center`); the part after the first dot names it on its tab.
+     * Static, so duplicates are found when the container is compiled.
      */
     public static function key(): string;
 
     /**
-     * Top-level admin payload keys this section reads and writes; no two sections may claim the same key.
+     * No two sections may claim the same key.
      *
      * @return list<string>
      */
@@ -37,13 +35,12 @@ interface FormSettingsSectionInterface
     public function tab(): string;
 
     /**
-     * Order within the tab, in steps of 100 so others can slot in between.
+     * In steps of 100, so others can slot in between.
      */
     public function position(): int;
 
     /**
-     * Whether the section exists in this installation. Depends on installation and configuration only, never on
-     * the current user: Sulu caches form metadata.
+     * Depends on installation and configuration only, never on the current user: Sulu caches form metadata.
      */
     public function isAvailable(): bool;
 
@@ -55,11 +52,9 @@ interface FormSettingsSectionInterface
     public function read(FormInterface $form): array;
 
     /**
-     * Stores this section's values from the raw admin payload; a missing key keeps the stored value. The caller
-     * flushes.
+     * A missing key keeps the stored value. The caller flushes.
      *
      * @param array<string, mixed> $payload
-     *
      * @throws InvalidFormDefinition
      */
     public function write(FormInterface $form, array $payload): void;

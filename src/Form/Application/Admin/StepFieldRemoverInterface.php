@@ -7,8 +7,7 @@ namespace Yiggle\Hive\Form\Application\Admin;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 
 /**
- * Deletes a step field the editor removed. Step fields are not orphan-removed because the builder may move them
- * to another step, which orphan removal would turn into a delete.
+ * Not orphan-removed: the builder may move a step field to another step, which orphan removal would turn into a delete.
  *
  * @internal
  */

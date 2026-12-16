@@ -11,31 +11,24 @@ use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * Reads and writes the values of every available settings section through the form resource, within the current
- * user's permissions on secured sections.
+ * Within the current user's permissions on secured sections.
  *
  * @internal
  */
 final readonly class FormSettingsSections
 {
     /**
-     * Payload key listing what the current user may not change; the admin disables those fields.
+     * The admin disables those fields.
      */
     public const string READ_ONLY_KEY = '_readOnly';
 
     /**
-     * Payload key listing the sections the current user may not see; the admin leaves them out.
+     * The admin leaves them out.
      */
     public const string HIDDEN_KEY = '_hidden';
 
-    /**
-     * Entry in the read-only list for the steps builder, next to section keys.
-     */
     public const string STEPS = 'steps';
 
-    /**
-     * Payload key holding the summary of every section the current user may see, keyed by section key.
-     */
     public const string SUMMARIES_KEY = '_summaries';
 
     /**
@@ -67,8 +60,6 @@ final readonly class FormSettingsSections
     }
 
     /**
-     * Keys of the sections, and the steps builder, the current user may see but not change.
-     *
      * @return list<string>
      */
     public function readOnly(): array
@@ -85,8 +76,7 @@ final readonly class FormSettingsSections
     }
 
     /**
-     * Keys of the sections the current user may not see. Sulu caches the metadata for every user, so the admin
-     * hides them by this list instead.
+     * Sulu caches the metadata for every user, so the admin hides them by this list.
      *
      * @return list<string>
      */
@@ -103,15 +93,13 @@ final readonly class FormSettingsSections
     }
 
     /**
-     * Checks every section before writing any, so a refused save leaves the form untouched.
+     * Every section is checked before any is written, so a refused save leaves the form untouched.
      *
      * @param array<string, mixed> $payload
-     *
      * @throws SettingsAccessDenied
      */
     public function write(FormInterface $form, array $payload): void
     {
-
         $editable = [];
         foreach ($this->available() as $section) {
             if ($this->canEdit($section)) {
@@ -127,8 +115,8 @@ final readonly class FormSettingsSections
             $section->write($form, $payload);
         }
 
-        // On the saved state, so settings of several tabs in one save count together. A form that was already
-        // blocked keeps its other settings saveable.
+        // On the saved state, so settings of several tabs in one save count together. A form that was already blocked
+        // keeps its other settings saveable.
         $block = $form->isPublished() && ! $blockedBefore ? $this->publishBlock($form, ! $wasOnline) : null;
         if ($block !== null) {
             throw $block;
@@ -136,8 +124,7 @@ final readonly class FormSettingsSections
     }
 
     /**
-     * Available sections of one tab, in position order. Independent of the user: Sulu caches the metadata built
-     * from it.
+     * Independent of the user: Sulu caches the metadata built from it.
      *
      * @return list<FormSettingsSectionInterface>
      */
@@ -149,9 +136,6 @@ final readonly class FormSettingsSections
         )));
     }
 
-    /**
-     * Tab of an available section, by its key.
-     */
     public function tabOf(string $sectionKey): string
     {
         foreach ($this->available() as $section) {
@@ -164,7 +148,7 @@ final readonly class FormSettingsSections
     }
 
     /**
-     * The section's name inside its tab: the part of its key after the first dot, unique per tab.
+     * The part of its key after the first dot, unique per tab.
      */
     public static function sectionName(FormSettingsSectionInterface $section): string
     {
@@ -175,9 +159,6 @@ final readonly class FormSettingsSections
     }
 
     /**
-     * The state sentences of the sections the current user may see, of one tab or of all, keyed by section key in
-     * tab and position order.
-     *
      * @return array<string, SettingsSummary>
      */
     public function summaries(FormInterface $form, ?string $tab = null): array
@@ -211,8 +192,7 @@ final readonly class FormSettingsSections
     }
 
     /**
-     * The admin sends the whole resource back on every save, so values it only read are allowed when they did not
-     * change. Nothing of the section is written either way.
+     * The admin sends the whole resource back on every save, so values it only read are allowed when unchanged.
      *
      * @param array<string, mixed> $payload
      */
@@ -230,7 +210,7 @@ final readonly class FormSettingsSections
     }
 
     /**
-     * Key order and number forms (`10` or `10.0`) do not survive the browser reliably, so they do not count.
+     * Key order and number forms (`10` or `10.0`) do not survive the browser reliably.
      */
     private static function canonical(mixed $value): string
     {

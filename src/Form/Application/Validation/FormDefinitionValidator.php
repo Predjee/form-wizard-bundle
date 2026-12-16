@@ -17,11 +17,9 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 
 /**
- * Finds configuration problems the public form silently tolerates: empty steps, fields without a label, rules
- * pointing to fields or options that no longer exist, required fields that can never be shown and mails without
- * receivers. They are warnings, not refusals: the editor saves unfinished work, so the aggregate cannot forbid them.
- * Other contexts add their own, such as prices, through FormDefinitionCheckInterface. The visual builder runs the
- * same checks (`definitionProblems.js`).
+ * Problems the public form silently tolerates. Warnings, not refusals: an editor saves unfinished work, so the
+ * aggregate cannot forbid them. Other contexts add their own through FormDefinitionCheckInterface. The visual builder
+ * runs the same checks (`definitionProblems.js`).
  *
  * @internal
  */
@@ -74,8 +72,7 @@ final readonly class FormDefinitionValidator
     }
 
     /**
-     * Problems in the steps and fields only, without mails and other contexts' checks (the form overview names
-     * those on their own).
+     * Without mails and other contexts' checks, which the form overview names on its own.
      *
      * @return list<string>
      */
@@ -142,11 +139,8 @@ final readonly class FormDefinitionValidator
     }
 
     /**
-     * The fields inside a repeatable group.
-     *
      * @param array<string, mixed> $config
      * @param array<string, array<string, array{options: list<string>|null}>> $fields
-     *
      * @return list<string>
      */
     private function rowProblems(string $type, array $config, array $fields, string $label): array
@@ -177,11 +171,10 @@ final readonly class FormDefinitionValidator
     }
 
     /**
-     * Rules that point nowhere, or a required field whose rules can never all hold.
+     * Rules that point nowhere, and required fields whose rules can never all hold.
      *
      * @param array<string, array<string, array{options: list<string>|null}>> $fields
      * @param list<string> $rowFields
-     *
      * @return list<string>
      */
     private function visibilityProblems(?ConditionSet $conditions, bool $required, array $fields, string $label, array $rowFields = []): array

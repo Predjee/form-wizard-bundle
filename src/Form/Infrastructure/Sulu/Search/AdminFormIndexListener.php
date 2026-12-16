@@ -9,8 +9,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\FormActivityEvent;
 
 /**
- * Keeps a form's admin search document in step with its activity: created, changed, trashed and restored forms are
- * reindexed, and the provider leaves trashed ones out so their document is deleted.
+ * The provider leaves trashed forms out, so their document is deleted.
  *
  * @internal
  */

@@ -10,8 +10,8 @@ use Yiggle\Hive\Form\Domain\FieldType\FixedOptionsFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\RowContainerFieldTypeInterface;
 
 /**
- * Per field type: the condition operators it supports and the kind of value a rule compares against
- * (`options`, `yes_no`, `number`, `date` or `text`). Shared by the condition builder and the export filters.
+ * And what value a rule compares against (`options`, `yes_no`, `number`, `date` or `text`). Shared by the condition
+ * builder and the export filters.
  *
  * @internal
  */
@@ -23,7 +23,7 @@ final readonly class ConditionFieldTypes
     }
 
     /**
-     * Types with options of their own (FixedOptionsFieldTypeInterface) list the stored values under `choices`.
+     * Types with their own options (FixedOptionsFieldTypeInterface) list the stored values under `choices`.
      *
      * @return array<string, array{operators: list<string>, values: string, answers: bool, rows: bool, choices?: list<string>}>
      */
@@ -49,7 +49,7 @@ final readonly class ConditionFieldTypes
     }
 
     /**
-     * The options a type brings itself, labelled in the given language; empty for types whose options the editor sets.
+     * Empty for types whose options the editor sets.
      *
      * @return list<array{value: string, label: string}>
      */

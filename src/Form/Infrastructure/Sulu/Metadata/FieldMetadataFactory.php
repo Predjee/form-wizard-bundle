@@ -66,7 +66,7 @@ final readonly class FieldMetadataFactory
 
         $this->settings->addCommon($fieldType, $locale, $handler->takesAnswers());
 
-        // Row fields are stored inside their group, not as fields of their own, so only a form's fields take sources.
+        // Row fields are stored inside their group, not as fields of their own, so only the form's fields take sources.
         $sources = $prefillable && $handler instanceof OptionSourceFieldTypeInterface ? $this->optionSources->labels() : [];
         $priced = $this->prices->pricesFieldType($key);
         foreach ($this->withoutAbsentParts($handler->getSuluProperties(), $key) as $propertyConfig) {
@@ -153,7 +153,7 @@ final readonly class FieldMetadataFactory
     }
 
     /**
-     * The property configurations without the settings of parts the field type does not have, also inside blocks.
+     * Also inside blocks.
      *
      * @param array<int, array<string, mixed>> $properties
      * @return array<int, array<string, mixed>>

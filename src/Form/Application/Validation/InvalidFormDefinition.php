@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Validation;
 
 /**
- * Thrown when an admin submits a form definition that cannot be stored.
- *
- * Throw it from a `FormSettingsSectionInterface::write()` to answer with a readable 422. The optional step id,
- * step field id and row field position let the visual builder point the editor to the part that needs a change; the
- * property names the form setting that needs one.
+ * Throw it from `FormSettingsSectionInterface::write()` to answer with a readable 422. The optional step id, step field
+ * id and row field position let the visual builder point the editor to it.
  *
  * @api
  */
@@ -28,7 +25,7 @@ final class InvalidFormDefinition extends \InvalidArgumentException
     }
 
     /**
-     * A form setting that needs a change; the message is a translation key in the `admin` domain.
+     * The message is a translation key in the `admin` domain.
      */
     public static function forSetting(string $property, string $messageKey): self
     {
@@ -36,7 +33,7 @@ final class InvalidFormDefinition extends \InvalidArgumentException
     }
 
     /**
-     * The same problem located at a step, field or row field; a location that is already known is kept.
+     * A location already known is kept.
      */
     public function at(string $stepId, ?string $fieldId = null, ?int $row = null): self
     {

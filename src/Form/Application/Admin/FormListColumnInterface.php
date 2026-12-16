@@ -8,8 +8,6 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * Adds columns to the forms list in the admin, so other contexts can show their figures there.
- *
  * @api
  */
 #[AutoconfigureTag(self::TAG)]

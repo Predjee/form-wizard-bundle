@@ -13,8 +13,6 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * What a visitor sees after sending: a thank-you text, a redirect or a summary.
- *
  * @internal
  */
 final readonly class FormAfterSendingSection implements FormSettingsSectionInterface, FormSettingsSummaryInterface
@@ -62,7 +60,7 @@ final readonly class FormAfterSendingSection implements FormSettingsSectionInter
     }
 
     /**
-     * The redirect switch is derived from the stored link and never stored itself.
+     * The redirect switch is derived from the stored link.
      */
     #[\Override]
     public function read(FormInterface $form): array

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Admin\Message;
 
 /**
- * Removes a form. Handled on `sulu_message_bus`; removing an unknown form is a no-op.
+ * Removing an unknown form is a no-op.
  *
  * @internal
  */

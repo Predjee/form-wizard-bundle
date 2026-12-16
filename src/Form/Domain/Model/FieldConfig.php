@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Domain\Model;
 
 /**
- * Typed read access to a field's configuration as the Sulu admin stores it. Every getter tolerates missing
- * keys and wrong types (the JSON is edited by people), so handlers never repeat `$config['x'] ?? …` casts.
+ * Every getter tolerates missing keys and wrong types, as the JSON is edited by people.
  *
  * @phpstan-type Option array{label: string, value: string, price: mixed, capacity: mixed, conditions: mixed, priceMinor: int|null, taxCategory: string|null, supplyKind: string|null, itemReference: string|null}
- *
  * @internal
  */
 final readonly class FieldConfig
@@ -95,8 +93,8 @@ final readonly class FieldConfig
     }
 
     /**
-     * Options of a choice field, without entries that have no label or value. Options from an option source also
-     * carry their price in minor units, tax category, supply kind and item reference.
+     * Without entries lacking a label or value. Options from an option source also carry their price in minor units,
+     * tax category, supply kind and item reference.
      *
      * @return list<Option>
      */

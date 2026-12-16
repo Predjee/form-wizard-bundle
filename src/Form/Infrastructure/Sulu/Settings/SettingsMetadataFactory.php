@@ -30,9 +30,8 @@ final readonly class SettingsMetadataFactory
     }
 
     /**
-     * Fields of the section are disabled for users who may not change it (see FormSettingsSections::readOnly()) and
-     * the section is hidden from users who may not see it (FormSettingsSections::hidden()); the metadata itself
-     * stays the same for everyone, because Sulu caches it.
+     * The metadata stays the same for everyone, because Sulu caches it; the admin disables and hides by the lists of
+     * FormSettingsSections.
      */
     public function section(SettingsSectionBuilder $builder, string $sectionKey, string $locale): SectionMetadata
     {
@@ -43,7 +42,7 @@ final readonly class SettingsMetadataFactory
     }
 
     /**
-     * Without schema; the loader adds it, because only Sulu's schema provider knows the field types.
+     * The loader adds the schema, because only Sulu's schema provider knows the field types.
      */
     public function form(AdminFormBuilder $builder, string $key, string $locale): FormMetadata
     {

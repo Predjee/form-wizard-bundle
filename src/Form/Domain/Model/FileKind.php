@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Domain\Model;
 
 /**
- * File kinds an editor can allow; the content of each upload must match one of the MIME types.
+ * The content of each upload must match one of the MIME types.
  *
  * @internal
  */
@@ -35,8 +35,8 @@ enum FileKind: string
     }
 
     /**
-     * Older content sniffers report Office files by their container format, so these are accepted
-     * only together with a matching extension.
+     * Older content sniffers report Office files by their container format, so these are accepted only together with a
+     * matching extension.
      *
      * @return array<string, list<string>> container MIME type => extensions
      */
@@ -77,7 +77,7 @@ enum FileKind: string
     }
 
     /**
-     * Value for the HTML accept attribute, so the browser offers matching files first.
+     * So the browser offers matching files first.
      *
      * @param list<self> $kinds
      */

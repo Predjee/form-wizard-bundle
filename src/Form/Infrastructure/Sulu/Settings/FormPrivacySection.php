@@ -14,8 +14,6 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * How long submissions are kept and whether the form asks for a captcha.
- *
  * @internal
  */
 final readonly class FormPrivacySection implements FormSettingsSectionInterface, FormSettingsSummaryInterface
@@ -111,7 +109,7 @@ final readonly class FormPrivacySection implements FormSettingsSectionInterface,
     }
 
     /**
-     * "default" follows `yiggle_hive.retention.months`, "0" keeps submissions forever.
+     * "default" follows `yiggle_hive.retention.months`; "0" keeps submissions forever.
      */
     private function retentionMonths(int|string|null $choice, ?int $current): ?int
     {

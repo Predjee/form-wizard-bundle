@@ -11,8 +11,7 @@ use Yiggle\Hive\Form\Application\Validation\FormDefinitionValidator;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * The form's own warnings: draft, nothing to fill in, problems in the steps and a closing date in the past. Mails
- * that reach nobody are warned about by their section summaries.
+ * Mails that reach nobody are warned about by the section summaries.
  *
  * @internal
  */

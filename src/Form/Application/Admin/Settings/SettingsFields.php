@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Admin\Settings;
 
 /**
- * The field kinds of the settings screens. Labels are translation keys (domain `admin`).
+ * Labels are translation keys (domain `admin`).
  *
  * @api
  */
@@ -46,9 +46,6 @@ abstract class SettingsFields
         return $this->field($name, 'url', $label);
     }
 
-    /**
-     * A page, media or external link (Sulu's link field).
-     */
     public function link(string $name, string $label): SettingsField
     {
         return $this->field($name, 'link', $label);
@@ -69,9 +66,6 @@ abstract class SettingsFields
         return $this->field($name, 'single_media_selection', $label)->param('types', 'image');
     }
 
-    /**
-     * An on/off setting; it stores a boolean.
-     */
     public function switch(string $name, string $label): SettingsField
     {
         return $this->field($name, 'checkbox', $label)->param('type', 'toggler');
@@ -88,7 +82,7 @@ abstract class SettingsFields
     }
 
     /**
-     * A list of blocks; add its types with SettingsField::blockType().
+     * Add its types with SettingsField::blockType().
      */
     public function blocks(string $name, string $label): SettingsField
     {
@@ -96,7 +90,7 @@ abstract class SettingsFields
     }
 
     /**
-     * Any other Sulu field type, including the bundle's own admin field types.
+     * Including the bundle's own admin field types.
      */
     public function field(string $name, string $type, ?string $label = null): SettingsField
     {

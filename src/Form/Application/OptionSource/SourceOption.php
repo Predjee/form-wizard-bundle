@@ -8,9 +8,8 @@ use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
- * One option of a source. The unit price is in minor units of the currency of the form that uses it; a null tax category
- * falls back to the field's VAT setting. An item reference makes a chosen option reserve one unit of that item
- * through the host's availability.
+ * The unit price is in minor units of the form's currency; a null tax category falls back to the field's. An item
+ * reference makes a chosen option reserve one unit through the host's availability.
  *
  * @api
  */

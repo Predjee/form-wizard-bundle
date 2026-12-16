@@ -9,7 +9,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Choices for the form's language: "site default" plus every locale of every webspace.
+ * "Site default" plus the locale of every webspace.
  *
  * @internal
  */

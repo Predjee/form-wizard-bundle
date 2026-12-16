@@ -9,8 +9,7 @@ use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * Lets another context keep an online form from a state in which visitors cannot finish it, such as a form
- * paid online without a payment provider that is ready. Asked after a settings save, on the saved state.
+ * Such as a form paid online without a payment provider that is ready. Asked after a settings save, on the saved state.
  *
  * @internal
  */

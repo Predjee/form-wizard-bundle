@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Domain\Webhook;
 
 /**
- * Webhooks only go to public https addresses. This check runs on save; at send time the HTTP client also
- * refuses private and reserved IP addresses after DNS resolution, so a hostname cannot point inwards later.
+ * Only public https addresses. At send time the HTTP client also refuses private and reserved IP addresses after DNS
+ * resolution, so a hostname cannot point inwards later.
  *
  * @internal
  */

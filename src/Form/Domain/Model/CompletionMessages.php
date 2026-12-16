@@ -7,8 +7,6 @@ namespace Yiggle\Hive\Form\Domain\Model;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * Texts around submitting: the submit button and the success, payment pending and payment failed pages.
- *
  * @internal
  */
 #[ORM\Embeddable]

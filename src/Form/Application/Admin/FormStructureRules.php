@@ -13,9 +13,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Shared\Application\Url\SubmissionFlowQuery;
 
 /**
- * What the builder's structure must satisfy before it is saved: usable and unique field names, link parameters
- * that fill one field each, and the field types and steps the form kind allows. The builder only offers valid
- * choices, so these catch a request that bypasses it.
+ * The builder only offers valid choices, so these catch a request that bypasses it.
  *
  * @internal
  */
@@ -40,9 +38,6 @@ final readonly class FormStructureRules
         }
     }
 
-    /**
-     * The form kind decides which field types a form may use and which steps it keeps.
-     */
     public function assertKindRules(FormInterface $form): void
     {
         $kind = $this->kinds->of($form);
@@ -75,7 +70,7 @@ final readonly class FormStructureRules
     }
 
     /**
-     * A role or an option source is only stored on a field whose type offers it, so readers can trust the config.
+     * Only on a field whose type offers it, so readers can trust the config.
      */
     public function assertFieldCapabilities(FormInterface $form): void
     {
@@ -100,8 +95,8 @@ final readonly class FormStructureRules
     }
 
     /**
-     * Field names become form names and keys of the stored answers: they must be usable and unique, otherwise the
-     * public form breaks or one answer silently overwrites another. The same holds for the fields of a repeated row.
+     * Field names become form names and keys of the stored answers: otherwise the public form breaks or one answer
+     * silently overwrites another.
      */
     private function assertFieldNames(StepInput $stepInput): void
     {
@@ -148,7 +143,7 @@ final readonly class FormStructureRules
     }
 
     /**
-     * A link parameter fills exactly one field, and must survive in a URL without encoding.
+     * It must survive in a URL without encoding.
      *
      * @param list<StepInput> $stepInputs
      */

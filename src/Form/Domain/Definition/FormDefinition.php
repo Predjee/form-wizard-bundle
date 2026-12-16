@@ -12,7 +12,7 @@ use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 
 /**
- * The steps and questions of a form at one moment, as a submission was answered against them.
+ * As a submission was answered against them.
  *
  * @api
  */
@@ -35,7 +35,7 @@ final readonly class FormDefinition
     }
 
     /**
-     * Identifies the content: the same steps and questions give the same hash.
+     * The same steps and questions give the same hash.
      */
     public function hash(): string
     {
@@ -78,8 +78,7 @@ final readonly class FormDefinition
     }
 
     /**
-     * The live form with these steps and questions in place of its current ones: an unmanaged copy for readers
-     * that walk a form, never to be saved.
+     * An unmanaged copy for readers that walk a form, never to be saved.
      *
      * @internal
      */

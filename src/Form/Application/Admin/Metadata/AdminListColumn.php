@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Admin\Metadata;
 
 /**
- * One column of an admin list, configured fluently. Labels are translation keys (domain `admin`).
+ * Labels are translation keys (domain `admin`).
  *
  * @api
  */
@@ -45,7 +45,7 @@ final class AdminListColumn
     }
 
     /**
-     * A Sulu list column type, such as `datetime` or `bool`.
+     * Such as `datetime` or `bool`.
      */
     public function type(string $type): self
     {
@@ -55,23 +55,20 @@ final class AdminListColumn
     }
 
     /**
-     * Shown and cannot be hidden.
+     * Cannot be hidden.
      */
     public function alwaysVisible(): self
     {
         return $this->visibility(self::VISIBILITY_ALWAYS);
     }
 
-    /**
-     * Shown until the editor hides it.
-     */
     public function visible(): self
     {
         return $this->visibility(self::VISIBILITY_YES);
     }
 
     /**
-     * Never offered to the editor, only used by the list itself (e.g. a filter on the entity).
+     * Only used by the list itself, such as a filter on an entity.
      */
     public function neverVisible(): self
     {
@@ -92,9 +89,6 @@ final class AdminListColumn
         return $this;
     }
 
-    /**
-     * As narrow as its content.
-     */
     public function shrink(): self
     {
         $this->shrink = true;
@@ -103,7 +97,7 @@ final class AdminListColumn
     }
 
     /**
-     * A Sulu list filter, such as `date` or `boolean`.
+     * Such as `date` or `boolean`.
      */
     public function filter(string $type): self
     {
@@ -113,8 +107,6 @@ final class AdminListColumn
     }
 
     /**
-     * A select filter with these choices.
-     *
      * @param array<string, string> $options value => label translation key
      */
     public function filterOptions(array $options): self
@@ -126,7 +118,7 @@ final class AdminListColumn
     }
 
     /**
-     * The field of the list's entity (AdminListBuilder::entity()) this column shows, e.g. `settings.maxPlaces`.
+     * Of the list's entity (AdminListBuilder::entity()), e.g. `settings.maxPlaces`.
      */
     public function entityField(string $field): self
     {

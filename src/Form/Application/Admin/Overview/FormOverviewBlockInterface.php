@@ -8,7 +8,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * One block of data on the form overview, contributed by the context that owns the data.
+ * Contributed by the context that owns the data.
  *
  * @internal
  */
@@ -20,7 +20,7 @@ interface FormOverviewBlockInterface
     public static function key(): string;
 
     /**
-     * The block's data, or null when the current user may not see it.
+     * Null when the current user may not see it.
      *
      * @return array<string, mixed>|null
      */

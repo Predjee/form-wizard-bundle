@@ -8,9 +8,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Yiggle\Hive\Form\Domain\Vat\VatPart;
 
 /**
- * One line of a receipt. Besides what the customer sees, it carries what an order line stores: the quantity, the unit
- * price as entered (with or without VAT), and where the price came from (field uuid, the sub-field path inside a
- * repeatable group, the chosen option or the discount code) and the item it reserves.
+ * Besides what the customer sees, it carries what an order line stores: the unit price as entered (with or without
+ * VAT), where the price came from, and the item it reserves.
  *
  * @internal
  */
@@ -26,7 +25,7 @@ final readonly class ReceiptLine
         public ?string $groupTitle = null,
         public ?string $itemTitle = null,
         /**
-         * VAT in this line per rate; empty when no rate is configured.
+         * Empty when no rate is configured.
          *
          * @var list<VatPart>
          */
@@ -43,7 +42,7 @@ final readonly class ReceiptLine
     }
 
     /**
-     * The unit price as entered; a line without one is a single item at its amount.
+     * A line without one is a single item at its amount.
      */
     public function unitPriceMinor(): int
     {

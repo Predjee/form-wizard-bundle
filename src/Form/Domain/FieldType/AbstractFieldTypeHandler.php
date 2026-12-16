@@ -9,7 +9,7 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 
 /**
- * Base implementation of a field type with the defaults of every part; extend it for own field types.
+ * Extend it for your own field types.
  *
  * @api
  */
@@ -75,7 +75,7 @@ abstract class AbstractFieldTypeHandler implements FieldTypeHandlerInterface
     }
 
     /**
-     * Maximum number of characters for free-text fields; null for other fields.
+     * Null for other than free-text fields.
      *
      * @return positive-int|null
      */
@@ -85,7 +85,7 @@ abstract class AbstractFieldTypeHandler implements FieldTypeHandlerInterface
     }
 
     /**
-     * A link value as plain text: trimmed, without control characters and within the field's length limit.
+     * Trimmed, without control characters and within the field's length limit.
      */
     protected function prefillText(string $raw): ?string
     {
@@ -98,7 +98,7 @@ abstract class AbstractFieldTypeHandler implements FieldTypeHandlerInterface
     }
 
     /**
-     * A link value as a yes/no answer; anything else is not acceptable.
+     * Anything else is not acceptable.
      */
     protected function prefillBool(string $raw): ?bool
     {

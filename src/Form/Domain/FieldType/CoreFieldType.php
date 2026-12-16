@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Domain\FieldType;
 
 /**
- * Keys of the bundled field types. They are stored with the submitted answers, so they never change; code outside
- * the handlers recognises a field type by these keys instead of depending on its handler.
+ * Stored with the answers, so they never change; code outside the handlers recognises a field type by these keys.
  *
  * @api
  */
@@ -49,8 +48,8 @@ final class CoreFieldType
     public const string TEXTAREA = 'textarea';
 
     /**
-     * Tag of the part that prices a field type. The bundled price field types mark their price settings with it, so
-     * the settings screen shows them only where the part is installed.
+     * The bundled price field types mark their price settings with it, so the settings screen shows them only where the
+     * part is installed.
      */
     public const string PRICE_PART = 'yiggle_hive.field_price';
 

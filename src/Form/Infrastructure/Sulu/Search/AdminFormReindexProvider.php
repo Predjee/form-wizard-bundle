@@ -13,8 +13,8 @@ use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Domain\Model\Form;
 
 /**
- * Feeds the forms into Sulu's admin search. Trashed forms are left out, so a reindex after trashing removes them.
- * Forms are not localised in the admin, so the documents carry no locale.
+ * Trashed forms are left out, so a reindex after trashing removes them. Forms are not localised in the admin, so
+ * documents carry no locale.
  *
  * @internal
  */

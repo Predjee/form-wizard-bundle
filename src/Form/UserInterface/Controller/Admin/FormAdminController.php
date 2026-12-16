@@ -64,8 +64,8 @@ final class FormAdminController extends AbstractController implements SecuredCon
     }
 
     /**
-     * Lists the forms of one kind (`?kind=`), the bundle's own forms by default; `?editable=1` leaves out forms the
-     * editor may only view, for pickers that link something to a form.
+     * `?kind=` defaults to the bundle's own forms; `?editable=1` leaves out forms the editor may only view, for
+     * pickers.
      */
     #[Route('', name: 'hive_forms_list', methods: ['GET'])]
     public function list(Request $request): JsonResponse
@@ -129,8 +129,8 @@ final class FormAdminController extends AbstractController implements SecuredCon
     }
 
     /**
-     * A form still embedded in pages answers 409 with Sulu's referencing resources payload, which the admin turns into
-     * its "delete anyway?" dialog; that dialog repeats the request with `force=true`.
+     * A form still embedded in pages answers 409 with Sulu's referencing resources payload; the admin's "delete
+     * anyway?" dialog repeats the request with `force=true`.
      */
     #[Route('/{id}', name: 'hive_forms_delete', methods: ['DELETE'])]
     public function delete(Request $request, string $id): JsonResponse

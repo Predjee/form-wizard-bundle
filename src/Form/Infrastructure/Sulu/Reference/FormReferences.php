@@ -9,8 +9,8 @@ use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormReferencesInterface;
 
 /**
- * Lists the pages, snippets and articles that embed a form, as recorded by Sulu's reference refreshers from the
- * `single_hive_form_selection` property. Without SuluReferenceBundle nothing is recorded and the list is empty.
+ * As recorded by Sulu's reference refreshers from the `single_hive_form_selection` property; without
+ * SuluReferenceBundle the list is empty.
  *
  * @internal
  */
@@ -22,7 +22,7 @@ final readonly class FormReferences implements FormReferencesInterface
     }
 
     /**
-     * Sulu stores a reference per locale and stage; they are folded into one entry per resource.
+     * Sulu stores a reference per locale and stage; they fold into one entry per resource.
      */
     #[\Override]
     public function referencingResources(string $formId): array

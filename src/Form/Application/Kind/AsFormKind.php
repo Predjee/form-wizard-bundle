@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Kind;
 
 /**
- * Registers a form kind under a key, e.g. `#[AsFormKind('checkout')]`. Forms store the key, so it must not change once
- * forms of the kind exist.
+ * Forms store the key, so it must not change once forms of the kind exist.
  *
  * @api
  */

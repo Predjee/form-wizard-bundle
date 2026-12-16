@@ -10,7 +10,7 @@ use Yiggle\Hive\Form\Application\Admin\FormActivityLogInterface;
 use Yiggle\Hive\Form\Application\Admin\FormActivityType;
 
 /**
- * Collects the activity as a Sulu domain event; Sulu dispatches it to the activity log after the flush.
+ * Sulu dispatches it to the activity log after the flush.
  *
  * @internal
  */

@@ -19,12 +19,12 @@ interface FieldTypeRegistryInterface
     public function all(): array;
 
     /**
-     * False for a display-only type, which leaves nothing in submissions, mails, webhooks or exports.
+     * A display-only type leaves nothing in submissions, mails, webhooks or exports.
      */
     public function takesAnswers(string $key): bool;
 
     /**
-     * Whether a part with this tag (see `FieldTypePart`) is registered for the field type.
+     * See `FieldTypePart`.
      */
     public function hasPart(string $tag, string $key): bool;
 }

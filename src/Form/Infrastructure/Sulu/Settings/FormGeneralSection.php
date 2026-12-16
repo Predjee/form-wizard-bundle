@@ -14,8 +14,6 @@ use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\FormLocaleValuesProvider;
 
 /**
- * Title, status (draft or online) and language of a form.
- *
  * @internal
  */
 final readonly class FormGeneralSection implements FormSettingsSectionInterface
@@ -74,7 +72,7 @@ final readonly class FormGeneralSection implements FormSettingsSectionInterface
     }
 
     /**
-     * The title is part of every form payload and stays with the form editor's input.
+     * The title is part of the form payload; it stays the form editor's input.
      */
     #[\Override]
     public function read(FormInterface $form): array

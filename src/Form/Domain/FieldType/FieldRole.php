@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Domain\FieldType;
 
 /**
- * What an answer means to the bundle beyond the form itself, set per field as the `role` config key. At most one
- * field per form holds a role, and only on a field outside repeatable groups whose type offers it
- * (FieldTypeDefinitionInterface::getFieldRoles()).
+ * Set per field as the `role` config key. At most one field per form holds a role, and only outside repeatable groups
+ * on a type that offers it (FieldTypeDefinitionInterface::getFieldRoles()).
  *
  * @api
  */
@@ -30,7 +29,7 @@ enum FieldRole: string
     }
 
     /**
-     * A role only tax reads: offered while the seller charges tax.
+     * Offered while the seller charges tax.
      */
     public function isForTax(): bool
     {
@@ -41,7 +40,7 @@ enum FieldRole: string
     }
 
     /**
-     * A role only payments read, offered when the shop part is installed.
+     * Offered when the shop part is installed.
      */
     public function isForPayments(): bool
     {

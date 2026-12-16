@@ -10,7 +10,7 @@ use Symfony\Contracts\Service\ServiceProviderInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * Form kinds by key. The bundle's own kind is always there, also when its service is not registered.
+ * The bundle's own kind is always there, also when its service is not registered.
  *
  * @internal
  */
@@ -43,7 +43,7 @@ final readonly class FormKindRegistry
     }
 
     /**
-     * The kind of a form, or null when the package that registered it is no longer installed.
+     * Null when the package that registered it is no longer installed.
      */
     public function of(FormInterface $form): ?FormKindInterface
     {
@@ -66,7 +66,7 @@ final readonly class FormKindRegistry
     }
 
     /**
-     * Whether forms of a kind may use a field type. A form of an unknown kind keeps every type it has.
+     * A form of an unknown kind keeps every type it has.
      */
     public function allowsFieldType(FormInterface $form, string $type): bool
     {

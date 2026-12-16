@@ -8,7 +8,7 @@ use Yiggle\Hive\Form\Application\Admin\FormAggregateInput;
 use Yiggle\Hive\Form\Application\Kind\DefaultFormKind;
 
 /**
- * Creates a form from the admin editor. Handled on `sulu_message_bus`; the handler returns the new form.
+ * The handler returns the new form.
  *
  * @internal
  */

@@ -78,7 +78,7 @@ final readonly class FormTrashItemHandler implements StoreTrashItemHandlerInterf
     }
 
     /**
-     * Removed by hand from the database already: the trash item can go, there is nothing left to delete.
+     * Removed by hand from the database already: the trash item can go, nothing is left to delete.
      */
     #[\Override]
     public function remove(TrashItemInterface $trashItem): void

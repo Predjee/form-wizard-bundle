@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\OptionSource;
 
 /**
- * Registers an option source under a key, e.g. `#[AsOptionSource('workshops')]`. Fields store the key, so it must
- * not change once fields use the source.
+ * Fields store the key, so it must not change once fields use the source.
  *
  * @api
  */

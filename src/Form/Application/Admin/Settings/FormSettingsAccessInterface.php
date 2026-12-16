@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Admin\Settings;
 
 /**
- * The current admin user's permissions on the security context of a secured settings section.
- *
  * @internal
  */
 interface FormSettingsAccessInterface

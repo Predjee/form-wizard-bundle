@@ -16,8 +16,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSchema;
 
 /**
- * The sections and fields of a settings screen for the admin's settings document. Like Sulu's form
- * metadata it holds definitions, no data; the values and what may be changed come with the resource.
+ * Like Sulu's form metadata it holds definitions, no data; the values and what may be changed come with the resource.
  *
  * @internal
  */

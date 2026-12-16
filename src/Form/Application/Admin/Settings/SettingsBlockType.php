@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Admin\Settings;
 
 /**
- * The fields of one block type of a blocks field.
- *
  * @api
  */
 final class SettingsBlockType extends SettingsFields

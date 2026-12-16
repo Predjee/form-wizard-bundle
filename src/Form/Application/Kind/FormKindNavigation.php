@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Kind;
 
 /**
- * The admin menu item of a form kind. `label` is a translation key (domain `admin`), `icon` a Sulu icon such as
- * `su-shop` and `position` its place among Sulu's top-level items.
+ * `label` is a translation key (domain `admin`), `icon` a Sulu icon such as `su-shop`, and `position` its place among
+ * Sulu's top-level items.
  *
  * @api
  */

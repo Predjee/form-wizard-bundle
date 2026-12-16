@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Admin\Settings;
 
 /**
- * One choice drawn as a card: its label, a one-line explanation (translation keys, domain `admin`) and an icon of
- * the admin icon set.
+ * Label and explanation are translation keys (domain `admin`); the icon is of the admin icon set.
  *
  * @api
  */

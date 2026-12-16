@@ -20,7 +20,7 @@ final readonly class ReceiptGroup
     }
 
     /**
-     * Sum of the lines of the item with the given title; 0 when there is no such item.
+     * 0 when there is no such item.
      */
     public function itemTotalMinor(string $itemTitle): int
     {

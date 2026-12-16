@@ -13,8 +13,8 @@ use Symfony\Contracts\Service\ServiceProviderInterface;
 use Yiggle\Hive\Form\Domain\Model\Field;
 
 /**
- * Option sources by key, and the checked options a field with a source gets. A source that fails or returns
- * something else than unique {@see SourceOption}s offers nothing, so a misbehaving catalogue cannot reach a form.
+ * A source that fails or returns something other than unique {@see SourceOption}s offers nothing, so a misbehaving
+ * catalogue cannot reach a form.
  *
  * @internal
  */
@@ -41,8 +41,6 @@ final class OptionSourceRegistry implements ResetInterface
     }
 
     /**
-     * Label translation keys by source key.
-     *
      * @return array<string, string>
      */
     public function labels(): array
@@ -64,7 +62,7 @@ final class OptionSourceRegistry implements ResetInterface
     }
 
     /**
-     * Gives a field with a source that source's options, in the shape of the editor's own options.
+     * In the shape of the editor's own options.
      */
     public function applyTo(Field $field): void
     {

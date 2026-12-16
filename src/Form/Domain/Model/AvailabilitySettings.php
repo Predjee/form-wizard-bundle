@@ -7,8 +7,7 @@ namespace Yiggle\Hive\Form\Domain\Model;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * When a form accepts submissions: a capacity, what one place is, a closing moment and the message shown once it is
- * closed. A place is one registration, or one row of the repeatable group the form names.
+ * A place is one registration, or one row of the repeatable group the form names.
  *
  * @internal
  */
@@ -47,7 +46,7 @@ final class AvailabilitySettings
     }
 
     /**
-     * The name of the repeatable group whose every row takes a place, or null when a registration takes one.
+     * Null when a registration takes one place.
      */
     public function getPlacePerRowOf(): ?string
     {

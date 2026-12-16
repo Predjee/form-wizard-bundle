@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Admin;
 
 /**
- * Records admin changes to forms; the entries are written after the admin request is flushed.
+ * Written after the admin request is flushed.
  *
  * @internal
  */

@@ -14,7 +14,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\PlaceUnitValuesProvider;
 
 /**
- * When a form stops taking registrations: a maximum, what one place is, a closing date and the message shown then.
+ * A maximum, what one place is, a closing date, and the message shown then.
  *
  * @internal
  */
@@ -76,7 +76,7 @@ final readonly class FormRegisteringSection implements FormSettingsSectionInterf
     }
 
     /**
-     * The switches are derived from the stored values and never stored themselves.
+     * The switches are derived from the stored values.
      */
     #[\Override]
     public function read(FormInterface $form): array
@@ -112,7 +112,7 @@ final readonly class FormRegisteringSection implements FormSettingsSectionInterf
     }
 
     /**
-     * The repeatable group whose rows are the places, or null when a registration is one.
+     * Null when a registration is one place.
      */
     private function placePerRowOf(FormInterface $form, ?string $unit): ?string
     {

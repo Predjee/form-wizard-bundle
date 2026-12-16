@@ -22,7 +22,7 @@ enum ConditionOperator: string
     case Contains = 'contains';
 
     /**
-     * Whether no answer can meet this operator and the other one at once, whatever the value.
+     * No answer can meet this operator and the other one at once, whatever the value.
      */
     public function isOppositeOf(self $other): bool
     {

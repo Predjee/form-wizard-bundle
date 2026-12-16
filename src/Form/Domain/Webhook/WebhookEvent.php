@@ -25,7 +25,7 @@ enum WebhookEvent: string
     case Cancelled = 'submission.cancelled';
 
     /**
-     * Money of the submission's order went back to the customer, once per refund. Only with Commerce.
+     * Once per refund. Only with Commerce.
      */
     case Refunded = 'submission.refunded';
 }

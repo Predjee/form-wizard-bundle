@@ -7,8 +7,8 @@ namespace Yiggle\Hive\Form\Domain\Model;
 use Yiggle\Hive\Form\Domain\Webhook\Webhook;
 
 /**
- * Hosts extend BaseForm and never implement this interface, so a minor release may add methods.
- * The steps and the mail, availability and completion settings are edited in the admin only, hence `@internal`.
+ * Hosts extend BaseForm and never implement this interface, so a minor release may add methods. The steps and the mail,
+ * availability and completion settings are edited in the admin only, hence `@internal`.
  *
  * @api
  * @use-only
@@ -16,7 +16,7 @@ use Yiggle\Hive\Form\Domain\Webhook\Webhook;
 interface FormInterface
 {
     /**
-     * Retention choices in months; 0 keeps submissions forever.
+     * 0 keeps submissions forever.
      */
     public const array RETENTION_CHOICES = [3, 6, 12, 24, 0];
 
@@ -35,14 +35,14 @@ interface FormInterface
     public function requireCaptcha(bool $captchaEnabled): self;
 
     /**
-     * Months to keep submissions: null follows the bundle default, 0 keeps them forever.
+     * Null follows the bundle default, 0 keeps them forever.
      */
     public function getRetentionMonths(): ?int;
 
     public function keepSubmissionsFor(?int $retentionMonths): self;
 
     /**
-     * The form's language: null means the application's default locale.
+     * Null means the application's default locale.
      */
     public function getLocale(): ?string;
 
@@ -75,7 +75,7 @@ interface FormInterface
     public function showSummaryAfterSending(bool $showSummary = false): self;
 
     /**
-     * Whether editors mark each submission as handled once they followed it up.
+     * Editors mark each submission as handled once they followed it up.
      */
     public function followsUpSubmissions(): bool;
 
@@ -119,7 +119,7 @@ interface FormInterface
     public function getSteps(): iterable;
 
     /**
-     * Key of the form kind; `form` for the bundle's own forms.
+     * `form` for the bundle's own forms.
      */
     public function getKind(): string;
 
@@ -156,7 +156,7 @@ interface FormInterface
     public function isMultiStep(): bool;
 
     /**
-     * Removing a form in the admin trashes it; the data stays until the trash item is removed for good.
+     * The data stays until the trash item is removed for good.
      */
     public function moveToTrash(\DateTimeImmutable $at): void;
 

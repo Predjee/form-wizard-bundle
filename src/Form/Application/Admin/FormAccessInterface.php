@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Admin;
 
 /**
- * Permissions an editor has on one form. A form without permissions of its own follows the security context;
- * a form with them restricts every context to what the editor's roles may do on that form.
+ * A form without permissions of its own follows the security context; one with them restricts every context to what the
+ * editor's roles may do on it.
  *
  * @internal
  */
@@ -15,7 +15,7 @@ interface FormAccessInterface
     public function isGranted(string $formUuid, string $securityContext, string $permission): bool;
 
     /**
-     * The forms with permissions of their own on which the current editor lacks the permission, for list queries.
+     * For list queries.
      *
      * @return list<string>
      */

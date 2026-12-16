@@ -12,7 +12,7 @@ use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Domain\Model\Form;
 
 /**
- * Sulu's object permissions on the configured form class, stored in its `se_access_controls` table.
+ * Stored in its `se_access_controls` table.
  *
  * @internal
  */

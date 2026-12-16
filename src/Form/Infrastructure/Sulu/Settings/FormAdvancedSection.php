@@ -16,8 +16,6 @@ use Yiggle\Hive\Form\Domain\Model\RenderVariant;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\RenderVariantProviderValuesProvider;
 
 /**
- * Rarely changed presentation settings.
- *
  * @internal
  */
 final readonly class FormAdvancedSection implements FormSettingsSectionInterface, FormSettingsSummaryInterface

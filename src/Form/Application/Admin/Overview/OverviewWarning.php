@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Admin\Overview;
 
 /**
- * Something on a form the editor can act on: an `admin` translation key and its parameters, plus the tab (and
- * settings section) where it is fixed.
+ * An `admin` translation key and parameters, plus the tab (and settings section) where it is fixed.
  *
  * @internal
  */

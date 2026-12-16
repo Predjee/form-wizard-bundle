@@ -8,16 +8,13 @@ use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Shared\Domain\Types;
 
 /**
- * The quantities a quantity field accepts, from its settings.
- *
  * @phpstan-import-type Config from Types
- *
  * @internal
  */
 final readonly class QuantityRange
 {
     /**
-     * Upper bound when the editor sets no maximum, so a typo can never order thousands of items.
+     * When the editor sets no maximum, so a typo can never order thousands of items.
      */
     public const int DEFAULT_MAX = 100;
 
@@ -46,7 +43,7 @@ final readonly class QuantityRange
     }
 
     /**
-     * The quantity an answer holds; zero when it holds none.
+     * Zero when it holds none.
      */
     public static function quantityOf(mixed $value): int
     {

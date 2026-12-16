@@ -13,9 +13,7 @@ use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
- * The settings the bundle adds to every field type in the form builder, next to the properties a handler declares:
- * width, name and label, whether it is required and mailed, its VAT, the source of its options, its role and how a
- * link can fill it in.
+ * Next to the properties its handler declares.
  *
  * @internal
  */
@@ -135,7 +133,8 @@ final readonly class FieldSettingsMetadata
     }
 
     /**
-     * A checkbox label next to the box wraps inside its column; a field label above narrow columns overlaps the next one.
+     * A checkbox's label next to the box wraps inside its column; a field label above narrow columns overlaps the next
+     * one.
      */
     public static function inlineLabel(string $label, string $locale): OptionMetadata
     {

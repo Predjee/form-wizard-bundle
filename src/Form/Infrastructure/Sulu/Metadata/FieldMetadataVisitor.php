@@ -30,8 +30,8 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
 final readonly class FieldMetadataVisitor implements FormMetadataVisitorInterface
 {
     /**
-     * The builder component receives the step and field types through `schema.types`, and the currency prices of the
-     * form are entered in through its `currency` option; `sellsToBusinesses` tells whether net prices are a common choice.
+     * The builder receives the step field types through `schema.types`, and the currency the form's prices are entered
+     * in through its `currency` option; `sellsToBusinesses` tells whether net prices are the common choice.
      */
     public const string BUILDER_FIELD_TYPE = 'hive_steps_builder';
 
@@ -111,7 +111,7 @@ final readonly class FieldMetadataVisitor implements FormMetadataVisitorInterfac
     }
 
     /**
-     * The field types the form's kind offers; every type while the form is unknown.
+     * Every type while the form is unknown.
      *
      * @return array<string, FieldTypeHandlerInterface>
      */

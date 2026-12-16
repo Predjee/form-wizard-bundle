@@ -10,7 +10,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 
 /**
- * Choices for what one place of a form is: a registration, or every row of one of its repeatable groups.
+ * A registration, or every row of one of the repeatable groups.
  *
  * @internal
  */

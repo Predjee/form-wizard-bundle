@@ -7,8 +7,6 @@ namespace Yiggle\Hive\Form\Domain\Vat;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 
 /**
- * The part of a receipt line under one tax decision: the amount paid (gross) and the VAT in it, in minor units.
- *
  * @internal
  */
 final readonly class VatPart
@@ -21,8 +19,8 @@ final readonly class VatPart
     }
 
     /**
-     * The one rounding rule: VAT is calculated per receipt line and rounded half up to whole minor units.
-     * Prices entered including VAT keep their amount; prices excluding VAT get the VAT added.
+     * The one rounding rule: per receipt line, half up to whole minor units. Prices including VAT keep their amount;
+     * prices excluding VAT get it added.
      */
     public static function forLine(TaxDecision $tax, int $priceMinor, bool $includesVat): self
     {

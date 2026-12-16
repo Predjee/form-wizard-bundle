@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Domain\Webhook;
 
 /**
- * An outgoing webhook of one form: where to post, on which events, and the secret its signature uses.
- *
  * @api
  */
 final readonly class Webhook

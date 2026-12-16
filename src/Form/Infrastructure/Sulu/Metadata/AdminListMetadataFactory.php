@@ -49,7 +49,7 @@ final readonly class AdminListMetadataFactory
     }
 
     /**
-     * Field descriptors for Sulu's list builder; Doctrine ones when the list has an entity.
+     * Doctrine ones when the list has an entity.
      *
      * @return array<string, FieldDescriptorInterface>
      */
@@ -70,7 +70,7 @@ final readonly class AdminListMetadataFactory
     }
 
     /**
-     * Sulu's list builder reads visibility and the filter type from here.
+     * Sulu's list builder reads visibility and filter type from here.
      */
     private static function propertyMetadata(AdminListColumn $column, string $searchability, ?string $entity): SinglePropertyMetadata
     {

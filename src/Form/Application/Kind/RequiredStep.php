@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Kind;
 
 /**
- * A step every form of a kind keeps. The key marks the step in the database, so it must not change once forms of the
- * kind exist; the title is the step's first title, which the editor may change.
+ * The key marks the step in the database, so it must not change once forms of the kind exist; the title is only the
+ * step's first title, which the editor may change.
  *
  * @api
  */

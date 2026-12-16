@@ -10,8 +10,7 @@ use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 
 /**
- * Fails the build when two settings sections share a key or a payload key. Runs after decoration, so a
- * decorator that replaces a bundle section is checked instead of the section it replaces.
+ * Runs after decoration, so a replacing decorator is checked instead of the section it replaces.
  *
  * @internal
  */

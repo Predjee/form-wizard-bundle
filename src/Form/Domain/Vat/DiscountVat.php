@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Form\Domain\Vat;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 
 /**
- * A discount lowers every tax decision in proportion to its share of the total; the last rate takes the rounding rest.
+ * In proportion to each decision's share of the total; the last rate takes the rounding rest.
  *
  * @internal
  */

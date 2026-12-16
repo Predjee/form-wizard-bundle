@@ -11,8 +11,8 @@ use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface;
 
 /**
- * Fails the build when two admin lists or two admin forms share a key; the service locator would keep
- * one of them silently. Runs after decoration, so a decorator that replaces a bundle list is checked instead.
+ * The service locator would keep one of them silently. Runs after decoration, so a replacing decorator is checked
+ * instead.
  *
  * @internal
  */

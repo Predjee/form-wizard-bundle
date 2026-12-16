@@ -7,8 +7,6 @@ namespace Yiggle\Hive\Form\Application\Mail;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Mail templates a developer registered under `yiggle_hive.mail.templates`; editors pick one by name.
- *
  * @internal
  */
 final readonly class MailTemplateRegistry

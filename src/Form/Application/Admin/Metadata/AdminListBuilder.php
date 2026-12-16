@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Admin\Metadata;
 
 /**
- * Collects the columns of one admin list, in the order they are added. Only the bundle turns it into
- * Sulu metadata.
+ * Only the bundle turns it into Sulu metadata.
  *
  * @api
  */
@@ -23,7 +22,7 @@ final class AdminListBuilder
     private ?string $entityClass = null;
 
     /**
-     * The Doctrine entity a list reads with Sulu's list builder; columns then name the entity field they show.
+     * The Doctrine entity the list reads through Sulu's list builder; columns then name an entity field to show.
      *
      * @param class-string $entityClass
      */
@@ -35,8 +34,8 @@ final class AdminListBuilder
     }
 
     /**
-     * A column, hidden until the editor shows it, sortable and not searchable, as in Sulu. The label is a
-     * translation key (domain `admin`).
+     * Hidden until the editor shows it, sortable and not searchable, as in Sulu. The label is a translation key (domain
+     * `admin`).
      */
     public function column(string $name, ?string $label = null): AdminListColumn
     {

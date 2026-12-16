@@ -13,8 +13,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormSchema;
 
 /**
- * Serves every form settings tab (`hive_form_<tab>`) from the available settings sections. Sulu asks its
- * loaders in priority order and takes the first answer, so this one runs before the XML loader and an XML file
+ * Sulu asks loaders in priority order and takes the first answer, so this runs before the XML loader and an XML file
  * with the same key is never read.
  *
  * @internal

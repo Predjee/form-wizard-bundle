@@ -14,9 +14,8 @@ use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 
 /**
- * Synchronizes the form's steps and fields with the admin editor's structure. New steps and step fields
- * are persisted through the aggregate's cascades, removed steps through orphan removal. A step field keeps its
- * uuid when the editor moves it to another step, so removed step fields are deleted explicitly.
+ * A step field keeps its uuid when the editor moves it to another step, so removed step fields are deleted explicitly;
+ * removed steps go through orphan removal.
  *
  * @internal
  */
@@ -90,9 +89,6 @@ final readonly class FormStructureSynchronizer
     }
 
     /**
-     * Removed steps go through orphan removal; removed step fields are deleted explicitly, as a field that moved to
-     * another step must survive.
-     *
      * @param array<string, StepField> $existingFields
      * @param array<string, true> $keptSteps
      * @param array<string, true> $keptFields
@@ -114,7 +110,7 @@ final readonly class FormStructureSynchronizer
     }
 
     /**
-     * Step ids may come from the admin so conditions can reference steps that are not saved yet.
+     * So conditions can reference steps that are not saved yet.
      */
     private function createStep(string $uuid): Step
     {

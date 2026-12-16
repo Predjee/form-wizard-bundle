@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Admin;
 
 /**
- * Thrown when an admin save starts from an older revision than the stored form, so it would overwrite another
- * editor's changes.
+ * It would overwrite another editor's changes.
  *
  * @internal
  */

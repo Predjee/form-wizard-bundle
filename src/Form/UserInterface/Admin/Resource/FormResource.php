@@ -9,8 +9,6 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * The form editor's own fields plus the values of every settings section.
- *
  * @internal
  */
 final readonly class FormResource implements \JsonSerializable

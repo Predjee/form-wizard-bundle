@@ -7,8 +7,7 @@ namespace Yiggle\Hive\Form\Application\Admin\Settings;
 use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 
 /**
- * Typed access to the raw admin payload a settings section writes from. A key that is missing or null reads as
- * null; a value of the wrong type is rejected, as the request is never trusted.
+ * A missing or null key reads as null; a value of the wrong type is rejected, as the request is never trusted.
  *
  * @internal
  */
@@ -35,7 +34,7 @@ final readonly class SettingsPayload
     }
 
     /**
-     * The sent text, null when it was cleared, or the stored text when the key is missing.
+     * Null when it was cleared; the stored text when the key is missing.
      */
     public function stringOr(string $key, ?string $current): ?string
     {
@@ -107,8 +106,8 @@ final readonly class SettingsPayload
     }
 
     /**
-     * A value behind an admin switch: a switch that is off clears it, one that is on needs it, and a payload
-     * without the switch keeps the value as given.
+     * A switch that is off clears it, one that is on needs it, and a payload without the switch keeps the value as
+     * given.
      *
      * @template T
      * @param T|null $value

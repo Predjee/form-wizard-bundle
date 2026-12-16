@@ -9,8 +9,8 @@ use Symfony\Component\Translation\LocaleSwitcher;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * Runs work for a form in the form's language, so mails, receipts and webhook labels rendered
- * outside the frontend request do not fall back to whatever locale the worker or admin happens to have.
+ * So mails, receipts and webhook labels rendered outside the frontend request do not use the worker's or admin's
+ * locale.
  *
  * @internal
  */

@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Pricing;
 
 /**
- * The seller's current rate per VAT category, so the admin can show "Standard rate (21%)". Commerce answers it; the
- * core's default knows no rates.
+ * For admin labels such as "Standard rate (21%)". The money contexts answer it; the core's default knows no rates.
  *
  * @internal
  */

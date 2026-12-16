@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Admin\Settings;
 
 /**
- * One field of a settings section, configured fluently. Labels and help are translation keys (domain `admin`).
+ * Labels and help are translation keys (domain `admin`).
  *
  * @api
  */
@@ -67,9 +67,6 @@ final class SettingsField
         return $this;
     }
 
-    /**
-     * Shown while at least one of the given switches is on.
-     */
     public function visibleWhen(string $switch, string ...$switches): self
     {
         return $this->visibleIf(implode(' || ', array_map(
@@ -79,7 +76,7 @@ final class SettingsField
     }
 
     /**
-     * Shown while the Sulu condition (jexl, over the other fields' values) holds, e.g. `paymentMode != "none"`.
+     * A jexl condition over the other fields' values, e.g. `paymentMode != "none"`.
      */
     public function visibleIf(string $condition): self
     {
@@ -89,7 +86,7 @@ final class SettingsField
     }
 
     /**
-     * Read-only while the Sulu condition holds, e.g. `invoicesBlocked == true`.
+     * E.g. `invoicesBlocked == true`.
      */
     public function disabledIf(string $condition): self
     {
@@ -99,7 +96,7 @@ final class SettingsField
     }
 
     /**
-     * Never shown, but still sent with the form (e.g. an id).
+     * Still sent with the form, such as an id.
      */
     public function hidden(): self
     {
@@ -121,7 +118,7 @@ final class SettingsField
     }
 
     /**
-     * A parameter holding a list, e.g. `schemes` of a url field.
+     * E.g. `schemes` of a url field.
      *
      * @param array<string|int, string|null> $entries entry name => value
      */
@@ -157,7 +154,7 @@ final class SettingsField
     }
 
     /**
-     * Choices drawn side by side as cards; the `cards` option lists each card's explanation (title) and icon (value).
+     * The `cards` option lists each card's explanation (title) and icon (value).
      *
      * @param array<string|int, SettingsChoiceCard> $cards stored value => card
      */
@@ -178,8 +175,8 @@ final class SettingsField
     }
 
     /**
-     * Choices from a public service with a `getValues(): list<array{name: string, title: string}>` method, read
-     * while the admin loads the tab.
+     * From a public service with a `getValues(): list<array{name: string, title: string}>` method, read while the admin
+     * loads the tab.
      */
     public function choicesFrom(string $serviceId): self
     {
@@ -195,7 +192,7 @@ final class SettingsField
     }
 
     /**
-     * A block type of a blocks field; the first one added is the default type.
+     * The first one added is the default type.
      *
      * @param \Closure(SettingsBlockType): void $fields
      */

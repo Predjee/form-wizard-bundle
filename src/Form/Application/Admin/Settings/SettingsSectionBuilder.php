@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Admin\Settings;
 
 /**
- * Collects the title, help line and fields of one settings section. Only the bundle turns this into
- * Sulu metadata, so sections do not depend on Sulu's metadata API.
+ * Only the bundle turns this into Sulu metadata, so sections do not depend on Sulu's metadata API.
  *
  * @api
  */
@@ -32,9 +31,6 @@ final class SettingsSectionBuilder extends SettingsFields
         return $this;
     }
 
-    /**
-     * One line under the title that says what the section is for.
-     */
     public function help(string $help): self
     {
         $this->help = $help;
@@ -43,7 +39,7 @@ final class SettingsSectionBuilder extends SettingsFields
     }
 
     /**
-     * The width on Sulu's 12-column grid; two short sections of 6 share a row.
+     * Sulu's 12-column grid; two sections of 6 share a row.
      */
     public function colspan(int $colspan): self
     {
@@ -57,8 +53,8 @@ final class SettingsSectionBuilder extends SettingsFields
     }
 
     /**
-     * Rarely changed and meant for administrators, such as connections to other systems: listed apart in
-     * the settings index and drawn quieter.
+     * For what is rarely changed and meant for administrators, such as connections to other systems: listed apart and
+     * drawn quieter.
      */
     public function technical(): self
     {

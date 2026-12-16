@@ -9,8 +9,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Form\Domain\Model\Form;
 
 /**
- * Sulu's Doctrine provider only accepts classes implementing its `SecuredEntityInterface`; this keeps that Sulu
- * type off the form entity and stores form permissions in the same table.
+ * Sulu's Doctrine provider only accepts classes implementing its `SecuredEntityInterface`; this keeps that Sulu type
+ * off the form entity and stores form permissions in the same table.
  *
  * @internal
  */

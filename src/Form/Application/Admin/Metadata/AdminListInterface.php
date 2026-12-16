@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Admin\Metadata;
 
 /**
- * The columns of one admin list. The bundle serves every list it owns from these; replace or remove a
- * bundle list by decorating its service. Services implementing it are tagged automatically when autoconfigured.
+ * Replace or remove a bundle list by decorating its service. Autoconfigured services are tagged automatically.
  *
  * @api
  */
@@ -15,7 +14,7 @@ interface AdminListInterface
     public const string TAG = 'yiggle_hive.admin.list';
 
     /**
-     * The Sulu list key the admin asks for. Static, so duplicates are found when the container is compiled.
+     * Static, so duplicates are found when the container is compiled.
      */
     public static function key(): string;
 

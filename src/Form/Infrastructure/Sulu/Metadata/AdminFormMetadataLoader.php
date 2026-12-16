@@ -14,8 +14,7 @@ use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
 
 /**
- * Serves every admin form that is not a settings tab from its AdminFormInterface service. Runs before
- * Sulu's XML loader, so an XML file with the same key is never read.
+ * Runs before Sulu's XML loader, so an XML file with the same key is never read.
  *
  * @internal
  */

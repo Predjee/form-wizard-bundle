@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Domain\FieldType;
 
 /**
- * How editors set up a field type: its settings and its place in the form builder's palette.
- *
  * @api
  */
 interface AdminFieldTypeInterface
@@ -30,14 +28,13 @@ interface AdminFieldTypeInterface
     ];
 
     /**
-     * Key of a setting's property configuration naming the part it belongs to by the part's tag (see
-     * `FieldTypePart`). The settings screen leaves the setting out where no such part is registered for the field type.
+     * Names the part a setting belongs to by the part's tag (see `FieldTypePart`); the settings screen leaves the
+     * setting out where that part is not registered.
      */
     public const string PART = 'part';
 
     /**
-     * Property type of an amount of money, as a decimal (`12.5` for € 12,50): the form builder shows it with the
-     * form's currency.
+     * A decimal (`12.5` for € 12,50) the form builder shows with the form's currency.
      */
     public const string MONEY_TYPE = 'hive_money';
 
@@ -48,12 +45,12 @@ interface AdminFieldTypeInterface
     public function getSuluProperties(): array;
 
     /**
-     * Sulu admin icon name, such as `su-envelope`.
+     * Such as `su-envelope`.
      */
     public function getAdminIcon(): string;
 
     /**
-     * One of the `CATEGORY_*` constants; any other value is listed under *Advanced*.
+     * Any value other than a `CATEGORY_*` constant is listed under *Advanced*.
      */
     public function getAdminCategory(): string;
 }

@@ -8,10 +8,7 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Shared\Domain\Types;
 
 /**
- * What a field type is: the rules its answers follow and where it may be used.
- *
  * @phpstan-import-type Config from Types
- *
  * @api
  */
 interface FieldTypeDefinitionInterface
@@ -41,7 +38,7 @@ interface FieldTypeDefinitionInterface
     public function getValueKind(): FieldValueKind;
 
     /**
-     * The roles a field of this type may hold, such as billing country or tax number.
+     * Such as billing country or tax number.
      *
      * @return list<FieldRole>
      */

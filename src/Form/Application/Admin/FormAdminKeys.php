@@ -5,22 +5,21 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Admin;
 
 /**
- * Sulu navigation, view and metadata keys of the form admin. Other contexts hang their tabs and navigation entries
- * onto these.
+ * Other contexts hang their tabs and navigation entries onto these.
  *
  * @internal
  */
 final class FormAdminKeys
 {
     /**
-     * Shared parent menu item; every context adds its own sub item.
+     * Every context adds its own sub item.
      */
     public const string NAVIGATION_ITEM = 'yiggle_hive.form.navigation.forms';
 
     public const string NAVIGATION_MANAGE = 'yiggle_hive.form.navigation.manage';
 
     /**
-     * Group of every Yiggle Hive security context in *Settings > User roles*. Sulu shows it untranslated.
+     * Sulu shows it untranslated in *Settings > User roles*.
      */
     public const string SECURITY_GROUP = 'Yiggle Hive';
 
@@ -29,7 +28,7 @@ final class FormAdminKeys
     public const string LIST_KEY = 'hive_forms_list';
 
     /**
-     * Title-only form of the add view; the other settings follow once the form exists.
+     * The other settings follow once the form exists.
      */
     public const string FORM_ADD = 'hive_form_add';
 
@@ -45,18 +44,12 @@ final class FormAdminKeys
 
     public const string OVERVIEW_VIEW = self::EDIT_VIEW . '.overview';
 
-    /**
-     * Admin JavaScript view type of the overview tab.
-     */
     public const string OVERVIEW_VIEW_TYPE = 'yiggle_hive.form_overview';
 
-    /**
-     * Sulu view type of a settings screen drawn as one document with an index.
-     */
     public const string SETTINGS_DOCUMENT_VIEW_TYPE = 'yiggle_hive.settings_document';
 
     /**
-     * Tab order of the form tabs: the lowest one opens first. Gaps leave room for host tabs.
+     * The lowest opens first; gaps leave room for host tabs.
      */
     public const int TAB_OVERVIEW = 512;
 

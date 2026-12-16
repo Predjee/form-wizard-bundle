@@ -17,7 +17,7 @@ use Yiggle\Hive\Form\Application\Admin\Overview\FormOverview;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 
 /**
- * The form overview tab. Guarded by the form permissions; each block and warning checks its own.
+ * Each block and warning checks its own permission.
  *
  * @internal
  */

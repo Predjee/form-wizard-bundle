@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Infrastructure\Sulu\Trash;
 
 /**
- * What Sulu's trash controller serializes after a restore: only the id its restore configuration maps to the edit
- * view, instead of the whole form with its steps and fields.
+ * Only what the restore configuration maps to the edit view, instead of the whole form with steps and fields.
  *
  * @internal
  */

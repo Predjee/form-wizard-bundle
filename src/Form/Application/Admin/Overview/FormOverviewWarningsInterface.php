@@ -8,7 +8,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * Adds warnings of one context to the form overview. Returns only what the current user may see.
+ * Only those the current user may see.
  *
  * @internal
  */

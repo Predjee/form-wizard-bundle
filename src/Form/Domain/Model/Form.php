@@ -99,7 +99,7 @@ final class Form implements FormInterface
     }
 
     /**
-     * The bundle's Form behind the interface it hands out; only the bundle implements the interface.
+     * Only the bundle implements the interface.
      */
     public static function of(FormInterface $form): self
     {

@@ -10,11 +10,8 @@ use Yiggle\Hive\Form\Domain\Mail\MailBranding;
 use Yiggle\Hive\Form\Domain\Mail\StatusMail;
 
 /**
- * Everything about the mails a form sends: sender, receivers, subjects, texts, attachments, status mails and branding.
- *
  * @phpstan-type Receiver array{type: string, email: string, name?: string|null, receiverType?: string, conditions?: array<string, mixed>}
  * @phpstan-type TextBlock array{text: string, conditions?: array<string, mixed>}
- *
  * @internal
  */
 #[ORM\Embeddable]

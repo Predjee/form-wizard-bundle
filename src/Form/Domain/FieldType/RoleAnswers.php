@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Form\Domain\FieldType;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * The answers of a submission per field role: the first field with a role that was answered counts.
+ * The first answered field with a role counts.
  *
  * @internal
  */
@@ -50,7 +50,7 @@ final readonly class RoleAnswers
     }
 
     /**
-     * The trimmed text answer cut to the limit, or null when it is not text or blank.
+     * Null when it is not text or blank.
      */
     public function text(FieldRole $role, int $limit): ?string
     {
