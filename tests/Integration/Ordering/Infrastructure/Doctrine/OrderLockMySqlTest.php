@@ -31,7 +31,8 @@ final class OrderLockMySqlTest extends MySqlConcurrencyTestCase
         $submission = new Submission($form, 'submission');
         $submission->recordAnswers([], SearchText::none(), AnswerKeys::none());
         $submission->complete();
-        $order = InvoiceFixtures::order($submission);
+        // An order is paid on its day or later, and the workers pay it today.
+        $order = InvoiceFixtures::order($submission, placedAt: new \DateTimeImmutable('today'));
         $this->em->persist($form);
         $this->em->persist($submission);
         $this->em->persist($order);

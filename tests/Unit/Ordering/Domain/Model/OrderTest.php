@@ -29,7 +29,7 @@ final class OrderTest extends TestCase
         $order = $this->order();
         $at = new \DateTimeImmutable('2026-12-04 12:00');
 
-        $payment = $this->attempt($order, PaymentStatus::Completed);
+        $payment = $this->paymentAttempt($order, PaymentStatus::Completed);
 
         self::assertTrue($order->followPayment($payment, true, $at));
         self::assertFalse($order->followPayment($payment, true, new \DateTimeImmutable()));
@@ -41,8 +41,8 @@ final class OrderTest extends TestCase
     public function testASecondCompletedAttemptIsExtraMoneyTheOrderDoesNotKeep(): void
     {
         $order = $this->order();
-        $first = $this->attempt($order, PaymentStatus::Completed);
-        $second = $this->attempt($order, PaymentStatus::Completed);
+        $first = $this->paymentAttempt($order, PaymentStatus::Completed);
+        $second = $this->paymentAttempt($order, PaymentStatus::Completed);
         $at = new \DateTimeImmutable('2026-12-04 12:00');
         $order->followPayment($first, false, $at);
 
@@ -56,7 +56,7 @@ final class OrderTest extends TestCase
     {
         $order = $this->order();
         $order->getSubmission()->cancel();
-        $payment = $this->attempt($order, PaymentStatus::Completed);
+        $payment = $this->paymentAttempt($order, PaymentStatus::Completed);
 
         self::assertFalse($order->followPayment($payment, true, new \DateTimeImmutable()));
         self::assertSame(OrderState::Placed, $order->getState());
@@ -66,9 +66,9 @@ final class OrderTest extends TestCase
     public function testAChargebackOfAnExtraPaymentLeavesTheOrderPaid(): void
     {
         $order = $this->order();
-        $kept = $this->attempt($order, PaymentStatus::Completed);
+        $kept = $this->paymentAttempt($order, PaymentStatus::Completed);
         $order->followPayment($kept, false, new \DateTimeImmutable());
-        $extra = $this->attempt($order, PaymentStatus::Completed);
+        $extra = $this->paymentAttempt($order, PaymentStatus::Completed);
         $extra->transitionTo(PaymentStatus::ChargedBack);
 
         self::assertFalse($order->followPayment($extra, true, new \DateTimeImmutable()));
@@ -79,13 +79,13 @@ final class OrderTest extends TestCase
     {
         $order = $this->order();
 
-        self::assertFalse($order->followPayment($this->attempt($order, PaymentStatus::Failed), false, new \DateTimeImmutable()));
+        self::assertFalse($order->followPayment($this->paymentAttempt($order, PaymentStatus::Failed), false, new \DateTimeImmutable()));
         self::assertSame(OrderState::Placed, $order->getState());
-        self::assertTrue($order->followPayment($this->attempt($order, PaymentStatus::Expired), true, new \DateTimeImmutable()));
+        self::assertTrue($order->followPayment($this->paymentAttempt($order, PaymentStatus::Expired), true, new \DateTimeImmutable()));
         self::assertSame(OrderState::Cancelled, $order->getState());
-        self::assertTrue($order->followPayment($this->attempt($order, PaymentStatus::Completed), true, new \DateTimeImmutable()));
+        self::assertTrue($order->followPayment($this->paymentAttempt($order, PaymentStatus::Completed), true, new \DateTimeImmutable()));
         self::assertSame(OrderState::Paid, $order->getState());
-        self::assertFalse($order->followPayment($this->attempt($order, PaymentStatus::Cancelled), true, new \DateTimeImmutable()));
+        self::assertFalse($order->followPayment($this->paymentAttempt($order, PaymentStatus::Cancelled), true, new \DateTimeImmutable()));
         self::assertSame(OrderState::Paid, $order->getState());
     }
 
@@ -110,7 +110,7 @@ final class OrderTest extends TestCase
         $order = $this->order();
         $at = new \DateTimeImmutable('2026-12-14 09:00');
 
-        $payment = $this->attempt($order, PaymentStatus::Completed);
+        $payment = $this->paymentAttempt($order, PaymentStatus::Completed);
         $order->followPayment($payment, true, $at);
         $order->followRefunds(750, $at);
         $payment->transitionTo(PaymentStatus::ChargedBack);
@@ -169,14 +169,14 @@ final class OrderTest extends TestCase
     {
         $order = $this->placedOn('2026-12-10 15:00');
         $at = new \DateTimeImmutable('2026-12-14 09:00');
-        $order->followPayment($this->attempt($order, PaymentStatus::Completed), true, $at);
+        $order->followPayment($this->paymentAttempt($order, PaymentStatus::Completed), true, $at);
         $order->followRefunds(250, $at);
 
         $this->expectException(\DomainException::class);
         $order->undoReceivedPayment();
     }
 
-    private function attempt(Order $order, PaymentStatus $status): SubmissionPayment
+    private function paymentAttempt(Order $order, PaymentStatus $status): SubmissionPayment
     {
         $payment = new SubmissionPayment(Submission::of($order->getSubmission()), 750, 'EUR', 'test');
         $payment->transitionTo($status);

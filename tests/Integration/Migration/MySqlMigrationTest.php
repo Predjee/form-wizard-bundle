@@ -32,6 +32,8 @@ final class MySqlMigrationTest extends TestCase
 {
     private const string PAID_FORM = '01a237a9-5b36-72e6-a28d-a953996d033c';
 
+    private const string TAXED_FORM = '01a237a9-4a46-7523-b6bd-6e540426452e';
+
     private const string ANSWERED_STEP = '0192e7a0-0000-7000-8000-00000000a002';
 
     private Connection $connection;
@@ -161,6 +163,10 @@ final class MySqlMigrationTest extends TestCase
                 'sales_region' => null,
                 'invoice_mode' => 'off',
             ],
+            'hive_submission_payment' => [
+                'charged_back_cents' => 0,
+                'charged_back_at' => null,
+            ],
         ]));
 
         $grantsAfter = $this->keyValue("SELECT CONCAT(idRoles, ' ', context), permissions FROM se_permissions WHERE context LIKE 'yiggle.%'");
@@ -200,13 +206,13 @@ final class MySqlMigrationTest extends TestCase
             "UPDATE hive_form_payment_settings SET buyers = 'consumers_and_businesses', sales_region = 'abroad' WHERE form_uuid IN (?, ?, ?, ?)",
             $abroad,
         );
-        $this->connection->executeStatement("UPDATE hive_form_payment_settings SET supply_kind = 'digital' WHERE form_uuid = ?", [self::PAID_FORM]);
+        $this->connection->executeStatement("UPDATE hive_form_payment_settings SET supply_kind = 'digital' WHERE form_uuid = ?", [self::TAXED_FORM]);
         $priced = $this->connection->fetchFirstColumn(
             'SELECT fields.uuid FROM hive_fields fields JOIN hive_step_fields step_fields ON step_fields.field_uuid = fields.uuid JOIN hive_steps steps ON steps.uuid = step_fields.step_uuid'
             . " WHERE steps.form_uuid = ? AND JSON_CONTAINS_PATH(fields.config, 'one', '$.taxCategory', '$.optionSource') ORDER BY fields.uuid",
-            [self::PAID_FORM],
+            [self::TAXED_FORM],
         );
-        self::assertNotSame([], $priced, 'The 0.5 database has a form with prices.');
+        self::assertNotSame([], $priced, 'The 0.5 database has a form with taxed prices.');
         $fieldsBefore = $this->keyValue('SELECT uuid, config FROM hive_fields');
 
         MigrationDatabase::rerunLatest($this->connection);
@@ -223,7 +229,8 @@ final class MySqlMigrationTest extends TestCase
             $before = json_decode($fieldsBefore[$uuid], true, flags: \JSON_THROW_ON_ERROR);
             self::assertIsArray($before);
             $expected = \in_array($uuid, $priced, true) ? Version20270101120000::withSupplyKind($before, 'digital') : $before;
-            self::assertSame($expected, json_decode($config, true, flags: \JSON_THROW_ON_ERROR), $uuid);
+            // MySQL stores the keys of a JSON object in its own order.
+            self::assertEquals($expected, json_decode($config, true, flags: \JSON_THROW_ON_ERROR), $uuid);
         }
         self::assertSame(
             array_fill(0, \count($priced), 'digital'),
