@@ -31,11 +31,12 @@ use Yiggle\Hive\Submission\Infrastructure\Sulu\Metadata\SubmissionsList;
 use Yiggle\Hive\Tests\Support\Form\FormMetadataSnapshot;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
+use Yiggle\Hive\Tests\Support\Translation\StrictTranslator;
+
 /**
  * The admin lists and forms built in PHP match the metadata Sulu built from the former XML files
  * (config/lists, config/forms), captured in the fixture before they were removed.
- */ use Yiggle\Hive\Tests\Support\Translation\StrictTranslator;
-
+ */
 final class AdminMetadataParityTest extends TestCase
 {
     private const string FIXTURE = __DIR__ . '/../../Fixtures/AdminMetadata/xml-baseline.json';

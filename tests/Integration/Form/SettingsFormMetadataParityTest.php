@@ -29,6 +29,7 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormPrivacySection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormRegisteringSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsFormMetadataLoader;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
+use Yiggle\Hive\Notification\Application\Mail\Template\MailVariableBuilder;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\AdminMailSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\CancellationMailSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\CustomerMailSection;
@@ -44,15 +45,15 @@ use Yiggle\Hive\Tests\Support\Form\FormMetadataSnapshot;
 use Yiggle\Hive\Tests\Support\Notification\InMemoryWebhookAttempts;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
+use Yiggle\Hive\Tests\Support\Submission\FieldValueMappers;
+use Yiggle\Hive\Tests\Support\Translation\StrictTranslator;
+
 /**
  * The settings tabs built from sections match the XML they replaced (fixtures captured from the details, emails
  * and payment form XML with the mail visitors applied). Since the webhook cards the
  * webhooks are one card field instead of a block list; they are the last section of the settings tab and
  * the payment mails moved from the emails tab to the payment tab.
- */ use Yiggle\Hive\Notification\Application\Mail\Template\MailVariableBuilder;
-use Yiggle\Hive\Tests\Support\Submission\FieldValueMappers;
-use Yiggle\Hive\Tests\Support\Translation\StrictTranslator;
-
+ */
 final class SettingsFormMetadataParityTest extends TestCase
 {
     private const string FIXTURES = __DIR__ . '/../../Fixtures/SettingsMetadata';
