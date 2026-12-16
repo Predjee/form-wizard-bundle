@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Payment\Application;
 
 /**
- * A payment the provider started: its own reference, by which the webhook and the return page find the payment, and
- * the URL the customer pays at.
+ * The reference is how the webhook and the return page find the payment.
  *
  * @api
  */

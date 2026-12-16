@@ -48,8 +48,8 @@ final readonly class PaymentInitiator implements PaymentInitiatorInterface
     }
 
     /**
-     * Starts a new payment attempt; every call (also a retry) creates a new `SubmissionPayment`.
-     * On failure the attempt is marked failed, `PaymentFailedEvent` is dispatched and the error rethrown.
+     * Every call, also a retry, creates a new attempt. On failure it is marked failed, `PaymentFailedEvent` is
+     * dispatched and the error rethrown.
      *
      * @throws \RuntimeException when payment initiation fails.
      */
@@ -110,7 +110,6 @@ final readonly class PaymentInitiator implements PaymentInitiatorInterface
         $now = $this->clock->now();
         $payment->markStarted($now);
         $this->payments->add($payment);
-        // The new attempt restarts the capacity hold; see DoctrineCapacityCounter.
         $submission->startHold($now);
         $submission->awaitPayment();
         $this->submissions->save($submission);

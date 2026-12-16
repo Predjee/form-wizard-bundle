@@ -15,8 +15,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 
 /**
- * The payment failed, payment reminder and refund mails on the payment tab, after the payment texts. They are stored in the
- * form's mail settings under their lifecycle mail key, so only the admin fields live here.
+ * Stored in the form's mail settings under their lifecycle mail key; only the admin fields live here.
  *
  * @internal
  */
@@ -111,8 +110,7 @@ final readonly class PaymentMailsSection implements FormSettingsSectionInterface
     }
 
     /**
-     * A missing flag or delay keeps what is stored; subject and text follow the payload, as the admin always
-     * sends them.
+     * A missing flag or delay keeps what is stored; the admin always sends subject and text.
      */
     #[\Override]
     public function write(FormInterface $form, array $payload): void

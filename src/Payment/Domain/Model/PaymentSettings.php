@@ -10,8 +10,7 @@ use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 
 /**
- * Whether and how a form takes payment: mode, provider, currency, fixed amount, discount codes, receipt, whether an
- * invoice is sent, and who buys from where when that differs from the shop settings.
+ * Who buys and from where only when that differs from the shop settings.
  *
  * @api
  */
@@ -55,9 +54,8 @@ final class PaymentSettings
     }
 
     /**
-     * The settings of a form that never chose how visitors pay: online through the provider when the installation has
-     * exactly one, offline otherwise. With several, an online default would leave the form unsaveable until the editor
-     * picks one, so they choose the mode too.
+     * Online when the installation has exactly one provider, offline otherwise: with several an online default would
+     * leave the form unsaveable until the editor picks one.
      *
      * @param list<string> $enabledProviders aliases of the payment providers enabled for the installation
      */
@@ -81,7 +79,7 @@ final class PaymentSettings
     }
 
     /**
-     * ISO 4217 code, for example "EUR".
+     * ISO 4217, for example "EUR".
      */
     public function getCurrency(): string
     {
@@ -89,7 +87,7 @@ final class PaymentSettings
     }
 
     /**
-     * Normalised decimal string with two decimals ("10.50"), or null when the form has no fixed amount.
+     * Two decimals ("10.50").
      */
     public function getFixedAmount(): ?string
     {
@@ -107,7 +105,7 @@ final class PaymentSettings
     }
 
     /**
-     * Who buys through this form, or null while it follows the shop settings.
+     * Null while it follows the shop settings.
      */
     public function getBuyers(): ?Buyers
     {
@@ -115,16 +113,13 @@ final class PaymentSettings
     }
 
     /**
-     * Where this form's customers live, or null while it follows the shop settings.
+     * Null while it follows the shop settings.
      */
     public function getSalesRegion(): ?SalesRegion
     {
         return $this->salesRegion;
     }
 
-    /**
-     * Whether the form has its own answers to who buys and where, instead of the shop's.
-     */
     public function hasOwnCustomers(): bool
     {
         return $this->buyers !== null || $this->salesRegion !== null;
@@ -160,7 +155,7 @@ final class PaymentSettings
     }
 
     /**
-     * Accepts a comma or a dot as decimal separator; an empty string clears the amount.
+     * Accepts a comma or a dot; an empty string clears the amount.
      */
     public function withFixedAmount(?string $fixedAmount): self
     {
@@ -187,7 +182,7 @@ final class PaymentSettings
     }
 
     /**
-     * The form's own answers to who buys and where; both or neither, so a form never half follows the shop.
+     * Both or neither, so a form never half follows the shop.
      */
     public function withOwnCustomers(Buyers $buyers, SalesRegion $salesRegion): self
     {

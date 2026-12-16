@@ -23,8 +23,7 @@ use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
 use Yiggle\Hive\Tax\Application\Sales;
 
 /**
- * Warns, for who may see the payment settings, when payment is on without a provider that can take it, and when the
- * customers the form sells to, from its own answers or the shop settings, need a field it does not have.
+ * Only for who may see the payment settings.
  *
  * @internal
  */

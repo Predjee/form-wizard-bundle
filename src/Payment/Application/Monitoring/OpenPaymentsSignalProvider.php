@@ -11,7 +11,7 @@ use Yiggle\Hive\Processing\Application\Monitoring\Signal;
 use Yiggle\Hive\Processing\Application\Monitoring\SignalStatus;
 
 /**
- * Warns about recent payments that stay open, which usually means the provider's webhook did not arrive.
+ * An open payment usually means the provider's webhook did not arrive.
  *
  * @internal
  */

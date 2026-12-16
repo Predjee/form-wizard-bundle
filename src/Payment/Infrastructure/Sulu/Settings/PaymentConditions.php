@@ -7,8 +7,7 @@ namespace Yiggle\Hive\Payment\Infrastructure\Sulu\Settings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 
 /**
- * Whether a form costs money and how visitors pay, as conditions on the *Payment* tab, over `pricedFields` from
- * {@see PaymentSection::read()} and the fixed amount as it is typed.
+ * Over `pricedFields` from {@see PaymentSection::read()} and the fixed amount as it is typed.
  *
  * @internal
  */

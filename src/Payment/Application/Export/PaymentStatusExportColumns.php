@@ -11,8 +11,6 @@ use Yiggle\Hive\Submission\Application\Export\SubmissionExportColumnsInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Status of the latest payment, for forms that collect a payment.
- *
  * @internal
  */
 final readonly class PaymentStatusExportColumns implements SubmissionExportColumnsInterface

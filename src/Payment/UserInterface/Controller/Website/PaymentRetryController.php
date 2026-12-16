@@ -22,8 +22,7 @@ use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
- * Lets a customer pay again from a status mail. Opening the link only shows a button, so link scanners
- * in mail clients cannot start payments.
+ * Opening the link only shows a button, so link scanners in mail clients cannot start payments.
  *
  * @internal
  */

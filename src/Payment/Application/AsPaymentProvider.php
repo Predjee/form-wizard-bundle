@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Payment\Application;
 
 /**
- * Registers a payment provider under its alias, e.g. `#[AsPaymentProvider('stripe')]`. The alias is part of the
- * webhook URL and stored with each payment, so it must not change once payments use it.
+ * The alias is part of the webhook URL and stored with each payment, so it must not change once payments use it.
  *
  * @api
  */

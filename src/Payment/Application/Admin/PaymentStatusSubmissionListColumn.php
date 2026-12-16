@@ -9,8 +9,6 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionListColumnInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * The state of the latest payment per submission; the admin renders it as a status badge.
- *
  * @internal
  */
 final readonly class PaymentStatusSubmissionListColumn implements SubmissionListColumnInterface

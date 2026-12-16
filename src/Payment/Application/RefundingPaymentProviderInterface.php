@@ -9,16 +9,14 @@ use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Shared\Domain\Money\Money;
 
 /**
- * A payment provider that can send money back. Implement it next to {@see PaymentProviderInterface}; the admin only
- * offers a refund when the paid payment's provider implements it.
+ * The admin only offers a refund when the paid payment's provider implements it.
  *
  * @api
  */
 interface RefundingPaymentProviderInterface
 {
     /**
-     * Refunds part or all of a completed payment. The bundle sends the same idempotency key again when it retries the
-     * same refund; pass it on to the provider, so a retry never refunds twice.
+     * A retry of the same refund sends the same idempotency key; pass it on, so a retry never refunds twice.
      *
      * @throws \RuntimeException when the provider cannot be reached or refuses the refund
      */

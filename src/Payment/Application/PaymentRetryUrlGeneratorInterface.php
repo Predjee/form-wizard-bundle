@@ -12,7 +12,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 interface PaymentRetryUrlGeneratorInterface
 {
     /**
-     * Absolute, signed URL where the customer can pay again, or null when it cannot be built.
+     * Null when it cannot be built.
      */
     public function generate(SubmissionInterface $submission): ?string;
 }

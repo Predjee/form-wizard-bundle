@@ -14,8 +14,6 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 
 /**
- * What visitors see while a payment is pending and after it failed.
- *
  * @internal
  */
 final readonly class PaymentTextsSection implements SecuredFormSettingsSectionInterface, FormSettingsSummaryInterface

@@ -11,7 +11,7 @@ use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * One payment attempt for a submission. A retry or a new attempt is a new row; refunds update the row.
+ * A retry is a new row; refunds update the row.
  *
  * @internal
  */
@@ -73,7 +73,7 @@ final class SubmissionPayment implements SubmissionPaymentInterface
     }
 
     /**
-     * The bundle's SubmissionPayment behind the interface it hands out; only the bundle implements the interface.
+     * Only the bundle implements the interface.
      */
     public static function of(SubmissionPaymentInterface $submissionPayment): self
     {
@@ -115,9 +115,6 @@ final class SubmissionPayment implements SubmissionPaymentInterface
         return $this->providerReference;
     }
 
-    /**
-     * The provider started the payment under its own reference.
-     */
     public function recordCheckout(string $providerReference): static
     {
         $this->providerReference = $providerReference;
@@ -131,7 +128,7 @@ final class SubmissionPayment implements SubmissionPaymentInterface
     }
 
     /**
-     * Applies the `PaymentStatus` transition rules and stamps paid/refunded/charged-back moments.
+     * Stamps the paid, refunded and charged-back moments.
      *
      * @return bool whether the status changed
      */
@@ -194,7 +191,7 @@ final class SubmissionPayment implements SubmissionPaymentInterface
     }
 
     /**
-     * The bank took money of this paid payment back; the amount only grows, as the provider reports it in total.
+     * The amount only grows, as the provider reports it in total.
      *
      * @return bool whether the payment changed
      */

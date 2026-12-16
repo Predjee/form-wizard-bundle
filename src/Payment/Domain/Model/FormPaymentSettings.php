@@ -9,7 +9,7 @@ use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * The payment setup of one form, owned by Commerce so the form itself knows nothing about payments.
+ * Owned by the payment context, so the form itself knows nothing about payments.
  *
  * @internal
  */

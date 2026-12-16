@@ -20,12 +20,9 @@ use Yiggle\Hive\Shared\Application\Tax\TaxRowLabels;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
 
 /**
- * The money section of a submission in the inbox pane, built from the stored order lines so a later price change
- * never alters it: lines with what is refunded of each, discounts, VAT per rate, the total, how it was paid, and the
- * actions on the order.
+ * Built from the stored order lines, so a later price change never alters it.
  *
  * @phpstan-import-type RefundRow from RefundableLines
- *
  * @internal
  */
 final readonly class PaymentMoneySection
@@ -110,12 +107,9 @@ final readonly class PaymentMoneySection
     }
 
     /**
-     * The bought lines with what is refunded of each, and the discounts apart.
-     *
      * @param array<int, RefundRow> $rows refund rows by order line position
      * @param list<int> $positions the order line position of each receipt line
      * @param \Closure(int): string $format
-     *
      * @return array{list<array{label: string, quantity: int, unitPrice: string|null, amount: string, refunded: string|null}>, list<array{label: string, amount: string}>}
      */
     private function lines(ReceiptInterface $receipt, array $rows, array $positions, \Closure $format, string $locale): array

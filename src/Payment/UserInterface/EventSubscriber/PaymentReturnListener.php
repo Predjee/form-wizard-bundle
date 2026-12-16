@@ -18,8 +18,8 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
- * When a customer comes back from paying, refreshes the payment status, remembers it for the form and redirects to
- * the same page without the return link's parameters.
+ * Redirects to the same page without the return link's parameters, so a reload shows the result instead of handling the
+ * return again.
  *
  * @internal
  */
@@ -56,9 +56,6 @@ final readonly class PaymentReturnListener
         $event->setResponse(new RedirectResponse($this->withoutReturnParameters($request)));
     }
 
-    /**
-     * The submission a validly signed return link names, when it belongs to the form the link names.
-     */
     private function returningSubmission(Request $request): ?SubmissionInterface
     {
         $formId = $request->query->getString(SubmissionFlowQuery::FORM_ID);
@@ -71,10 +68,6 @@ final readonly class PaymentReturnListener
         return $submission !== null && $submission->getForm()->getUuid() === $formId ? $submission : null;
     }
 
-    /**
-     * The page the customer returns to, without the link's own parameters, so a reload shows the result once more
-     * instead of handling the return again.
-     */
     private function withoutReturnParameters(Request $request): string
     {
         $params = array_diff_key($request->query->all(), array_flip([SubmissionFlowQuery::SUBMISSION, SubmissionFlowQuery::FORM_ID, SubmissionFlowQuery::SIGNATURE, SubmissionFlowQuery::EXPIRATION]));

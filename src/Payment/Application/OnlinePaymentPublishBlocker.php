@@ -10,7 +10,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 
 /**
- * An online form paid online needs a payment provider that is ready, or every visitor gets stuck at paying.
+ * Otherwise every visitor gets stuck at paying.
  *
  * @internal
  */

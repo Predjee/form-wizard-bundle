@@ -15,8 +15,7 @@ use Yiggle\Hive\Submission\Application\Admin\SectionAction;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
- * The actions under the money section, each only for an editor it would work for: *Refund money…* for an order its
- * provider can refund, and *Mark as paid…* or its undo for an order paid outside the site.
+ * Each only for an editor it would work for.
  *
  * @internal
  */
@@ -75,7 +74,7 @@ final readonly class MoneySectionActions
     }
 
     /**
-     * The same checks as the refund endpoints, so the action is only offered to an editor it would work for.
+     * The same checks as the refund endpoints.
      */
     private function mayRefund(OrderInterface $order): bool
     {

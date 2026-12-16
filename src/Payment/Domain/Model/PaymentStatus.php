@@ -19,7 +19,7 @@ enum PaymentStatus: string
     case Refunded = 'refunded';
 
     /**
-     * The customer's bank took the money of a paid payment back.
+     * The customer's bank took the money back.
      */
     case ChargedBack = 'charged_back';
 

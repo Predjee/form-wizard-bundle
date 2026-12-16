@@ -11,8 +11,6 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 
 /**
- * The two questions every commerce rule asks: does the form cost money, and is that money collected online.
- *
  * @internal
  */
 final readonly class FormCharges
@@ -30,7 +28,7 @@ final readonly class FormCharges
     }
 
     /**
-     * Prices that do not depend on the *Payment* tab: the browser adds the fixed amount being typed to this.
+     * The browser adds the fixed amount being typed to this.
      */
     public function pricedBesidesFixedAmount(FormInterface $form): bool
     {

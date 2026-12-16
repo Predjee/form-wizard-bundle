@@ -15,7 +15,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
- * Payment link of status mails, payment status in the receipt and the `payment_status` (`betaalstatus`) variable.
+ * `payment_status` is `betaalstatus` in Dutch.
  *
  * @internal
  */

@@ -14,8 +14,6 @@ use Yiggle\Hive\Submission\Application\Completion\CompletionStatus;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Commerce gate: holds a submission with a positive total on a form that takes payments, then starts the payment.
- *
  * @internal
  */
 final readonly class PaymentCompletionGate implements CompletionGateInterface
@@ -38,7 +36,6 @@ final readonly class PaymentCompletionGate implements CompletionGateInterface
         try {
             return $this->paymentInitiator->startPayment($form, $submission);
         } catch (\Throwable $e) {
-            // The initiator has marked the attempt failed and dispatched PaymentFailedEvent.
             throw new CompletionStartFailed($submission->getUuid(), $e);
         }
     }

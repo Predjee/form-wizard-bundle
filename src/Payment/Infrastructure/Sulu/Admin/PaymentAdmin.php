@@ -19,7 +19,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 
 /**
- * The payment tab of a form, guarded by the payment permission. Only registered with commerce enabled.
+ * Only registered with commerce enabled.
  *
  * @internal
  */
@@ -32,7 +32,7 @@ final class PaymentAdmin extends Admin
     ) {
     }
 
-    // After the form admin, which adds the Yiggle Hive navigation item and the form views.
+    // The form admin adds the Yiggle Hive navigation item and the form views.
     #[\Override]
     public static function getPriority(): int
     {
@@ -72,7 +72,7 @@ final class PaymentAdmin extends Admin
     }
 
     /**
-     * Payment settings of a form: its own tab, read and written through the form resource.
+     * Read and written through the form resource.
      */
     private function configurePaymentTab(ViewCollection $viewCollection): void
     {

@@ -13,8 +13,6 @@ use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface
 use Yiggle\Hive\Shared\Application\Money\PriceValueProblems;
 
 /**
- * A fixed amount is a valid price, and a form paid online needs an installed, enabled provider.
- *
  * @internal
  */
 final readonly class PaymentDefinitionCheck implements FormDefinitionCheckInterface

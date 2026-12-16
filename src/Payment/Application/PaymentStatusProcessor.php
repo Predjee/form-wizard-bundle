@@ -29,9 +29,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
- * Brings a payment up to date with its provider and applies what follows from the change: the submission completes,
- * the order follows, holds are released and the failed-payment mail is sent. Money that went back at the provider,
- * by a refund or a chargeback, is recorded as well.
+ * Money that went back at the provider, by a refund or a chargeback, is recorded too.
  *
  * @internal
  */
@@ -53,8 +51,7 @@ final readonly class PaymentStatusProcessor
     }
 
     /**
-     * Refreshes one payment attempt from its provider. A completed payment completes the submission; a failed,
-     * expired or cancelled latest attempt leaves it awaiting payment so the customer can retry.
+     * A failed, expired or cancelled latest attempt leaves the submission awaiting payment, so the customer can retry.
      *
      * @return PaymentStatus|null the payment status, or null for an unknown reference
      */
@@ -175,8 +172,7 @@ final readonly class PaymentStatusProcessor
     }
 
     /**
-     * A paid payment keeps its status while part of it is refunded at the provider, and a charged-back one while the
-     * bank takes more of it.
+     * A paid payment keeps its status while part of it is refunded, and a charged-back one while the bank takes more.
      */
     private function followMoney(SubmissionPayment $payment, ProviderPayment $reported): void
     {

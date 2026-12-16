@@ -9,7 +9,7 @@ use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * `submission.paymentStatus`: status of the latest payment, null when none was started.
+ * Null when no payment was started.
  *
  * @internal
  */

@@ -8,8 +8,7 @@ use Yiggle\Hive\Form\Domain\Mail\LifecycleMailTypeInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 
 /**
- * Commerce lifecycle mails: a failed or open payment, and money sent back. The paid confirmation is the regular
- * customer mail.
+ * The paid confirmation is the regular customer mail.
  *
  * @internal
  */

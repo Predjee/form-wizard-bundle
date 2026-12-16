@@ -8,7 +8,7 @@ use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * Payment attempts of submissions. The submission does not know its payments; the money contexts look them up here.
+ * The submission does not know its payments.
  *
  * @api
  * @use-only
@@ -20,9 +20,6 @@ interface SubmissionPaymentRepositoryInterface
      */
     public function paymentsOf(SubmissionInterface $submission): array;
 
-    /**
-     * The most recent attempt, or null when the submission has none.
-     */
     public function latestOf(SubmissionInterface $submission): ?SubmissionPaymentInterface;
 
     public function findByProviderReference(string $providerReference): ?SubmissionPaymentInterface;

@@ -7,8 +7,7 @@ namespace Yiggle\Hive\Payment\Application;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 
 /**
- * What the payment provider knows about a payment: its status and how much of it went back, by a refund or by a
- * chargeback the customer's bank made. Amounts are in minor units of the payment's currency.
+ * Amounts are in minor units of the payment's currency.
  *
  * @api
  */
@@ -28,7 +27,7 @@ final readonly class ProviderPayment
     }
 
     /**
-     * The status the bundle follows: a paid payment the bank took back is charged back.
+     * A paid payment the bank took back is charged back.
      */
     public function effectiveStatus(): PaymentStatus
     {

@@ -8,15 +8,12 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * What the payer sees on the checkout page and the bank statement: the form title and the reference, in the form's
- * language.
- *
  * @internal
  */
 final readonly class PaymentDescription
 {
     /**
-     * Leaves room for the reference within the 255 characters payment providers such as Mollie accept.
+     * Leaves room for the reference within the 255 characters providers such as Mollie accept.
      */
     private const int MAX_TITLE_LENGTH = 200;
 

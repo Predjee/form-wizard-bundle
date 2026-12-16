@@ -53,7 +53,7 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
     }
 
     /**
-     * Null enables Mollie when an API key is set. Resolved at runtime, because the key is usually an env variable.
+     * Resolved at runtime, because the key is usually an env variable.
      */
     public static function isConfigured(?bool $enabled, ?string $apiKey): bool
     {
@@ -227,7 +227,7 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
     }
 
     /**
-     * Mollie writes an amount with exactly the currency's decimals, such as `10.00`, `1000` or `1.250`.
+     * Mollie writes exactly the currency's decimals: `10.00`, `1000`, `1.250`.
      */
     private function toMinor(string $value, Currency $currency): int
     {

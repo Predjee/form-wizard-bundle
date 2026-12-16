@@ -19,8 +19,6 @@ use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsStoreInterface;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\PaymentProviderValuesProvider;
 
 /**
- * How much a form costs, how visitors pay it, in which currency and through which provider.
- *
  * @internal
  */
 final readonly class PaymentSection implements SecuredFormSettingsSectionInterface
@@ -117,8 +115,8 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
     }
 
     /**
-     * Missing and invalid mode, currency and receipt flag keep what is stored, so a partial save does not reset the
-     * payment setup. Provider and fixed amount follow the payload, as the admin always sends them.
+     * Missing and invalid values keep what is stored, so a partial save does not reset the payment setup. Provider and
+     * fixed amount follow the payload, as the admin always sends them.
      */
     #[\Override]
     public function write(FormInterface $form, array $payload): void

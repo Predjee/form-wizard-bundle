@@ -7,14 +7,12 @@ namespace Yiggle\Hive\Payment\Application\Admin;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 
 /**
- * Sulu view keys and the security context of the payment tab of a form.
- *
  * @internal
  */
 final class PaymentAdminKeys
 {
     /**
-     * The payment tab of a form and the discount codes.
+     * Also guards the discount codes.
      */
     public const string SECURITY_CONTEXT = 'yiggle.hive.payment';
 

@@ -11,8 +11,6 @@ use Yiggle\Hive\Submission\Application\Privacy\PersonalDataSectionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * The payment attempts of a submission in personal-data requests.
- *
  * @internal
  */
 final readonly class PaymentPersonalDataSection implements PersonalDataSectionInterface

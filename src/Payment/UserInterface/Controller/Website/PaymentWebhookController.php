@@ -13,9 +13,8 @@ use Yiggle\Hive\Payment\Application\PaymentProviderMismatch;
 use Yiggle\Hive\Payment\Application\PaymentStatusProcessor;
 
 /**
- * Takes a payment provider's notification. It only names a transaction; the status is always fetched from the
- * provider, so a forged call can change nothing. Unknown transactions are acknowledged, so the provider stops
- * retrying and learns nothing.
+ * It only names a transaction; the status is always fetched from the provider, so a forged call can change nothing.
+ * Unknown transactions are acknowledged, so the provider stops retrying and learns nothing.
  *
  * @internal
  */
@@ -69,9 +68,6 @@ final readonly class PaymentWebhookController
         return new Response('', Response::HTTP_OK);
     }
 
-    /**
-     * Providers post the id as a form field, in the query or in a JSON body.
-     */
     private function transactionId(Request $request): string
     {
         $id = $request->request->get('id') ?? $request->query->get('id');

@@ -11,7 +11,6 @@ use Yiggle\Hive\Ordering\Application\OfflinePayment\OfflinePayments;
 use Yiggle\Hive\Ordering\Application\Refund\OrderRefunds;
 use Yiggle\Hive\Ordering\Application\Refund\RefundableLines;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceInterface;
-use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
@@ -25,10 +24,6 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
- * The payment in the inbox pane: notices for an unfinished or failed payment, an unchecked VAT number and money on its
- * way back, the money section, the order's invoices and credit notes, and every payment's start, payment and refund
- * in the history.
- *
  * @internal
  */
 final readonly class PaymentSubmissionDetailContributor implements SubmissionDetailContributorInterface

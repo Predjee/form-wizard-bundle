@@ -100,7 +100,7 @@ final class FormPaymentSettingsRepository extends ServiceEntityRepository implem
     }
 
     /**
-     * Looks in the unit of work first, so settings saved for a form that is not flushed yet are found.
+     * Looks in the unit of work first, so settings of a form not flushed yet are found.
      */
     private function entry(FormInterface $form): ?FormPaymentSettings
     {

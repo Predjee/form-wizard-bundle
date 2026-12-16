@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Payment\Application\Export;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 
 /**
- * Status of the latest payment of many submissions in one lookup, so an export batch costs one query.
+ * So an export batch costs one query.
  *
  * @internal
  */

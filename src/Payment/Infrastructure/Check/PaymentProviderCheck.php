@@ -13,7 +13,7 @@ use Yiggle\Hive\Shared\Application\Check\CheckResult;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
 
 /**
- * Payment providers match the environment. Only registered while Commerce is enabled.
+ * Only registered with commerce enabled.
  *
  * @internal
  */

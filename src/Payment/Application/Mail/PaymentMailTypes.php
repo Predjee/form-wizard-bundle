@@ -13,8 +13,6 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
- * Commerce mails: payment failed, payment reminder and refund.
- *
  * @internal
  */
 final readonly class PaymentMailTypes implements LifecycleMailTypeProviderInterface
@@ -32,8 +30,8 @@ final readonly class PaymentMailTypes implements LifecycleMailTypeProviderInterf
     }
 
     /**
-     * The refund mail fits once money of the submission went back; the other mails while the submission still
-     * awaits payment and its latest attempt has a matching status.
+     * The refund mail once money went back; the others while the submission awaits payment and its latest attempt has a
+     * matching status.
      */
     #[\Override]
     public function appliesToSubmission(LifecycleMailTypeInterface $type, SubmissionInterface $submission): bool
