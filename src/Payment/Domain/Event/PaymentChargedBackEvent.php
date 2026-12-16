@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Payment\Domain\Event;
 
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -16,6 +17,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 final readonly class PaymentChargedBackEvent
 {
     public function __construct(
+        public FormInterface $form,
         public SubmissionInterface $submission,
         public SubmissionPaymentInterface $payment,
     ) {

@@ -146,7 +146,7 @@ final readonly class PaymentStatusProcessor
             $this->refunds?->recordProviderRefund($order, $payment);
         }
         if ($chargedBack) {
-            $this->events->dispatch(new PaymentChargedBackEvent($submission, $payment));
+            $this->events->dispatch(new PaymentChargedBackEvent($submission->getForm(), $submission, $payment));
         }
         if ($completes) {
             $this->complete($submission);
