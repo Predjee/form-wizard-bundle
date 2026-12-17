@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Payment;
 
 use Symfony\Component\DependencyInjection\ServiceLocator;
+use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
@@ -49,6 +50,40 @@ final class OnlinePaymentByDefaultFunctionalTest extends FunctionalTestCase
         self::assertNull($this->payments()->latestOf($submission));
     }
 
+    public function testAPricedFormCreatedOnlineWithoutChoosingKeepsTheOnlyProvider(): void
+    {
+        $this->onlyTheFakeProvider();
+        $this->client->disableReboot();
+
+        $this->send('POST', '/admin/api/hive/forms', [
+            'title' => 'Tickets',
+            'status' => 'online',
+            'showReceipt' => true,
+            'steps' => [[
+                'id' => '7c1f0a52-3b9e-4d6a-8f21-5e0b9c4d2a17',
+                'type' => 'step',
+                'title' => 'Your ticket',
+                'fields' => [[
+                    'type' => 'choice_with_price',
+                    'name' => 'ticket',
+                    'label' => 'Ticket',
+                    'required' => true,
+                    'options' => [[
+                        'type' => 'option',
+                        'label' => 'Adult',
+                        'value' => 'adult',
+                        'price' => '10.00',
+                    ]],
+                ]],
+            ]],
+        ]);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_CREATED, (string) $this->client->getResponse()->getContent());
+        $form = $this->json();
+        self::assertSame('online', $form['status']);
+        self::assertSame(FakePaymentProvider::ALIAS, $form['paymentProvider']);
+    }
+
     /**
      * The test kernel enables a second provider for other tests; a site with Mollie alone has exactly one.
      */
@@ -58,6 +93,27 @@ final class OnlinePaymentByDefaultFunctionalTest extends FunctionalTestCase
         $container->set(PaymentProviderRegistry::class, new PaymentProviderRegistry(new ServiceLocator([
             FakePaymentProvider::ALIAS => static fn (): object => $container->get(FakePaymentProvider::class),
         ])));
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     */
+    private function send(string $method, string $uri, array $payload): void
+    {
+        $this->client->request($method, $uri, server: [
+            'CONTENT_TYPE' => 'application/json',
+        ], content: json_encode($payload, \JSON_THROW_ON_ERROR));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function json(): array
+    {
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($data);
+
+        return $data;
     }
 
     private function submitPricedForm(): void

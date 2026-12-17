@@ -115,8 +115,8 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
     }
 
     /**
-     * Missing and invalid values keep what is stored, so a partial save does not reset the payment setup. Provider and
-     * fixed amount follow the payload, as the admin always sends them.
+     * Missing and invalid values keep what is stored, so a partial save does not reset the payment setup. A provider
+     * or fixed amount sent as null clears it.
      */
     #[\Override]
     public function write(FormInterface $form, array $payload): void
@@ -124,8 +124,8 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
         $current = $this->settings->settingsFor($form);
         $mode = \is_string($payload['paymentMode'] ?? null) ? PaymentMode::tryFrom($payload['paymentMode']) : null;
         $currency = $payload['currency'] ?? null;
-        $provider = $payload['paymentProvider'] ?? null;
-        $fixedAmount = $payload['fixedAmount'] ?? null;
+        $provider = \array_key_exists('paymentProvider', $payload) ? $payload['paymentProvider'] : $current->getPaymentProvider();
+        $fixedAmount = \array_key_exists('fixedAmount', $payload) ? $payload['fixedAmount'] : $current->getFixedAmount();
         $showReceipt = $payload['showReceipt'] ?? null;
 
         try {
